@@ -10,7 +10,7 @@ const val ENV_SEC_KEY = "WHSP_SEC_KEY"
 object ExitCode {
     const val OK = 0
 
-    /** The server refused or couldn't be reached, or the command couldn't be done (not signed in, say). */
+    /** The server refused or couldn't be reached, or the command couldn't be done (not signed in, a topic that isn't there). */
     const val REFUSED = 1
 
     /** The command line can't be run as written. */
@@ -41,6 +41,12 @@ class Cli(
 
     /** The session file, found from the environment when a command first needs it. */
     private val sessionFile by lazy { SessionFile.locate(env) }
+
+    private val vaultTopics = object : TopicSource {
+        override fun session(keyHint: String): Session = sessionFile.read() ?: throw notSignedIn(keyHint)
+
+        override suspend fun read(session: Session): VaultSnapshot = vault(session).read()
+    }
 
     suspend fun run(args: List<String>): Int {
         val command = args.firstOrNull()
@@ -79,11 +85,11 @@ class Cli(
             Keygen(console).run()
         },
         "pub" to { rest ->
-            val request = Publish.parse(Args.parse(rest, Publish.OPTIONS, emptySet()), env, input, nowMs())
+            val request = Publish.parse(Args.parse(rest, Publish.OPTIONS, emptySet()), env, input, nowMs(), vaultTopics)
             Publish(relay, console).run(request)
         },
         "sub" to { rest ->
-            val request = Subscribe.parse(Args.parse(rest, Subscribe.OPTIONS, Subscribe.FLAGS), env)
+            val request = Subscribe.parse(Args.parse(rest, Subscribe.OPTIONS, Subscribe.FLAGS), env, vaultTopics)
             Subscribe(relay, console, formatTime, sleep).run(request)
         },
         "login" to { rest ->
@@ -99,9 +105,16 @@ class Cli(
             checkNoArguments("whoami", rest)
             login().whoami()
         },
+        "topics" to { rest ->
+            val args = Args.parse(rest, options = emptySet(), Topics.FLAGS)
+            val session = sessionFile.read() ?: throw CommandFailure("not signed in: run 'whsp login'")
+            Topics(vault(session), console, input, nowMs).run(args)
+        },
     )
 
     private fun login() = Login(account, sessionFile, console, browser, nowMs, sleep)
+
+    private fun vault(session: Session) = Vault(account(session.serverUrl), session, nowMs)
 
     private fun checkNoPositionals(args: Args) {
         if (args.positionals.isNotEmpty()) throw UsageException("keygen takes no arguments")

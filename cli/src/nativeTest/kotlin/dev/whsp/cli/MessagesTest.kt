@@ -58,6 +58,14 @@ class MessagesTest {
     }
 
     @Test
+    fun `a message from one of several topics names it and json carries it`() {
+        val opened = OpenedMessage.of(relayed, NotificationPayload(body = "hi"), topic = "alerts")
+        assertEquals(listOf("at 1000  alerts | hi"), opened.toPlainLines(labelled = true) { "at $it" })
+        assertEquals(listOf("at 1000  hi"), opened.toPlainLines { "at $it" })
+        assertEquals("alerts", Json.parseToJsonElement(opened.toJsonLine()).jsonObject.getValue("topic").jsonPrimitive.content)
+    }
+
+    @Test
     fun `priorities read by number or name`() {
         assertEquals(listOf(1, 2, 3, 4, 5, 5), listOf("1", "low", "default", "HIGH", "max", "urgent").map(Priority::parse))
         assertEquals("high", Priority.nameOf(4))

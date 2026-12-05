@@ -24,6 +24,9 @@ interface Input {
     val isTerminal: Boolean
 
     fun readAll(): String
+
+    /** One line without its line break, or null at the end of the input. */
+    fun readLine(): String?
 }
 
 object StdConsole : Console {
@@ -53,4 +56,19 @@ object StdInput : Input {
         }
         return data.decodeToString()
     }
+
+    override fun readLine(): String? {
+        var line = ByteArray(0)
+        val byte = ByteArray(1)
+        while (line.size < MAX_LINE) {
+            val n = byte.usePinned { read(STDIN_FILENO, it.addressOf(0), 1.convert()) }.toInt()
+            if (n <= 0) return if (line.isEmpty()) null else line.decodeToString()
+            if (byte[0] == NEWLINE) break
+            line += byte
+        }
+        return line.decodeToString().trimEnd('\r')
+    }
+
+    private const val MAX_LINE = 1024
+    private const val NEWLINE = '\n'.code.toByte()
 }

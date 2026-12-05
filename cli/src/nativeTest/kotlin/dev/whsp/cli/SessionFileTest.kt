@@ -84,11 +84,15 @@ class SessionFileTest {
     }
 
     @Test
-    fun `whoami without a session says to log in`() = withTempDir { dir ->
+    fun `commands that need a session say to log in`() = withTempDir { dir ->
         runTest {
-            val run = runCli(HttpClient(), "whoami", env = mapOf("XDG_CONFIG_HOME" to dir))
-            assertEquals(ExitCode.REFUSED, run.code)
-            assertEquals(listOf("whsp: not signed in: run 'whsp login'"), run.err)
+            val offline = HttpClient()
+            val env = mapOf("XDG_CONFIG_HOME" to dir)
+            assertEquals(listOf("whsp: not signed in: run 'whsp login'"), runCli(offline, "whoami", env = env).err)
+            assertEquals(listOf("whsp: not signed in: run 'whsp login'"), runCli(offline, "topics", env = env).err)
+            val pub = runCli(offline, "pub", "alerts", "hi", env = env)
+            assertEquals(ExitCode.USAGE, pub.code)
+            assertTrue(pub.err.first().contains("or run 'whsp login' to use your topics by name"), pub.err.first())
         }
     }
 

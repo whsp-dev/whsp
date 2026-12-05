@@ -6,9 +6,9 @@ commit as the work; `git log` is the record of what's finished.
 ## v1: website, web app, server and CLI
 
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
-pairing, static serving), the CLI's `keygen`, `pub` and `sub` on raw keys and its `login`, `logout` and `whoami`, lint and test
-tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and `/app`'s accounts,
-recovery and topics.
+pairing, static serving), the CLI (`keygen`, `login`, `logout`, `whoami`, `topics`, and `pub` and `sub` by name or raw key), lint
+and test tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and `/app`'s
+accounts, recovery and topics.
 
 ### API: settle what clients read, before they're written
 
@@ -17,10 +17,8 @@ recovery and topics.
 
 ### CLI
 
-- [ ] **C2** `whsp topics [list | add <name> | rm <name>] [--keys]` on the synced vault (re-read and retry on `409`).
-- [ ] **C3** `whsp pub <topic>`: publish to a vault topic by name (needs C2). Raw keys (`--pub`) work already.
-- [ ] **C4** `whsp sub [<topic>]`: a vault topic by name, or all unmuted ones when none is named, each line saying which topic
-  (needs C2). Raw keys (`--sec`) work already.
+- [ ] **C5** The CLI rewrites the vault through `core`'s `TopicVault`, so a field it doesn't know (one a newer web app adds) is
+  dropped when it writes. Keep unknown fields: decrypt to a JSON object in `core` and change only `topics`.
 
 ### Web
 

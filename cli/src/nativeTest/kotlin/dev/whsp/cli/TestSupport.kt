@@ -50,7 +50,11 @@ class RecordingConsole : Console {
 class FakeInput(private val text: String? = null) : Input {
     override val isTerminal: Boolean get() = text == null
 
+    private val lines = text?.lines().orEmpty().toMutableList()
+
     override fun readAll(): String = text.orEmpty()
+
+    override fun readLine(): String? = lines.removeFirstOrNull()
 }
 
 class CliRun(val code: Int, val out: List<String>, val err: List<String>)

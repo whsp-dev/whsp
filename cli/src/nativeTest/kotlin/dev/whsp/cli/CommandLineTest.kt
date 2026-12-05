@@ -1,6 +1,8 @@
 package dev.whsp.cli
 
 import dev.whsp.core.NotificationAction
+import dev.whsp.core.TopicVault
+import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -12,11 +14,25 @@ import kotlin.test.assertTrue
 
 /** How `pub` and `sub` read their command lines and the environment, before anything is sent. */
 class CommandLineTest {
-    private suspend fun pub(vararg args: String, env: Map<String, String> = emptyMap(), stdin: String? = null) =
-        Publish.parse(Args.parse(args.toList(), Publish.OPTIONS, emptySet()), env::get, FakeInput(stdin), nowMs = 42)
+    private suspend fun pub(vararg args: String, env: Map<String, String> = emptyMap(), stdin: String? = null, topics: TopicSource = NoTopics) =
+        Publish.parse(Args.parse(args.toList(), Publish.OPTIONS, emptySet()), env::get, FakeInput(stdin), nowMs = 42, topics)
 
-    private suspend fun sub(vararg args: String, env: Map<String, String> = emptyMap()) =
-        Subscribe.parse(Args.parse(args.toList(), Subscribe.OPTIONS, Subscribe.FLAGS), env::get)
+    private suspend fun sub(vararg args: String, env: Map<String, String> = emptyMap(), topics: TopicSource = NoTopics) =
+        Subscribe.parse(Args.parse(args.toList(), Subscribe.OPTIONS, Subscribe.FLAGS), env::get, topics)
+
+    /** A signed-in vault holding [topics], read without a server. */
+    private class FakeTopics(private val topics: List<VaultTopic>) : TopicSource {
+        val session = Session("https://relay.example.com", "acct", "alice@example.com", "laptop", "whsp_tok_x", "A".repeat(43))
+
+        override fun session(keyHint: String) = session
+
+        override suspend fun read(session: Session) = VaultSnapshot(1, TopicVault(updatedAtMs = 1, topics = topics))
+    }
+
+    private suspend fun vaultTopic(name: String, muted: Boolean = false): VaultTopic {
+        val keys = WhspCrypto.generateTopicKeyPair()
+        return VaultTopic(keys.topicId, name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = 1, muted = muted)
+    }
 
     private suspend inline fun usageError(block: () -> Unit): String = assertFailsWith<UsageException> { block() }.message.orEmpty()
 
@@ -113,13 +129,13 @@ class CommandLineTest {
     fun `sub reads its key limit and flags`() = runTest {
         val keys = WhspCrypto.generateTopicKeyPair()
         val request = sub("--sec", keys.privateKey, "--limit", "2", "--json", "--once")
-        assertEquals(keys.topicId, request.topicId)
+        assertEquals(keys.topicId, request.topics.single().topicId)
         assertEquals(2, request.limit)
         assertTrue(request.json)
         assertTrue(request.once)
 
         val plain = sub(env = mapOf(ENV_SEC_KEY to keys.privateKey))
-        assertEquals(keys.topicId, plain.topicId)
+        assertEquals(keys.topicId, plain.topics.single().topicId)
         assertNull(plain.limit)
         assertFalse(plain.json)
         assertFalse(plain.once)
@@ -133,6 +149,51 @@ class CommandLineTest {
         listOf("0", "-1", "many").forEach { assertTrue(usageError { sub("--sec", keys.privateKey, "--limit", it) }.startsWith("--limit")) }
         assertTrue(usageError { sub("alerts") }.contains("whsp login"))
         assertTrue(usageError { sub() }.contains(ENV_SEC_KEY))
+    }
+
+    @Test
+    fun `pub and sub find vault topics by name on the signed-in server`() = runTest {
+        val alerts = vaultTopic("Alerts")
+        val topics = FakeTopics(listOf(alerts, vaultTopic("backups", muted = true)))
+
+        val request = pub("alerts", "hi", topics = topics)
+        assertEquals(alerts.topicId, request.topicId)
+        assertEquals("https://relay.example.com", request.server.http)
+        assertEquals(alerts.topicId, pub(alerts.topicId, "hi", topics = topics).topicId, "a topic id works as a name")
+
+        val one = sub("Alerts", topics = topics)
+        assertEquals(listOf("Alerts"), one.topics.map { it.name })
+        assertFalse(one.labelled)
+        val all = sub(topics = topics)
+        assertEquals(listOf("Alerts"), all.topics.map { it.name }, "muted topics are left out")
+        assertTrue(all.labelled)
+        assertEquals(listOf("backups"), sub("backups", topics = topics).topics.map { it.name }, "a muted topic by name is read")
+    }
+
+    @Test
+    fun `a raw key wins over a session and names go only to the signed-in server`() = runTest {
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val topics = FakeTopics(listOf(vaultTopic("alerts")))
+        assertEquals(keys.topicId, pub("--pub", keys.publicKey, "hi", topics = topics).topicId)
+        assertTrue(usageError { pub("alerts", "hi", "--server", "https://other.example.com", topics = topics) }.startsWith("--server goes with a key"))
+        assertTrue(usageError { sub("alerts", "--sec", keys.privateKey, topics = topics) }.contains("not both"))
+        assertTrue(usageError { pub(topics = topics) }.startsWith("name the topic"))
+        val missing = assertFailsWith<CommandFailure> { pub("nope", "hi", topics = topics) }
+        assertTrue(missing.message.orEmpty().contains("no topic called 'nope'"))
+    }
+
+    @Test
+    fun `sub with no topic and none unmuted says to add one`() = runTest {
+        val failure = assertFailsWith<CommandFailure> { sub(topics = FakeTopics(listOf(vaultTopic("quiet", muted = true)))) }
+        assertTrue(failure.message.orEmpty().contains("whsp topics add"))
+    }
+
+    @Test
+    fun `topic names are checked before anything is written`() {
+        listOf("", " ".trim(), "x".repeat(65), "a\u0007b", "whsp_pub_abc", "-x").forEach { name ->
+            assertFailsWith<UsageException>(name) { Topics.checkName(name) }
+        }
+        Topics.checkName("home lab")
     }
 
     @Test

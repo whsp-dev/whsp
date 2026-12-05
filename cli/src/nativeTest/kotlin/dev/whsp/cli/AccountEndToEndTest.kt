@@ -22,7 +22,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** `login`, `whoami` and `logout` against a real whsp server with the test playing the browser. */
+/** `login`, `topics`, `pub` and `sub` by name, and `logout`, against a real whsp server with the test playing the browser. */
 class AccountEndToEndTest {
     /** A browser that hands the page `whsp login` opens to the test. */
     private class FakeBrowser : Browser {
@@ -99,6 +99,141 @@ class AccountEndToEndTest {
     }
 
     @Test
+    fun `topics added from the cli publish and subscribe by name`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            val add = runCli(http, "topics", "add", "alerts", env = env)
+            assertEquals(ExitCode.OK, add.code, add.err.joinToString("\n"))
+            assertTrue(add.out.last().startsWith("whsp_pub_"))
+            assertEquals(listOf("alerts"), web.vault().second.topics.map { it.name }, "the browser sees the cli's topic")
+
+            val list = runCli(http, "topics", env = env)
+            assertTrue(list.out[0].startsWith("NAME"))
+            assertTrue(list.out[1].startsWith("alerts"))
+            assertFalse(list.out.joinToString("\n").contains("whsp_sec_"), "secret keys only with --keys")
+            val keys = runCli(http, "topics", "list", "--keys", env = env)
+            assertTrue(keys.out[1].contains("whsp_sec_"))
+            assertTrue(keys.err.single().contains("secret keys"))
+
+            assertEquals(ExitCode.OK, runCli(http, "pub", "ALERTS", "--title", "Disk", "91% full", env = env).code)
+            val sub = runCli(http, "sub", "alerts", "--once", "--json", env = env)
+            assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
+            val line = Json.parseToJsonElement(sub.out.single()).jsonObject
+            assertEquals("alerts", line.getValue("topic").jsonPrimitive.content)
+            assertEquals("91% full", line.getValue("body").jsonPrimitive.content)
+
+            val missing = runCli(http, "pub", "nope", "hi", env = env)
+            assertEquals(ExitCode.REFUSED, missing.code)
+            assertTrue(missing.err.single().contains("no topic called 'nope'"))
+        }
+    }
+
+    @Test
+    fun `sub with no topic follows every unmuted topic and says which each message is from`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            listOf("alerts", "backups").forEach { assertEquals(ExitCode.OK, runCli(http, "topics", "add", it, env = env).code) }
+            assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", "stored", env = env).code)
+
+            val console = RecordingConsole()
+            val run = coroutineScope {
+                val sub = async { runCli(http, "sub", "--limit", "2", env = env, console = console) }
+                withTimeout(10_000) { while (console.out.isEmpty()) delay(10) }
+                assertEquals(ExitCode.OK, runCli(http, "pub", "backups", "live", env = env).code)
+                withTimeout(10_000) { sub.await() }
+            }
+            assertEquals(ExitCode.OK, run.code, run.err.joinToString("\n"))
+            assertTrue(run.out[0].endsWith("  alerts | stored"), run.out[0])
+            assertTrue(run.out[1].endsWith("  backups | live"), run.out[1])
+        }
+    }
+
+    @Test
+    fun `a topic added while another device writes the vault is retried and keeps both`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            // The browser writes the vault between the cli's read and its write, once: the cli's first write meets 409.
+            var raced = 0
+            val racing = HttpClient { configureWhsp() }
+            racing.plugin(HttpSend).intercept { request ->
+                if (raced == 0 && request.method == HttpMethod.Put && request.url.buildString().substringBefore('?').endsWith("/v1/account/vault")) {
+                    raced++
+                    web.addTopic("from-web")
+                }
+                execute(request)
+            }
+            try {
+                val add = runCli(racing, "topics", "add", "from-cli", env = env)
+                assertEquals(ExitCode.OK, add.code, add.err.joinToString("\n"))
+            } finally {
+                racing.close()
+            }
+            assertEquals(1, raced)
+            assertEquals(listOf("from-web", "from-cli"), web.vault().second.topics.map { it.name })
+        }
+    }
+
+    @Test
+    fun `a vault that keeps changing gives up after a bounded number of tries`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            var raced = 0
+            val racing = HttpClient { configureWhsp() }
+            racing.plugin(HttpSend).intercept { request ->
+                if (request.method == HttpMethod.Put &&
+                    request.url.buildString().substringBefore('?').endsWith("/v1/account/vault")
+                ) {
+                    web.addTopic("web-${raced++}")
+                }
+                execute(request)
+            }
+            val add = try {
+                runCli(racing, "topics", "add", "from-cli", env = env)
+            } finally {
+                racing.close()
+            }
+            assertEquals(ExitCode.REFUSED, add.code)
+            assertTrue(add.err.single().contains("kept changing"), add.err.single())
+            assertEquals(Vault.MAX_TRIES, raced)
+        }
+    }
+
+    @Test
+    fun `rm asks first and removes only on yes`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+
+            val no = runCli(http, "topics", "rm", "alerts", env = env, stdin = "n\n")
+            assertEquals(ExitCode.REFUSED, no.code)
+            assertTrue(no.err.first().startsWith("Remove 'alerts'"))
+            assertEquals(1, web.vault().second.topics.size)
+
+            assertEquals(ExitCode.OK, runCli(http, "topics", "rm", "alerts", env = env, stdin = "y\n").code)
+            assertEquals(0, web.vault().second.topics.size)
+
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "backups", env = env).code)
+            val yes = runCli(http, "topics", "rm", "backups", "--yes", env = env)
+            assertEquals(ExitCode.OK, yes.code)
+            assertTrue(yes.err.isEmpty())
+            assertEquals(0, web.vault().second.topics.size)
+        }
+    }
+
+    @Test
     fun `logout revokes the token on the server and deletes the session`() = withRelay { http, relay ->
         withTempDir { dir ->
             val env = configEnv(dir)
@@ -115,6 +250,22 @@ class AccountEndToEndTest {
 
             assertEquals(ExitCode.REFUSED, runCli(http, "whoami", env = env).code)
             assertEquals(listOf("whsp: not signed in"), runCli(http, "logout", env = env).err)
+        }
+    }
+
+    @Test
+    fun `a revoked token tells the user to sign in again`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            val session = cliJson.decodeFromString<Session>(readText("$dir/whsp/session.json"))
+            AccountClient(http, session.serverUrl).logout(session.token)
+
+            val run = runCli(http, "topics", env = env)
+            assertEquals(ExitCode.REFUSED, run.code)
+            assertTrue(run.err.single().contains("(invalid_token): run 'whsp logout', then 'whsp login'"), run.err.single())
+            assertEquals(ExitCode.OK, runCli(http, "logout", env = env).code, "logout of a revoked token just deletes the file")
         }
     }
 }

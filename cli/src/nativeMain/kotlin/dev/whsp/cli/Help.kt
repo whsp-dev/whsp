@@ -9,6 +9,7 @@ object Help {
         "login" -> LOGIN
         "logout" -> LOGOUT
         "whoami" -> WHOAMI
+        "topics" -> TOPICS
         else -> null
     }
 
@@ -24,18 +25,23 @@ object Help {
 
         Usage:
           whsp login                      Sign this device in, approving it in your browser
+          whsp topics [add|rm <name>]     List, add or remove your topics
+          whsp pub <topic> [message]      Seal and send a notification
+          whsp sub [<topic>]              Read notifications, then wait for more
           whsp whoami                     Show who this device is signed in as
           whsp logout                     Sign this device out
+
+        Without an account, on keys alone:
           whsp keygen                     Make a new topic's keys
-          whsp pub --pub <key> [message]  Seal and send a notification
-          whsp sub --sec <key>            Read a topic's notifications, then wait for more
+          whsp pub --pub <key> [message]  Send with a topic's publish key
+          whsp sub --sec <key>            Read with a topic's secret key
 
         Run 'whsp <command> --help' for a command's options.
 
         Environment:
-          WHSP_SERVER    The server (default https://whsp.dev); --server overrides it
-          WHSP_PUB_KEY   The publish key, for pub
-          WHSP_SEC_KEY   The secret key, for sub
+          WHSP_SERVER    The server for login and raw keys (default https://whsp.dev); --server overrides it
+          WHSP_PUB_KEY   The publish key, for pub without a topic name
+          WHSP_SEC_KEY   The secret key, for sub without a topic name
 
         $EXIT_CODES
     """.trimIndent()
@@ -50,14 +56,16 @@ object Help {
     """.trimIndent()
 
     val PUB = """
-        Usage: whsp pub --pub <whsp_pub_...> [options] [message]
+        Usage: whsp pub <topic> [options] [message]
+               whsp pub --pub <whsp_pub_...> [options] [message]
 
-        Seals a notification with the topic's publish key and sends the ciphertext to the relay. With no message argument, the
-        message is read from standard input.
+        Seals a notification with the topic's publish key and sends the ciphertext to the relay. The topic is one of yours by name
+        (see 'whsp topics'), or any topic by its publish key, with no sign-in needed. With no message argument, the message is
+        read from standard input.
 
         Options:
-          --pub <key>           The topic's publish key (or WHSP_PUB_KEY)
-          --server <url>        The relay (or WHSP_SERVER; default https://whsp.dev)
+          --pub <key>           The topic's publish key (or WHSP_PUB_KEY), instead of a name
+          --server <url>        With a key: the relay (or WHSP_SERVER; default https://whsp.dev)
           --title <text>        A title
           --priority <p>        1 to 5, or min, low, default, high, max (default 3)
           --tag <tag>           A tag; repeat it, or separate tags with commas
@@ -67,24 +75,26 @@ object Help {
         $KEYS_IN_ENV
 
         Examples:
-          whsp pub --title "Deploy" --tag ci "Release v1.0 is live"
-          df -h / | whsp pub --priority high --title "Disk"
+          whsp pub alerts --title "Deploy" --tag ci "Release v1.0 is live"
+          df -h / | whsp pub alerts --priority high --title "Disk"
 
         $EXIT_CODES
     """.trimIndent()
 
     val SUB = """
-        Usage: whsp sub --sec <whsp_sec_...> [options]
+        Usage: whsp sub [<topic>] [options]
+               whsp sub --sec <whsp_sec_...> [options]
 
-        Prints the topic's stored messages, then waits for new ones, opening each with the secret key on this machine. A dropped
-        connection is retried. Stop it with Ctrl-C.
+        Prints a topic's stored messages, then waits for new ones, opening each with the secret key on this machine. Name one of
+        your topics, or none to follow every topic that isn't muted, each message saying which topic it's from; or give any
+        topic's secret key, with no sign-in needed. A dropped connection is retried. Stop it with Ctrl-C.
 
         Options:
-          --sec <key>       The topic's secret key (or WHSP_SEC_KEY)
-          --server <url>    The relay (or WHSP_SERVER; default https://whsp.dev)
+          --sec <key>       The topic's secret key (or WHSP_SEC_KEY), instead of a name
+          --server <url>    With a key: the relay (or WHSP_SERVER; default https://whsp.dev)
           --once            Print the stored messages and exit, without waiting for more
           --limit <n>       Exit after n messages, stored ones included
-          --json            One JSON object per message and line, for scripts
+          --json            One JSON object per message and line, for scripts; a topic by name adds its "topic"
 
         $KEYS_IN_ENV
 
@@ -119,5 +129,22 @@ object Help {
         Usage: whsp whoami
 
         Shows the email, server and device name this device is signed in with. It never shows the session's token or keys.
+    """.trimIndent()
+
+    val TOPICS = """
+        Usage: whsp topics [list] [--keys]
+               whsp topics add <name>
+               whsp topics rm <name> [--yes]
+
+        Your topics, kept in your encrypted vault and synced to your other devices. 'list' (the default) shows each one's name,
+        topic id and publish key; 'add' makes a topic and its keys; 'rm' removes one, asking first.
+
+        Options:
+          --keys    Also show the secret keys, which read every message: keep that output to yourself
+          --yes     Remove without asking
+
+        Give publishers only a topic's publish key: it can send to the topic but not read it.
+
+        $EXIT_CODES
     """.trimIndent()
 }

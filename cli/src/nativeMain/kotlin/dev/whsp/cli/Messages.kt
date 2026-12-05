@@ -3,14 +3,19 @@ package dev.whsp.cli
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.RelayMessage
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** A message as `whsp sub` prints it: the relay's envelope fields beside the payload it opened. `--json` prints one per line. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class OpenedMessage(
     val id: String,
     @SerialName("topic_id") val topicId: String,
+    /** The vault topic's name, when it was read by name; left out of the JSON for a raw key. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val topic: String? = null,
     @SerialName("created_at_ms") val createdAtMs: Long,
     val title: String?,
     val body: String,
@@ -25,13 +30,14 @@ data class OpenedMessage(
     /**
      * Readable lines: the time, the priority when it isn't the default, the title, the body's first line and the tags; then the rest
      * of the body, the click URL and the actions, indented. Control characters are replaced, so a publisher can't send escape
-     * sequences to the subscriber's terminal.
+     * sequences to the subscriber's terminal. [labelled] puts the topic's name after the time, for a run that follows several.
      */
-    fun toPlainLines(formatTime: (Long) -> String): List<String> {
+    fun toPlainLines(labelled: Boolean = false, formatTime: (Long) -> String): List<String> {
         val bodyLines = body.lines().map(::printable)
         val header = buildString {
             append(formatTime(createdAtMs))
             append("  ")
+            if (labelled && topic != null) append(printable(topic)).append(" | ")
             Priority.nameOf(priority).takeIf { priority != Priority.DEFAULT }?.let { append("[$it] ") }
             title?.takeIf { it.isNotBlank() }?.let { append(printable(it)).append(": ") }
             append(bodyLines.first())
@@ -46,9 +52,10 @@ data class OpenedMessage(
     }
 
     companion object {
-        fun of(message: RelayMessage, payload: NotificationPayload) = OpenedMessage(
+        fun of(message: RelayMessage, payload: NotificationPayload, topic: String? = null) = OpenedMessage(
             id = message.id,
             topicId = message.topicId,
+            topic = topic,
             createdAtMs = message.createdAtMs,
             title = payload.title,
             body = payload.body,

@@ -22,28 +22,41 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
         val OPTIONS = setOf("pub", "server", "title", "priority", "tag", "click", "action")
         private const val MAX_ACTIONS = 3
 
-        /** Checks the command line; the body is the one positional, or stdin when there is none. */
-        suspend fun parse(args: Args, env: (String) -> String?, input: Input, nowMs: Long): PublishRequest {
+        private const val KEY_HINT = "give the topic's publish key: --pub <whsp_pub_...>, or set $ENV_PUB_KEY"
+
+        /**
+         * Checks the command line. With a publish key (`--pub` or [ENV_PUB_KEY]) the one positional is the message; without one the
+         * first names a topic in the signed-in account's vault and the second is the message. Either way, no message means stdin.
+         */
+        suspend fun parse(args: Args, env: (String) -> String?, input: Input, nowMs: Long, topics: TopicSource = NoTopics): PublishRequest {
             val key = (args.single("pub") ?: env(ENV_PUB_KEY)?.takeIf { it.isNotBlank() })?.trim()
-                ?: throw UsageException("give the topic's publish key: --pub <whsp_pub_...>, or set $ENV_PUB_KEY")
-            val topicId = topicIdOfPublicKey(key)
+            if (key != null) return PublishRequest(serverUrl(args, env), key, topicIdOfPublicKey(key), payload(args, args.positionals, input, nowMs))
+
+            val session = topics.session(KEY_HINT)
+            checkNoServer(args, session)
+            val name = args.positionals.firstOrNull() ?: throw UsageException("name the topic: whsp pub <topic> [message]; 'whsp topics' lists them")
+            val payload = payload(args, args.positionals.drop(1), input, nowMs)
+            val topic = topics.read(session).require(name)
+            return PublishRequest(session.serverUrl, topic.publicKey, topic.topicId, payload)
+        }
+
+        private fun payload(args: Args, message: List<String>, input: Input, nowMs: Long): NotificationPayload {
             val actions = args.all("action").map(::parseAction)
             if (actions.size > MAX_ACTIONS) throw UsageException("at most $MAX_ACTIONS actions")
-            val payload = NotificationPayload(
+            return NotificationPayload(
                 title = args.single("title")?.takeIf { it.isNotBlank() },
-                body = body(args, input),
+                body = body(message, input),
                 priority = args.single("priority")?.let(::parsePriority) ?: Priority.DEFAULT,
                 tags = args.all("tag").flatMap { it.split(',') }.map { it.trim() }.filter { it.isNotEmpty() },
                 clickUrl = args.single("click")?.let { checkUrl("--click", it) },
                 actions = actions,
                 sentAtMs = nowMs,
             )
-            return PublishRequest(serverUrl(args, env), key, topicId, payload)
         }
 
-        private fun body(args: Args, input: Input): String {
-            if (args.positionals.size > 1) throw UsageException("quote the message as one argument: whsp pub \"two words\"")
-            val body = args.positionals.firstOrNull()
+        private fun body(message: List<String>, input: Input): String {
+            if (message.size > 1) throw UsageException("quote the message as one argument: whsp pub \"two words\"")
+            val body = message.firstOrNull()
                 ?: if (input.isTerminal) throw UsageException("give the message as an argument, or pipe it in") else input.readAll().trimEnd('\n', '\r')
             if (body.isBlank()) throw UsageException("the message is empty")
             return body

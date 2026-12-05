@@ -1,6 +1,7 @@
 package dev.whsp.cli
 
 import dev.whsp.core.EncryptedVaultRecord
+import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
@@ -9,11 +10,42 @@ import kotlin.coroutines.cancellation.CancellationException
 /** A decrypted vault and the revision it was read at. */
 class VaultSnapshot(val revision: Long, val vault: TopicVault) {
     val topics: List<VaultTopic> get() = vault.topics
+
+    /** The topic called [name] (exactly, else ignoring case), or with that topic id. */
+    fun find(name: String): VaultTopic? {
+        val wanted = name.trim()
+        return topics.firstOrNull { it.name == wanted }
+            ?: topics.filter { it.name.equals(wanted, ignoreCase = true) }.singleOrNull()
+            ?: topics.firstOrNull { it.topicId == wanted }
+    }
+
+    fun require(name: String): VaultTopic = find(name)
+        ?: throw CommandFailure("there's no topic called '${printable(name)}' in your vault: 'whsp topics' lists them")
 }
 
-/** The signed-in account's Topic Vault. It is opened here with the session's `vault_data_key`; the server only ever holds it encrypted. */
-class Vault(private val account: AccountClient, private val session: Session) {
+/**
+ * The signed-in account's Topic Vault. It is opened here with the session's `vault_data_key`; the server only ever holds it
+ * encrypted. [update] writes with `expected_revision` and, when another device wrote first (`409 vault_conflict`), reads the vault
+ * again and reapplies the change, up to [MAX_TRIES] times.
+ */
+class Vault(private val account: AccountClient, private val session: Session, private val nowMs: () -> Long) {
     suspend fun read(): VaultSnapshot = open(account.vault(session.token))
+
+    /** Applies [change] to the latest vault and writes it; [change] may run more than once and returns null to write nothing. */
+    suspend fun update(change: (TopicVault) -> TopicVault?): TopicVault? {
+        repeat(MAX_TRIES) {
+            val current = read()
+            val changed = change(current.vault) ?: return null
+            val encrypted = WhspAccountCrypto.encryptVault(session.vaultKey(), changed.copy(updatedAtMs = nowMs()))
+            try {
+                account.putVault(session.token, PutVaultRequest(expectedRevision = current.revision, encryptedVault = encrypted))
+                return changed
+            } catch (e: ServerRefusal) {
+                if (e.code != VAULT_CONFLICT) throw e
+            }
+        }
+        throw CommandFailure("the vault kept changing on another device while this was saved ($MAX_TRIES tries): try again")
+    }
 
     private suspend fun open(record: EncryptedVaultRecord): VaultSnapshot {
         val vault = try {
@@ -29,9 +61,38 @@ class Vault(private val account: AccountClient, private val session: Session) {
         }
         return VaultSnapshot(record.revision, vault)
     }
+
+    companion object {
+        const val MAX_TRIES = 5
+        const val VAULT_CONFLICT = "vault_conflict"
+    }
 }
 
 private const val REPLACEMENT = '�'
 
 /** [text] with control characters replaced, so a name from the vault or the command line can't send escapes to the terminal. */
 internal fun printable(text: String): String = text.map { if (it == '\t' || !it.isISOControl()) it else REPLACEMENT }.joinToString("")
+
+/** Where `pub` and `sub` find the topics they're given by name: the vault of the account signed in on this device. */
+interface TopicSource {
+    /** The session, read from this device; a [UsageException] that starts with [keyHint] when no one is signed in. */
+    fun session(keyHint: String): Session
+
+    suspend fun read(session: Session): VaultSnapshot
+}
+
+/** No one signed in: only raw keys work. */
+object NoTopics : TopicSource {
+    override fun session(keyHint: String): Session = throw notSignedIn(keyHint)
+
+    override suspend fun read(session: Session): VaultSnapshot = throw CommandFailure("not signed in: run 'whsp login'")
+}
+
+internal fun notSignedIn(keyHint: String) = UsageException("$keyHint; or run 'whsp login' to use your topics by name")
+
+/** Topics by name go to the server the session is on; `--server` belongs with a raw key. */
+internal fun checkNoServer(args: Args, session: Session) {
+    if (args.single("server") != null) {
+        throw UsageException("--server goes with a key: topics by name are on the server you signed in to, ${session.server}")
+    }
+}
