@@ -25,9 +25,6 @@ object SystemBrowser : Browser {
         val command = browserCommand() ?: return
         system("$command ${shellQuoted(url)} </dev/null >/dev/null 2>&1 &")
     }
-
-    /** [text] as one shell word, whatever it holds. */
-    internal fun shellQuoted(text: String): String = "'" + text.replace("'", "'\\''") + "'"
 }
 
 /**

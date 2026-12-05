@@ -16,7 +16,7 @@ class CliTest {
     fun `no command prints the usage to stderr and exits two`() = runTest {
         val run = runCli(offline)
         assertEquals(ExitCode.USAGE, run.code)
-        assertTrue(run.err.joinToString("\n").contains("whsp keygen"))
+        assertTrue(run.err.joinToString("\n").contains("whsp login"))
     }
 
     @Test

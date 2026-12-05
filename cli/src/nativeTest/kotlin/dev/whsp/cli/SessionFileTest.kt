@@ -98,7 +98,7 @@ class SessionFileTest {
 
     @Test
     fun `shell quoting keeps a url one word`() {
-        assertEquals("'https://example.com/a?b=c#d'", SystemBrowser.shellQuoted("https://example.com/a?b=c#d"))
-        assertEquals("'it'\\''s; rm -rf /'", SystemBrowser.shellQuoted("it's; rm -rf /"))
+        assertEquals("'https://example.com/a?b=c#d'", shellQuoted("https://example.com/a?b=c#d"))
+        assertEquals("'it'\\''s; rm -rf /'", shellQuoted("it's; rm -rf /"))
     }
 }

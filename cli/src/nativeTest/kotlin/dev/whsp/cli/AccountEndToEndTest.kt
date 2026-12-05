@@ -108,16 +108,20 @@ class AccountEndToEndTest {
 
             val add = runCli(http, "topics", "add", "alerts", env = env)
             assertEquals(ExitCode.OK, add.code, add.err.joinToString("\n"))
-            assertTrue(add.out.last().startsWith("whsp_pub_"))
+            assertTrue(add.out.single().startsWith("Added 'alerts' (topic "), add.out.single())
             assertEquals(listOf("alerts"), web.vault().second.topics.map { it.name }, "the browser sees the cli's topic")
 
             val list = runCli(http, "topics", env = env)
             assertTrue(list.out[0].startsWith("NAME"))
             assertTrue(list.out[1].startsWith("alerts"))
             assertFalse(list.out.joinToString("\n").contains("whsp_sec_"), "secret keys only with --keys")
-            val keys = runCli(http, "topics", "list", "--keys", env = env)
-            assertTrue(keys.out[1].contains("whsp_sec_"))
-            assertTrue(keys.err.single().contains("secret keys"))
+            val publisher = runCli(http, "topics", "key", "alerts", env = env)
+            assertEquals(listOf("WHSP_SERVER=${relay.url}"), publisher.out.filter { it.startsWith("WHSP_SERVER=") })
+            assertTrue(publisher.out.last().startsWith("WHSP_PUB_KEY=whsp_pub_"), publisher.out.last())
+            assertFalse(publisher.out.joinToString("\n").contains("whsp_sec_"))
+            val reader = runCli(http, "topics", "key", "alerts", "--secret", env = env)
+            assertTrue(reader.out.last().startsWith("WHSP_SEC_KEY=whsp_sec_"), reader.out.last())
+            assertTrue(reader.err.single().contains("reads every message"))
 
             assertEquals(ExitCode.OK, runCli(http, "pub", "ALERTS", "--title", "Disk", "91% full", env = env).code)
             val sub = runCli(http, "sub", "alerts", "--once", "--json", env = env)
@@ -267,6 +271,25 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.REFUSED, run.code)
             assertTrue(run.err.single().contains("(invalid_token): run 'whsp logout', then 'whsp login'"), run.err.single())
             assertEquals(ExitCode.OK, runCli(http, "logout", env = env).code, "logout of a revoked token just deletes the file")
+        }
+    }
+
+    @Test
+    fun `a machine given one topic's keys publishes and reads with no session`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = configEnv(dir)).code)
+            fun envOf(run: CliRun) = run.out.filter { '=' in it && !it.startsWith("#") }.associate { it.substringBefore('=') to it.substringAfter('=') }
+            val publisher = envOf(runCli(http, "topics", "key", "alerts", env = configEnv(dir)))
+            val reader = envOf(runCli(http, "topics", "key", "alerts", "--secret", env = configEnv(dir)))
+
+            withTempDir { elsewhere ->
+                assertEquals(ExitCode.OK, runCli(http, "pub", "from cron", env = publisher + configEnv(elsewhere)).code)
+                val sub = runCli(http, "sub", "--once", env = reader + configEnv(elsewhere))
+                assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
+                assertTrue(sub.out.single().endsWith("  from cron"), sub.out.single())
+            }
         }
     }
 

@@ -23,7 +23,7 @@ object Help {
     val MAIN = """
         whsp: end-to-end encrypted push notifications. The relay only ever sees ciphertext.
 
-        Usage:
+        Your devices sign in and hold every topic:
           whsp login                      Sign this device in, approving it in your browser
           whsp topics [add|rm <name>]     List, add or remove your topics
           whsp pub <topic> [message]      Seal and send a notification
@@ -31,17 +31,17 @@ object Help {
           whsp whoami                     Show who this device is signed in as
           whsp logout                     Sign this device out
 
-        Without an account, on keys alone:
-          whsp keygen                     Make a new topic's keys
-          whsp pub --pub <key> [message]  Send with a topic's publish key
-          whsp sub --sec <key>            Read with a topic's secret key
+        A machine that only sends to one topic, or only reads it, gets that topic's key instead of a sign-in:
+          whsp topics key <topic>         Print a topic's publish key (--secret: its secret key) as an env file
+          whsp pub --pub <key> [message]  Send with a publish key: it can't read the topic
+          whsp sub --sec <key>            Read with a secret key
 
         Run 'whsp <command> --help' for a command's options.
 
         Environment:
-          WHSP_SERVER    The server for login and raw keys (default https://whsp.dev); --server overrides it
-          WHSP_PUB_KEY   The publish key, for pub without a topic name
-          WHSP_SEC_KEY   The secret key, for sub without a topic name
+          WHSP_SERVER    The server for login and keys (default https://whsp.dev); --server overrides it
+          WHSP_PUB_KEY   A publish key, for pub without a topic name
+          WHSP_SEC_KEY   A secret key, for sub without a topic name
 
         $EXIT_CODES
     """.trimIndent()
@@ -49,10 +49,9 @@ object Help {
     val KEYGEN = """
         Usage: whsp keygen
 
-        Makes a new topic: its publish key (whsp_pub_...), its secret key (whsp_sec_...) and its topic id. Standard output is an env
-        file of WHSP_PUB_KEY and WHSP_SEC_KEY, so 'whsp keygen > alerts.env' keeps them.
-
-        Give publishers only the publish key: it can send to the topic but not read it. The secret key reads every message.
+        Makes a topic outside any account: its publish key (whsp_pub_...), its secret key (whsp_sec_...) and its topic id, as an
+        env file of WHSP_PUB_KEY and WHSP_SEC_KEY ('whsp keygen > alerts.env'). Nothing keeps these keys but that file: no other
+        device has them, and nothing recovers them. Prefer 'whsp topics add', which keeps a topic in your vault.
     """.trimIndent()
 
     val PUB = """
@@ -60,8 +59,8 @@ object Help {
                whsp pub --pub <whsp_pub_...> [options] [message]
 
         Seals a notification with the topic's publish key and sends the ciphertext to the relay. The topic is one of yours by name
-        (see 'whsp topics'), or any topic by its publish key, with no sign-in needed. With no message argument, the message is
-        read from standard input.
+        (see 'whsp topics'), or one topic by its publish key, with no sign-in. With no message argument, the message is read from
+        standard input.
 
         Options:
           --pub <key>           The topic's publish key (or WHSP_PUB_KEY), instead of a name
@@ -87,8 +86,8 @@ object Help {
                whsp sub --sec <whsp_sec_...> [options]
 
         Prints a topic's stored messages, then waits for new ones, opening each with the secret key on this machine. Name one of
-        your topics, or none to follow every topic that isn't muted, each message saying which topic it's from; or give any
-        topic's secret key, with no sign-in needed. A dropped connection is retried. Stop it with Ctrl-C.
+        your topics, or none to follow every topic that isn't muted, each message saying which topic it's from; or give one
+        topic's secret key, with no sign-in. A dropped connection is retried. Stop it with Ctrl-C.
 
         Options:
           --sec <key>       The topic's secret key (or WHSP_SEC_KEY), instead of a name
@@ -135,18 +134,22 @@ object Help {
     """.trimIndent()
 
     val TOPICS = """
-        Usage: whsp topics [list] [--keys]
+        Usage: whsp topics [list]
+               whsp topics key <name> [--secret]
                whsp topics add <name>
                whsp topics rm <name> [--yes]
 
         Your topics, kept in your encrypted vault and synced to your other devices. 'list' (the default) shows each one's name,
         topic id and publish key; 'add' makes a topic and its keys; 'rm' removes one, asking first.
 
-        Options:
-          --keys    Also show the secret keys, which read every message: keep that output to yourself
-          --yes     Remove without asking
+        'key' prints one topic's key as an env file, for a machine that should only send to that topic or only read it, so it
+        needs no sign-in (which would open every topic):
+          whsp topics key alerts > publisher.env           Its publish key: sends, can't read
+          whsp topics key alerts --secret > reader.env     Its secret key: reads every message
 
-        Give publishers only a topic's publish key: it can send to the topic but not read it.
+        Options:
+          --secret  With key: the secret key instead of the publish key
+          --yes     With rm: remove without asking
 
         $EXIT_CODES
     """.trimIndent()

@@ -4,43 +4,56 @@ import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 
 /**
- * `whsp topics`: lists, adds and removes the topics in the signed-in account's vault. Secret keys are shown only with `--keys`. A
- * change is written with `expected_revision`, so one made on another device at the same time is kept, not overwritten ([Vault]).
+ * `whsp topics`: lists, adds and removes the topics in the signed-in account's vault, and hands one topic's key to a machine that
+ * should only send to it or only read it (`key`). A change is written with `expected_revision`, so one made on another device at
+ * the same time is kept, not overwritten ([Vault]).
  */
-class Topics(private val vault: Vault, private val console: Console, private val input: Input, private val nowMs: () -> Long) {
+class Topics(private val vault: Vault, private val server: String, private val console: Console, private val input: Input, private val nowMs: () -> Long) {
     suspend fun run(args: Args): Int {
         val action = args.positionals.firstOrNull() ?: "list"
         val rest = args.positionals.drop(1)
         return when (action) {
             "list", "ls" -> {
                 if (rest.isNotEmpty()) throw UsageException("topics list takes no names")
-                list(args.has("keys"))
+                list()
             }
+            "key" -> key(nameArgument(rest, "key"), args.has("secret"))
             "add" -> add(nameArgument(rest, "add"))
             "rm", "remove" -> remove(nameArgument(rest, "rm"), args.has("yes"))
-            else -> throw UsageException("topics takes list, add <name> or rm <name>, not '$action'")
+            else -> throw UsageException("topics takes list, key <name>, add <name> or rm <name>, not '$action'")
         }
     }
 
-    private suspend fun list(withKeys: Boolean): Int {
+    private suspend fun list(): Int {
         val topics = vault.read().topics
         if (topics.isEmpty()) {
             console.err("No topics yet: add one with 'whsp topics add <name>'.")
             return ExitCode.OK
         }
-        if (withKeys) console.err("whsp: secret keys read every message on their topic: keep this output out of logs, chats and screen shares.")
-        val header = listOfNotNull("NAME", "TOPIC ID", "PUBLISH KEY", "SECRET KEY".takeIf { withKeys })
-        val rows = topics.map { topic ->
-            listOfNotNull(
-                printable(topic.name) + if (topic.muted) " (muted)" else "",
-                topic.topicId,
-                topic.publicKey,
-                topic.privateKey.takeIf { withKeys },
-            )
-        }
+        val header = listOf("NAME", "TOPIC ID", "PUBLISH KEY")
+        val rows = topics.map { topic -> listOf(printable(topic.name) + if (topic.muted) " (muted)" else "", topic.topicId, topic.publicKey) }
         val widths = header.indices.map { column -> (rows + listOf(header)).maxOf { it[column].length } }
         (listOf(header) + rows).forEach { row ->
             console.out(row.mapIndexed { i, cell -> if (i == row.lastIndex) cell else cell.padEnd(widths[i]) }.joinToString("  "))
+        }
+        return ExitCode.OK
+    }
+
+    /**
+     * One topic's key as an env file, for a machine that should only send to it (the publish key) or only read it (`--secret`): `pub`
+     * and `sub` read these variables, so that machine needs no session, which would open every topic.
+     */
+    private suspend fun key(name: String, secret: Boolean): Int {
+        val topic = vault.read().require(name)
+        val label = printable(topic.name)
+        console.out("# whsp topic $label (${topic.topicId})")
+        console.out("$ENV_SERVER=$server")
+        if (secret) {
+            console.out("$ENV_SEC_KEY=${topic.privateKey}")
+            console.err("whsp: this key reads every message on '$label': give it only to a machine that should read them.")
+        } else {
+            console.out("$ENV_PUB_KEY=${topic.publicKey}")
+            console.err("Give this to whatever sends to '$label': it can publish to the topic but not read it.")
         }
         return ExitCode.OK
     }
@@ -54,8 +67,8 @@ class Topics(private val vault: Vault, private val console: Console, private val
             }
             VaultChange.Add(topic)
         }
-        console.out("Added '$name' (topic ${topic.topicId}). Its publish key, for whatever sends to it:")
-        console.out(topic.publicKey)
+        console.out("Added '$name' (topic ${topic.topicId})")
+        console.err("For whatever sends to it: whsp topics key ${shellQuoted(name)} > $ENV_FILE_HINT")
         return ExitCode.OK
     }
 
@@ -84,7 +97,8 @@ class Topics(private val vault: Vault, private val console: Console, private val
     }
 
     companion object {
-        val FLAGS = setOf("keys", "yes")
+        val FLAGS = setOf("secret", "yes")
+        private const val ENV_FILE_HINT = "publisher.env"
         private const val MAX_NAME = 64
         private const val KEY_PREFIX = "whsp_"
 

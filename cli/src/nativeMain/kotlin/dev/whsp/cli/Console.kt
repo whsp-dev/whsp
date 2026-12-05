@@ -72,3 +72,6 @@ object StdInput : Input {
     private const val MAX_LINE = 1024
     private const val NEWLINE = '\n'.code.toByte()
 }
+
+/** [text] as one shell word, whatever it holds. */
+internal fun shellQuoted(text: String): String = "'" + text.replace("'", "'\\''") + "'"

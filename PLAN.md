@@ -15,6 +15,11 @@ accounts, recovery and topics.
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
   by the web app's type tests.
 
+### CLI
+
+- [ ] **C6** Remove `whsp keygen` once `/app/pair` (W5) lets the CLI sign in, unless anonymous topics stay: it makes a
+  topic no account holds. Kept until then, because without the approval page it is the only way to try the CLI.
+
 ### Web
 
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.

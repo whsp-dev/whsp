@@ -108,7 +108,7 @@ class Cli(
         "topics" to { rest ->
             val args = Args.parse(rest, options = emptySet(), Topics.FLAGS)
             val session = sessionFile.read() ?: throw CommandFailure("not signed in: run 'whsp login'")
-            Topics(vault(session), console, input, nowMs).run(args)
+            Topics(vault(session), session.server, console, input, nowMs).run(args)
         },
     )
 

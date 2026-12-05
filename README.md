@@ -45,7 +45,7 @@ scripts/lint.sh
 # Terminal 1 — start local relay (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
 ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
 
-# Terminal 2 — make a topic: an env file of its publish and secret keys
+# Terminal 2 — make a topic outside any account (until the web app's /app/pair lets `whsp login` sign in: then `whsp topics add`)
 alias whsp=./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe
 whsp keygen > alerts.env
 set -a; . ./alerts.env; set +a
@@ -91,34 +91,37 @@ than about 30 s apart can fail with `EADDRINUSE` until the server binds with `re
 ## CLI
 
 ```text
-whsp login [--server <url>] [--name <device>]  Sign this device in, approving it in your browser
-whsp whoami                                    The email, server and device this one is signed in as
-whsp logout                                    Revoke this device's token and delete its session
-whsp topics [list] [--keys]                    Your topics: names, topic ids, publish keys
-whsp topics add <name> | rm <name> [--yes]     Add a topic (with new keys) or remove one
-whsp pub <topic> [msg]                         Seal and send a notification; no msg reads stdin
-whsp sub [<topic>]                             Print stored messages, then stream new ones
+whsp login [--server <url>] [--name <device>]            Sign this device in, approving it in your browser
+whsp whoami                                              The email, server and device this one is signed in as
+whsp logout                                              Revoke this device's token and delete its session
+whsp topics [list]                                       Your topics: names, topic ids, publish keys
+whsp topics add <name> | rm <name> [--yes]               Add a topic (with new keys) or remove one
+whsp topics key <name> [--secret]                        One topic's key as an env file, for a machine to use
+whsp pub <topic> [msg]                                   Seal and send a notification; no msg reads stdin
+whsp sub [<topic>]                                       Print stored messages, then stream new ones
 
-whsp keygen                                    Make a topic's keys without an account (an env file on stdout)
-whsp pub --pub <whsp_pub_...> [msg]            Send with a publish key, no sign-in needed
-whsp sub --sec <whsp_sec_...>                  Read with a secret key, no sign-in needed
+whsp pub --pub <whsp_pub_...> [msg]                      Send with one topic's publish key, no sign-in
+whsp sub --sec <whsp_sec_...>                            Read with one topic's secret key, no sign-in
+whsp keygen                                              A topic outside any account (an env file on stdout)
 ```
 
+- **Who holds what.** Your own devices sign in, and a session opens every topic. A machine that only sends to one topic (cron,
+  CI, a NAS) gets that topic's publish key, which can send but not read: `whsp topics key alerts > publisher.env`. One that only
+  reads a topic (a box showing alerts) gets its secret key: `whsp topics key alerts --secret > reader.env`. Neither needs a
+  session, which would open everything. `pub` and `sub` read these files' variables (`set -a; . ./publisher.env`).
 - **Signing in:** `whsp login` prints `<server>/app/pair?code=XXXX-XXXX#pub=...` and tries to open it (`--no-browser` doesn't).
   Approve it where you're signed in to the web app, after checking the code matches: the browser seals this device's session and
   your vault key to a key made for this sign-in (docs/PROTOCOL.md §5), so no password is typed in a terminal. The session goes to
   `$XDG_CONFIG_HOME/whsp/session.json`, else `~/.config/whsp/session.json`, in a `0700` directory and readable only by you (`0600`):
   it holds the key to your whole vault. A session file others can read is refused, as ssh refuses a private key; `whsp logout` still
   revokes it. A server that no longer accepts the token (`invalid_token`) means `whsp logout`, then `whsp login`.
-- **Topics** live in your encrypted vault, synced through the server, which can't read it. `whsp topics` shows names, topic ids and
-  publish keys; secret keys only with `--keys` (with a warning on stderr). A change made on another device at the same time is
-  kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app may add,
-  are written back as they were. `rm` asks first unless `--yes`.
+- **Topics** live in your encrypted vault, synced through the server, which can't read it. A change made on another device at the
+  same time is kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app
+  may add, are written back as they were. `rm` asks first unless `--yes`.
 - **By name or by key:** `pub` and `sub` take a topic's name (or its topic id) from your vault, on the server you signed in to.
-  `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). With a key
-  (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) they work on any topic with no session at all. Prefer the variables: a
-  key typed on the command line stays in your shell history. Publishers (CI, cron, servers) need only the publish key, which can
-  send but not read.
+  `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). A key
+  (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) wins over a session. Prefer the variables: a key typed on the command
+  line stays in your shell history.
 - **Server:** for `login` and keys, `--server <url>`, else `WHSP_SERVER`, else `https://whsp.dev`. Topics by name use the
   session's server.
 - **`pub` options:** `--title`, `--priority` (`1`–`5` or `min` `low` `default` `high` `max`), `--tag` (repeat it or separate with
@@ -131,6 +134,7 @@ whsp sub --sec <whsp_sec_...>                  Read with a secret key, no sign-i
   can't open is skipped with a note on stderr. A dropped connection is retried.
 - **Messages are kept for a while, not forever:** the relay holds each one until its `--ttl` runs out (and a topic's newest `200`),
   whether or not it was delivered, so a device that was offline catches up when it reconnects.
+- **`keygen`** makes a topic no account holds: only the file it writes has its keys. Prefer `whsp topics add`.
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 
