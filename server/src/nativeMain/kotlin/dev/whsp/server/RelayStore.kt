@@ -1,6 +1,7 @@
 package dev.whsp.server
 
 import dev.whsp.core.LiveEvent
+import dev.whsp.core.MessagePage
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.RemovedEvent
@@ -208,6 +209,27 @@ class RelayStore(
     suspend fun sync(accountId: String, since: Long, limit: Int): SyncPage = mutex.withLock {
         val upTo = requireCursor(accountId, since)
         readChanges(accountId, since, upTo, limit.coerceIn(1, WhspProtocol.MAX_SYNC_PAGE))
+    }
+
+    /**
+     * One page of [accountId]'s stored messages numbered below [before] (all of them when null), newest first, at most [limit]
+     * (clamped), only [topicId]'s when given (one the account holds) and only those of [minPriority] and above. With it, the account's
+     * newest change number, read with the page, for the client to take deltas from.
+     */
+    suspend fun messages(accountId: String, before: Long?, limit: Int, topicId: String? = null, minPriority: Int = 1): MessagePage = mutex.withLock {
+        val cursor = q.syncState(accountId).executeAsOne().sync_seq
+        val below = before ?: Long.MAX_VALUE
+        val size = limit.coerceIn(1, WhspProtocol.MAX_HISTORY_PAGE)
+        val priority = minPriority.coerceIn(1, 5).toLong()
+        val now = clock.nowMs()
+        val fetch = size + 1L
+        val rows = if (topicId == null) {
+            q.historyPage(accountId, below, priority, now, fetch)
+        } else {
+            requireOwner(accountId, topicId)
+            q.topicHistoryPage(topicId, below, priority, now, fetch)
+        }.executeAsList()
+        MessagePage(rows.take(size).map { it.toNumberedMessage() }, cursor = cursor, more = rows.size > size)
     }
 
     /** The page of [accountId]'s changes after [after], up to [upTo], that an account connection's replay sends next. */

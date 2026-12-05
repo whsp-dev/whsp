@@ -85,10 +85,7 @@ The app can only look like the website if the website's look is written down and
 
 ## Phase S: sync and push on the server
 
-- **S1** delta sync is done: `docs/PROTOCOL.md` §3, Sync.
-- **S1b** History pages (decision 10): `GET /v1/account/messages?before=<seq>&limit=<n>`, newest first, with optional `topic` and
-  `min_priority` filters, returns one page and whether there's more. A new client asks for the first page and the current cursor
-  together, so it never fetches the whole history up front, and deltas carry on from that cursor.
+- **S1** delta sync and **S1b** history pages are done: `docs/PROTOCOL.md` §3, Sync and History.
 - **S2** Devices: `PUT /v1/account/devices/{deviceId}` with `platform`, `push_token`, `name` and `muted_topic_ids`, and `DELETE`;
   revoking a session removes its device (with R9's socket close). Tokens rotate (`onNewToken`) through the same `PUT`.
 - **S3** The FCM sender: on publish, every device of every account holding the topic, except where muted, gets the wake-up of
@@ -141,5 +138,5 @@ The app can only look like the website if the website's look is written down and
 
 ## Order
 
-L1 → L2 → L3 (with L4 on the web) → S1b → S4 → the RS256 check → S2 → S3 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Everything in
+L1 → L2 → L3 (with L4 on the web) → S4 → the RS256 check → S2 → S3 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Everything in
 phase A waits for L3.

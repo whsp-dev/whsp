@@ -78,6 +78,8 @@ class MigrationTest {
             assertEquals(3, q.syncState("acct-1").executeAsOne().sync_seq)
             assertEquals(listOf("msg-2"), q.syncMessages("acct-2", 0, Long.MAX_VALUE, 0, 10).executeAsList().map { it.id })
             assertEquals(0, q.syncState("acct-2").executeAsOne().pruned_seq)
+            // 3: one topic's history, newest first.
+            assertEquals(listOf("msg-3", "msg-1"), q.topicHistoryPage("topic-1", Long.MAX_VALUE, 1, 0, 10).executeAsList().map { it.id })
             assertEquals("approving", q.livePairingByCode("ABCD-EFGH", 0).executeAsOne().status)
         } finally {
             upgraded.close()

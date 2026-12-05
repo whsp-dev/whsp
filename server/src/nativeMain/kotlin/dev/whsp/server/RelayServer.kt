@@ -42,6 +42,7 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -418,6 +419,19 @@ private fun frameType(text: String): String? {
     return type?.takeIf { it.isString }?.content
 }
 
+/** `GET /v1/account/messages` (docs/PROTOCOL.md §3, History). */
+private suspend fun RoutingContext.history(auth: AuthService, relay: RelayStore) {
+    val session = call.session(auth)
+    val params = call.request.queryParameters
+    val before = params["before"]?.let { text ->
+        text.toLongOrNull()?.takeIf { it >= 0 } ?: badRequest("bad_request", "before must be a seq: a whole number from 0")
+    }
+    val topicId = params["topic"]?.also { if (!WhspCrypto.isValidTopicId(it)) badRequest("bad_topic_id", "Invalid topic_id format") }
+    val limit = params.wholeNumber("limit") ?: WhspProtocol.DEFAULT_HISTORY_PAGE
+    val minPriority = params.wholeNumber("min_priority") ?: 1
+    call.respond(relay.messages(session.accountId, before, limit, topicId, minPriority))
+}
+
 /** The query parameter [name] as a whole number; null when absent, `400 bad_request` when it isn't one. */
 private fun Parameters.wholeNumber(name: String): Int? {
     val text = this[name] ?: return null
@@ -459,7 +473,7 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
             call.respond(HttpStatusCode.NoContent)
         }
     }
-    // Its own route, so gzip covers this answer and no others.
+    // Each its own route, so gzip covers these answers and no others.
     route("/v1/account/sync") {
         install(Gzip)
         get {
@@ -469,6 +483,10 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
             val limit = params.wholeNumber("limit") ?: WhspProtocol.DEFAULT_SYNC_PAGE
             call.respond(relay.sync(session.accountId, since, limit))
         }
+    }
+    route("/v1/account/messages") {
+        install(Gzip)
+        get { history(auth, relay) }
     }
     route("/v1/account/vault") {
         get { call.respond(auth.getVault(call.session(auth))) }

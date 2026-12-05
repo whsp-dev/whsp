@@ -56,6 +56,7 @@ For every published `NotificationPayload`:
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
 | `WS /v1/account/ws` | Follow many topics on one connection | The client's first frame names the account and its topics (below); the server replays each topic's stored messages and then streams their live events. With `since`, it follows the whole account by its numbered changes instead ([Sync](#sync)) |
 | `GET /v1/account/sync?since=<seq>&limit=<n>` | An account's changes since a cursor | Bearer. One page of new messages and removals across the account's topics, oldest first, with the next cursor and `more` ([Sync](#sync)) |
+| `GET /v1/account/messages?before=<seq>&limit=<n>&topic=<id>&min_priority=<p>` | An account's stored messages, a page at a time | Bearer. Newest first, with `more` and the account's current cursor ([History](#history)) |
 
 Publishing, reading and subscribing need no session: holding a topic's public or secret key is what lets a machine use it. They do
 need the topic to be registered to an account; anything else is `404 unknown_topic`.
@@ -165,9 +166,29 @@ serve closes the connection with `1008 cursor_expired`, and so does one that run
 `since` replays again from it; one naming topics closes with `1008 bad_request`, as their events would come twice. After a drop,
 `1013 server_busy` included, the client reconnects with the cursor of the last change it applied.
 
-Sync answers are gzipped (`Content-Encoding: gzip`) when the request's `Accept-Encoding` takes gzip and the answer is `1 KB` or
-more; they always say `Vary: Accept-Encoding`. A browser asks for gzip and unpacks it on its own. The account socket's replay isn't
-compressed.
+### History
+
+A client never needs the whole history at once: it reads the newest page, and older ones as the reader scrolls.
+`GET /v1/account/messages?before=<seq>&limit=<n>&topic=<id>&min_priority=<p>` (Bearer) answers one page:
+
+```json
+{"messages":[{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"seq":42}],
+ "cursor":44,"more":true}
+```
+
+- `messages` are the account's stored messages numbered below `before` (the newest when absent), newest first, at most `limit`
+  (`50` when absent, clamped to `1`–`200`). The next older page is asked for with `before` set to the last message's `seq`, so
+  messages arriving or going between pages never shift one: what arrived is newer than the first page, and what went is missing.
+- `more` says whether older messages are left.
+- `topic` keeps one topic's messages (one the account holds: another is `404 unknown_topic`, a malformed one `400 bad_topic_id`);
+  `min_priority` (clamped to `1`–`5`) those of that priority and above. The server sees both, so a filtered list pages the same way.
+- `cursor` is the account's newest change when the page was read ([Sync](#sync)). A new client asks for the first page and gets
+  the cursor with it: deltas from that cursor carry on from the page, so it never fetches the whole history up front.
+- `before` not a whole number from `0`, or `limit` or `min_priority` not a whole number, is `400 bad_request`.
+
+Sync and history answers are gzipped (`Content-Encoding: gzip`) when the request's `Accept-Encoding` takes gzip and the answer is
+`1 KB` or more; both always say `Vary: Accept-Encoding`. A browser asks for gzip and unpacks it on its own. The account socket's
+replay isn't compressed.
 
 ### Errors
 
@@ -181,7 +202,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 
 | Status | Code | When |
 | :--- | :--- | :--- |
-| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), or a query parameter isn't the whole number it should be (`since`, `limit`) |
+| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), or a query parameter isn't the whole number it should be (`since`, `before`, `limit`, `min_priority`) |
 | 400 | `bad_topic_id` | `{topicId}` isn't a topic id |
 | 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
 | 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |

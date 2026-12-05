@@ -136,6 +136,14 @@ data class LivePingFrame(val type: String = TYPE) {
 @Serializable
 data class SyncPage(val changes: List<LiveEvent>, val cursor: Long, val more: Boolean)
 
+/**
+ * One page of an account's stored messages, newest first (`GET /v1/account/messages`), each with its `seq`; [more] says whether
+ * older ones are left, asked for with `before` set to the last one's `seq`. [cursor] is the account's newest change when the page
+ * was read, so a client that starts from this page takes deltas from it and misses nothing.
+ */
+@Serializable
+data class MessagePage(val messages: List<RelayMessage>, val cursor: Long, val more: Boolean)
+
 /** Single topic entry inside a user's client-encrypted Topic Vault. */
 @Serializable
 data class VaultTopic(
@@ -319,5 +327,9 @@ object WhspProtocol {
     /** The most changes one `GET /v1/account/sync` page holds, and how many when the client doesn't say. */
     const val MAX_SYNC_PAGE: Int = 500
     const val DEFAULT_SYNC_PAGE: Int = 200
+
+    /** The most messages one `GET /v1/account/messages` page holds, and how many when the client doesn't say. */
+    const val MAX_HISTORY_PAGE: Int = 200
+    const val DEFAULT_HISTORY_PAGE: Int = 50
     const val DEFAULT_SERVER_URL: String = "https://whsp.dev"
 }

@@ -37,7 +37,7 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 2 (1.sqm added delta sync). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
+// Version 3 (1.sqm added delta sync, 2.sqm history pages). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
 // numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest checks.
 private val PINNED = """
 table account
@@ -81,6 +81,7 @@ table message
   index message_account (account_id, account_seq)
   index message_expiry (expires_at_ms)
   index message_topic (topic_id, seq)
+  index message_topic_account (topic_id, account_seq)
 table session
   token_hash BLOB NOT NULL PRIMARY KEY
   account_id TEXT NOT NULL

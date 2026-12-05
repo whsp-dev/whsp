@@ -61,6 +61,7 @@ CREATE TABLE message (
 CREATE INDEX message_topic ON message(topic_id, seq);
 CREATE INDEX message_expiry ON message(expires_at_ms);
 CREATE INDEX message_account ON message(account_id, account_seq);
+CREATE INDEX message_topic_account ON message(topic_id, account_seq);
 
 -- A removal an account's clients learn by delta sync: message_id was deleted, pushed out by its topic's cap or expired, or, when
 -- null, the whole topic left the account. Kept for WHSP_MAX_TTL after removed_at_ms, when the message would have expired anyway;
@@ -188,6 +189,20 @@ syncMessages:
 SELECT * FROM message
 WHERE account_id = :accountId AND account_seq > :after AND account_seq <= :upTo AND expires_at_ms > :now
 ORDER BY account_seq
+LIMIT :limit;
+
+-- One page of an account's history, newest first, through message_account: what it still holds numbered below :before.
+historyPage:
+SELECT * FROM message
+WHERE account_id = :accountId AND account_seq < :before AND priority >= :minPriority AND expires_at_ms > :now
+ORDER BY account_seq DESC
+LIMIT :limit;
+
+-- The same for one topic, through message_topic_account.
+topicHistoryPage:
+SELECT * FROM message
+WHERE topic_id = :topicId AND account_seq < :before AND priority >= :minPriority AND expires_at_ms > :now
+ORDER BY account_seq DESC
 LIMIT :limit;
 
 -- sync ------------------------------------------------------------------------------------------------------------------
