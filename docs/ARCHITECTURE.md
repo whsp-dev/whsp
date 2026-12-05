@@ -45,7 +45,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 | Path | What | Targets |
 | :--- | :--- | :--- |
 | `core/` | The one implementation of the crypto (sealed boxes, KDF, vault, recovery, pairing) and the wire models | JVM, macOS, Linux, iOS |
-| `client/` | The API client the CLI and the app share (docs/MOBILE.md, decision 11): every call to the server, the error codes, the topic and account WebSockets. Ktor on each platform's engine (OkHttp, Darwin, curl); it moves ciphertext and never decrypts | macOS arm64, Linux x64/arm64, Android where an Android SDK is found (iOS declared) |
+| `client/` | The API client the CLI and the app share (docs/MOBILE.md, decision 11): every call to the server (sync and history pages included), the error codes, the topic and account WebSockets. Ktor on each platform's engine (OkHttp, Darwin, curl); it moves ciphertext and never decrypts | macOS arm64, Linux x64/arm64, Android where an Android SDK is found (iOS declared) |
 | `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving | macOS arm64, Linux x64/arm64 |
 | `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub` | macOS arm64, Linux x64/arm64 |
 | `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app` inbox, `/app/topics`, `/app/pair`) | Browser |

@@ -1,5 +1,7 @@
 package dev.whsp.client
 
+import io.ktor.http.HttpStatusCode
+
 /**
  * The server answered with a refusal: [code] is its stable error code (null when the body wasn't a whsp error), one of [ErrorCode]
  * or a newer one, [message] its sentence, and [retryAfterSeconds] its `Retry-After` in seconds, when it sent one (on
@@ -12,6 +14,10 @@ class Unreachable(server: String, reason: String) : Exception("can't reach $serv
 
 /** Why a request failed, in a sentence: each HTTP engine words its errors its own way. */
 internal expect fun networkReason(e: Throwable): String?
+
+/** The refusal an account WebSocket closed with `1008` and the error code [code] stands for, with the status the Errors table gives. */
+internal fun socketRefusal(code: String) =
+    ServerRefusal(ErrorCode.STATUS[code] ?: HttpStatusCode.BadRequest.value, code, "the server closed the connection ($code)")
 
 /** The stable error codes of docs/PROTOCOL.md (Errors), which [ServerRefusal.code] carries. A newer server may add codes. */
 object ErrorCode {

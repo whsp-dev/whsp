@@ -140,10 +140,10 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 
 ## Phase A: the Android app
 
-- **A0** The shared client (decision 11): `client/` with the CLI's current calls (`cli/src/nativeMain/.../AccountClient.kt`,
-  `Relay.kt` and the parts of `Messages.kt`, `Topics.kt` and `Subscribe.kt` that talk to the server) moved in, the CLI using
-  it with no change in behaviour (its end-to-end tests prove that), then S1's sync and S1b's history added, with tests against
-  the real server as the CLI's are. Targets: macOS and Linux for the CLI, Android, and iOS declared only.
+- **A0** is done: `client/` (decision 11) holds every call the CLI makes, which uses it with no change in behaviour, and adds
+  S1's `sync` (pages until `more` is false), S1b's `history` and the account socket (`follow`: the replay from a cursor, then live
+  changes, each with its cursor), tested against the real server. Targets: macOS and Linux, Android where an Android SDK is
+  found, iOS declared. A2 and A3 build on `AccountClient` and `whspHttpClient()`.
 
 - **A1** `mobile/`: the skeleton is in (phase L): Compose Multiplatform, `mobile/shared` and `androidApp`, iOS targets declared
   only (decision 7), included where an Android SDK is found, with ktlint, detekt (and compose-rules), Android lint and warnings

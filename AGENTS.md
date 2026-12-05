@@ -76,7 +76,8 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 - `kotlin.test` and Ktor `testApplication`; no mocking library. Pass fakes through constructors (`Clock`, `CaptchaVerifier`).
   Helpers in `server/src/nativeTest/.../TestSupport.kt` (`withServer`, `testAccount`). The CLI's end-to-end tests run the real
   server on a local port (`withRelay`, `runCli` in `cli/src/nativeTest/.../TestSupport.kt`): the test engine has no WebSockets on
-  Kotlin/Native.
+  Kotlin/Native. The client's do the same (`withRelay` in `client/src/nativeTest/.../TestSupport.kt`); its `commonTest` runs on
+  the JVM too, as `:client:testAndroidHostTest`.
 - Backticked lower-case sentences, no commas (`` `an expired pairing revokes the cli token it never delivered` ``). Kotlin/Native
   rejects `.` `:` `/` `[` `]` `<` `>` in names.
 - Tests leave nothing behind: unique in-memory database names, temp folders deleted in `finally`.
