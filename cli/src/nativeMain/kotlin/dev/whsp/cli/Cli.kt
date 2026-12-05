@@ -10,7 +10,7 @@ const val ENV_SEC_KEY = "WHSP_SEC_KEY"
 object ExitCode {
     const val OK = 0
 
-    /** The server refused, or couldn't be reached. */
+    /** The server refused or couldn't be reached, or the command couldn't be done (not signed in, say). */
     const val REFUSED = 1
 
     /** The command line can't be run as written. */
@@ -33,8 +33,14 @@ class Cli(
     private val nowMs: () -> Long,
     private val formatTime: (Long) -> String,
     private val sleep: suspend (Long) -> Unit,
+    private val browser: Browser,
+    private val hostName: String,
 ) {
     private val relay = { server: ServerUrl -> RelayClient(http, server) }
+    private val account = { server: ServerUrl -> AccountClient(http, server) }
+
+    /** The session file, found from the environment when a command first needs it. */
+    private val sessionFile by lazy { SessionFile.locate(env) }
 
     suspend fun run(args: List<String>): Int {
         val command = args.firstOrNull()
@@ -45,35 +51,65 @@ class Cli(
                 command == null -> usage(Help.MAIN)
                 command in setOf("-h", "--help", "help") -> help(Help.of(rest.firstOrNull()) ?: Help.MAIN)
                 wantsHelp -> help(Help.of(command) ?: Help.MAIN)
-                command == "keygen" -> {
-                    Args.parse(rest, options = emptySet(), flags = emptySet()).also { checkNoPositionals(it) }
-                    Keygen(console).run()
-                }
-                command == "pub" -> {
-                    val request = Publish.parse(Args.parse(rest, Publish.OPTIONS, emptySet()), env, input, nowMs())
-                    Publish(relay, console).run(request)
-                }
-                command == "sub" -> {
-                    val request = Subscribe.parse(Args.parse(rest, Subscribe.OPTIONS, Subscribe.FLAGS), env)
-                    Subscribe(relay, console, formatTime, sleep).run(request)
-                }
-                else -> throw UsageException("unknown command '$command'")
+                else -> commands[command]?.invoke(rest) ?: throw UsageException("unknown command '$command'")
             }
         } catch (e: UsageException) {
             console.err("whsp: ${e.message}")
             console.err(if (Help.of(command) != null) "Run 'whsp $command --help' for its options." else "Run 'whsp --help' for the commands.")
             ExitCode.USAGE
         } catch (e: ServerRefusal) {
-            console.err("whsp: ${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})"))
+            if (e.code == Login.INVALID_TOKEN) {
+                console.err("whsp: the server no longer accepts this device's sign-in (${e.code}): run 'whsp logout', then 'whsp login'")
+            } else {
+                console.err("whsp: ${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})"))
+            }
             ExitCode.REFUSED
         } catch (e: Unreachable) {
+            console.err("whsp: ${e.message}")
+            ExitCode.REFUSED
+        } catch (e: CommandFailure) {
             console.err("whsp: ${e.message}")
             ExitCode.REFUSED
         }
     }
 
+    private val commands: Map<String, suspend (List<String>) -> Int> = mapOf(
+        "keygen" to { rest ->
+            Args.parse(rest, options = emptySet(), flags = emptySet()).also { checkNoPositionals(it) }
+            Keygen(console).run()
+        },
+        "pub" to { rest ->
+            val request = Publish.parse(Args.parse(rest, Publish.OPTIONS, emptySet()), env, input, nowMs())
+            Publish(relay, console).run(request)
+        },
+        "sub" to { rest ->
+            val request = Subscribe.parse(Args.parse(rest, Subscribe.OPTIONS, Subscribe.FLAGS), env)
+            Subscribe(relay, console, formatTime, sleep).run(request)
+        },
+        "login" to { rest ->
+            val args = Args.parse(rest, Login.OPTIONS, Login.FLAGS)
+            if (args.positionals.isNotEmpty()) throw UsageException("login takes no arguments; name this device with --name")
+            login().login(serverUrl(args, env), Login.deviceName(args, hostName), openBrowser = !args.has("no-browser"))
+        },
+        "logout" to { rest ->
+            checkNoArguments("logout", rest)
+            login().logout()
+        },
+        "whoami" to { rest ->
+            checkNoArguments("whoami", rest)
+            login().whoami()
+        },
+    )
+
+    private fun login() = Login(account, sessionFile, console, browser, nowMs, sleep)
+
     private fun checkNoPositionals(args: Args) {
         if (args.positionals.isNotEmpty()) throw UsageException("keygen takes no arguments")
+    }
+
+    private fun checkNoArguments(command: String, rest: List<String>) {
+        Args.parse(rest, options = emptySet(), flags = emptySet())
+        if (rest.isNotEmpty()) throw UsageException("$command takes no arguments")
     }
 
     private fun help(text: String): Int {

@@ -6,17 +6,26 @@ object Help {
         "keygen" -> KEYGEN
         "pub" -> PUB
         "sub" -> SUB
+        "login" -> LOGIN
+        "logout" -> LOGOUT
+        "whoami" -> WHOAMI
         else -> null
     }
 
     private const val KEYS_IN_ENV = """A key given on the command line stays in your shell history; the variable keeps it out."""
 
-    private const val EXIT_CODES = """Exit codes: 0 done, 1 the server refused or couldn't be reached, 2 a usage error."""
+    private const val EXIT_CODES = """Exit codes: 0 done, 1 refused (by the server, or not signed in) or unreachable, 2 a usage error."""
+
+    private const val SESSION_FILE = """The session is kept in ${'$'}XDG_CONFIG_HOME/whsp/session.json, else ~/.config/whsp/session.json, readable
+        only by you: it holds the key to your vault."""
 
     val MAIN = """
         whsp: end-to-end encrypted push notifications. The relay only ever sees ciphertext.
 
         Usage:
+          whsp login                      Sign this device in, approving it in your browser
+          whsp whoami                     Show who this device is signed in as
+          whsp logout                     Sign this device out
           whsp keygen                     Make a new topic's keys
           whsp pub --pub <key> [message]  Seal and send a notification
           whsp sub --sec <key>            Read a topic's notifications, then wait for more
@@ -24,7 +33,7 @@ object Help {
         Run 'whsp <command> --help' for a command's options.
 
         Environment:
-          WHSP_SERVER    The relay (default https://whsp.dev); --server overrides it
+          WHSP_SERVER    The server (default https://whsp.dev); --server overrides it
           WHSP_PUB_KEY   The publish key, for pub
           WHSP_SEC_KEY   The secret key, for sub
 
@@ -80,5 +89,35 @@ object Help {
         $KEYS_IN_ENV
 
         $EXIT_CODES
+    """.trimIndent()
+
+    val LOGIN = """
+        Usage: whsp login [--server <url>] [--name <device>] [--no-browser]
+
+        Signs this device in to your account without typing your password here. It prints a page to open where you're signed in
+        to whsp (and tries to open it): check the code it shows, approve, and this device gets its own session and your topics'
+        keys, sealed to a key made for this sign-in. The server never sees them.
+
+        Options:
+          --server <url>    The server (or WHSP_SERVER; default https://whsp.dev)
+          --name <device>   What your account calls this device (default: this machine's name)
+          --no-browser      Only print the page, for a machine without a browser
+
+        $SESSION_FILE
+
+        $EXIT_CODES
+    """.trimIndent()
+
+    val LOGOUT = """
+        Usage: whsp logout
+
+        Revokes this device's session on the server and deletes the session file. The file is deleted even when the server can't
+        be reached; then the exit code is 1, and the session stays valid on the server until it is revoked there.
+    """.trimIndent()
+
+    val WHOAMI = """
+        Usage: whsp whoami
+
+        Shows the email, server and device name this device is signed in with. It never shows the session's token or keys.
     """.trimIndent()
 }

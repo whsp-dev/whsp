@@ -151,7 +151,7 @@ To authenticate the CLI without retyping the master password or letting the serv
      - Ephemeral ECDH P-256 + `HKDF-SHA256(salt = cliRawPub, info = "whsp-pair-v1:" || userCode || ":" || ephRawPub, len = 32)` + `AES-256-GCM(aad = "whsp-pair-v1:" || userCode)`.
      - Envelope: `0x01 || u16_be(len(ephRawPub)) || ephRawPub || iv(12B) || ciphertext || tag(16B)` (Base64URL).
    - Browser submits `POST /v1/auth/device/approve` with `{ user_code, sealed_bundle }`.
-5. CLI polls `GET /v1/auth/device/poll?pairing_id=...&code=XXXX-XXXX` (single-read: server deletes the pairing row immediately once `sealed_bundle` is returned), opens the bundle locally with `cliPrivateKey`, and stores `{ server, account_id, email, token, vault_data_key }` in `~/.config/whsp/session.json` (`0600`).
+5. CLI polls `GET /v1/auth/device/poll?pairing_id=...&code=XXXX-XXXX` (single-read: server deletes the pairing row immediately once `sealed_bundle` is returned), opens the bundle locally with `cliPrivateKey`, and stores `{ server, account_id, email, device_name, token, vault_data_key }` in `$XDG_CONFIG_HOME/whsp/session.json`, else `~/.config/whsp/session.json` (`0600` in a `0700` directory). The server gives no poll interval; the CLI polls every `2 s`.
 
 | Method / Route | Auth | Purpose |
 | :--- | :--- | :--- |

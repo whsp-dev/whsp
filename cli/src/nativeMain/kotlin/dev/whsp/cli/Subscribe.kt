@@ -100,7 +100,7 @@ class Subscribe(
 
         suspend fun parse(args: Args, env: (String) -> String?): SubscribeRequest {
             if (args.positionals.isNotEmpty()) {
-                throw UsageException("subscribing by topic name needs whsp login, which isn't here yet: use --sec <whsp_sec_...>")
+                throw UsageException("subscribing by topic name isn't here yet, even after whsp login: use --sec <whsp_sec_...>")
             }
             val key = (args.single("sec") ?: env(ENV_SEC_KEY)?.takeIf { it.isNotBlank() })?.trim()
                 ?: throw UsageException("give the topic's secret key: --sec <whsp_sec_...>, or set $ENV_SEC_KEY")

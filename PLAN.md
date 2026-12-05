@@ -6,8 +6,9 @@ commit as the work; `git log` is the record of what's finished.
 ## v1: website, web app, server and CLI
 
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
-pairing, static serving), the CLI's `keygen`, `pub` and `sub` on raw keys, lint and test tooling, the `web` scaffold
-and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and `/app`'s accounts, recovery and topics.
+pairing, static serving), the CLI's `keygen`, `pub` and `sub` on raw keys and its `login`, `logout` and `whoami`, lint and test
+tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and `/app`'s accounts,
+recovery and topics.
 
 ### API: settle what clients read, before they're written
 
@@ -16,12 +17,10 @@ and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and 
 
 ### CLI
 
-- [ ] **C1** `whsp login [--server <url>] [--name <device>]`: prints the pairing URL, polls, opens the bundle, writes
-  `~/.config/whsp/session.json` (`0600`). `logout`, `whoami`.
 - [ ] **C2** `whsp topics [list | add <name> | rm <name>] [--keys]` on the synced vault (re-read and retry on `409`).
-- [ ] **C3** `whsp pub <topic>`: publish to a vault topic by name (needs C1, C2). Raw keys (`--pub`) work already.
+- [ ] **C3** `whsp pub <topic>`: publish to a vault topic by name (needs C2). Raw keys (`--pub`) work already.
 - [ ] **C4** `whsp sub [<topic>]`: a vault topic by name, or all unmuted ones when none is named, each line saying which topic
-  (needs C1, C2). Raw keys (`--sec`) work already.
+  (needs C2). Raw keys (`--sec`) work already.
 
 ### Web
 
@@ -29,7 +28,8 @@ and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and 
 - [ ] **W4** `/app`, the rest: the live stream of a vault's topics, desktop notifications, a test alert, key rotation and `⌘K`
   (accounts, recovery and topics are done).
 - [ ] **W5** `/app/pair`: check `#pub=` against the server's copy, approve the CLI in one click.
-- [ ] **W6** End to end: `whsp-server` serving `web/build`, the CLI signing in through it.
+- [ ] **W6** End to end: `whsp-server` serving `web/build`, the CLI signing in through it (its tests play the browser with `core`
+  today).
 
 ### Release readiness
 

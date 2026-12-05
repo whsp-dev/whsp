@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.server.Clock
 import dev.whsp.server.ServerConfig
 import dev.whsp.server.WhspDatabase
 import dev.whsp.server.WhspServices
@@ -9,7 +10,28 @@ import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.cstr
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.pointed
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.toKString
 import kotlinx.coroutines.runBlocking
+import platform.posix.chmod
+import platform.posix.closedir
+import platform.posix.fclose
+import platform.posix.fgets
+import platform.posix.fopen
+import platform.posix.fputs
+import platform.posix.mkdtemp
+import platform.posix.opendir
+import platform.posix.readdir
+import platform.posix.rmdir
+import platform.posix.stat
+import platform.posix.unlink
 
 class RecordingConsole : Console {
     val out = ArrayList<String>()
@@ -41,14 +63,18 @@ suspend fun runCli(
     stdin: String? = null,
     console: RecordingConsole = RecordingConsole(),
     sleep: suspend (Long) -> Unit = {},
+    browser: Browser = Browser {},
 ): CliRun {
-    val cli = Cli(http, env::get, FakeInput(stdin), console, nowMs = { 1_800_000_000_000L }, formatTime = { "t$it" }, sleep = sleep)
+    val cli = Cli(
+        http, env::get, FakeInput(stdin), console, nowMs = { 1_800_000_000_000L }, formatTime = { "t$it" }, sleep = sleep,
+        browser = browser, hostName = "test-host",
+    )
     val code = cli.run(args.toList())
     return CliRun(code, console.out, console.err)
 }
 
 /** A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. */
-class LocalRelay(private val database: WhspDatabase) {
+class LocalRelay(private val database: WhspDatabase, private val clock: Clock = Clock.System) {
     private var engine: EmbeddedServer<*, *>? = null
     private var port = 0
 
@@ -66,7 +92,7 @@ class LocalRelay(private val database: WhspDatabase) {
                 // A restart binds the port the last run just closed.
                 reuseAddress = true
             },
-        ) { whspModule(WhspServices(ServerConfig(), database)) }
+        ) { whspModule(WhspServices(ServerConfig(), database, clock)) }
         server.startSuspend(wait = false)
         port = server.engine.resolvedConnectors().first().port
         engine = server
@@ -82,9 +108,9 @@ class LocalRelay(private val database: WhspDatabase) {
  * Runs [block] against a fresh [LocalRelay], with the HTTP client the CLI uses. A real server, not Ktor's test engine: that has no
  * WebSockets on Kotlin/Native.
  */
-fun withRelay(block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
+fun withRelay(clock: Clock = Clock.System, block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
     val database = WhspDatabase.inMemory()
-    val relay = LocalRelay(database)
+    val relay = LocalRelay(database, clock)
     val http = HttpClient { configureWhsp() }
     try {
         relay.start()
@@ -93,5 +119,71 @@ fun withRelay(block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = ru
         http.close()
         relay.stop()
         database.close()
+    }
+}
+
+/** Runs [block] with a new empty directory, deleted with everything in it afterwards. */
+inline fun <T> withTempDir(block: (dir: String) -> T): T {
+    val dir = makeTempDir()
+    try {
+        return block(dir)
+    } finally {
+        deleteRecursively(dir)
+    }
+}
+
+fun makeTempDir(): String = memScoped {
+    val template = "/tmp/whsp-cli-test-XXXXXX".cstr.getPointer(this)
+    mkdtemp(template)?.toKString() ?: error("mkdtemp failed")
+}
+
+fun deleteRecursively(path: String) {
+    val dir = opendir(path)
+    if (dir == null) {
+        unlink(path)
+        return
+    }
+    try {
+        while (true) {
+            val name = readdir(dir)?.pointed?.d_name?.toKString() ?: break
+            if (name != "." && name != "..") deleteRecursively("$path/$name")
+        }
+    } finally {
+        closedir(dir)
+    }
+    rmdir(path)
+}
+
+/** The permission bits of [path] (`0600` is `384`), or null when there's nothing there. */
+fun modeOf(path: String): Int? = memScoped {
+    val info = alloc<stat>()
+    if (stat(path, info.ptr) != 0) null else info.st_mode.convert<Int>() and "777".toInt(8)
+}
+
+fun chmodTo(path: String, octal: String) {
+    check(chmod(path, octal.toInt(8).convert()) == 0)
+}
+
+/** Reads a small text file whole, for checking what the CLI wrote. */
+fun readText(path: String): String {
+    val file = fopen(path, "r") ?: error("can't open $path")
+    try {
+        val out = StringBuilder()
+        memScoped {
+            val buffer = allocArray<ByteVar>(4096)
+            while (fgets(buffer, 4096, file) != null) out.append(buffer.toKString())
+        }
+        return out.toString()
+    } finally {
+        fclose(file)
+    }
+}
+
+fun writeText(path: String, text: String) {
+    val file = fopen(path, "w") ?: error("can't open $path")
+    try {
+        fputs(text, file)
+    } finally {
+        fclose(file)
     }
 }

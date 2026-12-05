@@ -7,11 +7,13 @@ import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.set
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.value
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import platform.posix.getenv
+import platform.posix.gethostname
 import platform.posix.localtime_r
 import platform.posix.strftime
 import platform.posix.time_tVar
@@ -30,6 +32,8 @@ fun main(args: Array<String>) {
                 nowMs = { Clock.System.now().toEpochMilliseconds() },
                 formatTime = ::localTime,
                 sleep = { delay(it) },
+                browser = SystemBrowser,
+                hostName = hostName(),
             ).run(args.toList())
         }
     }
@@ -46,4 +50,13 @@ private fun localTime(epochMs: Long): String = memScoped {
     buffer.toKString()
 }
 
+/** This machine's name, the default name of a device `whsp login` signs in; empty if it has none. */
+private fun hostName(): String = memScoped {
+    val buffer = allocArray<ByteVar>(HOST_BUFFER)
+    if (gethostname(buffer, HOST_BUFFER.convert()) != 0) return ""
+    buffer[HOST_BUFFER - 1] = 0
+    buffer.toKString().removeSuffix(".local")
+}
+
 private const val TIME_BUFFER = 32
+private const val HOST_BUFFER = 256

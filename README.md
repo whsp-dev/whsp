@@ -14,7 +14,7 @@ Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in 
 whsp/
 ├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
 ├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
-├── cli/         # Kotlin/Native CLI (`whsp keygen`, `whsp pub`, `whsp sub`)
+├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp keygen`, `whsp pub`, `whsp sub`)
 ├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
 ├── protocol/    # test-vectors.json: the byte-level contract every client passes
 ├── design/      # Design tokens shared by web and (later) mobile
@@ -91,10 +91,20 @@ than about 30 s apart can fail with `EADDRINUSE` until the server binds with `re
 ## CLI
 
 ```text
-whsp keygen                          Make a new topic's keys (an env file on stdout)
-whsp pub --pub <whsp_pub_...> [msg]  Seal and send a notification; no msg reads stdin
-whsp sub --sec <whsp_sec_...>        Print stored messages, then stream new ones
+whsp login [--server <url>] [--name <device>]  Sign this device in, approving it in your browser
+whsp whoami                                    The email, server and device this one is signed in as
+whsp logout                                    Revoke this device's token and delete its session
+whsp keygen                                    Make a new topic's keys (an env file on stdout)
+whsp pub --pub <whsp_pub_...> [msg]            Seal and send a notification; no msg reads stdin
+whsp sub --sec <whsp_sec_...>                  Print stored messages, then stream new ones
 ```
+
+- **Signing in:** `whsp login` prints `<server>/app/pair?code=XXXX-XXXX#pub=...` and tries to open it (`--no-browser` doesn't).
+  Approve it where you're signed in to the web app, after checking the code matches: the browser seals this device's session and
+  your vault key to a key made for this sign-in (docs/PROTOCOL.md §5), so no password is typed in a terminal. The session goes to
+  `$XDG_CONFIG_HOME/whsp/session.json`, else `~/.config/whsp/session.json`, in a `0700` directory and readable only by you (`0600`):
+  it holds the key to your whole vault. A session file others can read is refused, as ssh refuses a private key; `whsp logout` still
+  revokes it. A server that no longer accepts the token (`invalid_token`) means `whsp logout`, then `whsp login`.
 
 - **Keys:** `--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`. Prefer the variables: a key typed on the command line stays in
   your shell history. Publishers (CI, cron, servers) need only the publish key, which can send but not read.
@@ -105,12 +115,12 @@ whsp sub --sec <whsp_sec_...>        Print stored messages, then stream new ones
   `--json` (one object per line, with `id`, `topic_id`, `created_at_ms`, `title`, `body`, `priority`, `tags`, `click_url`,
   `actions`, `sent_at_ms`). Each message is opened on this machine; one the key can't open is skipped with a note on stderr. A
   dropped connection is retried.
-- **Exit codes:** `0` done, `1` the server refused (its message and error code go to stderr) or couldn't be reached, `2` a usage
-  error.
+- **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in) or the server
+  couldn't be reached, `2` a usage error.
 
 ```bash
 df -h / | whsp pub --priority high --title "Disk"           # the message from stdin
 whsp sub --once --json | jq -r .body                       # the stored messages' bodies
 ```
 
-Topic names (`whsp pub alerts`, `whsp sub` across a synced vault) come with `whsp login`; see [PLAN.md](PLAN.md).
+Topic names (`whsp pub alerts`, `whsp sub` across a synced vault) come next; see [PLAN.md](PLAN.md).

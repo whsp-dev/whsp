@@ -58,10 +58,6 @@ data class OpenedMessage(
             actions = payload.actions,
             sentAtMs = payload.sentAtMs,
         )
-
-        private const val REPLACEMENT = '�'
-
-        private fun printable(text: String): String = text.map { if (it == '\t' || !it.isISOControl()) it else REPLACEMENT }.joinToString("")
     }
 }
 
