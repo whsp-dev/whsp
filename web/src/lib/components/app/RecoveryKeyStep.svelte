@@ -63,6 +63,7 @@
 				{m.app_recovery_key_download()}
 			</Button>
 		</div>
+		<p class="mt-3 font-sans text-xs text-fg-muted">{m.app_recovery_key_download_hint()}</p>
 	</Panel>
 
 	<form class="grid max-w-md gap-2" onsubmit={submit} novalidate>

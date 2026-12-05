@@ -39,7 +39,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	await expect(page.getByRole('heading', { level: 1, name: 'Save your recovery key' })).toBeVisible();
 	const shown = (await page.getByTestId('recovery-key').innerText()).trim();
 	const downloading = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Download as a text file' }).click();
+	await page.getByRole('button', { name: 'Download to print' }).click();
 	const download = await downloading;
 	expect(download.suggestedFilename()).toBe(`whsp-recovery-key-${email.replace('@', '_')}.txt`);
 	expect(await readFile(await download.path(), 'utf8')).toContain(`\n${shown}\n`);
