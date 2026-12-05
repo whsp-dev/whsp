@@ -20,7 +20,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 
 	await page.goto('/app');
 	await expect(page).toHaveURL(/\/app\/sign-in$/);
-	await page.getByRole('link', { name: 'Create an account' }).click();
+	await page.getByRole('link', { name: 'Create one' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Create an account' })).toBeVisible();
 	const email = uniqueEmail();
 	await page.getByLabel('Email').fill(email);
@@ -49,7 +49,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
 
 	await signOut(page);
-	await page.getByRole('link', { name: 'Forgot your password? Use your recovery key' }).click();
+	await page.getByRole('link', { name: 'Forgot password?' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Recover your account' })).toBeVisible();
 	await page.getByLabel('Email').fill(email);
 	await page.getByLabel('Recovery key').fill(recoveryKey);
@@ -96,9 +96,40 @@ test('a reload locks the vault and nothing secret is left in storage', async ({ 
 test('a locked vault can be left for another account', async ({ page }) => {
 	await signUp(page);
 	await page.reload();
-	await page.getByRole('button', { name: 'Not you? Sign in with another account' }).click();
+	await page.getByRole('button', { name: 'Switch account' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
 	await expect(page.getByLabel('Email')).toHaveValue('');
+});
+
+test('signing out from the lock screen forgets the account', async ({ page }) => {
+	const { email } = await signUp(page);
+	await page.reload();
+	await expect(page.getByTestId('locked-email')).toHaveText(email);
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+	await expect(page.getByLabel('Email')).toHaveValue('');
+	await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
+	expect(await page.evaluate(() => localStorage.getItem('whsp.email'))).toBeNull();
+});
+
+test('the password is shown and hidden again on request', async ({ page }) => {
+	await page.goto('/app/sign-in');
+	const password = page.getByLabel('Password', { exact: true });
+	await password.fill(PASSWORD);
+	await expect(password).toHaveAttribute('type', 'password');
+	await page.getByRole('button', { name: 'Show password' }).click();
+	await expect(password).toHaveAttribute('type', 'text');
+	await expect(password).toHaveValue(PASSWORD);
+	await page.getByRole('button', { name: 'Hide password' }).click();
+	await expect(password).toHaveAttribute('type', 'password');
+});
+
+test('the email and password fields are the same width', async ({ page }) => {
+	await page.goto('/app/sign-in');
+	const email = await page.getByLabel('Email').boundingBox();
+	const password = await page.getByLabel('Password', { exact: true }).boundingBox();
+	expect(password?.width).toBe(email?.width);
+	expect(password?.x).toBe(email?.x);
 });
 
 test('a topic is renamed shows its secret key on request and is deleted after confirming', async ({ page }) => {

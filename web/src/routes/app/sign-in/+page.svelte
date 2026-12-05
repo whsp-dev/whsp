@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -40,62 +41,58 @@
 
 <svelte:head><title>{locked ? 'Unlock' : 'Sign in'} · whsp</title></svelte:head>
 
-<div class="mx-auto grid max-w-md gap-6">
-	<div class="grid gap-2">
-		<p class="text-xs tracking-widest text-phosphor uppercase">{locked ? 'Locked' : 'Account'}</p>
-		<h1 class="text-2xl font-semibold tracking-tight">{locked ? 'Unlock your vault' : 'Sign in'}</h1>
-		{#if locked}
-			<p class="font-sans text-sm text-fg-muted">
+<div class="mx-auto grid max-w-lg">
+	<div class="grid gap-6">
+		<PageHeading title={locked ? 'Unlock your vault' : 'Sign in'}>
+			{#if locked}
 				Signed in as <span class="font-mono text-fg" data-testid="locked-email">{session.email}</span>. Your keys stay
 				only in this tab’s memory, so after a reload the password opens the vault again.
-			</p>
-		{/if}
-	</div>
-
-	{#if session.expired}
-		<FormAlert message="Your session ended on the server (a password reset, perhaps). Sign in again." />
-	{/if}
-
-	<Panel label={locked ? 'unlock' : 'sign in'} meta="pbkdf2 · 600k">
-		<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null}>
-			{#if !locked}
-				<div class="grid gap-2">
-					<Label for="email">Email</Label>
-					<Input
-						id="email"
-						type="email"
-						bind:value={email}
-						autocomplete="username"
-						required
-						spellcheck={false}
-						autocapitalize="off"
-						disabled={busy !== null}
-					/>
-				</div>
+			{:else}
+				Your password turns into keys on this device. The server checks one of them and never sees the password.
 			{/if}
-			<PasswordInput id="password" label="Password" bind:value={password} disabled={busy !== null} />
-			<FormAlert message={error} />
-			<div class="flex flex-wrap items-center gap-4">
-				<Button type="submit" disabled={busy !== null}>{locked ? 'Unlock' : 'Sign in'}</Button>
-				<Busy message={busy} />
-			</div>
-		</form>
-	</Panel>
+		</PageHeading>
 
-	<nav aria-label="Other ways in" class="grid gap-2 text-sm">
-		{#if locked}
-			<button
-				type="button"
-				class="justify-self-start text-left text-phosphor underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
-				onclick={() => session.forgetEmail()}
-			>
-				Not you? Sign in with another account
-			</button>
-		{:else}
-			<a class="text-phosphor underline underline-offset-4" href={resolve('/app/sign-up')}>Create an account</a>
+		{#if session.expired}
+			<FormAlert message="Your session ended on the server (a password reset, perhaps). Sign in again." />
 		{/if}
-		<a class="text-phosphor underline underline-offset-4" href={resolve('/app/recover')}>
-			Forgot your password? Use your recovery key
-		</a>
-	</nav>
+
+		<Panel label={locked ? 'unlock' : 'sign in'} meta="pbkdf2 · 600k">
+			<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null}>
+				{#if !locked}
+					<div class="grid gap-2">
+						<Label for="email">Email</Label>
+						<Input
+							id="email"
+							type="email"
+							bind:value={email}
+							autocomplete="username"
+							required
+							spellcheck={false}
+							autocapitalize="off"
+							disabled={busy !== null}
+						/>
+					</div>
+				{/if}
+				<PasswordInput id="password" label="Password" bind:value={password} disabled={busy !== null} />
+				<FormAlert message={error} />
+				<div class="flex flex-wrap items-center gap-4">
+					<Button type="submit" disabled={busy !== null}>{locked ? 'Unlock' : 'Sign in'}</Button>
+					<Busy message={busy} />
+				</div>
+			</form>
+		</Panel>
+
+		<nav aria-label="Other ways in" class="flex flex-wrap justify-between gap-x-6 gap-y-2 text-sm text-fg-muted">
+			{#if locked}
+				<p>
+					Not you? <button type="button" class="link-quiet" onclick={() => session.forgetEmail()}>
+						Switch account
+					</button>
+				</p>
+			{:else}
+				<p>No account? <a class="link-quiet" href={resolve('/app/sign-up')}>Create one</a></p>
+			{/if}
+			<a class="link-quiet" href={resolve('/app/recover')}>Forgot password?</a>
+		</nav>
+	</div>
 </div>

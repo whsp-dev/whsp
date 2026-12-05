@@ -1,9 +1,11 @@
 <script lang="ts">
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import TopicCard from '$lib/components/app/TopicCard.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -40,45 +42,79 @@
 <svelte:head><title>Topics · whsp</title></svelte:head>
 
 {#if session.status === 'unlocked'}
-	<div class="grid grid-cols-[minmax(0,1fr)] gap-8">
-		<div class="grid gap-2">
-			<p class="text-xs tracking-widest text-phosphor uppercase">
-				Vault · {topics.length} topic{topics.length === 1 ? '' : 's'}
-			</p>
-			<h1 class="text-2xl font-semibold tracking-tight">Topics</h1>
-			<p class="max-w-prose font-sans text-sm text-fg-muted">
+	<div class="grid grid-cols-[minmax(0,1fr)] gap-10">
+		<div class="flex flex-wrap items-end justify-between gap-6">
+			<PageHeading title="Topics">
 				Each topic has its own keys. Give a publish key to whatever sends alerts: it can send to that topic and nothing
-				else. The secret key reads them; it stays in your vault.
-			</p>
+				else. The secret key reads them, and stays in your vault.
+			</PageHeading>
+			<dl class="flex gap-px border border-hairline bg-hairline text-xs">
+				<div class="grid gap-1 bg-surface px-4 py-2">
+					<dt class="tracking-widest text-fg-muted uppercase">Topics</dt>
+					<dd class="text-lg text-phosphor">{topics.length}</dd>
+				</div>
+				<div class="grid gap-1 bg-surface px-4 py-2">
+					<dt class="tracking-widest text-fg-muted uppercase">Vault</dt>
+					<dd class="text-lg">sealed</dd>
+				</div>
+			</dl>
 		</div>
 
-		<form class="grid max-w-xl gap-2" onsubmit={add} aria-busy={busy !== null}>
+		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null}>
 			<Label for="new-topic">New topic</Label>
-			<div class="flex gap-2">
-				<Input
-					id="new-topic"
-					bind:ref={nameInput}
-					bind:value={name}
-					autocomplete="off"
-					placeholder="alerts"
-					required
-					disabled={busy !== null}
-				/>
+			<div class="flex flex-col gap-2 sm:flex-row">
+				<div class="flex min-w-0 flex-1">
+					<span
+						class="hidden shrink-0 items-center border border-r-0 border-hairline-strong bg-elevated px-3 text-xs text-fg-muted sm:flex"
+						aria-hidden="true"
+					>
+						<span class="text-phosphor">$</span>&nbsp;whsp topics add
+					</span>
+					<Input
+						id="new-topic"
+						bind:ref={nameInput}
+						bind:value={name}
+						autocomplete="off"
+						spellcheck={false}
+						placeholder="a name, like nas-backups"
+						required
+						disabled={busy !== null}
+					/>
+				</div>
 				<Button type="submit" disabled={busy !== null}>
-					<Plus strokeWidth={1.5} aria-hidden="true" />
+					{#if busy === null}
+						<Plus strokeWidth={1.5} aria-hidden="true" />
+					{:else}
+						<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+					{/if}
 					Add topic
 				</Button>
 			</div>
 			<FormAlert message={error} />
-			<Busy message={busy} />
+			<!-- Out of the layout, so an idle form has no gap where the status would be. -->
+			<p role="status" class="sr-only">{busy ?? ''}</p>
 		</form>
 
 		{#if topics.length === 0}
-			<p class="border border-dashed border-hairline px-4 py-6 font-sans text-sm text-fg-muted">
-				No topics yet. Add one to get a publish key for your scripts, servers and CI.
-			</p>
+			<div
+				class="grid gap-4 border border-dashed border-hairline-strong p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+			>
+				<div class="grid content-center gap-2">
+					<p class="text-sm font-semibold">No topics yet.</p>
+					<p class="font-sans text-sm text-fg-muted">
+						Add one to get a publish key for your scripts, servers and CI. Then one line sends a notification, sealed
+						before it leaves the machine.
+					</p>
+				</div>
+				<pre
+					class="border border-hairline bg-canvas px-4 py-3 text-xs leading-relaxed text-fg-muted"
+					aria-hidden="true"><span class="text-phosphor">$</span> whsp pub "backup finished"
+<span class="text-phosphor">✓</span> sealed here · the server relays ciphertext
+<span class="text-phosphor">$</span> <span
+						class="inline-block h-3 w-1.5 translate-y-0.5 bg-phosphor motion-safe:cursor-blink"></span></pre>
+			</div>
 		{:else}
-			<ul class="grid grid-cols-[minmax(0,1fr)] gap-4" aria-label="Your topics">
+			<ul class="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label="Your topics">
 				{#each topics as topic (topic.topic_id)}
 					<li><TopicCard {topic} {session} ondeleted={() => nameInput?.focus()} /></li>
 				{/each}

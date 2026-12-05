@@ -4,11 +4,13 @@ import { addTopic, axe, expect, signUp, test, topic } from './fixtures';
 // axe (WCAG 2.2 AA) on every /app page and state, in the dark theme and paper light. Each page has one main and one h1.
 
 /**
- * Turns transitions off, so axe measures the colours a theme switch or a dialog ends on, not a frame on the way: WebKit under
- * load can still be fading a control's colour well after the switch.
+ * Turns transitions and animations off (the heading's cursor blinks forever), so axe measures the colours a theme switch or a
+ * dialog ends on, not a frame on the way: WebKit under load can still be fading a control's colour well after the switch.
  */
 async function settle(page: Page) {
-	await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+	await page.addStyleTag({
+		content: '*, *::before, *::after { transition: none !important; animation: none !important; }'
+	});
 	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
 }
 

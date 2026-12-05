@@ -82,3 +82,24 @@
 		font-variant-ligatures: none;
 	}
 }
+
+/* Terminal touches: a block cursor that blinks only where motion is welcome and a faint dot grid behind the app. */
+@keyframes whsp-blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@utility cursor-blink {
+	animation: whsp-blink 1.1s steps(1) infinite;
+}
+
+@utility bg-dot-grid {
+	background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
+	background-size: 22px 22px;
+}
+
+/* A link among quiet text, like "Have an account? Sign in": the action in the text colour, marked by a phosphor underline. */
+@utility link-quiet {
+	@apply text-fg underline decoration-phosphor/60 underline-offset-4 hover:text-phosphor hover:decoration-phosphor focus-visible:ring-1 focus-visible:ring-phosphor focus-visible:outline-none;
+}

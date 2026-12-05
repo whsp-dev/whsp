@@ -62,6 +62,20 @@ test('an account is made and a topic added and deleted from the keyboard', async
 	await expect(newTopic).toBeFocused();
 });
 
+test('the password is shown from the keyboard after the field', async ({ page }) => {
+	await page.goto('/app/sign-in');
+	await tabTo(page, page.getByLabel('Email'));
+	await page.keyboard.press('Tab');
+	const password = page.getByLabel('Password', { exact: true });
+	await expect(password).toBeFocused();
+	await page.keyboard.type(PASSWORD);
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('button', { name: 'Show password' })).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(password).toHaveAttribute('type', 'text');
+	await expect(page.getByRole('button', { name: 'Hide password' })).toBeFocused();
+});
+
 test('focus is visible on the controls', async ({ page }) => {
 	await page.goto('/app/sign-in');
 	await tabTo(page, page.getByRole('button', { name: 'Sign in' }));

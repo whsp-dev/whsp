@@ -2,7 +2,9 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import Terminal from '@lucide/svelte/icons/terminal';
 	import Trash from '@lucide/svelte/icons/trash-2';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { tick } from 'svelte';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
@@ -13,6 +15,7 @@
 	import type { VaultTopic } from '$lib/crypto';
 	import CopyButton from './CopyButton.svelte';
 	import FormAlert from './FormAlert.svelte';
+	import KeyField from './KeyField.svelte';
 
 	// One topic: what a publisher needs (the topic id, the publish key and a `whsp pub` line), the secret key behind a reveal, and
 	// rename and delete.
@@ -27,8 +30,12 @@
 	let renameButton = $state<HTMLButtonElement | null>(null);
 	let renameInput = $state<HTMLInputElement | null>(null);
 
-	const snippet = $derived(`export WHSP_PUB_KEY=${topic.public_key}\nwhsp pub "Hello from ${topic.name}"`);
+	const message = $derived(`Hello from ${topic.name}`);
+	const snippet = $derived(`export WHSP_PUB_KEY=${topic.public_key}\nwhsp pub "${message}"`);
 	const secretId = $derived(`secret-${topic.topic_id}`);
+	const added = $derived(
+		new Date(topic.created_at_ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+	);
 
 	async function startRename() {
 		newName = topic.name;
@@ -80,10 +87,9 @@
 
 <article
 	aria-labelledby={`name-${topic.topic_id}`}
-	class="border border-hairline bg-surface transition-colors hover:border-t-phosphor"
-	style="border-top-width: 2px"
+	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] focus-within:border-t-phosphor hover:border-t-phosphor"
 >
-	<header class="flex items-center justify-between gap-3 border-b border-dashed border-hairline px-4 py-2">
+	<header class="flex items-center justify-between gap-3 border-b border-dashed border-hairline px-4 py-3">
 		{#if renaming}
 			<form class="flex flex-1 flex-wrap items-center gap-2" onsubmit={rename}>
 				<Label for={`rename-${topic.topic_id}`} class="sr-only">New name for {topic.name}</Label>
@@ -92,19 +98,30 @@
 					bind:ref={renameInput}
 					bind:value={newName}
 					autocomplete="off"
-					class="h-8 max-w-xs flex-1"
+					class="max-w-xs flex-1"
 					onkeydown={cancelOnEscape}
 				/>
-				<Button type="submit" size="sm" disabled={busy}>Save</Button>
-				<Button variant="ghost" size="sm" onclick={stopRename}>Cancel</Button>
+				<Button type="submit" disabled={busy}>Save</Button>
+				<Button variant="ghost" onclick={stopRename}>Cancel</Button>
 			</form>
 		{:else}
-			<h2 id={`name-${topic.topic_id}`} class="truncate text-sm font-semibold">{topic.name}</h2>
+			<div class="flex min-w-0 items-center gap-3">
+				<span
+					class="flex size-9 shrink-0 items-center justify-center border border-phosphor/40 bg-phosphor-muted text-phosphor"
+					aria-hidden="true"
+				>
+					<Terminal class="size-4" strokeWidth={1.5} />
+				</span>
+				<div class="min-w-0">
+					<h2 id={`name-${topic.topic_id}`} class="truncate text-base font-semibold">{topic.name}</h2>
+					<p class="text-xs text-fg-muted">added {added}</p>
+				</div>
+			</div>
 			<div class="flex shrink-0 gap-1">
 				<Button
 					bind:ref={renameButton}
 					variant="ghost"
-					size="icon-sm"
+					size="icon"
 					onclick={startRename}
 					aria-label={`Rename ${topic.name}`}
 					title="Rename"
@@ -114,7 +131,7 @@
 				<AlertDialog.Root bind:open={confirming}>
 					<Button
 						variant="ghost"
-						size="icon-sm"
+						size="icon"
 						onclick={() => (confirming = true)}
 						aria-label={`Delete ${topic.name}`}
 						title="Delete"
@@ -142,60 +159,64 @@
 		{/if}
 	</header>
 
-	<dl class="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 text-xs">
-		<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
-			<dt class="text-fg-muted">Topic id</dt>
-			<dd class="flex min-w-0 items-center gap-2">
-				<code class="break-all">{topic.topic_id}</code>
-				<CopyButton value={topic.topic_id} label={`Copy topic id of ${topic.name}`} />
-			</dd>
-		</div>
-		<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
-			<dt class="text-fg-muted">Publish key <span class="font-sans">(can send, can’t read)</span></dt>
-			<dd class="flex min-w-0 items-center gap-2">
-				<code class="break-all" data-testid="publish-key">{topic.public_key}</code>
-				<CopyButton value={topic.public_key} label={`Copy publish key of ${topic.name}`} />
-			</dd>
-		</div>
-		<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
-			<dt class="text-fg-muted">Send from a shell</dt>
-			<dd class="flex min-w-0 items-start gap-2">
-				<pre class="min-w-0 flex-1 border border-hairline bg-subtle px-3 py-2 break-all whitespace-pre-wrap"><code
-						>{snippet}</code
-					></pre>
-				<CopyButton value={snippet} label={`Copy the whsp pub lines for ${topic.name}`} />
-			</dd>
-		</div>
-		<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
-			<dt class="text-fg-muted">Secret key</dt>
-			<dd class="grid gap-2">
-				<Button
-					variant="outline"
-					size="sm"
-					class="justify-self-start"
-					onclick={() => (revealed = !revealed)}
-					aria-expanded={revealed}
-					aria-controls={secretId}
-				>
-					{#if revealed}<EyeOff strokeWidth={1.5} aria-hidden="true" />{:else}<Eye
-							strokeWidth={1.5}
-							aria-hidden="true"
-						/>{/if}
-					{revealed ? 'Hide' : 'Reveal'} secret key
-				</Button>
-				<div id={secretId} hidden={!revealed} class="grid gap-2">
-					{#if revealed}
-						<p class="font-sans text-fg-muted">
-							It opens every message on this topic. Give it only to devices that should read them.
-						</p>
-						<div class="flex min-w-0 items-center gap-2">
-							<code class="break-all text-warning" data-testid="secret-key">{topic.private_key}</code>
-							<CopyButton value={topic.private_key} label={`Copy secret key of ${topic.name}`} />
-						</div>
-					{/if}
+	<dl class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 p-4 text-xs sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Topic id</dt>
+		<dd class="min-w-0"><KeyField value={topic.topic_id} copyLabel={`Copy topic id of ${topic.name}`} /></dd>
+
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
+			Publish key <span class="block font-sans tracking-normal normal-case">can send, can’t read</span>
+		</dt>
+		<dd class="min-w-0">
+			<KeyField
+				value={topic.public_key}
+				copyLabel={`Copy publish key of ${topic.name}`}
+				tone="accent"
+				testid="publish-key"
+			/>
+		</dd>
+
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Send</dt>
+		<dd class="min-w-0">
+			<div class="border border-hairline bg-canvas">
+				<div class="flex items-center justify-between border-b border-dashed border-hairline pl-3 text-fg-muted">
+					<span aria-hidden="true">sh</span>
+					<CopyButton value={snippet} label={`Copy the whsp pub lines for ${topic.name}`} attached />
 				</div>
-			</dd>
-		</div>
+				<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
+						><span class="text-fg-muted" aria-hidden="true">$ </span>export WHSP_PUB_KEY=<span class="text-phosphor"
+							>{topic.public_key}</span
+						>
+<span class="text-fg-muted" aria-hidden="true">$ </span>whsp pub "{message}"</code
+					></pre>
+			</div>
+		</dd>
+
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Secret key</dt>
+		<dd class="grid min-w-0 gap-2">
+			<Button
+				variant="outline"
+				size="sm"
+				class="justify-self-start"
+				onclick={() => (revealed = !revealed)}
+				aria-expanded={revealed}
+				aria-controls={secretId}
+			>
+				{#if revealed}<EyeOff strokeWidth={1.5} aria-hidden="true" />{:else}<Eye
+						strokeWidth={1.5}
+						aria-hidden="true"
+					/>{/if}
+				{revealed ? 'Hide' : 'Reveal'} secret key
+			</Button>
+			<div id={secretId} hidden={!revealed} class="grid gap-2 border-l-2 border-warning pl-3">
+				{#if revealed}
+					<p class="flex items-start gap-2 font-sans text-fg-muted">
+						<TriangleAlert class="mt-px size-3.5 shrink-0 text-warning" strokeWidth={1.5} aria-hidden="true" />
+						It opens every message on this topic. Give it only to devices that should read them.
+					</p>
+					<KeyField value={topic.private_key} copyLabel={`Copy secret key of ${topic.name}`} testid="secret-key" />
+				{/if}
+			</div>
+		</dd>
 	</dl>
 	{#if error !== null}
 		<div class="px-4 pb-4"><FormAlert message={error} /></div>

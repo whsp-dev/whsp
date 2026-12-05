@@ -53,7 +53,7 @@
 	</p>
 
 	<Panel label="Recovery key" meta={email}>
-		<p class="text-sm break-all text-phosphor select-all" data-testid="recovery-key">
+		<p class="text-base break-all text-phosphor select-all sm:text-lg" data-testid="recovery-key">
 			<code>{recoveryKey}</code>
 		</p>
 		<div class="mt-4 flex flex-wrap items-center gap-3">
@@ -65,19 +65,21 @@
 		</div>
 	</Panel>
 
-	<form class="grid max-w-sm gap-3" onsubmit={submit} novalidate>
+	<form class="grid max-w-md gap-2" onsubmit={submit} novalidate>
 		<Label for="confirm-key">Type the last {CONFIRM_CHARS} characters of the key</Label>
-		<Input
-			id="confirm-key"
-			bind:value={typed}
-			autocomplete="off"
-			spellcheck={false}
-			autocapitalize="off"
-			maxlength={CONFIRM_CHARS + 4}
-			aria-invalid={error !== null}
-			class="max-w-40"
-		/>
+		<div class="flex gap-2">
+			<Input
+				id="confirm-key"
+				bind:value={typed}
+				autocomplete="off"
+				spellcheck={false}
+				autocapitalize="off"
+				maxlength={CONFIRM_CHARS + 4}
+				aria-invalid={error !== null}
+				class="flex-1"
+			/>
+			<Button type="submit" class="shrink-0">I’ve saved it: continue</Button>
+		</div>
 		<FormAlert message={error} />
-		<Button type="submit" class="justify-self-start">I’ve saved it: continue</Button>
 	</form>
 </div>
