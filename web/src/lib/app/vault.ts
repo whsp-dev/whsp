@@ -1,9 +1,13 @@
 import { graphemes } from './text';
-import type { TopicKeyPair, TopicVault, VaultTopic } from '$lib/crypto';
+import { readVault, type TopicKeyPair, type TopicVault, type VaultJson, type VaultTopic } from '$lib/crypto';
 
 // Edits to the decrypted Topic Vault, as pure functions of the vault they apply to. A save that meets `409 vault_conflict` applies
 // the same edit again to the vault another device saved, so an edit names its topic by `topic_id` and makes its keys beforehand:
 // applied twice, or to a vault that has moved on, it still means what the person asked for.
+//
+// An edit takes the vault as its JSON and changes only what it is about, the `topics` list and the one topic in it; every other
+// field, top level or per topic, goes back as it was read, so a field a newer client added survives (docs/PROTOCOL.md §4). The
+// checks read the typed view, which also refuses a vault that isn't one.
 
 export const TOPIC_NAME_MAX = 64;
 
@@ -40,30 +44,37 @@ function checkName(vault: TopicVault, name: string, exceptId: string | null): st
 }
 
 /** [vault] with a new topic named [name] on [keys], last in the list. Already there (a retried save): unchanged. */
-export function addTopic(vault: TopicVault, name: string, keys: TopicKeyPair, nowMs: number): TopicVault {
-	if (vault.topics.some((t) => t.topic_id === keys.topicId)) return vault;
+export function addTopic(vault: VaultJson, name: string, keys: TopicKeyPair, nowMs: number): VaultJson {
+	const known = readVault(vault);
+	if (known.topics.some((t) => t.topic_id === keys.topicId)) return vault;
 	const topic: VaultTopic = {
 		topic_id: keys.topicId,
-		name: checkName(vault, name, null),
+		name: checkName(known, name, null),
 		icon: 'terminal',
 		public_key: keys.publicKey,
 		private_key: keys.privateKey,
 		created_at_ms: nowMs,
 		muted: false
 	};
-	return { ...vault, topics: [...vault.topics, topic] };
+	return { ...vault, topics: [...topicsOf(vault), topic] };
 }
 
 /** [vault] with topic [topicId] named [name]. Gone (deleted elsewhere) or already so named: unchanged. */
-export function renameTopic(vault: TopicVault, topicId: string, name: string): TopicVault {
-	const topic = vault.topics.find((t) => t.topic_id === topicId);
+export function renameTopic(vault: VaultJson, topicId: string, name: string): VaultJson {
+	const known = readVault(vault);
+	const topic = known.topics.find((t) => t.topic_id === topicId);
 	if (topic === undefined || topic.name === name.trim()) return vault;
-	const trimmed = checkName(vault, name, topicId);
-	return { ...vault, topics: vault.topics.map((t) => (t.topic_id === topicId ? { ...t, name: trimmed } : t)) };
+	const trimmed = checkName(known, name, topicId);
+	return { ...vault, topics: topicsOf(vault).map((t) => (t.topic_id === topicId ? { ...t, name: trimmed } : t)) };
 }
 
 /** [vault] without topic [topicId]. Already gone: unchanged. */
-export function removeTopic(vault: TopicVault, topicId: string): TopicVault {
-	if (!vault.topics.some((t) => t.topic_id === topicId)) return vault;
-	return { ...vault, topics: vault.topics.filter((t) => t.topic_id !== topicId) };
+export function removeTopic(vault: VaultJson, topicId: string): VaultJson {
+	if (!readVault(vault).topics.some((t) => t.topic_id === topicId)) return vault;
+	return { ...vault, topics: topicsOf(vault).filter((t) => t.topic_id !== topicId) };
+}
+
+/** The topic objects of [vault] as they are; [readVault] has already checked each is one. */
+function topicsOf(vault: VaultJson): VaultJson[] {
+	return Array.isArray(vault.topics) ? (vault.topics as VaultJson[]) : [];
 }

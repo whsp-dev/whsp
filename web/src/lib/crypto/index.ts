@@ -10,9 +10,11 @@ export type {
 	NotificationPayload,
 	TopicVault,
 	TopicVaultInput,
+	VaultJson,
 	VaultTopic,
 	VaultTopicInput
 } from './models';
+export { readVault } from './models';
 export {
 	decodeKeyBase64Url,
 	deriveTopicIdFromPublic,
@@ -26,10 +28,12 @@ export {
 export { open, openText, seal, sealText } from './sealedBox';
 export {
 	decryptVault,
+	decryptVaultJson,
 	decryptVaultText,
 	deriveMasterKeys,
 	deriveRecoveryKeys,
 	encryptVault,
+	encryptVaultJson,
 	generateRecoveryKey,
 	generateVaultDataKey,
 	normalizeEmail,

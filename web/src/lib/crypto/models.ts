@@ -41,6 +41,13 @@ export interface TopicVault {
 	topics: VaultTopic[];
 }
 
+/**
+ * A decrypted vault as the JSON object it is, every field kept, known or not. A client changes the part it knows and writes the rest
+ * back as it read it, so it never drops what a newer client added (docs/PROTOCOL.md §4); [readVault] gives the typed view of it.
+ * JavaScript holds a whole number exactly only up to 2^53, so an unknown field with a larger one would come back rounded.
+ */
+export type VaultJson = Readonly<Record<string, unknown>>;
+
 export interface TopicVaultInput {
 	version?: number;
 	updated_at_ms: number;
@@ -112,11 +119,20 @@ export function decodePayload(json: string): NotificationPayload {
 }
 
 export function decodeVault(json: string): TopicVault {
-	const o = object(parse(json), 'vault');
+	return readVault(parseVaultJson(json));
+}
+
+/** The vault [json] holds, as its JSON object; [decodeVault] without the typed view. */
+export function parseVaultJson(json: string): VaultJson {
+	return object(parse(json), 'vault');
+}
+
+/** The typed view of [vault]: the fields this version knows, with their defaults; the rest are only in [vault]. */
+export function readVault(vault: VaultJson): TopicVault {
 	return {
-		version: integer(o, 'version', WhspProtocol.VERSION),
-		updated_at_ms: long(o, 'updated_at_ms'),
-		topics: list(o, 'topics', (item) => {
+		version: integer(vault, 'version', WhspProtocol.VERSION),
+		updated_at_ms: long(vault, 'updated_at_ms'),
+		topics: list(vault, 'topics', (item) => {
 			const topic = object(item, 'topics');
 			return {
 				topic_id: string(topic, 'topic_id'),

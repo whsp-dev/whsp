@@ -2,7 +2,14 @@ import { decodeBase64Url, encodeBase64Url } from './base64url';
 import { fromUtf8, randomBytes, utf8, type Bytes } from './bytes';
 import { check } from './errors';
 import { encodeKeyBase64Url } from './keys';
-import { decodeVault, encodeVault, type TopicVault, type TopicVaultInput } from './models';
+import {
+	decodeVault,
+	encodeVault,
+	parseVaultJson,
+	type TopicVault,
+	type TopicVaultInput,
+	type VaultJson
+} from './models';
 import { gcmOpen, gcmSeal, hkdf, KEY_BYTES, pbkdf2 } from './primitives';
 import { WhspProtocol } from './protocol';
 
@@ -96,6 +103,16 @@ export async function encryptVault(vaultDataKey: Bytes, vault: TopicVaultInput):
 
 export async function decryptVault(vaultDataKey: Bytes, encryptedVault: string): Promise<TopicVault> {
 	return decodeVault(await decryptVaultText(vaultDataKey, encryptedVault));
+}
+
+/** [encryptVault] of a vault given as its JSON object, written as it is: what a client that changed part of it saves. */
+export async function encryptVaultJson(vaultDataKey: Bytes, vault: VaultJson): Promise<string> {
+	return encodeBase64Url(await gcmSeal(vaultDataKey, utf8(JSON.stringify(vault)), utf8(VAULT_AAD)));
+}
+
+/** [decryptVault] to the vault's JSON object, every field kept. */
+export async function decryptVaultJson(vaultDataKey: Bytes, encryptedVault: string): Promise<VaultJson> {
+	return parseVaultJson(await decryptVaultText(vaultDataKey, encryptedVault));
 }
 
 /** [decryptVault] up to the JSON, as it was written. */

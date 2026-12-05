@@ -1,21 +1,24 @@
 import { ApiError, type ApiClient, type AuthSession, type PairingLookup } from '$lib/api/client';
 import {
 	decryptVault,
+	decryptVaultJson,
 	deriveMasterKeys,
 	deriveRecoveryKeys,
 	encodeKeyBase64Url,
-	encryptVault,
+	encryptVaultJson,
 	generateRecoveryKey,
 	generateTopicKeyPair,
 	generateVaultDataKey,
 	normalizeEmail,
 	normalizeUserCode,
+	readVault,
 	sealDeviceBundle,
 	unwrapVaultDataKey,
 	wrapVaultDataKey,
 	WhspProtocol,
 	type Bytes,
-	type TopicVault
+	type TopicVault,
+	type VaultJson
 } from '$lib/crypto';
 import { PairingKeyMismatchError } from './pairing';
 import { addTopic, removeTopic, renameTopic, VaultEditError } from './vault';
@@ -58,13 +61,30 @@ interface Secrets {
 	token: string;
 	vaultDataKey: Bytes;
 	revision: number;
+	/** The vault as read at [revision], every field kept: what edits change and saves write back. */
+	vault: VaultJson;
+}
+
+/** A decrypted vault: its JSON, and the typed view read from it. */
+interface OpenedVault {
+	json: VaultJson;
+	view: TopicVault;
+}
+
+/** Opens [encryptedVault]; throws if it doesn't decrypt or isn't a vault. */
+async function openVault(vaultDataKey: Bytes, encryptedVault: string): Promise<OpenedVault> {
+	const json = await decryptVaultJson(vaultDataKey, encryptedVault);
+	return { json, view: readVault(json) };
 }
 
 export class Session {
 	status = $state<SessionStatus>('signed-out');
 	/** The account's email: shown when locked, and what a sign-in starts from. */
 	email = $state<string | null>(null);
-	/** The decrypted vault while unlocked; each save replaces it whole. */
+	/**
+	 * The decrypted vault while unlocked, as this version reads it; each save replaces it whole. For reading only: edits change the
+	 * vault's JSON, which keeps the fields this view leaves out.
+	 */
 	vault = $state.raw<TopicVault | null>(null);
 	/** Set when the server ended the session (the token was revoked, say by a recovery elsewhere), until the next sign-in. */
 	expired = $state(false);
@@ -99,17 +119,17 @@ export class Session {
 		const recoveryKey = generateRecoveryKey();
 		const recovery = await deriveRecoveryKeys(recoveryKey);
 		const vaultDataKey = generateVaultDataKey();
-		const vault: TopicVault = { version: WhspProtocol.VERSION, updated_at_ms: this.#now(), topics: [] };
+		const vault: VaultJson = { version: WhspProtocol.VERSION, updated_at_ms: this.#now(), topics: [] };
 		const response = await this.#api.signup({
 			email: normalizeEmail(email),
 			auth_key: master.authKey,
 			recovery_auth_key: recovery.recoveryAuthKey,
-			encrypted_vault: await encryptVault(vaultDataKey, vault),
+			encrypted_vault: await encryptVaultJson(vaultDataKey, vault),
 			password_wrapped_key: await wrapVaultDataKey(master.passwordUnlockKey, vaultDataKey, 'password'),
 			recovery_wrapped_key: await wrapVaultDataKey(recovery.recoveryUnlockKey, vaultDataKey, 'recovery'),
 			turnstile_token: turnstileToken
 		});
-		this.#open(response, vaultDataKey, vault);
+		this.#open(response, vaultDataKey, { json: vault, view: readVault(vault) });
 		return recoveryKey;
 	}
 
@@ -159,8 +179,7 @@ export class Session {
 			new_recovery_wrapped_key: await wrapVaultDataKey(recovery.recoveryUnlockKey, ticket.vaultDataKey, 'recovery')
 		});
 		const vaultDataKey = ticket.vaultDataKey.slice();
-		const vault = await decryptVault(vaultDataKey, response.vault.encrypted_vault);
-		this.#open(response, vaultDataKey, vault);
+		this.#open(response, vaultDataKey, await openVault(vaultDataKey, response.vault.encrypted_vault));
 		return recoveryKey;
 	}
 
@@ -196,7 +215,7 @@ export class Session {
 		const keys = await generateTopicKeyPair();
 		const secrets = this.#requireOpen();
 		// A name the vault would refuse is refused before the server hears of the topic.
-		if (this.vault !== null) addTopic(this.vault, name, keys, this.#now());
+		addTopic(secrets.vault, name, keys, this.#now());
 		try {
 			await this.#api.registerTopic(secrets.token, keys.topicId);
 		} catch (error) {
@@ -275,27 +294,31 @@ export class Session {
 	}
 
 	/** Saves edits one at a time, so two quick ones don't race each other to the same revision. */
-	#edit(change: (vault: TopicVault) => TopicVault): Promise<void> {
+	#edit(change: (vault: VaultJson) => VaultJson): Promise<void> {
 		const save = this.#saves.then(() => this.#save(change));
 		this.#saves = save.catch(() => undefined);
 		return save;
 	}
 
-	/** Applies [change] and saves with `expected_revision`; on `409 vault_conflict`, re-reads the vault and applies it again. */
-	async #save(change: (vault: TopicVault) => TopicVault): Promise<void> {
+	/**
+	 * Applies [change] to the vault's JSON and saves with `expected_revision`; on `409 vault_conflict`, re-reads the vault and applies
+	 * it again to what was read, so the fields another device wrote meanwhile are kept too.
+	 */
+	async #save(change: (vault: VaultJson) => VaultJson): Promise<void> {
 		for (let attempt = 1; ; attempt++) {
 			const secrets = this.#requireOpen();
-			const current = this.vault;
-			if (current === null) throw new Error('No vault is open');
+			const current = secrets.vault;
 			const changed = change(current);
 			if (changed === current) return;
 			const next = { ...changed, updated_at_ms: this.#now() };
+			const view = readVault(next);
 			try {
-				const encrypted = await encryptVault(secrets.vaultDataKey, next);
+				const encrypted = await encryptVaultJson(secrets.vaultDataKey, next);
 				const record = await this.#api.putVault(secrets.token, secrets.revision, encrypted);
 				if (this.#secrets !== secrets) return;
 				secrets.revision = record.revision;
-				this.vault = next;
+				secrets.vault = next;
+				this.vault = view;
 				return;
 			} catch (error) {
 				if (error instanceof ApiError && error.code === 'vault_conflict' && attempt < SAVE_ATTEMPTS) {
@@ -311,10 +334,11 @@ export class Session {
 	async #reload(secrets: Secrets): Promise<void> {
 		try {
 			const record = await this.#api.vault(secrets.token);
-			const vault = await decryptVault(secrets.vaultDataKey, record.encrypted_vault);
+			const opened = await openVault(secrets.vaultDataKey, record.encrypted_vault);
 			if (this.#secrets !== secrets) return;
 			secrets.revision = record.revision;
-			this.vault = vault;
+			secrets.vault = opened.json;
+			this.vault = opened.view;
 		} catch (error) {
 			this.#refused(error);
 			throw error;
@@ -332,10 +356,10 @@ export class Session {
 	async #unlock(
 		response: AuthSession,
 		unwrap: () => Promise<Bytes>
-	): Promise<{ vaultDataKey: Bytes; vault: TopicVault }> {
+	): Promise<{ vaultDataKey: Bytes; vault: OpenedVault }> {
 		try {
 			const vaultDataKey = await unwrap();
-			return { vaultDataKey, vault: await decryptVault(vaultDataKey, response.vault.encrypted_vault) };
+			return { vaultDataKey, vault: await openVault(vaultDataKey, response.vault.encrypted_vault) };
 		} catch (error) {
 			// Signed in but the vault won't open (it was written wrong): don't leave a live token behind.
 			await this.#api.logout(response.token).catch(() => undefined);
@@ -343,17 +367,18 @@ export class Session {
 		}
 	}
 
-	#open(response: AuthSession, vaultDataKey: Bytes, vault: TopicVault): void {
+	#open(response: AuthSession, vaultDataKey: Bytes, vault: OpenedVault): void {
 		this.#close('unlocked');
 		this.#secrets = {
 			accountId: response.account_id,
 			email: response.email,
 			token: response.token,
 			vaultDataKey,
-			revision: response.vault.revision
+			revision: response.vault.revision,
+			vault: vault.json
 		};
 		this.email = response.email;
-		this.vault = vault;
+		this.vault = vault.view;
 		this.expired = false;
 		this.#remembered.set(response.email);
 	}

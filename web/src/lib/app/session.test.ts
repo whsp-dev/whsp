@@ -3,11 +3,17 @@ import { ApiClient, ApiError, type Fetch } from '$lib/api/client';
 import {
 	decodeKeyBase64Url,
 	decryptVault,
+	decryptVaultJson,
+	decryptVaultText,
+	deriveMasterKeys,
+	encryptVaultJson,
 	generatePairingKeyPair,
 	openDeviceBundle,
 	seal,
+	unwrapVaultDataKey,
 	WhspCryptoError,
-	type PairingKeyPair
+	type PairingKeyPair,
+	type VaultJson
 } from '$lib/crypto';
 import { FakeWhspServer } from '$lib/testing/fakeWhspServer';
 import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './session.svelte';
@@ -18,8 +24,11 @@ import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './s
 const EMAIL = 'ada@example.com';
 const PASSWORD = 'correct horse battery staple';
 
+// A clock that moves on every reading, so no two saves share an `updated_at_ms`.
+let clock = 1_800_000_000_000;
+
 function device(server: FakeWhspServer, remembered: EmailMemory = memoryEmailMemory()): Session {
-	return new Session({ api: new ApiClient(server.fetch), remembered, iterations: 1000 });
+	return new Session({ api: new ApiClient(server.fetch), remembered, iterations: 1000, now: () => clock++ });
 }
 
 async function signedUp(): Promise<{ server: FakeWhspServer; session: Session; recoveryKey: string }> {
@@ -31,6 +40,37 @@ async function signedUp(): Promise<{ server: FakeWhspServer; session: Session; r
 
 function names(session: Session): string[] {
 	return session.vault?.topics.map((t) => t.name) ?? [];
+}
+
+/**
+ * A client newer than this one, signed in to the same account: it reads and writes the vault as JSON, and adds fields this version
+ * doesn't know.
+ */
+async function newerClient(server: FakeWhspServer) {
+	const api = new ApiClient(server.fetch);
+	const master = await deriveMasterKeys(EMAIL, PASSWORD, 1000);
+	const { token, vault } = await api.login(EMAIL, master.authKey);
+	const key = await unwrapVaultDataKey(master.passwordUnlockKey, vault.password_wrapped_key, 'password');
+	return {
+		read: async (): Promise<VaultJson> => decryptVaultJson(key, (await api.vault(token)).encrypted_vault),
+		text: async (): Promise<string> => decryptVaultText(key, (await api.vault(token)).encrypted_vault),
+		write: async (change: (vault: VaultJson) => VaultJson): Promise<void> => {
+			const record = await api.vault(token);
+			const changed = change(await decryptVaultJson(key, record.encrypted_vault));
+			await api.putVault(token, record.revision, await encryptVaultJson(key, changed));
+		}
+	};
+}
+
+/** [vault] with `theme` at the top level and, in each topic, `color` set to the topic's name. */
+function withNewerFields(vault: VaultJson): VaultJson {
+	const topics = (vault.topics as VaultJson[]).map((t) => ({ ...t, color: t.name }));
+	return { ...vault, theme: 'paper', topics };
+}
+
+/** Each topic's name and `color`, from the JSON as a newer client reads it. */
+function namesAndColors(vault: VaultJson): unknown[][] {
+	return (vault.topics as VaultJson[]).map((t) => [t.name, t.color]);
 }
 
 async function refusal(promise: Promise<unknown>): Promise<unknown> {
@@ -453,5 +493,73 @@ describe('cli pairing', () => {
 		expect((error as ApiError).code).toBe('invalid_token');
 		expect(session.status).toBe('locked');
 		expect(server.pairings.get(code)?.status).toBe('pending');
+	});
+});
+
+describe('fields a newer client wrote', () => {
+	test('they survive an add a rename and a delete on the topics they belong to', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		await session.addTopic('deploys');
+		const [alerts, deploys] = session.vault?.topics.map((t) => t.topic_id) ?? [];
+		const newer = await newerClient(server);
+		await newer.write(withNewerFields);
+
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.renameTopic(alerts ?? '', 'pager');
+		await other.addTopic('ci');
+		await other.deleteTopic(deploys ?? '');
+
+		const vault = await newer.read();
+		expect(vault.theme).toBe('paper');
+		expect(namesAndColors(vault)).toEqual([
+			['pager', 'alerts'],
+			['ci', undefined]
+		]);
+		expect(names(other)).toEqual(['pager', 'ci']);
+	});
+
+	test('a vault saved with its edit undone differs only in updated_at_ms', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const newer = await newerClient(server);
+		await newer.write(withNewerFields);
+		const before = await newer.text();
+		const savedAt = (await newer.read()).updated_at_ms;
+
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		const id = other.vault?.topics[0]?.topic_id ?? '';
+		await other.renameTopic(id, 'pager');
+		await other.renameTopic(id, 'alerts');
+
+		const after = await newer.read();
+		expect(after.updated_at_ms).not.toBe(savedAt);
+		expect(await newer.text()).toBe(
+			before.replace(/"updated_at_ms":\d+/, `"updated_at_ms":${String(after.updated_at_ms)}`)
+		);
+	});
+
+	test('a save that loses a race keeps the fields the winner wrote', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const newer = await newerClient(server);
+		await newer.write(withNewerFields);
+
+		const calls = server.calls.length;
+		await session.addTopic('deploys');
+		expect(server.calls.slice(calls).filter((c) => c.endsWith('/v1/account/vault'))).toEqual([
+			'PUT /v1/account/vault',
+			'GET /v1/account/vault',
+			'PUT /v1/account/vault'
+		]);
+
+		const vault = await newer.read();
+		expect(vault.theme).toBe('paper');
+		expect(namesAndColors(vault)).toEqual([
+			['alerts', 'alerts'],
+			['deploys', undefined]
+		]);
 	});
 });

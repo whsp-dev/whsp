@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { TopicKeyPair, TopicVault } from '$lib/crypto';
+import { readVault, type TopicKeyPair, type VaultJson } from '$lib/crypto';
+import vectorsJson from '../../../../protocol/test-vectors.json?raw';
 import { addTopic, removeTopic, renameTopic, TOPIC_NAME_MAX, topicNameProblem, VaultEditError } from './vault';
 
 const keys = (n: number): TopicKeyPair => ({
@@ -7,31 +8,32 @@ const keys = (n: number): TopicKeyPair => ({
 	publicKey: `whsp_pub_${n}`,
 	privateKey: `whsp_sec_${n}`
 });
-const empty: TopicVault = { version: 1, updated_at_ms: 0, topics: [] };
+const empty: VaultJson = { version: 1, updated_at_ms: 0, topics: [] };
 const withAlerts = addTopic(empty, 'Alerts', keys(1), 5);
+const topics = (vault: VaultJson) => readVault(vault).topics;
 
 describe('topic names', () => {
 	test('a blank name is refused', () => {
-		expect(topicNameProblem(empty, '   ')).toBe('blank');
+		expect(topicNameProblem(readVault(empty), '   ')).toBe('blank');
 	});
 
 	test('a name over the limit is refused counting characters not bytes', () => {
-		expect(topicNameProblem(empty, 'é'.repeat(TOPIC_NAME_MAX))).toBeNull();
-		expect(topicNameProblem(empty, 'x'.repeat(TOPIC_NAME_MAX + 1))).toBe('too_long');
+		expect(topicNameProblem(readVault(empty), 'é'.repeat(TOPIC_NAME_MAX))).toBeNull();
+		expect(topicNameProblem(readVault(empty), 'x'.repeat(TOPIC_NAME_MAX + 1))).toBe('too_long');
 	});
 
 	test('a name another topic has is taken whatever its case', () => {
-		expect(topicNameProblem(withAlerts, ' alerts ')).toBe('taken');
+		expect(topicNameProblem(readVault(withAlerts), ' alerts ')).toBe('taken');
 	});
 
 	test('a topic keeps its own name when it is renamed', () => {
-		expect(topicNameProblem(withAlerts, 'ALERTS', 'topic-id-number-1')).toBeNull();
+		expect(topicNameProblem(readVault(withAlerts), 'ALERTS', 'topic-id-number-1')).toBeNull();
 	});
 });
 
 describe('edits', () => {
 	test('an added topic has its keys and a trimmed name and is not muted', () => {
-		expect(addTopic(empty, '  deploys ', keys(2), 7).topics).toEqual([
+		expect(topics(addTopic(empty, '  deploys ', keys(2), 7))).toEqual([
 			{
 				topic_id: 'topic-id-number-2',
 				name: 'deploys',
@@ -54,7 +56,7 @@ describe('edits', () => {
 
 	test('a rename changes only that topic', () => {
 		const two = addTopic(withAlerts, 'deploys', keys(2), 6);
-		expect(renameTopic(two, 'topic-id-number-2', 'ci').topics.map((t) => t.name)).toEqual(['Alerts', 'ci']);
+		expect(topics(renameTopic(two, 'topic-id-number-2', 'ci')).map((t) => t.name)).toEqual(['Alerts', 'ci']);
 	});
 
 	test('renaming a topic that is gone or to its own name returns the vault as it was', () => {
@@ -64,6 +66,38 @@ describe('edits', () => {
 
 	test('removing a topic that is gone returns the vault as it was', () => {
 		expect(removeTopic(withAlerts, 'gone')).toBe(withAlerts);
-		expect(removeTopic(withAlerts, 'topic-id-number-1').topics).toEqual([]);
+		expect(topics(removeTopic(withAlerts, 'topic-id-number-1'))).toEqual([]);
+	});
+});
+
+describe('fields a newer client wrote', () => {
+	// The shared vector's vault (protocol/test-vectors.json): unknown fields at the top level and in its one topic.
+	const newer = (JSON.parse(vectorsJson) as { unknown_fields_vector: { vault: VaultJson } }).unknown_fields_vector
+		.vault;
+	const id = topics(newer)[0]?.topic_id ?? '';
+	const json = JSON.stringify(newer);
+	const rawTopics = (vault: VaultJson) => vault.topics as unknown[];
+
+	test('a rename changes the name of that topic and nothing else', () => {
+		const name = `"name":"${topics(newer)[0]?.name ?? ''}"`;
+		expect(JSON.stringify(renameTopic(newer, id, 'staging'))).toBe(json.replace(name, '"name":"staging"'));
+	});
+
+	test('an added topic goes last and every other field stays', () => {
+		const added = addTopic(newer, 'ci', keys(3), 9);
+		const topic = rawTopics(added).at(-1);
+		expect(topic).toMatchObject({ topic_id: 'topic-id-number-3', name: 'ci' });
+		expect(JSON.stringify(added)).toBe(JSON.stringify({ ...newer, topics: [...rawTopics(newer), topic] }));
+	});
+
+	test('a delete takes only that topic with it', () => {
+		const added = addTopic(newer, 'ci', keys(3), 9);
+		expect(removeTopic(added, 'topic-id-number-3')).toEqual(newer);
+		expect(removeTopic(added, id)).toEqual({ ...newer, topics: rawTopics(added).slice(-1) });
+	});
+
+	test('an edit that changes nothing returns the vault as it was', () => {
+		expect(renameTopic(newer, id, topics(newer)[0]?.name ?? '')).toBe(newer);
+		expect(removeTopic(newer, 'gone')).toBe(newer);
 	});
 });

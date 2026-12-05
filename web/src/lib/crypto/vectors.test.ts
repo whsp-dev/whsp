@@ -3,6 +3,7 @@ import { encodeBase64Url } from './base64url';
 import {
 	decodeKeyBase64Url,
 	decryptVault,
+	decryptVaultJson,
 	decryptVaultText,
 	deriveMasterKeys,
 	deriveRecoveryKeys,
@@ -10,16 +11,19 @@ import {
 	deriveTopicIdFromPublic,
 	deriveTopicIdFromSecret,
 	encodeKeyBase64Url,
+	encryptVaultJson,
 	open,
 	openDeviceBundle,
 	openDeviceBundleText,
 	openText,
+	readVault,
 	unwrapVaultDataKey,
 	type DeviceBundlePayload,
 	type NotificationPayload,
 	type PairingKeyPair,
 	type TopicKeyPair,
-	type TopicVault
+	type TopicVault,
+	type VaultJson
 } from './index';
 import { encodeDeviceBundle, encodePayload, encodeVault } from './models';
 import vectorsJson from '../../../../protocol/test-vectors.json?raw';
@@ -48,10 +52,16 @@ interface Vectors {
 		encrypted_vault: string;
 	};
 	pairing_vector: { user_code: string; keypair: PairingKeyPair; bundle: DeviceBundlePayload; sealed_bundle: string };
+	unknown_fields_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
 }
 
 const vectors = JSON.parse(vectorsJson) as Vectors;
-const { topic_vector: topic, account_vector: account, pairing_vector: pairing } = vectors;
+const {
+	topic_vector: topic,
+	account_vector: account,
+	pairing_vector: pairing,
+	unknown_fields_vector: unknownFields
+} = vectors;
 
 test('the vectors are protocol version 1', () => {
 	expect(vectors.version).toBe(1);
@@ -140,5 +150,28 @@ describe('pairing vector', () => {
 		await expect(openDeviceBundle(pairing.keypair.privateKey, 'WHSP-2027', pairing.sealed_bundle)).rejects.toThrow(
 			'Could not decrypt'
 		);
+	});
+});
+
+describe('unknown fields vector', () => {
+	const vaultDataKey = () => decodeKeyBase64Url(account.vault_data_key);
+
+	test('the vault decrypts to its json with every field in its place', async () => {
+		const json = await decryptVaultJson(vaultDataKey(), unknownFields.encrypted_vault);
+		expect(json).toEqual(unknownFields.vault);
+		expect(JSON.stringify(json)).toBe(await decryptVaultText(vaultDataKey(), unknownFields.encrypted_vault));
+	});
+
+	test('the typed view reads only the fields this version knows', async () => {
+		const json = await decryptVaultJson(vaultDataKey(), unknownFields.encrypted_vault);
+		expect(readVault(json)).toEqual(unknownFields.known_vault);
+		expect(await decryptVault(vaultDataKey(), unknownFields.encrypted_vault)).toEqual(unknownFields.known_vault);
+	});
+
+	test('the vault json is written back byte for byte as kotlin encrypted it', async () => {
+		const plaintext = await decryptVaultText(vaultDataKey(), unknownFields.encrypted_vault);
+		const json = await decryptVaultJson(vaultDataKey(), unknownFields.encrypted_vault);
+		const resealed = await encryptVaultJson(vaultDataKey(), json);
+		expect(await decryptVaultText(vaultDataKey(), resealed)).toBe(plaintext);
 	});
 });
