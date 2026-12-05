@@ -37,6 +37,9 @@ scripts/lint.sh
 
 # Link native Release binaries (macOS arm64)
 ./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
+
+# The release archive Homebrew installs (both binaries and the web app), with its sha256 for the formula
+scripts/dist.sh 0.1.0
 ```
 
 ### Run Relay & CLI Locally
