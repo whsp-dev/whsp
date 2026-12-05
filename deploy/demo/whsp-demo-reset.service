@@ -1,0 +1,17 @@
+[Unit]
+Description=whsp review account: back to its baseline topics and messages
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# install.sh puts the user the service runs as here: whoever ran 'whsp-demo login', so the session is theirs to read.
+User=@USER@
+ExecStart=/usr/local/bin/whsp-demo reset
+# It needs only the network, its settings and its own folder: the rest of the disk is read-only and home directories are hidden,
+# so it can't reach anyone's own CLI session.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/whsp-demo
+PrivateTmp=yes

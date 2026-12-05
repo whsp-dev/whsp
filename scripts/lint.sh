@@ -64,7 +64,7 @@ else
     echo "icons: no web/node_modules, Lucide.kt not checked"
 fi
 
-shellcheck -x -P SCRIPTDIR scripts/*.sh deploy/*.sh
+shellcheck -x -P SCRIPTDIR scripts/*.sh deploy/*.sh deploy/demo/*.sh
 shell=$?
 
 # Names that must never be in a tracked file (people, employers, machines), one extended regex per line, in a file git never

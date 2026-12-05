@@ -1,0 +1,10 @@
+[Unit]
+Description=whsp review account heartbeat, hourly at half past
+
+[Timer]
+# Half past, so it never meets the 03:00 reset.
+OnCalendar=*:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=whsp review account reset, daily at 03:00 UTC
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+# One catch-up run after the machine was off.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
