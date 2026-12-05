@@ -1,8 +1,10 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
 	import Square from '@lucide/svelte/icons/square';
 	import { onDestroy, tick, untrack } from 'svelte';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Busy from '$lib/components/app/Busy.svelte';
@@ -18,11 +20,13 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { ApiError } from '$lib/api/client';
-	import { PRIORITIES, shellWord } from '$lib/app/compose';
+	import { priorityLabel as priorityName, shellWord } from '$lib/app/compose';
 	import { Feed, type FeedEntry, type InboxMessage } from '$lib/app/feed.svelte';
 	import { inbox, session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
 	import { PageWindow } from '$lib/app/pageWindow';
+	import { dateLocale } from '$lib/i18n';
+	import { m } from '$lib/paraglide/messages';
 
 	// The inbox: messages from every unmuted topic, newest first, as the relay holds them. The layout keeps the connection and the
 	// ciphertext cache; this page shows them a page at a time (docs/MOBILE.md, decision 10), opening the newest page first and older
@@ -73,19 +77,31 @@
 			.reduce((byTopic, e) => byTopic.set(e.topicId, (byTopic.get(e.topicId) ?? 0) + 1), new Map<string, number>())
 	);
 	const refused = $derived([...inbox.refusedTopics].map((id) => names.get(id)).filter((name) => name !== undefined));
-	const priorityLabel = $derived(PRIORITIES.find((p) => p.value === minPriority)?.label ?? 'default');
+	const priorityLabel = $derived(priorityName(minPriority));
 	const filterOptions = $derived([
-		{ value: 'all', label: 'All unmuted' },
+		{ value: 'all', label: m.inbox_filter_all() },
 		...unmuted.map((t) => ({ value: t.topic_id, label: t.name }))
 	]);
 	const priorityOptions = [
-		{ value: '1', label: 'Any' },
-		...PRIORITIES.slice(1, 4).map((p) => ({ value: String(p.value), label: `${p.label} and up` })),
-		{ value: '5', label: 'max only' }
+		{ value: '1', label: m.inbox_priority_any() },
+		...[2, 3, 4].map((value) => ({
+			value: String(value),
+			label: m.inbox_priority_and_up({ priority: priorityName(value) })
+		})),
+		{ value: '5', label: m.inbox_priority_only({ priority: priorityName(5) }) }
 	];
 	const olderError = $derived(
-		feed.olderError === null ? null : `Older messages couldn’t be loaded. ${errorMessage(feed.olderError, 'load')}`
+		feed.olderError === null ? null : m.inbox_older_error({ reason: errorMessage(feed.olderError, 'load') })
 	);
+	/** The empty list's heading: what it shows, by topic and priority. */
+	const emptyTitle = $derived.by(() => {
+		const topic = chosen === 'all' ? null : (names.get(chosen) ?? '');
+		const priority = minPriority > 1 ? priorityLabel : null;
+		if (topic !== null && priority !== null) return m.inbox_empty_title_topic_priority({ topic, priority });
+		if (topic !== null) return m.inbox_empty_title_topic({ topic });
+		if (priority !== null) return m.inbox_empty_title_priority({ priority });
+		return m.inbox_empty_title();
+	});
 
 	// Pages far off screen let their plaintext go and come back when the reader scrolls near them again. Not while searching:
 	// the search shows only its matches, which it keeps.
@@ -167,16 +183,16 @@
 	}
 
 	function day(ms: number | null): string {
-		return ms === null ? '' : new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+		return ms === null ? '' : new Date(ms).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
 	}
 </script>
 
-<svelte:head><title>Inbox · whsp</title></svelte:head>
+<svelte:head><title>{m.page_title({ page: m.inbox_title() })}</title></svelte:head>
 
 {#snippet card(message: InboxMessage)}
 	<MessageCard
 		{message}
-		topicName={names.get(message.topicId) ?? 'unknown topic'}
+		topicName={names.get(message.topicId) ?? m.inbox_unknown_topic()}
 		deleting={deleting.has(message.id)}
 		error={deleteErrors.get(message.id) ?? null}
 		ondelete={() => remove(message)}
@@ -186,38 +202,43 @@
 
 {#if session.status === 'unlocked'}
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-8">
-		<PageHeading title="Inbox">
-			Messages from your unmuted topics, opened here with the keys in your vault. Each stays as long as its sender
-			chose, then leaves every screen, as does one you delete.
+		<PageHeading title={m.inbox_title()}>
+			{m.inbox_intro()}
 		</PageHeading>
 
 		{#if inbox.status === 'reconnecting'}
 			<Notice tone="warning" dashed>
-				The connection dropped. Reconnecting; what’s below may be out of date until then.
+				{m.inbox_reconnecting()}
 				{#snippet action()}
 					<Button variant="outline" size="sm" onclick={() => inbox.retryNow()}>
 						<RefreshCw strokeWidth={1.5} aria-hidden="true" />
-						Retry now
+						{m.inbox_retry_now()}
 					</Button>
 				{/snippet}
 			</Notice>
 		{:else if inbox.status === 'failed'}
 			<Notice tone="danger" role="alert">
-				The server refused the live connection ({inbox.failure}). Reload the page to try again.
+				{m.inbox_connection_refused({ reason: inbox.failure ?? 'refused' })}
 			</Notice>
 		{/if}
 
 		{#if refused.length > 0}
 			<Notice tone="warning">
-				The server no longer carries {refused.join(', ')}: it was removed on another device. Remove it from
-				<a class="link-quiet" href={resolve('/app/topics')}>your topics</a> too.
+				<ParaglideMessage message={m.inbox_topics_gone} inputs={{ topics: refused.join(', ') }}>
+					{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app/topics')}>
+							{@render children?.()}
+						</a>{/snippet}
+				</ParaglideMessage>
 			</Notice>
 		{/if}
 
 		{#if topics.length === 0}
-			<EmptyState title="No topics yet." data-testid="inbox-empty">
-				Messages arrive on topics. <a class="link-quiet" href="{resolve('/app/topics')}#new-topic">Add a topic</a> and give
-				its publish key to whatever sends alerts; what it sends shows up here as it arrives.
+			<EmptyState title={m.inbox_no_topics_title()} data-testid="inbox-empty">
+				<ParaglideMessage message={m.inbox_no_topics_body} inputs={{}}>
+					{#snippet link({ children }: Markup)}<a class="link-quiet" href="{resolve('/app/topics')}#new-topic">
+							{@render children?.()}
+						</a>{/snippet}
+				</ParaglideMessage>
 			</EmptyState>
 		{:else}
 			<section class="grid grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="messages-heading">
@@ -229,20 +250,31 @@
 							tabindex="-1"
 							class="text-xs tracking-widest text-fg-muted uppercase outline-none"
 						>
-							Messages <span class="text-phosphor" data-testid="message-count">
+							{m.inbox_list_heading()}
+							<span class="text-phosphor" data-testid="message-count">
 								{count}{feed.more && !searching ? '+' : ''}
 							</span>
 						</h2>
 						<LiveStatus status={inbox.status} />
 					</div>
 					<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-						<FilterSelect id="topic-filter" label="Filter by topic" bind:value={filter} options={filterOptions} />
-						<FilterSelect id="priority-filter" label="Priority" bind:value={priority} options={priorityOptions} />
+						<FilterSelect
+							id="topic-filter"
+							label={m.inbox_topic_filter_label()}
+							bind:value={filter}
+							options={filterOptions}
+						/>
+						<FilterSelect
+							id="priority-filter"
+							label={m.inbox_priority_filter_label()}
+							bind:value={priority}
+							options={priorityOptions}
+						/>
 					</div>
 				</div>
 
 				<div class="grid gap-1.5">
-					<Label for="message-search" class="text-xs text-fg-muted">Search messages</Label>
+					<Label for="message-search" class="text-xs text-fg-muted">{m.inbox_search_label()}</Label>
 					<div class="relative">
 						<Search
 							class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted"
@@ -260,43 +292,48 @@
 						/>
 					</div>
 					<p id="message-search-hint" class="font-sans text-xs text-fg-muted">
-						Words, or <code class="font-mono">#tag</code>. Searched here in your browser: the server can’t read them.
+						<ParaglideMessage message={m.inbox_search_hint} inputs={{ example: '#tag' }}>
+							{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+						</ParaglideMessage>
 					</p>
 				</div>
 
 				{#if !feed.ready && feed.older !== 'failed'}
-					<Busy message="Opening your messages…" />
+					<Busy message={m.inbox_opening_messages()} />
 				{:else if unmuted.length === 0}
-					<EmptyState title="Every topic is muted." data-testid="inbox-empty">
-						Unmute one in <a class="link-quiet" href={resolve('/app/topics')}>your topics</a> to see its messages here.
+					<EmptyState title={m.inbox_all_muted_title()} data-testid="inbox-empty">
+						<ParaglideMessage message={m.inbox_all_muted_body} inputs={{}}>
+							{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app/topics')}>
+									{@render children?.()}
+								</a>{/snippet}
+						</ParaglideMessage>
 					</EmptyState>
 				{:else if searching && shown.length === 0 && feed.search.state !== 'running'}
-					<EmptyState title="No messages match “{feed.query}”." data-testid="inbox-empty">
-						{feed.search.state === 'done'
-							? 'Nothing the server holds for these topics has it.'
-							: 'Nothing loaded so far has it; search older messages to look further.'}
+					<EmptyState title={m.inbox_search_empty_title({ query: feed.query })} data-testid="inbox-empty">
+						{feed.search.state === 'done' ? m.inbox_search_empty_done() : m.inbox_search_empty_partial()}
 					</EmptyState>
 				{:else if !searching && count === 0 && !feed.more && feed.ready}
 					<EmptyState
-						title="No messages{chosen === 'all' ? '' : ` in ${names.get(chosen) ?? ''}`}{minPriority > 1
-							? ` at ${priorityLabel} priority or above`
-							: ''}."
+						title={emptyTitle}
 						command={`whsp pub ${shellWord(
 							names.get(chosen === 'all' ? (unmuted[0]?.topic_id ?? '') : chosen) ?? 'alerts'
 						)} "backup finished"`}
 						data-testid="inbox-empty"
 					>
-						Send one from its card in <a class="link-quiet" href={resolve('/app/topics')}>your topics</a>, or from any
-						machine with the topic’s publish key:
+						<ParaglideMessage message={m.inbox_empty_body} inputs={{}}>
+							{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app/topics')}>
+									{@render children?.()}
+								</a>{/snippet}
+						</ParaglideMessage>
 					</EmptyState>
 				{:else if searching}
-					<ol class="grid gap-3" aria-label="Messages matching your search">
+					<ol class="grid gap-3" aria-label={m.inbox_search_results_label()}>
 						{#each shown as message (message.id)}
 							<li>{@render card(message)}</li>
 						{/each}
 					</ol>
 				{:else}
-					<ol class="grid gap-3" aria-label="Messages">
+					<ol class="grid gap-3" aria-label={m.inbox_list_label()}>
 						{#each feed.pages as page (page.key)}
 							{#if page.open}
 								{#each page.entries as entry (entry.id)}
@@ -322,27 +359,31 @@
 					<div class="flex flex-wrap items-center justify-between gap-3" data-testid="search-progress">
 						{#if feed.search.state === 'running'}
 							<Busy
-								message="Searching older messages… {feed.search.searched} searched so far{feed.search.oldestMs === null
-									? ''
-									: `, back to ${day(feed.search.oldestMs)}`}."
+								message={feed.search.oldestMs === null
+									? m.inbox_search_running({ searched: feed.search.searched })
+									: m.inbox_search_running_back_to({
+											searched: feed.search.searched,
+											date: day(feed.search.oldestMs)
+										})}
 							/>
 							<Button variant="outline" size="sm" onclick={() => feed.stopSearch()}>
 								<Square strokeWidth={1.5} aria-hidden="true" />
-								Stop searching
+								{m.inbox_search_stop()}
 							</Button>
 						{:else}
 							<p role="status" class="text-xs text-fg-muted">
-								{shown.length}
-								{shown.length === 1 ? 'match' : 'matches'} in
-								{feed.search.searched}
-								{feed.search.searched === 1 ? 'message' : 'messages'}{feed.search.state === 'done'
-									? ': every message the server holds.'
-									: `, back to ${day(feed.search.oldestMs)}.`}
+								{feed.search.state === 'done'
+									? m.inbox_search_done({ count: shown.length, searched: feed.search.searched })
+									: m.inbox_search_partial({
+											count: shown.length,
+											searched: feed.search.searched,
+											date: day(feed.search.oldestMs)
+										})}
 							</p>
 							{#if feed.search.state === 'stopped'}
 								<Button variant="outline" size="sm" onclick={() => feed.resumeSearch()}>
 									<Search strokeWidth={1.5} aria-hidden="true" />
-									Search older messages
+									{m.inbox_search_older()}
 								</Button>
 							{/if}
 						{/if}
@@ -353,8 +394,8 @@
 						loading={feed.older === 'loading'}
 						error={olderError}
 						announcement={feed.announcement}
-						label={feed.ready ? 'Load older messages' : 'Load messages'}
-						end="No older messages: the server keeps each one only as long as its sender chose."
+						label={feed.ready ? m.inbox_load_older() : m.inbox_load_messages()}
+						end={m.inbox_history_end()}
 						onload={() => void feed.loadOlder()}
 					/>
 				{/if}
@@ -364,7 +405,8 @@
 				{#if feed.ready && unmuted.length > 0}
 					<div class="grid gap-4" data-testid="cli-read">
 						<div class="flex items-center gap-3 text-xs text-fg-muted" aria-hidden="true">
-							<span class="h-px flex-1 bg-hairline"></span>or<span class="h-px flex-1 bg-hairline"></span>
+							<span class="h-px flex-1 bg-hairline"></span>{m.inbox_cli_or()}<span class="h-px flex-1 bg-hairline"
+							></span>
 						</div>
 						<CliPanel
 							topics={unmuted}
@@ -380,6 +422,6 @@
 		{/if}
 	</div>
 {:else}
-	<h1 class="sr-only">Inbox</h1>
-	<Busy message="Opening sign-in…" />
+	<h1 class="sr-only">{m.inbox_title()}</h1>
+	<Busy message={m.inbox_opening_signin()} />
 {/if}

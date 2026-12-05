@@ -1,7 +1,10 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
 	import Terminal from '@lucide/svelte/icons/terminal';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { page } from '$app/state';
 	import { loadedCount, loginCommand, shellWord } from '$lib/app/compose';
+	import { m } from '$lib/paraglide/messages';
 	import CopyButton from './CopyButton.svelte';
 
 	// The other way to read the inbox: the same messages in a terminal with the whsp CLI. Signing in comes first (a fresh machine's
@@ -46,18 +49,18 @@
 		<li class="grid gap-1.5">
 			<p class="flex items-baseline gap-2 font-sans text-fg-muted">
 				<span class="font-mono text-phosphor" aria-hidden="true">1</span>
-				Sign this machine in, once: it asks this browser to approve.
+				{m.cli_step_login()}
 			</p>
-			{@render line(login, 'Copy the whsp login line')}
+			{@render line(login, m.cli_copy_login({ command: 'whsp login' }))}
 		</li>
 		<li class="grid gap-1.5">
 			<p class="flex items-baseline gap-2 font-sans text-fg-muted">
 				<span class="font-mono text-phosphor" aria-hidden="true">2</span>
-				Follow every unmuted topic, live:
+				{m.cli_step_follow()}
 			</p>
-			{@render line('whsp sub', 'Copy whsp sub')}
-			<p class="mt-1 font-sans text-fg-muted">or one topic:</p>
-			<ul class="grid gap-1.5" aria-label="One topic at a time">
+			{@render line('whsp sub', m.cli_copy_command({ command: 'whsp sub' }))}
+			<p class="mt-1 font-sans text-fg-muted">{m.cli_one_topic()}</p>
+			<ul class="grid gap-1.5" aria-label={m.cli_one_topic_label()}>
 				{#each topics as topic (topic.topic_id)}
 					{@const command = `whsp sub ${shellWord(topic.name)}`}
 					<li
@@ -65,7 +68,7 @@
 						data-dim={chosen !== 'all' && chosen !== topic.topic_id}
 						data-testid="cli-topic"
 					>
-						{@render line(command, `Copy whsp sub for ${topic.name}`)}
+						{@render line(command, m.cli_copy_topic({ command: 'whsp sub', name: topic.name }))}
 						<span class="w-24 shrink-0 text-fg-muted tabular-nums" data-testid="cli-topic-count">
 							{loadedCount(counts.get(topic.topic_id) ?? 0, partial)}
 						</span>
@@ -76,11 +79,16 @@
 	</ol>
 	<p class="border-t border-dashed border-hairline px-3 py-2 font-sans text-xs leading-relaxed text-fg-muted">
 		{#if muted > 0}
-			{muted === 1 ? 'The muted topic stays' : `The ${muted} muted topics stay`} out of
-			<code class="font-mono">whsp sub</code>, but <code class="font-mono">whsp sub &lt;name&gt;</code> still reads one.
+			<ParaglideMessage
+				message={m.cli_muted_note}
+				inputs={{ count: muted, command: 'whsp sub', one: 'whsp sub <name>' }}
+			>
+				{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+			</ParaglideMessage>
 		{/if}
-		Add <code class="font-mono">--once</code> to print what's stored and exit, or
-		<code class="font-mono">--json</code> for scripts.
+		<ParaglideMessage message={m.cli_flags_note} inputs={{ once: '--once', json: '--json' }}>
+			{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+		</ParaglideMessage>
 	</p>
 {/snippet}
 
@@ -90,10 +98,12 @@
 			class="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-xs outline-none select-none hover:bg-subtle focus-visible:ring-1 focus-visible:ring-phosphor focus-visible:ring-inset"
 		>
 			<Terminal class="size-3.5 shrink-0 text-fg-muted" strokeWidth={1.5} aria-hidden="true" />
-			<span class="font-sans text-fg-muted">Read these in a terminal:</span>
+			<span class="font-sans text-fg-muted">{m.cli_read_these()}</span>
 			<code class="text-fg"><span class="text-phosphor" aria-hidden="true">$</span> whsp sub</code>
-			<span class="ml-auto text-fg-muted underline-offset-4 group-open:hidden hover:underline">Show the steps</span>
-			<span class="ml-auto hidden text-fg-muted group-open:inline">Hide the steps</span>
+			<span class="ml-auto text-fg-muted underline-offset-4 group-open:hidden hover:underline">
+				{m.cli_show_steps()}
+			</span>
+			<span class="ml-auto hidden text-fg-muted group-open:inline">{m.cli_hide_steps()}</span>
 		</summary>
 		<div class="border-t border-dashed border-hairline">{@render steps()}</div>
 	</details>
@@ -104,7 +114,7 @@
 			class="flex items-center gap-2 border-b border-dashed border-hairline px-3 py-2 text-xs tracking-widest text-fg-muted uppercase"
 		>
 			<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-			Read in a terminal
+			{m.cli_heading()}
 		</h2>
 		{@render steps()}
 	</section>

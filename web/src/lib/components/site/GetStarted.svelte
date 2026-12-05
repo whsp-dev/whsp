@@ -1,7 +1,10 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import * as Tabs from '$lib/components/ui/tabs';
+	import { m } from '$lib/paraglide/messages';
 	import { detectPlatform, PLATFORMS, type Platform } from '$lib/site/platform';
 	import CodeBlock from './CodeBlock.svelte';
 	import Section from './Section.svelte';
@@ -16,8 +19,19 @@
 	const VERSION = '0.1.0';
 	const RELEASES = `https://github.com/whsp-dev/whsp/releases/download/v${VERSION}`;
 
-	const names: Record<Platform, string> = { macos: 'macOS', linux: 'Linux', windows: 'Windows', phone: 'Phone' };
-	const spoken: Record<Platform, string> = { macos: 'macOS', linux: 'Linux', windows: 'Windows', phone: 'a phone' };
+	// A tab's name, and the platform as a sentence names it.
+	const names: Record<Platform, () => string> = {
+		macos: m.site_start_tab_macos,
+		linux: m.site_start_tab_linux,
+		windows: m.site_start_tab_windows,
+		phone: m.site_start_tab_phone
+	};
+	const spoken: Record<Platform, () => string> = {
+		macos: m.site_start_platform_macos,
+		linux: m.site_start_platform_linux,
+		windows: m.site_start_platform_windows,
+		phone: m.site_start_platform_phone
+	};
 
 	let platform = $state<Platform>('linux');
 	let detected = $state<Platform | null>(null);
@@ -68,63 +82,72 @@ whsp pub "backup finished"`;
 {#snippet account()}
 	{#snippet body()}
 		<p class="font-sans text-sm leading-relaxed text-fg-muted">
-			In the <a class="link-quiet" href={appHref}>web app</a>. Keep the recovery key it shows you: it’s shown once.
+			<ParaglideMessage message={m.site_start_account_text} inputs={{}}>
+				{#snippet link({ children }: Markup)}<a class="link-quiet" href={appHref}>{@render children?.()}</a>{/snippet}
+			</ParaglideMessage>
 		</p>
 	{/snippet}
-	{@render step('Make an account', body)}
+	{@render step(m.site_start_step_account(), body)}
 {/snippet}
 
 {#snippet cliSteps()}
 	{#snippet login()}
 		<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
-			It prints a link. Open it in the web app, check the code and approve.
+			{m.site_start_login_text()}
 		</p>
-		<CodeBlock code="whsp login" label="Copy the sign-in command" />
+		<CodeBlock code="whsp login" label={m.site_start_login_copy()} />
 	{/snippet}
 	{#snippet topic()}
-		<CodeBlock code={topicCommands} label="Copy the topic commands" />
+		<CodeBlock code={topicCommands} label={m.site_start_topic_copy()} />
 	{/snippet}
 	{#snippet key()}
 		<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
-			On your machine, print the topic’s publish key. On the server, set it and send: no sign-in, no read access.
+			{m.site_start_key_text()}
 		</p>
-		<CodeBlock code={keyCommands} label="Copy the publish key commands" />
+		<CodeBlock code={keyCommands} label={m.site_start_key_copy()} />
 	{/snippet}
-	{@render step('Sign this machine in', login)}
-	{@render step('Make a topic and send', topic)}
-	{@render step('Give a server a send-only key', key)}
+	{@render step(m.site_start_step_login(), login)}
+	{@render step(m.site_start_step_topic(), topic)}
+	{@render step(m.site_start_step_key(), key)}
 {/snippet}
 
 {#snippet planned(text: string)}<Tag tone="planned">{text}</Tag>{/snippet}
 
-{#snippet notice(title: string, text: string)}
+<!-- A notice above a tab's steps: its message starts with a {#lead} sentence in bold. -->
+{#snippet notice(body: Snippet)}
 	<div
 		class="mb-5 border border-dashed border-hairline-strong px-4 py-3 font-sans text-sm leading-relaxed text-fg-muted"
 	>
-		<b class="text-fg">{title}</b>
-		{text}
+		{@render body()}
 	</div>
 {/snippet}
 
-<Section
-	id="start"
-	title="Get started"
-	intro="Two minutes: an account in the web app, then the CLI on the machines that send."
->
+{#snippet lead({ children }: Markup)}<b class="text-fg">{@render children?.()}</b>{/snippet}
+
+<!-- Top level, not inside Tabs.Content, which would take them as its own props. -->
+{#snippet noWindowsCli()}
+	<ParaglideMessage message={m.site_start_windows_notice} inputs={{}} {lead} />
+{/snippet}
+
+{#snippet phoneApps()}
+	<ParaglideMessage message={m.site_start_phone_notice} inputs={{}} {lead} />
+{/snippet}
+
+<Section id="start" title={m.site_start_title()} intro={m.site_start_intro()}>
 	<p class="mb-3 text-xs text-fg-muted" data-testid="detected-platform">
 		{#if detected === null}
-			Pick your platform.
+			{m.site_start_pick()}
 		{:else if detected === platform}
-			Detected {spoken[detected]}. Not right? Pick another.
+			{m.site_start_detected({ platform: spoken[detected]() })}
 		{:else}
-			Showing instructions for {spoken[platform]}.
+			{m.site_start_showing({ platform: spoken[platform]() })}
 		{/if}
 	</p>
 
 	<Tabs.Root value={platform} onValueChange={pick} class="border border-hairline bg-surface">
-		<Tabs.List aria-label="Your platform" class="border-b border-dashed border-hairline text-xs">
+		<Tabs.List aria-label={m.site_start_tabs_label()} class="border-b border-dashed border-hairline text-xs">
 			{#each PLATFORMS as p (p)}
-				<Tabs.Trigger value={p}>{names[p]}</Tabs.Trigger>
+				<Tabs.Trigger value={p}>{names[p]()}</Tabs.Trigger>
 			{/each}
 		</Tabs.List>
 
@@ -133,16 +156,22 @@ whsp pub "backup finished"`;
 				{@render account()}
 				{#snippet mac()}
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
-						Apple silicon, from the release archive. Intel Macs: use the web app for now.
+						{m.site_start_mac_text()}
 					</p>
-					<CodeBlock code={macInstall} label="Copy the macOS install commands" />
+					<CodeBlock code={macInstall} label={m.site_start_mac_copy()} />
 					<p class="mt-2 font-sans text-sm leading-relaxed text-fg-muted">
-						Planned: <code class="font-mono text-fg">brew install whsp-dev/whsp/whsp</code>, once the first release is
-						out.
+						<ParaglideMessage
+							message={m.site_start_mac_planned}
+							inputs={{ command: 'brew install whsp-dev/whsp/whsp' }}
+						>
+							{#snippet code({ children }: Markup)}<code class="font-mono text-fg">
+									{@render children?.()}
+								</code>{/snippet}
+						</ParaglideMessage>
 					</p>
 				{/snippet}
-				{#snippet brew()}{@render planned('Homebrew planned')}{/snippet}
-				{@render step('Install the CLI', mac, brew)}
+				{#snippet brew()}{@render planned(m.site_start_homebrew_planned())}{/snippet}
+				{@render step(m.site_start_step_install(), mac, brew)}
 				{@render cliSteps()}
 			</ol>
 		</Tabs.Content>
@@ -152,43 +181,40 @@ whsp pub "backup finished"`;
 				{@render account()}
 				{#snippet linux()}
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
-						x86-64 and arm64 builds; the first line picks yours. apt, dnf and AUR packages are planned.
+						{m.site_start_linux_text()}
 					</p>
-					<CodeBlock code={linuxInstall} label="Copy the Linux install commands" />
+					<CodeBlock code={linuxInstall} label={m.site_start_linux_copy()} />
 				{/snippet}
-				{#snippet packages()}{@render planned('packages planned')}{/snippet}
-				{@render step('Install the CLI', linux, packages)}
+				{#snippet packages()}{@render planned(m.site_start_packages_planned())}{/snippet}
+				{@render step(m.site_start_step_install(), linux, packages)}
 				{@render cliSteps()}
 			</ol>
 		</Tabs.Content>
 
 		<Tabs.Content value="windows" class="p-4 sm:p-5">
-			{@render notice('There’s no Windows CLI.', 'Use the web app in your browser, or run the Linux CLI inside WSL.')}
+			{@render notice(noWindowsCli)}
 			<ol class="grid list-none gap-5 [counter-reset:step]">
 				{@render account()}
 				{#snippet wsl()}
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
-						Install WSL from PowerShell, open Ubuntu, then follow the Linux steps.
+						{m.site_start_wsl_text()}
 					</p>
-					<CodeBlock code="wsl --install" label="Copy the WSL install command" />
+					<CodeBlock code="wsl --install" label={m.site_start_wsl_copy()} />
 				{/snippet}
-				{@render step('Optional: the CLI in WSL', wsl)}
+				{@render step(m.site_start_step_wsl(), wsl)}
 			</ol>
 		</Tabs.Content>
 
 		<Tabs.Content value="phone" class="p-4 sm:p-5">
-			{@render notice(
-				'Android and iOS apps are coming soon.',
-				'Today, open the web app in your phone’s browser to make an account and read your topics.'
-			)}
+			{@render notice(phoneApps)}
 			<ol class="grid list-none gap-5 [counter-reset:step]">
 				{@render account()}
 				{#snippet machines()}
 					<p class="font-sans text-sm leading-relaxed text-fg-muted">
-						Install the CLI on the server or laptop that sends: see the macOS and Linux tabs.
+						{m.site_start_machines_text()}
 					</p>
 				{/snippet}
-				{@render step('Send from your machines', machines)}
+				{@render step(m.site_start_step_machines(), machines)}
 			</ol>
 		</Tabs.Content>
 	</Tabs.Root>

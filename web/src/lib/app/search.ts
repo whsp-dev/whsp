@@ -1,4 +1,5 @@
 import type { NotificationPayload } from '$lib/crypto';
+import { getLocale } from '$lib/paraglide/runtime';
 
 // Searching messages happens here, in the browser, over what's been opened: the text and the tags are inside the encryption, so the
 // server can't (docs/MOBILE.md, decision 10). A query is words, every one of which a message must have: anywhere in its title, body
@@ -24,5 +25,5 @@ function fold(text: string): string {
 	return text
 		.normalize('NFD')
 		.replace(/\p{Mn}/gu, '')
-		.toLocaleLowerCase();
+		.toLocaleLowerCase(getLocale());
 }

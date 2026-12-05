@@ -9,13 +9,14 @@
 	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { inbox, session } from '$lib/app/instance';
+	import { m } from '$lib/paraglide/messages';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	const pages = [
-		{ href: resolve('/app'), label: 'Inbox' },
-		{ href: resolve('/app/topics'), label: 'Topics' }
+		{ href: resolve('/app'), label: m.app_nav_inbox, badge: true },
+		{ href: resolve('/app/topics'), label: m.app_nav_topics, badge: false }
 	];
 	const accountHref = resolve('/app/account');
 
@@ -58,20 +59,20 @@
 		<div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
 			<Logo href={resolve('/app')} />
 			{#if session.status === 'unlocked'}
-				<nav aria-label="App" class="mr-auto ml-1 flex items-center sm:ml-6">
+				<nav aria-label={m.app_nav_label()} class="mr-auto ml-1 flex items-center sm:ml-6">
 					{#each pages as link (link.href)}
 						<a
 							href={link.href}
 							aria-current={page.url.pathname === link.href ? 'page' : undefined}
 							class="border-b-2 border-transparent px-1.5 py-1 text-xs tracking-widest text-fg-muted uppercase hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:border-phosphor aria-[current=page]:text-fg sm:px-3"
 						>
-							{link.label}
-							{#if link.label === 'Inbox' && fresh > 0}
+							{link.label()}
+							{#if link.badge && fresh > 0}
 								<span
 									class="ml-1 inline-flex min-w-4 items-center justify-center bg-primary px-1 text-[0.625rem] leading-4 tracking-normal text-primary-foreground tabular-nums motion-safe:animate-in motion-safe:zoom-in-50"
 									data-testid="inbox-badge"
 								>
-									{fresh > 99 ? '99+' : fresh}<span class="sr-only">&nbsp;new</span>
+									{fresh > 99 ? '99+' : fresh}<span class="sr-only">&nbsp;{m.app_nav_inbox_new({ count: fresh })}</span>
 								</span>
 							{/if}
 						</a>
@@ -88,7 +89,7 @@
 						class="grid size-7 shrink-0 place-items-center text-xs text-fg-muted hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:text-fg sm:flex sm:size-auto sm:min-w-0 sm:shrink sm:py-1"
 					>
 						<UserRound class="size-4 sm:hidden" strokeWidth={1.5} aria-hidden="true" />
-						<span class="sr-only">Account</span>
+						<span class="sr-only">{m.app_account_link()}</span>
 						<span class="hidden truncate sm:inline" data-testid="account-email">{session.email}</span>
 					</a>
 				{:else if session.status === 'locked'}
@@ -100,7 +101,7 @@
 					<Button variant="outline" size="sm" onclick={signOut}>
 						<LogOut strokeWidth={1.5} aria-hidden="true" />
 						<!-- The icon alone on a phone, where the header is narrow; the name stays for screen readers. -->
-						<span class="sr-only sm:not-sr-only">Sign out</span>
+						<span class="sr-only sm:not-sr-only">{m.app_sign_out()}</span>
 					</Button>
 				{/if}
 				<ThemeToggle />
@@ -113,6 +114,6 @@
 	</main>
 
 	<footer class="mx-auto w-full max-w-5xl px-4 py-4 text-center text-xs text-fg-muted">
-		End-to-end encrypted: the server never sees your messages or your keys.
+		{m.app_footer()}
 	</footer>
 </div>

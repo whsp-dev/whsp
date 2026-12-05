@@ -4,6 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
+	import { m } from '$lib/paraglide/messages';
 	import { CONFIRM_CHARS, confirmsRecoveryKey, recoveryKeyFile, recoveryKeyFileName } from '$lib/app/recoveryKey';
 	import CopyButton from './CopyButton.svelte';
 	import FormAlert from './FormAlert.svelte';
@@ -30,7 +31,7 @@
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
 		if (!confirmsRecoveryKey(recoveryKey, typed)) {
-			error = `That isn’t how the key ends. Type its last ${CONFIRM_CHARS} characters, as shown above.`;
+			error = m.app_recovery_key_confirm_wrong({ count: CONFIRM_CHARS });
 			return;
 		}
 		confirmed = true;
@@ -48,25 +49,24 @@
 
 <div class="grid gap-6">
 	<p class="max-w-prose font-sans text-sm text-fg-muted">
-		If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is
-		shown once. Keep it in a password manager or on paper, away from this device.
+		{m.app_recovery_key_intro()}
 	</p>
 
-	<Panel label="Recovery key" meta={email}>
+	<Panel label={m.app_recovery_key_panel()} meta={email}>
 		<p class="text-base break-all text-phosphor select-all sm:text-lg" data-testid="recovery-key">
 			<code>{recoveryKey}</code>
 		</p>
 		<div class="mt-4 flex flex-wrap items-center gap-3">
-			<CopyButton value={recoveryKey} label="Copy recovery key" text />
+			<CopyButton value={recoveryKey} label={m.app_recovery_key_copy()} text />
 			<Button variant="outline" size="sm" onclick={download}>
 				<Download strokeWidth={1.5} aria-hidden="true" />
-				Download as a text file
+				{m.app_recovery_key_download()}
 			</Button>
 		</div>
 	</Panel>
 
 	<form class="grid max-w-md gap-2" onsubmit={submit} novalidate>
-		<Label for="confirm-key">Type the last {CONFIRM_CHARS} characters of the key</Label>
+		<Label for="confirm-key">{m.app_recovery_key_confirm_label({ count: CONFIRM_CHARS })}</Label>
 		<div class="flex gap-2">
 			<Input
 				id="confirm-key"
@@ -78,7 +78,7 @@
 				aria-invalid={error !== null}
 				class="flex-1"
 			/>
-			<Button type="submit" class="shrink-0">I’ve saved it: continue</Button>
+			<Button type="submit" class="shrink-0">{m.app_recovery_key_confirm_submit()}</Button>
 		</div>
 		<FormAlert message={error} />
 	</form>

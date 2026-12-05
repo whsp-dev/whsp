@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -10,6 +11,7 @@
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { tick } from 'svelte';
 	import { Tabs } from 'bits-ui';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -17,6 +19,8 @@
 	import { errorMessage } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
 	import type { VaultTopic } from '$lib/crypto';
+	import { dateLocale } from '$lib/i18n';
+	import { m } from '$lib/paraglide/messages';
 	import CopyButton from './CopyButton.svelte';
 	import FormAlert from './FormAlert.svelte';
 	import KeyField from './KeyField.svelte';
@@ -36,13 +40,13 @@
 	let renameButton = $state<HTMLButtonElement | null>(null);
 	let renameInput = $state<HTMLInputElement | null>(null);
 
-	const message = $derived(`Hello from ${topic.name}`);
+	const message = $derived(m.topic_example_message({ name: topic.name }));
 	const snippet = $derived(`export WHSP_PUB_KEY=${topic.public_key}\nwhsp pub "${message}"`);
 	const secretId = $derived(`secret-${topic.topic_id}`);
 	const tab =
 		'flex items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 text-fg-muted outline-none hover:text-fg focus-visible:ring-1 focus-visible:ring-phosphor focus-visible:ring-inset data-[state=active]:border-phosphor data-[state=active]:text-fg';
 	const added = $derived(
-		new Date(topic.created_at_ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+		new Date(topic.created_at_ms).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 	);
 
 	async function startRename() {
@@ -115,7 +119,7 @@
 	<header class="flex items-center justify-between gap-3 border-b border-dashed border-hairline px-4 py-3">
 		{#if renaming}
 			<form class="flex flex-1 flex-wrap items-center gap-2" onsubmit={rename}>
-				<Label for={`rename-${topic.topic_id}`} class="sr-only">New name for {topic.name}</Label>
+				<Label for={`rename-${topic.topic_id}`} class="sr-only">{m.topic_rename_label({ name: topic.name })}</Label>
 				<Input
 					id={`rename-${topic.topic_id}`}
 					bind:ref={renameInput}
@@ -124,8 +128,8 @@
 					class="max-w-xs flex-1"
 					onkeydown={cancelOnEscape}
 				/>
-				<Button type="submit" disabled={busy}>Save</Button>
-				<Button variant="ghost" onclick={stopRename}>Cancel</Button>
+				<Button type="submit" disabled={busy}>{m.topic_rename_save()}</Button>
+				<Button variant="ghost" onclick={stopRename}>{m.topic_rename_cancel()}</Button>
 			</form>
 		{:else}
 			<div class="flex min-w-0 items-center gap-3">
@@ -151,7 +155,15 @@
 						{topic.name}
 					</h2>
 					<p class="text-xs text-fg-muted">
-						added {added}{#if topic.muted}<span data-testid="muted-label"> · muted</span>{/if}
+						{#if topic.muted}
+							<ParaglideMessage message={m.topic_added_muted} inputs={{ date: added }}>
+								{#snippet muted({ children }: Markup)}<span data-testid="muted-label">
+										{@render children?.()}
+									</span>{/snippet}
+							</ParaglideMessage>
+						{:else}
+							{m.topic_added({ date: added })}
+						{/if}
 					</p>
 				</div>
 			</div>
@@ -163,10 +175,10 @@
 					disabled={!session.editable}
 					aria-busy={busy}
 					aria-pressed={topic.muted}
-					aria-label={`Mute ${topic.name}`}
+					aria-label={m.topic_mute_label({ name: topic.name })}
 					title={topic.muted
-						? 'Unmute: whsp sub with no topic reads it again'
-						: 'Mute: whsp sub with no topic leaves it out'}
+						? m.topic_unmute_hint({ command: 'whsp sub' })
+						: m.topic_mute_hint({ command: 'whsp sub' })}
 				>
 					{#if topic.muted}<BellOff strokeWidth={1.5} aria-hidden="true" />{:else}<Bell
 							strokeWidth={1.5}
@@ -179,8 +191,8 @@
 					size="icon"
 					onclick={startRename}
 					disabled={!session.editable}
-					aria-label={`Rename ${topic.name}`}
-					title="Rename"
+					aria-label={m.topic_rename_button_label({ name: topic.name })}
+					title={m.topic_rename_hint()}
 				>
 					<Pencil strokeWidth={1.5} aria-hidden="true" />
 				</Button>
@@ -190,24 +202,29 @@
 						size="icon"
 						onclick={() => (confirming = true)}
 						disabled={!session.editable}
-						aria-label={`Delete ${topic.name}`}
-						title="Delete"
+						aria-label={m.topic_delete_button_label({ name: topic.name })}
+						title={m.topic_delete_hint()}
 						class="hover:text-danger"
 					>
 						<Trash strokeWidth={1.5} aria-hidden="true" />
 					</Button>
 					<AlertDialog.Content>
-						<AlertDialog.Title class="text-sm font-semibold">Delete “{topic.name}”?</AlertDialog.Title>
+						<AlertDialog.Title class="text-sm font-semibold">
+							{m.topic_delete_title({ name: topic.name })}
+						</AlertDialog.Title>
 						<AlertDialog.Description class="font-sans text-sm text-fg-muted">
-							Its keys leave your vault on every device. Anything still publishing with its publish key will send to a
-							topic nobody can read, and its messages can’t be opened again.
+							{m.topic_delete_description()}
 						</AlertDialog.Description>
 						<div class="flex justify-end gap-2">
 							<AlertDialog.Cancel>
-								{#snippet child({ props })}<Button variant="outline" {...props}>Keep it</Button>{/snippet}
+								{#snippet child({ props })}<Button variant="outline" {...props}>
+										{m.topic_delete_keep()}
+									</Button>{/snippet}
 							</AlertDialog.Cancel>
 							<AlertDialog.Action onclick={remove} disabled={busy}>
-								{#snippet child({ props })}<Button variant="destructive" {...props}>Delete topic</Button>{/snippet}
+								{#snippet child({ props })}<Button variant="destructive" {...props}>
+										{m.topic_delete_confirm()}
+									</Button>{/snippet}
 							</AlertDialog.Action>
 						</div>
 					</AlertDialog.Content>
@@ -217,40 +234,42 @@
 	</header>
 
 	<dl class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 p-4 text-xs sm:grid-cols-[8.5rem_minmax(0,1fr)]">
-		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Topic id</dt>
-		<dd class="min-w-0"><KeyField value={topic.topic_id} copyLabel={`Copy topic id of ${topic.name}`} /></dd>
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">{m.topic_id_label()}</dt>
+		<dd class="min-w-0"><KeyField value={topic.topic_id} copyLabel={m.topic_id_copy({ name: topic.name })} /></dd>
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
-			Publish key <span class="block font-sans tracking-normal normal-case">can send, can’t read</span>
+			{m.topic_publish_key_label()}
+			<span class="block font-sans tracking-normal normal-case">{m.topic_publish_key_note()}</span>
 		</dt>
 		<dd class="min-w-0">
 			<KeyField
 				value={topic.public_key}
-				copyLabel={`Copy publish key of ${topic.name}`}
+				copyLabel={m.topic_publish_key_copy({ name: topic.name })}
 				tone="accent"
 				testid="publish-key"
 			/>
 		</dd>
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
-			Send <span class="block font-sans tracking-normal normal-case">from a script, or a test from here</span>
+			{m.topic_send_label()}
+			<span class="block font-sans tracking-normal normal-case">{m.topic_send_note()}</span>
 		</dt>
 		<dd class="min-w-0">
 			<!-- Two ways to send, one at a time: the terminal by default, the browser form only when asked for. -->
 			<Tabs.Root bind:value={sendWay} class="border border-hairline bg-canvas">
 				<div class="flex items-stretch justify-between border-b border-dashed border-hairline">
-					<Tabs.List class="flex" aria-label={`Ways to send to ${topic.name}`}>
+					<Tabs.List class="flex" aria-label={m.topic_send_ways({ name: topic.name })}>
 						<Tabs.Trigger value="terminal" class={tab}>
 							<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-							Terminal
+							{m.topic_send_terminal()}
 						</Tabs.Trigger>
 						<Tabs.Trigger value="browser" class={tab}>
 							<Send class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-							Test from here
+							{m.topic_send_browser()}
 						</Tabs.Trigger>
 					</Tabs.List>
 					{#if sendWay === 'terminal'}
-						<CopyButton value={snippet} label={`Copy the whsp pub lines for ${topic.name}`} attached />
+						<CopyButton value={snippet} label={m.topic_send_copy({ command: 'whsp pub', name: topic.name })} attached />
 					{/if}
 				</div>
 				<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
@@ -267,7 +286,7 @@
 			</Tabs.Root>
 		</dd>
 
-		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Secret key</dt>
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">{m.topic_secret_key_label()}</dt>
 		<dd class="grid min-w-0 gap-2">
 			<Button
 				variant="outline"
@@ -281,15 +300,19 @@
 						strokeWidth={1.5}
 						aria-hidden="true"
 					/>{/if}
-				{revealed ? 'Hide' : 'Reveal'} secret key
+				{revealed ? m.topic_secret_hide() : m.topic_secret_reveal()}
 			</Button>
 			<div id={secretId} hidden={!revealed} class="grid gap-2 border-l-2 border-warning pl-3">
 				{#if revealed}
 					<p class="flex items-start gap-2 font-sans text-fg-muted">
 						<TriangleAlert class="mt-px size-3.5 shrink-0 text-warning" strokeWidth={1.5} aria-hidden="true" />
-						It opens every message on this topic. Give it only to devices that should read them.
+						{m.topic_secret_warning()}
 					</p>
-					<KeyField value={topic.private_key} copyLabel={`Copy secret key of ${topic.name}`} testid="secret-key" />
+					<KeyField
+						value={topic.private_key}
+						copyLabel={m.topic_secret_copy({ name: topic.name })}
+						testid="secret-key"
+					/>
 				{/if}
 			</div>
 		</dd>

@@ -1,3 +1,4 @@
+import { m } from '$lib/paraglide/messages';
 import { graphemes } from './text';
 
 // A hint about how guessable a new password is. The only rule is a minimum length (NIST SP 800-63B's eight characters): no
@@ -40,23 +41,23 @@ const RUNS = ['abcdefghijklmnopqrstuvwxyz', '01234567890', 'qwertyuiop', 'asdfgh
 export function passwordStrength(password: string, email = ''): Strength {
 	const chars = graphemes(password);
 	if (chars.length < PASSWORD_MIN) {
-		return { level: 'too-short', score: 0, hint: `Use at least ${PASSWORD_MIN} characters.` };
+		return { level: 'too-short', score: 0, hint: m.app_password_hint_too_short({ min: PASSWORD_MIN }) };
 	}
 	const lower = password.toLowerCase();
 	const local = email.trim().toLowerCase().split('@')[0] ?? '';
 	if (local.length >= 3 && lower.includes(local)) {
-		return { level: 'weak', score: 1, hint: 'Leave your email out of it.' };
+		return { level: 'weak', score: 1, hint: m.app_password_hint_email() };
 	}
 	const common = COMMON.find((word) => lower.includes(word));
 	if (common !== undefined && chars.length - common.length < 6) {
-		return { level: 'weak', score: 1, hint: 'This is close to one of the most common passwords.' };
+		return { level: 'weak', score: 1, hint: m.app_password_hint_common() };
 	}
 
 	const bits = effectiveLength(chars) * Math.log2(alphabet(chars));
-	if (bits < 40) return { level: 'weak', score: 1, hint: 'Make it longer: a few unrelated words work well.' };
-	if (bits < 60) return { level: 'fair', score: 2, hint: 'Longer is better: add another word or two.' };
-	if (bits < 80) return { level: 'good', score: 3, hint: 'Good. A little longer would make it strong.' };
-	return { level: 'strong', score: 4, hint: 'Strong.' };
+	if (bits < 40) return { level: 'weak', score: 1, hint: m.app_password_hint_weak() };
+	if (bits < 60) return { level: 'fair', score: 2, hint: m.app_password_hint_fair() };
+	if (bits < 80) return { level: 'good', score: 3, hint: m.app_password_hint_good() };
+	return { level: 'strong', score: 4, hint: m.app_password_hint_strong() };
 }
 
 /** The size of the alphabet [chars] seem drawn from. */

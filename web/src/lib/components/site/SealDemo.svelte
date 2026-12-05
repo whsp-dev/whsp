@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { onMount } from 'svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
@@ -6,6 +8,7 @@
 	import { generateTopicKeyPair, open, seal, type TopicKeyPair } from '$lib/crypto';
 	import { decodeBase64Url } from '$lib/crypto/base64url';
 	import { encodePayload } from '$lib/crypto/models';
+	import { m } from '$lib/paraglide/messages';
 	import { cropParts, envelopeParts, revealParts, type EnvelopePart, type EnvelopePartKind } from '$lib/site/envelope';
 	import { cn } from '$lib/utils';
 	import Tag from './Tag.svelte';
@@ -28,11 +31,27 @@
 		body: string;
 	}
 
+	// [source] names a product and [topic] is a topic's name: both stay as they are in every language.
 	const examples = [
-		{ source: 'cron', name: 'backup', topic: 'backups', message: 'backup finished: 4.2 GB in 3m 12s' },
-		{ source: 'CI', name: 'deploy', topic: 'deploys', message: 'v1.4.2 is live on production' },
-		{ source: 'NAS', name: 'disk', topic: 'nas', message: 'disk /volume1 is 91% full' },
-		{ source: 'Home Assistant', name: 'door', topic: 'home', message: 'front door opened at 23:14' }
+		{
+			source: 'cron',
+			name: m.site_demo_example_backup_name,
+			topic: 'backups',
+			message: m.site_demo_example_backup_message
+		},
+		{
+			source: 'CI',
+			name: m.site_demo_example_deploy_name,
+			topic: 'deploys',
+			message: m.site_demo_example_deploy_message
+		},
+		{ source: 'NAS', name: m.site_demo_example_disk_name, topic: 'nas', message: m.site_demo_example_disk_message },
+		{
+			source: 'Home Assistant',
+			name: m.site_demo_example_door_name,
+			topic: 'home',
+			message: m.site_demo_example_door_message
+		}
 	] as const;
 
 	const partTone: Record<EnvelopePartKind, string> = {
@@ -50,12 +69,12 @@
 		ciphertext: 'text-fg-muted',
 		tag: 'text-fg'
 	};
-	const legend: { kind: EnvelopePartKind; label: string }[] = [
-		{ kind: 'header', label: 'version, key length' },
-		{ kind: 'key', label: 'one-time key' },
-		{ kind: 'nonce', label: 'nonce' },
-		{ kind: 'ciphertext', label: 'ciphertext' },
-		{ kind: 'tag', label: 'tag' }
+	const legend: { kind: EnvelopePartKind; label: () => string }[] = [
+		{ kind: 'header', label: m.site_demo_legend_header },
+		{ kind: 'key', label: m.site_demo_legend_key },
+		{ kind: 'nonce', label: m.site_demo_legend_nonce },
+		{ kind: 'ciphertext', label: m.site_demo_legend_ciphertext },
+		{ kind: 'tag', label: m.site_demo_legend_tag }
 	];
 	// The relay pane shows the start of the one-time key and the ciphertext, so the hex keeps one size (about four lines) whatever
 	// the message; the envelope row above gives the whole size.
@@ -64,10 +83,10 @@
 	const MAX_LINES = 6;
 	const MAX_NOTES = 3;
 
-	let message = $state('backup finished');
+	let message = $state(m.site_demo_default_message());
 	let topic: string = examples[0].topic;
 	let lines = $state<TermLine[]>([
-		{ id: 0, tone: 'muted', text: '# WHSP_PUB_KEY is set: this machine can send, not read' }
+		{ id: 0, tone: 'muted', text: `# ${m.site_demo_terminal_hint({ variable: 'WHSP_PUB_KEY' })}` }
 	]);
 	let live = $state({ machine: false, relay: false, device: false });
 	let relay = $state<{ route: string; topicId: string; size: string } | null>(null);
@@ -158,14 +177,17 @@
 		const payload = { body: text, priority: 3, sent_at_ms: Date.now() };
 		const sealed = await seal(key.publicKey, payload);
 		const envelope = decodeBase64Url(sealed);
-		addLine('muted', `sealed ${utf8.encode(encodePayload(payload)).length} B into a ${envelope.length} B envelope`);
+		addLine(
+			'muted',
+			m.site_demo_sealed({ payload: utf8.encode(encodePayload(payload)).length, envelope: envelope.length })
+		);
 
 		await travel('toRelay');
 		live.relay = true;
 		relay = {
 			route: `POST /v1/topics/${key.topicId.slice(0, 8)}…`,
 			topicId: key.topicId,
-			size: `${envelope.length} B · ${sealed.length} chars base64url`
+			size: m.site_demo_envelope_size({ bytes: envelope.length, chars: sealed.length })
 		};
 		await reveal(envelope);
 		addLine('ok', '✓ 202 Accepted');
@@ -175,7 +197,7 @@
 		live.device = true;
 		notes.unshift({ id: nextId++, topic: topicName, body: opened.body });
 		if (notes.length > MAX_NOTES) notes.length = MAX_NOTES;
-		announcement = `Sent. The relay got ${envelope.length} bytes of ciphertext, and your device opened: ${opened.body}`;
+		announcement = m.site_demo_announcement({ count: envelope.length, body: opened.body });
 	}
 
 	// One run at a time. A send during a run waits for it to finish, and only the latest waiting send is kept.
@@ -195,8 +217,8 @@
 			await run(trimmed, topicName);
 		} catch (error) {
 			const reason = window.isSecureContext
-				? `sealing failed (${error instanceof Error ? error.name : 'error'})`
-				: 'WebCrypto needs a secure page: open this over https or localhost';
+				? m.site_demo_failed({ reason: error instanceof Error ? error.name : 'error' })
+				: m.site_demo_insecure();
 			addLine('muted', reason);
 		} finally {
 			running = false;
@@ -214,7 +236,7 @@
 
 	function tryExample(example: (typeof examples)[number]) {
 		topic = example.topic;
-		message = example.message;
+		message = example.message();
 		void send(message, topic);
 	}
 
@@ -252,14 +274,14 @@
 {/snippet}
 
 <section id="how" aria-labelledby="how-h">
-	<h2 id="how-h" class="sr-only">How it works</h2>
+	<h2 id="how-h" class="sr-only">{m.site_demo_heading()}</h2>
 	<div
 		class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_2rem_minmax(0,1.2fr)_2rem_minmax(0,0.9fr)] lg:items-stretch"
 	>
 		<Panel
 			bind:ref={machinePane}
-			label="your machine"
-			meta="cron · CI · NAS · laptop"
+			label={m.site_demo_machine_label()}
+			meta={m.site_demo_machine_meta()}
 			active={live.machine}
 			labelled
 			bodyClass="min-h-44 flex-1 text-xs leading-relaxed"
@@ -287,8 +309,10 @@
 			{#snippet footer()}
 				<form class="flex items-center py-2 pr-2 pl-4 text-xs" onsubmit={submit}>
 					<label for="demo-message" class="whitespace-nowrap text-fg-muted">
-						<span aria-hidden="true"><span class="text-phosphor">$</span> whsp pub "</span><span class="sr-only">
-							Message to seal and send
+						<span aria-hidden="true" translate="no"><span class="text-phosphor">$</span> whsp pub "</span><span
+							class="sr-only"
+						>
+							{m.site_demo_message_label()}
 						</span>
 					</label>
 					<input
@@ -301,7 +325,7 @@
 						class="h-9 min-w-[6ch] flex-1 border-0 border-b border-hairline-strong bg-transparent px-0.5 text-sm text-fg caret-phosphor outline-none focus-visible:border-phosphor"
 					/>
 					<span class="pr-2 text-fg-muted" aria-hidden="true">"</span>
-					<Button type="submit" variant="outline">Send <span aria-hidden="true">↵</span></Button>
+					<Button type="submit" variant="outline">{m.site_demo_send()} <span aria-hidden="true">↵</span></Button>
 				</form>
 			{/snippet}
 		</Panel>
@@ -309,7 +333,7 @@
 		{@render wire(pulses.toRelay)}
 
 		<Panel
-			label="the relay sees"
+			label={m.site_demo_relay_label()}
 			meta="whsp.dev"
 			active={live.relay}
 			labelled
@@ -317,11 +341,11 @@
 			data-testid="relay"
 		>
 			<dl class="grid grid-cols-[9ch_minmax(0,1fr)] gap-x-3">
-				<dt class="text-fg-muted">route</dt>
-				<dd class="wrap-anywhere">{relay?.route ?? 'POST /v1/topics/…'}</dd>
-				<dt class="text-fg-muted">topic_id</dt>
+				<dt class="text-fg-muted">{m.site_demo_relay_route()}</dt>
+				<dd class="wrap-anywhere" translate="no">{relay?.route ?? 'POST /v1/topics/…'}</dd>
+				<dt class="text-fg-muted" translate="no">topic_id</dt>
 				<dd class="wrap-anywhere" data-testid="relay-topic">{relay?.topicId ?? '—'}</dd>
-				<dt class="text-fg-muted">envelope</dt>
+				<dt class="text-fg-muted">{m.site_demo_relay_envelope()}</dt>
 				<dd class="wrap-anywhere">{relay?.size ?? '—'}</dd>
 			</dl>
 			<div
@@ -330,21 +354,22 @@
 				data-testid="envelope-hex"
 			>
 				{#if parts.length === 0}<span class="text-fg-muted">
-						waiting for a message…
+						{m.site_demo_waiting()}
 					</span>{:else}{#each parts as part, i (i)}<span class={partTone[part.kind]}>
 							{part.hex}
 						</span>{#if part.elided}<span class={cn(markTone[part.kind], 'whitespace-nowrap')}>
-								[+{part.elided}&nbsp;B]
+								{m.site_demo_elided({ bytes: part.elided })}
 							</span>{/if}{/each}{/if}
 			</div>
 			<ul class="mt-2 flex flex-wrap gap-x-3 text-fg-muted" aria-hidden="true">
 				{#each legend as item (item.kind)}
-					<li><span class={partTone[item.kind]}>3f</span> {item.label}</li>
+					<li><span class={partTone[item.kind]} translate="no">3f</span> {item.label()}</li>
 				{/each}
 			</ul>
 			<p class="mt-3 border-t border-dashed border-hairline pt-3 text-fg-muted">
-				Holds <b class="font-medium text-fg">no keys</b>, <b class="font-medium text-fg">no topic names</b>,
-				<b class="font-medium text-fg">no plaintext</b>.
+				<ParaglideMessage message={m.site_demo_relay_holds} inputs={{}}>
+					{#snippet strong({ children }: Markup)}<b class="font-medium text-fg">{@render children?.()}</b>{/snippet}
+				</ParaglideMessage>
 			</p>
 		</Panel>
 
@@ -352,31 +377,38 @@
 
 		<!-- Side by side, the notes take the row's height rather than set it, and fade out at the bottom when they overflow. -->
 		<Panel
-			label="your devices"
-			meta="with your key"
+			label={m.site_demo_devices_label()}
+			meta={m.site_demo_devices_meta()}
 			active={live.device}
 			labelled
 			bodyClass="flex-1 lg:overflow-hidden lg:[contain:size] lg:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
 		>
-			<ul class="grid gap-3" aria-label="Notifications on your device" data-testid="device-notes">
+			<ul class="grid gap-3" aria-label={m.site_demo_notes_label()} data-testid="device-notes">
 				{#each notes as note, i (note.id)}
 					<li
 						class="grid gap-3 border border-l-2 border-hairline border-l-hairline-strong bg-surface px-4 py-3 duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2"
 					>
 						<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
 							<span class="border border-hairline px-1.5 py-0.5 text-fg">{note.topic}</span>
-							<span class="ml-auto">{i === 0 ? 'now' : 'earlier'}</span>
+							<span class="ml-auto">{i === 0 ? m.site_demo_note_now() : m.site_demo_note_earlier()}</span>
 						</div>
 						<p class="font-sans text-sm wrap-anywhere text-fg">{note.body}</p>
 					</li>
 				{:else}
-					<li class="font-sans text-sm text-fg-muted">Nothing yet.</li>
+					<li class="font-sans text-sm text-fg-muted">{m.site_demo_notes_empty()}</li>
 				{/each}
 			</ul>
 			{#snippet footer()}
 				<p class="px-4 py-2 text-xs leading-relaxed text-fg-muted">
-					<Tag tone="now">today</Tag> web app, <code>whsp sub</code><br />
-					<Tag tone="planned">coming soon</Tag> Android, iOS
+					<ParaglideMessage message={m.site_demo_devices_today} inputs={{ command: 'whsp sub' }}>
+						{#snippet tag({ children }: Markup)}<Tag tone="now">{@render children?.()}</Tag>{/snippet}
+						{#snippet code({ children }: Markup)}<code>{@render children?.()}</code>{/snippet}
+					</ParaglideMessage><br />
+					<ParaglideMessage message={m.site_demo_devices_soon} inputs={{}}>
+						{#snippet tag({ children }: Markup)}<Tag tone="planned">
+								{@render children?.()}
+							</Tag>{/snippet}
+					</ParaglideMessage>
 				</p>
 			{/snippet}
 		</Panel>
@@ -385,8 +417,12 @@
 	<p class="sr-only" role="status">{announcement}</p>
 
 	<div class="mt-4 grid gap-3">
-		<div class="flex flex-wrap items-center gap-2 text-xs text-fg-muted" role="group" aria-label="Example messages">
-			<span aria-hidden="true">Try:</span>
+		<div
+			class="flex flex-wrap items-center gap-2 text-xs text-fg-muted"
+			role="group"
+			aria-label={m.site_demo_examples_label()}
+		>
+			<span aria-hidden="true">{m.site_demo_try()}</span>
 			{#each examples as example (example.topic)}
 				<Button
 					variant="outline"
@@ -396,13 +432,12 @@
 					}}
 				>
 					<span class="text-fg-muted">{example.source}</span>
-					{example.name}
+					{example.name()}
 				</Button>
 			{/each}
 		</div>
 		<p class="text-xs leading-relaxed text-fg-muted">
-			Real encryption, simulated network: this page makes a P-256 topic key and seals each message with WebCrypto the
-			way whsp does. Nothing leaves your browser.
+			{m.site_demo_note()}
 		</p>
 	</div>
 </section>

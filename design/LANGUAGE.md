@@ -174,7 +174,7 @@ app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Mo
 
 ## Voice
 
-From the copy the web ships (`web/src/lib/app/messages.ts`, the pages). The app's copy is all in
+From the copy the web ships (`web/messages/en-GB.json`, ready for translation like the app's). The app's copy is all in
 `mobile/shared/src/commonMain/composeResources/values/strings.xml`, ready for translation; none is in its Kotlin.
 
 - **Plain sentences, in the second person**, saying what happens and where: "Its keys leave your vault on every device." No

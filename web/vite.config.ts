@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { playwright } from '@vitest/browser-playwright';
@@ -5,7 +6,8 @@ import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
+	// Compiles messages/*.json into src/lib/paraglide (options in project.inlang/paraglide.config.js).
+	plugins: [paraglideVitePlugin({ project: './project.inlang' }), tailwindcss(), sveltekit()],
 	server: {
 		// `npm run dev` talks to a local whsp-server (README.md, "Web App"); WHSP_DEV_API points elsewhere.
 		proxy: { '/v1': { target: process.env.WHSP_DEV_API ?? 'http://127.0.0.1:8080', ws: true } },

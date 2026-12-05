@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -13,6 +15,7 @@
 	import { session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
 	import { pairingReturn } from '$lib/app/pairingReturn';
+	import { m } from '$lib/paraglide/messages';
 
 	// Sign in, or, with the email remembered from an earlier load, unlock: the keys never outlive the tab, so a reload asks for the
 	// password again.
@@ -31,7 +34,7 @@
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
-		busy = 'Deriving your keys on this device…';
+		busy = m.signin_busy();
 		try {
 			await session.signIn(locked ? (session.email ?? '') : email, password);
 		} catch (caught) {
@@ -43,37 +46,41 @@
 	}
 </script>
 
-<svelte:head><title>{locked ? 'Unlock' : 'Sign in'} · whsp</title></svelte:head>
+<svelte:head><title>{m.page_title({ page: locked ? m.signin_title_unlock() : m.signin_title() })}</title></svelte:head>
 
 <div class="mx-auto grid max-w-lg">
 	<div class="grid gap-6">
-		<PageHeading title={locked ? 'Unlock your vault' : 'Sign in'}>
+		<PageHeading title={locked ? m.signin_heading_unlock() : m.signin_heading()}>
 			{#if session.deleted}
-				<span data-testid="account-deleted">Your account and everything in it were deleted from this server.</span>
+				<span data-testid="account-deleted">{m.signin_account_deleted()}</span>
 			{:else if locked}
-				Signed in as <span class="font-mono text-fg" data-testid="locked-email">{session.email}</span>. Your keys stay
-				only in this tab’s memory, so after a reload the password opens the vault again.
+				<ParaglideMessage message={m.signin_locked_intro} inputs={{ email: session.email ?? '' }}>
+					{#snippet address({ children }: Markup)}<span class="font-mono text-fg" data-testid="locked-email">
+							{@render children?.()}
+						</span>{/snippet}
+				</ParaglideMessage>
 			{:else}
-				Your password turns into keys on this device. The server checks one of them and never sees the password.
+				{m.signin_intro()}
 			{/if}
 		</PageHeading>
 
 		{#if back.pairing !== null}
 			<p class="border-l-2 border-phosphor pl-3 font-sans text-sm text-fg-muted" data-testid="pairing-waiting">
-				Then approve the terminal waiting for
-				<span class="font-mono text-fg">{back.pairing.code ?? 'whsp login'}</span>.
+				<ParaglideMessage message={m.signin_pairing_waiting} inputs={{ code: back.pairing.code ?? 'whsp login' }}>
+					{#snippet code({ children }: Markup)}<span class="font-mono text-fg">{@render children?.()}</span>{/snippet}
+				</ParaglideMessage>
 			</p>
 		{/if}
 
 		{#if session.expired}
-			<FormAlert message="Your session ended on the server (a password reset, perhaps). Sign in again." />
+			<FormAlert message={m.signin_session_expired()} />
 		{/if}
 
-		<Panel label={locked ? 'unlock' : 'sign in'} meta="pbkdf2 · 600k">
+		<Panel label={locked ? m.signin_panel_unlock() : m.signin_panel()} meta="pbkdf2 · 600k">
 			<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null}>
 				{#if !locked}
 					<div class="grid gap-2">
-						<Label for="email">Email</Label>
+						<Label for="email">{m.signin_email_label()}</Label>
 						<Input
 							id="email"
 							type="email"
@@ -86,26 +93,43 @@
 						/>
 					</div>
 				{/if}
-				<PasswordInput id="password" label="Password" bind:value={password} disabled={busy !== null} />
+				<PasswordInput id="password" label={m.signin_password_label()} bind:value={password} disabled={busy !== null} />
 				<FormAlert message={error} />
 				<div class="flex flex-wrap items-center gap-4">
-					<Button type="submit" disabled={busy !== null}>{locked ? 'Unlock' : 'Sign in'}</Button>
+					<Button type="submit" disabled={busy !== null}>
+						{locked ? m.signin_submit_unlock() : m.signin_submit()}
+					</Button>
 					<Busy message={busy} />
 				</div>
 			</form>
 		</Panel>
 
-		<nav aria-label="Other ways in" class="flex flex-wrap justify-between gap-x-6 gap-y-2 text-sm text-fg-muted">
+		<nav
+			aria-label={m.signin_other_ways_label()}
+			class="flex flex-wrap justify-between gap-x-6 gap-y-2 text-sm text-fg-muted"
+		>
 			{#if locked}
 				<p>
-					Not you? <button type="button" class="link-quiet" onclick={() => session.forgetEmail()}>
-						Switch account
-					</button>
+					<ParaglideMessage message={m.signin_switch_account} inputs={{}}>
+						{#snippet action({ children }: Markup)}<button
+								type="button"
+								class="link-quiet"
+								onclick={() => session.forgetEmail()}
+							>
+								{@render children?.()}
+							</button>{/snippet}
+					</ParaglideMessage>
 				</p>
 			{:else}
-				<p>No account? <a class="link-quiet" href={resolve(`/app/sign-up${back.carry}`)}>Create one</a></p>
+				<p>
+					<ParaglideMessage message={m.signin_no_account} inputs={{}}>
+						{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve(`/app/sign-up${back.carry}`)}>
+								{@render children?.()}
+							</a>{/snippet}
+					</ParaglideMessage>
+				</p>
 			{/if}
-			<a class="link-quiet" href={resolve(`/app/recover${back.carry}`)}>Forgot password?</a>
+			<a class="link-quiet" href={resolve(`/app/recover${back.carry}`)}>{m.signin_forgot()}</a>
 		</nav>
 	</div>
 </div>

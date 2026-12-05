@@ -1,10 +1,13 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { Meter } from 'bits-ui';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { passwordStrength } from '$lib/app/password';
+	import { m } from '$lib/paraglide/messages';
+	import { PASSWORD_MIN, passwordStrength, type StrengthLevel } from '$lib/app/password';
 
 	// A password field with a show button. With [strength], a new password: a meter and a hint, which are advice, not rules.
 	let {
@@ -27,7 +30,14 @@
 
 	let shown = $state(false);
 	const rating = $derived(passwordStrength(value, email));
-	const levelText = $derived(rating.level.replace('-', ' '));
+	const levels: Record<StrengthLevel, () => string> = {
+		'too-short': m.app_password_level_too_short,
+		weak: m.app_password_level_weak,
+		fair: m.app_password_level_fair,
+		good: m.app_password_level_good,
+		strong: m.app_password_level_strong
+	};
+	const levelText = $derived(levels[rating.level]());
 	const barColour = $derived(
 		rating.score >= 3
 			? 'bg-phosphor'
@@ -67,22 +77,32 @@
 				strokeWidth={1.5}
 				aria-hidden="true"
 			/>{/if}
-		<span>{shown ? 'Hide' : 'Show'}<span class="sr-only"> password</span></span>
+		<span>
+			{#if shown}
+				<ParaglideMessage message={m.app_password_hide} inputs={{}}>
+					{#snippet hidden({ children }: Markup)}<span class="sr-only">{@render children?.()}</span>{/snippet}
+				</ParaglideMessage>
+			{:else}
+				<ParaglideMessage message={m.app_password_show} inputs={{}}>
+					{#snippet hidden({ children }: Markup)}<span class="sr-only">{@render children?.()}</span>{/snippet}
+				</ParaglideMessage>
+			{/if}
+		</span>
 	</button>
 	{#if strength}
 		<Meter.Root
 			value={rating.score}
 			min={0}
 			max={4}
-			aria-label="Password strength"
-			aria-valuetext={value === '' ? 'empty' : levelText}
+			aria-label={m.app_password_strength_label()}
+			aria-valuetext={value === '' ? m.app_password_strength_empty() : levelText}
 			class="col-span-full h-1 w-full bg-subtle"
 		>
 			<div class={['h-full transition-[width]', barColour]} style:width={`${(rating.score / 4) * 100}%`}></div>
 		</Meter.Root>
 		<p id={`${id}-hint`} class="col-span-full font-sans text-xs text-fg-muted">
 			{#if value === ''}
-				At least 8 characters. Length beats symbols: a few unrelated words work well.
+				{m.app_password_hint_empty({ min: PASSWORD_MIN })}
 			{:else}
 				<span class="font-mono text-fg">{levelText}</span> · {rating.hint}
 			{/if}

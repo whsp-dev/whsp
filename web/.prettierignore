@@ -6,5 +6,8 @@ node_modules/
 test-results/
 playwright-report/
 static/
+# Written by Paraglide from messages/*.json.
+src/lib/paraglide/
+project.inlang/cache/
 # Written by scripts/sync-tokens.mjs from design/tokens.json.
 src/lib/styles/tokens.css

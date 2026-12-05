@@ -4,6 +4,8 @@
 	import NavLink from '$lib/components/site/NavLink.svelte';
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
+	import { m } from '$lib/paraglide/messages';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import { legal } from '$lib/site/legal';
 	import { REPO } from '$lib/site/project';
 
@@ -11,26 +13,35 @@
 	// around a column of prose, set as the landing sets its prose (Inter, muted, relaxed), with headings, lists (squares, or
 	// numbers for steps) and hairline tables in the site's look.
 	let { title, description, children }: { title: string; description: string; children: Snippet } = $props();
+
+	// In the page's locale, not dateLocale(): the page is prerendered, so the browser's variant would differ on hydration. UTC,
+	// so a date-only ISO string is the same day in every time zone.
+	const updated = new Date(legal.updated).toLocaleDateString(getLocale(), {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		timeZone: 'UTC'
+	});
 </script>
 
 <svelte:head>
-	<title>{title} · whsp</title>
+	<title>{m.page_title({ page: title })}</title>
 	<meta name="description" content={description} />
 </svelte:head>
 
 <div class="flex min-h-dvh flex-col">
 	<SiteHeader logoHref={resolve('/')}>
 		{#snippet nav()}
-			<NavLink class="hidden sm:inline" href={resolve('/privacy')}>Privacy</NavLink>
-			<NavLink class="hidden sm:inline" href={resolve('/terms')}>Terms</NavLink>
-			<NavLink href={REPO}>GitHub</NavLink>
+			<NavLink class="hidden sm:inline" href={resolve('/privacy')}>{m.legal_nav_privacy()}</NavLink>
+			<NavLink class="hidden sm:inline" href={resolve('/terms')}>{m.legal_nav_terms()}</NavLink>
+			<NavLink href={REPO}>{m.legal_nav_github()}</NavLink>
 		{/snippet}
 	</SiteHeader>
 
 	<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:py-14">
 		<div class="legal max-w-3xl">
 			<h1 class="text-[clamp(2rem,5vw,3rem)] leading-[1.1] font-semibold tracking-tight">{title}</h1>
-			<p class="mt-3 text-xs tracking-widest text-fg-muted uppercase">Last updated {legal.updated}</p>
+			<p class="mt-3 text-xs tracking-widest text-fg-muted uppercase">{m.legal_updated({ date: updated })}</p>
 			{@render children()}
 		</div>
 	</main>

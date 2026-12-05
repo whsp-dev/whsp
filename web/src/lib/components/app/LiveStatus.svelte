@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { InboxStatus } from '$lib/app/inbox.svelte';
+	import { m } from '$lib/paraglide/messages';
 
 	// The inbox's connection, read out when it changes. Live: a steady dot with a slow halo, like a signal. Waiting: the dot itself
 	// pulses. Failed: a still danger dot. With less motion, all three hold still.
@@ -21,12 +22,12 @@
 		></span>
 	</span>
 	{#if status === 'live'}
-		Live
+		{m.inbox_live()}
 	{:else if status === 'reconnecting'}
-		Reconnecting…
+		{m.inbox_live_reconnecting()}
 	{:else if status === 'failed'}
-		Not connected
+		{m.inbox_live_failed()}
 	{:else}
-		Connecting…
+		{m.inbox_live_connecting()}
 	{/if}
 </p>

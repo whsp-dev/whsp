@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -18,6 +20,7 @@
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
 	import type { RecoveryTicket } from '$lib/app/session.svelte';
+	import { m } from '$lib/paraglide/messages';
 
 	// Recovery in three steps: the recovery key opens the vault here; a new password and a new recovery key replace the old ones on
 	// the server (every other device is signed out); the new recovery key is shown once.
@@ -34,11 +37,12 @@
 	// A `whsp login` waiting for approval, which finishing here leads back to.
 	const back = pairingReturn(page.url);
 
-	const titles: Record<Step, string> = {
-		key: 'Recover your account',
-		password: 'Choose a new password',
-		saved: 'Save your new recovery key'
+	const titles: Record<Step, () => string> = {
+		key: m.recover_heading_key,
+		password: m.recover_heading_password,
+		saved: m.recover_heading_saved
 	};
+	const stepNumbers: Record<Step, number> = { key: 1, password: 2, saved: 3 };
 
 	async function go(next: Step) {
 		step = next;
@@ -49,7 +53,7 @@
 	async function checkKey(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
-		busy = 'Checking the recovery key…';
+		busy = m.recover_busy_key();
 		try {
 			ticket = await session.startRecovery(email, recoveryKey);
 			recoveryKey = '';
@@ -66,10 +70,10 @@
 		error = null;
 		if (ticket === null) return;
 		if (graphemes(password).length < PASSWORD_MIN) {
-			error = `Use at least ${PASSWORD_MIN} characters for your password.`;
+			error = m.app_password_too_short({ min: PASSWORD_MIN });
 			return;
 		}
-		busy = 'Wrapping your vault under the new password…';
+		busy = m.recover_busy_password();
 		try {
 			newRecoveryKey = await session.finishRecovery(ticket, password);
 			ticket.vaultDataKey.fill(0);
@@ -84,25 +88,22 @@
 	}
 </script>
 
-<svelte:head><title>{titles[step]} · whsp</title></svelte:head>
+<svelte:head><title>{m.page_title({ page: titles[step]() })}</title></svelte:head>
 
 <div class="mx-auto grid max-w-lg">
 	<div class="grid gap-6">
-		<PageHeading
-			step={`Step ${step === 'key' ? 1 : step === 'password' ? 2 : 3} of 3`}
-			title={titles[step]}
-			bind:heading
-		/>
+		<PageHeading step={m.recover_step({ step: stepNumbers[step], total: 3 })} title={titles[step]()} bind:heading />
 
 		{#if step === 'key'}
 			<p class="max-w-prose font-sans text-sm text-fg-muted">
-				Your recovery key (<code class="font-mono">whsp_rec_…</code>) came with your account. It opens your vault here,
-				in the browser; the server only checks that it’s yours.
+				<ParaglideMessage message={m.recover_key_intro} inputs={{ key: 'whsp_rec_…' }}>
+					{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+				</ParaglideMessage>
 			</p>
-			<Panel label="recovery key">
+			<Panel label={m.recover_panel_key()}>
 				<form class="grid gap-4" onsubmit={checkKey} aria-busy={busy !== null}>
 					<div class="grid gap-2">
-						<Label for="email">Email</Label>
+						<Label for="email">{m.recover_email_label()}</Label>
 						<Input
 							id="email"
 							type="email"
@@ -115,7 +116,7 @@
 						/>
 					</div>
 					<div class="grid gap-2">
-						<Label for="recovery-key">Recovery key</Label>
+						<Label for="recovery-key">{m.recover_key_label()}</Label>
 						<Input
 							id="recovery-key"
 							bind:value={recoveryKey}
@@ -123,26 +124,34 @@
 							required
 							spellcheck={false}
 							autocapitalize="off"
+							translate="no"
 							placeholder="whsp_rec_…"
 							disabled={busy !== null}
 						/>
 					</div>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">
-						<Button type="submit" disabled={busy !== null}>Check recovery key</Button>
+						<Button type="submit" disabled={busy !== null}>{m.recover_key_submit()}</Button>
 						<Busy message={busy} />
 					</div>
 				</form>
 			</Panel>
 			<p class="text-sm text-fg-muted">
-				Remembered it? <a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}> Sign in </a>
+				<ParaglideMessage message={m.recover_remembered} inputs={{}}>
+					{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>
+							{@render children?.()}
+						</a>{/snippet}
+				</ParaglideMessage>
 			</p>
 		{:else if step === 'password'}
 			<p class="max-w-prose font-sans text-sm text-fg-muted">
-				The key opened the vault of <span class="font-mono text-fg">{ticket?.email}</span>. A new password also replaces
-				your recovery key and signs out your other devices, the CLI included.
+				<ParaglideMessage message={m.recover_password_intro} inputs={{ email: ticket?.email ?? '' }}>
+					{#snippet address({ children }: Markup)}<span class="font-mono text-fg">
+							{@render children?.()}
+						</span>{/snippet}
+				</ParaglideMessage>
 			</p>
-			<Panel label="new password">
+			<Panel label={m.recover_panel_password()}>
 				<form class="grid gap-4" onsubmit={setPassword} aria-busy={busy !== null} novalidate>
 					<input
 						type="email"
@@ -155,7 +164,7 @@
 					/>
 					<PasswordInput
 						id="new-password"
-						label="New password"
+						label={m.recover_password_label()}
 						bind:value={password}
 						email={ticket?.email ?? ''}
 						strength
@@ -164,7 +173,7 @@
 					/>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">
-						<Button type="submit" disabled={busy !== null}>Set new password</Button>
+						<Button type="submit" disabled={busy !== null}>{m.recover_password_submit()}</Button>
 						<Busy message={busy} />
 					</div>
 				</form>

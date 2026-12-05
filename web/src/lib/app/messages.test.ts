@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError } from '$lib/crypto';
-import { errorMessage, NEWER_VAULT, PAIRING_MISMATCH, PAIRING_TAKEN } from './messages';
+import { errorMessage, newerVault, pairingMismatch, pairingTaken } from './messages';
 import { PairingKeyMismatchError } from './pairing';
 import { VaultEditError } from './vault';
 
@@ -40,9 +40,9 @@ test('a busy server says to try again', () => {
 });
 
 test('a vault a newer version wrote says to update whsp', () => {
-	expect(errorMessage(new VaultEditError('newer_vault'), 'vault')).toBe(NEWER_VAULT);
-	expect(errorMessage(new NewerVaultError(2), 'vault')).toBe(NEWER_VAULT);
-	expect(NEWER_VAULT).toMatch(/update whsp/);
+	expect(errorMessage(new VaultEditError('newer_vault'), 'vault')).toBe(newerVault());
+	expect(errorMessage(new NewerVaultError(2), 'vault')).toBe(newerVault());
+	expect(newerVault()).toMatch(/update whsp/);
 });
 
 test('an unknown code falls back to its status with the request id', () => {
@@ -66,8 +66,8 @@ test('pairing refusals say what happened and that the terminal needs a new code'
 	expect(errorMessage(new ApiError(404, 'not_found', 'x'), 'pair')).toBe(
 		'This code has expired or was already used: codes last 10 minutes and work once. Run whsp login again for a new code.'
 	);
-	expect(errorMessage(new ApiError(409, 'pairing_taken', 'x'), 'pair')).toBe(PAIRING_TAKEN);
-	expect(errorMessage(new PairingKeyMismatchError(), 'pair')).toBe(PAIRING_MISMATCH);
+	expect(errorMessage(new ApiError(409, 'pairing_taken', 'x'), 'pair')).toBe(pairingTaken());
+	expect(errorMessage(new PairingKeyMismatchError(), 'pair')).toBe(pairingMismatch());
 });
 
 test('not found outside a pairing falls back to its status', () => {

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -19,6 +21,7 @@
 	import { pairingReturn } from '$lib/app/pairingReturn';
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
+	import { m } from '$lib/paraglide/messages';
 
 	// Sign up: the keys are made here, the server gets the account's verifiers and the encrypted, empty vault, and the recovery key
 	// is shown once before the app opens.
@@ -53,11 +56,11 @@
 		event.preventDefault();
 		error = null;
 		if (graphemes(password).length < PASSWORD_MIN) {
-			error = `Use at least ${PASSWORD_MIN} characters for your password.`;
+			error = m.app_password_too_short({ min: PASSWORD_MIN });
 			return;
 		}
 		if (awaitingCheck) return;
-		busy = 'Making your keys on this device…';
+		busy = m.signup_busy();
 		try {
 			recoveryKey = await session.signUp(email, password, captchaToken);
 			password = '';
@@ -72,11 +75,13 @@
 	}
 </script>
 
-<svelte:head><title>{recoveryKey === null ? 'Create an account' : 'Save your recovery key'} · whsp</title></svelte:head>
+<svelte:head>
+	<title>{m.page_title({ page: recoveryKey === null ? m.signup_heading() : m.signup_heading_saved() })}</title>
+</svelte:head>
 
 <div class="mx-auto grid max-w-lg">
 	<div class="grid gap-6">
-		<PageHeading title={recoveryKey === null ? 'Create an account' : 'Save your recovery key'} bind:heading />
+		<PageHeading title={recoveryKey === null ? m.signup_heading() : m.signup_heading_saved()} bind:heading />
 
 		{#if recoveryKey !== null}
 			<RecoveryKeyStep
@@ -90,21 +95,23 @@
 		{:else if configError !== null}
 			<FormAlert message={configError} />
 		{:else if config === null}
-			<Busy message="Asking the server how it signs people up…" />
+			<Busy message={m.signup_loading_config()} />
 		{:else if !config.allow_signup}
 			<p class="font-sans text-sm text-fg-muted">
-				Sign-up is closed on this server. <a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>Sign in</a> if
-				you have an account.
+				<ParaglideMessage message={m.signup_closed} inputs={{}}>
+					{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>
+							{@render children?.()}
+						</a>{/snippet}
+				</ParaglideMessage>
 			</p>
 		{:else}
 			<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
-				Your password never leaves this device, so nobody can reset it for you, whsp included. Next you get a recovery
-				key for the day you forget it.
+				{m.signup_intro()}
 			</p>
-			<Panel label="sign up" meta="keys made here">
+			<Panel label={m.signup_panel()} meta={m.signup_panel_meta()}>
 				<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null} novalidate>
 					<div class="grid gap-2">
-						<Label for="email">Email</Label>
+						<Label for="email">{m.signup_email_label()}</Label>
 						<Input
 							id="email"
 							type="email"
@@ -118,7 +125,7 @@
 					</div>
 					<PasswordInput
 						id="password"
-						label="Password"
+						label={m.signup_password_label()}
 						bind:value={password}
 						{email}
 						strength
@@ -133,7 +140,7 @@
 							bind:failed={captchaFailed}
 						/>
 						{#if captchaFailed}
-							<FormAlert message="The human check couldn’t load. Check your connection, then reload the page." />
+							<FormAlert message={m.signup_captcha_failed()} />
 						{/if}
 					{/if}
 					<FormAlert message={error} />
@@ -143,17 +150,21 @@
 							disabled={busy !== null || awaitingCheck}
 							aria-describedby={awaitingCheck && !captchaFailed ? 'check-hint' : undefined}
 						>
-							Create account
+							{m.signup_submit()}
 						</Button>
 						<Busy message={busy} />
 						{#if awaitingCheck && !captchaFailed && busy === null}
-							<p id="check-hint" class="font-sans text-sm text-fg-muted">Finish the human check to continue.</p>
+							<p id="check-hint" class="font-sans text-sm text-fg-muted">{m.signup_captcha_hint()}</p>
 						{/if}
 					</div>
 				</form>
 			</Panel>
 			<p class="text-sm text-fg-muted">
-				Have an account? <a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}> Sign in </a>
+				<ParaglideMessage message={m.signup_have_account} inputs={{}}>
+					{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>
+							{@render children?.()}
+						</a>{/snippet}
+				</ParaglideMessage>
 			</p>
 		{/if}
 	</div>

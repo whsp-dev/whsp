@@ -1,5 +1,8 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
 	import { resolve } from '$app/paths';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
+	import type { Snippet } from 'svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
 	import CodeBlock from '$lib/components/site/CodeBlock.svelte';
 	import GetStarted from '$lib/components/site/GetStarted.svelte';
@@ -11,6 +14,7 @@
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
 	import Tag from '$lib/components/site/Tag.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { m } from '$lib/paraglide/messages';
 	import type { Platform } from '$lib/site/platform';
 	import { LICENCE, REPO } from '$lib/site/project';
 
@@ -19,121 +23,86 @@
 	// headline wording, the licence and the repository URL (placeholders, marked as such on the page).
 	const appHref = resolve('/app');
 
-	let installLabel = $state('Install the CLI');
+	// The hero's second button: Install the CLI, or How to start where there is no CLI (Windows, phones).
+	let hasCli = $state(true);
 	function onPlatform(platform: Platform) {
-		installLabel = platform === 'windows' || platform === 'phone' ? 'How to start' : 'Install the CLI';
+		hasCli = platform !== 'windows' && platform !== 'phone';
 	}
-
-	const runs = [
-		{
-			status: 'works today',
-			now: true,
-			title: 'Web app',
-			text: 'Sign up, keep your recovery key, manage topics and read them in any modern browser. It also approves CLI sign-ins.'
-		},
-		{
-			status: 'CLI',
-			now: true,
-			title: 'On a server',
-			text: 'Cron, CI, a NAS, Home Assistant. Give it one topic’s publish key and `whsp pub`: it can send, never read.'
-		},
-		{
-			status: 'CLI',
-			now: true,
-			title: 'On your desktop',
-			text: '`whsp login` signs in through your browser; `whsp sub` streams every topic to your terminal.'
-		},
-		{
-			status: 'coming soon',
-			now: false,
-			title: 'On your phone',
-			text: 'Android and iOS apps are on the way. Until then, the web app works in your phone’s browser.'
-		}
-	] as const;
-
-	const keys = [
-		{
-			title: 'Publish keys',
-			code: 'whsp_pub_…',
-			text: 'For machines. A key sends to one topic and nothing else: it can’t read past or future messages or touch your account. Remove the topic and the key stops working everywhere.'
-		},
-		{
-			title: 'Sign in by approval',
-			code: null,
-			text: '`whsp login` prints a link; your signed-in browser approves it and seals the session to the CLI. No password typed in a terminal.'
-		},
-		{
-			title: 'Recovery key',
-			code: 'whsp_rec_…',
-			text: 'Shown once at sign-up. Forget your password and you lose nothing; the server still can’t open your topics.'
-		},
-		{
-			title: 'Nothing left in the browser',
-			code: null,
-			text: 'The web app keeps its keys in the tab’s memory only. Close it and nothing on disk opens your topics.'
-		}
-	] as const;
 
 	// Checked against docs.ntfy.sh on 2026-12-05 (design/landing/IDEAS.md). `source` numbers the list under the table.
 	interface Row {
-		label: string;
-		whsp: string;
+		id: string;
+		label: () => string;
+		whsp: () => string;
 		whspAhead: boolean;
-		ntfy: string;
+		ntfy: () => string;
 		ntfyAhead: boolean;
 		source?: number;
 		pending?: boolean;
 	}
 	const rows: Row[] = [
 		{
-			label: 'End-to-end encryption',
-			whsp: 'Every message, sealed on the sender',
+			id: 'e2ee',
+			label: m.site_compare_e2ee_label,
+			whsp: m.site_compare_e2ee_whsp,
 			whspAhead: true,
-			ntfy: 'Not offered; the docs suggest running your own server if you don’t trust the operator',
+			ntfy: m.site_compare_e2ee_ntfy,
 			ntfyAhead: false,
 			source: 1
 		},
 		{
-			label: 'What a hosted server sees',
-			whsp: 'Topic ids, sizes and times',
+			id: 'hosted',
+			label: m.site_compare_hosted_label,
+			whsp: m.site_compare_hosted_whsp,
 			whspAhead: true,
-			ntfy: 'Messages and topic names; on ntfy.sh, messages also go through Firebase',
+			ntfy: () => m.site_compare_hosted_ntfy({ domain: 'ntfy.sh' }),
 			ntfyAhead: false,
 			source: 2
 		},
 		{
-			label: 'Send-only access',
-			whsp: 'A publish key that can’t decrypt, even if the server is breached',
+			id: 'send-only',
+			label: m.site_compare_send_only_label,
+			whsp: m.site_compare_send_only_whsp,
 			whspAhead: true,
-			ntfy: 'Write-only access rules the server enforces; access tokens cover the whole account',
+			ntfy: m.site_compare_send_only_ntfy,
 			ntfyAhead: false,
 			source: 3
 		},
 		{
-			label: 'Who can use a topic',
-			whsp: 'Every topic belongs to an account',
+			id: 'access',
+			label: m.site_compare_access_label,
+			whsp: m.site_compare_access_whsp,
 			whspAhead: true,
-			ntfy: 'Open by default: the topic name acts as the password',
+			ntfy: m.site_compare_access_ntfy,
 			ntfyAhead: false,
 			source: 4
 		},
 		{
-			label: 'Messages kept for offline devices',
-			whsp: '3 days by default, 1 hour to 7 days',
+			id: 'retention',
+			label: m.site_compare_retention_label,
+			whsp: m.site_compare_retention_whsp,
 			whspAhead: true,
-			ntfy: '12 hours by default',
+			ntfy: m.site_compare_retention_ntfy,
 			ntfyAhead: false,
 			source: 5
 		},
 		{
-			label: 'Self-hosting',
-			whsp: 'Yes, the same binary as whsp.dev',
+			id: 'self-host',
+			label: m.site_compare_self_host_label,
+			whsp: () => m.site_compare_self_host_whsp({ domain: 'whsp.dev' }),
 			whspAhead: true,
-			ntfy: 'Yes',
+			ntfy: m.site_compare_self_host_ntfy,
 			ntfyAhead: true,
 			source: 6
 		},
-		{ label: 'Phone apps', whsp: 'Coming soon', whspAhead: false, ntfy: 'Android and iOS', ntfyAhead: true }
+		{
+			id: 'phone',
+			label: m.site_compare_phone_label,
+			whsp: m.site_compare_phone_whsp,
+			whspAhead: false,
+			ntfy: m.site_compare_phone_ntfy,
+			ntfyAhead: true
+		}
 	];
 
 	const selfHost = `# build whsp-server from the repo, then
@@ -148,18 +117,44 @@ whsp login --server https://whsp.example.com`;
 </script>
 
 <svelte:head>
-	<title>whsp: push notifications the server can’t read</title>
-	<meta
-		name="description"
-		content="End-to-end encrypted push notifications from your scripts and servers to your devices. The relay only ever sees ciphertext."
-	/>
+	<title>{m.site_title()}</title>
+	<meta name="description" content={m.site_description()} />
 </svelte:head>
 
-<!-- `code` in card text: the copy marks commands with backticks. -->
-{#snippet prose(text: string)}
-	{#each text.split('`') as piece, i (i)}{#if i % 2 === 1}<code class="font-mono text-fg">
-				{piece}
-			</code>{:else}{piece}{/if}{/each}
+<!-- A command in running text. -->
+{#snippet code({ children }: Markup)}<code class="font-mono text-fg">
+		{@render children?.()}
+	</code>{/snippet}
+
+<!-- A card of Where it runs: a status tag, a title and a line of text (a message, or a snippet when it holds a command). -->
+{#snippet runCard(status: string, now: boolean, title: string, text: string | Snippet)}
+	<li
+		class={[
+			'flex flex-col gap-2 border-hairline p-4 not-last:border-b sm:p-5 sm:not-last:border-b-0 sm:odd:border-r sm:nth-[-n+2]:border-b lg:not-last:border-r lg:nth-[-n+2]:border-b-0',
+			now ? 'bg-surface' : 'border-dashed'
+		]}
+	>
+		<span><Tag tone={now ? 'now' : 'planned'}>{status}</Tag></span>
+		<h3 class="text-base font-semibold">{title}</h3>
+		<p class={cardText}>
+			{#if typeof text === 'string'}{text}{:else}{@render text()}{/if}
+		</p>
+	</li>
+{/snippet}
+
+<!-- A card of the keys: a title with the key's prefix when it has one, and a line of text. -->
+{#snippet keyCard(title: string, prefix: string | null, text: string | Snippet)}
+	<li
+		class="grid gap-2 border-dashed border-hairline p-4 not-last:border-b sm:p-5 md:odd:border-r md:odd:border-solid md:nth-[-n+2]:border-b md:nth-last-[-n+2]:border-b-0"
+	>
+		<h3 class="text-base font-semibold">
+			{title}
+			{#if prefix !== null}<code class="font-medium text-phosphor">{prefix}</code>{/if}
+		</h3>
+		<p class={cardText}>
+			{#if typeof text === 'string'}{text}{:else}{@render text()}{/if}
+		</p>
+	</li>
 {/snippet}
 
 <div class="relative flex min-h-dvh flex-col overflow-x-clip">
@@ -170,10 +165,10 @@ whsp login --server https://whsp.example.com`;
 	></div>
 	<SiteHeader logoHref="#top">
 		{#snippet nav()}
-			<NavLink class="hidden md:inline" href="#how">How it works</NavLink>
-			<NavLink class="hidden md:inline" href="#start">Get started</NavLink>
-			<NavLink class="hidden md:inline" href="#compare">Compare</NavLink>
-			<NavLink href={REPO}>GitHub</NavLink>
+			<NavLink class="hidden md:inline" href="#how">{m.site_nav_how()}</NavLink>
+			<NavLink class="hidden md:inline" href="#start">{m.site_nav_start()}</NavLink>
+			<NavLink class="hidden md:inline" href="#compare">{m.site_nav_compare()}</NavLink>
+			<NavLink href={REPO}>{m.site_nav_github()}</NavLink>
 		{/snippet}
 	</SiteHeader>
 
@@ -185,77 +180,69 @@ whsp login --server https://whsp.example.com`;
 					class="max-w-[14ch] text-[clamp(2.125rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-tight text-balance"
 				>
 					<!-- The last word keeps the cursor with it, so the cursor never wraps onto a line of its own. -->
-					Push notifications the server can’t <span class="whitespace-nowrap">read.<Cursor gap /></span>
+					<ParaglideMessage message={m.site_hero_heading} inputs={{}}>
+						{#snippet last({ children }: Markup)}<span class="whitespace-nowrap">
+								{@render children?.()}<Cursor gap />
+							</span>{/snippet}
+					</ParaglideMessage>
 				</h1>
 				<div class="grid gap-6">
 					<p class="max-w-prose font-sans text-base leading-relaxed text-fg-muted sm:text-lg">
-						Send an alert from any script, server or CI job with one line:
-						<code class="font-mono text-fg">whsp pub "backup finished"</code>. It’s sealed on your machine, the relay
-						carries only ciphertext, and only your devices can open it.
+						<ParaglideMessage message={m.site_hero_lead} inputs={{ command: 'whsp pub "backup finished"' }} {code} />
 					</p>
 					<div class="flex flex-wrap items-center gap-3">
-						<Button href={appHref} size="lg">Open the web app</Button>
-						<Button href="#start" variant="outline" size="lg">{installLabel}</Button>
+						<Button href={appHref} size="lg">{m.site_hero_open_app()}</Button>
+						<Button href="#start" variant="outline" size="lg">
+							{hasCli ? m.site_hero_install() : m.site_hero_how_to_start()}
+						</Button>
 					</div>
 					<p class="text-xs text-fg-muted">
-						Free and open source · <RepoLink>whsp-dev/whsp</RepoLink> · {LICENCE}
+						<ParaglideMessage message={m.site_hero_oss} inputs={{ repo: 'whsp-dev/whsp', licence: LICENCE }}>
+							{#snippet repo({ children }: Markup)}<RepoLink>{@render children?.()}</RepoLink>{/snippet}
+						</ParaglideMessage>
 					</p>
 				</div>
 			</div>
 
-			<div class="mt-12 sm:mt-16">
+			<div class="mt-10">
 				<SealDemo />
 			</div>
 		</div>
 
-		<Section
-			id="runs"
-			title="Where it runs"
-			intro="Send from the machines that do the work. Read on the devices you carry."
-		>
+		<Section id="runs" title={m.site_runs_title()} intro={m.site_runs_intro()}>
 			<ul class="grid border border-hairline sm:grid-cols-2 lg:grid-cols-4">
-				{#each runs as card (card.title)}
-					<li
-						class={[
-							'flex flex-col gap-2 border-hairline p-4 not-last:border-b sm:p-5 sm:not-last:border-b-0 sm:odd:border-r sm:nth-[-n+2]:border-b lg:not-last:border-r lg:nth-[-n+2]:border-b-0',
-							card.now ? 'bg-surface' : 'border-dashed'
-						]}
-					>
-						<span><Tag tone={card.now ? 'now' : 'planned'}>{card.status}</Tag></span>
-						<h3 class="text-base font-semibold">{card.title}</h3>
-						<p class={cardText}>{@render prose(card.text)}</p>
-					</li>
-				{/each}
+				{@render runCard(m.site_runs_status_today(), true, m.site_runs_web_title(), m.site_runs_web_text())}
+				{#snippet serverText()}
+					<ParaglideMessage message={m.site_runs_server_text} inputs={{ command: 'whsp pub' }} {code} />
+				{/snippet}
+				{@render runCard(m.site_runs_status_cli(), true, m.site_runs_server_title(), serverText)}
+				{#snippet desktopText()}
+					<ParaglideMessage
+						message={m.site_runs_desktop_text}
+						inputs={{ login: 'whsp login', subscribe: 'whsp sub' }}
+						{code}
+					/>
+				{/snippet}
+				{@render runCard(m.site_runs_status_cli(), true, m.site_runs_desktop_title(), desktopText)}
+				{@render runCard(m.site_runs_status_soon(), false, m.site_runs_phone_title(), m.site_runs_phone_text())}
 			</ul>
 		</Section>
 
 		<GetStarted {onPlatform} />
 
-		<Section
-			id="keys"
-			title="Keys that do one job each"
-			intro="Accounts work like a password manager’s: keys are made on your device, and the server stores only what it can’t open."
-		>
+		<Section id="keys" title={m.site_keys_title()} intro={m.site_keys_intro()}>
 			<ul class="grid border border-hairline bg-surface md:grid-cols-2">
-				{#each keys as key (key.title)}
-					<li
-						class="grid gap-2 border-dashed border-hairline p-4 not-last:border-b sm:p-5 md:odd:border-r md:odd:border-solid md:nth-[-n+2]:border-b md:nth-last-[-n+2]:border-b-0"
-					>
-						<h3 class="text-base font-semibold">
-							{key.title}
-							{#if key.code !== null}<code class="font-medium text-phosphor">{key.code}</code>{/if}
-						</h3>
-						<p class={cardText}>{@render prose(key.text)}</p>
-					</li>
-				{/each}
+				{@render keyCard(m.site_keys_publish_title(), 'whsp_pub_…', m.site_keys_publish_text())}
+				{#snippet approvalText()}
+					<ParaglideMessage message={m.site_keys_approval_text} inputs={{ command: 'whsp login' }} {code} />
+				{/snippet}
+				{@render keyCard(m.site_keys_approval_title(), null, approvalText)}
+				{@render keyCard(m.site_keys_recovery_title(), 'whsp_rec_…', m.site_keys_recovery_text())}
+				{@render keyCard(m.site_keys_memory_title(), null, m.site_keys_memory_text())}
 			</ul>
 		</Section>
 
-		<Section
-			id="compare"
-			title="Compared with ntfy"
-			intro="ntfy is mature and popular, and whsp has the same shape: topics, and one line to publish. The difference is who can read your messages."
-		>
+		<Section id="compare" title={m.site_compare_title()} intro={m.site_compare_intro()}>
 			<table class="w-full border border-hairline bg-surface text-left font-sans text-sm leading-relaxed">
 				<thead class="hidden sm:table-header-group">
 					<tr class="border-b border-dashed border-hairline font-mono text-xs tracking-widest text-fg-muted uppercase">
@@ -265,23 +252,25 @@ whsp login --server https://whsp.example.com`;
 					</tr>
 				</thead>
 				<tbody>
-					{#each rows as row (row.label)}
+					{#each rows as row (row.id)}
 						<tr class="grid gap-1 border-b border-dashed border-hairline p-4 last:border-b-0 sm:table-row sm:p-0">
 							<th scope="row" class="align-top font-mono text-sm font-medium sm:w-[24%] sm:px-4 sm:py-3">
-								{row.label}
+								{row.label()}
 							</th>
 							<td class={['align-top sm:px-4 sm:py-3', row.whspAhead ? 'text-fg' : 'text-fg-muted']}>
-								<span class="mr-2 inline-block w-[5ch] font-mono text-xs text-phosphor sm:hidden">whsp</span>{row.whsp}
-								{#if row.pending === true}<Tag tone="planned" class="ml-1">pending</Tag>{/if}
+								<span class="mr-2 inline-block w-[5ch] font-mono text-xs text-phosphor sm:hidden">
+									whsp
+								</span>{row.whsp()}
+								{#if row.pending === true}<Tag tone="planned" class="ml-1">{m.site_compare_pending()}</Tag>{/if}
 							</td>
 							<td class={['align-top sm:px-4 sm:py-3', row.ntfyAhead ? 'text-fg' : 'text-fg-muted']}>
 								<span class="mr-2 inline-block w-[5ch] font-mono text-xs text-phosphor sm:hidden">
 									ntfy
-								</span>{row.ntfy}{#if row.source !== undefined}<sup>
+								</span>{row.ntfy()}{#if row.source !== undefined}<sup>
 										<a
 											class="ml-0.5 font-mono text-phosphor no-underline hover:underline"
 											href="#source-{row.source}"
-											aria-label="Source {row.source}"
+											aria-label={m.site_compare_source_label({ number: row.source })}
 										>
 											{row.source}
 										</a>
@@ -297,57 +286,74 @@ whsp login --server https://whsp.example.com`;
 						class="inline-block py-1 link-quiet"
 						href="https://docs.ntfy.sh/faq/#will-you-know-what-topics-exist-can-you-spy-on-me"
 					>
-						ntfy FAQ: can you spy on me?
+						{m.site_compare_source_1()}
 					</a>
 				</li>
 				<li id="source-2">
 					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/faq/#is-firebase-used">
-						ntfy FAQ: is Firebase used?
+						{m.site_compare_source_2()}
 					</a>
 				</li>
 				<li id="source-3">
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/config/#access-control-list-acl">
-						ntfy config: access control list
-					</a>,
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/config/#access-tokens">access tokens</a>
+					<ParaglideMessage message={m.site_compare_source_3} inputs={{}}>
+						{#snippet acl({ children }: Markup)}<a
+								class="inline-block py-1 link-quiet"
+								href="https://docs.ntfy.sh/config/#access-control-list-acl"
+							>
+								{@render children?.()}
+							</a>{/snippet}
+						{#snippet tokens({ children }: Markup)}<a
+								class="inline-block py-1 link-quiet"
+								href="https://docs.ntfy.sh/config/#access-tokens"
+							>
+								{@render children?.()}
+							</a>{/snippet}
+					</ParaglideMessage>
 				</li>
 				<li id="source-4">
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/config/#access-control">
-						ntfy config: access control
-					</a>,
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/publish/#picking-a-topic">
-						picking a topic
-					</a>
+					<ParaglideMessage message={m.site_compare_source_4} inputs={{}}>
+						{#snippet access({ children }: Markup)}<a
+								class="inline-block py-1 link-quiet"
+								href="https://docs.ntfy.sh/config/#access-control"
+							>
+								{@render children?.()}
+							</a>{/snippet}
+						{#snippet topic({ children }: Markup)}<a
+								class="inline-block py-1 link-quiet"
+								href="https://docs.ntfy.sh/publish/#picking-a-topic"
+							>
+								{@render children?.()}
+							</a>{/snippet}
+					</ParaglideMessage>
 				</li>
 				<li id="source-5">
 					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/config/#message-cache">
-						ntfy config: message cache
+						{m.site_compare_source_5()}
 					</a>
 				</li>
 				<li id="source-6">
 					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/faq/#can-i-self-host-it">
-						ntfy FAQ: can I self-host it?
+						{m.site_compare_source_6()}
 					</a>
 				</li>
 			</ol>
 		</Section>
 
-		<Section id="oss" title="Free and open source" class="grid items-start gap-6 lg:grid-cols-2 lg:gap-10">
+		<Section id="oss" title={m.site_oss_title()} class="grid items-start gap-6 lg:grid-cols-2 lg:gap-10">
 			<div class="grid gap-3">
 				<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
-					Read every line that touches your messages: the crypto, the relay, the CLI and this site live in one
-					repository, and every client passes the same published test vectors.
+					{m.site_oss_source_text()}
 				</p>
 				<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
-					Run your own relay with the same binary that serves whsp.dev, and close sign-up once your account exists.
+					{m.site_oss_self_host_text({ domain: 'whsp.dev' })}
 				</p>
 				<div class="mt-3 flex flex-wrap items-center gap-3">
-					<Button href={REPO} variant="outline">github.com/whsp-dev/whsp</Button>
-					<Tag tone="planned">placeholder</Tag>
+					<Button href={REPO} variant="outline" translate="no">github.com/whsp-dev/whsp</Button>
+					<Tag tone="planned">{m.site_oss_placeholder()}</Tag>
 					<Tag>{LICENCE}</Tag>
 				</div>
 			</div>
-			<CodeBlock code={selfHost} label="Copy the self-hosting commands" />
+			<CodeBlock code={selfHost} label={m.site_oss_copy()} />
 		</Section>
 	</main>
 

@@ -1,5 +1,6 @@
 import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError, WhspProtocol } from '$lib/crypto';
+import { m } from '$lib/paraglide/messages';
 import { PairingKeyMismatchError } from './pairing';
 import { TOPIC_NAME_MAX, VaultEditError, type VaultEditProblem } from './vault';
 
@@ -11,107 +12,113 @@ export type Doing =
 	'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete' | 'delete-account' | 'load';
 
 /** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
-export const NEWER_VAULT =
-	'Your vault was saved by a newer version of whsp. Your topics and keys are here to read and copy, but changing them needs that newer version: update whsp, then reload.';
+export function newerVault(): string {
+	return m.error_newer_vault();
+}
 
 export function vaultEditMessage(problem: VaultEditProblem): string {
 	switch (problem) {
 		case 'newer_vault':
-			return NEWER_VAULT;
+			return newerVault();
 		case 'blank':
-			return 'Give the topic a name.';
+			return m.error_topic_name_blank();
 		case 'too_long':
-			return `Keep the name to ${TOPIC_NAME_MAX} characters.`;
+			return m.error_topic_name_too_long({ max: TOPIC_NAME_MAX });
 		case 'taken':
-			return 'You already have a topic with that name.';
+			return m.error_topic_name_taken();
 	}
 }
 
-/** Every pairing problem ends the same way: the terminal needs a fresh code. */
-const NEW_CODE = 'Run whsp login again for a new code.';
+/** Every pairing problem ends the same way: the terminal needs a fresh code, from this command. */
+const LOGIN = 'whsp login';
 
-export const PAIRING_MISMATCH =
-	'The key in this link isn’t the one the server holds for this code, so nothing was sent. Check that the link is the one your terminal printed. ' +
-	NEW_CODE;
+export function pairingMismatch(): string {
+	return m.error_pairing_mismatch({ command: LOGIN });
+}
 
-export const PAIRING_TAKEN = `This sign-in was already approved, here or in another tab. ${NEW_CODE}`;
+export function pairingTaken(): string {
+	return m.error_pairing_taken({ command: LOGIN });
+}
 
 export function errorMessage(error: unknown, doing: Doing): string {
 	if (error instanceof VaultEditError) return vaultEditMessage(error.problem);
-	if (error instanceof NewerVaultError) return NEWER_VAULT;
-	if (error instanceof PairingKeyMismatchError) return PAIRING_MISMATCH;
+	if (error instanceof NewerVaultError) return newerVault();
+	if (error instanceof PairingKeyMismatchError) return pairingMismatch();
 	if (error instanceof WhspCryptoError) {
 		return doing === 'recover'
-			? 'That isn’t a whsp recovery key: it starts with whsp_rec_ and runs 52 characters.'
-			: 'Your vault couldn’t be decrypted on this device.';
+			? m.error_recovery_key_malformed({ prefix: WhspProtocol.REC_PREFIX })
+			: m.error_vault_undecryptable();
 	}
-	if (!(error instanceof ApiError)) return 'Something went wrong here. Reload the page and try again.';
+	if (!(error instanceof ApiError)) return m.error_unexpected();
 	switch (error.code) {
 		case 'invalid_credentials':
-			return doing === 'delete-account'
-				? 'That isn’t your password, so nothing was deleted.'
-				: 'That email and password don’t match an account.';
+			return doing === 'delete-account' ? m.error_wrong_password_delete() : m.error_invalid_credentials();
 		case 'invalid_recovery_key':
-			return 'That email and recovery key don’t match an account.';
+			return m.error_invalid_recovery_key();
 		case 'email_taken':
-			return 'There’s already an account with this email. Sign in instead.';
+			return m.error_email_taken();
 		case 'bad_email':
-			return 'That doesn’t look like an email address.';
+			return m.error_bad_email();
 		case 'signup_closed':
-			return 'Sign-up is closed on this server.';
+			return m.error_signup_closed();
 		case 'captcha_failed':
-			return 'The human check didn’t pass. Try it again.';
+			return m.error_captcha_failed();
 		case 'captcha_unavailable':
-			return 'The human check can’t be reached right now. Try again in a minute.';
+			return m.error_captcha_unavailable();
 		case 'not_found':
-			if (doing === 'delete') return 'That message is already gone from the server.';
-			return doing === 'pair'
-				? `This code has expired or was already used: codes last 10 minutes and work once. ${NEW_CODE}`
-				: byStatus(error);
+			if (doing === 'delete') return m.error_message_gone();
+			return doing === 'pair' ? m.error_pairing_expired({ command: LOGIN }) : byStatus(error);
 		case 'unknown_topic':
-			return 'This topic isn’t on the server any more: it was removed, here or on another device.';
+			return m.error_unknown_topic();
 		case 'bad_ttl':
-			return 'This server doesn’t keep messages that long. Pick a shorter time.';
+			return m.error_bad_ttl();
 		case 'pairing_taken':
 		case 'pairing_not_minted':
-			return PAIRING_TAKEN;
+			return pairingTaken();
 		case 'invalid_token':
-			return 'Your session has ended. Sign in again.';
+			return m.error_session_ended();
 		case 'vault_conflict':
-			return 'Your topics kept changing on another device. Try again.';
+			return m.error_vault_conflict();
 		case 'topic_limit':
-			return `This account has ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics, the most it can hold. Delete one to add another.`;
+			return m.error_topic_limit({ max: WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
 		case 'topic_taken':
-			return 'That topic belongs to another account. Try adding it again.';
+			return m.error_topic_taken();
 		case 'payload_too_large':
-			return doing === 'send'
-				? 'This message is too large to send: keep it under about 48 KB.'
-				: 'Your vault is too large to save.';
-		case 'rate_limited': {
-			const what = doing === 'send' ? 'Too many messages sent from here.' : 'Too many attempts.';
-			return error.retryAfterSeconds === null
-				? `${what} Wait a moment and try again.`
-				: `${what} Try again in ${waitFor(error.retryAfterSeconds)}.`;
-		}
+			return doing === 'send' ? m.error_message_too_large() : m.error_vault_too_large();
+		case 'rate_limited':
+			return rateLimited(error.retryAfterSeconds, doing === 'send');
 		case 'server_busy':
-			return 'The server is busy right now. Try again in a moment.';
+			return m.error_server_busy();
 		case 'unreachable':
-			return 'The server can’t be reached. Check your connection and try again.';
+			return m.error_unreachable();
 		case 'bad_response':
-			return 'The server sent an answer this app doesn’t understand.';
+			return m.error_bad_response();
 		default:
 			return byStatus(error);
 	}
 }
 
+/** Too many requests: messages sent, or attempts at anything else, and how long to wait if the server said. */
+function rateLimited(retryAfterSeconds: number | null, sending: boolean): string {
+	if (retryAfterSeconds === null) {
+		return sending ? m.error_rate_limited_send() : m.error_rate_limited();
+	}
+	const wait = waitFor(retryAfterSeconds);
+	return sending ? m.error_rate_limited_send_retry_in({ wait }) : m.error_rate_limited_retry_in({ wait });
+}
+
 /** A code this app doesn't know yet: the status family says enough. */
 function byStatus(error: ApiError): string {
-	const request = error.requestId === null ? '' : ` (request ${error.requestId})`;
-	if (error.status >= 500) return `The server ran into a problem${request}. Try again shortly.`;
-	return `The server refused this: ${error.code}${request}.`;
+	const requestId = error.requestId;
+	if (error.status >= 500) {
+		return requestId === null ? m.error_server_problem() : m.error_server_problem_request({ requestId });
+	}
+	return requestId === null
+		? m.error_refused({ code: error.code })
+		: m.error_refused_request({ code: error.code, requestId });
 }
 
 function waitFor(seconds: number): string {
-	if (seconds < 90) return `${Math.max(1, Math.ceil(seconds))} s`;
-	return `${Math.ceil(seconds / 60)} min`;
+	if (seconds < 90) return m.error_wait_seconds({ seconds: Math.max(1, Math.ceil(seconds)) });
+	return m.error_wait_minutes({ minutes: Math.ceil(seconds / 60) });
 }

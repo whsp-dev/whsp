@@ -2,6 +2,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import { Button } from '$lib/components/ui/button';
+	import { m } from '$lib/paraglide/messages';
 	import { cn } from '$lib/utils';
 
 	// Copies [value]; the label names what ("Copy publish key of alerts"), and a status region says it worked. [text] shows the
@@ -46,9 +47,9 @@
 		{:else}
 			<Copy strokeWidth={1.5} aria-hidden="true" />
 		{/if}
-		{#if text}{copied ? 'Copied' : label}{/if}
+		{#if text}{copied ? m.app_copy_done() : label}{/if}
 	</Button>
 	<span role="status" class={cn('text-xs text-fg-muted', (attached || text) && 'sr-only')}>
-		{#if copied}Copied{:else if failed}Copy failed: select the text instead{/if}
+		{#if copied}{m.app_copy_done()}{:else if failed}{m.app_copy_failed()}{/if}
 	</span>
 </span>

@@ -3,6 +3,7 @@
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import { tick } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { m } from '$lib/paraglide/messages';
 	import Notice from './Notice.svelte';
 
 	// The end of a list that pages (docs/MOBILE.md, decision 10): a real button that loads the next older page, and presses itself
@@ -16,7 +17,7 @@
 		announcement,
 		onload,
 		auto = true,
-		label = 'Load older messages',
+		label = m.inbox_load_older(),
 		end
 	}: {
 		/** Whether older messages are left. */

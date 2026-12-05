@@ -16,8 +16,9 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { session } from '$lib/app/instance';
+	import { m } from '$lib/paraglide/messages';
 	import { WhspProtocol } from '$lib/crypto';
-	import { errorMessage, NEWER_VAULT } from '$lib/app/messages';
+	import { errorMessage, newerVault } from '$lib/app/messages';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
@@ -38,7 +39,7 @@
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
-		busy = 'Making the topic’s keys and saving your vault…';
+		busy = m.topics_adding();
 		try {
 			await session.addTopic(name);
 			name = '';
@@ -50,14 +51,13 @@
 	}
 </script>
 
-<svelte:head><title>Topics · whsp</title></svelte:head>
+<svelte:head><title>{m.page_title({ page: m.topics_title() })}</title></svelte:head>
 
 {#if session.status === 'unlocked'}
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-10">
 		<div class="flex flex-wrap items-end justify-between gap-6">
-			<PageHeading title="Topics">
-				Each topic has its own keys. Give a publish key to whatever sends alerts: it can send to that topic and nothing
-				else. The secret key reads them, and stays in your vault.
+			<PageHeading title={m.topics_title()}>
+				{m.topics_intro()}
 			</PageHeading>
 			<!-- One quiet line, as the inbox shows its connection: what the vault holds and whether it can change. -->
 			<p
@@ -69,23 +69,24 @@
 					strokeWidth={1.5}
 					aria-hidden="true"
 				/>
-				<span class="text-fg">{session.editable ? 'Vault sealed' : 'Read only'}</span>
+				<span class="text-fg">{session.editable ? m.topics_vault_sealed() : m.topics_vault_read_only()}</span>
 				<span aria-hidden="true">·</span>
-				<span>{topics.length} of {WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics</span>
+				<span>{m.topics_count({ count: topics.length, max: WhspProtocol.MAX_TOPICS_PER_ACCOUNT })}</span>
 			</p>
 		</div>
 
 		{#if !session.editable}
-			<Notice tone="warning" icon={Info} data-testid="newer-vault">{NEWER_VAULT}</Notice>
+			<Notice tone="warning" icon={Info} data-testid="newer-vault">{newerVault()}</Notice>
 		{/if}
 
 		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null}>
-			<Label for="new-topic">New topic</Label>
+			<Label for="new-topic">{m.topics_new_label()}</Label>
 			<div class="flex flex-col gap-2 sm:flex-row">
 				<div class="flex min-w-0 flex-1">
 					<span
 						class="hidden shrink-0 items-center border border-r-0 border-hairline-strong bg-elevated px-3 text-xs text-fg-muted sm:flex"
 						aria-hidden="true"
+						translate="no"
 					>
 						<span class="text-phosphor">$</span>&nbsp;whsp topics add
 					</span>
@@ -95,7 +96,7 @@
 						bind:value={name}
 						autocomplete="off"
 						spellcheck={false}
-						placeholder="a name, like nas-backups"
+						placeholder={m.topics_new_placeholder()}
 						required
 						disabled={busy !== null || !session.editable}
 					/>
@@ -106,7 +107,7 @@
 					{:else}
 						<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
 					{/if}
-					Add topic
+					{m.topics_add()}
 				</Button>
 			</div>
 			<FormAlert message={error} />
@@ -119,10 +120,9 @@
 				class="grid gap-4 border border-dashed border-hairline-strong p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
 			>
 				<div class="grid content-center gap-2">
-					<p class="text-sm font-semibold">No topics yet.</p>
+					<p class="text-sm font-semibold">{m.topics_empty_title()}</p>
 					<p class="font-sans text-sm text-fg-muted">
-						Add one to get a publish key for your scripts, servers and CI. Then one line sends a notification, sealed
-						before it leaves the machine.
+						{m.topics_empty_body()}
 					</p>
 				</div>
 				<pre
@@ -132,7 +132,7 @@
 <span class="text-phosphor">$</span> <Cursor /></pre>
 			</div>
 		{:else}
-			<ul class="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label="Your topics">
+			<ul class="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label={m.topics_list_label()}>
 				{#each topics as topic (topic.topic_id)}
 					<li><TopicCard {topic} {session} ondeleted={() => nameInput?.focus()} /></li>
 				{/each}
@@ -140,6 +140,6 @@
 		{/if}
 	</div>
 {:else}
-	<h1 class="sr-only">Topics</h1>
-	<Busy message="Opening sign-in…" />
+	<h1 class="sr-only">{m.topics_title()}</h1>
+	<Busy message={m.topics_opening_signin()} />
 {/if}

@@ -45,6 +45,14 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   `ui/tabs` (the same classes), and the landing's demo notifications `MessageCard`'s look. Settle the `$` prompt's colour:
   phosphor on the landing and the topics empty state, muted in `TopicCard`.
 
+- [ ] **W15** A second language (`docs/LOCALISATION.md`, Adding a locale). The copy is in `web/messages/en-GB.json` and the legal
+  pages in `src/lib/content/en-GB/`; a locale also needs: locale-prefixed URLs for the prerendered site (`/`, `/privacy`,
+  `/terms`, Paraglide's `url` strategy with `urlPatterns` and a `reroute` hook), or it hydrates English pages in another language;
+  a language switcher (`setLocale`) and the `localStorage` strategy to remember it, which the privacy policy and
+  `e2e/app/flow.spec.ts`'s storage check then name; the translated messages, and the legal pages translated and legally reviewed,
+  saying which language binds; `<html lang>` set in the browser for the app, whose pages aren't prerendered. The CLI's copy is
+  English only.
+
 ### Release readiness
 
 - [ ] **R1** Run the Linux CLI (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host, `whsp sub`

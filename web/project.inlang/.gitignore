@@ -1,0 +1,5 @@
+# Paraglide and inlang keep caches here; only the settings and the compiler options are ours.
+*
+!.gitignore
+!settings.json
+!paraglide.config.js

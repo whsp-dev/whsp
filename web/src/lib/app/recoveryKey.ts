@@ -1,3 +1,5 @@
+import { m } from '$lib/paraglide/messages';
+
 // The one-time recovery key, as the person keeps it: shown once, copied or downloaded, and proved saved by typing its end back.
 
 /** How many characters from the end of the key the person types back. */
@@ -8,21 +10,19 @@ export function confirmsRecoveryKey(recoveryKey: string, typed: string): boolean
 	return typed.trim() === recoveryKey.slice(-CONFIRM_CHARS);
 }
 
-/** The text file the key downloads as. */
+/** The text file the key downloads as. Its words follow the page's language; the date stays ISO, for any reader. */
 export function recoveryKeyFile(email: string, recoveryKey: string, origin: string, nowMs: number): string {
 	return [
-		'whsp recovery key',
+		m.app_recovery_file_title(),
 		'',
-		`Account: ${email}`,
-		`Server:  ${origin}`,
-		`Made:    ${new Date(nowMs).toISOString()}`,
+		m.app_recovery_file_account({ email }),
+		m.app_recovery_file_server({ origin }),
+		m.app_recovery_file_made({ date: new Date(nowMs).toISOString() }),
 		'',
 		recoveryKey,
 		'',
-		'This key opens your topics if you forget your password: with it, you set a new one at',
-		`${origin}/app/recover. Nobody else can reset your password, whsp included.`,
-		'Keep it somewhere safe and offline, like a password manager or on paper. Anyone with',
-		'this key and your email can take over the account.',
+		m.app_recovery_file_use({ url: `${origin}/app/recover` }),
+		m.app_recovery_file_keep(),
 		''
 	].join('\n');
 }

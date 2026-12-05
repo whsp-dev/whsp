@@ -108,6 +108,11 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   comment saying why. Prettier owns the formatting (`npm run fix`); don't hand-format against it.
 - Dependencies at exact versions (`.npmrc` has `save-exact`), `package-lock.json` committed, `npm ci` to install. Fonts come from
   `@fontsource-variable`: nothing loads from a CDN.
+- Every word a person reads is a message in `web/messages/en-GB.json` (Paraglide JS: `m.key()` from `$lib/paraglide/messages`),
+  never in a template or in code, so the site and the app can be translated. `docs/LOCALISATION.md` has the rules (keys, a
+  sentence per message with markup and inputs, plurals, dates, `translate="no"` for code, legal pages whole per locale) and how
+  to add a locale; read it before touching copy. `src/lib/hardcodedText.test.ts` fails on words in a template, like the app's
+  `HardcodedTextTest`. `src/lib/paraglide/` is generated (`npm run i18n`, and by Vite): git-ignored, never edited.
 - `src/lib/crypto/` uses `crypto.subtle` alone, no crypto library. It mirrors `core` and passes `protocol/test-vectors.json`, read
   from the repo root by `vectors.test.ts`; where WebCrypto's encodings differ from Kotlin's, the web converts, the vectors never do.
   Its tests use the real WebCrypto, never a stand-in, and run in Node, Chromium and WebKit.

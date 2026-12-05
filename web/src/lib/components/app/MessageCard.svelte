@@ -7,9 +7,11 @@
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { Button } from '$lib/components/ui/button';
-	import { priorityLabel } from '$lib/app/compose';
+	import { priorityLabel, priorityLevel } from '$lib/app/compose';
 	import type { InboxMessage } from '$lib/app/feed.svelte';
 	import { LINK_REL, safeLink } from '$lib/app/links';
+	import { dateLocale } from '$lib/i18n';
+	import { m } from '$lib/paraglide/messages';
 	import FormAlert from './FormAlert.svelte';
 
 	// One message, as the sender wrote it and the relay keeps it. The title and body are text, never HTML: Svelte escapes them, and
@@ -35,7 +37,7 @@
 	const click = $derived(safeLink(payload.click_url));
 	const level = $derived(priorityLabel(message.priority));
 	const icon = $derived(
-		{ min: ChevronsDown, low: ChevronDown, default: null, high: ChevronUp, max: ChevronsUp }[level] ?? null
+		[ChevronsDown, ChevronDown, null, ChevronUp, ChevronsUp][priorityLevel(message.priority) - 1] ?? null
 	);
 	const at = $derived(new Date(message.createdAtMs));
 
@@ -48,7 +50,7 @@
 		const today = new Date();
 		const sameDay = date.toDateString() === today.toDateString();
 		return date.toLocaleString(
-			undefined,
+			dateLocale(),
 			sameDay
 				? { hour: '2-digit', minute: '2-digit' }
 				: { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
@@ -79,7 +81,7 @@
 				<span>{level}</span>
 			</span>
 		{/if}
-		<time datetime={at.toISOString()} title={at.toLocaleString()} class="ml-auto">{shortTime(at)}</time>
+		<time datetime={at.toISOString()} title={at.toLocaleString(dateLocale())} class="ml-auto">{shortTime(at)}</time>
 	</header>
 
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-1 font-sans">
@@ -94,7 +96,7 @@
 	</div>
 
 	{#if payload.tags.length > 0}
-		<ul class="flex flex-wrap gap-1.5" aria-label="Tags">
+		<ul class="flex flex-wrap gap-1.5" aria-label={m.message_tags_label()}>
 			{#each payload.tags as tag, i (i)}
 				<li class="border border-hairline bg-elevated px-1.5 py-0.5 text-xs text-fg-muted">#{tag}</li>
 			{/each}
@@ -143,7 +145,7 @@
 		<Button
 			variant="ghost"
 			size="xs"
-			aria-label={`Delete message: ${label}`}
+			aria-label={m.message_delete_label({ title: label })}
 			aria-disabled={deleting}
 			onclick={() => {
 				if (!deleting) ondelete();
@@ -154,7 +156,7 @@
 			{:else}
 				<Trash strokeWidth={1.5} aria-hidden="true" />
 			{/if}
-			Delete
+			{m.message_delete()}
 		</Button>
 	</footer>
 	<FormAlert message={error} />

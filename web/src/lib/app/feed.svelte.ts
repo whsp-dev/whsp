@@ -2,6 +2,7 @@
    immutable copies through $state.raw, once per change: reactive collections would track every entry. */
 import type { NumberedMessage } from '$lib/api/client';
 import { open, type NotificationPayload } from '$lib/crypto';
+import { m } from '$lib/paraglide/messages';
 import { EVERYTHING, matchesFilter, type CacheFilter } from './cache';
 import { PAGE_SIZE, type Inbox, type InboxEvent, type InboxPage } from './inbox.svelte';
 import { matchesSearch, searchTerms } from './search';
@@ -175,10 +176,7 @@ export class Feed {
 				this.#early = [];
 				if (early.length > 0) await this.#added(early, view);
 			} else {
-				this.announcement =
-					added === 0
-						? 'No more messages to add.'
-						: `${String(added)} older ${added === 1 ? 'message' : 'messages'} added.`;
+				this.announcement = added === 0 ? m.inbox_older_none() : m.inbox_older_added({ count: added });
 			}
 		});
 	}

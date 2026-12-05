@@ -1,10 +1,12 @@
 <script lang="ts">
+	import type { Markup } from '$lib/i18n';
 	import Check from '@lucide/svelte/icons/check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Send from '@lucide/svelte/icons/send';
 	import { tick } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade, fly } from 'svelte/transition';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -13,6 +15,7 @@
 	import { errorMessage } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
 	import { WhspProtocol, type VaultTopic } from '$lib/crypto';
+	import { m } from '$lib/paraglide/messages';
 	import FormAlert from './FormAlert.svelte';
 
 	// Sends a message to [topic] from this browser, as `whsp pub` would: sealed here with the topic's publish key, so the relay gets
@@ -77,17 +80,22 @@
 	}
 </script>
 
-<form class="grid gap-3" onsubmit={send} aria-busy={busy} aria-label={`Send a message to ${topic.name}`}>
+<form class="grid gap-3" onsubmit={send} aria-busy={busy} aria-label={m.send_form_label({ name: topic.name })}>
 	<p class="font-sans leading-relaxed text-fg-muted">
-		A test message to {topic.name}, sealed in this browser like <code class="font-mono">whsp pub</code> would, to see it arrive
-		in your inbox and on your devices.
+		<ParaglideMessage message={m.send_intro} inputs={{ name: topic.name, command: 'whsp pub' }}>
+			{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+		</ParaglideMessage>
 	</p>
 	<div class="grid gap-1.5">
-		<Label for={`send-title-${id}`}>Title <span class="text-fg-muted">(optional)</span></Label>
+		<Label for={`send-title-${id}`}>
+			<ParaglideMessage message={m.send_title_label} inputs={{}}>
+				{#snippet hint({ children }: Markup)}<span class="text-fg-muted">{@render children?.()}</span>{/snippet}
+			</ParaglideMessage>
+		</Label>
 		<Input id={`send-title-${id}`} bind:value={title} autocomplete="off" maxlength={200} readonly={busy} />
 	</div>
 	<div class="grid gap-1.5">
-		<Label for={`send-body-${id}`}>Message</Label>
+		<Label for={`send-body-${id}`}>{m.send_body_label()}</Label>
 		<textarea
 			id={`send-body-${id}`}
 			bind:this={bodyField}
@@ -101,12 +109,16 @@
 		<summary
 			class="cursor-pointer px-3 py-1.5 text-fg-muted outline-none select-none hover:text-fg focus-visible:ring-1 focus-visible:ring-phosphor"
 		>
-			Priority <span class="text-fg">{priorityLabel(priority)}</span> · kept
-			<span class="text-fg">{keptFor}</span>
+			<ParaglideMessage
+				message={m.send_options_summary}
+				inputs={{ priority: priorityLabel(priority), lifetime: keptFor }}
+			>
+				{#snippet value({ children }: Markup)}<span class="text-fg">{@render children?.()}</span>{/snippet}
+			</ParaglideMessage>
 		</summary>
 		<div class="grid gap-3 border-t border-dashed border-hairline p-3 sm:grid-cols-2">
 			<div class="grid gap-1.5">
-				<Label for={`send-priority-${id}`}>Priority</Label>
+				<Label for={`send-priority-${id}`}>{m.send_priority_label()}</Label>
 				<select id={`send-priority-${id}`} class="{field} h-9" bind:value={priority}>
 					{#each PRIORITIES as option (option.value)}
 						<option value={option.value}>{option.value} · {option.label}</option>
@@ -114,7 +126,7 @@
 				</select>
 			</div>
 			<div class="grid gap-1.5">
-				<Label for={`send-ttl-${id}`}>Keep for</Label>
+				<Label for={`send-ttl-${id}`}>{m.send_ttl_label()}</Label>
 				<select id={`send-ttl-${id}`} class="{field} h-9" bind:value={ttl}>
 					{#each LIFETIMES as option (option.seconds)}
 						<option value={option.seconds}>{option.label}</option>
@@ -122,7 +134,7 @@
 				</select>
 			</div>
 			<p class="font-sans leading-relaxed text-fg-muted sm:col-span-2">
-				The server sees the priority and how long to keep it, never the title or the message.
+				{m.send_options_note()}
 			</p>
 		</div>
 	</details>
@@ -133,13 +145,13 @@
 				<span class="inline-flex items-center gap-2" in:fade={fadeIn}>
 					{#if phase === 'sending'}
 						<LoaderCircle class="size-4 motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-						Sending…
+						{m.send_sending()}
 					{:else if phase === 'sent'}
 						<Check class="size-4" strokeWidth={2} aria-hidden="true" />
-						Sent
+						{m.send_sent()}
 					{:else}
 						<Send class="size-4" strokeWidth={1.5} aria-hidden="true" />
-						Send
+						{m.send_submit()}
 					{/if}
 				</span>
 			{/key}
@@ -147,10 +159,14 @@
 		<!-- Holds its line even when empty, so what comes and goes here never moves the form. -->
 		<p role="status" class="min-h-5 text-fg-muted">
 			{#if busy}
-				<span in:fade={fadeIn}>Sealing it here, then sending…</span>
+				<span in:fade={fadeIn}>{m.send_status_sending()}</span>
 			{:else if sent}
 				<span in:fly={rise}>
-					Sealed in this browser and sent. <a class="link-quiet" href={resolve('/app')}>See it in your inbox</a>
+					<ParaglideMessage message={m.send_status_sent} inputs={{}}>
+						{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app')}>
+								{@render children?.()}
+							</a>{/snippet}
+					</ParaglideMessage>
 				</span>
 			{/if}
 		</p>
