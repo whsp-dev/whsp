@@ -185,6 +185,9 @@ data class HealthStatus(val status: String, val service: String)
 /** Wire protocol constants and limits shared across relay, CLI, web, and mobile clients. */
 object WhspProtocol {
     const val VERSION: Int = 1
+
+    /** How many topics the server registers to one account (`403 topic_limit` past it). */
+    const val MAX_TOPICS_PER_ACCOUNT: Int = 100
     const val PUB_PREFIX: String = "whsp_pub_"
     const val SEC_PREFIX: String = "whsp_sec_"
     const val REC_PREFIX: String = "whsp_rec_"

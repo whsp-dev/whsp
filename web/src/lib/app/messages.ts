@@ -1,5 +1,5 @@
 import { ApiError } from '$lib/api/client';
-import { WhspCryptoError } from '$lib/crypto';
+import { WhspCryptoError, WhspProtocol } from '$lib/crypto';
 import { PairingKeyMismatchError } from './pairing';
 import { TOPIC_NAME_MAX, VaultEditError, type TopicNameProblem } from './vault';
 
@@ -65,7 +65,7 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'vault_conflict':
 			return 'Your topics kept changing on another device. Try again.';
 		case 'topic_limit':
-			return 'Your account holds as many topics as it can. Delete one to make room.';
+			return `This account has ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics, the most it can hold. Delete one to add another.`;
 		case 'topic_taken':
 			return 'That topic belongs to another account. Try adding it again.';
 		case 'payload_too_large':
@@ -74,6 +74,8 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return error.retryAfterSeconds === null
 				? 'Too many attempts. Wait a moment and try again.'
 				: `Too many attempts. Try again in ${waitFor(error.retryAfterSeconds)}.`;
+		case 'server_busy':
+			return 'The server is busy right now. Try again in a moment.';
 		case 'unreachable':
 			return 'The server can’t be reached. Check your connection and try again.';
 		case 'bad_response':

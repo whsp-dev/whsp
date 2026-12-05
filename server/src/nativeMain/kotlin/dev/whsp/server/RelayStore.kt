@@ -146,6 +146,6 @@ class RelayStore(
     companion object {
         const val MIN_TTL_SECONDS = 60
         const val MAX_TTL_SECONDS = 7 * 86_400
-        const val MAX_TOPICS_PER_ACCOUNT = 100
+        const val MAX_TOPICS_PER_ACCOUNT = WhspProtocol.MAX_TOPICS_PER_ACCOUNT
     }
 }

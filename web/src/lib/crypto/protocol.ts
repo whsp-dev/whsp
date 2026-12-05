@@ -1,6 +1,8 @@
 /** Wire constants shared with Kotlin's `WhspProtocol` (core/.../WhspModels.kt). */
 export const WhspProtocol = {
 	VERSION: 1,
+	/** How many topics the server registers to one account (`403 topic_limit` past it). */
+	MAX_TOPICS_PER_ACCOUNT: 100,
 	PUB_PREFIX: 'whsp_pub_',
 	SEC_PREFIX: 'whsp_sec_',
 	REC_PREFIX: 'whsp_rec_',

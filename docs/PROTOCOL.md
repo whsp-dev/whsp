@@ -61,7 +61,7 @@ need the topic to be registered to an account; anything else is `404 unknown_top
 
 Every refusal, on every route, is `{"error": "<code>", "message": "<for people>"}`. A client acts on `error`, a stable
 `snake_case` code; `message` is a sentence that may change. Codes come in families: `bad_*` (`400`) is input unusable as sent,
-`invalid_*` (`401`) credentials, keys or tokens the server doesn't recognise, `*_limit` (`403`) a cap reached (none yet); the rest
+`invalid_*` (`401`) credentials, keys or tokens the server doesn't recognise, `*_limit` (`403`) a cap reached (`topic_limit`); the rest
 are named. A client that meets a code it doesn't know goes by the status.
 
 Every response carries an `X-Request-Id`: the one the request sent when it is 1 to 64 of `A-Z a-z 0-9 . _ -`, otherwise one the

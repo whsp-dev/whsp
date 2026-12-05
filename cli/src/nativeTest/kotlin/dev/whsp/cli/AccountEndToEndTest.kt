@@ -1,13 +1,19 @@
 package dev.whsp.cli
 
+import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.server.Clock
+import dev.whsp.server.RateLimit
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
+import io.ktor.http.content.TextContent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -365,6 +371,20 @@ class AccountEndToEndTest {
             val missing = runCli(http, "topics", "mute", "nope", env = env)
             assertEquals(ExitCode.REFUSED, missing.code)
             assertTrue(missing.err.single().contains("no topic called 'nope'"), missing.err.single())
+        }
+    }
+
+    @Test
+    fun `a rate limited login says how long to wait`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            // Pairing starts are limited per address; the test and the cli share 127.0.0.1.
+            val start = """{"cli_public_key":"${WhspAccountCrypto.generatePairingKeyPair().publicKey}","device_name":"x"}"""
+            repeat(RateLimit.PAIRING_START.requests) {
+                http.post("${relay.url}/v1/auth/device/start") { setBody(TextContent(start, ContentType.Application.Json)) }
+            }
+            val run = runCli(http, "login", "--server", relay.url, "--no-browser", env = configEnv(dir))
+            assertEquals(ExitCode.REFUSED, run.code)
+            assertTrue(Regex("""^whsp: too many requests from this address: try again in \d+ s \(rate_limited\)$""").matches(run.err.last()), run.err.last())
         }
     }
 

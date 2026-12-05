@@ -22,6 +22,27 @@ internal fun serverUrl(args: Args, env: (String) -> String?): ServerUrl =
     ServerUrl.parse(args.single("server") ?: env(ENV_SERVER)?.takeIf { it.isNotBlank() } ?: WhspProtocol.DEFAULT_SERVER_URL)
 
 /**
+ * What the CLI says about a refusal: its own words for the codes it knows, else the server's sentence with the code. It goes by the
+ * code (docs/PROTOCOL.md, Errors), never by the server's sentence, which may change.
+ */
+internal fun refusalMessage(e: ServerRefusal): String = when (e.code) {
+    Login.INVALID_TOKEN -> "the server no longer accepts this device's sign-in (${e.code}): run 'whsp login --force' to sign in again"
+    "topic_limit" ->
+        "this account has ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics, the most it can hold: remove one ('whsp topics rm <name>') to add another"
+    "rate_limited" -> "too many requests from this address: try again ${e.retryAfterSeconds?.let { "in ${waitFor(it)}" } ?: "in a minute"} (${e.code})"
+    "server_busy" -> "the server is busy: try again in a moment (${e.code})"
+    else -> "${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})")
+}
+
+private const val SECONDS_PER_MINUTE = 60L
+
+/** [seconds] as people say it: seconds under a minute and a half, else whole minutes, rounded up. */
+private fun waitFor(seconds: Long): String = when {
+    seconds < SECONDS_PER_MINUTE * 3 / 2 -> "${seconds.coerceAtLeast(1)} s"
+    else -> "${(seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE} min"
+}
+
+/**
  * The `whsp` command line: picks the command, runs it, and turns what went wrong into a line on standard error and an [ExitCode].
  * Everything outside the process (the network, the environment, stdin, the terminal, the clock) comes in through the constructor.
  */
@@ -64,11 +85,7 @@ class Cli(
             console.err(if (Help.of(command) != null) "Run 'whsp $command --help' for its options." else "Run 'whsp --help' for the commands.")
             ExitCode.USAGE
         } catch (e: ServerRefusal) {
-            if (e.code == Login.INVALID_TOKEN) {
-                console.err("whsp: the server no longer accepts this device's sign-in (${e.code}): run 'whsp login --force' to sign in again")
-            } else {
-                console.err("whsp: ${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})"))
-            }
+            console.err("whsp: ${refusalMessage(e)}")
             ExitCode.REFUSED
         } catch (e: Unreachable) {
             console.err("whsp: ${e.message}")

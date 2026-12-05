@@ -38,8 +38,11 @@ internal val cliJson = Json {
     ignoreUnknownKeys = true
 }
 
-/** The server answered with a refusal: [code] is its stable error code (null when the body wasn't a whsp error), [message] its sentence. */
-class ServerRefusal(val status: Int, val code: String?, message: String) : Exception(message)
+/**
+ * The server answered with a refusal: [code] is its stable error code (null when the body wasn't a whsp error), [message] its
+ * sentence, and [retryAfterSeconds] its `Retry-After` in seconds, when it sent one (on `429 rate_limited`).
+ */
+class ServerRefusal(val status: Int, val code: String?, message: String, val retryAfterSeconds: Long? = null) : Exception(message)
 
 /** Why a request failed, in a sentence: each HTTP engine words its errors its own way. */
 internal expect fun networkReason(e: Throwable): String?
@@ -145,13 +148,13 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
 internal const val REQUEST_TIMEOUT_MS = 30_000L
 
 /** A server's answer to one request, read whole. */
-internal class Answer(val status: HttpStatusCode, val body: String)
+internal class Answer(val status: HttpStatusCode, val body: String, val retryAfter: String? = null)
 
 /** Requests to one whsp server: a failed connection becomes [Unreachable], a refusal [ServerRefusal], an answer decodes as JSON. */
 internal class Api(private val http: HttpClient, private val server: ServerUrl) {
     suspend fun send(request: suspend HttpClient.() -> HttpResponse): Answer = call {
         val response = http.request()
-        Answer(response.status, response.bodyAsText())
+        Answer(response.status, response.bodyAsText(), response.headers[HttpHeaders.RetryAfter])
     }
 
     suspend fun <T> call(block: suspend () -> T): T = try {
@@ -168,7 +171,7 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
 
     /** Throws the refusal when [answer] is one. */
     fun check(answer: Answer) {
-        if (!answer.status.isSuccess()) throw refusal(answer.status.value, answer.body)
+        if (!answer.status.isSuccess()) throw refusal(answer.status.value, answer.body, answer.retryAfter)
     }
 
     inline fun <reified T> decode(answer: Answer): T = decode(answer, serializer<T>())
@@ -184,7 +187,7 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         }
     }
 
-    private fun refusal(status: Int, body: String): ServerRefusal {
+    private fun refusal(status: Int, body: String, retryAfter: String?): ServerRefusal {
         val error = try {
             cliJson.decodeFromString<RelayError>(body)
         } catch (_: SerializationException) {
@@ -192,6 +195,8 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         } catch (_: IllegalArgumentException) {
             null
         }
-        return ServerRefusal(status, error?.error, error?.message ?: "the server answered HTTP $status")
+        // The whsp server sends whole seconds; an HTTP date, which it never sends, is left out.
+        val seconds = retryAfter?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
+        return ServerRefusal(status, error?.error, error?.message ?: "the server answered HTTP $status", seconds)
     }
 }

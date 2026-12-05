@@ -8,7 +8,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The changes the CLI makes to a vault's JSON, without a server. */
+/** The changes the CLI makes to a vault's JSON and the words for refusals, without a server. */
 class VaultTest {
     private fun vault(): JsonObject = Json.parseToJsonElement(
         """{"version":1,"updated_at_ms":1,"theme":"paper","topics":[""" +
@@ -30,5 +30,25 @@ class VaultTest {
         val unmuted = VaultChange.SetMuted("t2", muted = false).applyTo(vault(), nowMs = 9)
         assertEquals("false", topic(unmuted, 1).getValue("muted").jsonPrimitive.content)
         assertEquals(listOf(false, false), VaultSnapshot(1, unmuted).topics.map { it.muted })
+    }
+
+    @Test
+    fun `refusals the cli knows get its own words chosen by the code`() {
+        assertEquals(
+            "this account has 100 topics, the most it can hold: remove one ('whsp topics rm <name>') to add another",
+            refusalMessage(ServerRefusal(403, "topic_limit", "anything the server says")),
+        )
+        assertEquals(
+            "too many requests from this address: try again in 42 s (rate_limited)",
+            refusalMessage(ServerRefusal(429, "rate_limited", "x", retryAfterSeconds = 42)),
+        )
+        assertEquals(
+            "too many requests from this address: try again in 10 min (rate_limited)",
+            refusalMessage(ServerRefusal(429, "rate_limited", "x", retryAfterSeconds = 600)),
+        )
+        assertEquals("too many requests from this address: try again in a minute (rate_limited)", refusalMessage(ServerRefusal(429, "rate_limited", "x")))
+        assertEquals("the server is busy: try again in a moment (server_busy)", refusalMessage(ServerRefusal(503, "server_busy", "x")))
+        assertEquals("Something new (new_code)", refusalMessage(ServerRefusal(400, "new_code", "Something new")))
+        assertEquals("the server answered HTTP 502 (HTTP 502)", refusalMessage(ServerRefusal(502, null, "the server answered HTTP 502")))
     }
 }

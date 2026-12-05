@@ -22,8 +22,20 @@ test('a rate limit says how long to wait', () => {
 	);
 });
 
+test('a full account says how many topics it holds and what to do', () => {
+	expect(errorMessage(new ApiError(403, 'topic_limit', 'anything the server says'), 'vault')).toBe(
+		'This account has 100 topics, the most it can hold. Delete one to add another.'
+	);
+});
+
+test('a busy server says to try again', () => {
+	expect(errorMessage(new ApiError(503, 'server_busy', 'x'), 'pair')).toBe(
+		'The server is busy right now. Try again in a moment.'
+	);
+});
+
 test('an unknown code falls back to its status with the request id', () => {
-	expect(errorMessage(new ApiError(503, 'server_busy', 'x', null, 'req-1'), 'vault')).toBe(
+	expect(errorMessage(new ApiError(503, 'new_trouble', 'x', null, 'req-1'), 'vault')).toBe(
 		'The server ran into a problem (request req-1). Try again shortly.'
 	);
 	expect(errorMessage(new ApiError(403, 'new_limit', 'x'), 'vault')).toBe('The server refused this: new_limit.');
