@@ -17,7 +17,7 @@ async function tabTo(page: Page, target: Locator, limit = 30) {
 	await expect(target).toBeFocused();
 }
 
-test('an account is made and a topic added and deleted from the keyboard', async ({ page }) => {
+test('an account is made and a topic added muted and deleted from the keyboard', async ({ page }) => {
 	await page.goto('/app/sign-up');
 	await tabTo(page, page.getByLabel('Email'));
 	await page.keyboard.type(uniqueEmail());
@@ -41,6 +41,16 @@ test('an account is made and a topic added and deleted from the keyboard', async
 	await page.keyboard.press('Enter');
 	const card = page.getByRole('article', { name: 'alerts' });
 	await expect(card).toBeVisible();
+
+	const mute = card.getByRole('button', { name: 'Mute alerts' });
+	await tabTo(page, mute);
+	await page.keyboard.press('Enter');
+	await expect(mute).toHaveAttribute('aria-pressed', 'true');
+	await expect(card.getByTestId('muted-label')).toBeVisible();
+	await expect(mute).toBeFocused();
+	await page.keyboard.press('Space');
+	await expect(mute).toHaveAttribute('aria-pressed', 'false');
+	await expect(mute).toBeFocused();
 
 	await tabTo(page, card.getByRole('button', { name: 'Rename alerts' }));
 	await page.keyboard.press('Enter');

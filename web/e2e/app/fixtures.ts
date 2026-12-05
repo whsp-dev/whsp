@@ -116,3 +116,11 @@ export async function collectBundle(request: APIRequestContext, login: CliLogin)
 	if (body.sealed_bundle == null) return null;
 	return openDeviceBundle(login.cli.privateKey, login.code, body.sealed_bundle);
 }
+
+/** From the lock screen a reload leaves: types the password and waits for the topics. */
+export async function unlock(page: Page): Promise<void> {
+	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Unlock' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
+}

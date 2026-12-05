@@ -5,8 +5,8 @@ import dev.whsp.core.WhspCrypto
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * `whsp topics`: lists, adds and removes the topics in the signed-in account's vault, and hands one topic's key to a machine that
- * should only send to it or only read it (`key`). A change is written with `expected_revision`, so one made on another device at
+ * `whsp topics`: lists, adds, removes, mutes and unmutes the topics in the signed-in account's vault, and hands one topic's key to a
+ * machine that should only send to it or only read it (`key`). A change is written with `expected_revision`, so one made on another device at
  * the same time is kept, not overwritten ([Vault]).
  *
  * A new topic is registered to the account before it goes into the vault, and leaves the vault before it's unregistered, so every
@@ -24,7 +24,9 @@ class Topics(private val vault: Vault, private val server: String, private val c
             "key" -> key(nameArgument(rest, "key"), args.has("secret"))
             "add" -> add(nameArgument(rest, "add"))
             "rm", "remove" -> remove(nameArgument(rest, "rm"), args.has("yes"))
-            else -> throw UsageException("topics takes list, key <name>, add <name> or rm <name>, not '$action'")
+            "mute" -> setMuted(nameArgument(rest, "mute"), muted = true)
+            "unmute" -> setMuted(nameArgument(rest, "unmute"), muted = false)
+            else -> throw UsageException("topics takes list, key <name>, add <name>, rm <name>, mute <name> or unmute <name>, not '$action'")
         }
     }
 
@@ -103,6 +105,29 @@ class Topics(private val vault: Vault, private val server: String, private val c
         // Even when another device removed it first: one that stopped before unregistering leaves this to do.
         vault.unregisterTopic(topic.topicId)
         console.out(if (changed == null) "'${printable(topic.name)}' was already removed" else "Removed '${printable(topic.name)}'")
+        return ExitCode.OK
+    }
+
+    /**
+     * Mutes or unmutes a topic: a muted one is left out of `whsp sub` with no topic, on every device. It is a preference kept in the
+     * vault, so the server never learns it, and a topic named on the command line is still read.
+     */
+    private suspend fun setMuted(name: String, muted: Boolean): Int {
+        val topic = vault.read().require(name)
+        val label = printable(topic.name)
+        val changed = vault.update { current ->
+            val now = current.topics.firstOrNull { it.topicId == topic.topicId }
+                ?: throw CommandFailure("'$label' was removed on another device")
+            VaultChange.SetMuted(topic.topicId, muted).takeIf { now.muted != muted }
+        }
+        console.out(
+            when {
+                changed == null && muted -> "'$label' was already muted"
+                changed == null -> "'$label' wasn't muted"
+                muted -> "Muted '$label': 'whsp sub' with no topic leaves it out"
+                else -> "Unmuted '$label'"
+            },
+        )
         return ExitCode.OK
     }
 

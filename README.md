@@ -104,6 +104,7 @@ whsp logout                                              Revoke this device's to
 whsp topics [list]                                       Your topics: names, topic ids, publish keys
 whsp topics add <name> | rm <name> [--yes]               Add a topic (with new keys) or remove one
 whsp topics key <name> [--secret]                        One topic's key as an env file, for a machine to use
+whsp topics mute <name> | unmute <name>                  Leave a topic out of 'whsp sub' with no topic, or bring it back
 whsp pub <topic> [msg]                                   Seal and send a notification; no msg reads stdin
 whsp sub [<topic>]                                       Print stored messages, then stream new ones
 
@@ -129,6 +130,8 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
 - **Topics** live in your encrypted vault, synced through the server, which can't read it. A change made on another device at the
   same time is kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app
   may add, are written back as they were. `rm` asks first unless `--yes`.
+- **Muting** a topic (`topics mute`, or the bell in the web app) leaves it out of `sub` with no topic, on every device. Its
+  messages still arrive, and `sub <name>` still reads them. It is kept in your vault, so the server never knows.
 - **By name or by key:** `pub` and `sub` take a topic's name (or its topic id) from your vault, on the server you signed in to.
   `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). A key
   (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) wins over a session. Prefer the variables: a key typed on the command

@@ -6,6 +6,7 @@ import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -44,15 +45,21 @@ sealed interface VaultChange {
 
     class Remove(val topicId: String) : VaultChange
 
+    class SetMuted(val topicId: String, val muted: Boolean) : VaultChange
+
     /** [vault] with this change made and `updated_at_ms` set to [nowMs]. */
     fun applyTo(vault: JsonObject, nowMs: Long): JsonObject {
         val topics = (vault["topics"] as? JsonArray).orEmpty()
         val changed = when (this) {
             is Add -> topics + cliJson.encodeToJsonElement(topic)
-            is Remove -> topics.filter { (it as? JsonObject)?.get("topic_id")?.jsonPrimitive?.contentOrNull != topicId }
+            is Remove -> topics.filter { topicIdOf(it) != topicId }
+            // The topic's other fields, known or not, stay as they were.
+            is SetMuted -> topics.map { if (it is JsonObject && topicIdOf(it) == topicId) JsonObject(it + ("muted" to JsonPrimitive(muted))) else it }
         }
         return JsonObject(vault + mapOf("topics" to JsonArray(changed), "updated_at_ms" to JsonPrimitive(nowMs)))
     }
+
+    private fun topicIdOf(topic: JsonElement): String? = (topic as? JsonObject)?.get("topic_id")?.jsonPrimitive?.contentOrNull
 }
 
 /**

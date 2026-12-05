@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { readVault, type TopicKeyPair, type VaultJson } from '$lib/crypto';
 import vectorsJson from '../../../../protocol/test-vectors.json?raw';
-import { addTopic, removeTopic, renameTopic, TOPIC_NAME_MAX, topicNameProblem, VaultEditError } from './vault';
+import {
+	addTopic,
+	removeTopic,
+	renameTopic,
+	setTopicMuted,
+	TOPIC_NAME_MAX,
+	topicNameProblem,
+	VaultEditError
+} from './vault';
 
 const keys = (n: number): TopicKeyPair => ({
 	topicId: `topic-id-number-${n}`,
@@ -64,6 +72,18 @@ describe('edits', () => {
 		expect(renameTopic(withAlerts, 'topic-id-number-1', ' Alerts ')).toBe(withAlerts);
 	});
 
+	test('muting and unmuting change only that topic', () => {
+		const two = addTopic(withAlerts, 'deploys', keys(2), 6);
+		const muted = setTopicMuted(two, 'topic-id-number-2', true);
+		expect(topics(muted).map((t) => t.muted)).toEqual([false, true]);
+		expect(topics(setTopicMuted(muted, 'topic-id-number-2', false))).toEqual(topics(two));
+	});
+
+	test('muting a topic that is gone or already muted returns the vault as it was', () => {
+		expect(setTopicMuted(withAlerts, 'gone', true)).toBe(withAlerts);
+		expect(setTopicMuted(withAlerts, 'topic-id-number-1', false)).toBe(withAlerts);
+	});
+
 	test('removing a topic that is gone returns the vault as it was', () => {
 		expect(removeTopic(withAlerts, 'gone')).toBe(withAlerts);
 		expect(topics(removeTopic(withAlerts, 'topic-id-number-1'))).toEqual([]);
@@ -96,7 +116,12 @@ describe('fields a newer client wrote', () => {
 		expect(removeTopic(added, id)).toEqual({ ...newer, topics: rawTopics(added).slice(-1) });
 	});
 
+	test('a mute sets the muted field of that topic and nothing else', () => {
+		expect(JSON.stringify(setTopicMuted(newer, id, false))).toBe(json.replace('"muted":true', '"muted":false'));
+	});
+
 	test('an edit that changes nothing returns the vault as it was', () => {
+		expect(setTopicMuted(newer, id, true)).toBe(newer);
 		expect(renameTopic(newer, id, topics(newer)[0]?.name ?? '')).toBe(newer);
 		expect(removeTopic(newer, 'gone')).toBe(newer);
 	});

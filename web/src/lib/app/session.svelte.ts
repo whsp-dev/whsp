@@ -21,7 +21,7 @@ import {
 	type VaultJson
 } from '$lib/crypto';
 import { PairingKeyMismatchError } from './pairing';
-import { addTopic, removeTopic, renameTopic, VaultEditError } from './vault';
+import { addTopic, removeTopic, renameTopic, setTopicMuted, VaultEditError } from './vault';
 
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
 // IndexedDB or a cookie (docs/ARCHITECTURE.md, Security model). A reload forgets them, and the app asks for the password again; only
@@ -235,6 +235,11 @@ export class Session {
 
 	async renameTopic(topicId: string, name: string): Promise<void> {
 		await this.#edit((vault) => renameTopic(vault, topicId, name));
+	}
+
+	/** Mutes or unmutes a topic: a preference kept in the vault, which the server never sees. */
+	async setTopicMuted(topicId: string, muted: boolean): Promise<void> {
+		await this.#edit((vault) => setTopicMuted(vault, topicId, muted));
 	}
 
 	/** Removes the topic from the vault, then unregisters it, which deletes its stored messages; in that order (§4). */

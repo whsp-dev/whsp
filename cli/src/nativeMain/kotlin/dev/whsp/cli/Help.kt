@@ -23,7 +23,8 @@ object Help {
 
         Your own devices sign in. A signed-in device holds the keys to all your topics and finds them by name:
           whsp login                    Sign this device in, approving it in your browser
-          whsp topics                   List your topics ('topics add <name>' makes one, 'topics rm <name>' removes one)
+          whsp topics                   List your topics ('topics add <name>' makes one, 'topics rm <name>' removes one,
+                                        'topics mute <name>' leaves one out of 'whsp sub', 'topics unmute <name>' brings it back)
           whsp pub <topic> [message]    Send a notification
           whsp sub [<topic>]            Read notifications, then wait for more; with no topic, from all of them
           whsp whoami                   Show who this device is signed in as ('whsp logout' signs it out)
@@ -137,11 +138,16 @@ object Help {
                whsp topics key <name> [--secret]
                whsp topics add <name>
                whsp topics rm <name> [--yes]
+               whsp topics mute <name>
+               whsp topics unmute <name>
 
         Your topics, kept in your encrypted vault and synced to your other devices. 'list' (the default) shows each one's name,
         topic id and publish key. 'add' makes a topic: its keys on this device, and its id registered to your account so the
         server carries it. 'rm' removes one, asking first: the server forgets it and deletes its stored messages, and its keys stop
         working everywhere.
+
+        'mute' leaves a topic out of 'whsp sub' with no topic, on every device; 'unmute' brings it back. Its messages still arrive
+        and 'whsp sub <name>' still reads them. Muting is kept in your vault, so the server never knows.
 
         'key' prints one topic's key as an env file, for a machine that should only send to that topic or only read it. That
         machine needs no sign-in, which would give it every topic:

@@ -21,8 +21,8 @@ with the real CLI).
 ### Web
 
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
-- [ ] **W4** `/app`, the rest: the live stream of a vault's topics, desktop notifications, a test alert, key rotation and `⌘K`
-  (accounts, recovery, and topics registered to the account are done).
+- [ ] **W4** `/app`, the rest: the live stream of a vault's topics (leaving muted ones out), desktop notifications, a test alert,
+  key rotation and `⌘K` (accounts, recovery, topics registered to the account and muting are done).
 
 ### Release readiness
 

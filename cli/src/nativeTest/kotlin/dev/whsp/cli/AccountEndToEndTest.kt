@@ -25,6 +25,7 @@ import kotlin.test.assertTrue
 
 /** `login`, `topics`, `pub` and `sub` by name, and `logout`, against a real whsp server with the test playing the browser. */
 class AccountEndToEndTest {
+
     /** A browser that hands the page `whsp login` opens to the test. */
     private class FakeBrowser : Browser {
         val opened = CompletableDeferred<String>()
@@ -322,11 +323,48 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
             assertEquals(ExitCode.OK, runCli(http, "topics", "add", "from-cli", env = env).code)
             assertEquals(ExitCode.OK, runCli(http, "topics", "rm", "from-cli", "--yes", env = env).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "mute", "from-web", env = env).code)
 
             val vault = web.vaultJson()
             assertEquals("paper", vault.getValue("theme").jsonPrimitive.content)
             val topic = vault.getValue("topics").jsonArray.single().jsonObject
             assertEquals("#ff0000", topic.getValue("color").jsonPrimitive.content)
+            assertEquals("true", topic.getValue("muted").jsonPrimitive.content)
+        }
+    }
+
+    @Test
+    fun `mute and unmute save to the vault and sub with no topic leaves a muted topic out`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            listOf("alerts", "backups").forEach { assertEquals(ExitCode.OK, runCli(http, "topics", "add", it, env = env).code) }
+
+            val mute = runCli(http, "topics", "mute", "BACKUPS", env = env)
+            assertEquals(ExitCode.OK, mute.code, mute.err.joinToString("\n"))
+            assertEquals("Muted 'backups': 'whsp sub' with no topic leaves it out", mute.out.single())
+            assertEquals(listOf(false, true), web.vault().second.topics.map { it.muted }, "the browser sees it muted")
+            assertTrue(runCli(http, "topics", env = env).out.any { it.startsWith("backups (muted)") })
+            assertEquals("'backups' was already muted", runCli(http, "topics", "mute", "backups", env = env).out.single())
+
+            assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", "to alerts", env = env).code)
+            assertEquals(ExitCode.OK, runCli(http, "pub", "backups", "to backups", env = env).code)
+            val all = runCli(http, "sub", "--once", env = env)
+            assertEquals(ExitCode.OK, all.code, all.err.joinToString("\n"))
+            assertEquals(listOf("alerts | to alerts"), all.out.map { it.substringAfter("  ") })
+            val named = runCli(http, "sub", "backups", "--once", env = env)
+            assertTrue(named.out.single().endsWith("to backups"), "a muted topic named on the command line is still read")
+
+            val unmute = runCli(http, "topics", "unmute", "backups", env = env)
+            assertEquals(ExitCode.OK, unmute.code, unmute.err.joinToString("\n"))
+            assertEquals("Unmuted 'backups'", unmute.out.single())
+            assertEquals(listOf(false, false), web.vault().second.topics.map { it.muted })
+            assertEquals("'backups' wasn't muted", runCli(http, "topics", "unmute", "backups", env = env).out.single())
+
+            val missing = runCli(http, "topics", "mute", "nope", env = env)
+            assertEquals(ExitCode.REFUSED, missing.code)
+            assertTrue(missing.err.single().contains("no topic called 'nope'"), missing.err.single())
         }
     }
 

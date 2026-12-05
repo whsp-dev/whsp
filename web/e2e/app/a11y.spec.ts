@@ -56,6 +56,9 @@ test('the recovery key step the topics and the lock screen have no axe violation
 test('topics with a revealed secret and the delete dialog have no axe violations', async ({ page }) => {
 	await signUp(page);
 	await check(page, 'no topics');
+	await addTopic(page, 'backups');
+	await topic(page, 'backups').getByRole('button', { name: 'Mute backups' }).click();
+	await expect(topic(page, 'backups').getByTestId('muted-label')).toBeVisible();
 	await addTopic(page, 'alerts');
 	await topic(page, 'alerts').getByRole('button', { name: 'Reveal secret key' }).click();
 	await page.getByRole('button', { name: 'Rename alerts' }).click();

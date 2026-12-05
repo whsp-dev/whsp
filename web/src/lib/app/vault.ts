@@ -74,6 +74,16 @@ export function removeTopic(vault: VaultJson, topicId: string): VaultJson {
 	return { ...vault, topics: topicsOf(vault).filter((t) => t.topic_id !== topicId) };
 }
 
+/**
+ * [vault] with topic [topicId] muted or not: a preference the server never sees, which leaves the topic out of `whsp sub` with no
+ * topic. Gone (deleted elsewhere) or already so: unchanged.
+ */
+export function setTopicMuted(vault: VaultJson, topicId: string, muted: boolean): VaultJson {
+	const topic = readVault(vault).topics.find((t) => t.topic_id === topicId);
+	if (topic === undefined || topic.muted === muted) return vault;
+	return { ...vault, topics: topicsOf(vault).map((t) => (t.topic_id === topicId ? { ...t, muted } : t)) };
+}
+
 /** The topic objects of [vault] as they are; [readVault] has already checked each is one. */
 function topicsOf(vault: VaultJson): VaultJson[] {
 	return Array.isArray(vault.topics) ? (vault.topics as VaultJson[]) : [];

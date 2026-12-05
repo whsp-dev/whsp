@@ -276,6 +276,24 @@ describe('vault edits', () => {
 		expect(session.status).toBe('unlocked');
 	});
 
+	test('a topic is muted and unmuted and the other devices see it', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		await session.setTopicMuted(id, true);
+		expect(session.vault?.topics[0]?.muted).toBe(true);
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		expect(other.vault?.topics[0]?.muted).toBe(true);
+
+		const revision = server.accounts.get(EMAIL)?.vault.revision;
+		await session.setTopicMuted(id, true);
+		expect(server.accounts.get(EMAIL)?.vault.revision).toBe(revision);
+		await session.setTopicMuted(id, false);
+		await other.signIn(EMAIL, PASSWORD);
+		expect(other.vault?.topics[0]?.muted).toBe(false);
+	});
+
 	test('two edits started together both land', async () => {
 		const { server, session } = await signedUp();
 		await Promise.all([session.addTopic('one'), session.addTopic('two')]);
@@ -510,9 +528,11 @@ describe('fields a newer client wrote', () => {
 		await other.renameTopic(alerts ?? '', 'pager');
 		await other.addTopic('ci');
 		await other.deleteTopic(deploys ?? '');
+		await other.setTopicMuted(alerts ?? '', true);
 
 		const vault = await newer.read();
 		expect(vault.theme).toBe('paper');
+		expect((vault.topics as VaultJson[])[0]?.muted).toBe(true);
 		expect(namesAndColors(vault)).toEqual([
 			['pager', 'alerts'],
 			['ci', undefined]

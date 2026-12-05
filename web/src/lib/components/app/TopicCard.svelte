@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Bell from '@lucide/svelte/icons/bell';
+	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -18,7 +20,7 @@
 	import KeyField from './KeyField.svelte';
 
 	// One topic: what a publisher needs (the topic id, the publish key and a `whsp pub` line), the secret key behind a reveal, and
-	// rename and delete.
+	// mute, rename and delete.
 	let { topic, session, ondeleted }: { topic: VaultTopic; session: Session; ondeleted: () => void } = $props();
 
 	let renaming = $state(false);
@@ -69,6 +71,20 @@
 		}
 	}
 
+	async function toggleMuted() {
+		// The button stays enabled while it saves, so a keyboard press keeps its focus; a press meanwhile does nothing.
+		if (busy) return;
+		busy = true;
+		error = null;
+		try {
+			await session.setTopicMuted(topic.topic_id, !topic.muted);
+		} catch (caught) {
+			error = errorMessage(caught, 'vault');
+		} finally {
+			busy = false;
+		}
+	}
+
 	async function remove() {
 		busy = true;
 		error = null;
@@ -87,7 +103,8 @@
 
 <article
 	aria-labelledby={`name-${topic.topic_id}`}
-	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] focus-within:border-t-phosphor hover:border-t-phosphor"
+	data-muted={topic.muted}
+	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] focus-within:border-t-phosphor hover:border-t-phosphor data-[muted=true]:border-dashed"
 >
 	<header class="flex items-center justify-between gap-3 border-b border-dashed border-hairline px-4 py-3">
 		{#if renaming}
@@ -107,17 +124,48 @@
 		{:else}
 			<div class="flex min-w-0 items-center gap-3">
 				<span
-					class="flex size-9 shrink-0 items-center justify-center border border-phosphor/40 bg-phosphor-muted text-phosphor"
+					class={[
+						'flex size-9 shrink-0 items-center justify-center border',
+						topic.muted
+							? 'border-hairline-strong bg-elevated text-fg-muted'
+							: 'border-phosphor/40 bg-phosphor-muted text-phosphor'
+					]}
 					aria-hidden="true"
 				>
-					<Terminal class="size-4" strokeWidth={1.5} />
+					{#if topic.muted}<BellOff class="size-4" strokeWidth={1.5} />{:else}<Terminal
+							class="size-4"
+							strokeWidth={1.5}
+						/>{/if}
 				</span>
 				<div class="min-w-0">
-					<h2 id={`name-${topic.topic_id}`} class="truncate text-base font-semibold">{topic.name}</h2>
-					<p class="text-xs text-fg-muted">added {added}</p>
+					<h2
+						id={`name-${topic.topic_id}`}
+						class={['truncate text-base font-semibold', topic.muted && 'text-fg-muted']}
+					>
+						{topic.name}
+					</h2>
+					<p class="text-xs text-fg-muted">
+						added {added}{#if topic.muted}<span data-testid="muted-label"> · muted</span>{/if}
+					</p>
 				</div>
 			</div>
 			<div class="flex shrink-0 gap-1">
+				<Button
+					variant="ghost"
+					size="icon"
+					onclick={toggleMuted}
+					aria-busy={busy}
+					aria-pressed={topic.muted}
+					aria-label={`Mute ${topic.name}`}
+					title={topic.muted
+						? 'Unmute: whsp sub with no topic reads it again'
+						: 'Mute: whsp sub with no topic leaves it out'}
+				>
+					{#if topic.muted}<BellOff strokeWidth={1.5} aria-hidden="true" />{:else}<Bell
+							strokeWidth={1.5}
+							aria-hidden="true"
+						/>{/if}
+				</Button>
 				<Button
 					bind:ref={renameButton}
 					variant="ghost"

@@ -10,7 +10,8 @@ import {
 	signUp,
 	test,
 	topic,
-	uniqueEmail
+	uniqueEmail,
+	unlock
 } from './fixtures';
 
 const NEW_PASSWORD = 'a different long passphrase';
@@ -168,6 +169,30 @@ test('a topic is renamed shows its secret key on request and is deleted after co
 	await dialog.getByRole('button', { name: 'Delete topic' }).click();
 	await expect(pager).toHaveCount(0);
 	await expect(page.getByText('No topics yet.')).toBeVisible();
+});
+
+test('a topic is muted and unmuted and stays so after a reload', async ({ page }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await addTopic(page, 'backups');
+	const backups = topic(page, 'backups');
+	const mute = backups.getByRole('button', { name: 'Mute backups' });
+	await expect(mute).toHaveAttribute('aria-pressed', 'false');
+	await mute.click();
+	await expect(mute).toHaveAttribute('aria-pressed', 'true');
+	await expect(backups.getByTestId('muted-label')).toBeVisible();
+	await expect(backups).toHaveAttribute('data-muted', 'true');
+	await expect(topic(page, 'alerts')).toHaveAttribute('data-muted', 'false');
+
+	await page.reload();
+	await unlock(page);
+	await expect(mute).toHaveAttribute('aria-pressed', 'true');
+	await mute.click();
+	await expect(mute).toHaveAttribute('aria-pressed', 'false');
+	await expect(backups.getByTestId('muted-label')).toHaveCount(0);
+	await page.reload();
+	await unlock(page);
+	await expect(mute).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a topic made here takes messages sealed with its publish key until it is deleted', async ({ page, request }) => {
