@@ -4,6 +4,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -15,6 +17,7 @@ data class WhspTestVectors(
     @SerialName("topic_vector") val topicVector: TopicVector,
     @SerialName("account_vector") val accountVector: AccountVector,
     @SerialName("pairing_vector") val pairingVector: PairingVector,
+    @SerialName("unknown_fields_vector") val unknownFieldsVector: UnknownFieldsVector,
 )
 
 @Serializable
@@ -43,6 +46,18 @@ data class PairingVector(
     val keypair: PairingKeyPair,
     val bundle: DeviceBundlePayload,
     @SerialName("sealed_bundle") val sealedBundle: String,
+)
+
+/**
+ * A vault as a newer client might write it, with fields this version doesn't know (top level and per topic), encrypted under the
+ * account vector's `vault_data_key`. [vault] is the JSON exactly as encrypted, [knownVault] what a client reads from it. Every
+ * client must open it to the same JSON and write those fields back when it changes the vault (docs/PROTOCOL.md §4).
+ */
+@Serializable
+data class UnknownFieldsVector(
+    val vault: JsonObject,
+    @SerialName("known_vault") val knownVault: TopicVault,
+    @SerialName("encrypted_vault") val encryptedVault: String,
 )
 
 /**
@@ -93,12 +108,20 @@ class GenerateTestVectorsTest {
 
         val pairing = vectors.pairingVector
         assertEquals(pairing.bundle, WhspAccountCrypto.openDeviceBundle(pairing.keypair.privateKey, pairing.userCode, pairing.sealedBundle))
+
+        val unknown = vectors.unknownFieldsVector
+        val opened = WhspAccountCrypto.decryptVaultJson(vaultDataKey, unknown.encryptedVault)
+        assertEquals(unknown.vault, opened)
+        assertEquals(unknown.knownVault, WhspAccountCrypto.decryptVault(vaultDataKey, unknown.encryptedVault))
+        val resealed = WhspAccountCrypto.encryptVaultJson(vaultDataKey, opened)
+        assertEquals(unknown.vault, WhspAccountCrypto.decryptVaultJson(vaultDataKey, resealed), "written back as read")
     }
 
     private suspend fun newVectors(): WhspTestVectors {
         val topic = newTopicVector()
         val account = newAccountVector(topic.keypair)
-        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey))
+        val unknown = newUnknownFieldsVector(topic.keypair, WhspAccountCrypto.decodeKeyBase64Url(account.vaultDataKey))
+        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown)
     }
 
     private suspend fun newTopicVector(): TopicVector {
@@ -155,5 +178,22 @@ class GenerateTestVectorsTest {
             vaultDataKey = vaultDataKey,
         )
         return PairingVector("WHSP-2026", pairKp, bundle, WhspAccountCrypto.sealDeviceBundle(pairKp.publicKey, "WHSP-2026", bundle))
+    }
+
+    private suspend fun newUnknownFieldsVector(kp: TopicKeyPair, vaultDataKey: ByteArray): UnknownFieldsVector {
+        // Unknown fields between known ones, of every JSON kind; no integer-like keys, which JavaScript objects reorder.
+        val vault = Json.parseToJsonElement(
+            """
+            {"version":1,"theme":"paper","updated_at_ms":1796472222000,"topics":[{"topic_id":"${kp.topicId}","name":"prod-deploys",
+            "color":"#ff0000","icon":"rocket","public_key":"${kp.publicKey}","private_key":"${kp.privateKey}",
+            "created_at_ms":1796472000000,"muted":true,"sound":{"name":"chime","volume":0.5},"labels":["prod",null,true]}],
+            "devices":[{"name":"laptop","last_seen_at_ms":1796472111000}],"retired_at_ms":null}
+            """.trimIndent().replace("\n", ""),
+        ).jsonObject
+        val known = TopicVault(
+            updatedAtMs = 1_796_472_222_000L,
+            topics = listOf(VaultTopic(kp.topicId, "prod-deploys", "rocket", kp.publicKey, kp.privateKey, 1_796_472_000_000L, muted = true)),
+        )
+        return UnknownFieldsVector(vault, known, WhspAccountCrypto.encryptVaultJson(vaultDataKey, vault))
     }
 }
