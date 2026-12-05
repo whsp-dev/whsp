@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 
 class RelayServerTest {
     @Test
-    fun blindRelayStoresOpaqueCiphertextAndSupportsSinceCursor() = withServer { _, client ->
+    fun `the relay stores opaque ciphertext and reads after a since cursor`() = withServer { _, client ->
         val health = client.get("/health")
         assertEquals(HttpStatusCode.OK, health.status)
         assertEquals("ok", health.body<HealthStatus>().status)
@@ -63,7 +63,7 @@ class RelayServerTest {
     }
 
     @Test
-    fun configReportsSignupAndTurnstile() = withServer(
+    fun `config reports whether sign-up is open and the turnstile site key`() = withServer(
         ServerConfig(allowSignup = false, turnstileSiteKey = "site", turnstileSecret = "secret"),
         captcha = { true },
     ) { _, client ->
@@ -73,7 +73,7 @@ class RelayServerTest {
     }
 
     @Test
-    fun rejectsMalformedTopicAndBody() = withServer { _, client ->
+    fun `a malformed topic id or body is a 400`() = withServer { _, client ->
         val bad = client.post("/v1/topics/bad") {
             json()
             setBody("""{"version":1,"ciphertext":"abc"}""")
@@ -90,7 +90,7 @@ class RelayServerTest {
     }
 
     @Test
-    fun relayStoreReplaysAndStreamsLiveMessages() = runTest {
+    fun `a subscriber gets stored messages then live ones`() = runTest {
         val database = WhspDatabase.inMemory()
         try {
             val store = RelayStore(database)
@@ -112,7 +112,7 @@ class RelayServerTest {
     }
 
     @Test
-    fun messagesPersistAcrossStoresExpireAndTrim() = runTest {
+    fun `messages survive a restart expire and keep the newest per topic`() = runTest {
         val database = WhspDatabase.inMemory()
         try {
             val clock = MutableClock()

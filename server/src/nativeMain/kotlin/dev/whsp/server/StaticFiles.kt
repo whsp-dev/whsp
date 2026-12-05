@@ -35,8 +35,7 @@ class StaticFiles(private val root: String) {
         return File(bytes, contentTypeFor(segments.last()), immutable)
     }
 
-    private fun isSafe(segment: String) =
-        segment.isNotEmpty() && !segment.startsWith('.') && segment.none { it == '/' || it == '\\' || it == '\u0000' }
+    private fun isSafe(segment: String) = segment.isNotEmpty() && !segment.startsWith('.') && segment.none { it == '/' || it == '\\' || it == '\u0000' }
 
     companion object {
         const val FALLBACK = "200.html"

@@ -27,7 +27,7 @@ import kotlin.test.assertTrue
 
 class AccountRoutesTest {
     @Test
-    fun signupLoginVaultSyncAndLogout() = withServer { services, client ->
+    fun `sign-up login vault sync and logout work end to end`() = withServer { services, client ->
         val account = testAccount()
         val signup = client.post("/v1/auth/signup") {
             json()
@@ -85,7 +85,7 @@ class AccountRoutesTest {
     }
 
     @Test
-    fun refusesBadCredentialsDuplicatesAndMalformedKeys() = withServer { _, client ->
+    fun `bad credentials duplicate emails and malformed keys are refused`() = withServer { _, client ->
         val account = testAccount()
         client.post("/v1/auth/signup") {
             json()
@@ -129,7 +129,7 @@ class AccountRoutesTest {
     }
 
     @Test
-    fun signupClosedAndHumanCheck() {
+    fun `closed sign-up and the human check refuse sign-up`() {
         withServer(ServerConfig(allowSignup = false)) { _, client ->
             val resp = client.post("/v1/auth/signup") {
                 json()
@@ -165,7 +165,7 @@ class AccountRoutesTest {
     }
 
     @Test
-    fun recoveryRotatesKeysAndRevokesSessions() = withServer { _, client ->
+    fun `recovery rotates both keys and signs every session out`() = withServer { _, client ->
         val account = testAccount()
         val original = client.post("/v1/auth/signup") {
             json()

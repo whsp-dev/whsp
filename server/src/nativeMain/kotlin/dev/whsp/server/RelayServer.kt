@@ -123,7 +123,16 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         launch {
             while (isActive) {
                 delay(REAP_INTERVAL_MS)
-                runCatching { services.reap() }.onFailure { if (it is CancellationException) throw it }
+                try {
+                    services.reap()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (
+                    // A failed sweep (a locked or full disk) must not end the loop; the next one tries again.
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    println("whsp-server: reaper failed: ${e::class.simpleName}")
+                }
             }
         }
     }

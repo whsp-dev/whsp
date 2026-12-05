@@ -32,6 +32,7 @@ kotlin {
     }
 
     compilerOptions {
+        allWarningsAsErrors.set(true)
         optIn.addAll(
             "kotlinx.cinterop.ExperimentalForeignApi",
             "kotlin.time.ExperimentalTime",

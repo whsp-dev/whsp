@@ -36,8 +36,7 @@ object WhspCrypto {
     private val sha256 by lazy { provider.get(SHA256) }
 
     /** Validates safe URL-safe `topicId` tokens accepted by the relay routes. */
-    fun isValidTopicId(topicId: String): Boolean =
-        topicId.length in 16..64 && topicId.all { it.isLetterOrDigit() || it == '-' || it == '_' }
+    fun isValidTopicId(topicId: String): Boolean = topicId.length in 16..64 && topicId.all { it.isLetterOrDigit() || it == '-' || it == '_' }
 
     /** Generates a new P-256 topic keypair and its deterministic `topicId`. */
     suspend fun generateTopicKeyPair(): TopicKeyPair {
@@ -58,16 +57,13 @@ object WhspCrypto {
     }
 
     /** Derives the opaque server-facing `topicId` from a `whsp_pub_...` public key. */
-    suspend fun deriveTopicIdFromPublic(publicKey: String): String =
-        deriveTopicId(decodePublicKeyBytes(publicKey))
+    suspend fun deriveTopicIdFromPublic(publicKey: String): String = deriveTopicId(decodePublicKeyBytes(publicKey))
 
     /** Derives the opaque server-facing `topicId` directly from a `whsp_sec_...` secret key. */
-    suspend fun deriveTopicIdFromSecret(privateKey: String): String =
-        deriveTopicId(unpackSecretBlob(privateKey).first)
+    suspend fun deriveTopicIdFromSecret(privateKey: String): String = deriveTopicId(unpackSecretBlob(privateKey).first)
 
     /** Extracts the matching `whsp_pub_...` key string from a `whsp_sec_...` secret key. */
-    fun derivePublicKeyFromSecret(privateKey: String): String =
-        WhspProtocol.PUB_PREFIX + b64.encode(unpackSecretBlob(privateKey).first)
+    fun derivePublicKeyFromSecret(privateKey: String): String = WhspProtocol.PUB_PREFIX + b64.encode(unpackSecretBlob(privateKey).first)
 
     /** Encrypts [payload] into a Base64URL sealed envelope for holders of [publicKey]. */
     suspend fun seal(publicKey: String, payload: NotificationPayload): String {
@@ -126,12 +122,7 @@ object WhspCrypto {
         return b64.encode(digest.copyOfRange(0, TOPIC_ID_BYTES))
     }
 
-    private suspend fun deriveAesKey(
-        sharedSecret: ByteArray,
-        recipientRawPub: ByteArray,
-        topicId: String,
-        ephRawPub: ByteArray,
-    ): ByteArray {
+    private suspend fun deriveAesKey(sharedSecret: ByteArray, recipientRawPub: ByteArray, topicId: String, ephRawPub: ByteArray): ByteArray {
         val info = "$AAD_PREFIX$topicId:".encodeToByteArray() + ephRawPub
         return hkdf.secretDerivation(
             digest = SHA256,
@@ -193,6 +184,5 @@ object WhspCrypto {
         buf[offset + 1] = (value and 0xFF).toByte()
     }
 
-    private fun readU16(buf: ByteArray, offset: Int): Int =
-        ((buf[offset].toInt() and 0xFF) shl 8) or (buf[offset + 1].toInt() and 0xFF)
+    private fun readU16(buf: ByteArray, offset: Int): Int = ((buf[offset].toInt() and 0xFF) shl 8) or (buf[offset + 1].toInt() and 0xFF)
 }

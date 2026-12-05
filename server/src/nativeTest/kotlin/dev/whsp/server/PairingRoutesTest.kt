@@ -23,14 +23,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PairingRoutesTest {
-    private suspend fun signUp(client: HttpClient, account: TestAccount): AuthSessionResponse =
-        client.post("/v1/auth/signup") {
-            json()
-            setBody(account.request)
-        }.body()
+    private suspend fun signUp(client: HttpClient, account: TestAccount): AuthSessionResponse = client.post("/v1/auth/signup") {
+        json()
+        setBody(account.request)
+    }.body()
 
     @Test
-    fun cliLoginThroughBrowserApproval() = withServer { _, client ->
+    fun `a cli signs in through browser approval and collects its bundle once`() = withServer { _, client ->
         val account = testAccount()
         val web = signUp(client, account)
 
@@ -93,7 +92,7 @@ class PairingRoutesTest {
     }
 
     @Test
-    fun anotherAccountCannotApproveAndWrongCodeCannotPoll() = withServer { _, client ->
+    fun `another account cannot approve a pairing and a wrong code cannot poll it`() = withServer { _, client ->
         val alice = signUp(client, testAccount())
         val mallory = signUp(client, testAccount(email = "mallory@example.com"))
         val cliKeys = WhspAccountCrypto.generatePairingKeyPair()
@@ -123,7 +122,7 @@ class PairingRoutesTest {
     }
 
     @Test
-    fun expiredPairingRevokesUncollectedToken() {
+    fun `an expired pairing revokes the cli token it never delivered`() {
         val clock = MutableClock()
         withServer(clock = clock) { services, client ->
             val web = signUp(client, testAccount())

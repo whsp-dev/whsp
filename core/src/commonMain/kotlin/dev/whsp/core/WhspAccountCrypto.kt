@@ -13,16 +13,10 @@ import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
 
 /** Split master keys derived client-side from `(email, password)`. */
-data class DerivedMasterKeys(
-    val authKey: String,
-    val passwordUnlockKey: ByteArray,
-)
+data class DerivedMasterKeys(val authKey: String, val passwordUnlockKey: ByteArray)
 
 /** Split recovery keys derived client-side from a one-time `whsp_rec_...` key. */
-data class DerivedRecoveryKeys(
-    val recoveryAuthKey: String,
-    val recoveryUnlockKey: ByteArray,
-)
+data class DerivedRecoveryKeys(val recoveryAuthKey: String, val recoveryUnlockKey: ByteArray)
 
 /**
  * Zero-knowledge account, encrypted Topic Vault, Recovery Key, and browser-CLI pairing crypto.
@@ -75,11 +69,7 @@ object WhspAccountCrypto {
      * Derives `authKey` (sent to server over TLS) and `passwordUnlockKey` (strictly client-side)
      * from `(email, password)`.
      */
-    suspend fun deriveMasterKeys(
-        email: String,
-        password: String,
-        iterations: Int = WhspProtocol.PBKDF2_ITERATIONS,
-    ): DerivedMasterKeys {
+    suspend fun deriveMasterKeys(email: String, password: String, iterations: Int = WhspProtocol.PBKDF2_ITERATIONS): DerivedMasterKeys {
         require(iterations > 0) { "PBKDF2 iterations must be positive" }
         val normalized = normalizeEmail(email)
         require(normalized.isNotEmpty()) { "Email cannot be blank" }
@@ -251,19 +241,17 @@ object WhspAccountCrypto {
         return json.decodeFromString<DeviceBundlePayload>(plaintext.decodeToString())
     }
 
-    private suspend fun hkdfExpand(ikm: ByteArray, info: String): ByteArray =
-        hkdf.secretDerivation(
-            digest = SHA256,
-            outputSize = KEY_BYTES.bytes,
-            salt = ByteArray(0),
-            info = info.encodeToByteArray(),
-        ).deriveSecretToByteArray(ikm)
+    private suspend fun hkdfExpand(ikm: ByteArray, info: String): ByteArray = hkdf.secretDerivation(
+        digest = SHA256,
+        outputSize = KEY_BYTES.bytes,
+        salt = ByteArray(0),
+        info = info.encodeToByteArray(),
+    ).deriveSecretToByteArray(ikm)
 
     private fun writeU16(buf: ByteArray, offset: Int, value: Int) {
         buf[offset] = ((value ushr 8) and 0xFF).toByte()
         buf[offset + 1] = (value and 0xFF).toByte()
     }
 
-    private fun readU16(buf: ByteArray, offset: Int): Int =
-        ((buf[offset].toInt() and 0xFF) shl 8) or (buf[offset + 1].toInt() and 0xFF)
+    private fun readU16(buf: ByteArray, offset: Int): Int = ((buf[offset].toInt() and 0xFF) shl 8) or (buf[offset + 1].toInt() and 0xFF)
 }

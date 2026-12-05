@@ -14,8 +14,23 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class StaticFilesTest {
-    private fun site(): String {
+    /** A small web build in a fresh temp folder, removed after [block] even when it fails. */
+    private fun withSite(block: (root: String) -> Unit) {
         val root = Path(SystemTemporaryDirectory, "whsp-web-" + ServerCrypto.randomId(8))
+        try {
+            writeSite(root)
+            block(root.toString())
+        } finally {
+            deleteRecursively(root)
+        }
+    }
+
+    private fun deleteRecursively(path: Path) {
+        if (SystemFileSystem.metadataOrNull(path)?.isDirectory == true) SystemFileSystem.list(path).forEach(::deleteRecursively)
+        SystemFileSystem.delete(path, mustExist = false)
+    }
+
+    private fun writeSite(root: Path) {
         fun write(rel: String, text: String) {
             val path = Path(root, *rel.split('/').toTypedArray())
             path.parent?.let { SystemFileSystem.createDirectories(it) }
@@ -26,11 +41,12 @@ class StaticFilesTest {
         write("docs.html", "docs")
         write("_app/immutable/app.js", "js")
         write(".env", "secret")
-        return root.toString()
     }
 
     @Test
-    fun servesPagesAssetsAndSpaFallback() = withServer(ServerConfig(webDir = site())) { _, client ->
+    fun `the web build is served with pages assets and the spa fallback`() = withSite { root -> servesSite(root) }
+
+    private fun servesSite(root: String) = withServer(ServerConfig(webDir = root)) { _, client ->
         assertEquals("home", client.get("/").bodyAsText())
         assertEquals("docs", client.get("/docs").bodyAsText())
         assertEquals("spa", client.get("/app").bodyAsText())

@@ -27,6 +27,7 @@ kotlin {
     }
 
     compilerOptions {
+        allWarningsAsErrors.set(true)
         optIn.addAll(
             "kotlin.io.encoding.ExperimentalEncodingApi",
             "dev.whyoleg.cryptography.DelicateCryptographyApi",

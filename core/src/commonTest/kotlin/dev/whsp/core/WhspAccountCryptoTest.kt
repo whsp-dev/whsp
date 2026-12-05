@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 class WhspAccountCryptoTest {
     @Test
-    fun masterKeyDerivationDeterminismAndNormalization() = runTest {
+    fun `master keys are deterministic and ignore email case and spaces`() = runTest {
         val a = WhspAccountCrypto.deriveMasterKeys("  Alice@Example.COM ", "correct-horse-battery-staple", iterations = 2_000)
         val b = WhspAccountCrypto.deriveMasterKeys("alice@example.com", "correct-horse-battery-staple", iterations = 2_000)
         assertEquals(a.authKey, b.authKey)
@@ -21,7 +21,7 @@ class WhspAccountCryptoTest {
     }
 
     @Test
-    fun vaultWrapAndEncryptRoundTripWithPasswordAndRecoveryKey() = runTest {
+    fun `the vault opens with either the password or the recovery key`() = runTest {
         val keys = WhspAccountCrypto.deriveMasterKeys("alice@whsp.dev", "hunter2-strong-pass", iterations = 1_000)
         val recoveryKey = WhspAccountCrypto.generateRecoveryKey()
         assertTrue(recoveryKey.startsWith(WhspProtocol.REC_PREFIX))
@@ -63,14 +63,14 @@ class WhspAccountCryptoTest {
     }
 
     @Test
-    fun full600kIterationKdfWorksOnAllTargets() = runTest {
+    fun `the full 600000 iteration kdf runs on every target`() = runTest {
         val full = WhspAccountCrypto.deriveMasterKeys("ops@whsp.dev", "zero-knowledge-test")
         assertEquals(43, full.authKey.length)
         assertEquals(32, full.passwordUnlockKey.size)
     }
 
     @Test
-    fun devicePairingSealOpenAndCodeBinding() = runTest {
+    fun `a pairing bundle opens only with its cli key and user code`() = runTest {
         val pair = WhspAccountCrypto.generatePairingKeyPair()
         assertTrue(pair.publicKey.startsWith(WhspProtocol.PAIR_PUB_PREFIX))
         assertTrue(pair.privateKey.startsWith(WhspProtocol.PAIR_SEC_PREFIX))

@@ -1,0 +1,4 @@
+# Line endings the scripts need on their own platforms, whatever the checkout settings.
+/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

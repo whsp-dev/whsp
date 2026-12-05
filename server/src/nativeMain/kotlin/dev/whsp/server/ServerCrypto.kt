@@ -28,8 +28,7 @@ internal object ServerCrypto {
     fun encode(bytes: ByteArray): String = b64.encode(bytes)
 
     /** Decodes a Base64URL client key that must be exactly [size] bytes, or null when it isn't one. */
-    fun decodeKey(encoded: String, size: Int = 32): ByteArray? =
-        runCatching { b64.decode(encoded) }.getOrNull()?.takeIf { it.size == size }
+    fun decodeKey(encoded: String, size: Int = 32): ByteArray? = runCatching { b64.decode(encoded) }.getOrNull()?.takeIf { it.size == size }
 
     /** `salt || SHA-256(salt || key)` verifier for a high-entropy client key (already PBKDF2/HKDF-derived client-side). */
     fun verifier(key: ByteArray, salt: ByteArray = randomBytes(16)): Pair<ByteArray, ByteArray> = salt to sha256(salt + key)

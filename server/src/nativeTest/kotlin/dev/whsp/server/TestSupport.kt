@@ -43,12 +43,7 @@ fun HttpRequestBuilder.json() = contentType(ContentType.Application.Json)
 fun HttpRequestBuilder.bearer(token: String) = header(HttpHeaders.Authorization, "Bearer $token")
 
 /** A client-built sign-up (fast PBKDF2 for tests) plus the secrets only the client keeps. */
-class TestAccount(
-    val request: SignupRequest,
-    val password: String,
-    val recoveryKey: String,
-    val vaultDataKey: ByteArray,
-)
+class TestAccount(val request: SignupRequest, val password: String, val recoveryKey: String, val vaultDataKey: ByteArray)
 
 const val TEST_ITERATIONS = 1_000
 

@@ -15,11 +15,7 @@ import kotlinx.coroutines.sync.withLock
  * [maxMessagesPerTopic]), with an in-memory live feed per subscribed topic. Publishing and subscribing share one lock so a
  * subscriber's replay and live stream never miss or double a message between them.
  */
-class RelayStore(
-    private val database: WhspDatabase,
-    private val maxMessagesPerTopic: Int = 200,
-    private val clock: Clock = Clock.System,
-) {
+class RelayStore(private val database: WhspDatabase, private val maxMessagesPerTopic: Int = 200, private val clock: Clock = Clock.System) {
     private val q get() = database.q
     private val mutex = Mutex()
     private val feeds = HashMap<String, MutableSharedFlow<RelayMessage>>()
@@ -52,18 +48,15 @@ class RelayStore(
     }
 
     /** Stored messages after [sinceId] and the topic's live feed, taken under the publish lock so nothing falls between. */
-    suspend fun subscribe(topicId: String, sinceId: String? = null): Pair<List<RelayMessage>, Flow<RelayMessage>> =
-        mutex.withLock {
-            val feed = feeds.getOrPut(topicId) { MutableSharedFlow(extraBufferCapacity = 64) }
-            readSince(topicId, sinceId) to feed.asSharedFlow()
-        }
+    suspend fun subscribe(topicId: String, sinceId: String? = null): Pair<List<RelayMessage>, Flow<RelayMessage>> = mutex.withLock {
+        val feed = feeds.getOrPut(topicId) { MutableSharedFlow(extraBufferCapacity = 64) }
+        readSince(topicId, sinceId) to feed.asSharedFlow()
+    }
 
-    suspend fun history(topicId: String, sinceId: String? = null): List<RelayMessage> =
-        mutex.withLock { readSince(topicId, sinceId) }
+    suspend fun history(topicId: String, sinceId: String? = null): List<RelayMessage> = mutex.withLock { readSince(topicId, sinceId) }
 
     /** Deletes one stored message; true when it existed. */
-    suspend fun delete(topicId: String, messageId: String): Boolean =
-        mutex.withLock { q.deleteMessage(topicId, messageId).value > 0 }
+    suspend fun delete(topicId: String, messageId: String): Boolean = mutex.withLock { q.deleteMessage(topicId, messageId).value > 0 }
 
     /** Drops expired messages and the live feeds nobody listens to any more. */
     suspend fun reap() {

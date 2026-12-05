@@ -1,0 +1,15 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+indent_size = 4
+# The official Kotlin coding conventions, as IntelliJ applies them.
+ktlint_code_style = intellij_idea
+max_line_length = 160
+# A blank line between every branch makes short `when` blocks longer without making them clearer.
+ktlint_standard_blank-line-between-when-conditions = disabled

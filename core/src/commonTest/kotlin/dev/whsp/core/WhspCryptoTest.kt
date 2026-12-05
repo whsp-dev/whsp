@@ -12,7 +12,7 @@ class WhspCryptoTest {
     private val b64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
     @Test
-    fun keygenProducesValidPrefixedKeysAndDeterministicTopicId() = runTest {
+    fun `keygen gives prefixed keys and a topic id derived from the public key`() = runTest {
         val kp = WhspCrypto.generateTopicKeyPair()
         assertTrue(kp.publicKey.startsWith(WhspProtocol.PUB_PREFIX))
         assertTrue(kp.privateKey.startsWith(WhspProtocol.SEC_PREFIX))
@@ -23,7 +23,7 @@ class WhspCryptoTest {
     }
 
     @Test
-    fun sealAndOpenRoundTripPreservesPayload() = runTest {
+    fun `a sealed payload opens unchanged`() = runTest {
         val kp = WhspCrypto.generateTopicKeyPair()
         val payload = NotificationPayload(
             title = "Disk Alert",
@@ -43,7 +43,7 @@ class WhspCryptoTest {
     }
 
     @Test
-    fun eachSealUsesFreshEphemeralKeyAndProducesDifferentCiphertext() = runTest {
+    fun `each seal uses a fresh ephemeral key so ciphertexts differ`() = runTest {
         val kp = WhspCrypto.generateTopicKeyPair()
         val payload = NotificationPayload(body = "Identical message")
 
@@ -55,7 +55,7 @@ class WhspCryptoTest {
     }
 
     @Test
-    fun wrongSecretKeyFailsToDecrypt() = runTest {
+    fun `another topic secret key cannot open a message`() = runTest {
         val recipient = WhspCrypto.generateTopicKeyPair()
         val attacker = WhspCrypto.generateTopicKeyPair()
         val sealed = WhspCrypto.seal(recipient.publicKey, NotificationPayload(body = "Secret"))
@@ -66,7 +66,7 @@ class WhspCryptoTest {
     }
 
     @Test
-    fun tamperedCiphertextFailsAuthentication() = runTest {
+    fun `a tampered ciphertext fails authentication`() = runTest {
         val kp = WhspCrypto.generateTopicKeyPair()
         val sealed = WhspCrypto.seal(kp.publicKey, NotificationPayload(body = "Integrity check"))
         val raw = b64.decode(sealed)
@@ -79,7 +79,7 @@ class WhspCryptoTest {
     }
 
     @Test
-    fun wrongTopicIdAadBindingFails() = runTest {
+    fun `a message bound to one topic id does not open under another`() = runTest {
         val kp1 = WhspCrypto.generateTopicKeyPair()
         val kp2 = WhspCrypto.generateTopicKeyPair()
         val sealed = WhspCrypto.seal(kp1.publicKey, NotificationPayload(body = "Bound to topic 1"))

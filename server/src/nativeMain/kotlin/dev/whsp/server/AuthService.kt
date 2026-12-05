@@ -196,14 +196,12 @@ class AuthService(
     private fun validEmail(raw: String): String {
         val email = WhspAccountCrypto.normalizeEmail(raw)
         val at = email.indexOf('@')
-        if (email.length > MAX_EMAIL_CHARS || at < 1 || at == email.length - 1 || email.any { it.isWhitespace() }) {
-            badRequest("Invalid email address")
-        }
+        val shaped = at in 1 until email.length - 1 && email.none { it.isWhitespace() }
+        if (!shaped || email.length > MAX_EMAIL_CHARS) badRequest("Invalid email address")
         return email
     }
 
-    private fun clientKey(encoded: String, field: String): ByteArray =
-        ServerCrypto.decodeKey(encoded) ?: badRequest("$field must be a 32-byte Base64URL key")
+    private fun clientKey(encoded: String, field: String): ByteArray = ServerCrypto.decodeKey(encoded) ?: badRequest("$field must be a 32-byte Base64URL key")
 
     /** AES-256-GCM of the 32-byte vault data key: 12 B IV + 32 B + 16 B tag. */
     private fun validWrappedKey(encoded: String, field: String) {

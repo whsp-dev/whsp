@@ -1,0 +1,58 @@
+# whsp adjustments to the detekt defaults, taken from Wireway's. Each change says why; everything else is the default.
+# Test folders (commonTest, jvmTest, nativeTest) match '**/*Test/**'.
+
+style:
+  MaxLineLength:
+    # ktlint already enforces the line length (160, see .editorconfig); one rule, one place.
+    active: false
+  MagicNumber:
+    # Tests are full of example values; naming them would make the tests harder to read.
+    excludes: ['**/*Test/**']
+    # Byte arithmetic (P-256 points are 65 B, keys 32 B, GCM IVs 12 B and tags 16 B), HTTP status codes and unit conversions read
+    # best as literals.
+    ignoreNumbers:
+      - '-1'
+      - '0'
+      - '1'
+      - '2'
+      - '3'
+      - '4'
+      - '5'
+      - '8'
+      - '12'
+      - '16'
+      - '32'
+      - '64'
+      - '65'
+      - '100'
+      - '1000'
+      - '0xFF'
+    ignoreRanges: true
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+  ReturnCount:
+    # Request handlers and parsers return early on each bad input; guard clauses keep them flat.
+    max: 4
+    excludeGuardClauses: true
+  ThrowsCount:
+    # Validation functions throw one clear message per problem.
+    max: 4
+
+complexity:
+  TooManyFunctions:
+    # Test classes hold many small tests by design.
+    excludes: ['**/*Test/**']
+    allowedFunctionsPerFile: 25
+    allowedFunctionsPerClass: 25
+    # An object is one protocol's operations (WhspAccountCrypto: KDF, wrapping, vault, recovery, pairing), kept together on purpose.
+    allowedFunctionsPerObject: 25
+    ignorePrivate: true
+  CyclomaticComplexMethod:
+    # A `when` that dispatches commands or routes is a table, not tangled logic.
+    ignoreSimpleWhenEntries: true
+    allowedComplexity: 17
+
+naming:
+  FunctionNaming:
+    # Tests are named with backticks, as sentences.
+    excludes: ['**/*Test/**']

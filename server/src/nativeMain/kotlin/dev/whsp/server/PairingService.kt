@@ -99,9 +99,8 @@ class PairingService(
         }
     }
 
-    private fun live(userCode: String): Device_pairing =
-        q.livePairingByCode(WhspAccountCrypto.normalizeUserCode(userCode), clock.nowMs()).executeAsOneOrNull()
-            ?: notFound("Pairing code not found or expired")
+    private fun live(userCode: String): Device_pairing = q.livePairingByCode(WhspAccountCrypto.normalizeUserCode(userCode), clock.nowMs()).executeAsOneOrNull()
+        ?: notFound("Pairing code not found or expired")
 
     companion object {
         const val STATUS_PENDING = "pending"

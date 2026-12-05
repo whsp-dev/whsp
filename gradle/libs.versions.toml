@@ -5,6 +5,8 @@ serialization = "1.13.0"
 ktor = "3.6.2"
 cryptography = "0.6.0"
 sqldelight = "2.4.1"
+kotlinter = "5.7.0"
+detekt = "2.0.0-alpha.6"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -34,3 +36,5 @@ sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", versi
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+kotlinter = { id = "org.jmailen.kotlinter", version.ref = "kotlinter" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

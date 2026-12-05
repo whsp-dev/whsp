@@ -21,10 +21,7 @@ fun interface CaptchaVerifier {
 expect fun httpClient(configure: HttpClientConfig<*>.() -> Unit = {}): HttpClient
 
 /** Cloudflare Turnstile: Cloudflare says whether [secret] issued the token, once. Tests pass [ask] instead of calling out. */
-class TurnstileVerifier(
-    private val secret: String,
-    private val ask: (suspend (secret: String, token: String) -> String)? = null,
-) : CaptchaVerifier {
+class TurnstileVerifier(private val secret: String, private val ask: (suspend (secret: String, token: String) -> String)? = null) : CaptchaVerifier {
     private val client by lazy { httpClient { install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS } } }
 
     override suspend fun verify(token: String): Boolean {
@@ -40,8 +37,12 @@ class TurnstileVerifier(
             whspJson.decodeFromString<SiteVerify>(body)
         } catch (e: CancellationException) {
             throw e
-        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            throw ApiException(HttpStatusCode.ServiceUnavailable, "Human check unavailable, try again in a minute")
+        } catch (
+            // Unreachable, timed out, or an answer that isn't one (curl on Linux throws IllegalStateException for a failed connection):
+            // sign-up stays closed with a 503 rather than a 500.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            throw ApiException(HttpStatusCode.ServiceUnavailable, "Human check unavailable, try again in a minute", e)
         }
         return answer.success
     }

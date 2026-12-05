@@ -5,18 +5,11 @@ import kotlinx.serialization.Serializable
 
 /** Keypair and deterministic topic identifier for a single whsp channel. */
 @Serializable
-data class TopicKeyPair(
-    val topicId: String,
-    val publicKey: String,
-    val privateKey: String,
-)
+data class TopicKeyPair(val topicId: String, val publicKey: String, val privateKey: String)
 
 /** Interactive action button attached to a decrypted notification payload (up to 3 recommended). */
 @Serializable
-data class NotificationAction(
-    val label: String,
-    val url: String,
-)
+data class NotificationAction(val label: String, val url: String)
 
 /** Decrypted push notification payload (only ever readable by endpoints holding the secret key). */
 @Serializable
@@ -64,11 +57,7 @@ data class VaultTopic(
 
 /** Decrypted Topic Vault synced opaquely as AES-256-GCM ciphertext through `whsp-server`. */
 @Serializable
-data class TopicVault(
-    val version: Int = WhspProtocol.VERSION,
-    @SerialName("updated_at_ms") val updatedAtMs: Long,
-    val topics: List<VaultTopic> = emptyList(),
-)
+data class TopicVault(val version: Int = WhspProtocol.VERSION, @SerialName("updated_at_ms") val updatedAtMs: Long, val topics: List<VaultTopic> = emptyList())
 
 /** Server-stored opaque vault record alongside key-wrapping blobs and optimistic revision. */
 @Serializable
@@ -100,25 +89,13 @@ data class SignupRequest(
 )
 
 @Serializable
-data class LoginRequest(
-    val email: String,
-    @SerialName("auth_key") val authKey: String,
-)
+data class LoginRequest(val email: String, @SerialName("auth_key") val authKey: String)
 
 @Serializable
-data class AuthSessionResponse(
-    @SerialName("account_id") val accountId: String,
-    val email: String,
-    val token: String,
-    val vault: EncryptedVaultRecord,
-)
+data class AuthSessionResponse(@SerialName("account_id") val accountId: String, val email: String, val token: String, val vault: EncryptedVaultRecord)
 
 @Serializable
-data class AccountMeResponse(
-    @SerialName("account_id") val accountId: String,
-    val email: String,
-    @SerialName("created_at_ms") val createdAtMs: Long,
-)
+data class AccountMeResponse(@SerialName("account_id") val accountId: String, val email: String, @SerialName("created_at_ms") val createdAtMs: Long)
 
 @Serializable
 data class PutVaultRequest(
@@ -129,17 +106,10 @@ data class PutVaultRequest(
 )
 
 @Serializable
-data class RecoveryChallengeRequest(
-    val email: String,
-    @SerialName("recovery_auth_key") val recoveryAuthKey: String,
-)
+data class RecoveryChallengeRequest(val email: String, @SerialName("recovery_auth_key") val recoveryAuthKey: String)
 
 @Serializable
-data class RecoveryChallengeResponse(
-    @SerialName("account_id") val accountId: String,
-    val email: String,
-    val vault: EncryptedVaultRecord,
-)
+data class RecoveryChallengeResponse(@SerialName("account_id") val accountId: String, val email: String, val vault: EncryptedVaultRecord)
 
 @Serializable
 data class RecoveryCompleteRequest(
@@ -154,10 +124,7 @@ data class RecoveryCompleteRequest(
 
 /** Ephemeral P-256 keypair used by `whsp login` for zero-knowledge browser-to-CLI pairing. */
 @Serializable
-data class PairingKeyPair(
-    val publicKey: String,
-    val privateKey: String,
-)
+data class PairingKeyPair(val publicKey: String, val privateKey: String)
 
 /** Client-encrypted pairing payload transferred through `whsp-server` only as ciphertext. */
 @Serializable
@@ -169,10 +136,7 @@ data class DeviceBundlePayload(
 )
 
 @Serializable
-data class DevicePairStartRequest(
-    @SerialName("cli_public_key") val cliPublicKey: String,
-    @SerialName("device_name") val deviceName: String = "whsp-cli",
-)
+data class DevicePairStartRequest(@SerialName("cli_public_key") val cliPublicKey: String, @SerialName("device_name") val deviceName: String = "whsp-cli")
 
 @Serializable
 data class DevicePairStartResponse(
@@ -192,9 +156,7 @@ data class DevicePairLookupResponse(
 )
 
 @Serializable
-data class DeviceMintTokenRequest(
-    @SerialName("user_code") val userCode: String,
-)
+data class DeviceMintTokenRequest(@SerialName("user_code") val userCode: String)
 
 @Serializable
 data class DeviceMintTokenResponse(
@@ -204,29 +166,18 @@ data class DeviceMintTokenResponse(
 )
 
 @Serializable
-data class DevicePairApproveRequest(
-    @SerialName("user_code") val userCode: String,
-    @SerialName("sealed_bundle") val sealedBundle: String,
-)
+data class DevicePairApproveRequest(@SerialName("user_code") val userCode: String, @SerialName("sealed_bundle") val sealedBundle: String)
 
 @Serializable
-data class DevicePairPollResponse(
-    val status: String,
-    @SerialName("sealed_bundle") val sealedBundle: String? = null,
-)
+data class DevicePairPollResponse(val status: String, @SerialName("sealed_bundle") val sealedBundle: String? = null)
 
 /** Standard error response from the relay HTTP API. */
 @Serializable
-data class RelayError(
-    val error: String,
-)
+data class RelayError(val error: String)
 
 /** Simple health check response from `GET /health`. */
 @Serializable
-data class HealthStatus(
-    val status: String,
-    val service: String,
-)
+data class HealthStatus(val status: String, val service: String)
 
 /** Wire protocol constants and limits shared across relay, CLI, web, and mobile clients. */
 object WhspProtocol {

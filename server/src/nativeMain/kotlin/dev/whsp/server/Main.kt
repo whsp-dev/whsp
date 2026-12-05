@@ -2,7 +2,11 @@ package dev.whsp.server
 
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
+import kotlinx.cinterop.convert
 import platform.posix.mkdir
+
+/** `0700`: the database holds account verifiers and sessions, for the server's user only. */
+private const val DATA_DIR_MODE: UInt = 0x1C0u
 
 fun main(args: Array<String>) {
     val config = try {
@@ -11,7 +15,7 @@ fun main(args: Array<String>) {
         println("whsp-server: ${e.message}")
         return
     }
-    mkdir(config.dataDir, 0x1C0u) // 0700; already there is fine
+    mkdir(config.dataDir, DATA_DIR_MODE.convert()) // already there is fine
     val database = WhspDatabase.open(config.dataDir)
     val services = WhspServices(config, database)
 
