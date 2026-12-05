@@ -1,0 +1,113 @@
+package dev.whsp.server
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The schema as SQLite holds it, one line per table, column, foreign key and index, from its own catalogue: what a database made by
+ * the .sq files has, however they're written.
+ */
+fun WhspDatabase.schema(): String = buildString {
+    val tables = query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+    for (table in tables.map { it.single().orEmpty() }) {
+        appendLine("table $table")
+        // AUTOINCREMENT (ids never reused) shows only in the table's own SQL.
+        val sql = query("SELECT sql FROM sqlite_master WHERE name = ?", table).single().single().orEmpty()
+        query("""SELECT name, type, "notnull", pk, dflt_value FROM pragma_table_info(?) ORDER BY cid""", table, columns = 5)
+            .forEach { column ->
+                val key = column[3] != "0"
+                val flags = listOfNotNull(
+                    "NOT NULL".takeIf { column[2] == "1" },
+                    "PRIMARY KEY".takeIf { key },
+                    "AUTOINCREMENT".takeIf { key && "AUTOINCREMENT" in sql.uppercase() },
+                    column[4]?.let { "DEFAULT $it" },
+                )
+                appendLine("  ${column[0]} ${(listOf(column[1]) + flags).joinToString(" ")}")
+            }
+        query("""SELECT "from", "table", "to", on_delete FROM pragma_foreign_key_list(?) ORDER BY id, seq""", table, columns = 4)
+            .forEach { key -> appendLine("  foreign key ${key[0]} -> ${key[1]}(${key[2]}) on delete ${key[3]}") }
+        // UNIQUE constraints, then the schema's own indexes. SQLite names a constraint's index itself; a primary key's is left out, as
+        // its column already says it.
+        val indexes = """SELECT name, "unique", origin FROM pragma_index_list(?) WHERE origin != 'pk' ORDER BY origin DESC, name"""
+        query(indexes, table, columns = 3).forEach { (index, unique, origin) ->
+            val indexed = query("SELECT name FROM pragma_index_info(?) ORDER BY seqno", index.orEmpty()).joinToString(", ") { it.single().orEmpty() }
+            val label = if (origin == "u") "unique" else "index $index" + if (unique == "1") " unique" else ""
+            appendLine("  $label ($indexed)")
+        }
+    }
+}
+
+// Version 1. A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
+// numbered migration (server/src/commonMain/sqldelight/migrations/1.sqm takes version 1 to 2), which MigrationTest checks.
+private val PINNED = """
+table account
+  id TEXT NOT NULL PRIMARY KEY
+  email TEXT NOT NULL
+  auth_salt BLOB NOT NULL
+  auth_hash BLOB NOT NULL
+  recovery_salt BLOB NOT NULL
+  recovery_hash BLOB NOT NULL
+  created_at_ms INTEGER NOT NULL
+  unique (email)
+table device_pairing
+  id TEXT NOT NULL PRIMARY KEY
+  user_code TEXT NOT NULL
+  cli_public_key TEXT NOT NULL
+  device_name TEXT NOT NULL
+  status TEXT NOT NULL
+  account_id TEXT
+  session_token_hash BLOB
+  sealed_bundle TEXT
+  created_at_ms INTEGER NOT NULL
+  expires_at_ms INTEGER NOT NULL
+  foreign key account_id -> account(id) on delete CASCADE
+  unique (user_code)
+  index device_pairing_expiry (expires_at_ms)
+table message
+  seq INTEGER PRIMARY KEY AUTOINCREMENT
+  id TEXT NOT NULL
+  topic_id TEXT NOT NULL
+  version INTEGER NOT NULL
+  ciphertext TEXT NOT NULL
+  priority INTEGER NOT NULL
+  created_at_ms INTEGER NOT NULL
+  expires_at_ms INTEGER NOT NULL
+  foreign key topic_id -> topic(id) on delete CASCADE
+  unique (id)
+  index message_expiry (expires_at_ms)
+  index message_topic (topic_id, seq)
+table session
+  token_hash BLOB NOT NULL PRIMARY KEY
+  account_id TEXT NOT NULL
+  device_name TEXT NOT NULL
+  created_at_ms INTEGER NOT NULL
+  last_used_at_ms INTEGER NOT NULL
+  foreign key account_id -> account(id) on delete CASCADE
+  index session_account (account_id)
+table topic
+  id TEXT NOT NULL PRIMARY KEY
+  account_id TEXT NOT NULL
+  created_at_ms INTEGER NOT NULL
+  foreign key account_id -> account(id) on delete CASCADE
+  index topic_account (account_id)
+table vault
+  account_id TEXT NOT NULL PRIMARY KEY
+  revision INTEGER NOT NULL
+  encrypted_vault TEXT NOT NULL
+  password_wrapped_key TEXT NOT NULL
+  recovery_wrapped_key TEXT NOT NULL
+  updated_at_ms INTEGER NOT NULL
+  foreign key account_id -> account(id) on delete CASCADE
+""".trimStart()
+
+class SchemaTest {
+    @Test
+    fun `the schema is the pinned one line for line`() {
+        val database = WhspDatabase.inMemory()
+        try {
+            assertEquals(PINNED, database.schema())
+        } finally {
+            database.close()
+        }
+    }
+}

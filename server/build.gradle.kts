@@ -70,10 +70,20 @@ kotlin {
     }
 }
 
+// The schema is pinned: src/commonMain/sqldelight/databases/1.db is version 1 as released, written by generateCommonMainWhspDbSchema.
+// A change to the .sq files ships with a numbered migration (1.sqm takes a version 1 database to version 2), and verification fails
+// the build when the migrations applied to the newest .db don't give the schema the .sq files declare.
+// The server's tests run the migration check too, so nothing that runs them can miss it.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
+    dependsOn("verifySqlDelightMigration")
+}
+
 sqldelight {
     databases {
         create("WhspDb") {
             packageName.set("dev.whsp.server.db")
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+            verifyMigrations.set(true)
         }
     }
 }

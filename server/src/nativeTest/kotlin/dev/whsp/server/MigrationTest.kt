@@ -1,0 +1,75 @@
+package dev.whsp.server
+
+import app.cash.sqldelight.db.AfterVersion
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.db.SqlSchema
+import app.cash.sqldelight.driver.native.NativeSqliteDriver
+import dev.whsp.server.db.WhspDb
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The upgrade a server makes when a new release opens the database an older one left: SQLDelight runs each numbered migration
+// (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1) from the file's user_version up to the current one.
+// Version 1 is the first release's schema, kept as databases/1.db (the build verifies the migrations against it too); its data is
+// written here as a version 1 server would have. A migration that changes a table adds rows to V1_DATA, or a later version's file
+// and data, as its change needs.
+
+/** A schema that only states [version]: opening a file without one stamps it, creating nothing. */
+private class VersionOnly(override val version: Long) : SqlSchema<QueryResult.Value<Unit>> {
+    override fun create(driver: SqlDriver) = QueryResult.Unit
+
+    override fun migrate(driver: SqlDriver, oldVersion: Long, newVersion: Long, vararg callbacks: AfterVersion) = QueryResult.Unit
+}
+
+/** One of everything, in version 1's columns. */
+private val V1_DATA = listOf(
+    "INSERT INTO account VALUES ('acct-1', 'ada@example.com', X'00', X'01', X'02', X'03', 1000)",
+    "INSERT INTO vault VALUES ('acct-1', 3, 'vault', 'pw-wrapped', 'rec-wrapped', 2000)",
+    "INSERT INTO session VALUES (X'0A0B', 'acct-1', 'web', 1000, 3000)",
+    "INSERT INTO topic VALUES ('topic-1', 'acct-1', 1500)",
+    "INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms) " +
+        "VALUES ('msg-1', 'topic-1', 1, 'sealed', 4, 2500, 9000000000000)",
+    "INSERT INTO device_pairing VALUES ('pair-1', 'ABCD-EFGH', 'whsp_pair_pub_x', 'laptop', 'approving', 'acct-1', X'0C', NULL, 1000, " +
+        "9000000000000)",
+)
+
+class MigrationTest {
+    @Test
+    fun `a version 1 database opens migrated to the current schema with its data`() = withTempDir("whsp-migrate-") { dir ->
+        val released = Path(projectRoot, "server/src/commonMain/sqldelight/databases/1.db")
+        SystemFileSystem.source(released).buffered().use { from ->
+            SystemFileSystem.sink(Path(dir, "whsp.db")).buffered().use { it.transferFrom(from) }
+        }
+        val old = NativeSqliteDriver(
+            schema = VersionOnly(1),
+            name = "whsp.db",
+            onConfiguration = { it.copy(extendedConfig = it.extendedConfig.copy(basePath = dir.toString())) },
+        )
+        try {
+            V1_DATA.forEach { old.execute(null, it, 0) }
+        } finally {
+            old.close()
+        }
+
+        val fresh = WhspDatabase.inMemory()
+        val upgraded = WhspDatabase.open(dir.toString())
+        try {
+            assertEquals(WhspDb.Schema.version.toString(), upgraded.query("PRAGMA user_version").single().single())
+            assertEquals(fresh.schema(), upgraded.schema())
+            val q = upgraded.q
+            assertEquals("ada@example.com", q.accountById("acct-1").executeAsOne().email)
+            assertEquals(3, q.vaultByAccount("acct-1").executeAsOne().revision)
+            assertEquals("acct-1", q.sessionByHash(byteArrayOf(0x0A, 0x0B)).executeAsOne().account_id)
+            assertEquals("acct-1", q.topicOwner("topic-1").executeAsOne())
+            assertEquals(listOf("sealed"), q.messagesAfter("topic-1", 0, 0).executeAsList().map { it.ciphertext })
+            assertEquals("approving", q.livePairingByCode("ABCD-EFGH", 0).executeAsOne().status)
+        } finally {
+            upgraded.close()
+            fresh.close()
+        }
+    }
+}

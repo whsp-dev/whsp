@@ -56,8 +56,10 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   call. A broad catch carries `@Suppress("TooGenericExceptionCaught")` and a comment saying why.
 - **detekt:** changes to defaults go in `config/detekt.yml` with the reason; an in-code suppression has a comment.
 - **Settings** only from `WHSP_*`, read once in `ServerConfig.fromEnvironment`.
-- **Storage:** SQLite through SQLDelight, schema in `server/src/commonMain/sqldelight`. Free to change until the first release; after
-  it, numbered `.sqm` migrations with an upgrade test.
+- **Storage:** SQLite through SQLDelight, schema in `server/src/commonMain/sqldelight`, foreign keys on. The schema is version 1,
+  kept as `databases/1.db` (never regenerated) and pinned line for line by `SchemaTest`. Every change is a numbered migration in the
+  same commit: `migrations/<n>.sqm` takes version n to n + 1 (`ALTER TABLE` appends, so a new column goes last in the `.sq`), the pin
+  is updated, and `MigrationTest`'s data covers what it touches. The server's tests run `verifySqlDelightMigration` first.
 - **Times** are epoch milliseconds, `_at_ms` on the wire.
 - **Logs** never carry tokens, keys, emails, bodies, query strings or client addresses; log server-made ids and exception classes.
 

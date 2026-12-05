@@ -32,7 +32,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 - [ ] **R1** Link and run the Linux binaries (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host,
   `whsp sub` included (the curl engine's WebSockets have never run).
-- [ ] **R2** `SchemaTest` pinning the tables line for line; migrations from the first release on.
 - [ ] **R3** `scripts/check.sh`: every check in order, stopping at the first failure.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,

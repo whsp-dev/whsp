@@ -1,6 +1,5 @@
 package dev.whsp.server
 
-import app.cash.sqldelight.db.QueryResult
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
@@ -15,16 +14,7 @@ import kotlin.test.assertFails
 
 // The schema's REFERENCES ... ON DELETE CASCADE hold only with SQLite's foreign_keys on, which is per connection and off by default.
 
-private fun WhspDatabase.longs(sql: String, vararg args: String): List<Long> = driver.executeQuery(
-    identifier = null,
-    sql = sql,
-    mapper = { cursor ->
-        val rows = mutableListOf<Long>()
-        while (cursor.next().value) rows += cursor.getLong(0) ?: -1
-        QueryResult.Value(rows)
-    },
-    parameters = args.size,
-) { args.forEachIndexed { i, arg -> bindString(i, arg) } }.value
+private fun WhspDatabase.longs(sql: String, vararg args: String): List<Long> = query(sql, *args).map { it.single()?.toLong() ?: -1 }
 
 private fun WhspDatabase.foreignKeys(): Long = longs("PRAGMA foreign_keys").single()
 

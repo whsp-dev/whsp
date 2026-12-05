@@ -9,6 +9,8 @@ local.properties
 *.db
 *.db-wal
 *.db-shm
+# The released schemas SQLDelight verifies migrations against.
+!server/src/commonMain/sqldelight/databases/*.db
 data/
 web/node_modules/
 web/.svelte-kit/

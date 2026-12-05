@@ -112,16 +112,10 @@ private val HELPERS = mapOf("badRequest" to 400, "unauthorized" to 401, "forbidd
 
 private val SNAKE_CASE = Regex("^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
 
-private val root: Path by lazy {
-    generateSequence(SystemFileSystem.resolve(Path("."))) { it.parent }
-        .firstOrNull { SystemFileSystem.exists(Path(it, "settings.gradle.kts")) }
-        ?: error("Could not find the project root")
-}
-
 private fun read(path: Path) = SystemFileSystem.source(path).buffered().use { it.readString() }
 
 private val serverSources: Map<String, String> by lazy {
-    val dir = Path(root, "server/src/nativeMain/kotlin/dev/whsp/server")
+    val dir = Path(projectRoot, "server/src/nativeMain/kotlin/dev/whsp/server")
     SystemFileSystem.list(dir).filter { it.name.endsWith(".kt") }.associate { it.name to read(it) }
 }
 
@@ -159,7 +153,7 @@ private fun errorCodes(): List<Triple<String, Int, String>> = serverSources.flat
 
 /** The PROTOCOL.md Errors table, as code to status. */
 private fun documentedCodes(): Map<String, Int> {
-    val table = read(Path(root, "docs/PROTOCOL.md")).substringAfter("\n### Errors\n").substringBefore("\n#")
+    val table = read(Path(projectRoot, "docs/PROTOCOL.md")).substringAfter("\n### Errors\n").substringBefore("\n#")
     return Regex("""^\| (\d{3}) \| `([^`]+)` \|""", RegexOption.MULTILINE).findAll(table)
         .associate { it.groupValues[2] to it.groupValues[1].toInt() }
 }
@@ -167,7 +161,7 @@ private fun documentedCodes(): Map<String, Int> {
 class ApiConventionsTest {
     @Test
     fun `every serializable model is checked here or named as not crossing the wire`() {
-        val source = read(Path(root, "core/src/commonMain/kotlin/dev/whsp/core/WhspModels.kt"))
+        val source = read(Path(projectRoot, "core/src/commonMain/kotlin/dev/whsp/core/WhspModels.kt"))
         // A live event's serial name is its `type` (`message` for RelayMessage), which is what its descriptor gives.
         val declared = Regex("""(?:@SerialName\("([^"]+)"\)\s+)?@Serializable\s+data (?:class|object) (\w+)""").findAll(source)
             .map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toSet()

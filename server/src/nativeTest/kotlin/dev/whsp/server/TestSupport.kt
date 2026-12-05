@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import app.cash.sqldelight.db.QueryResult
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.LiveEvent
 import dev.whsp.core.NotificationPayload
@@ -112,6 +113,13 @@ suspend fun HttpClient.publish(owned: OwnedTopic, body: String): RelayMessage = 
     setBody(PublishEnvelope(ciphertext = WhspCrypto.seal(owned.keys.publicKey, NotificationPayload(body = body))))
 }.body()
 
+/** The repository's root, where settings.gradle.kts is: tests read the docs and the schema's files from it. */
+val projectRoot: Path by lazy {
+    generateSequence(SystemFileSystem.resolve(Path("."))) { it.parent }
+        .firstOrNull { SystemFileSystem.exists(Path(it, "settings.gradle.kts")) }
+        ?: error("Could not find the project root")
+}
+
 /** Runs [block] with a fresh folder in the system's temp directory, deleted afterwards even when it fails. */
 fun <T> withTempDir(prefix: String, block: (Path) -> T): T {
     val dir = Path(SystemTemporaryDirectory, prefix + ServerCrypto.randomId(8))
@@ -127,6 +135,18 @@ fun deleteRecursively(path: Path) {
     if (SystemFileSystem.metadataOrNull(path)?.isDirectory == true) SystemFileSystem.list(path).forEach(::deleteRecursively)
     SystemFileSystem.delete(path, mustExist = false)
 }
+
+/** Runs [sql] with [args] bound in order, giving each row's first [columns] columns as text. */
+fun WhspDatabase.query(sql: String, vararg args: String, columns: Int = 1): List<List<String?>> = driver.executeQuery(
+    identifier = null,
+    sql = sql,
+    mapper = { cursor ->
+        val rows = mutableListOf<List<String?>>()
+        while (cursor.next().value) rows += List(columns) { cursor.getString(it) }
+        QueryResult.Value(rows)
+    },
+    parameters = args.size,
+) { args.forEachIndexed { i, arg -> bindString(i, arg) } }.value
 
 fun HttpRequestBuilder.json() = contentType(ContentType.Application.Json)
 
