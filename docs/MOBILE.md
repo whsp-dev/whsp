@@ -140,9 +140,9 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   `WHSP_FCM_PROJECT`; without them the server runs with no push, as a self-hosted one does.
 - **S4** is done: the web keeps a ciphertext cache and the cursor in IndexedDB (`docs/ARCHITECTURE.md`, Security model 8), pages
   its inbox as decision 10 says, and searches over opened pages (PLAN.md W6, done with it).
-- **Risk first:** FCM HTTP v1 needs an OAuth access token from a service-account JWT signed with RSA (RS256). Check that the crypto
-  library signs RS256 on the server's platforms (macOS and Linux) before building S3; if it can't, decide between another library
-  and a small signing step outside Kotlin/Native.
+- **Risk first** is settled: cryptography-kotlin 0.6.0 signs RS256 (`RSA.PKCS1` with SHA-256, the key from the service account's
+  PKCS#8 PEM) with Apple's provider on macOS, tested, and a real access token came back from Google. On Linux it's OpenSSL 3's: the
+  server compiles and links there, but hasn't signed on a Linux host yet (PLAN.md R1).
 
 ## Phase A: the Android app
 

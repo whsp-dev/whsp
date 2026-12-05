@@ -57,6 +57,8 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.server.test.host)
             implementation(libs.ktor.client.content.negotiation)
+            // A stand-in for Google's token and FCM endpoints.
+            implementation(libs.ktor.client.mock)
         }
     }
 
