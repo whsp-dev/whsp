@@ -1,6 +1,7 @@
 #!/bin/sh
 # Every check, in order, stopping at the first that fails: lint (Kotlin, shell scripts, private names), the Kotlin tests (the
-# schema's migration check with them), the Linux compiles, the web app's checks (npm run check) and its browser tests (npm run e2e;
+# schema's migration check with them), the Linux compiles, the Android app where an Android SDK is found (its build, unit tests and
+# screenshot tests; skipped with a line saying so elsewhere), the web app's checks (npm run check) and its browser tests (npm run e2e;
 # --quick skips them). One line per step; each step's output is in build/logs/check-<step>.log, and a failed one's end is printed.
 cd "$(dirname "$0")/.." || exit 1
 LOGS="$PWD/build/logs"
@@ -52,6 +53,13 @@ linux_compiles() {
         --console=plain
 }
 
+# The Android app: the debug build (the component catalogue), the unit tests and the screenshot tests, which compare every
+# component against the images in mobile/shared/src/androidHostTest/screenshots (Roborazzi, on the JVM; no device).
+android() {
+    ./gradlew :mobile:androidApp:assembleDebug :mobile:androidApp:testDebugUnitTest :mobile:shared:verifyRoborazziAndroidHostTest \
+        --console=plain
+}
+
 # Subshells, so the cd stays inside them.
 web_check() (cd web && npm run check)
 web_e2e() (cd web && npm run e2e)
@@ -59,6 +67,11 @@ web_e2e() (cd web && npm run e2e)
 step lint scripts/lint.sh --no-web
 step kotlin-tests kotlin_tests
 step linux-compiles linux_compiles
+if scripts/android-sdk.sh > /dev/null; then
+    step android android
+else
+    echo "skip  android (no Android SDK: ANDROID_HOME, ANDROID_SDK_ROOT or sdk.dir in local.properties)"
+fi
 step web-check web_check
 if [ $quick -eq 1 ]; then
     echo "skip  web-e2e (--quick)"

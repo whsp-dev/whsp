@@ -29,6 +29,8 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 - Platform code (`expect`/`actual`, `platform.posix`, cinterop) also compiles Linux:
   `./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64 :cli:compileKotlinLinuxArm64`.
 - `cd web && npm run check`, then `npm run e2e` (Web, below).
+- Where an Android SDK is found (`scripts/android-sdk.sh`), `mobile/` is in the build: lint adds Android lint, and the checks build
+  the app, run its unit tests and verify its Roborazzi screenshots (`recordRoborazziAndroidHostTest` after a deliberate change).
 - Docs-only changes: a diff review, no builds.
 - Review the staged diff: nothing the change doesn't need, regenerated files above all.
 
@@ -77,11 +79,19 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 - Tests leave nothing behind: unique in-memory database names, temp folders deleted in `finally`.
 - `protocol/test-vectors.json` is checked on every run and rewritten only by `WHSP_UPDATE_VECTORS=1 ./gradlew :core:jvmTest`.
 
+## Mobile
+
+- `mobile/` (Compose Multiplatform, Android first) follows `docs/MOBILE.md`, Conventions: one component per file in
+  `dev.whsp.ui.components.<group>`, stateless components, MVVM per feature (`XViewModel`, `XUiState`, `XRoute`, `XScreen`), and
+  no text in Kotlin: every string is in `composeResources/values/strings.xml` (`HardcodedTextTest` checks).
+- The components follow `design/LANGUAGE.md` and match their web twins, measured in the browser.
+
 ## Web
 
 - SvelteKit 2 with Svelte 5 runes, adapter-static (`200.html` is the fallback `whsp-server` gives `/app`), Tailwind v4 over
-  `src/lib/styles/tokens.css`, shadcn-svelte on bits-ui, Lucide. `tokens.css` is written by `scripts/sync-tokens.mjs` from
-  `design/tokens.json`: change the JSON and rerun it, never the CSS.
+  `src/lib/styles/tokens.css`, shadcn-svelte on bits-ui, Lucide. `tokens.css` (and the app's `Tokens.kt`) is written by
+  `scripts/sync-tokens.mjs` from `design/tokens.json`: change the JSON and rerun it, never the output. `design/LANGUAGE.md` is the
+  design language both clients follow, with the component inventory.
 - Checks: `cd web && npm run check` (svelte-check with warnings as errors, Prettier, ESLint type-aware strict, Vitest: the `unit`
   project in Node and the `browser` project, the crypto tests again in Chromium and WebKit). A change to anything a person sees or
   touches (a page, component, wording, label, focus, style) also runs `npm run e2e` (Playwright: Chromium desktop and phone, and

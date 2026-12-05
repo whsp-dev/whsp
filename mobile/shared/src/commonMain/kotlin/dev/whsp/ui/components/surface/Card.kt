@@ -1,0 +1,69 @@
+package dev.whsp.ui.components.surface
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import com.composeunstyled.Text
+import dev.whsp.ui.components.modifier.dashedBottom
+import dev.whsp.ui.components.modifier.dashedTop
+import dev.whsp.ui.components.modifier.frame
+import dev.whsp.ui.theme.WhspGeometry
+import dev.whsp.ui.theme.WhspTheme
+
+/**
+ * The hairline frame (`Panel.svelte`): a 1 px border with a 2 px top rule, phosphor when [active] (the default) and the strong
+ * hairline at rest, then a dashed strip naming what's inside ([label], with [meta] at its end), the body, and an optional
+ * [footer] behind a dashed divider. The strip is decoration unless [labelled], when it names the card for screen readers too.
+ */
+@Composable
+fun Card(
+    label: String,
+    modifier: Modifier = Modifier,
+    meta: String? = null,
+    active: Boolean = true,
+    labelled: Boolean = false,
+    footer: (@Composable ColumnScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = WhspTheme.colors
+    val spacing = WhspTheme.spacing
+    Column(
+        modifier
+            .frame(
+                color = colors.border,
+                top = if (active) colors.accent else colors.borderStrong,
+                topWidth = WhspGeometry.accentWidth,
+            ).background(colors.bgSurface),
+    ) {
+        Row(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .dashedBottom(colors.border)
+                .padding(horizontal = spacing.four, vertical = spacing.two)
+                .then(if (labelled) Modifier.semantics { heading() } else Modifier.clearAndSetSemantics { }),
+            horizontalArrangement = Arrangement.spacedBy(spacing.three),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = WhspTheme.type.caption, color = colors.fgMuted, singleLine = true)
+            if (meta != null) {
+                Text(meta, style = WhspTheme.type.caption, color = colors.fgMuted, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(spacing.four), content = content)
+        if (footer != null) {
+            Column(Modifier.fillMaxWidth().dashedTop(colors.border), content = footer)
+        }
+    }
+}

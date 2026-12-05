@@ -1,0 +1,6 @@
+# Compose's own rules (io.nlopez.compose.rules), for the Android app's modules only: build.gradle.kts adds this file to
+# config/detekt.yml there, with the rules' plugin. Each change to the rules' defaults says why.
+Compose:
+  CompositionLocalAllowlist:
+    # The theme's values reach every component this way, as MaterialTheme's do; nothing else gets a CompositionLocal.
+    allowedCompositionLocals: LocalWhspColors,LocalWhspType,LocalWhspDark

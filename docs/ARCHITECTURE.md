@@ -49,8 +49,8 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 | `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub` | macOS arm64, Linux x64/arm64 |
 | `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app` inbox, `/app/topics`, `/app/pair`) | Browser |
 | `protocol/` | `test-vectors.json`: the byte-level contract every client is tested against | |
-| `design/` | `tokens.json`, the design tokens (`scripts/sync-tokens.mjs` writes `web/src/lib/styles/tokens.css`) | |
-| `mobile/` | Planned for v1.1: Compose Multiplatform with `compose-unstyled` on the same tokens, plus a Swift iOS Notification Service Extension linking `core` | |
+| `design/` | `tokens.json`, the design tokens (`scripts/sync-tokens.mjs` writes `web/src/lib/styles/tokens.css` and the app's `Tokens.kt`); `LANGUAGE.md`, the design language and component inventory | |
+| `mobile/` | The Android app (docs/MOBILE.md): Compose Multiplatform on `compose-unstyled` and the same tokens; `shared` (the components, a debug catalogue) and `androidApp`. In the build only where an Android SDK is found | Android (iOS declared) |
 
 The web app re-implements the crypto with WebCrypto (`crypto.subtle`) rather than sharing Kotlin, so the test vectors are what keep
 the two byte-for-byte identical. Every primitive (P-256 ECDH, HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256) was picked because WebCrypto

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The debug build's second launcher icon, for the component catalogue. -->
+    <string name="catalogue_name">whsp ui</string>
+</resources>

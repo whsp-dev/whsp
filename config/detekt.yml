@@ -58,3 +58,5 @@ naming:
   FunctionNaming:
     # Tests are named with backticks, as sentences.
     excludes: ['**/*Test/**']
+    # Compose's convention: a @Composable that emits UI is named like a type (Button, MessageCard).
+    ignoreAnnotated: ['Composable']

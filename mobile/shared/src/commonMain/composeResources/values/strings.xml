@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every word the app shows or says (screen readers included), in English. A translation is a copy of this file in
+  values-<language>/ (values-de/strings.xml) with the same names; a name it leaves out falls back to this one. Arguments are
+  numbered (%1$s, %1$d) so a translation can reorder them. Kotlin never holds the text itself: HardcodedTextTest checks.
+-->
+<resources>
+    <!-- The product's name: the logo's word, and the label of what it copies to the clipboard. -->
+    <string name="app_name">whsp</string>
+
+    <!-- Shared by the components. -->
+    <string name="close">Close</string>
+    <string name="copied">Copied</string>
+    <string name="password_show">Show</string>
+    <string name="password_hide">Hide</string>
+    <string name="password_show_action">Show password</string>
+    <string name="password_hide_action">Hide password</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- A message: its priority's name (3, the default, has none), its labels and its actions. -->
+    <string name="priority_min">min</string>
+    <string name="priority_low">low</string>
+    <string name="priority_high">high</string>
+    <string name="priority_max">max</string>
+    <string name="message_label">#%1$s</string>
+    <string name="message_delete">Delete</string>
+    <string name="message_open_link">Open link</string>
+    <!-- An action whose link isn't http or https, shown as text: its label, then the link. -->
+    <string name="message_action_unsafe">%1$s: %2$s</string>
+
+    <!-- A topic in the list: the day it was added. -->
+    <string name="topic_added">added %1$s</string>
+    <string name="topic_added_muted">added %1$s · muted</string>
+
+    <!-- The debug build's component catalogue: its own words, then the stand-in content each section shows. -->
+    <string name="catalogue_title">Components</string>
+    <string name="catalogue_step">Debug build</string>
+    <string name="catalogue_description">Every piece of the app as design/LANGUAGE.md describes it, next to its twin on the web. Each one shows in the dark theme and in paper light.</string>
+    <string name="catalogue_both_themes">Both themes</string>
+    <!-- A section's heading, shown in capitals: the section, then the theme. -->
+    <string name="catalogue_section_theme">%1$s · %2$s</string>
+
+    <string name="catalogue_logo_and_cursor">Logo and cursor</string>
+    <string name="catalogue_page_heading">Page heading</string>
+    <string name="catalogue_buttons">Buttons</string>
+    <string name="catalogue_fields">Fields</string>
+    <string name="catalogue_tags">Tags</string>
+    <string name="catalogue_card">Card</string>
+    <string name="catalogue_message_card">Message card</string>
+    <string name="catalogue_topic_row">Topic row</string>
+    <string name="catalogue_alerts_and_busy">Alerts and busy</string>
+    <string name="catalogue_empty_state">Empty state</string>
+    <string name="catalogue_tabs">Tabs</string>
+    <string name="catalogue_toggles">Toggles</string>
+    <string name="catalogue_dialog_and_sheet">Dialog and sheet</string>
+    <string name="catalogue_code_and_keys">Code and keys</string>
+
+    <string name="sample_prompt">$ whsp sub </string>
+    <string name="sample_heading_title">Recover your account</string>
+    <string name="sample_heading_step">Step 2 of 3</string>
+    <string name="sample_heading_description">Enter the recovery key you saved when you signed up. It opens your vault on this phone.</string>
+
+    <string name="sample_button_primary">Primary</string>
+    <string name="sample_button_secondary">Secondary</string>
+    <string name="sample_button_ghost">Ghost</string>
+    <string name="sample_button_destructive">Destructive</string>
+    <string name="sample_button_small">Small</string>
+    <string name="sample_button_xs">Xs</string>
+    <string name="sample_button_off">Off</string>
+    <string name="sample_button_large">Large</string>
+    <string name="sample_button_deleting">Deleting</string>
+    <string name="sample_mute">Mute %1$s</string>
+    <string name="sample_unmute">Unmute %1$s</string>
+    <string name="sample_rename">Rename %1$s</string>
+    <string name="sample_delete">Delete %1$s</string>
+
+    <string name="sample_email_label">Email</string>
+    <string name="sample_email">ada@example.com</string>
+    <string name="sample_email_wrong">not an email</string>
+    <string name="sample_topic_name_label">Topic name</string>
+    <string name="sample_password_label">Password</string>
+    <string name="sample_password">correct horse battery staple</string>
+    <string name="sample_server_label">Server</string>
+    <string name="sample_server">whsp.dev</string>
+
+    <string name="sample_tag_now">works today</string>
+    <string name="sample_tag_soon">coming soon</string>
+    <string name="sample_tag_planned">planned</string>
+    <string name="sample_topic">alerts</string>
+    <string name="sample_label">backup</string>
+
+    <string name="sample_card_label">~/alerts</string>
+    <plurals name="sample_devices">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
+    <string name="sample_card_body">A card’s body, in the hairline frame with its phosphor rule.</string>
+    <string name="sample_card_rest_label">at rest</string>
+    <string name="sample_card_rest_body">Not active: the top rule is the strong hairline.</string>
+    <string name="sample_card_footer">A footer behind a dashed divider.</string>
+
+    <string name="sample_message_backups">backups</string>
+    <string name="sample_message_backup_title">Backup finished</string>
+    <string name="sample_message_backup_body">nas-01: 412 GB in 38 min.\nNext run at 02:00.</string>
+    <string name="sample_message_backup_time">09:41</string>
+    <string name="sample_message_nas">nas</string>
+    <string name="sample_message_disk_body">Disk /dev/sda1 is 97% full</string>
+    <string name="sample_message_disk_time">4 Dec, 23:12</string>
+    <string name="sample_message_disk_url">https://example.com/grafana</string>
+    <string name="sample_message_dashboard">Open dashboard</string>
+    <string name="sample_message_dashboard_url">https://example.com/d/disk</string>
+    <string name="sample_message_run">Run</string>
+    <string name="sample_message_run_url">javascript:alert(1)</string>
+    <string name="sample_message_ci">ci</string>
+    <string name="sample_message_ci_title">Deploy failed</string>
+    <string name="sample_message_ci_body">main: tests failed</string>
+    <string name="sample_message_ci_time">08:02</string>
+    <string name="sample_message_news">news</string>
+    <string name="sample_message_news_body">Weekly digest is ready</string>
+    <string name="sample_message_news_time">Mon</string>
+    <string name="sample_message_home">home</string>
+    <string name="sample_message_home_body">Door closed</string>
+    <string name="sample_message_home_time">07:15</string>
+    <string name="sample_message_home_error">Couldn’t delete it: the server didn’t answer. Try again.</string>
+
+    <string name="sample_topic_digest">weekly-digest</string>
+    <string name="sample_topic_added">4 Dec 2026</string>
+    <string name="sample_topic_digest_added">1 Nov 2026</string>
+
+    <string name="sample_alert_danger">That email and password don’t match an account.</string>
+    <string name="sample_alert_warning">The server no longer carries alerts: it was removed on another device.</string>
+    <string name="sample_busy">Opening your vault…</string>
+
+    <string name="sample_empty_title">No messages yet.</string>
+    <string name="sample_empty_text">Messages arrive from the web app, from this phone’s send screen, or from any machine with a topic’s publish key:</string>
+    <string name="sample_empty_code">whsp pub alerts "backup finished"</string>
+    <string name="sample_empty_copy">Copy the whsp pub line</string>
+    <string name="sample_empty_send">Send a test message</string>
+
+    <string name="sample_tab_terminal">Terminal</string>
+    <string name="sample_tab_browser">Test from here</string>
+    <string name="sample_tab_terminal_panel">The whsp pub lines for a script.</string>
+    <string name="sample_tab_browser_panel">A test message from this phone.</string>
+
+    <string name="sample_toggle_urgent">Urgent messages</string>
+    <string name="sample_toggle_low">Low-priority messages</string>
+    <string name="sample_toggle_server">Change server</string>
+
+    <string name="sample_dialog_title">Delete “alerts”?</string>
+    <string name="sample_dialog_text">Its keys leave your vault on every device. Anything still publishing with its publish key will send to a topic nobody can read.</string>
+    <string name="sample_dialog_text_short">Its keys leave your vault on every device.</string>
+    <string name="sample_dialog_keep">Keep it</string>
+    <string name="sample_dialog_delete">Delete topic</string>
+    <string name="sample_sheet_label">Filter messages</string>
+    <string name="sample_sheet_body">A sheet’s content goes here.</string>
+    <string name="sample_open_dialog">Open dialog</string>
+    <string name="sample_open_sheet">Open sheet</string>
+    <string name="sample_unread_only">Unread only</string>
+    <string name="sample_done">Done</string>
+
+    <string name="sample_publish_key">BHk3f9Qa2xLwT0nN8yZr4cVd6uEo1pJm5sKg7hWi3bXq</string>
+    <string name="sample_topic_id">t_8f2c41d09a7e</string>
+    <string name="sample_snippet"># Send from any machine with the publish key\nexport WHSP_PUB_KEY=%1$s\nwhsp pub "backup finished"</string>
+    <string name="sample_snippet_copy">Copy the whsp pub lines for alerts</string>
+    <string name="sample_copy_publish_key">Copy publish key of alerts</string>
+    <string name="sample_copy_topic_id">Copy topic id of alerts</string>
+</resources>

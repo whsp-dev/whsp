@@ -67,21 +67,48 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
       button to reach and press, and when a page fails to load, the same button retries it. A polite live region says how
       many messages were added, and the end of the history says so instead of the button.
 
+## Conventions
+
+How `mobile/` is laid out and written, so each screen added in phase A looks like the last.
+
+- **Packages** under `dev.whsp.ui`: `theme` (`WhspTheme`, and `Tokens.kt` generated from `design/tokens.json`), `icons`
+  (`Lucide.kt`, generated), `components.<group>` for the design system (`brand`, `button`, `code`, `feedback`, `field`, `message`,
+  `navigation`, `overlay`, `selection`, `surface`, `text`, `topic`; `modifier` for the shared borders and the touch target,
+  `platform` for `expect`/`actual`), and one package per feature (`catalogue` now; `signin`, `inbox`, `topics` with phase A).
+- **One component per file**, named after it, with its private sizes and helpers; an enum or data class it takes (`ButtonVariant`,
+  `MessageAction`) has its own file. A helper another file needs is `internal`, never public.
+- **Components are stateless**: values in, events out (`onDelete`, `onCheckedChange`), `modifier: Modifier = Modifier` as the first
+  optional parameter (compose-rules checks). They never see a ViewModel.
+- **MVVM per feature**: `XViewModel` (the multiplatform androidx `ViewModel`) holds `val uiState: StateFlow<XUiState>` and takes
+  events as functions (`onThemesChange`); what must survive the process being stopped goes in its `SavedStateHandle`.
+  `XRoute` gets the ViewModel (`viewModel { }`) and collects the state with `collectAsStateWithLifecycle`; `XScreen(uiState,
+  onEvent…)` is stateless, and the screenshot tests and previews draw it. State that belongs to one element (a field's text, an
+  open dialog) stays in the composable.
+- **`XUiState`**: a screen that waits on something is a sealed interface, `Loading`, `Success(…)` and `Error(…)` (an error carries
+  a `StringResource`, not text); a screen that loads nothing is a data class. Both are `@Immutable`.
+- **No text in Kotlin.** Every word a person reads or hears is in `composeResources/values/strings.xml` and reached with
+  `stringResource` (`pluralStringResource` for counts); a translation is `values-<language>/strings.xml`. `HardcodedTextTest`
+  fails on a string literal with a letter in it outside its short list of exceptions.
+- **The catalogue stays.** Debug builds keep it under a second launcher icon, "whsp ui" (`CatalogueActivity` in
+  `androidApp/src/debug`), beside the app itself (`MainActivity`); release builds don't have it. A new component gets its
+  catalogue section, in both themes, in the same change, and so its screenshots.
+- **Tests**: a ViewModel is tested on its own with a real `SavedStateHandle` (no mocks); a screen or component by its Roborazzi
+  screenshot.
+- **Data** (the API client, the cache, the Keystore) arrives with A2 and A3 as repositories a ViewModel takes in its constructor.
+  Nothing in `mobile/` talks to the network yet.
+
 ## Phase L: design language and components (first)
 
 The app can only look like the website if the website's look is written down and built as components on both sides.
 
-- **L1** `design/LANGUAGE.md`: the "Precision Terminal" rules in one place: tokens, type scale (JetBrains Mono for chrome, Inter for
-  message text), spacing, hairlines and the 2 px accent, states (hover, focus, pressed, disabled, error), motion (the cursor
-  blink, the live dot, reduced motion), icons (Lucide at 1.5 px), dark and paper-light, and the voice of the copy. Written from
-  what the web already does; where the web is inconsistent, it decides.
-- **L2** Tokens to Compose: `design/tokens.json` generates a Kotlin `WhspTheme` (colours, type, spacing, shapes), as
-  `scripts/sync-tokens.mjs` already does for CSS, so one edit changes both.
-- **L3** The component inventory, built in Compose on `compose-unstyled` in the shared module, each matching its web twin: Logo,
-  Cursor, Button (primary, secondary, ghost, destructive), TextField and PasswordField, Tag, hairline Card with the top accent,
-  MessageCard, TopicRow, PageHeading, FormAlert, EmptyState, Tabs, Toggle, Dialog and bottom sheet, Busy, CodeBlock with copy.
-  A catalogue screen in debug builds shows every component in both themes, and screenshot tests pin them.
-- **L4** The web side of the same inventory (PLAN.md W9): one component per look, the same names.
+L1 to L3 are done: `design/LANGUAGE.md` holds the rules and the component inventory, `scripts/sync-tokens.mjs` writes
+`Tokens.kt` beside `tokens.css`, and the components live in `mobile/shared` (`dev.whsp.ui.components`), shown by the debug app's
+catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTest/screenshots`).
+
+- **L4** The web side of the same inventory (PLAN.md W9): one component per look, the same names. `design/LANGUAGE.md`
+  (Findings) lists where the web disagrees with itself; the owner picks a side for each.
+- **L5** The live dot as a component (`LiveStatus`) on both sides before the inbox (A4) needs it: the web has it only inside the
+  inbox page.
 
 ## Phase S: sync and push on the server
 
@@ -101,9 +128,10 @@ The app can only look like the website if the website's look is written down and
 
 ## Phase A: the Android app
 
-- **A1** `mobile/`: Compose Multiplatform, a shared module (UI, state, the cache) and `androidApp`; iOS targets declared only
-  (decision 7). `core` gains an Android target and passes `protocol/test-vectors.json` there too. The repo's checks run the
-  Android unit tests and lint; the quality bar is the same (detekt, ktlint, warnings as errors, sentence-named tests, no mocks).
+- **A1** `mobile/`: the skeleton is in (phase L): Compose Multiplatform, `mobile/shared` and `androidApp`, iOS targets declared
+  only (decision 7), included where an Android SDK is found, with ktlint, detekt (and compose-rules), Android lint and warnings
+  as errors in `scripts/lint.sh` and `scripts/check.sh`. Left: `core` gains an Android target and passes
+  `protocol/test-vectors.json` there too, and the shared module gains state and the cache.
 - **A2** Sign-in: email and password, the KDF on the phone with progress (PBKDF2 at 600,000 rounds can take seconds on a slow
   phone), the Keystore-wrapped session (decision 4), lock and sign-out, the web links for sign-up and recovery.
 - **A3** The cache and sync: SQLDelight for the ciphertext cache and cursor (it already runs the server and works on iOS), S1 on

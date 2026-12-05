@@ -1,0 +1,44 @@
+package dev.whsp.ui.components.text
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import com.composeunstyled.Text
+import dev.whsp.ui.components.brand.CursorText
+import dev.whsp.ui.theme.WhspTheme
+
+// `max-w-prose`: 65ch of Inter at 14 px, about 600 px.
+private val Prose = 600.dp
+
+/**
+ * A screen's heading with a blinking block cursor after it (`PageHeading.svelte`), [step] above it for a screen in parts, and
+ * [description] under it in Inter. The cursor stays with the last word, so it never wraps onto a line of its own.
+ */
+@Composable
+fun PageHeading(title: String, modifier: Modifier = Modifier, step: String? = null, description: String? = null) {
+    val colors = WhspTheme.colors
+    val type = WhspTheme.type
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
+        if (step != null) Text(step, style = type.caption, color = colors.fgMuted)
+        CursorText(
+            text = title,
+            style = type.heading,
+            color = colors.fgPrimary,
+            modifier =
+            Modifier.clearAndSetSemantics {
+                heading()
+                this.text = AnnotatedString(title)
+            },
+        )
+        if (description != null) {
+            Text(description, style = type.prose, color = colors.fgMuted, modifier = Modifier.widthIn(max = Prose))
+        }
+    }
+}

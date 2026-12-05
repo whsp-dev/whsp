@@ -1,0 +1,73 @@
+package dev.whsp.ui.components.message
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.composeunstyled.Icon
+import com.composeunstyled.Text
+import dev.whsp.ui.components.button.Button
+import dev.whsp.ui.components.button.ButtonSize
+import dev.whsp.ui.components.button.ButtonVariant
+import dev.whsp.ui.components.modifier.dashedFrame
+import dev.whsp.ui.icons.Lucide
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.message_action_unsafe
+import dev.whsp.ui.resources.message_open_link
+import dev.whsp.ui.theme.WhspTheme
+import org.jetbrains.compose.resources.stringResource
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MessageLinks(clickUrl: String?, actions: List<MessageAction>) {
+    val colors = WhspTheme.colors
+    val type = WhspTheme.type
+    val uri = LocalUriHandler.current
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
+        verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (clickUrl != null) {
+            if (isSafeLink(clickUrl)) {
+                Row(
+                    Modifier.clickable(role = Role.Button, onClickLabel = stringResource(Res.string.message_open_link)) { uri.openUri(clickUrl) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.one),
+                ) {
+                    Icon(Lucide.ExternalLink, contentDescription = null, tint = colors.fgPrimary, modifier = Modifier.size(SmallIcon))
+                    QuietLink(clickUrl)
+                }
+            } else {
+                Text(clickUrl, style = type.caption, color = colors.fgMuted)
+            }
+        }
+        actions.forEach { action ->
+            if (isSafeLink(action.url)) {
+                Button(
+                    text = action.label,
+                    onClick = { uri.openUri(action.url) },
+                    variant = ButtonVariant.Secondary,
+                    size = ButtonSize.Xs,
+                    icon = Lucide.ExternalLink,
+                )
+            } else {
+                Text(
+                    stringResource(Res.string.message_action_unsafe, action.label, action.url),
+                    style = type.caption,
+                    color = colors.fgMuted,
+                    modifier = Modifier.dashedFrame(colors.border).padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
+}

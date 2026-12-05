@@ -13,3 +13,5 @@ ktlint_code_style = intellij_idea
 max_line_length = 160
 # A blank line between every branch makes short `when` blocks longer without making them clearer.
 ktlint_standard_blank-line-between-when-conditions = disabled
+# Compose's convention: a @Composable that emits UI is named like a type (Button, MessageCard).
+ktlint_function_naming_ignore_when_annotated_with = Composable

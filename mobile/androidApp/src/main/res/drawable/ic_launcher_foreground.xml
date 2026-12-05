@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The whsp mark (design/logo/whsp-mark-dark.svg) centred in the adaptive icon's 108 dp, inside its 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.7"
+        android:scaleY="1.7"
+        android:translateX="27.225"
+        android:translateY="26.8">
+        <path
+            android:pathData="M4,9L9,23L14,11L19,21L23.5,14L27.5,18.5"
+            android:strokeWidth="2.5"
+            android:strokeMiterLimit="10">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#7322D045"
+                    android:endX="28"
+                    android:endY="0"
+                    android:startColor="#FF22D045"
+                    android:startX="4"
+                    android:startY="0"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>
