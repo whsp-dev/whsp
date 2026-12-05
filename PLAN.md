@@ -34,10 +34,10 @@ with the real CLI).
   an account yet; unregistering a topic deletes its messages in code).
 - [ ] **R5** `whsp-server` binds with `reuseAddress`: today a restart fails with `EADDRINUSE` while the last run's connections
   wait in TIME_WAIT (about 30 s on macOS).
-- [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp` (the CLI and `whsp-server`, with
-  `brew services`). Needs a licence, a version the binaries report (`whsp --version`), the GitHub repo, and
-  `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1. A
-  desktop app, if there is one, is the cask `whsp-app`, not `whsp`.
+- [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
+  packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
+  and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1.
+  A desktop app, if there is one, is the cask `whsp-app`, not `whsp`.
 
 ## Later
 
