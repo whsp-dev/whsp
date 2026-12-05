@@ -23,8 +23,10 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
+import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
 import kotlin.coroutines.cancellation.CancellationException
 
 internal val cliJson = Json {
@@ -72,26 +74,26 @@ fun HttpClientConfig<*>.configureWhsp() {
 
 /** The relay routes the CLI uses (docs/PROTOCOL.md §3). Refusals become [ServerRefusal], network failures [Unreachable]. */
 class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
-    suspend fun publish(topicId: String, envelope: PublishEnvelope): RelayMessage {
-        val answer = call {
-            http.post("${server.http}/v1/topics/$topicId") {
+    private val api = Api(http, server)
+
+    suspend fun publish(topicId: String, envelope: PublishEnvelope): RelayMessage = api.decode(
+        api.send {
+            post("${server.http}/v1/topics/$topicId") {
                 timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS }
                 setBody(TextContent(cliJson.encodeToString(envelope), ContentType.Application.Json))
-            }.answer()
-        }
-        return decode(answer)
-    }
+            }
+        },
+    )
 
     /** Stored messages after [since], oldest first. */
-    suspend fun history(topicId: String, since: String? = null): List<RelayMessage> {
-        val answer = call {
-            http.get("${server.http}/v1/topics/$topicId/messages") {
+    suspend fun history(topicId: String, since: String? = null): List<RelayMessage> = api.decode(
+        api.send {
+            get("${server.http}/v1/topics/$topicId/messages") {
                 timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS }
                 since?.let { parameter("since", it) }
-            }.answer()
-        }
-        return decode(answer)
-    }
+            }
+        },
+    )
 
     /**
      * Streams the topic: stored messages after [since], then live ones, each frame's text passed to [onFrame] until it returns false.
@@ -99,7 +101,7 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
      */
     suspend fun stream(topicId: String, since: String?, onOpen: () -> Unit, onFrame: suspend (String) -> Boolean): Boolean {
         var stopped = false
-        call {
+        api.call {
             http.webSocket("${server.ws}/v1/topics/$topicId/ws", request = { since?.let { parameter("since", it) } }) {
                 onOpen()
                 for (frame in incoming) {
@@ -113,8 +115,21 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
         }
         return stopped
     }
+}
 
-    private suspend fun <T> call(block: suspend () -> T): T = try {
+internal const val REQUEST_TIMEOUT_MS = 30_000L
+
+/** A server's answer to one request, read whole. */
+internal class Answer(val status: HttpStatusCode, val body: String)
+
+/** Requests to one whsp server: a failed connection becomes [Unreachable], a refusal [ServerRefusal], an answer decodes as JSON. */
+internal class Api(private val http: HttpClient, private val server: ServerUrl) {
+    suspend fun send(request: suspend HttpClient.() -> HttpResponse): Answer = call {
+        val response = http.request()
+        Answer(response.status, response.bodyAsText())
+    }
+
+    suspend fun <T> call(block: suspend () -> T): T = try {
         block()
     } catch (e: CancellationException) {
         throw e
@@ -126,16 +141,21 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
         throw Unreachable(server.http, networkReason(e)?.lines()?.first() ?: e::class.simpleName ?: "unknown error")
     }
 
-    private class Answer(val status: HttpStatusCode, val body: String)
-
-    private suspend fun HttpResponse.answer() = Answer(status, bodyAsText())
-
-    private inline fun <reified T> decode(answer: Answer): T {
+    /** Throws the refusal when [answer] is one. */
+    fun check(answer: Answer) {
         if (!answer.status.isSuccess()) throw refusal(answer.status.value, answer.body)
+    }
+
+    inline fun <reified T> decode(answer: Answer): T = decode(answer, serializer<T>())
+
+    fun <T> decode(answer: Answer, deserializer: DeserializationStrategy<T>): T {
+        check(answer)
         return try {
-            cliJson.decodeFromString<T>(answer.body)
+            cliJson.decodeFromString(deserializer, answer.body)
         } catch (e: SerializationException) {
-            throw Unreachable(server.http, "the answer isn't a whsp relay's (${e::class.simpleName})")
+            throw Unreachable(server.http, "the answer isn't a whsp server's (${e::class.simpleName})")
+        } catch (e: IllegalArgumentException) {
+            throw Unreachable(server.http, "the answer isn't a whsp server's (${e::class.simpleName})")
         }
     }
 
@@ -148,9 +168,5 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
             null
         }
         return ServerRefusal(status, error?.error, error?.message ?: "the server answered HTTP $status")
-    }
-
-    private companion object {
-        const val REQUEST_TIMEOUT_MS = 30_000L
     }
 }
