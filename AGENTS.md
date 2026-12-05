@@ -77,16 +77,17 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 - SvelteKit 2 with Svelte 5 runes, adapter-static (`200.html` is the fallback `whsp-server` gives `/app`), Tailwind v4 over
   `src/lib/styles/tokens.css`, shadcn-svelte on bits-ui, Lucide. `tokens.css` is written by `scripts/sync-tokens.mjs` from
   `design/tokens.json`: change the JSON and rerun it, never the CSS.
-- Checks: `cd web && npm run check` (svelte-check with warnings as errors, Prettier, ESLint type-aware strict, Vitest). A change to
-  anything a person sees or touches (a page, component, wording, label, focus, style) also runs `npm run e2e` (Playwright: Chromium
-  desktop and phone, and WebKit) before committing. `npx playwright install chromium webkit` once per machine.
+- Checks: `cd web && npm run check` (svelte-check with warnings as errors, Prettier, ESLint type-aware strict, Vitest: the `unit`
+  project in Node and the `browser` project, the crypto tests again in Chromium and WebKit). A change to anything a person sees or
+  touches (a page, component, wording, label, focus, style) also runs `npm run e2e` (Playwright: Chromium desktop and phone, and
+  WebKit) before committing. `npx playwright install chromium webkit` once per machine: both need it.
 - TypeScript `strict` with `noUncheckedIndexedAccess`; no `any`, no `@ts-ignore`, no non-null `!`. An ESLint disable carries a
   comment saying why. Prettier owns the formatting (`npm run fix`); don't hand-format against it.
 - Dependencies at exact versions (`.npmrc` has `save-exact`), `package-lock.json` committed, `npm ci` to install. Fonts come from
   `@fontsource-variable`: nothing loads from a CDN.
 - `src/lib/crypto/` uses `crypto.subtle` alone, no crypto library. It mirrors `core` and passes `protocol/test-vectors.json`, read
   from the repo root by `vectors.test.ts`; where WebCrypto's encodings differ from Kotlin's, the web converts, the vectors never do.
-  Its tests use the real WebCrypto, never a stand-in.
+  Its tests use the real WebCrypto, never a stand-in, and run in Node, Chromium and WebKit.
 - Unit tests: Vitest next to the code (`x.test.ts`), named as lower-case sentences without commas (`'later tailwind utilities win
   over earlier ones'`); no mocks. Browser tests in `web/e2e/`, served from `build/` the way `whsp-server` serves it.
 - Accessibility: every page has one `h1`, one `main`, and a name on every control (icon buttons get `aria-label`); `e2e/a11y.spec.ts`

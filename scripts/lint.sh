@@ -17,7 +17,8 @@ if [ $kotlin -ne 0 ] && ! grep -qE "Lint error|^e: |\.kt:[0-9]+" "$LOGS/lint.log
     grep -E "What went wrong" -A3 "$LOGS/lint.log"
 fi
 
-# The web app: typecheck, formatting, ESLint and the unit tests (`npm run check`); the browser tests are `npm run e2e`.
+# The web app: typecheck, formatting, ESLint and Vitest, the crypto in Chromium and WebKit included (`npm run check`); the page
+# tests are `npm run e2e`.
 web=0
 if [ -f web/package.json ]; then
     if [ -d web/node_modules ]; then

@@ -1,11 +1,33 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { playwright } from '@vitest/browser-playwright';
+import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
+	server: {
+		// The crypto tests read protocol/test-vectors.json from the repo root, which the browser tests fetch through Vite.
+		fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../protocol'] }
+	},
 	test: {
-		environment: 'node',
-		include: ['src/**/*.test.ts']
+		projects: [
+			{ extends: true, test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] } },
+			{
+				// The crypto again in real browsers: Node's WebCrypto is not the one people run it in.
+				extends: true,
+				test: {
+					name: 'browser',
+					include: ['src/lib/crypto/**/*.test.ts'],
+					browser: {
+						enabled: true,
+						provider: playwright(),
+						headless: true,
+						screenshotFailures: false,
+						instances: [{ browser: 'chromium' }, { browser: 'webkit' }]
+					}
+				}
+			}
+		]
 	}
 });

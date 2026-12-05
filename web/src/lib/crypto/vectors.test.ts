@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { encodeBase64Url } from './base64url';
 import {
@@ -24,10 +22,12 @@ import {
 	type TopicVault
 } from './index';
 import { encodeDeviceBundle, encodePayload, encodeVault } from './models';
+import vectorsJson from '../../../../protocol/test-vectors.json?raw';
 
 // protocol/test-vectors.json is the contract with Kotlin's core: written there (WHSP_UPDATE_VECTORS=1), read here from the repo root,
-// never copied. Ciphertexts use random keys and IVs, so they can only be opened, not reproduced; the plaintexts and every derived key
-// must match byte for byte, and so must the JSON this side would write for the same values.
+// never copied. It is imported as text, so the same file reaches Node and the browsers (the `browser` Vitest project runs this in
+// Chromium and WebKit). Ciphertexts use random keys and IVs, so they can only be opened, not reproduced; the plaintexts and every
+// derived key must match byte for byte, and so must the JSON this side would write for the same values.
 
 interface Vectors {
 	version: number;
@@ -50,9 +50,7 @@ interface Vectors {
 	pairing_vector: { user_code: string; keypair: PairingKeyPair; bundle: DeviceBundlePayload; sealed_bundle: string };
 }
 
-const vectors = JSON.parse(
-	readFileSync(join(import.meta.dirname, '../../../../protocol/test-vectors.json'), 'utf8')
-) as Vectors;
+const vectors = JSON.parse(vectorsJson) as Vectors;
 const { topic_vector: topic, account_vector: account, pairing_vector: pairing } = vectors;
 
 test('the vectors are protocol version 1', () => {

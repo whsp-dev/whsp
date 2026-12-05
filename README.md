@@ -65,10 +65,10 @@ Needs Node 24 or later.
 ```bash
 cd web
 npm ci                                  # exact versions from package-lock.json
-npx playwright install chromium webkit  # once per machine, for the browser tests
+npx playwright install chromium webkit  # once per machine: check and e2e both run browsers
 
 npm run dev     # http://localhost:5173
-npm run check   # svelte-check, Prettier, ESLint, Vitest (the crypto against protocol/test-vectors.json)
+npm run check   # svelte-check, Prettier, ESLint, Vitest (the crypto against protocol/test-vectors.json, in Node, Chromium and WebKit)
 npm run e2e     # build, then Playwright on Chromium (desktop and phone) and WebKit, axe included
 npm run fix     # Prettier and ESLint rewrite what they can
 npm run build   # static site in web/build
