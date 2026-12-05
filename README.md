@@ -89,7 +89,8 @@ elsewhere. Start the server in another terminal as in [Run Relay & CLI Locally](
 on a scratch folder.
 
 `npm run e2e` runs the site's pages against `build/` and the app's (`e2e/app/`) against a real `whsp-server` it starts on
-`127.0.0.1:4174` with a temporary data directory, building the release binary first when the sources are newer. Two runs less
+`127.0.0.1:4174` with a temporary data directory, building the release binary first when the sources are newer. On macOS arm64
+it also links the release `whsp` CLI the same way and signs it in through `/app/pair` (`e2e/app/cli-login.spec.ts`). Two runs less
 than about 30 s apart can fail with `EADDRINUSE` until the server binds with `reuseAddress` (PLAN.md R5).
 
 ---

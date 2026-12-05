@@ -8,7 +8,8 @@ commit as the work; `git log` is the record of what's finished.
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
 pairing, static serving, topics registered to accounts), the CLI (`login`, `logout`, `whoami`, `topics`, and `pub` and `sub`
 by name or by one topic's key), lint and test tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node,
-Chromium and WebKit), `/app`'s accounts, recovery and topics, and `/app/pair`, which approves `whsp login`.
+Chromium and WebKit), `/app`'s accounts, recovery and topics, and `/app/pair`, which approves `whsp login` (tested end to end
+with the real CLI).
 
 ### API: settle what clients read, before they're written
 
@@ -20,8 +21,6 @@ Chromium and WebKit), `/app`'s accounts, recovery and topics, and `/app/pair`, w
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
 - [ ] **W4** `/app`, the rest: the live stream of a vault's topics, desktop notifications, a test alert, key rotation and `⌘K`
   (accounts, recovery, and topics registered to the account are done).
-- [ ] **W6** End to end: `whsp-server` serving `web/build`, the CLI signing in through it (its tests play the browser with `core`
-  today).
 
 ### Release readiness
 
