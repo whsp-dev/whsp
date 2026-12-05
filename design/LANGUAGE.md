@@ -1,0 +1,250 @@
+# whsp's design language: "Precision Terminal"
+
+The rules every whsp client follows, in one place: the website and web app (`web/`) and the Android app (`mobile/`). They're
+written from what the web ships today (`web/src/lib/components/`, `web/src/app.css`, `design/tokens.json`), measured, not taken
+from a prototype in `design/`. Where the web disagrees with itself, this file doesn't pick a side: it lists the disagreement under
+[Findings](#findings-for-the-owner) for the owner to decide (PLAN.md W9, MOBILE.md L4).
+
+The look: sharp and terminal-like, not rounded SaaS. Square corners, 1 px hairlines, a phosphor green accent used sparingly, mono
+type for everything the product says and a quiet sans for what people write.
+
+## Where the values live
+
+- **`design/tokens.json`** holds every value both clients share: colours for both themes, the priority colours, geometry, the
+  type scale, tracking, weights and the spacing unit.
+- **`node scripts/sync-tokens.mjs`** writes it out for both: `web/src/lib/styles/tokens.css` (CSS variables, and the type and
+  spacing scale as Tailwind theme variables, so `text-sm` and `p-3` come from the JSON) and
+  `mobile/shared/src/commonMain/kotlin/dev/whsp/ui/theme/Tokens.kt`. Neither output is edited by hand; `--check` fails when one
+  is out of date, and `scripts/lint.sh` runs it.
+- **`node scripts/sync-icons.mjs`** writes the Lucide icons the app uses as Compose `ImageVector`s, from the same `@lucide/svelte`
+  package the web ships.
+- The app reads everything through `WhspTheme` (`mobile/shared/.../theme/WhspTheme.kt`): `WhspTheme.colors`, `.type`,
+  `.spacing`, `.geometry`. A CSS pixel is a dp, a rem is 16 of them, and text sizes are sp.
+
+## Colour
+
+| Token (`tokens.json`) | CSS variable / Tailwind | Compose (`WhspTheme.colors.`) | Dark | Paper light | For |
+| --- | --- | --- | --- | --- | --- |
+| `bgCanvas` | `--bg-canvas` / `bg-canvas` | `bgCanvas` | `#030604` | `#f3f6f3` | The page behind everything |
+| `bgSurface` | `--bg-surface` / `bg-surface` | `bgSurface` | `#09110c` | `#ffffff` | Cards, outline buttons |
+| `bgElevated` | `--bg-elevated` / `bg-elevated` | `bgElevated` | `#0f1b13` | `#ebf0ec` | Dialogs, sheets, picked toggles, tag chips |
+| `bgSubtle` | `--bg-subtle` / `bg-subtle` | `bgSubtle` | `#060b08` | `#e4ebe5` | Wells: inputs, keys, code |
+| `fgPrimary` | `--fg-primary` / `text-fg` | `fgPrimary` | `#e8f0ea` | `#0a140d` | Text |
+| `fgMuted` | `--fg-muted` / `text-fg-muted` | `fgMuted` | `#8ca192` | `#3f5245` | Labels, meta, prose under headings |
+| `fgSubtle` | `--fg-subtle` / `text-fg-subtle` | `fgSubtle` | `#5c7062` | `#637869` | The quietest icons |
+| `border` | `--border-hairline` / `border-hairline` | `border` | `#182b1f` | `#c5d3c8` | Every hairline |
+| `borderStrong` | `--border-strong` / `border-hairline-strong` | `borderStrong` | `#274532` | `#9ab09f` | Inputs, outline buttons, a card's top rule at rest |
+| `accent` | `--accent-phosphor` / `phosphor` | `accent` | `#22d045` | `#0b5e26` | The one accent: primary buttons, the rule, the cursor, focus |
+| `accentHover` | `--accent-hover` / `phosphor-hover` | `accentHover` | `#33e056` | `#08471c` | A primary button under a pointer or finger |
+| `accentFg` | `--accent-fg` / `phosphor-fg` | `accentFg` | `#021206` | `#f5faf6` | Text on the accent |
+| `accentMuted` | `--accent-muted` / `phosphor-muted` | `accentMuted` | `#0d2b15` | `#d9ecdf` | A live topic's badge, a switch that's on |
+| `danger` | `--danger-color` / `danger` | `danger` | `#ef4444` | `#b91c1c` | Refusals, destructive actions, failure |
+| `warning` | `--warning-color` / `warning` | `warning` | `#f59e0b` | `#b45309` | Something to fix elsewhere, a weak password |
+
+**Priority** (`priority`, CSS `--prio-1` to `--prio-5`, Compose `prio1` to `prio5`): min and low are the subtle and muted greys,
+default is the accent, high is warning and max is danger. A message's 2 px start rule takes its priority's colour, except the
+default, which takes the strong hairline so an ordinary inbox isn't a wall of green.
+
+**Tints** are the token at a fixed alpha, never a new colour: a danger alert is `danger` at 60 % for its border on `danger` at
+10 %; a `now` tag's border is the accent at 60 %; a live topic badge's border is the accent at 40 %; the dialog scrim is black at
+70 %.
+
+## Themes
+
+- **The system's theme by default, dark when it gives none**; light or dark when picked (the three-way `ThemeToggle`). The web
+  remembers the pick in `localStorage` `whsp.theme`; the app will keep it in its settings (A7).
+- **Dark** is a near-black green canvas with phosphor green. **Paper light** is a pale green-grey canvas, white surfaces and a
+  deep green ink at 7:1 contrast, with no glow.
+- Both pass WCAG 2.2 AA in every component (the web's axe checks); the light accent is chosen for AAA on text.
+
+## Type
+
+Two families, both bundled (the web from `@fontsource-variable`, the app from the fonts' own releases with their SIL Open Font
+Licences in `mobile/shared/src/commonMain/composeResources/files/licences/`):
+
+- **JetBrains Mono** for the product's own voice: chrome, headings, controls, labels, keys, tags, code. The page's base font.
+  Ligatures are off in code, keys and commands (`code`, `kbd`, `pre`, `samp` on the web; `type.key` and `type.code` in the app),
+  so `--pub` reads as two hyphens.
+- **Inter** for what people write and for prose: message titles and bodies, the sentence under a heading, alerts, empty states,
+  dialog text.
+
+The scale (`text` in the tokens; Tailwind's names, the app's `WhspTextScale`):
+
+| Step | Size / line height | Compose |
+| --- | --- | --- |
+| `xs` | 12 / 16 | `xs` |
+| `sm` | 14 / 20 | `sm` |
+| `base` | 16 / 24 | `base` |
+| `lg` | 18 / 28 | `lg` |
+| `xl` | 20 / 28 | `xl` |
+| `2xl` | 24 / 32 | `xl2` |
+| `3xl` | 30 / 36 | `xl3` |
+
+Weights 400, 500 (`medium`, controls and labels) and 600 (`semibold`, headings and names). Tracking: `tight` −0.025em for headings
+and the logo, `wide` 0.025em for buttons and labels, `widest` 0.1em for capitalised section labels. `relaxed` (1.625) is prose's
+line height.
+
+The styles, by what they're for (`WhspTheme.type.`, and the web classes they match):
+
+| Style | Web | For |
+| --- | --- | --- |
+| `heading` | `text-2xl font-semibold tracking-tight` (`text-3xl` from 640 px) | A page's `h1`, with the cursor |
+| `title` | `text-base font-semibold` | A card's name (a topic) |
+| `strong` | `text-sm font-semibold` | The first line of an empty state or dialog; the logo |
+| `small` | `text-sm` | Field text, list text |
+| `button` / `buttonSmall` / `buttonXs` | `text-sm` / `0.8rem` / `text-xs`, `font-medium tracking-wide` | Buttons by size |
+| `label` | `text-xs font-medium tracking-wide leading-none` | A field's label |
+| `caption` | `text-xs` | Meta, times, steps, statuses, tabs |
+| `overline` | `text-xs tracking-widest uppercase` | Section labels (`Messages 3`, `TOPIC ID`) |
+| `prose` | `font-sans text-sm leading-relaxed` | The sentence under a heading, at most 65ch wide |
+| `sentence` | `font-sans text-sm` | Alerts, empty states, dialog text |
+| `messageTitle` / `messageBody` | `font-sans text-sm` (`font-semibold` for the title) | A message |
+| `key` / `code` | `text-xs` (`leading-relaxed` for code), no ligatures | Keys, ids, commands |
+
+Line height is CSS's: half the leading above the line and half below, never trimmed (the app sets `LineHeightStyle` to match).
+
+## Space and size
+
+- **One unit, 4 px** (`spacing`), Tailwind's scale: `p-3` is 12 px, `WhspSpacing.three` in the app. Steps in use: 0.5, 1, 1.5, 2,
+  3, 4, 5, 6, 8, 10, 14.
+- **Recurring insides:** a card's body `p-4` (`p-5` from 640 px); a card's label strip and a well's text `px-3 py-2` / `px-4 py-2`;
+  a message `px-4 py-3`; an empty state `p-6`; a dialog `p-5`. Gaps: 8 between a label and its field, 12 inside a message and
+  under a heading, 16 between a dialog's parts.
+- **Control heights:** buttons 24 (`xs`), 32 (`sm`), 36 (default, the inputs' height so a field and its button line up) and 40
+  (`lg`); icon buttons 24, 32 and 36; inputs 36; tabs 30; theme toggle cells 28.
+- **The page:** the web's content is `max-w-5xl px-4` (1024 px, 16 px gutters), the header 56 px; the app's screens keep the
+  16 px gutter.
+- **Touch (app only):** a control keeps its web size and spacing on screen, and its touch area reaches 48 dp, as Android and Apple
+  ask: Compose widens a smaller control's touch area itself, to the nearest control where two meet. A control that is a line of
+  its own (a toggle's row, a tab) also reserves the 48 dp in the layout (`touchTarget()`).
+
+## Lines, frames and the accent
+
+- **0 px corners everywhere** (`radius`). No shadows, no gradients except the logo's fade, no `backdrop-filter` on anything that
+  scrolls, no ripple on Android.
+- **Hairlines are 1 px** (`borderWidth`), drawn inside the box (`border-box`). A dash is 3 px on, 2 px off, as Chromium draws
+  `border-dashed` (WebKit leaves 3 px gaps). Solid for a frame's outside; **dashed** for a
+  frame's inner dividers (a card's label strip, its footer), for empty states and for things that don't work (a muted topic, a
+  planned tag, an unsafe link).
+- **The 2 px accent** (`accentWidth`) is the one emphasis a frame has:
+  - a card's **top rule**: phosphor when active, the strong hairline at rest; the web's topic card lights it on hover and focus;
+  - a dialog's top rule in **danger** for a destructive question;
+  - a message's **start rule** in its priority's colour;
+  - the **underline** of the picked tab and the current header link;
+  - the **inset top rule** of an outline button under a pointer.
+- **The dot grid** (22 px, the hairline colour, fading out down the page) sits behind the web app's top. The app leaves it out:
+  on a phone it fights the content.
+
+## States
+
+| State | Web | App |
+| --- | --- | --- |
+| Rest | As above | The same |
+| Hover | Primary: `accentHover`. Outline: the inset 2 px phosphor top rule. Ghost: `bgSubtle` (50 % in dark). Destructive: danger at 85 %. Tabs and links: text to `fgPrimary`. | A pointer (a mouse on a tablet or Chromebook) gets the same |
+| Pressed | `translate-y-px`: the button drops 1 px | The hover look and the 1 dp drop: on a phone, a press is the only hover there is |
+| Focus | A ring just outside: 1 px phosphor on fields, tabs (inset), links and toggles; 3 px phosphor at 50 % on buttons, whose border turns phosphor too | The same rings, drawn only for keyboard or switch focus, never on a tap (`FocusRingIndication`). A focused field: phosphor border plus the 1 px ring |
+| Disabled | 50 % opacity, no pointer events | 50 % opacity, no clicks |
+| Busy | A spinner in place of the icon, `aria-disabled` so the button keeps focus; a `role="status"` line with a spinner and a sentence (`Busy`) | `Button(busy = true)`, `Busy`; the line is a polite live region |
+| Error | The field's border in danger (`aria-invalid`); the sentence in a `FormAlert` under the form, read out at once | `TextField(isError = true)`; `FormAlert` is an assertive live region |
+| Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted` |
+
+## Motion
+
+Nothing moves unless it means something, and nothing moves at all for a reader who asked for less (the web's `motion-safe`, the
+app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Motion").
+
+- **The cursor** blinks: a block half an em wide and 0.9em tall, 0.1em below the baseline, on for 0.55 s and off for 0.55 s
+  (`steps(1)`, 1.1 s). After a heading it sits 4 px from the last word and wraps with it. With less motion it stays on.
+- **The live dot** (the inbox's connection status): an 8 px square. Live: a steady phosphor dot with a halo that grows and fades
+  every 2 s (`animate-ping`). Connecting or reconnecting: the dot itself pulses in warning (`animate-pulse`). Failed: a still
+  danger dot. With less motion, all three hold still. The app gets it with the inbox (A4).
+- **The spinner** (Lucide `loader-circle`) turns once a second, linearly.
+- **Dialogs** fade in and out over 150 ms, scrim and panel together; a sheet slides up from the bottom edge.
+- **Colour changes** on a card's rule take 300 ms; the inbox badge zooms in. Nothing else is animated.
+
+## Icons
+
+- **Lucide**, the same version on both sides (`@lucide/svelte` 1.88.0), at a **1.5 px stroke** on its 24-unit grid with round
+  caps and joins: 1 px at 16 px. The app's are generated from the web's package (`scripts/sync-icons.mjs`), never drawn by hand.
+- Sizes: 16 px in default buttons and alerts, 14 px in small buttons, tabs, chips and meta, 12 px in extra-small buttons.
+- Colour is the text's (`currentColor`; the app tints with the content colour). An icon beside text is hidden from screen readers;
+  an icon alone names its action (`aria-label`, the app's `label`), naming the subject too: "Delete alerts", not "Delete".
+
+## Voice
+
+From the copy the web ships (`web/src/lib/app/messages.ts`, the pages). The app's copy is all in
+`mobile/shared/src/commonMain/composeResources/values/strings.xml`, ready for translation; none is in its Kotlin.
+
+- **Plain sentences, in the second person**, saying what happens and where: "Its keys leave your vault on every device." No
+  marketing, no exclamation marks, no emoji.
+- **A refusal says what happened, then what to do**: "That email and password don’t match an account.", "There’s already an
+  account with this email. Sign in instead." Never blame the reader, never a raw error code.
+- **Progress is the present continuous with an ellipsis**: "Opening your messages…", "Checking the code with the server…".
+- **Buttons are verbs, specific to what they do**: "Delete topic", "Keep it", "Retry now", "Reveal secret key", "Send a test
+  message". A destructive question names its subject: "Delete “alerts”?".
+- **Sentence case** everywhere; capitals only through the `overline` style. Meta is lower case and joined with a middle dot:
+  "added 4 Dec 2026 · muted".
+- **Typography:** curly quotes and apostrophes (’ “ ”), a real ellipsis (…), and `whsp` always lower case.
+- **Empty states teach**: they say where things come from and give the command to try (`whsp pub alerts "backup finished"`).
+- **A tag is a status, never a date**: "works today", "coming soon", "planned".
+
+## Components
+
+One look, one component, on both sides with the same name where one exists. The app's are in
+`mobile/shared/src/commonMain/kotlin/dev/whsp/ui/components/`, built on compose-unstyled (behaviour and accessibility, no looks),
+and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`), which the screenshot tests pin.
+
+| Component | Web | Compose | Notes |
+| --- | --- | --- | --- |
+| Logo | `app/Logo.svelte` | `brand/Logo.kt`, `brand/LogoMark.kt` | Master files in `design/logo/`; the app icon is the same mark |
+| Cursor | `app/Cursor.svelte` | `brand/Cursor.kt`, `brand/CursorInlineContent.kt` | |
+| Button | `ui/button/button.svelte` | `button/Button.kt`, `button/IconButton.kt` (with `ButtonVariant`, `ButtonSize`, `IconButtonSize`) | Primary is the web's `default`, Secondary its `outline` |
+| Text field | `ui/input/input.svelte` with `ui/label/label.svelte` | `field/TextField.kt` | State-based (`TextFieldState`) |
+| Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none. No strength meter yet (sign-up stays on the web) |
+| Tag | `site/Tag.svelte`; the chips in `app/MessageCard.svelte` | `text/Tag.kt` with `TagTone` | One component for the three chip looks |
+| Card | `app/Panel.svelte` | `surface/Card.kt` | |
+| Message card | `app/MessageCard.svelte` | `message/MessageCard.kt` (with `PriorityLabel`, `MessageLinks`) | |
+| Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5) |
+| Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
+| Form alert | `app/FormAlert.svelte` | `feedback/FormAlert.kt` with `AlertTone` | |
+| Empty state | Inline in `routes/app/+page.svelte` (`inbox-empty`) | `feedback/EmptyState.kt` | |
+| Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |
+| Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
+| Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
+| Dialog | `ui/alert-dialog/` | `overlay/Dialog.kt`, `overlay/DialogPanelContent.kt` | |
+| Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
+| Busy | `app/Busy.svelte` | `feedback/Busy.kt`, `feedback/Spinner.kt` | |
+| Copy button | `app/CopyButton.svelte` | `code/CopyButton.kt` | |
+| Key field | `app/KeyField.svelte` | `code/KeyField.kt` | |
+| Code block | `site/CodeBlock.svelte` | `code/CodeBlock.kt` | |
+| Section | `site/Section.svelte` | None | The landing page's band; no app twin |
+
+## Findings for the owner
+
+Where the shipped web disagrees with itself or with this file. None is fixed here; each is for W9 (the web side of the inventory).
+The app matches each component's web twin as it is today.
+
+1. **Two focus rings.** Fields, tabs, links and toggles use `ring-1 ring-phosphor` (13 places); buttons use shadcn's `ring-3
+   ring-ring/50` and turn their border phosphor (3 places plus the base class); the logo uses `ring-3 ring-ring/50` too. Pick one
+   width and alpha.
+2. **Two names for the same colours.** `text-fg` (39 uses) and `text-foreground` (9), `border-hairline` (62) and `border-border`,
+   `bg-phosphor` (7) and `bg-primary` (2): whsp's names and shadcn's both point at the same tokens. Settle on whsp's.
+3. **Unused button variants.** `secondary` and `link` exist in `ui/button` but nothing uses them; `outline` does the secondary
+   job (14 uses). The app calls it Secondary.
+4. **Three chip looks.** The site's `Tag` (`text-fg-muted`), a message's topic chip (`text-fg`) and a message's tags (`bg-elevated
+   text-fg-muted`) share their box but not their colours, and only the first is a component. The app has one `Tag` with tones;
+   the web could too.
+5. **Alerts copied inline.** The inbox repeats `FormAlert`'s classes for its "refused the live connection" notice, and has a
+   warning version (`border-warning/60 bg-warning/10`) and a dashed reconnecting banner that aren't components.
+6. **Empty states aren't a component.** The inbox's three empty blocks differ: `gap-2` or `gap-3`, a `<p>` or a `grid`, a
+   `pre` with its own classes for the command (`bg-canvas`, `overflow-x-auto`) where the site's `CodeBlock` wraps instead.
+7. **Section labels vs field labels.** Capitalised labels use `tracking-widest` (12 places); field labels use `tracking-wide
+   font-medium`. Fine as two styles, but neither is a component: `overline` in the app.
+8. **Spacing from the breakpoint.** `Panel` is `p-4 sm:p-5` and headings `text-2xl sm:text-3xl`; the app takes the phone's values.
+   Decide whether tablets get the larger ones.
+9. **The 2 px accent isn't a token on the web.** It's `border-t-2` / `border-l-2` / `border-b-2` / an inset shadow by hand in
+   each component. `tokens.json` now has `accentWidth` (`--accent-width`), which nothing on the web reads yet.
+10. **No switch.** The web has no on/off control; the app's `Toggle` is new. If the web gets one (notification settings), it
+    should match.
+11. **The `select` in the inbox filter** is styled inline (`h-8 border-hairline-strong bg-subtle`), not a component.
+12. **The live dot** lives only in the inbox page; it should be a component (`LiveStatus`) before the app's inbox (A4) copies it.
