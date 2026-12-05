@@ -1,0 +1,74 @@
+import { ApiError } from '$lib/api/client';
+import { WhspCryptoError } from '$lib/crypto';
+import { TOPIC_NAME_MAX, VaultEditError, type TopicNameProblem } from './vault';
+
+// What the app tells a person when something is refused. It goes by the server's `error` code (docs/PROTOCOL.md, Errors) and the
+// status, never by the server's `message`, which is for people reading logs and may change.
+
+/** What the person was doing, which decides what a key that won't open means. */
+export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault';
+
+export function topicNameMessage(problem: TopicNameProblem): string {
+	switch (problem) {
+		case 'blank':
+			return 'Give the topic a name.';
+		case 'too_long':
+			return `Keep the name to ${TOPIC_NAME_MAX} characters.`;
+		case 'taken':
+			return 'You already have a topic with that name.';
+	}
+}
+
+export function errorMessage(error: unknown, doing: Doing): string {
+	if (error instanceof VaultEditError) return topicNameMessage(error.problem);
+	if (error instanceof WhspCryptoError) {
+		return doing === 'recover'
+			? 'That isn’t a whsp recovery key: it starts with whsp_rec_ and runs 52 characters.'
+			: 'Your vault couldn’t be decrypted on this device.';
+	}
+	if (!(error instanceof ApiError)) return 'Something went wrong here. Reload the page and try again.';
+	switch (error.code) {
+		case 'invalid_credentials':
+			return 'That email and password don’t match an account.';
+		case 'invalid_recovery_key':
+			return 'That email and recovery key don’t match an account.';
+		case 'email_taken':
+			return 'There’s already an account with this email. Sign in instead.';
+		case 'bad_email':
+			return 'That doesn’t look like an email address.';
+		case 'signup_closed':
+			return 'Sign-up is closed on this server.';
+		case 'captcha_failed':
+			return 'The human check didn’t pass. Try it again.';
+		case 'captcha_unavailable':
+			return 'The human check can’t be reached right now. Try again in a minute.';
+		case 'invalid_token':
+			return 'Your session has ended. Sign in again.';
+		case 'vault_conflict':
+			return 'Your topics kept changing on another device. Try again.';
+		case 'payload_too_large':
+			return 'Your vault is too large to save.';
+		case 'rate_limited':
+			return error.retryAfterSeconds === null
+				? 'Too many attempts. Wait a moment and try again.'
+				: `Too many attempts. Try again in ${waitFor(error.retryAfterSeconds)}.`;
+		case 'unreachable':
+			return 'The server can’t be reached. Check your connection and try again.';
+		case 'bad_response':
+			return 'The server sent an answer this app doesn’t understand.';
+		default:
+			return byStatus(error);
+	}
+}
+
+/** A code this app doesn't know yet: the status family says enough. */
+function byStatus(error: ApiError): string {
+	const request = error.requestId === null ? '' : ` (request ${error.requestId})`;
+	if (error.status >= 500) return `The server ran into a problem${request}. Try again shortly.`;
+	return `The server refused this: ${error.code}${request}.`;
+}
+
+function waitFor(seconds: number): string {
+	if (seconds < 90) return `${Math.max(1, Math.ceil(seconds))} s`;
+	return `${Math.ceil(seconds / 60)} min`;
+}

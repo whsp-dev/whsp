@@ -1,0 +1,327 @@
+import { ApiError, type ApiClient, type AuthSession } from '$lib/api/client';
+import {
+	decryptVault,
+	deriveMasterKeys,
+	deriveRecoveryKeys,
+	encryptVault,
+	generateRecoveryKey,
+	generateTopicKeyPair,
+	generateVaultDataKey,
+	normalizeEmail,
+	unwrapVaultDataKey,
+	wrapVaultDataKey,
+	WhspProtocol,
+	type Bytes,
+	type TopicVault
+} from '$lib/crypto';
+import { addTopic, removeTopic, renameTopic } from './vault';
+
+// The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
+// IndexedDB or a cookie (docs/ARCHITECTURE.md, Security model). A reload forgets them, and the app asks for the password again; only
+// the email is remembered, so that screen can say whose vault it unlocks.
+
+export type SessionStatus = 'signed-out' | 'locked' | 'unlocked';
+
+/** Where the email is remembered between page loads. It holds nothing secret. */
+export interface EmailMemory {
+	get(): string | null;
+	set(email: string): void;
+	clear(): void;
+}
+
+export interface SessionOptions {
+	api: ApiClient;
+	remembered: EmailMemory;
+	now?: () => number;
+	/** PBKDF2 rounds. Only a test changes it, to run faster; the server can't tell, the account just needs the same number. */
+	iterations?: number;
+}
+
+/** What a recovery key opened (step one of recovery), kept until a new password is chosen. */
+export interface RecoveryTicket {
+	readonly email: string;
+	readonly recoveryAuthKey: string;
+	readonly vaultDataKey: Bytes;
+	readonly encryptedVault: string;
+}
+
+/** How many times a save re-reads the vault after `409 vault_conflict` before it gives up. */
+export const SAVE_ATTEMPTS = 5;
+
+interface Secrets {
+	token: string;
+	vaultDataKey: Bytes;
+	revision: number;
+}
+
+export class Session {
+	status = $state<SessionStatus>('signed-out');
+	/** The account's email: shown when locked, and what a sign-in starts from. */
+	email = $state<string | null>(null);
+	/** The decrypted vault while unlocked; each save replaces it whole. */
+	vault = $state.raw<TopicVault | null>(null);
+	/** Set when the server ended the session (the token was revoked, say by a recovery elsewhere), until the next sign-in. */
+	expired = $state(false);
+
+	#secrets: Secrets | null = null;
+	#saves: Promise<unknown> = Promise.resolve();
+	readonly #api: ApiClient;
+	readonly #remembered: EmailMemory;
+	readonly #now: () => number;
+	readonly #iterations: number;
+
+	constructor(options: SessionOptions) {
+		this.#api = options.api;
+		this.#remembered = options.remembered;
+		this.#now = options.now ?? Date.now;
+		this.#iterations = options.iterations ?? WhspProtocol.PBKDF2_ITERATIONS;
+		const email = this.#remembered.get();
+		if (email !== null) {
+			this.email = email;
+			this.status = 'locked';
+		}
+	}
+
+	/** Makes the account and its empty vault, signs in, and gives the recovery key, which the person must keep: it isn't stored. */
+	async signUp(email: string, password: string, turnstileToken: string | null): Promise<string> {
+		const master = await deriveMasterKeys(email, password, this.#iterations);
+		const recoveryKey = generateRecoveryKey();
+		const recovery = await deriveRecoveryKeys(recoveryKey);
+		const vaultDataKey = generateVaultDataKey();
+		const vault: TopicVault = { version: WhspProtocol.VERSION, updated_at_ms: this.#now(), topics: [] };
+		const response = await this.#api.signup({
+			email: normalizeEmail(email),
+			auth_key: master.authKey,
+			recovery_auth_key: recovery.recoveryAuthKey,
+			encrypted_vault: await encryptVault(vaultDataKey, vault),
+			password_wrapped_key: await wrapVaultDataKey(master.passwordUnlockKey, vaultDataKey, 'password'),
+			recovery_wrapped_key: await wrapVaultDataKey(recovery.recoveryUnlockKey, vaultDataKey, 'recovery'),
+			turnstile_token: turnstileToken
+		});
+		this.#open(response, vaultDataKey, vault);
+		return recoveryKey;
+	}
+
+	async signIn(email: string, password: string): Promise<void> {
+		const master = await deriveMasterKeys(email, password, this.#iterations);
+		const response = await this.#api.login(normalizeEmail(email), master.authKey);
+		const opened = await this.#unlock(response, () =>
+			unwrapVaultDataKey(master.passwordUnlockKey, response.vault.password_wrapped_key, 'password')
+		);
+		this.#open(response, opened.vaultDataKey, opened.vault);
+	}
+
+	/** Step one of recovery: proves [recoveryKey] to the server and opens the vault with it. Nothing changes yet. */
+	async startRecovery(email: string, recoveryKey: string): Promise<RecoveryTicket> {
+		const keys = await deriveRecoveryKeys(recoveryKey);
+		const challenge = await this.#api.recoverChallenge(normalizeEmail(email), keys.recoveryAuthKey);
+		const vaultDataKey = await unwrapVaultDataKey(
+			keys.recoveryUnlockKey,
+			challenge.vault.recovery_wrapped_key,
+			'recovery'
+		);
+		await decryptVault(vaultDataKey, challenge.vault.encrypted_vault);
+		return {
+			email: challenge.email,
+			recoveryAuthKey: keys.recoveryAuthKey,
+			vaultDataKey,
+			encryptedVault: challenge.vault.encrypted_vault
+		};
+	}
+
+	/**
+	 * Step two: wraps the same `vault_data_key` under [newPassword] and a new recovery key, and has the server swap both verifiers
+	 * and wrapped keys at once, ending every other session. Signs in, and gives the new recovery key; the old one stops working.
+	 */
+	async finishRecovery(ticket: RecoveryTicket, newPassword: string): Promise<string> {
+		const master = await deriveMasterKeys(ticket.email, newPassword, this.#iterations);
+		const recoveryKey = generateRecoveryKey();
+		const recovery = await deriveRecoveryKeys(recoveryKey);
+		const response = await this.#api.recoverComplete({
+			email: ticket.email,
+			recovery_auth_key: ticket.recoveryAuthKey,
+			new_auth_key: master.authKey,
+			new_recovery_auth_key: recovery.recoveryAuthKey,
+			// The vault as the challenge gave it: the data key doesn't change, so neither does its ciphertext.
+			encrypted_vault: ticket.encryptedVault,
+			new_password_wrapped_key: await wrapVaultDataKey(master.passwordUnlockKey, ticket.vaultDataKey, 'password'),
+			new_recovery_wrapped_key: await wrapVaultDataKey(recovery.recoveryUnlockKey, ticket.vaultDataKey, 'recovery')
+		});
+		const vaultDataKey = ticket.vaultDataKey.slice();
+		const vault = await decryptVault(vaultDataKey, response.vault.encrypted_vault);
+		this.#open(response, vaultDataKey, vault);
+		return recoveryKey;
+	}
+
+	/** Forgets the keys and the email here, then revokes the token on the server. */
+	async signOut(): Promise<void> {
+		const token = this.#secrets?.token;
+		this.#close('signed-out');
+		this.#remembered.clear();
+		this.email = null;
+		if (token === undefined) return;
+		try {
+			await this.#api.logout(token);
+		} catch {
+			// The token is already gone from this page, which was the only place that had it; a server that can't be reached now
+			// keeps a session nobody can use.
+		}
+	}
+
+	/** From the lock screen: forget the remembered email, to sign in as someone else. */
+	forgetEmail(): void {
+		this.#remembered.clear();
+		this.email = null;
+		this.expired = false;
+		if (this.status === 'locked') this.status = 'signed-out';
+	}
+
+	async addTopic(name: string): Promise<void> {
+		// The keys are made once, before the save, so a retry after a conflict adds the same topic.
+		const keys = await generateTopicKeyPair();
+		await this.#edit((vault) => addTopic(vault, name, keys, this.#now()));
+	}
+
+	async renameTopic(topicId: string, name: string): Promise<void> {
+		await this.#edit((vault) => renameTopic(vault, topicId, name));
+	}
+
+	async deleteTopic(topicId: string): Promise<void> {
+		await this.#edit((vault) => removeTopic(vault, topicId));
+	}
+
+	/** Saves edits one at a time, so two quick ones don't race each other to the same revision. */
+	#edit(change: (vault: TopicVault) => TopicVault): Promise<void> {
+		const save = this.#saves.then(() => this.#save(change));
+		this.#saves = save.catch(() => undefined);
+		return save;
+	}
+
+	/** Applies [change] and saves with `expected_revision`; on `409 vault_conflict`, re-reads the vault and applies it again. */
+	async #save(change: (vault: TopicVault) => TopicVault): Promise<void> {
+		for (let attempt = 1; ; attempt++) {
+			const secrets = this.#requireOpen();
+			const current = this.vault;
+			if (current === null) throw new Error('No vault is open');
+			const changed = change(current);
+			if (changed === current) return;
+			const next = { ...changed, updated_at_ms: this.#now() };
+			try {
+				const encrypted = await encryptVault(secrets.vaultDataKey, next);
+				const record = await this.#api.putVault(secrets.token, secrets.revision, encrypted);
+				if (this.#secrets !== secrets) return;
+				secrets.revision = record.revision;
+				this.vault = next;
+				return;
+			} catch (error) {
+				if (error instanceof ApiError && error.code === 'vault_conflict' && attempt < SAVE_ATTEMPTS) {
+					await this.#reload(secrets);
+					continue;
+				}
+				this.#refused(error);
+				throw error;
+			}
+		}
+	}
+
+	async #reload(secrets: Secrets): Promise<void> {
+		try {
+			const record = await this.#api.vault(secrets.token);
+			const vault = await decryptVault(secrets.vaultDataKey, record.encrypted_vault);
+			if (this.#secrets !== secrets) return;
+			secrets.revision = record.revision;
+			this.vault = vault;
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+	}
+
+	/** A revoked or unknown token locks the app: the keys go, the email stays for the password prompt. */
+	#refused(error: unknown): void {
+		if (error instanceof ApiError && error.code === 'invalid_token') {
+			this.#close('locked');
+			this.expired = true;
+		}
+	}
+
+	async #unlock(
+		response: AuthSession,
+		unwrap: () => Promise<Bytes>
+	): Promise<{ vaultDataKey: Bytes; vault: TopicVault }> {
+		try {
+			const vaultDataKey = await unwrap();
+			return { vaultDataKey, vault: await decryptVault(vaultDataKey, response.vault.encrypted_vault) };
+		} catch (error) {
+			// Signed in but the vault won't open (it was written wrong): don't leave a live token behind.
+			await this.#api.logout(response.token).catch(() => undefined);
+			throw error;
+		}
+	}
+
+	#open(response: AuthSession, vaultDataKey: Bytes, vault: TopicVault): void {
+		this.#close('unlocked');
+		this.#secrets = { token: response.token, vaultDataKey, revision: response.vault.revision };
+		this.email = response.email;
+		this.vault = vault;
+		this.expired = false;
+		this.#remembered.set(response.email);
+	}
+
+	#close(status: SessionStatus): void {
+		// Overwrite the key bytes this object holds; WebCrypto keeps its own copies only for the length of a call.
+		this.#secrets?.vaultDataKey.fill(0);
+		this.#secrets = null;
+		this.vault = null;
+		this.status = status;
+	}
+
+	#requireOpen(): Secrets {
+		if (this.#secrets === null) throw new ApiError(401, 'invalid_token', 'Not signed in');
+		return this.#secrets;
+	}
+}
+
+/** The email in localStorage, or nowhere when storage is off (a private window may refuse it). */
+export function localEmailMemory(key = 'whsp.email'): EmailMemory {
+	const storage = (): Storage | null => {
+		try {
+			return typeof localStorage === 'undefined' ? null : localStorage;
+		} catch {
+			return null;
+		}
+	};
+	return {
+		get: () => {
+			try {
+				return storage()?.getItem(key) ?? null;
+			} catch {
+				return null;
+			}
+		},
+		set: (email) => {
+			try {
+				storage()?.setItem(key, email);
+			} catch {
+				// Storage full or refused: the next load just asks for the email too.
+			}
+		},
+		clear: () => {
+			try {
+				storage()?.removeItem(key);
+			} catch {
+				// As above.
+			}
+		}
+	};
+}
+
+/** An [EmailMemory] in a variable, for tests. */
+export function memoryEmailMemory(initial: string | null = null): EmailMemory {
+	let email = initial;
+	return {
+		get: () => email,
+		set: (value) => (email = value),
+		clear: () => (email = null)
+	};
+}

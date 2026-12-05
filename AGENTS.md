@@ -91,4 +91,5 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 - Unit tests: Vitest next to the code (`x.test.ts`), named as lower-case sentences without commas (`'later tailwind utilities win
   over earlier ones'`); no mocks. Browser tests in `web/e2e/`, served from `build/` the way `whsp-server` serves it.
 - Accessibility: every page has one `h1`, one `main`, and a name on every control (icon buttons get `aria-label`); `e2e/a11y.spec.ts`
-  runs axe (WCAG 2.2 AA) on each page in both themes and drives it from the keyboard. A new page gets its entry in the same commit.
+  (the site) and `e2e/app/a11y.spec.ts` (the app, against a real `whsp-server`) run axe (WCAG 2.2 AA) on each page in both themes,
+  and the keyboard specs drive them without a mouse. A new page gets its entry in the same commit.

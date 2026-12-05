@@ -18,7 +18,12 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 5. **CLI sign-in by browser approval (`whsp login`).** The CLI prints `/app/pair?code=XXXX-XXXX#pub=<cliPub>`; the signed-in browser
    checks the key, then seals `{ account_id, email, token, vault_data_key }` to it (ephemeral ECDH P-256). No password is typed in a
    terminal, and the server relays only ciphertext.
-6. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
+6. **Keys at rest in the browser: none.** The web app keeps the session token and `vault_data_key` in the tab's memory only, never
+   in `localStorage`, `sessionStorage`, IndexedDB or a cookie, so nothing on disk opens the vault or acts as the account. A reload
+   or a new tab asks for the password again (a lock screen naming the account); the only thing remembered is the email, which
+   opens nothing. Signing out forgets the email too and revokes the token on the server. The cost is a password prompt per tab
+   and per reload; a token left behind by a closed tab is valid on the server but known to no one.
+7. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
 
 ## Modules

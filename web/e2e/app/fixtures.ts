@@ -1,0 +1,76 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect, type Page } from '@playwright/test';
+import { APP_URL } from '../ports';
+
+// What the app's tests share: the real whsp-server as the base URL, a made-up client address per test, and a few steps.
+
+export const PASSWORD = 'correct horse battery staple';
+
+export const test = base.extend({
+	baseURL: async ({}, use) => {
+		await use(APP_URL);
+	},
+	// The server limits sign-ins and recoveries per client address, and trusts 127.0.0.1 to name the client (e2e/whsp-server.ts):
+	// a made-up address for each test gives each its own budget, however many run in parallel.
+	extraHTTPHeaders: async ({}, use) => {
+		const octet = () => Math.floor(Math.random() * 254) + 1;
+		await use({ 'x-forwarded-for': `10.${octet()}.${octet()}.${octet()}` });
+	}
+});
+
+export { expect };
+
+export function uniqueEmail(): string {
+	return `ada-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+}
+
+/** Runs axe on what the page shows now, against WCAG 2.2 A and AA, and lists each violation with where it is. */
+export async function axe(page: Page): Promise<string[]> {
+	const results = await new AxeBuilder({ page })
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+		.analyze();
+	return results.violations.map(
+		(v) => `${v.id}: ${v.help} (${v.nodes.map((n) => `${n.target.join(' ')}: ${n.failureSummary ?? ''}`).join(', ')})`
+	);
+}
+
+/** Reads the recovery key off the page and types its end back, as a person who saved it does. */
+export async function confirmRecoveryKey(page: Page): Promise<string> {
+	const key = (await page.getByTestId('recovery-key').innerText()).trim();
+	expect(key).toMatch(/^whsp_rec_[A-Za-z0-9_-]{43}$/);
+	await page.getByLabel('Type the last 6 characters of the key').fill(key.slice(-6));
+	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
+	return key;
+}
+
+/** A new account, signed in and on its topics, and its recovery key. */
+export async function signUp(page: Page, email = uniqueEmail()): Promise<{ email: string; recoveryKey: string }> {
+	await page.goto('/app/sign-up');
+	await page.getByLabel('Email').fill(email);
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Create account' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Save your recovery key' })).toBeVisible();
+	return { email, recoveryKey: await confirmRecoveryKey(page) };
+}
+
+export async function signIn(page: Page, email: string, password: string): Promise<void> {
+	await page.getByLabel('Email').fill(email);
+	await page.getByLabel('Password', { exact: true }).fill(password);
+	await page.getByRole('button', { name: 'Sign in' }).click();
+}
+
+export async function addTopic(page: Page, name: string): Promise<void> {
+	await page.getByLabel('New topic').fill(name);
+	await page.getByRole('button', { name: 'Add topic' }).click();
+	await expect(topic(page, name)).toBeVisible();
+}
+
+export function topic(page: Page, name: string) {
+	return page.getByRole('article', { name });
+}
+
+export async function signOut(page: Page): Promise<void> {
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+}

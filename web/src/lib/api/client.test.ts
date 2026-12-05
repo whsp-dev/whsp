@@ -1,0 +1,86 @@
+import { describe, expect, test } from 'vitest';
+import { ApiClient, ApiError, type Fetch } from './client';
+
+function answering(status: number, body: unknown, headers: Record<string, string> = {}): Fetch {
+	return () =>
+		Promise.resolve(
+			new Response(typeof body === 'string' ? body : JSON.stringify(body), {
+				status,
+				headers: { 'content-type': 'application/json', ...headers }
+			})
+		);
+}
+
+async function refusal(client: ApiClient): Promise<ApiError> {
+	return client.config().then(
+		() => {
+			throw new Error('expected a refusal');
+		},
+		(error: unknown) => {
+			if (!(error instanceof ApiError)) throw error;
+			return error;
+		}
+	);
+}
+
+describe('api client', () => {
+	test('the config decodes with a missing site key as null', async () => {
+		const client = new ApiClient(answering(200, { version: 1, allow_signup: true }));
+		expect(await client.config()).toEqual({ version: 1, allow_signup: true, turnstile_site_key: null });
+	});
+
+	test('a refusal carries its code status retry after and request id', async () => {
+		const client = new ApiClient(
+			answering(429, { error: 'rate_limited', message: 'Slow down' }, { 'retry-after': '17', 'x-request-id': 'r1' })
+		);
+		const error = await refusal(client);
+		expect([error.status, error.code, error.message, error.retryAfterSeconds, error.requestId]).toEqual([
+			429,
+			'rate_limited',
+			'Slow down',
+			17,
+			'r1'
+		]);
+	});
+
+	test('a refusal without the error json is a bad response with its status', async () => {
+		const error = await refusal(new ApiClient(answering(502, '<html>Bad gateway</html>')));
+		expect([error.status, error.code]).toEqual([502, 'bad_response']);
+	});
+
+	test('a success that is not the promised json is a bad response', async () => {
+		const error = await refusal(new ApiClient(answering(200, { version: '1', allow_signup: true })));
+		expect(error.code).toBe('bad_response');
+	});
+
+	test('no answer at all is unreachable with status zero', async () => {
+		const error = await refusal(new ApiClient(() => Promise.reject(new TypeError('Failed to fetch'))));
+		expect([error.status, error.code]).toEqual([0, 'unreachable']);
+	});
+
+	test('a request sends the bearer token and json and never caches', async () => {
+		const seen: { url: string; init: RequestInit | undefined }[] = [];
+		const client = new ApiClient((url, init) => {
+			seen.push({ url, init });
+			return answering(200, {
+				revision: 2,
+				encrypted_vault: 'v',
+				password_wrapped_key: 'p',
+				recovery_wrapped_key: 'r',
+				updated_at_ms: 1
+			})(url, init);
+		}, 'https://whsp.example.com');
+		await client.putVault('whsp_tok_x', 1, 'v');
+		const { url, init } = seen[0] ?? { url: '', init: undefined };
+		const headers = new Headers(init?.headers);
+		expect(url).toBe('https://whsp.example.com/v1/account/vault');
+		expect(init?.method).toBe('PUT');
+		expect(init?.cache).toBe('no-store');
+		expect(headers.get('authorization')).toBe('Bearer whsp_tok_x');
+		expect(headers.get('content-type')).toBe('application/json');
+		expect(JSON.parse(typeof init?.body === 'string' ? init.body : '')).toEqual({
+			expected_revision: 1,
+			encrypted_vault: 'v'
+		});
+	});
+});

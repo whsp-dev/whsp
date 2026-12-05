@@ -7,7 +7,7 @@ commit as the work; `git log` is the record of what's finished.
 
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
 pairing, static serving), the CLI's `keygen`, `pub` and `sub` on raw keys, lint and test tooling, the `web` scaffold
-and its WebCrypto port of the crypto.
+and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and `/app`'s accounts, recovery and topics.
 
 ### API: settle what clients read, before they're written
 
@@ -26,8 +26,8 @@ and its WebCrypto port of the crypto.
 ### Web
 
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
-- [ ] **W4** `/app`: sign up (one-time recovery key, optional Turnstile), sign in, recover; topics, live stream, desktop
-  notifications, publish-key snippets, test alert, key rotation, `⌘K`.
+- [ ] **W4** `/app`, the rest: the live stream of a vault's topics, desktop notifications, a test alert, key rotation and `⌘K`
+  (accounts, recovery and topics are done).
 - [ ] **W5** `/app/pair`: check `#pub=` against the server's copy, approve the CLI in one click.
 - [ ] **W6** End to end: `whsp-server` serving `web/build`, the CLI signing in through it.
 

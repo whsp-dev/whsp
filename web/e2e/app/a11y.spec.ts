@@ -1,0 +1,70 @@
+import type { Page } from '@playwright/test';
+import { addTopic, axe, expect, signUp, test, topic } from './fixtures';
+
+// axe (WCAG 2.2 AA) on every /app page and state, in the dark theme and paper light. Each page has one main and one h1.
+
+/**
+ * Turns transitions off, so axe measures the colours a theme switch or a dialog ends on, not a frame on the way: WebKit under
+ * load can still be fading a control's colour well after the switch.
+ */
+async function settle(page: Page) {
+	await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+}
+
+async function check(page: Page, what: string) {
+	await settle(page);
+	await expect(page.getByRole('main'), what).toHaveCount(1);
+	await expect(page.getByRole('heading', { level: 1 }), what).toHaveCount(1);
+	expect(await axe(page), `${what}, dark`).toEqual([]);
+	await page.getByRole('button', { name: 'Switch to the light theme' }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	await settle(page);
+	expect(await axe(page), `${what}, light`).toEqual([]);
+	await page.getByRole('button', { name: 'Switch to the dark theme' }).click();
+	await settle(page);
+}
+
+test('sign in sign up and recover have no axe violations', async ({ page }) => {
+	await page.goto('/app/sign-in');
+	await check(page, 'sign in');
+	await page.goto('/app/sign-up');
+	await expect(page.getByLabel('Password strength')).toBeVisible();
+	await page.getByLabel('Password', { exact: true }).fill('short');
+	await check(page, 'sign up');
+	await page.goto('/app/recover');
+	await page.getByLabel('Email').fill('ada@example.com');
+	await page.getByLabel('Recovery key').fill('whsp_rec_x');
+	await page.getByRole('button', { name: 'Check recovery key' }).click();
+	await expect(page.getByRole('alert')).toBeVisible();
+	await check(page, 'recover with an error');
+});
+
+test('the recovery key step the topics and the lock screen have no axe violations', async ({ page }) => {
+	await page.goto('/app/sign-up');
+	await page.getByLabel('Email').fill(`a11y-${Date.now()}@example.com`);
+	await page.getByLabel('Password', { exact: true }).fill('correct horse battery staple');
+	await page.getByRole('button', { name: 'Create account' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Save your recovery key' })).toBeVisible();
+	await check(page, 'recovery key');
+});
+
+test('topics with a revealed secret and the delete dialog have no axe violations', async ({ page }) => {
+	await signUp(page);
+	await check(page, 'no topics');
+	await addTopic(page, 'alerts');
+	await topic(page, 'alerts').getByRole('button', { name: 'Reveal secret key' }).click();
+	await page.getByRole('button', { name: 'Rename alerts' }).click();
+	await check(page, 'topics');
+	await page.getByRole('button', { name: 'Cancel' }).click();
+
+	await topic(page, 'alerts').getByRole('button', { name: 'Delete alerts' }).click();
+	await expect(page.getByRole('alertdialog')).toBeVisible();
+	await settle(page);
+	expect(await axe(page), 'delete dialog').toEqual([]);
+	await page.keyboard.press('Escape');
+
+	await page.reload();
+	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
+	await check(page, 'lock screen');
+});

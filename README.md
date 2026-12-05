@@ -77,6 +77,15 @@ npm run build   # static site in web/build
 `whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app` and `/app/pair` with
 `200.html`, which boots the app in the browser.
 
+`npm run dev` proxies `/v1` (WebSockets included) to a `whsp-server` on `http://127.0.0.1:8080`, so the app at
+`http://localhost:5173/app` talks to it as if from one origin; `WHSP_DEV_API=http://127.0.0.1:9090 npm run dev` points it
+elsewhere. Start the server in another terminal as in [Run Relay & CLI Locally](#run-relay--cli-locally), with `WHSP_DATA_DIR`
+on a scratch folder.
+
+`npm run e2e` runs the site's pages against `build/` and the app's (`e2e/app/`) against a real `whsp-server` it starts on
+`127.0.0.1:4174` with a temporary data directory, building the release binary first when the sources are newer. Two runs less
+than about 30 s apart can fail with `EADDRINUSE` until the server binds with `reuseAddress` (PLAN.md R5).
+
 ---
 
 ## CLI

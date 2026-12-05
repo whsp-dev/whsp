@@ -44,5 +44,10 @@ export default ts.config(
 		files: ['src/lib/components/ui/**/*.svelte'],
 		rules: { 'svelte/no-navigation-without-resolve': 'off' }
 	},
+	{
+		// Playwright reads a fixture's dependencies from its first parameter, so a fixture that needs none takes `{}`.
+		files: ['e2e/**/*.ts'],
+		rules: { 'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }] }
+	},
 	{ files: ['**/*.js'], ...ts.configs.disableTypeChecked }
 );

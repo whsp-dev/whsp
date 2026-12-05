@@ -1,0 +1,8 @@
+// Where the browser tests find their servers. E2E_PORT and E2E_APP_PORT give a second run its own.
+
+/** e2e/serve.ts: build/ served the way whsp-server serves it, for the site's pages. */
+export const SITE_PORT = Number(process.env.E2E_PORT ?? '4173');
+
+/** e2e/whsp-server.ts: a real whsp-server serving build/, for /app. */
+export const APP_PORT = Number(process.env.E2E_APP_PORT ?? '4174');
+export const APP_URL = `http://127.0.0.1:${APP_PORT}`;

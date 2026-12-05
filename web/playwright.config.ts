@@ -1,9 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { APP_PORT, APP_URL, SITE_PORT } from './e2e/ports';
 
-// `npm run e2e` builds first; the tests run against build/ served like whsp-server serves it. E2E_PORT gives a second run its own
-// server.
-const PORT = Number(process.env.E2E_PORT ?? '4173');
-
+// `npm run e2e` builds first. The site's tests run against build/ served like whsp-server serves it (e2e/serve.ts); the app's,
+// in e2e/app/, against a real whsp-server serving the same build/ (e2e/whsp-server.ts, which builds the server when it's stale).
 export default defineConfig({
 	testDir: 'e2e',
 	testMatch: '**/*.spec.ts',
@@ -11,12 +10,23 @@ export default defineConfig({
 	retries: 0,
 	reporter: [['list']],
 	outputDir: 'test-results',
-	use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
-	webServer: {
-		command: `node e2e/serve.ts ${PORT}`,
-		url: `http://localhost:${PORT}`,
-		reuseExistingServer: false
-	},
+	use: { baseURL: `http://localhost:${SITE_PORT}`, trace: 'retain-on-failure' },
+	webServer: [
+		{
+			command: `node e2e/serve.ts ${SITE_PORT}`,
+			url: `http://localhost:${SITE_PORT}`,
+			reuseExistingServer: false
+		},
+		{
+			command: `node e2e/whsp-server.ts ${APP_PORT}`,
+			url: `${APP_URL}/health`,
+			reuseExistingServer: false,
+			// A cold Kotlin/Native release link takes minutes.
+			timeout: 15 * 60_000,
+			gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+			stdout: 'ignore'
+		}
+	],
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
 		{ name: 'phone', use: { ...devices['Pixel 7'] } },

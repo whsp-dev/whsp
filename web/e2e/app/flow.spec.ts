@@ -1,0 +1,164 @@
+import { readFile } from 'node:fs/promises';
+import {
+	addTopic,
+	confirmRecoveryKey,
+	expect,
+	PASSWORD,
+	signIn,
+	signOut,
+	signUp,
+	test,
+	topic,
+	uniqueEmail
+} from './fixtures';
+
+const NEW_PASSWORD = 'a different long passphrase';
+
+test('an account signs up keeps a topic signs back in and recovers with its key', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+
+	await page.goto('/app');
+	await expect(page).toHaveURL(/\/app\/sign-in$/);
+	await page.getByRole('link', { name: 'Create an account' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Create an account' })).toBeVisible();
+	const email = uniqueEmail();
+	await page.getByLabel('Email').fill(email);
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Create account' }).click();
+
+	await expect(page.getByRole('heading', { level: 1, name: 'Save your recovery key' })).toBeVisible();
+	const shown = (await page.getByTestId('recovery-key').innerText()).trim();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download as a text file' }).click();
+	const download = await downloading;
+	expect(download.suggestedFilename()).toBe(`whsp-recovery-key-${email.replace('@', '_')}.txt`);
+	expect(await readFile(await download.path(), 'utf8')).toContain(`\n${shown}\n`);
+	await page.getByLabel('Type the last 6 characters of the key').fill('wrong!');
+	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
+	await expect(page.getByRole('alert')).toContainText('That isn’t how the key ends');
+	const recoveryKey = await confirmRecoveryKey(page);
+
+	await addTopic(page, 'alerts');
+	const publishKey = await topic(page, 'alerts').getByTestId('publish-key').innerText();
+	expect(publishKey).toMatch(/^whsp_pub_/);
+	await expect(topic(page, 'alerts')).toContainText(`export WHSP_PUB_KEY=${publishKey}`);
+
+	await signOut(page);
+	await signIn(page, email, PASSWORD);
+	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
+
+	await signOut(page);
+	await page.getByRole('link', { name: 'Forgot your password? Use your recovery key' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Recover your account' })).toBeVisible();
+	await page.getByLabel('Email').fill(email);
+	await page.getByLabel('Recovery key').fill(recoveryKey);
+	await page.getByRole('button', { name: 'Check recovery key' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Choose a new password' })).toBeVisible();
+	await page.getByLabel('New password', { exact: true }).fill(NEW_PASSWORD);
+	await page.getByRole('button', { name: 'Set new password' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Save your new recovery key' })).toBeVisible();
+	const newRecoveryKey = await confirmRecoveryKey(page);
+	expect(newRecoveryKey).not.toBe(recoveryKey);
+	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
+
+	await signOut(page);
+	await signIn(page, email, PASSWORD);
+	await expect(page.getByRole('alert')).toHaveText('That email and password don’t match an account.');
+	await page.getByLabel('Password', { exact: true }).fill(NEW_PASSWORD);
+	await page.getByRole('button', { name: 'Sign in' }).click();
+	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
+	expect(errors).toEqual([]);
+});
+
+test('a reload locks the vault and nothing secret is left in storage', async ({ page }) => {
+	const { email } = await signUp(page);
+	await addTopic(page, 'deploys');
+	const stored = await page.evaluate(async () => ({
+		local: JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))),
+		session: JSON.stringify(Object.fromEntries(Object.keys(sessionStorage).map((k) => [k, sessionStorage.getItem(k)]))),
+		databases: (await indexedDB.databases()).length,
+		cookies: document.cookie
+	}));
+	expect(stored).toEqual({ local: JSON.stringify({ 'whsp.email': email }), session: '{}', databases: 0, cookies: '' });
+
+	await page.reload();
+	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
+	await expect(page.getByTestId('locked-email')).toHaveText(email);
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Unlock' }).click();
+	await expect(topic(page, 'deploys')).toBeVisible();
+
+	await signOut(page);
+	expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('a locked vault can be left for another account', async ({ page }) => {
+	await signUp(page);
+	await page.reload();
+	await page.getByRole('button', { name: 'Not you? Sign in with another account' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+	await expect(page.getByLabel('Email')).toHaveValue('');
+});
+
+test('a topic is renamed shows its secret key on request and is deleted after confirming', async ({ page }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await expect(page.getByRole('alert')).toHaveCount(0);
+	await page.getByLabel('New topic').fill('ALERTS');
+	await page.getByRole('button', { name: 'Add topic' }).click();
+	await expect(page.getByRole('alert')).toHaveText('You already have a topic with that name.');
+
+	const card = topic(page, 'alerts');
+	await card.getByRole('button', { name: 'Rename alerts' }).click();
+	await page.getByLabel('New name for alerts').fill('pager');
+	await page.getByRole('button', { name: 'Save' }).click();
+	const pager = topic(page, 'pager');
+	await expect(pager).toBeVisible();
+
+	await expect(pager.getByTestId('secret-key')).toHaveCount(0);
+	const reveal = pager.getByRole('button', { name: 'Reveal secret key' });
+	await expect(reveal).toHaveAttribute('aria-expanded', 'false');
+	await reveal.click();
+	await expect(pager.getByTestId('secret-key')).toHaveText(/^whsp_sec_/);
+	// The keys and the snippet wrap or scroll inside the card: the page itself never scrolls sideways, on a phone least of all.
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+		0
+	);
+	await pager.getByRole('button', { name: 'Hide secret key' }).click();
+	await expect(pager.getByTestId('secret-key')).toHaveCount(0);
+
+	await pager.getByRole('button', { name: 'Delete pager' }).click();
+	const dialog = page.getByRole('alertdialog', { name: 'Delete “pager”?' });
+	await dialog.getByRole('button', { name: 'Keep it' }).click();
+	await expect(pager).toBeVisible();
+	await pager.getByRole('button', { name: 'Delete pager' }).click();
+	await dialog.getByRole('button', { name: 'Delete topic' }).click();
+	await expect(pager).toHaveCount(0);
+	await expect(page.getByText('No topics yet.')).toBeVisible();
+});
+
+test('an edit saved on another device is kept when this one saves', async ({ browser, page }) => {
+	const { email } = await signUp(page);
+	const other = await browser.newPage({ baseURL: page.url() });
+	try {
+		await other.goto('/app/sign-in');
+		await signIn(other, email, PASSWORD);
+		await addTopic(other, 'from the laptop');
+		await addTopic(page, 'from the phone');
+		await expect(topic(page, 'from the laptop')).toBeVisible();
+	} finally {
+		await other.close();
+	}
+});
+
+test('a recovery key that is not one is refused before the server is asked', async ({ page }) => {
+	const requests: string[] = [];
+	page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+	await page.goto('/app/recover');
+	await page.getByLabel('Email').fill(uniqueEmail());
+	await page.getByLabel('Recovery key').fill('whsp_rec_tooshort');
+	await page.getByRole('button', { name: 'Check recovery key' }).click();
+	await expect(page.getByRole('alert')).toContainText('That isn’t a whsp recovery key');
+	expect(requests.filter((path) => path.startsWith('/v1/'))).toEqual([]);
+});

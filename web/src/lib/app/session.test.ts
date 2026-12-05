@@ -1,0 +1,238 @@
+import { describe, expect, test } from 'vitest';
+import { ApiClient, ApiError } from '$lib/api/client';
+import { WhspCryptoError } from '$lib/crypto';
+import { FakeWhspServer } from '$lib/testing/fakeWhspServer';
+import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './session.svelte';
+
+// Each session runs the real crypto against an in-memory server through the real ApiClient. PBKDF2 runs 1,000 rounds instead of
+// 600,000 to keep the suite quick; the account only has to use the same number throughout.
+
+const EMAIL = 'ada@example.com';
+const PASSWORD = 'correct horse battery staple';
+
+function device(server: FakeWhspServer, remembered: EmailMemory = memoryEmailMemory()): Session {
+	return new Session({ api: new ApiClient(server.fetch), remembered, iterations: 1000 });
+}
+
+async function signedUp(): Promise<{ server: FakeWhspServer; session: Session; recoveryKey: string }> {
+	const server = new FakeWhspServer();
+	const session = device(server);
+	const recoveryKey = await session.signUp(EMAIL, PASSWORD, null);
+	return { server, session, recoveryKey };
+}
+
+function names(session: Session): string[] {
+	return session.vault?.topics.map((t) => t.name) ?? [];
+}
+
+async function refusal(promise: Promise<unknown>): Promise<unknown> {
+	return promise.then(
+		() => {
+			throw new Error('expected a refusal');
+		},
+		(error: unknown) => error
+	);
+}
+
+describe('accounts', () => {
+	test('a sign-up opens an empty vault and gives a recovery key', async () => {
+		const { session, recoveryKey } = await signedUp();
+		expect(session.status).toBe('unlocked');
+		expect(session.email).toBe(EMAIL);
+		expect(session.vault?.topics).toEqual([]);
+		expect(recoveryKey).toMatch(/^whsp_rec_[A-Za-z0-9_-]{43}$/);
+	});
+
+	test('the email is normalised before the server sees it', async () => {
+		const server = new FakeWhspServer();
+		await device(server).signUp('  Ada@Example.COM ', PASSWORD, null);
+		expect([...server.accounts.keys()]).toEqual([EMAIL]);
+	});
+
+	test('signing in on another device opens the same topics', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		expect(names(other)).toEqual(['alerts']);
+		expect(other.vault?.topics[0]?.private_key).toBe(session.vault?.topics[0]?.private_key);
+	});
+
+	test('a wrong password is refused with invalid_credentials and opens nothing', async () => {
+		const { server } = await signedUp();
+		const other = device(server);
+		const error = await refusal(other.signIn(EMAIL, 'not the password'));
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).code).toBe('invalid_credentials');
+		expect(other.status).toBe('signed-out');
+		expect(other.vault).toBeNull();
+	});
+
+	test('a sign-up with a taken email is refused with email_taken', async () => {
+		const { server } = await signedUp();
+		const error = await refusal(device(server).signUp(EMAIL, 'another password', null));
+		expect((error as ApiError).code).toBe('email_taken');
+	});
+
+	test('only the email is remembered and a new page load starts locked', async () => {
+		const remembered = memoryEmailMemory();
+		const server = new FakeWhspServer();
+		await device(server, remembered).signUp(EMAIL, PASSWORD, null);
+		expect(remembered.get()).toBe(EMAIL);
+
+		const reloaded = device(server, remembered);
+		expect(reloaded.status).toBe('locked');
+		expect(reloaded.email).toBe(EMAIL);
+		expect(reloaded.vault).toBeNull();
+		await reloaded.signIn(EMAIL, PASSWORD);
+		expect(reloaded.status).toBe('unlocked');
+	});
+
+	test('signing out forgets the email and revokes the token', async () => {
+		const remembered = memoryEmailMemory();
+		const server = new FakeWhspServer();
+		const session = device(server, remembered);
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.signOut();
+		expect(session.status).toBe('signed-out');
+		expect(session.email).toBeNull();
+		expect(session.vault).toBeNull();
+		expect(remembered.get()).toBeNull();
+		expect(server.tokens.size).toBe(0);
+	});
+
+	test('forgetting the email on the lock screen leaves a blank sign-in', () => {
+		const session = device(new FakeWhspServer(), memoryEmailMemory(EMAIL));
+		session.forgetEmail();
+		expect(session.status).toBe('signed-out');
+		expect(session.email).toBeNull();
+	});
+
+	test('a revoked token locks the session and keeps the email', async () => {
+		const { server, session } = await signedUp();
+		server.revokeSessions(EMAIL);
+		const error = await refusal(session.addTopic('alerts'));
+		expect((error as ApiError).code).toBe('invalid_token');
+		expect(session.status).toBe('locked');
+		expect(session.expired).toBe(true);
+		expect(session.email).toBe(EMAIL);
+		expect(session.vault).toBeNull();
+	});
+});
+
+describe('recovery', () => {
+	test('the recovery key sets a new password and is replaced by a new one', async () => {
+		const { server, session, recoveryKey } = await signedUp();
+		await session.addTopic('alerts');
+		const recovering = device(server);
+		const ticket = await recovering.startRecovery(EMAIL, recoveryKey);
+		const newRecoveryKey = await recovering.finishRecovery(ticket, 'a new long passphrase');
+
+		expect(recovering.status).toBe('unlocked');
+		expect(names(recovering)).toEqual(['alerts']);
+		expect(newRecoveryKey).not.toBe(recoveryKey);
+
+		const later = device(server);
+		expect(((await refusal(later.signIn(EMAIL, PASSWORD))) as ApiError).code).toBe('invalid_credentials');
+		expect(((await refusal(later.startRecovery(EMAIL, recoveryKey))) as ApiError).code).toBe('invalid_recovery_key');
+		await later.signIn(EMAIL, 'a new long passphrase');
+		expect(names(later)).toEqual(['alerts']);
+		await later.startRecovery(EMAIL, newRecoveryKey);
+	});
+
+	test('recovery ends the sessions of other devices', async () => {
+		const { server, session, recoveryKey } = await signedUp();
+		const recovering = device(server);
+		await recovering.finishRecovery(await recovering.startRecovery(EMAIL, recoveryKey), 'a new long passphrase');
+		await refusal(session.addTopic('alerts'));
+		expect(session.status).toBe('locked');
+	});
+
+	test('a recovery key that is not one is refused before the server is asked', async () => {
+		const { server } = await signedUp();
+		const before = server.calls.length;
+		const error = await refusal(device(server).startRecovery(EMAIL, 'whsp_rec_short'));
+		expect(error).toBeInstanceOf(WhspCryptoError);
+		expect(server.calls.length).toBe(before);
+	});
+
+	test('recovery for an unknown email is refused with invalid_recovery_key', async () => {
+		const { server, recoveryKey } = await signedUp();
+		const error = await refusal(device(server).startRecovery('bob@example.com', recoveryKey));
+		expect((error as ApiError).code).toBe('invalid_recovery_key');
+	});
+});
+
+describe('vault edits', () => {
+	test('topics are added renamed and deleted with keys made in the browser', async () => {
+		const { session } = await signedUp();
+		await session.addTopic('alerts');
+		const topic = session.vault?.topics[0];
+		expect(topic?.public_key).toMatch(/^whsp_pub_/);
+		expect(topic?.private_key).toMatch(/^whsp_sec_/);
+		await session.renameTopic(topic?.topic_id ?? '', 'pager');
+		expect(names(session)).toEqual(['pager']);
+		await session.deleteTopic(topic?.topic_id ?? '');
+		expect(names(session)).toEqual([]);
+	});
+
+	test('every save names the revision it read', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('one');
+		await session.addTopic('two');
+		expect(server.accounts.get(EMAIL)?.vault.revision).toBe(3);
+	});
+
+	test('a save that loses a race re-reads the vault and applies the edit again', async () => {
+		const { server, session } = await signedUp();
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.addTopic('from the laptop');
+
+		await session.addTopic('from the phone');
+		expect(names(session)).toEqual(['from the laptop', 'from the phone']);
+		await other.signIn(EMAIL, PASSWORD);
+		expect(names(other)).toEqual(['from the laptop', 'from the phone']);
+	});
+
+	test('a retried edit that no longer applies changes nothing', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.deleteTopic(id);
+
+		const revision = server.accounts.get(EMAIL)?.vault.revision;
+		await session.renameTopic(id, 'pager');
+		expect(names(session)).toEqual([]);
+		expect(server.accounts.get(EMAIL)?.vault.revision).toBe(revision);
+	});
+
+	test('a name another device took in the meantime is refused after the re-read', async () => {
+		const { server, session } = await signedUp();
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.addTopic('Alerts');
+		const error = await refusal(session.addTopic('alerts'));
+		expect(error).toMatchObject({ name: 'VaultEditError', problem: 'taken' });
+		expect(names(session)).toEqual(['Alerts']);
+	});
+
+	test(`a save gives up with vault_conflict after ${SAVE_ATTEMPTS} lost races`, async () => {
+		const { server, session } = await signedUp();
+		server.interferingSaves = SAVE_ATTEMPTS;
+		const error = await refusal(session.addTopic('alerts'));
+		expect((error as ApiError).code).toBe('vault_conflict');
+		expect(server.calls.filter((c) => c === 'PUT /v1/account/vault')).toHaveLength(SAVE_ATTEMPTS);
+		expect(session.status).toBe('unlocked');
+	});
+
+	test('two edits started together both land', async () => {
+		const { server, session } = await signedUp();
+		await Promise.all([session.addTopic('one'), session.addTopic('two')]);
+		// Each makes its keys first, so either can reach the save queue first.
+		expect(names(session).toSorted()).toEqual(['one', 'two']);
+		expect(server.calls).not.toContain('GET /v1/account/vault');
+	});
+});
