@@ -63,7 +63,7 @@ Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
   `#0b5e26` ink (7:1 contrast, no glow).
 - JetBrains Mono for chrome, controls, keys, tags and snippets; Inter for notification titles and bodies; Lucide icons at 1.5 px.
 - One component per recurring piece, in `web/src/lib/components/`: `Cursor` (the blinking block cursor: half an em wide, 0.9em
-  tall, 0.1em below the baseline, `gap` after a heading), `Logo` (the boxed `>_` mark and name), `PageHeading`, `ThemeToggle`,
+  tall, 0.1em below the baseline, `gap` after a heading), `Logo` (the mark, a `w` drawn as a fading sound wave, and the name; master files in `design/logo/`), `PageHeading`, `ThemeToggle`,
   `CopyButton`, `KeyField`, `Panel` (a hairline frame with a dashed label strip; `active` lights the top rule, `footer` adds a
   strip below), the `ui/tabs` underline tabs, and the site's `Section` (a landing band: the app's width, a heading sized like
   `PageHeading`), `Tag` (a status label sized like the app's chips: works today, coming soon, planned; never a date) and

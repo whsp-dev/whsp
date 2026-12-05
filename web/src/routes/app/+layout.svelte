@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import Logo from '$lib/components/app/Logo.svelte';
 	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { inbox, session } from '$lib/app/instance';
@@ -46,13 +47,7 @@
 
 	<header class="border-b border-hairline bg-canvas/80">
 		<div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
-			<a
-				href={resolve('/app')}
-				class="flex items-center gap-2 text-sm font-semibold tracking-tight focus-visible:ring-3 focus-visible:ring-ring/50"
-			>
-				<span class="border border-phosphor/60 px-1 text-phosphor" aria-hidden="true">&gt;_</span>
-				whsp
-			</a>
+			<Logo href={resolve('/app')} />
 			{#if session.status === 'unlocked'}
 				<nav aria-label="App" class="mr-auto ml-2 flex items-center sm:ml-6">
 					{#each pages as link (link.href)}
