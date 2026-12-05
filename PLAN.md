@@ -10,6 +10,12 @@ pairing, static serving), the CLI (`keygen`, `login`, `logout`, `whoami`, `topic
 and test tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node, Chromium and WebKit), and `/app`'s
 accounts, recovery and topics.
 
+### Decisions
+
+- [ ] **D1** Who owns a topic. Today the relay carries any `topic_id`, so a topic needs no account (`keygen`) and anyone with a
+  topic id may delete its messages (R4). Accounts could register their topic ids and the relay refuse the rest, at the cost of the
+  server learning which topic ids are whose. Settle before W4/W5 and the first release (a breaking change after it).
+
 ### API: settle what clients read, before they're written
 
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
@@ -17,7 +23,7 @@ accounts, recovery and topics.
 
 ### CLI
 
-- [ ] **C6** Remove `whsp keygen` once `/app/pair` (W5) lets the CLI sign in, unless anonymous topics stay: it makes a
+- [ ] **C6** Remove `whsp keygen` once `/app/pair` (W5) lets the CLI sign in, unless anonymous topics stay (see D1): it makes a
   topic no account holds. Kept until then, because without the approval page it is the only way to try the CLI.
 
 ### Web
