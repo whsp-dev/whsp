@@ -6,6 +6,8 @@ import { APP_PORT, APP_URL, SITE_PORT } from './e2e/ports';
 export default defineConfig({
 	testDir: 'e2e',
 	testMatch: '**/*.spec.ts',
+	// Links the real CLI once, when it's stale, before any worker starts (e2e/global-setup.ts).
+	globalSetup: './e2e/global-setup.ts',
 	forbidOnly: process.env.CI !== undefined,
 	retries: 0,
 	reporter: [['list']],

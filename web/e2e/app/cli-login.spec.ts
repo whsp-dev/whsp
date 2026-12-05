@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { APP_URL } from '../ports';
 import { addTopic, expect, PASSWORD, signUp, test } from './fixtures';
-import { buildCli, CLI_RUNS_HERE, runCli, startCli } from './whsp-cli';
+import { CLI_RUNS_HERE, runCli, startCli } from './whsp-cli';
 
 // W6 end to end: the real `whsp login` signs in through /app/pair on the real whsp-server serving web/build, then publishes by
 // name to a topic the browser made. The CLI is the same whichever browser approves it, so one browser runs this.
@@ -13,12 +13,6 @@ test.skip(
 	'The CLI does not depend on the browser: desktop Chromium is enough'
 );
 test.skip(!CLI_RUNS_HERE, 'The CLI these tests build is the macOS arm64 release binary');
-
-test.beforeAll(() => {
-	// A cold Kotlin/Native release link takes minutes.
-	test.setTimeout(15 * 60_000);
-	buildCli();
-});
 
 test('whsp login is approved on the pair page and publishes to a topic made here', async ({ page }) => {
 	const { email } = await signUp(page);

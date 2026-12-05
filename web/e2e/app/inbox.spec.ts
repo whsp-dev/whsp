@@ -18,7 +18,7 @@ import {
 	topicKeys,
 	unlock
 } from './fixtures';
-import { buildCli, CLI_RUNS_HERE, runCli, startCli } from './whsp-cli';
+import { CLI_RUNS_HERE, runCli, startCli } from './whsp-cli';
 
 // The live inbox against the real whsp-server: what arrives shows up without a reload, and what the relay removes (a delete in
 // any tab, a message pushed out by the topic's cap, one deleted while the connection was down) leaves every screen.
@@ -293,11 +293,6 @@ test.describe('with the real cli', () => {
 		'The CLI does not depend on the browser: desktop Chromium is enough'
 	);
 	test.skip(!CLI_RUNS_HERE, 'The CLI these tests build is the macOS arm64 release binary');
-
-	test.beforeAll(() => {
-		test.setTimeout(15 * 60_000);
-		buildCli();
-	});
 
 	test('a message published with whsp pub appears live', async ({ page }) => {
 		await signUp(page);
