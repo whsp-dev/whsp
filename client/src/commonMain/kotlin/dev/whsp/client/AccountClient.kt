@@ -6,6 +6,7 @@ import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DevicePairPollResponse
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
+import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * The account, vault and pairing routes (docs/PROTOCOL.md §4 and §5), and the account's sync, history and socket (§3), each signed
@@ -107,6 +110,32 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
     /** Unregisters a topic, deleting its stored messages; false when the account didn't hold it. */
     suspend fun unregisterTopic(token: String, topicId: String): Boolean {
         val answer = api.send { delete(api.url("/v1/account/topics/$topicId")) { bearer(token) } }
+        if (answer.status == HttpStatusCode.NotFound) return false
+        api.check(answer)
+        return true
+    }
+
+    /**
+     * Registers this device for push wake-ups (`PUT /v1/account/devices/{deviceId}`, docs/PROTOCOL.md §4, Devices), or registers it
+     * again with what [registration] says now (its push token, name and muted topics replace what it said before): true when it's
+     * new. [deviceId] is the install's own, made once with [newDeviceId] and kept. Send it after signing in, on every new push token,
+     * and on starting at most once a day. The device is tied to [token]'s session: signing out removes it. Refused with `400`
+     * [ErrorCode.BAD_DEVICE] or [ErrorCode.BAD_TOPIC_ID], `403` [ErrorCode.DEVICE_LIMIT].
+     */
+    suspend fun registerDevice(token: String, deviceId: String, registration: DeviceRegistration): Boolean {
+        val answer = api.send {
+            put(api.url("/v1/account/devices/$deviceId")) {
+                bearer(token)
+                json(whspJson.encodeToString(registration))
+            }
+        }
+        api.check(answer)
+        return answer.status == HttpStatusCode.Created
+    }
+
+    /** Removes a device of the account (`DELETE /v1/account/devices/{deviceId}`); false when the account had none by that id. */
+    suspend fun removeDevice(token: String, deviceId: String): Boolean {
+        val answer = api.send { delete(api.url("/v1/account/devices/$deviceId")) { bearer(token) } }
         if (answer.status == HttpStatusCode.NotFound) return false
         api.check(answer)
         return true
@@ -200,8 +229,12 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
         sync(token, cursor, limit = 1).first()
     }
 
-    private companion object {
+    companion object {
         /** `1006`, never sent on the wire: what Ktor reports for a connection that ended without a close frame. */
-        const val NO_CLOSE_FRAME: Short = 1006
+        private const val NO_CLOSE_FRAME: Short = 1006
+
+        /** A new install's device id: random, 32 hex characters, made once and kept for as long as the app is installed. */
+        @OptIn(ExperimentalUuidApi::class)
+        fun newDeviceId(): String = Uuid.random().toHexString()
     }
 }

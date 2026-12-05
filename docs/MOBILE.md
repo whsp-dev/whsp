@@ -133,7 +133,8 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 - **S1** delta sync and **S1b** history pages are done: `docs/PROTOCOL.md` §3, Sync and History.
 - **S2** devices is done: `docs/PROTOCOL.md` §4, Devices. A device row belongs to its session (signing out, a revoked session and
   a deleted account remove it), a push token to one row, and a row not registered again for 60 days is pruned. Tokens rotate
-  (`onNewToken`) through the same `PUT`.
+  (`onNewToken`) through the same `PUT`. The app calls it through `client/`: `AccountClient.registerDevice` and `removeDevice`,
+  with an install's id from `AccountClient.newDeviceId()`.
 - **S3** the FCM sender is done: `docs/PROTOCOL.md` §4, Push. A publish queues the wake-up and never waits on FCM; bursts coalesce
   per account. `whsp-server --check-push` gets a real access token with `WHSP_FCM_CREDENTIALS`; sending to a phone waits for the
   app's handler (A-phase).
