@@ -34,13 +34,13 @@ class PairingService(
         val raw = key.takeIf { it.startsWith(WhspProtocol.PAIR_PUB_PREFIX) }
             ?.let { runCatching { b64.decode(it.removePrefix(WhspProtocol.PAIR_PUB_PREFIX)) }.getOrNull() }
         if (raw == null || raw.size != 65 || raw[0] != 0x04.toByte()) {
-            badRequest("cli_public_key must be ${WhspProtocol.PAIR_PUB_PREFIX}<65-byte P-256 point>")
+            badRequest("bad_key", "cli_public_key must be ${WhspProtocol.PAIR_PUB_PREFIX}<65-byte P-256 point>")
         }
         val deviceName = req.deviceName.filter { !it.isISOControl() }.trim().take(MAX_DEVICE_NAME).ifEmpty { "whsp-cli" }
 
         val now = clock.nowMs()
         if (q.countLivePairings(now).executeAsOne() >= maxLivePairings) {
-            throw ApiException(HttpStatusCode.ServiceUnavailable, "Too many pairings in progress, try again shortly")
+            throw ApiException(HttpStatusCode.ServiceUnavailable, "server_busy", "Too many pairings in progress, try again shortly")
         }
         val id = ServerCrypto.randomId()
         val expires = now + ttlMs
@@ -50,7 +50,7 @@ class PairingService(
             val inserted = runCatching { q.insertPairing(id, code, key, deviceName, now, expires) }.isSuccess
             if (inserted) return DevicePairStartResponse(id, code, expires)
         }
-        throw ApiException(HttpStatusCode.ServiceUnavailable, "Could not allocate a pairing code, try again")
+        throw ApiException(HttpStatusCode.ServiceUnavailable, "server_busy", "Could not allocate a pairing code, try again")
     }
 
     /** For the signed-in browser (the route requires a session) to show which device is asking and check its key. */
@@ -62,12 +62,12 @@ class PairingService(
     /** Mints the CLI's own session for the signed-in account; only once per pairing. */
     fun mintToken(session: AuthedSession, userCode: String): DeviceMintTokenResponse {
         val p = live(userCode)
-        if (p.status != STATUS_PENDING) conflict("This pairing was already approved")
+        if (p.status != STATUS_PENDING) conflict("pairing_taken", "This pairing was already approved")
         val (token, hash) = auth.createSession(session.accountId, p.device_name)
         val claimed = q.markPairingApproving(session.accountId, hash, p.id).value
         if (claimed == 0L) {
             auth.revokeSession(hash)
-            conflict("This pairing was already approved")
+            conflict("pairing_taken", "This pairing was already approved")
         }
         return DeviceMintTokenResponse(token, p.cli_public_key, p.id)
     }
@@ -75,16 +75,17 @@ class PairingService(
     fun approve(session: AuthedSession, req: DevicePairApproveRequest) {
         val bundle = req.sealedBundle.trim()
         val size = runCatching { b64.decode(bundle).size }.getOrNull()
-        if (size == null || size < MIN_BUNDLE_BYTES || bundle.length > MAX_BUNDLE_CHARS) badRequest("Invalid sealed_bundle")
+        if (size == null || size < MIN_BUNDLE_BYTES || bundle.length > MAX_BUNDLE_CHARS) badRequest("bad_bundle", "Invalid sealed_bundle")
         val p = live(req.userCode)
-        if (p.status != STATUS_APPROVING || p.account_id != session.accountId) conflict("Mint the CLI token for this pairing first")
-        if (q.markPairingApproved(bundle, p.id, session.accountId).value == 0L) conflict("This pairing was already approved")
+        if (p.status == STATUS_PENDING) conflict("pairing_not_minted", "Mint the CLI token for this pairing first")
+        if (p.status != STATUS_APPROVING || p.account_id != session.accountId) conflict("pairing_taken", "This pairing was already approved")
+        if (q.markPairingApproved(bundle, p.id, session.accountId).value == 0L) conflict("pairing_taken", "This pairing was already approved")
     }
 
     /** `pending` until approved; then `approved` with the bundle exactly once (the row is deleted). 404 when unknown or expired. */
     fun poll(pairingId: String, userCode: String): DevicePairPollResponse {
         val p = q.livePairingById(pairingId, clock.nowMs()).executeAsOneOrNull()
-        if (p == null || p.user_code != WhspAccountCrypto.normalizeUserCode(userCode)) notFound("Pairing not found or expired")
+        if (p == null || p.user_code != WhspAccountCrypto.normalizeUserCode(userCode)) notFound("not_found", "Pairing not found or expired")
         if (p.status != STATUS_APPROVED) return DevicePairPollResponse(STATUS_PENDING)
         database.db.transaction { q.deletePairing(p.id) }
         return DevicePairPollResponse(STATUS_APPROVED, p.sealed_bundle)
@@ -100,7 +101,7 @@ class PairingService(
     }
 
     private fun live(userCode: String): Device_pairing = q.livePairingByCode(WhspAccountCrypto.normalizeUserCode(userCode), clock.nowMs()).executeAsOneOrNull()
-        ?: notFound("Pairing code not found or expired")
+        ?: notFound("not_found", "Pairing code not found or expired")
 
     companion object {
         const val STATUS_PENDING = "pending"

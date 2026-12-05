@@ -13,6 +13,7 @@ import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspProtocol
 import dev.whsp.server.db.Account
 import dev.whsp.server.db.Vault
+import io.ktor.http.HttpStatusCode
 import kotlin.io.encoding.Base64
 
 /** The account a Bearer token belongs to. */
@@ -32,8 +33,8 @@ class AuthService(
     private val b64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
     suspend fun signup(req: SignupRequest): AuthSessionResponse {
-        if (!allowSignup) forbidden("Sign-up is disabled on this server")
-        if (captcha != null && !captcha.verify(req.turnstileToken.orEmpty())) forbidden("Human check failed, try again")
+        if (!allowSignup) forbidden("signup_closed", "Sign-up is disabled on this server")
+        if (captcha != null && !captcha.verify(req.turnstileToken.orEmpty())) forbidden("captcha_failed", "Human check failed, try again")
 
         val email = validEmail(req.email)
         val authKey = clientKey(req.authKey, "auth_key")
@@ -48,7 +49,7 @@ class AuthService(
         val (recSalt, recHash) = ServerCrypto.verifier(recoveryKey)
         val token = newToken()
         database.db.transaction {
-            if (q.accountByEmail(email).executeAsOneOrNull() != null) conflict("An account with this email already exists")
+            if (q.accountByEmail(email).executeAsOneOrNull() != null) conflict("email_taken", "An account with this email already exists")
             q.insertAccount(accountId, email, authSalt, authHash, recSalt, recHash, now)
             q.insertVault(accountId, req.encryptedVault, req.passwordWrappedKey, req.recoveryWrappedKey, now)
             q.insertSession(hashToken(token), accountId, WEB_DEVICE, now, now)
@@ -62,7 +63,7 @@ class AuthService(
         val account = q.accountByEmail(email).executeAsOneOrNull()
         // Hash even for an unknown email or malformed key, so timing says nothing about which accounts exist.
         val ok = verify(authKey ?: ByteArray(32), account?.auth_salt ?: DUMMY_SALT, account?.auth_hash)
-        if (account == null || authKey == null || !ok) unauthorized("Invalid email or password")
+        if (account == null || authKey == null || !ok) unauthorized("invalid_credentials", "Invalid email or password")
 
         val token = newToken()
         val now = clock.nowMs()
@@ -75,7 +76,7 @@ class AuthService(
     }
 
     fun me(session: AuthedSession): AccountMeResponse {
-        val account = q.accountById(session.accountId).executeAsOneOrNull() ?: unauthorized()
+        val account = q.accountById(session.accountId).executeAsOneOrNull() ?: noSession()
         return AccountMeResponse(account.id, account.email, account.created_at_ms)
     }
 
@@ -87,7 +88,7 @@ class AuthService(
         req.passwordWrappedKey?.let { validWrappedKey(it, "password_wrapped_key") }
         req.recoveryWrappedKey?.let { validWrappedKey(it, "recovery_wrapped_key") }
         database.db.transaction {
-            val current = q.vaultByAccount(session.accountId).executeAsOneOrNull() ?: notFound("Vault not found")
+            val current = q.vaultByAccount(session.accountId).executeAsOneOrNull() ?: notFound("not_found", "Vault not found")
             val updated = q.updateVaultIfRevision(
                 encrypted_vault = req.encryptedVault,
                 password_wrapped_key = req.passwordWrappedKey ?: current.password_wrapped_key,
@@ -96,7 +97,7 @@ class AuthService(
                 account_id = session.accountId,
                 revision = req.expectedRevision,
             ).value
-            if (updated == 0L) conflict("Vault changed elsewhere (revision ${current.revision}); fetch it and retry")
+            if (updated == 0L) conflict("vault_conflict", "Vault changed elsewhere (revision ${current.revision}); fetch it and retry")
         }
         return vaultRecord(session.accountId)
     }
@@ -142,10 +143,10 @@ class AuthService(
     /** Resolves an `Authorization: Bearer whsp_tok_...` header to its account, or 401. */
     fun authenticate(authorization: String?): AuthedSession {
         val token = authorization?.removePrefix("Bearer ")?.trim()
-        if (token.isNullOrEmpty() || !token.startsWith(WhspProtocol.TOKEN_PREFIX)) unauthorized()
+        if (token.isNullOrEmpty() || !token.startsWith(WhspProtocol.TOKEN_PREFIX)) noSession()
         val hash = hashToken(token)
-        val session = q.sessionByHash(hash).executeAsOneOrNull() ?: unauthorized()
-        val account = q.accountById(session.account_id).executeAsOneOrNull() ?: unauthorized()
+        val session = q.sessionByHash(hash).executeAsOneOrNull() ?: noSession()
+        val account = q.accountById(session.account_id).executeAsOneOrNull() ?: noSession()
         val now = clock.nowMs()
         if (now - session.last_used_at_ms > TOUCH_INTERVAL_MS) q.touchSession(now, hash)
         return AuthedSession(account.id, account.email, hash)
@@ -164,12 +165,14 @@ class AuthService(
         q.deleteSession(tokenHash)
     }
 
+    private fun noSession(): Nothing = unauthorized("invalid_token", "Missing or invalid session token")
+
     private fun verifiedRecovery(rawEmail: String, rawKey: String): Account {
         val email = WhspAccountCrypto.normalizeEmail(rawEmail)
         val key = ServerCrypto.decodeKey(rawKey)
         val account = q.accountByEmail(email).executeAsOneOrNull()
         val ok = verify(key ?: ByteArray(32), account?.recovery_salt ?: DUMMY_SALT, account?.recovery_hash)
-        if (account == null || key == null || !ok) unauthorized("Invalid email or recovery key")
+        if (account == null || key == null || !ok) unauthorized("invalid_recovery_key", "Invalid email or recovery key")
         return account
     }
 
@@ -179,7 +182,7 @@ class AuthService(
     }
 
     private fun vaultRecord(accountId: String): EncryptedVaultRecord =
-        (q.vaultByAccount(accountId).executeAsOneOrNull() ?: notFound("Vault not found")).toRecord()
+        (q.vaultByAccount(accountId).executeAsOneOrNull() ?: notFound("not_found", "Vault not found")).toRecord()
 
     private fun Vault.toRecord() = EncryptedVaultRecord(
         revision = revision,
@@ -197,22 +200,23 @@ class AuthService(
         val email = WhspAccountCrypto.normalizeEmail(raw)
         val at = email.indexOf('@')
         val shaped = at in 1 until email.length - 1 && email.none { it.isWhitespace() }
-        if (!shaped || email.length > MAX_EMAIL_CHARS) badRequest("Invalid email address")
+        if (!shaped || email.length > MAX_EMAIL_CHARS) badRequest("bad_email", "Invalid email address")
         return email
     }
 
-    private fun clientKey(encoded: String, field: String): ByteArray = ServerCrypto.decodeKey(encoded) ?: badRequest("$field must be a 32-byte Base64URL key")
+    private fun clientKey(encoded: String, field: String): ByteArray =
+        ServerCrypto.decodeKey(encoded) ?: badRequest("bad_key", "$field must be a 32-byte Base64URL key")
 
     /** AES-256-GCM of the 32-byte vault data key: 12 B IV + 32 B + 16 B tag. */
     private fun validWrappedKey(encoded: String, field: String) {
         val size = runCatching { b64.decode(encoded).size }.getOrNull()
-        if (size != WRAPPED_KEY_BYTES) badRequest("$field must be a $WRAPPED_KEY_BYTES-byte Base64URL AES-GCM blob")
+        if (size != WRAPPED_KEY_BYTES) badRequest("bad_key", "$field must be a $WRAPPED_KEY_BYTES-byte Base64URL AES-GCM blob")
     }
 
     private fun validVault(encoded: String) {
-        if (encoded.length > MAX_VAULT_CHARS) throw ApiException(io.ktor.http.HttpStatusCode.PayloadTooLarge, "Vault exceeds 1 MB")
+        if (encoded.length > MAX_VAULT_CHARS) throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "Vault exceeds 1 MB")
         val size = runCatching { b64.decode(encoded).size }.getOrNull()
-        if (size == null || size < MIN_GCM_BYTES) badRequest("encrypted_vault must be a Base64URL AES-GCM blob")
+        if (size == null || size < MIN_GCM_BYTES) badRequest("bad_vault", "encrypted_vault must be a Base64URL AES-GCM blob")
     }
 
     companion object {

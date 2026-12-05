@@ -46,7 +46,7 @@ class PairingRoutesTest {
         assertEquals("pending", client.get(pollUrl).body<DevicePairPollResponse>().status)
 
         // Browser: lookup needs a session, and shows the key the CLI printed (MITM check against #pub=).
-        assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/auth/device/lookup?code=${started.userCode}").status)
+        client.get("/v1/auth/device/lookup?code=${started.userCode}").assertError(HttpStatusCode.Unauthorized, "invalid_token")
         val lookup = client.get("/v1/auth/device/lookup?code=${started.userCode.lowercase().replace("-", "")}") {
             bearer(web.token)
         }.body<DevicePairLookupResponse>()
@@ -64,7 +64,7 @@ class PairingRoutesTest {
             bearer(web.token)
             setBody(DeviceMintTokenRequest(started.userCode))
         }
-        assertEquals(HttpStatusCode.Conflict, again.status)
+        again.assertError(HttpStatusCode.Conflict, "pairing_taken")
         assertEquals("pending", client.get(pollUrl).body<DevicePairPollResponse>().status)
 
         val bundle = DeviceBundlePayload(
@@ -86,7 +86,7 @@ class PairingRoutesTest {
         assertEquals("approved", polled.status)
         val opened = WhspAccountCrypto.openDeviceBundle(cliKeys.privateKey, started.userCode, assertNotNull(polled.sealedBundle))
         assertEquals(bundle, opened)
-        assertEquals(HttpStatusCode.NotFound, client.get(pollUrl).status)
+        client.get(pollUrl).assertError(HttpStatusCode.NotFound, "not_found")
         val me = client.get("/v1/auth/me") { bearer(opened.token) }.body<AccountMeResponse>()
         assertEquals(web.accountId, me.accountId)
     }
@@ -100,7 +100,14 @@ class PairingRoutesTest {
             json()
             setBody(DevicePairStartRequest(cliKeys.publicKey))
         }.body<DevicePairStartResponse>()
+        val sealed = "AQBB" + "A".repeat(200)
 
+        val early = client.post("/v1/auth/device/approve") {
+            json()
+            bearer(alice.token)
+            setBody(DevicePairApproveRequest(started.userCode, sealed))
+        }
+        early.assertError(HttpStatusCode.Conflict, "pairing_not_minted")
         client.post("/v1/auth/device/mint-token") {
             json()
             bearer(alice.token)
@@ -109,16 +116,16 @@ class PairingRoutesTest {
         val hijack = client.post("/v1/auth/device/approve") {
             json()
             bearer(mallory.token)
-            setBody(DevicePairApproveRequest(started.userCode, "AQBB" + "A".repeat(200)))
+            setBody(DevicePairApproveRequest(started.userCode, sealed))
         }
-        assertEquals(HttpStatusCode.Conflict, hijack.status)
-        assertEquals(HttpStatusCode.NotFound, client.get("/v1/auth/device/poll?pairing_id=${started.pairingId}&code=ZZZZ-ZZZZ").status)
+        hijack.assertError(HttpStatusCode.Conflict, "pairing_taken")
+        client.get("/v1/auth/device/poll?pairing_id=${started.pairingId}&code=ZZZZ-ZZZZ").assertError(HttpStatusCode.NotFound, "not_found")
 
         val badKey = client.post("/v1/auth/device/start") {
             json()
             setBody(DevicePairStartRequest("whsp_pair_pub_AAAA"))
         }
-        assertEquals(HttpStatusCode.BadRequest, badKey.status)
+        badKey.assertError(HttpStatusCode.BadRequest, "bad_key")
     }
 
     @Test
@@ -140,9 +147,9 @@ class PairingRoutesTest {
 
             clock.now += PairingService.PAIRING_TTL_MS + 1
             services.reap()
-            assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/auth/me") { bearer(minted.cliSessionToken) }.status)
+            client.get("/v1/auth/me") { bearer(minted.cliSessionToken) }.assertError(HttpStatusCode.Unauthorized, "invalid_token")
             assertEquals(HttpStatusCode.OK, client.get("/v1/auth/me") { bearer(web.token) }.status)
-            assertEquals(HttpStatusCode.NotFound, client.get("/v1/auth/device/lookup?code=${started.userCode}") { bearer(web.token) }.status)
+            client.get("/v1/auth/device/lookup?code=${started.userCode}") { bearer(web.token) }.assertError(HttpStatusCode.NotFound, "not_found")
         }
     }
 }

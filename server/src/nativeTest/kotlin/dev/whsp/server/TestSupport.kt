@@ -1,18 +1,24 @@
 package dev.whsp.server
 
+import dev.whsp.core.RelayError
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.TopicVault
 import dev.whsp.core.WhspAccountCrypto
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import kotlin.test.assertEquals
 
 class MutableClock(var now: Long = 1_800_000_000_000L) : Clock {
     override fun nowMs(): Long = now
@@ -41,6 +47,12 @@ fun withServer(
 fun HttpRequestBuilder.json() = contentType(ContentType.Application.Json)
 
 fun HttpRequestBuilder.bearer(token: String) = header(HttpHeaders.Authorization, "Bearer $token")
+
+/** Asserts this response is a refusal with [status] and the stable error [code]. */
+suspend fun HttpResponse.assertError(status: HttpStatusCode, code: String) {
+    assertEquals(status, this.status, bodyAsText())
+    assertEquals(code, body<RelayError>().error)
+}
 
 /** A client-built sign-up (fast PBKDF2 for tests) plus the secrets only the client keeps. */
 class TestAccount(val request: SignupRequest, val password: String, val recoveryKey: String, val vaultDataKey: ByteArray)

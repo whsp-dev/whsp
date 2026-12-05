@@ -51,6 +51,38 @@ For every published `NotificationPayload`:
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | `204`, or `404` if unknown |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Subscribe to live stream | Replays buffered opaque messages after `since`, then streams live `RelayMessage` JSON text frames |
 
+### Errors
+
+Every refusal, on every route, is `{"error": "<code>", "message": "<for people>"}`. A client acts on `error`, a stable
+`snake_case` code; `message` is a sentence that may change. Codes come in families: `bad_*` (`400`) is input unusable as sent,
+`invalid_*` (`401`) credentials, keys or tokens the server doesn't recognise, `*_limit` (`403`) a cap reached (none yet); the rest
+are named. A client that meets a code it doesn't know goes by the status.
+
+| Status | Code | When |
+| :--- | :--- | :--- |
+| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type) |
+| 400 | `bad_topic_id` | `{topicId}` isn't a topic id |
+| 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
+| 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |
+| 400 | `bad_email` | `email` isn't an address, or is over 254 characters |
+| 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
+| 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
+| 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
+| 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
+| 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists) |
+| 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |
+| 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
+| 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
+| 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault or path |
+| 409 | `email_taken` | Sign-up with an email that already has an account |
+| 409 | `vault_conflict` | `expected_revision` is stale: fetch the vault, merge, retry |
+| 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
+| 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
+| 413 | `payload_too_large` | A body over `2 MB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
+| 500 | `server_error` | Anything unexpected; the message carries no detail |
+| 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
+| 503 | `server_busy` | `1000` pairings are in progress, or no free pairing code was found: retry shortly |
+
 ---
 
 ## 4. Zero-Knowledge Accounts, Encrypted Topic Vault & Recovery Key
@@ -90,7 +122,7 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
 | `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions; returns `AuthSessionResponse` with a fresh token |
 
-Errors are `{"error": "<message>"}` with `400` (malformed), `401` (bad credentials or token; same message for an unknown email), `403` (sign-up closed or human check failed), `409` (duplicate email or stale `expected_revision`), `413` (body over 2 MB or vault over 1 MB) or `503` (human check unavailable). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.
+Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.
 
 ### Server Storage
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.

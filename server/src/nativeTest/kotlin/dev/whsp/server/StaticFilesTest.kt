@@ -56,9 +56,9 @@ class StaticFilesTest {
         assertEquals("js", js.bodyAsText())
         assertTrue(js.headers[HttpHeaders.CacheControl].orEmpty().contains("immutable"))
 
-        assertEquals(HttpStatusCode.NotFound, client.get("/missing.png").status)
-        assertEquals(HttpStatusCode.NotFound, client.get("/.env").status)
-        assertEquals(HttpStatusCode.NotFound, client.get("/v1/unknown").status)
+        client.get("/missing.png").assertError(HttpStatusCode.NotFound, "not_found")
+        client.get("/.env").assertError(HttpStatusCode.NotFound, "not_found")
+        client.get("/v1/unknown").assertError(HttpStatusCode.NotFound, "not_found")
         assertEquals(HttpStatusCode.OK, client.get("/health").status)
     }
 }

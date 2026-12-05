@@ -10,8 +10,6 @@ pairing, static serving), lint and test tooling.
 
 ### API: settle what clients read, before they're written
 
-- [ ] **E1** Errors as `{error, message}`: a stable `snake_case` code a client acts on, in families (`bad_*` 400, `invalid_*` 401,
-  `*_limit` 403, named codes otherwise), listed in `PROTOCOL.md`. Breaking, but nothing reads errors yet.
 - [ ] **E2** `ApiConventionsTest`: every request and response field follows the wire naming (`snake_case`, `_at_ms`, `_id`,
   `_count`); every error code is in its family and in the docs.
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read

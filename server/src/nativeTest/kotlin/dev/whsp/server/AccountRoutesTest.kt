@@ -75,12 +75,12 @@ class AccountRoutesTest {
             bearer(login.token)
             setBody(PutVaultRequest(expectedRevision = 1, encryptedVault = WhspAccountCrypto.encryptVault(vdk, TopicVault(updatedAtMs = 3))))
         }
-        assertEquals(HttpStatusCode.Conflict, stale.status)
+        stale.assertError(HttpStatusCode.Conflict, "vault_conflict")
         val fresh = client.get("/v1/account/vault") { bearer(login.token) }.body<EncryptedVaultRecord>()
         assertEquals(vault, WhspAccountCrypto.decryptVault(vdk, fresh.encryptedVault))
 
         assertEquals(HttpStatusCode.NoContent, client.post("/v1/auth/logout") { bearer(login.token) }.status)
-        assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/auth/me") { bearer(login.token) }.status)
+        client.get("/v1/auth/me") { bearer(login.token) }.assertError(HttpStatusCode.Unauthorized, "invalid_token")
         assertEquals(HttpStatusCode.OK, client.get("/v1/auth/me") { bearer(session.token) }.status)
     }
 
@@ -96,36 +96,36 @@ class AccountRoutesTest {
             json()
             setBody(testAccount(email = "alice@EXAMPLE.com").request)
         }
-        assertEquals(HttpStatusCode.Conflict, dup.status)
+        dup.assertError(HttpStatusCode.Conflict, "email_taken")
 
         val wrong = WhspAccountCrypto.deriveMasterKeys(account.request.email, "wrong password", TEST_ITERATIONS)
         val badLogin = client.post("/v1/auth/login") {
             json()
             setBody(LoginRequest(account.request.email, wrong.authKey))
         }
-        assertEquals(HttpStatusCode.Unauthorized, badLogin.status)
+        badLogin.assertError(HttpStatusCode.Unauthorized, "invalid_credentials")
         val unknown = client.post("/v1/auth/login") {
             json()
             setBody(LoginRequest("nobody@example.com", wrong.authKey))
         }
-        assertEquals(HttpStatusCode.Unauthorized, unknown.status)
+        unknown.assertError(HttpStatusCode.Unauthorized, "invalid_credentials")
         assertEquals(badLogin.bodyAsText(), unknown.bodyAsText())
 
         val other = testAccount(email = "bob@example.com")
-        for (bad in listOf(
-            other.request.copy(email = "not-an-email"),
-            other.request.copy(authKey = "short"),
-            other.request.copy(passwordWrappedKey = "AAAA"),
-            other.request.copy(encryptedVault = "!!!"),
+        for ((bad, code) in listOf(
+            other.request.copy(email = "not-an-email") to "bad_email",
+            other.request.copy(authKey = "short") to "bad_key",
+            other.request.copy(passwordWrappedKey = "AAAA") to "bad_key",
+            other.request.copy(encryptedVault = "!!!") to "bad_vault",
         )) {
             val resp = client.post("/v1/auth/signup") {
                 json()
                 setBody(bad)
             }
-            assertEquals(HttpStatusCode.BadRequest, resp.status, "expected 400 for $bad")
+            resp.assertError(HttpStatusCode.BadRequest, code)
         }
-        assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/account/vault").status)
-        assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/account/vault") { bearer("whsp_tok_made-up") }.status)
+        client.get("/v1/account/vault").assertError(HttpStatusCode.Unauthorized, "invalid_token")
+        client.get("/v1/account/vault") { bearer("whsp_tok_made-up") }.assertError(HttpStatusCode.Unauthorized, "invalid_token")
     }
 
     @Test
@@ -135,7 +135,7 @@ class AccountRoutesTest {
                 json()
                 setBody(testAccount().request)
             }
-            assertEquals(HttpStatusCode.Forbidden, resp.status)
+            resp.assertError(HttpStatusCode.Forbidden, "signup_closed")
         }
         withServer(
             ServerConfig(turnstileSiteKey = "site", turnstileSecret = "secret"),
@@ -145,7 +145,7 @@ class AccountRoutesTest {
                 json()
                 setBody(testAccount().request)
             }
-            assertEquals(HttpStatusCode.Forbidden, noToken.status)
+            noToken.assertError(HttpStatusCode.Forbidden, "captcha_failed")
             val passed = client.post("/v1/auth/signup") {
                 json()
                 setBody(testAccount().request.copy(turnstileToken = "good"))
@@ -160,7 +160,7 @@ class AccountRoutesTest {
                 json()
                 setBody(testAccount().request.copy(turnstileToken = "any"))
             }
-            assertEquals(HttpStatusCode.ServiceUnavailable, down.status)
+            down.assertError(HttpStatusCode.ServiceUnavailable, "captcha_unavailable")
         }
     }
 
@@ -178,7 +178,7 @@ class AccountRoutesTest {
             json()
             setBody(RecoveryChallengeRequest(account.request.email, wrongRec.recoveryAuthKey))
         }
-        assertEquals(HttpStatusCode.Unauthorized, refused.status)
+        refused.assertError(HttpStatusCode.Unauthorized, "invalid_recovery_key")
 
         val challenge = client.post("/v1/auth/recover/challenge") {
             json()
@@ -209,7 +209,7 @@ class AccountRoutesTest {
         val recovered = complete.body<AuthSessionResponse>()
         assertEquals(2, recovered.vault.revision)
 
-        assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/auth/me") { bearer(original.token) }.status)
+        client.get("/v1/auth/me") { bearer(original.token) }.assertError(HttpStatusCode.Unauthorized, "invalid_token")
         assertEquals(HttpStatusCode.OK, client.get("/v1/auth/me") { bearer(recovered.token) }.status)
 
         val oldKeys = WhspAccountCrypto.deriveMasterKeys(account.request.email, account.password, TEST_ITERATIONS)
@@ -217,7 +217,7 @@ class AccountRoutesTest {
             json()
             setBody(LoginRequest(account.request.email, oldKeys.authKey))
         }
-        assertEquals(HttpStatusCode.Unauthorized, oldLogin.status)
+        oldLogin.assertError(HttpStatusCode.Unauthorized, "invalid_credentials")
         val newLogin = client.post("/v1/auth/login") {
             json()
             setBody(LoginRequest(account.request.email, newKeys.authKey))
@@ -230,7 +230,7 @@ class AccountRoutesTest {
             json()
             setBody(RecoveryChallengeRequest(account.request.email, rec.recoveryAuthKey))
         }
-        assertEquals(HttpStatusCode.Unauthorized, reused.status)
+        reused.assertError(HttpStatusCode.Unauthorized, "invalid_recovery_key")
         assertTrue(newRecoveryKey.startsWith("whsp_rec_"))
     }
 }

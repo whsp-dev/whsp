@@ -42,7 +42,7 @@ class TurnstileVerifier(private val secret: String, private val ask: (suspend (s
             // sign-up stays closed with a 503 rather than a 500.
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
-            throw ApiException(HttpStatusCode.ServiceUnavailable, "Human check unavailable, try again in a minute", e)
+            throw ApiException(HttpStatusCode.ServiceUnavailable, "captcha_unavailable", "Human check unavailable, try again in a minute", e)
         }
         return answer.success
     }

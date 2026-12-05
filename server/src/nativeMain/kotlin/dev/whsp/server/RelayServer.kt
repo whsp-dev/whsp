@@ -84,7 +84,7 @@ private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
     onCall { call ->
         val length = call.request.headers[HttpHeaders.ContentLength]?.toLongOrNull()
         if (length != null && length > MAX_REQUEST_BYTES) {
-            throw ApiException(HttpStatusCode.PayloadTooLarge, "Request body too large")
+            throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "Request body too large")
         }
     }
 }
@@ -93,19 +93,7 @@ private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
 fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     install(ContentNegotiation) { json(whspJson) }
     install(WebSockets)
-    install(StatusPages) {
-        exception<ApiException> { call, e -> call.respond(e.status, RelayError(e.message)) }
-        exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, RelayError("Malformed request")) }
-        exception<ContentTransformationException> { call, _ ->
-            call.respond(HttpStatusCode.BadRequest, RelayError("Malformed request body"))
-        }
-        exception<SerializationException> { call, _ -> call.respond(HttpStatusCode.BadRequest, RelayError("Malformed request body")) }
-        exception<Throwable> { call, cause ->
-            if (cause is CancellationException) throw cause
-            println("whsp-server: unhandled ${cause::class.simpleName} on ${call.request.local.uri.substringBefore('?')}")
-            call.respond(HttpStatusCode.InternalServerError, RelayError("Internal server error"))
-        }
-    }
+    installErrors()
     if (services.config.corsOrigins.isNotEmpty()) {
         val origins = services.config.corsOrigins.toSet()
         install(CORS) {
@@ -154,9 +142,30 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     }
 }
 
+/** Every refusal as `{"error": code, "message": ...}` (docs/PROTOCOL.md, Errors); anything unexpected is a 500 with no detail. */
+private fun Application.installErrors() {
+    install(StatusPages) {
+        exception<ApiException> { call, e -> call.respond(e.status, RelayError(e.code, e.message)) }
+        exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request")) }
+        exception<ContentTransformationException> { call, _ ->
+            call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request body"))
+        }
+        exception<SerializationException> { call, _ ->
+            call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request body"))
+        }
+        exception<Throwable> { call, cause ->
+            if (cause is CancellationException) throw cause
+            println("whsp-server: unhandled ${cause::class.simpleName} on ${call.request.local.uri.substringBefore('?')}")
+            call.respond(HttpStatusCode.InternalServerError, RelayError("server_error", "Internal server error"))
+        }
+        // A path no route serves gets the same shape as every other refusal, not an empty body.
+        status(HttpStatusCode.NotFound) { call, _ -> call.respond(HttpStatusCode.NotFound, RelayError("not_found", "Not found")) }
+    }
+}
+
 private fun ApplicationCall.topicId(): String {
     val topicId = parameters["topicId"].orEmpty()
-    if (!WhspCrypto.isValidTopicId(topicId)) badRequest("Invalid topic_id format")
+    if (!WhspCrypto.isValidTopicId(topicId)) badRequest("bad_topic_id", "Invalid topic_id format")
     return topicId
 }
 
@@ -164,10 +173,10 @@ private fun Route.topicRoutes(relay: RelayStore) {
     post("/v1/topics/{topicId}") {
         val topicId = call.topicId()
         val envelope = call.receive<PublishEnvelope>()
-        if (envelope.version != WhspProtocol.VERSION) badRequest("Unsupported protocol version: ${envelope.version}")
-        if (envelope.ciphertext.isBlank()) badRequest("Empty ciphertext")
+        if (envelope.version != WhspProtocol.VERSION) badRequest("bad_version", "Unsupported protocol version: ${envelope.version}")
+        if (envelope.ciphertext.isBlank()) badRequest("bad_ciphertext", "Empty ciphertext")
         if (envelope.ciphertext.length > WhspProtocol.MAX_CIPHERTEXT_CHARS) {
-            throw ApiException(HttpStatusCode.PayloadTooLarge, "Ciphertext exceeds 64 KB limit")
+            throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "Ciphertext exceeds 64 KB limit")
         }
         call.respond(HttpStatusCode.Accepted, relay.publish(topicId, envelope))
     }
@@ -178,7 +187,7 @@ private fun Route.topicRoutes(relay: RelayStore) {
 
     delete("/v1/topics/{topicId}/messages/{id}") {
         val topicId = call.topicId()
-        if (!relay.delete(topicId, call.parameters["id"].orEmpty())) notFound("Message not found")
+        if (!relay.delete(topicId, call.parameters["id"].orEmpty())) notFound("not_found", "Message not found")
         call.respond(HttpStatusCode.NoContent)
     }
 
@@ -256,8 +265,8 @@ private fun Route.pairingRoutes(auth: AuthService, pairing: PairingService) {
 private fun Route.staticRoutes(files: StaticFiles) {
     get("{path...}") {
         val segments = call.parameters.getAll("path").orEmpty()
-        if (segments.firstOrNull() in setOf("v1", "health")) notFound("Not found")
-        val file = files.resolve(segments) ?: notFound("Not found")
+        if (segments.firstOrNull() in setOf("v1", "health")) notFound("not_found", "Not found")
+        val file = files.resolve(segments) ?: notFound("not_found", "Not found")
         call.response.header("X-Content-Type-Options", "nosniff")
         call.response.header("Referrer-Policy", "no-referrer")
         if (file.immutable) {

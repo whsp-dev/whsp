@@ -6,6 +6,7 @@ import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.WhspCrypto
+import dev.whsp.core.WhspProtocol
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -20,7 +21,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class RelayServerTest {
     @Test
@@ -58,7 +58,7 @@ class RelayServerTest {
         assertEquals(p2, WhspCrypto.open(kp.privateKey, kp.topicId, delta[0].ciphertext))
 
         assertEquals(HttpStatusCode.NoContent, client.delete("/v1/topics/${kp.topicId}/messages/${msg1.id}").status)
-        assertEquals(HttpStatusCode.NotFound, client.delete("/v1/topics/${kp.topicId}/messages/${msg1.id}").status)
+        client.delete("/v1/topics/${kp.topicId}/messages/${msg1.id}").assertError(HttpStatusCode.NotFound, "not_found")
         assertEquals(1, client.get("/v1/topics/${kp.topicId}/messages").body<List<RelayMessage>>().size)
     }
 
@@ -73,20 +73,35 @@ class RelayServerTest {
     }
 
     @Test
-    fun `a malformed topic id or body is a 400`() = withServer { _, client ->
+    fun `a malformed publish is refused with the code for what is wrong`() = withServer { _, client ->
         val bad = client.post("/v1/topics/bad") {
             json()
             setBody("""{"version":1,"ciphertext":"abc"}""")
         }
-        assertEquals(HttpStatusCode.BadRequest, bad.status)
+        bad.assertError(HttpStatusCode.BadRequest, "bad_topic_id")
 
         val kp = WhspCrypto.generateTopicKeyPair()
-        val garbled = client.post("/v1/topics/${kp.topicId}") {
-            json()
-            setBody("""{"nope":""")
+        for ((body, code) in listOf(
+            """{"nope":""" to "bad_request",
+            """{"version":2,"ciphertext":"abc"}""" to "bad_version",
+            """{"version":1,"ciphertext":" "}""" to "bad_ciphertext",
+        )) {
+            val resp = client.post("/v1/topics/${kp.topicId}") {
+                json()
+                setBody(body)
+            }
+            resp.assertError(HttpStatusCode.BadRequest, code)
         }
-        assertEquals(HttpStatusCode.BadRequest, garbled.status)
-        assertTrue(garbled.bodyAsText().contains("Malformed"))
+        val huge = client.post("/v1/topics/${kp.topicId}") {
+            json()
+            setBody(PublishEnvelope(ciphertext = "A".repeat(WhspProtocol.MAX_CIPHERTEXT_CHARS + 1)))
+        }
+        huge.assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
+    }
+
+    @Test
+    fun `a path no route serves is a not_found refusal`() = withServer { _, client ->
+        client.get("/v1/nothing-here").assertError(HttpStatusCode.NotFound, "not_found")
     }
 
     @Test

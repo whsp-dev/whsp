@@ -171,9 +171,12 @@ data class DevicePairApproveRequest(@SerialName("user_code") val userCode: Strin
 @Serializable
 data class DevicePairPollResponse(val status: String, @SerialName("sealed_bundle") val sealedBundle: String? = null)
 
-/** Standard error response from the relay HTTP API. */
+/**
+ * Every refusal from the HTTP API: [error] is a stable `snake_case` code a client acts on (listed in `docs/PROTOCOL.md`, Errors),
+ * [message] a sentence for people that may change.
+ */
 @Serializable
-data class RelayError(val error: String)
+data class RelayError(val error: String, val message: String)
 
 /** Simple health check response from `GET /health`. */
 @Serializable
