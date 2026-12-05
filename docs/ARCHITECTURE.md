@@ -22,6 +22,9 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    and, for `WHSP_MAX_TTL` after each removal, a tombstone: which message (or topic) went and when. So a deleted message leaves
    its id, topic and time of deletion on the server for up to that long, never its ciphertext. The numbers count one account's
    changes and are shown only to that account, never on a topic's own routes.
+   For push to phones it keeps, per registered device: its push service's token, the name the person gave it, which session
+   registered it and when, and which topic ids it muted (so the server knows which topics a phone ignores, never why). A device
+   goes with its session, and one not registered again for 60 days is deleted.
 5. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
    Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
    never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a

@@ -37,7 +37,7 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 3 (1.sqm added delta sync, 2.sqm history pages). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
+// Version 4 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
 // numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest checks.
 private val PINNED = """
 table account
@@ -51,6 +51,26 @@ table account
   sync_seq INTEGER NOT NULL DEFAULT 0
   pruned_seq INTEGER NOT NULL DEFAULT 0
   unique (email)
+table device
+  account_id TEXT NOT NULL PRIMARY KEY
+  id TEXT NOT NULL PRIMARY KEY
+  session_token_hash BLOB NOT NULL
+  platform TEXT NOT NULL
+  push_token TEXT NOT NULL
+  name TEXT NOT NULL
+  created_at_ms INTEGER NOT NULL
+  registered_at_ms INTEGER NOT NULL
+  foreign key session_token_hash -> session(token_hash) on delete CASCADE
+  foreign key account_id -> account(id) on delete CASCADE
+  unique (push_token)
+  index device_registered (registered_at_ms)
+  index device_session (session_token_hash)
+table device_muted_topic
+  account_id TEXT NOT NULL PRIMARY KEY
+  device_id TEXT NOT NULL PRIMARY KEY
+  topic_id TEXT NOT NULL PRIMARY KEY
+  foreign key account_id -> device(account_id) on delete CASCADE
+  foreign key device_id -> device(id) on delete CASCADE
 table device_pairing
   id TEXT NOT NULL PRIMARY KEY
   user_code TEXT NOT NULL

@@ -202,14 +202,15 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 
 | Status | Code | When |
 | :--- | :--- | :--- |
-| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), or a query parameter isn't the whole number it should be (`since`, `before`, `limit`, `min_priority`) |
-| 400 | `bad_topic_id` | `{topicId}` isn't a topic id |
+| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), a query parameter isn't the whole number it should be (`since`, `before`, `limit`, `min_priority`), or `muted_topic_ids` holds over `100` ids |
+| 400 | `bad_topic_id` | `{topicId}` isn't a topic id, or `muted_topic_ids` holds one that isn't |
 | 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
 | 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |
 | 400 | `bad_email` | `email` isn't an address, or is over 254 characters |
 | 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
+| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `push_token` is empty, over 4096 characters or has spaces, or `name` is empty or over 100 characters |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h) or over the server's longest (`604800`, 7 d, unless `WHSP_MAX_TTL` raises it) |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
@@ -217,7 +218,8 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
 | 403 | `topic_limit` | Registering past `100` topics on one account |
-| 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault or path |
+| 403 | `device_limit` | Registering past `20` devices on one account |
+| 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault, device (on this account) or path |
 | 404 | `unknown_topic` | No account holds this topic id, or (deleting) the caller's account doesn't |
 | 405 | `method_not_allowed` | The path exists but not with this method; `Allow` lists the ones it takes |
 | 409 | `email_taken` | Sign-up with an email that already has an account |
@@ -283,6 +285,27 @@ topic ids are whose (never their names or keys).
 
 Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.
 
+### Devices
+
+A phone that wants wake-ups while its app is closed registers itself (docs/MOBILE.md, decisions 2 and 3). `{deviceId}` is a
+random id the app makes once per install, 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within its account only.
+
+| Method / Route | Auth | Purpose |
+| :--- | :--- | :--- |
+| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `20` |
+| `DELETE /v1/account/devices/{deviceId}` | Bearer | Removes a device of the session's account: `204`, or `404 not_found` (another account's device id is as unknown as a made-up one) |
+
+- `platform` is `android` (`ios` is reserved), `push_token` the push service's token (FCM's registration token), `name` what the
+  person calls the device (1 to 100 characters) and `muted_topic_ids` the topics it gets no wake-up for (at most `100`; absent is
+  none). The account is the session's, never the body's.
+- `PUT` is idempotent: it replaces what the device said before, its muted topics included. The app sends it after signing in, on
+  every new push token, and on starting at most once a day.
+- A device is tied to the session that last registered it: signing out, the session being revoked (recovery, an expired
+  pairing) and deleting the account remove it, with no call of its own.
+- A push token belongs to one device. Registering a token another device holds, in any account, moves it: the other device is
+  deleted, so a phone that changes account never gets the old account's wake-ups.
+- A device not registered again for `60` days is deleted (the sweep, §6).
+
 ### Server Storage
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
 - Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
@@ -290,6 +313,8 @@ Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly
 - For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
   one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
   removed_at_ms)` for `WHSP_MAX_TTL`.
+- Devices are stored as `(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms)`, and
+  each one's muted topic ids beside it.
 
 ---
 
@@ -346,9 +371,11 @@ with `Retry-After`:
 | `POST /v1/auth/recover/challenge` and `/complete` (together) | `10` per 10 minutes |
 | `POST /v1/auth/device/start` | `10` per minute |
 | `POST /v1/topics/{topicId}` | `120` per minute |
+| `PUT` and `DELETE /v1/account/devices/{deviceId}` (together) | `30` per minute |
 
 Expired messages and pairings are swept every `15 s`; each expired message is a `removed` event (§3) to whoever follows its topic.
-The same sweep prunes the tombstones older than `WHSP_MAX_TTL` (§3, Sync).
+The same sweep, which also runs at startup, prunes the tombstones older than `WHSP_MAX_TTL` (§3, Sync) and the devices not
+registered again for `60` days (§4, Devices).
 
 ---
 

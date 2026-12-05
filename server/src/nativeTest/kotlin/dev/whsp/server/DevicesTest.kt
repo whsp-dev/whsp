@@ -1,0 +1,197 @@
+package dev.whsp.server
+
+import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
+import dev.whsp.core.DeviceRegistration
+import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspCrypto
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.delete
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Devices that get wake-ups (docs/PROTOCOL.md §4, Devices): registered by a session, removed with it, one row per push token.
+
+/** An account signed up here: its id, its token, and what signing in again takes. */
+private class Signed(val accountId: String, val token: String, val account: TestAccount)
+
+private suspend fun HttpClient.signUp(email: String): Signed {
+    val account = testAccount(email)
+    val session = post("/v1/auth/signup") {
+        json()
+        setBody(account.request)
+    }.body<AuthSessionResponse>()
+    return Signed(session.accountId, session.token, account)
+}
+
+private suspend fun HttpClient.registerDevice(
+    token: String,
+    deviceId: String,
+    pushToken: String,
+    mutedTopicIds: List<String> = emptyList(),
+    platform: String = "android",
+): HttpResponse = put("/v1/account/devices/$deviceId") {
+    bearer(token)
+    json()
+    setBody(DeviceRegistration(platform = platform, pushToken = pushToken, name = "Pixel", mutedTopicIds = mutedTopicIds))
+}
+
+private suspend fun HttpClient.assertRegistered(token: String, deviceId: String, pushToken: String, status: HttpStatusCode = HttpStatusCode.Created) {
+    val response = registerDevice(token, deviceId, pushToken)
+    assertEquals(status, response.status, response.bodyAsText())
+}
+
+/** The push tokens of [accountId]'s devices, sorted. */
+private fun WhspServices.tokensOf(accountId: String): List<String> = devices.targets(accountId).map { it.pushToken }.sorted()
+
+class DevicesTest {
+    @Test
+    fun `a device registers once and registering it again replaces what it said`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val muted = WhspCrypto.generateTopicKeyPair().topicId
+        assertEquals(HttpStatusCode.Created, client.registerDevice(ada.token, "install-0001", "push-a", listOf(muted, muted)).status)
+        assertEquals(setOf(muted), services.devices.targets(ada.accountId).single().mutedTopicIds)
+
+        assertEquals(HttpStatusCode.NoContent, client.registerDevice(ada.token, "install-0001", "push-a").status)
+        val device = services.devices.targets(ada.accountId).single()
+        assertEquals("push-a", device.pushToken)
+        assertEquals(emptySet(), device.mutedTopicIds)
+    }
+
+    @Test
+    fun `re-registering with a new token replaces the old one`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        client.assertRegistered(ada.token, "install-0001", "push-old")
+        client.assertRegistered(ada.token, "install-0001", "push-new", HttpStatusCode.NoContent)
+        assertEquals(listOf("push-new"), services.tokensOf(ada.accountId))
+    }
+
+    @Test
+    fun `signing out removes the session's device and no other`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val phone = client.logIn(ada.account)
+        client.assertRegistered(ada.token, "install-0001", "push-web")
+        client.assertRegistered(phone, "install-0002", "push-phone")
+
+        assertEquals(HttpStatusCode.NoContent, client.post("/v1/auth/logout") { bearer(ada.token) }.status)
+        assertEquals(listOf("push-phone"), services.tokensOf(ada.accountId))
+    }
+
+    @Test
+    fun `revoking a session removes its device`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        client.assertRegistered(client.logIn(ada.account), "install-0001", "push-phone")
+        // Recovery revokes every session of the account from wherever it's done.
+        val recovered = client.recover(ada.account)
+        assertEquals(emptyList(), services.tokensOf(ada.accountId))
+        client.assertRegistered(recovered, "install-0001", "push-phone")
+    }
+
+    @Test
+    fun `deleting the account removes all its devices`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val grace = client.signUp("grace@example.com")
+        client.assertRegistered(ada.token, "install-0001", "push-1")
+        client.assertRegistered(client.logIn(ada.account), "install-0002", "push-2")
+        client.assertRegistered(grace.token, "install-0003", "push-3")
+
+        val keys = WhspAccountCrypto.deriveMasterKeys(ada.account.request.email, ada.account.password, TEST_ITERATIONS)
+        val deleted = client.delete("/v1/account") {
+            bearer(ada.token)
+            json()
+            setBody(DeleteAccountRequest(keys.authKey))
+        }
+        assertEquals(HttpStatusCode.NoContent, deleted.status)
+        assertEquals(listOf(listOf("1")), services.database.query("SELECT count(*) FROM device"))
+        assertEquals(listOf("push-3"), services.tokensOf(grace.accountId))
+    }
+
+    @Test
+    fun `a token moving to another account leaves the first without it`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val grace = client.signUp("grace@example.com")
+        client.assertRegistered(ada.token, "install-0001", "push-shared")
+        client.assertRegistered(grace.token, "install-0001", "push-shared")
+        assertEquals(emptyList(), services.tokensOf(ada.accountId))
+        assertEquals(listOf("push-shared"), services.tokensOf(grace.accountId))
+
+        // Within one account too: a new install with the old one's token takes it.
+        client.assertRegistered(grace.token, "install-0002", "push-shared")
+        assertEquals(listOf("install-0002"), services.devices.targets(grace.accountId).map { it.deviceId })
+    }
+
+    @Test
+    fun `nobody can register or delete against another account`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val grace = client.signUp("grace@example.com")
+        client.assertRegistered(ada.token, "install-0001", "push-ada")
+
+        client.delete("/v1/account/devices/install-0001") { bearer(grace.token) }.assertError(HttpStatusCode.NotFound, "not_found")
+        // The same device id from another account is that account's own device, not Ada's.
+        client.assertRegistered(grace.token, "install-0001", "push-grace")
+        assertEquals(listOf("push-ada"), services.tokensOf(ada.accountId))
+        assertEquals(listOf("push-grace"), services.tokensOf(grace.accountId))
+
+        client.registerDevice("whsp_tok_made-up", "install-0001", "push-x").assertError(HttpStatusCode.Unauthorized, "invalid_token")
+        client.delete("/v1/account/devices/install-0001").assertError(HttpStatusCode.Unauthorized, "invalid_token")
+
+        assertEquals(HttpStatusCode.NoContent, client.delete("/v1/account/devices/install-0001") { bearer(ada.token) }.status)
+        assertEquals(emptyList(), services.tokensOf(ada.accountId))
+        client.delete("/v1/account/devices/install-0001") { bearer(ada.token) }.assertError(HttpStatusCode.NotFound, "not_found")
+    }
+
+    @Test
+    fun `a registration that isn't usable is refused`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        client.registerDevice(ada.token, "short", "push-a").assertError(HttpStatusCode.BadRequest, "bad_device")
+        client.registerDevice(ada.token, "install-0001", "push-a", platform = "ios").assertError(HttpStatusCode.BadRequest, "bad_device")
+        client.registerDevice(ada.token, "install-0001", "").assertError(HttpStatusCode.BadRequest, "bad_device")
+        client.registerDevice(ada.token, "install-0001", "push a").assertError(HttpStatusCode.BadRequest, "bad_device")
+        client.registerDevice(ada.token, "install-0001", "push-a", listOf("not-a-topic")).assertError(HttpStatusCode.BadRequest, "bad_topic_id")
+        val tooMany = List(101) { WhspCrypto.generateTopicKeyPair().topicId }
+        client.registerDevice(ada.token, "install-0001", "push-a", tooMany).assertError(HttpStatusCode.BadRequest, "bad_request")
+        client.delete("/v1/account/devices/bad%20id") { bearer(ada.token) }.assertError(HttpStatusCode.BadRequest, "bad_device")
+    }
+
+    @Test
+    fun `an account holds at most twenty devices`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        repeat(DeviceStore.MAX_DEVICES_PER_ACCOUNT) { client.assertRegistered(ada.token, "install-$it-000", "push-$it") }
+        client.registerDevice(ada.token, "install-new-000", "push-new").assertError(HttpStatusCode.Forbidden, "device_limit")
+        // One already there still registers again.
+        client.assertRegistered(ada.token, "install-0-000", "push-0-again", HttpStatusCode.NoContent)
+    }
+
+    @Test
+    fun `a device not registered again for 60 days is pruned`() {
+        val clock = MutableClock()
+        withServer(clock = clock) { services, client ->
+            val ada = client.signUp("ada@example.com")
+            client.assertRegistered(ada.token, "install-0001", "push-old")
+            client.assertRegistered(ada.token, "install-0002", "push-kept")
+            clock.now += 59L * 24 * 60 * 60 * 1000
+            client.assertRegistered(ada.token, "install-0002", "push-kept", HttpStatusCode.NoContent)
+            services.reap()
+            assertEquals(listOf("push-kept", "push-old"), services.tokensOf(ada.accountId))
+
+            clock.now += 2L * 24 * 60 * 60 * 1000
+            services.reap()
+            assertEquals(listOf("push-kept"), services.tokensOf(ada.accountId))
+        }
+    }
+
+    @Test
+    fun `device routes have their own rate limit`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        repeat(RateLimit.DEVICES.requests) { client.registerDevice(ada.token, "install-0001", "push-a") }
+        client.registerDevice(ada.token, "install-0001", "push-a").assertError(HttpStatusCode.TooManyRequests, "rate_limited")
+        client.delete("/v1/account/devices/install-0001") { bearer(ada.token) }.assertError(HttpStatusCode.TooManyRequests, "rate_limited")
+    }
+}

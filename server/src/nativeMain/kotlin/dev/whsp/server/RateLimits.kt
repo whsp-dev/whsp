@@ -12,6 +12,7 @@ enum class RateLimit(val requests: Int, val windowMs: Long) {
     RECOVERY(10, 10 * 60_000L),
     PAIRING_START(10, 60_000L),
     PUBLISH(120, 60_000L),
+    DEVICES(30, 60_000L),
 }
 
 /**

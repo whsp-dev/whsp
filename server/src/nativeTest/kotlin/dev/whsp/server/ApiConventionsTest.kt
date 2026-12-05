@@ -11,6 +11,7 @@ import dev.whsp.core.DevicePairLookupResponse
 import dev.whsp.core.DevicePairPollResponse
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
+import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.HealthStatus
 import dev.whsp.core.LivePingFrame
@@ -69,7 +70,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     DeviceMintTokenResponse.serializer(), DevicePairApproveRequest.serializer(), DevicePairPollResponse.serializer(),
     RelayError.serializer(), HealthStatus.serializer(), RemovedEvent.serializer(), SyncedEvent.serializer(),
     TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
-    TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(),
+    TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(), DeviceRegistration.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */

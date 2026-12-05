@@ -93,6 +93,33 @@ CREATE TABLE device_pairing (
 
 CREATE INDEX device_pairing_expiry ON device_pairing(expires_at_ms);
 
+-- A phone that wants wake-ups (docs/PROTOCOL.md §4, Devices): its push service's token, tied to the session that registered it, so
+-- signing out, revoking that session or deleting the account removes it too. id is the device's own, random per install and
+-- unique only within its account. registered_at_ms is the newest PUT: a device not registered again for 60 days is pruned.
+CREATE TABLE device (
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    id TEXT NOT NULL,
+    session_token_hash BLOB NOT NULL REFERENCES session(token_hash) ON DELETE CASCADE,
+    platform TEXT NOT NULL,
+    push_token TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    registered_at_ms INTEGER NOT NULL,
+    PRIMARY KEY (account_id, id)
+);
+
+CREATE INDEX device_session ON device(session_token_hash);
+CREATE INDEX device_registered ON device(registered_at_ms);
+
+-- A topic a device muted: it gets no wake-up for it.
+CREATE TABLE device_muted_topic (
+    account_id TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    topic_id TEXT NOT NULL,
+    PRIMARY KEY (account_id, device_id, topic_id),
+    FOREIGN KEY (account_id, device_id) REFERENCES device(account_id, id) ON DELETE CASCADE
+);
+
 -- account ---------------------------------------------------------------------------------------------------------------
 
 insertAccount:
@@ -105,8 +132,8 @@ SELECT * FROM account WHERE email = ?;
 accountById:
 SELECT * FROM account WHERE id = ?;
 
--- Everything else the account holds goes with it (ON DELETE CASCADE): vault, sessions, topics and their messages, tombstones and
--- pairings it minted.
+-- Everything else the account holds goes with it (ON DELETE CASCADE): vault, sessions, topics and their messages, tombstones,
+-- pairings it minted and devices.
 deleteAccount:
 DELETE FROM account WHERE id = ?;
 
@@ -266,3 +293,44 @@ SELECT session_token_hash FROM device_pairing WHERE expires_at_ms <= ? AND sessi
 
 deleteExpiredPairings:
 DELETE FROM device_pairing WHERE expires_at_ms <= ?;
+
+-- device ----------------------------------------------------------------------------------------------------------------
+
+deviceExists:
+SELECT count(*) FROM device WHERE account_id = ? AND id = ?;
+
+-- A push token belongs to one device: registering it elsewhere takes it from wherever it was.
+deleteOtherDeviceWithToken:
+DELETE FROM device WHERE push_token = :pushToken AND (account_id != :accountId OR id != :deviceId);
+
+countOtherDevices:
+SELECT count(*) FROM device WHERE account_id = :accountId AND id != :deviceId;
+
+insertDevice:
+INSERT INTO device(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateDevice:
+UPDATE device SET session_token_hash = ?, platform = ?, push_token = ?, name = ?, registered_at_ms = ? WHERE account_id = ? AND id = ?;
+
+deleteMutedTopics:
+DELETE FROM device_muted_topic WHERE account_id = ? AND device_id = ?;
+
+insertMutedTopic:
+INSERT INTO device_muted_topic(account_id, device_id, topic_id) VALUES (?, ?, ?);
+
+deleteDevice:
+DELETE FROM device WHERE account_id = ? AND id = ?;
+
+deleteDeviceByToken:
+DELETE FROM device WHERE push_token = ?;
+
+devicesForAccount:
+SELECT id, push_token FROM device WHERE account_id = ?;
+
+mutedTopicsForAccount:
+SELECT device_id, topic_id FROM device_muted_topic WHERE account_id = ?;
+
+-- Through device_registered.
+deleteStaleDevices:
+DELETE FROM device WHERE registered_at_ms < ?;

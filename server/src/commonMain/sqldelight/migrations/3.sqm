@@ -1,0 +1,24 @@
+-- Version 3 to 4: devices that get push wake-ups (docs/PROTOCOL.md §4, Devices), and the topics each one muted.
+
+CREATE TABLE device (
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    id TEXT NOT NULL,
+    session_token_hash BLOB NOT NULL REFERENCES session(token_hash) ON DELETE CASCADE,
+    platform TEXT NOT NULL,
+    push_token TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    registered_at_ms INTEGER NOT NULL,
+    PRIMARY KEY (account_id, id)
+);
+
+CREATE INDEX device_session ON device(session_token_hash);
+CREATE INDEX device_registered ON device(registered_at_ms);
+
+CREATE TABLE device_muted_topic (
+    account_id TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    topic_id TEXT NOT NULL,
+    PRIMARY KEY (account_id, device_id, topic_id),
+    FOREIGN KEY (account_id, device_id) REFERENCES device(account_id, id) ON DELETE CASCADE
+);

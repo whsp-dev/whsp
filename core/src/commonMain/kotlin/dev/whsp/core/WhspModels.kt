@@ -211,6 +211,23 @@ data class LoginRequest(val email: String, @SerialName("auth_key") val authKey: 
 @Serializable
 data class DeleteAccountRequest(@SerialName("auth_key") val authKey: String)
 
+/**
+ * `PUT /v1/account/devices/{deviceId}`: a phone that wants wake-ups. [platform] is `android` ([PLATFORM_ANDROID]), [pushToken] its
+ * push service's token, [name] what the person calls it, and [mutedTopicIds] the topics it gets no wake-up for. The account is the
+ * session's, never the body's.
+ */
+@Serializable
+data class DeviceRegistration(
+    val platform: String,
+    @SerialName("push_token") val pushToken: String,
+    val name: String,
+    @SerialName("muted_topic_ids") val mutedTopicIds: List<String> = emptyList(),
+) {
+    companion object {
+        const val PLATFORM_ANDROID = "android"
+    }
+}
+
 @Serializable
 data class AuthSessionResponse(@SerialName("account_id") val accountId: String, val email: String, val token: String, val vault: EncryptedVaultRecord)
 

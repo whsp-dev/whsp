@@ -7,10 +7,6 @@ import dev.whsp.core.DeviceMintTokenResponse
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
 import dev.whsp.core.LiveSubscribeFrame
-import dev.whsp.core.LoginRequest
-import dev.whsp.core.RecoveryChallengeRequest
-import dev.whsp.core.RecoveryChallengeResponse
-import dev.whsp.core.RecoveryCompleteRequest
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.WhspAccountCrypto
 import io.ktor.client.HttpClient
@@ -54,44 +50,6 @@ private suspend fun HttpClient.signUpWithTopic(account: TestAccount): OwnedTopic
         setBody(account.request)
     }.body<AuthSessionResponse>()
     return registerAnother(session.token)
-}
-
-/** Another session for [account], as a second browser would get. */
-private suspend fun HttpClient.logIn(account: TestAccount): String {
-    val keys = WhspAccountCrypto.deriveMasterKeys(account.request.email, account.password, TEST_ITERATIONS)
-    return post("/v1/auth/login") {
-        json()
-        setBody(LoginRequest(account.request.email, keys.authKey))
-    }.body<AuthSessionResponse>().token
-}
-
-/** Recovers [account] with its recovery key, which revokes every session it has; gives the new session's token. */
-private suspend fun HttpClient.recover(account: TestAccount): String {
-    val email = account.request.email
-    val rec = WhspAccountCrypto.deriveRecoveryKeys(account.recoveryKey)
-    val vault = post("/v1/auth/recover/challenge") {
-        json()
-        setBody(RecoveryChallengeRequest(email, rec.recoveryAuthKey))
-    }.body<RecoveryChallengeResponse>().vault
-    val vaultDataKey = WhspAccountCrypto.unwrapVaultDataKey(rec.recoveryUnlockKey, vault.recoveryWrappedKey, "recovery")
-    val newKeys = WhspAccountCrypto.deriveMasterKeys(email, "a new password", TEST_ITERATIONS)
-    val newRec = WhspAccountCrypto.deriveRecoveryKeys(WhspAccountCrypto.generateRecoveryKey())
-    val complete = post("/v1/auth/recover/complete") {
-        json()
-        setBody(
-            RecoveryCompleteRequest(
-                email = email,
-                recoveryAuthKey = rec.recoveryAuthKey,
-                newAuthKey = newKeys.authKey,
-                newRecoveryAuthKey = newRec.recoveryAuthKey,
-                encryptedVault = vault.encryptedVault,
-                newPasswordWrappedKey = WhspAccountCrypto.wrapVaultDataKey(newKeys.passwordUnlockKey, vaultDataKey, "password"),
-                newRecoveryWrappedKey = WhspAccountCrypto.wrapVaultDataKey(newRec.recoveryUnlockKey, vaultDataKey, "recovery"),
-            ),
-        )
-    }
-    assertEquals(HttpStatusCode.OK, complete.status)
-    return complete.body<AuthSessionResponse>().token
 }
 
 class RevocationTest {

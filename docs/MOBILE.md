@@ -131,8 +131,9 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 ## Phase S: sync and push on the server
 
 - **S1** delta sync and **S1b** history pages are done: `docs/PROTOCOL.md` §3, Sync and History.
-- **S2** Devices: `PUT /v1/account/devices/{deviceId}` with `platform`, `push_token`, `name` and `muted_topic_ids`, and `DELETE`;
-  revoking a session removes its device (with R9's socket close). Tokens rotate (`onNewToken`) through the same `PUT`.
+- **S2** devices is done: `docs/PROTOCOL.md` §4, Devices. A device row belongs to its session (signing out, a revoked session and
+  a deleted account remove it), a push token to one row, and a row not registered again for 60 days is pruned. Tokens rotate
+  (`onNewToken`) through the same `PUT`.
 - **S3** The FCM sender: on publish, every device of every account holding the topic, except where muted, gets the wake-up of
   decision 2 through the FCM HTTP v1 API, with the priority of decision 3. Behind an interface, faked in tests. A token FCM reports
   as gone is deleted. Settings `WHSP_FCM_CREDENTIALS` (the path to a service-account file, never in the repo) and

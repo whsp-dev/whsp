@@ -81,6 +81,13 @@ class MigrationTest {
             // 3: one topic's history, newest first.
             assertEquals(listOf("msg-3", "msg-1"), q.topicHistoryPage("topic-1", Long.MAX_VALUE, 1, 0, 10).executeAsList().map { it.id })
             assertEquals("approving", q.livePairingByCode("ABCD-EFGH", 0).executeAsOne().status)
+            // 4: a device belongs to an existing session, its mutes to the device, and both go with the session.
+            q.insertDevice("acct-1", "device-1", byteArrayOf(0x0A, 0x0B), "android", "push-1", "phone", 4000, 4000)
+            q.insertMutedTopic("acct-1", "device-1", "topic-1")
+            assertEquals(listOf("push-1" to setOf("topic-1")), DeviceStore(upgraded).targets("acct-1").map { it.pushToken to it.mutedTopicIds })
+            q.deleteSession(byteArrayOf(0x0A, 0x0B))
+            assertEquals(emptyList(), DeviceStore(upgraded).targets("acct-1"))
+            assertEquals(listOf(listOf("0")), upgraded.query("SELECT count(*) FROM device_muted_topic"))
         } finally {
             upgraded.close()
             fresh.close()

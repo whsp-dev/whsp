@@ -5,6 +5,7 @@ import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DevicePairApproveRequest
 import dev.whsp.core.DevicePairStartRequest
+import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.HealthStatus
 import dev.whsp.core.LiveEvent
 import dev.whsp.core.LivePingFrame
@@ -83,21 +84,30 @@ class WhspServices(
     val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds)
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
+    val devices = DeviceStore(database, clock)
     val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
     val staticFiles = config.webDir?.let { StaticFiles(it) }
 
-    /** Expired messages (told to live connections), expired pairings (and the sessions minted for ones never collected), ended rate windows. */
+    /**
+     * Expired messages (told to live connections), expired pairings (and the sessions minted for ones never collected), ended rate
+     * windows, and devices not registered again for 60 days.
+     */
     suspend fun reap() {
         relay.reap()
         pairing.reap()
         limits.limiter.reap()
+        val pruned = devices.prune()
+        if (pruned > 0) Logger.withTag("reaper").i { "pruned $pruned stale devices" }
     }
 }
 
 /** Requests larger than this are refused before their body is read (the largest legitimate one is a ~1 MB vault). */
 private const val MAX_REQUEST_BYTES = 2L * 1024 * 1024
 
-/** How often expired messages are swept, so one leaves every open screen within this long of its time (docs/PROTOCOL.md §6). */
+/**
+ * How often expired messages are swept, so one leaves every open screen within this long of its time (docs/PROTOCOL.md §6). The
+ * first sweep is at startup.
+ */
 private const val REAP_INTERVAL_MS = 15_000L
 private const val PING_INTERVAL_SECONDS = 30
 private val log = Logger.withTag("http")
@@ -136,7 +146,6 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     if (runReaper) {
         launch {
             while (isActive) {
-                delay(REAP_INTERVAL_MS)
                 try {
                     services.reap()
                 } catch (e: CancellationException) {
@@ -147,6 +156,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
                 ) {
                     Logger.withTag("reaper").w { "sweep failed: ${e::class.simpleName}" }
                 }
+                delay(REAP_INTERVAL_MS)
             }
         }
     }
@@ -163,6 +173,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         }
         topicRoutes(services.relay, services.auth, services.limits)
         accountRoutes(services.auth, services.relay, services.limits)
+        deviceRoutes(services.auth, services.devices, services.limits)
         pairingRoutes(services.auth, services.pairing, services.limits)
         services.staticFiles?.let { staticRoutes(it) }
     }
@@ -495,6 +506,24 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
         put {
             val session = call.session(auth)
             call.respond(auth.putVault(session, call.receive<PutVaultRequest>()))
+        }
+    }
+}
+
+/** `PUT` and `DELETE /v1/account/devices/{deviceId}` (docs/PROTOCOL.md §4, Devices): the account is the session's, never the body's. */
+private fun Route.deviceRoutes(auth: AuthService, devices: DeviceStore, limits: RateLimits) {
+    route("/v1/account/devices/{deviceId}") {
+        put {
+            limits.check(call, RateLimit.DEVICES)
+            val session = call.session(auth)
+            val created = devices.register(session, call.parameters["deviceId"].orEmpty(), call.receive<DeviceRegistration>())
+            call.respond(if (created) HttpStatusCode.Created else HttpStatusCode.NoContent)
+        }
+        delete {
+            limits.check(call, RateLimit.DEVICES)
+            val session = call.session(auth)
+            if (!devices.remove(session.accountId, call.parameters["deviceId"].orEmpty())) notFound("not_found", "This account has no such device")
+            call.respond(HttpStatusCode.NoContent)
         }
     }
 }
