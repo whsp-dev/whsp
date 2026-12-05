@@ -16,6 +16,8 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
   by the web app's type tests.
+- [ ] **E5** Delete an account: a route (`DELETE /v1/account`, re-checking `auth_key`) and a button in the web app, removing the
+  account, its vault, sessions, topics and messages. The Privacy Policy promises deletion by email until it exists.
 
 ### Web
 
@@ -27,6 +29,11 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   `docs/MOBILE.md` decision 10, S1, S1b and S4.
 - [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
   placeholders on the page.
+- [ ] **W10** The legal pages (`/privacy`, `/terms`, details in `web/src/lib/site/legal.ts`): the operator is named on request only
+  (as on Wireway's pages); the owner confirms the country, whose law applies, and that `support@whsp.dev` receives mail; then a legal review
+  before sign-up asks anyone to agree. Sign-up then says that creating an account accepts both, with links. They state facts from
+  the code (storage, logs, backups, Cloudflare): a change to any of those updates the pages in the same commit, and the phone
+  apps' push services go in before the apps ship.
 - [ ] **W9** One component per look across the landing and the app: the app's header takes `Logo`, `TopicCard`'s send tabs
   `ui/tabs` (the same classes), and the landing's demo notifications `MessageCard`'s look. Settle the `$` prompt's colour:
   phosphor on the landing and the topics empty state, muted in `TopicCard`.

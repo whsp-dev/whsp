@@ -37,8 +37,36 @@ for (const theme of ['Dark', 'Light'] as const) {
 	});
 }
 
-test('the page has one main landmark and one h1', async ({ page }) => {
+for (const path of ['/', '/privacy', '/terms']) {
+	test(`${path} has one main landmark and one h1`, async ({ page }) => {
+		await page.goto(path);
+		await expect(page.getByRole('main')).toHaveCount(1);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+	});
+}
+
+for (const theme of ['Dark', 'Light'] as const) {
+	for (const [name, path] of [
+		['privacy policy', '/privacy'],
+		['terms of service', '/terms']
+	] as const) {
+		test(`the ${name} has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
+			await page.goto(path);
+			await page.getByRole('radio', { name: theme }).check();
+			await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+			await page.waitForFunction(() => document.getAnimations().length === 0);
+			expect(await axe(page)).toEqual([]);
+		});
+	}
+}
+
+test('the footer links the legal pages and each one links the other', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByRole('main')).toHaveCount(1);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+	const footer = page.getByRole('contentinfo');
+	await footer.getByRole('link', { name: 'Privacy' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+	await page.getByRole('main').getByRole('link', { name: 'Terms of Service' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service' })).toBeVisible();
+	await page.getByRole('main').getByRole('link', { name: 'Privacy Policy' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
 });

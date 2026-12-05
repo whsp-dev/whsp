@@ -1,21 +1,22 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Cursor from '$lib/components/app/Cursor.svelte';
-	import Logo from '$lib/components/app/Logo.svelte';
-	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
 	import CodeBlock from '$lib/components/site/CodeBlock.svelte';
 	import GetStarted from '$lib/components/site/GetStarted.svelte';
+	import NavLink from '$lib/components/site/NavLink.svelte';
+	import RepoLink from '$lib/components/site/RepoLink.svelte';
 	import SealDemo from '$lib/components/site/SealDemo.svelte';
 	import Section from '$lib/components/site/Section.svelte';
+	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
+	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
 	import Tag from '$lib/components/site/Tag.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import type { Platform } from '$lib/site/platform';
+	import { LICENCE, REPO } from '$lib/site/project';
 
 	// whsp.dev (PLAN.md W3), after design/landing/IDEAS.md: what whsp does, proved by the hero sealing a real message, then where
 	// it runs, how to start on this machine, the keys, ntfy compared with sources, and the source. Still open with the owner: the
 	// headline wording, the licence and the repository URL (placeholders, marked as such on the page).
-	const REPO = 'https://github.com/whsp-dev/whsp';
-	const LICENCE = 'LICENCE-TBD';
 	const appHref = resolve('/app');
 
 	let installLabel = $state('Install the CLI');
@@ -141,10 +142,8 @@ WHSP_ALLOW_SIGNUP=false whsp-server --port 8080
 # point the CLI at it
 whsp login --server https://whsp.example.com`;
 
-	// The app's content width, and its header's section links.
+	// The app's content width.
 	const wrap = 'mx-auto w-full max-w-5xl px-4';
-	const navLink =
-		'border-b-2 border-transparent px-2 py-1 text-xs tracking-widest text-fg-muted uppercase hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:px-3';
 	const cardText = 'font-sans text-sm leading-relaxed text-fg-muted';
 </script>
 
@@ -169,22 +168,14 @@ whsp login --server https://whsp.example.com`;
 		class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-dot-grid [mask-image:linear-gradient(to_bottom,black,transparent)]"
 		aria-hidden="true"
 	></div>
-	<!-- The app's header: the mark, the links, then the buttons with the theme switch last. -->
-	<header class="border-b border-hairline bg-canvas/80">
-		<div class={['flex h-14 items-center justify-between gap-3', wrap]}>
-			<Logo href="#top" />
-			<nav aria-label="Sections" class="mr-auto ml-2 flex items-center sm:ml-6">
-				<a class={['hidden md:inline', navLink]} href="#how">How it works</a>
-				<a class={['hidden md:inline', navLink]} href="#start">Get started</a>
-				<a class={['hidden md:inline', navLink]} href="#compare">Compare</a>
-				<a class={navLink} href={REPO}>GitHub</a>
-			</nav>
-			<div class="flex min-w-0 items-center gap-3">
-				<Button href={appHref} variant="outline" size="sm">Web app</Button>
-				<ThemeToggle />
-			</div>
-		</div>
-	</header>
+	<SiteHeader logoHref="#top">
+		{#snippet nav()}
+			<NavLink class="hidden md:inline" href="#how">How it works</NavLink>
+			<NavLink class="hidden md:inline" href="#start">Get started</NavLink>
+			<NavLink class="hidden md:inline" href="#compare">Compare</NavLink>
+			<NavLink href={REPO}>GitHub</NavLink>
+		{/snippet}
+	</SiteHeader>
 
 	<main id="top" class="flex-1">
 		<div class={['py-10 sm:py-14', wrap]}>
@@ -207,7 +198,7 @@ whsp login --server https://whsp.example.com`;
 						<Button href="#start" variant="outline" size="lg">{installLabel}</Button>
 					</div>
 					<p class="text-xs text-fg-muted">
-						Free and open source · <a class="link-quiet" href={REPO}>whsp-dev/whsp</a> · {LICENCE}
+						Free and open source · <RepoLink>whsp-dev/whsp</RepoLink> · {LICENCE}
 					</p>
 				</div>
 			</div>
@@ -360,7 +351,5 @@ whsp login --server https://whsp.example.com`;
 		</Section>
 	</main>
 
-	<footer class={['py-4 text-center text-xs text-fg-muted', wrap]}>
-		End-to-end encrypted: the server never sees your messages or your keys.
-	</footer>
+	<SiteFooter />
 </div>

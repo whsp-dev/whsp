@@ -1,0 +1,119 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
+	import NavLink from '$lib/components/site/NavLink.svelte';
+	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
+	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
+	import { legal } from '$lib/site/legal';
+	import { REPO } from '$lib/site/project';
+
+	// A legal page of the site (the Privacy Policy, the Terms of Service): the site's header and footer around a column of prose,
+	// set as the landing sets its prose (Inter, muted, relaxed), with headings, lists and hairline tables in the site's look.
+	let { title, description, children }: { title: string; description: string; children: Snippet } = $props();
+</script>
+
+<svelte:head>
+	<title>{title} · whsp</title>
+	<meta name="description" content={description} />
+</svelte:head>
+
+<div class="flex min-h-dvh flex-col">
+	<SiteHeader logoHref={resolve('/')}>
+		{#snippet nav()}
+			<NavLink class="hidden sm:inline" href={resolve('/privacy')}>Privacy</NavLink>
+			<NavLink class="hidden sm:inline" href={resolve('/terms')}>Terms</NavLink>
+			<NavLink href={REPO}>GitHub</NavLink>
+		{/snippet}
+	</SiteHeader>
+
+	<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:py-14">
+		<div class="legal max-w-3xl">
+			<h1 class="text-[clamp(2rem,5vw,3rem)] leading-[1.1] font-semibold tracking-tight">{title}</h1>
+			<p class="mt-3 text-xs tracking-widest text-fg-muted uppercase">Last updated {legal.updated}</p>
+			{@render children()}
+		</div>
+	</main>
+
+	<SiteFooter />
+</div>
+
+<style>
+	.legal :global(h2) {
+		margin-top: 2.5rem;
+		font-size: 1.25rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.3;
+		scroll-margin-top: 1rem;
+	}
+	.legal :global(h3) {
+		margin-top: 1.5rem;
+		font-size: 1rem;
+		font-weight: 600;
+	}
+	.legal :global(:is(p, ul)) {
+		margin-top: 0.75rem;
+		font-family: var(--font-sans-stack);
+		font-size: 0.9375rem;
+		line-height: 1.7;
+		color: var(--fg-muted);
+	}
+	.legal :global(ul) {
+		padding-left: 1.25rem;
+		list-style: square;
+	}
+	.legal :global(li) {
+		margin-top: 0.4rem;
+	}
+	.legal :global(li::marker) {
+		color: var(--accent-phosphor);
+	}
+	.legal :global(strong) {
+		font-weight: 600;
+		color: var(--fg-primary);
+	}
+	.legal :global(code) {
+		font-family: var(--font-mono-stack);
+		font-size: 0.875em;
+		color: var(--fg-primary);
+	}
+	.legal :global(.table-scroll) {
+		margin-top: 1rem;
+		overflow-x: auto;
+		border: 1px solid var(--border-hairline);
+	}
+	.legal :global(.table-scroll:focus-visible) {
+		outline: 2px solid var(--accent-phosphor);
+		outline-offset: 2px;
+	}
+	.legal :global(table) {
+		width: 100%;
+		min-width: 40rem;
+		border-collapse: collapse;
+		font-family: var(--font-sans-stack);
+		font-size: 0.875rem;
+		line-height: 1.6;
+	}
+	.legal :global(:is(th, td)) {
+		padding: 0.75rem 1rem;
+		text-align: left;
+		vertical-align: top;
+	}
+	.legal :global(th) {
+		font-family: var(--font-mono-stack);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--fg-muted);
+		background: var(--bg-surface);
+	}
+	.legal :global(td) {
+		color: var(--fg-muted);
+		border-top: 1px solid var(--border-hairline);
+	}
+	.legal :global(td:first-child) {
+		font-weight: 500;
+		color: var(--fg-primary);
+	}
+</style>
