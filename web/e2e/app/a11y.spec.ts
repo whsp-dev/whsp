@@ -169,7 +169,8 @@ test('the inbox empty with messages and reconnecting and a topic’s send form h
 		expect(response.status()).toBe(202);
 	}
 	await expect(page.getByTestId('message')).toHaveCount(3);
-	await check(page, 'inbox with messages');
+	await page.getByTestId('cli-panel').locator('summary').click();
+	await check(page, 'inbox with messages and the terminal steps open');
 
 	await live.drop();
 	await expect(page.getByTestId('live-status')).toHaveText('Reconnecting…');

@@ -126,6 +126,22 @@ test('the inbox link counts what arrived while you were elsewhere until you open
 	await expect(badge).toHaveCount(0);
 });
 
+test('an empty inbox shows how to read it in a terminal starting with signing in', async ({ page }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await addTopic(page, 'nas box');
+	await openInbox(page);
+	await expect(page.getByTestId('inbox-empty')).toBeVisible();
+	const panel = page.getByRole('region', { name: 'Read in a terminal' });
+	await expect(panel).toBeVisible();
+	// This server isn't whsp.dev, so the login line names it.
+	await expect(panel.locator('code').first()).toHaveText(`$ whsp login --server ${new URL(page.url()).origin}`);
+	await expect(panel.getByTestId('cli-topic')).toHaveText([
+		/\$ whsp sub alerts\s*none yet/,
+		/\$ whsp sub 'nas box'\s*none yet/
+	]);
+});
+
 test('links in a message open only http and https and the rest is shown as text', async ({ page, request }) => {
 	await signUp(page);
 	await addTopic(page, 'alerts');
@@ -220,12 +236,23 @@ test('muted topics are left out and the filter shows one topic', async ({ page, 
 	await publish(request, backups, { body: 'from backups' });
 	await openInbox(page);
 	await expect(page.getByTestId('message-count')).toHaveText('2');
-	await expect(page.getByTestId('cli-read').locator('code')).toHaveText('$ whsp sub');
+
+	// With messages, the terminal steps fold to one line; open, each unmuted topic is a line of its own with what it holds.
+	const panel = page.getByTestId('cli-panel');
+	const rows = panel.getByTestId('cli-topic');
+	await expect(rows.first()).toBeHidden();
+	await panel.locator('summary').click();
+	await expect(rows).toHaveCount(2);
+	await expect(rows.nth(0)).toContainText('$ whsp sub alerts');
+	await expect(rows.nth(1)).toContainText('$ whsp sub backups');
+	await expect(panel.getByTestId('cli-topic-count')).toHaveText(['1 message', '1 message']);
+	await expect(panel.getByRole('button', { name: 'Copy whsp sub for backups' })).toBeVisible();
 
 	await page.getByLabel('Filter by topic').selectOption({ label: 'backups' });
 	await expect(page.getByTestId('message')).toHaveCount(1);
-	await expect(page.getByTestId('cli-read').locator('code')).toHaveText('$ whsp sub backups');
 	await expect(inboxMessage(page, 'from backups')).toBeVisible();
+	await expect(rows.nth(0)).toHaveAttribute('data-dim', 'true');
+	await expect(rows.nth(1)).toHaveAttribute('data-dim', 'false');
 
 	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Topics' }).click();
 	await page.getByRole('button', { name: 'Mute backups' }).click();
@@ -233,6 +260,9 @@ test('muted topics are left out and the filter shows one topic', async ({ page, 
 	await openInbox(page);
 	await expect(page.getByTestId('message')).toHaveCount(1);
 	await expect(inboxMessage(page, 'from alerts')).toBeVisible();
+	await panel.locator('summary').click();
+	await expect(rows).toHaveCount(1);
+	await expect(panel).toContainText('The muted topic stays out of whsp sub');
 });
 
 test('the inbox fits a phone screen without sideways scrolling', async ({ page, request, isMobile }) => {
@@ -248,6 +278,7 @@ test('the inbox fits a phone screen without sideways scrolling', async ({ page, 
 		tags: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 	});
 	await expect(page.getByTestId('message')).toHaveCount(1);
+	await page.getByTestId('cli-panel').locator('summary').click();
 	const overflow = () =>
 		page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 	expect(await overflow(), 'inbox').toBeLessThanOrEqual(0);

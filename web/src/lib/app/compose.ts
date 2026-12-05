@@ -48,3 +48,16 @@ export function parseTags(text: string): string[] {
 export function shellWord(name: string): string {
 	return /^[\w.@%+=:,/-]+$/.test(name) ? name : `'${name.replaceAll("'", `'\\''`)}'`;
 }
+
+/** The CLI's server when none is given (`whsp login` with no `--server`). */
+export const DEFAULT_SERVER = 'https://whsp.dev';
+
+/** `whsp login` for the server at [origin]: bare on the CLI's default, with `--server` anywhere else. */
+export function loginCommand(origin: string): string {
+	return origin === DEFAULT_SERVER ? 'whsp login' : `whsp login --server ${shellWord(origin)}`;
+}
+
+/** How many messages a topic holds now, as a short phrase. */
+export function messageCount(count: number): string {
+	return count === 0 ? 'none yet' : count === 1 ? '1 message' : `${count} messages`;
+}

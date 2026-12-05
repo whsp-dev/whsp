@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import CliPanel from '$lib/components/app/CliPanel.svelte';
 	import MessageCard from '$lib/components/app/MessageCard.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -39,6 +40,13 @@
 		inbox.messages.filter((m) => (chosen === 'all' ? followed.has(m.topicId) : m.topicId === chosen))
 	);
 	const shown = $derived(visible.slice(0, showing));
+	/** How many messages each topic holds now, for the terminal panel's list. */
+	const counts = $derived(
+		inbox.messages.reduce(
+			(byTopic, m) => byTopic.set(m.topicId, (byTopic.get(m.topicId) ?? 0) + 1),
+			new Map<string, number>()
+		)
+	);
 	const loading = $derived(
 		!inbox.loaded && (inbox.status === 'connecting' || [...inbox.loadingTopics].some((id) => followed.has(id)))
 	);
@@ -89,36 +97,10 @@
 
 {#if session.status === 'unlocked'}
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-8">
-		<div class="flex flex-wrap items-end justify-between gap-6">
-			<PageHeading title="Inbox">
-				Messages from your unmuted topics, opened here with the keys in your vault. Each stays as long as its sender
-				chose, then leaves every screen, as does one you delete.
-			</PageHeading>
-			<p
-				role="status"
-				class="flex items-center gap-2 border border-hairline bg-surface px-3 py-1.5 text-xs text-fg-muted"
-				data-testid="live-status"
-				data-status={inbox.status}
-			>
-				<span
-					class="size-2 shrink-0 {inbox.status === 'live'
-						? 'bg-phosphor'
-						: inbox.status === 'failed'
-							? 'bg-danger'
-							: 'bg-warning motion-safe:animate-pulse'}"
-					aria-hidden="true"
-				></span>
-				{#if inbox.status === 'live'}
-					Live
-				{:else if inbox.status === 'reconnecting'}
-					Reconnecting…
-				{:else if inbox.status === 'failed'}
-					Not connected
-				{:else}
-					Connecting…
-				{/if}
-			</p>
-		</div>
+		<PageHeading title="Inbox">
+			Messages from your unmuted topics, opened here with the keys in your vault. Each stays as long as its sender
+			chose, then leaves every screen, as does one you delete.
+		</PageHeading>
 
 		{#if inbox.status === 'reconnecting'}
 			<div
@@ -158,14 +140,48 @@
 		{:else}
 			<section class="grid grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="messages-heading">
 				<div class="flex flex-wrap items-center justify-between gap-3">
-					<h2
-						id="messages-heading"
-						bind:this={listHeading}
-						tabindex="-1"
-						class="text-xs tracking-widest text-fg-muted uppercase outline-none"
-					>
-						Messages <span class="text-phosphor" data-testid="message-count">{visible.length}</span>
-					</h2>
+					<div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+						<h2
+							id="messages-heading"
+							bind:this={listHeading}
+							tabindex="-1"
+							class="text-xs tracking-widest text-fg-muted uppercase outline-none"
+						>
+							Messages <span class="text-phosphor" data-testid="message-count">{visible.length}</span>
+						</h2>
+						<p
+							role="status"
+							class="flex items-center gap-2 text-xs text-fg-muted"
+							data-testid="live-status"
+							data-status={inbox.status}
+						>
+							<!-- Live: a steady dot with a slow halo, like a signal. Waiting: the dot itself pulses. -->
+							<span class="relative flex size-2 shrink-0" aria-hidden="true">
+								{#if inbox.status === 'live'}
+									<span
+										class="absolute inset-0 bg-phosphor opacity-50 motion-safe:animate-ping"
+										style="animation-duration: 2s"
+									></span>
+								{/if}
+								<span
+									class="relative size-2 {inbox.status === 'live'
+										? 'bg-phosphor'
+										: inbox.status === 'failed'
+											? 'bg-danger'
+											: 'bg-warning motion-safe:animate-pulse'}"
+								></span>
+							</span>
+							{#if inbox.status === 'live'}
+								Live
+							{:else if inbox.status === 'reconnecting'}
+								Reconnecting…
+							{:else if inbox.status === 'failed'}
+								Not connected
+							{:else}
+								Connecting…
+							{/if}
+						</p>
+					</div>
 					<div class="flex items-center gap-2">
 						<Label for="topic-filter" class="text-xs text-fg-muted">Filter by topic</Label>
 						<select
@@ -228,24 +244,20 @@
 					{/if}
 				{/if}
 
-				<!-- The other way to read the same messages: under the list, as an alternative to it, not a step before it. -->
+				<!-- The other way to read the same messages: under the list, as an alternative to it, not a step before it. The "or"
+				     sits the same distance from the list as from the panel. -->
 				{#if !loading && unmuted.length > 0}
-					<div class="grid gap-3 pt-2" data-testid="cli-read">
+					<div class="grid gap-4" data-testid="cli-read">
 						<div class="flex items-center gap-3 text-xs text-fg-muted" aria-hidden="true">
 							<span class="h-px flex-1 bg-hairline"></span>or<span class="h-px flex-1 bg-hairline"></span>
 						</div>
-						<p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-fg-muted">
-							<span class="font-sans">
-								<span class="sr-only">Or</span>
-								{chosen === 'all' ? 'Read your messages' : `Read ${names.get(chosen) ?? 'this topic'}`} in a terminal, live,
-								with the CLI signed in:
-							</span>
-							<code class="border border-hairline-strong bg-elevated px-2 py-1 text-fg">
-								<span class="text-phosphor">$</span> whsp sub{chosen === 'all'
-									? ''
-									: ` ${shellWord(names.get(chosen) ?? '')}`}
-							</code>
-						</p>
+						<CliPanel
+							topics={unmuted}
+							{counts}
+							{chosen}
+							muted={topics.length - unmuted.length}
+							folded={visible.length > 0}
+						/>
 					</div>
 				{/if}
 			</section>
