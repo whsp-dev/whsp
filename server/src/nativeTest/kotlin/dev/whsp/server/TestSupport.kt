@@ -10,6 +10,8 @@ import dev.whsp.core.WhspCrypto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -22,8 +24,12 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.connector
+import io.ktor.server.engine.embeddedServer
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.runBlocking
 import kotlin.test.assertEquals
 
 class MutableClock(var now: Long = 1_800_000_000_000L) : Clock {
@@ -46,6 +52,42 @@ fun withServer(
             block(services, client)
         }
     } finally {
+        database.close()
+    }
+}
+
+/**
+ * Runs [block] against a real server on a free local port, for what Ktor's test engine can't do on Kotlin/Native: WebSockets. The
+ * client sends relative paths to it; [wsUrl] is its `ws://` base. The reaper doesn't run: a test calls `services.reap()`.
+ */
+fun withLiveServer(
+    config: ServerConfig = ServerConfig(),
+    clock: Clock = Clock.System,
+    block: suspend (services: WhspServices, client: HttpClient, wsUrl: String) -> Unit,
+) = runBlocking {
+    val database = WhspDatabase.inMemory()
+    val services = WhspServices(config, database, clock)
+    val server = embeddedServer(CIO, configure = {
+        connector {
+            host = "127.0.0.1"
+            port = 0
+        }
+    }) { whspModule(services) }
+    try {
+        server.startSuspend(wait = false)
+        val port = server.engine.resolvedConnectors().first().port
+        val client = HttpClient {
+            install(ContentNegotiation) { json(whspJson) }
+            install(WebSockets)
+            defaultRequest { url("http://127.0.0.1:$port/") }
+        }
+        try {
+            block(services, client, "ws://127.0.0.1:$port")
+        } finally {
+            client.close()
+        }
+    } finally {
+        server.stopSuspend(gracePeriodMillis = 0, timeoutMillis = 1000)
         database.close()
     }
 }
@@ -96,6 +138,14 @@ suspend fun HttpClient.ownedTopic(email: String = "owner@example.com"): OwnedTop
     val registered = put("/v1/account/topics/${keys.topicId}") { bearer(session.token) }
     assertEquals(HttpStatusCode.Created, registered.status, registered.bodyAsText())
     return OwnedTopic(session.token, keys)
+}
+
+/** Registers a new topic to the account of [token]. */
+suspend fun HttpClient.registerAnother(token: String): OwnedTopic {
+    val keys = WhspCrypto.generateTopicKeyPair()
+    val registered = put("/v1/account/topics/${keys.topicId}") { bearer(token) }
+    assertEquals(HttpStatusCode.Created, registered.status, registered.bodyAsText())
+    return OwnedTopic(token, keys)
 }
 
 /** Registers [topicId] to an account made here, for tests that drive the store without HTTP. */

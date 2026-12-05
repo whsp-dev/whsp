@@ -307,13 +307,50 @@ class AccountEndToEndTest {
             val web = WebAccount.signUp(http, relay.url)
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
             assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
-            listOf("one", "two").forEach { assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", it, "--ttl", "30m", env = env).code) }
+            listOf("one", "two").forEach { assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", it, "--ttl", "1h", env = env).code) }
 
             val first = runCli(http, "sub", "alerts", "--once", "--delete", env = env)
             assertEquals(ExitCode.OK, first.code, first.err.joinToString("\n"))
             assertEquals(2, first.out.size)
             assertTrue(first.err.isEmpty(), first.err.joinToString("\n"))
             assertEquals(emptyList(), runCli(http, "sub", "alerts", "--once", env = env).out)
+        }
+    }
+
+    @Test
+    fun `sub streams past the removal of what it deleted and says nothing of it`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", "first", env = env).code)
+
+            // The stored message comes with `synced` after it, and deleting it sends `removed`: neither is a message to show.
+            val console = RecordingConsole()
+            val run = coroutineScope {
+                val sub = async { runCli(http, "sub", "alerts", "--json", "--delete", "--limit", "2", env = env, console = console) }
+                withTimeout(10_000) { while (console.out.isEmpty()) delay(10) }
+                assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", "second", env = env).code)
+                withTimeout(10_000) { sub.await() }
+            }
+            assertEquals(ExitCode.OK, run.code, run.err.joinToString("\n"))
+            assertEquals(listOf("first", "second"), run.out.map { Json.parseToJsonElement(it).jsonObject.getValue("body").jsonPrimitive.content })
+            assertTrue(run.err.isEmpty(), run.err.joinToString("\n"))
+            assertEquals(emptyList(), runCli(http, "sub", "alerts", "--once", env = env).out)
+        }
+    }
+
+    @Test
+    fun `a lifetime longer than the server keeps is refused with bad_ttl`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            val refused = runCli(http, "pub", "alerts", "hi", "--ttl", "8d", env = env)
+            assertEquals(ExitCode.REFUSED, refused.code)
+            assertTrue(refused.err.single().contains("doesn't keep messages that long") && refused.err.single().endsWith("(bad_ttl)"), refused.err.single())
         }
     }
 

@@ -39,10 +39,13 @@ with the real CLI).
 - [ ] **R8** Linux packages of the CLI, after R1, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
   `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`). Then the AUR's `whsp-bin` (drafted), the
   AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf (Fedora) repos at `pkg.whsp.dev`.
+- [ ] **R9** Revoking a session (sign-out, "sign out everywhere") doesn't close an account socket it opened: that socket keeps
+  receiving ciphertext and removals until it drops. Close the revoked token's sockets.
 
 ## Later
 
 - **M1** Mobile (v1.1): Compose Multiplatform + `compose-unstyled`, iOS Notification Service Extension linking `core`.
 - **M2** Push wake-ups through APNs and FCM carrying only ciphertext.
+- **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
   else's phone that should get only that topic.

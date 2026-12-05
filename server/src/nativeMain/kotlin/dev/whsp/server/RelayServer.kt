@@ -5,6 +5,8 @@ import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DevicePairApproveRequest
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.HealthStatus
+import dev.whsp.core.LiveEvent
+import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
@@ -13,6 +15,8 @@ import dev.whsp.core.RecoveryCompleteRequest
 import dev.whsp.core.RelayError
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
+import dev.whsp.core.SyncedEvent
+import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import io.ktor.http.CacheControl
@@ -41,17 +45,21 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
+import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.server.websocket.WebSockets
+import io.ktor.server.websocket.pingPeriod
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
+import io.ktor.websocket.readText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration.Companion.seconds
 
 val whspJson: Json = Json {
     encodeDefaults = true
@@ -65,13 +73,13 @@ class WhspServices(
     val clock: Clock = Clock.System,
     captcha: CaptchaVerifier? = config.turnstileSecret?.let { TurnstileVerifier(it) },
 ) {
-    val relay = RelayStore(database, clock = clock)
+    val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds)
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
     val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
     val staticFiles = config.webDir?.let { StaticFiles(it) }
 
-    /** Expired messages, idle live feeds, expired pairings (and the sessions minted for ones never collected), ended rate windows. */
+    /** Expired messages (told to live connections), expired pairings (and the sessions minted for ones never collected), ended rate windows. */
     suspend fun reap() {
         relay.reap()
         pairing.reap()
@@ -81,7 +89,10 @@ class WhspServices(
 
 /** Requests larger than this are refused before their body is read (the largest legitimate one is a ~1 MB vault). */
 private const val MAX_REQUEST_BYTES = 2L * 1024 * 1024
-private const val REAP_INTERVAL_MS = 60_000L
+
+/** How often expired messages are swept, so one leaves every open screen within this long of its time (docs/PROTOCOL.md §6). */
+private const val REAP_INTERVAL_MS = 15_000L
+private const val PING_INTERVAL_SECONDS = 30
 private val log = Logger.withTag("http")
 
 private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
@@ -97,7 +108,8 @@ private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
 fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     install(RequestIds)
     install(ContentNegotiation) { json(whspJson) }
-    install(WebSockets)
+    // Pings find connections whose other end went away, and keep idle ones open through proxies.
+    install(WebSockets) { pingPeriod = PING_INTERVAL_SECONDS.seconds }
     installErrors()
     if (services.config.corsOrigins.isNotEmpty()) {
         val origins = services.config.corsOrigins.toSet()
@@ -226,26 +238,109 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "bad_topic_id"))
             return@webSocket
         }
-        if (!relay.isRegistered(topicId)) {
-            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unknown_topic"))
+        val sink = Sink()
+        try {
+            relay.subscribe(topicId, sink, call.request.queryParameters["since"])
+        } catch (e: ApiException) {
+            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, e.code))
             return@webSocket
         }
-        val (replay, feed) = relay.subscribe(topicId, call.request.queryParameters["since"])
-        val seen = HashSet<String>(replay.size + 16)
-        for (msg in replay) {
-            if (seen.add(msg.id)) send(Frame.Text(whspJson.encodeToString(msg)))
-        }
-        val senderJob = launch {
-            feed.collect { msg -> if (seen.add(msg.id)) send(Frame.Text(whspJson.encodeToString(msg))) }
-        }
+        streamLive(relay, sink)
+    }
+
+    webSocket("/v1/account/ws") {
+        val sink = Sink()
+        val sender = launch { forward(sink) { TopicErrorEvent(it, "unknown_topic", UNREGISTERED) } }
         try {
             for (frame in incoming) {
-                if (frame is Frame.Close) break
+                val refusal = if (frame is Frame.Text) subscribeFromFrame(frame.readText(), auth, relay, sink) else null
+                if (refusal != null) {
+                    close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, refusal))
+                    break
+                }
             }
         } finally {
-            senderJob.cancel()
+            sender.cancel()
+            relay.unsubscribe(sink)
         }
     }
+}
+
+/**
+ * Sends what [sink] delivers until the client goes or the topic does; the client's own frames are read and ignored, so its close is
+ * seen.
+ */
+private suspend fun DefaultWebSocketServerSession.streamLive(relay: RelayStore, sink: Sink) {
+    val sender = launch { forward(sink) { null } }
+    try {
+        for (frame in incoming) {
+            if (frame is Frame.Close) break
+        }
+    } finally {
+        sender.cancel()
+        relay.unsubscribe(sink)
+    }
+}
+
+/**
+ * Sends each delivery as its frames (docs/PROTOCOL.md §3, Live events): a replay as its `message` frames then `synced`. A topic that
+ * goes is the [goneNotice] for it, or, with none, the end of the connection (`1008 unknown_topic`). A connection the store cut off
+ * for falling behind is closed with `1013 server_busy`: the client reconnects and reloads, which loses nothing.
+ */
+private suspend fun DefaultWebSocketServerSession.forward(sink: Sink, goneNotice: (String) -> LiveEvent?) {
+    for (delivery in sink.deliveries) {
+        when (delivery) {
+            is Delivery.Replay -> {
+                delivery.messages.forEach { send(frameOf(it)) }
+                send(frameOf(SyncedEvent(delivery.topicId)))
+            }
+            is Delivery.Event -> send(frameOf(delivery.event))
+            is Delivery.TopicGone -> {
+                val notice = goneNotice(delivery.topicId)
+                if (notice == null) {
+                    close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unknown_topic"))
+                    return
+                }
+                send(frameOf(notice))
+            }
+        }
+    }
+    close(CloseReason(CloseReason.Codes.TRY_AGAIN_LATER, "server_busy"))
+}
+
+private fun frameOf(event: LiveEvent): Frame = Frame.Text(whspJson.encodeToString(LiveEvent.serializer(), event))
+
+private const val UNREGISTERED = "The topic was removed from its account"
+
+/**
+ * Handles one frame from a client on the account socket: a `subscribe` with a good token has each topic id it names replayed and
+ * followed, and a topic it can't follow gets an `error` event. Gives the close reason for a frame that ends the connection: one that
+ * isn't a subscribe (`bad_request`), names too many topics (`bad_request`) or carries a token the server doesn't know
+ * (`invalid_token`).
+ */
+private suspend fun subscribeFromFrame(text: String, auth: AuthService, relay: RelayStore, sink: Sink): String? {
+    val request = try {
+        whspJson.decodeFromString<LiveSubscribeFrame>(text)
+    } catch (_: SerializationException) {
+        return "bad_request"
+    } catch (_: IllegalArgumentException) {
+        return "bad_request"
+    }
+    if (request.type != LiveSubscribeFrame.TYPE || request.topicIds.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT) return "bad_request"
+    val session = try {
+        auth.authenticate("Bearer ${request.token}")
+    } catch (e: ApiException) {
+        return e.code
+    }
+    for (topicId in request.topicIds.distinct()) {
+        try {
+            if (!WhspCrypto.isValidTopicId(topicId)) badRequest("bad_topic_id", "Invalid topic_id format")
+            relay.subscribe(topicId, sink, accountId = session.accountId)
+        } catch (e: ApiException) {
+            sink.offer(Delivery.Event(TopicErrorEvent(topicId, e.code, e.message)))
+        }
+    }
+    return null
 }
 
 private fun ApplicationCall.session(auth: AuthService): AuthedSession = auth.authenticate(request.headers[HttpHeaders.Authorization])

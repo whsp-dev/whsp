@@ -15,9 +15,6 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -108,29 +105,6 @@ class RelayServerTest {
     }
 
     @Test
-    fun `a subscriber gets stored messages then live ones`() = runTest {
-        val database = WhspDatabase.inMemory()
-        try {
-            val store = RelayStore(database)
-            val kp = WhspCrypto.generateTopicKeyPair()
-            store.registerForTest(database, kp.topicId)
-            val p1 = NotificationPayload(body = "Buffered alert")
-            val p2 = NotificationPayload(body = "Live alert")
-
-            store.publish(kp.topicId, PublishEnvelope(ciphertext = WhspCrypto.seal(kp.publicKey, p1)))
-            val (replay, feed) = store.subscribe(kp.topicId)
-            assertEquals(1, replay.size)
-            assertEquals(p1, WhspCrypto.open(kp.privateKey, kp.topicId, replay.first().ciphertext))
-
-            val next = async(start = CoroutineStart.UNDISPATCHED) { feed.first() }
-            store.publish(kp.topicId, PublishEnvelope(ciphertext = WhspCrypto.seal(kp.publicKey, p2)))
-            assertEquals(p2, WhspCrypto.open(kp.privateKey, kp.topicId, next.await().ciphertext))
-        } finally {
-            database.close()
-        }
-    }
-
-    @Test
     fun `messages survive a restart expire and keep the newest per topic`() = runTest {
         val database = WhspDatabase.inMemory()
         try {
@@ -138,17 +112,17 @@ class RelayServerTest {
             val kp = WhspCrypto.generateTopicKeyPair()
             val first = RelayStore(database, maxMessagesPerTopic = 3, clock = clock)
             first.registerForTest(database, kp.topicId)
-            repeat(5) { i -> first.publish(kp.topicId, PublishEnvelope(ciphertext = "c$i", ttlSeconds = 120)) }
+            repeat(5) { i -> first.publish(kp.topicId, PublishEnvelope(ciphertext = "c$i", ttlSeconds = 7200)) }
 
             // A new store over the same database (a restart) still has them, trimmed to the newest 3.
             val second = RelayStore(database, maxMessagesPerTopic = 3, clock = clock)
             assertEquals(listOf("c2", "c3", "c4"), second.history(kp.topicId).map { it.ciphertext })
 
-            // TTL below the minimum is raised to 60 s; past expiry, messages vanish from reads and the reaper deletes them.
-            second.publish(kp.topicId, PublishEnvelope(ciphertext = "short", ttlSeconds = 1))
-            clock.now += 61_000
+            // Past expiry, messages vanish from reads and the reaper deletes them.
+            second.publish(kp.topicId, PublishEnvelope(ciphertext = "short", ttlSeconds = 3600))
+            clock.now += 3_600_000
             assertEquals(listOf("c3", "c4"), second.history(kp.topicId).map { it.ciphertext })
-            clock.now += 60_000
+            clock.now += 3_600_000
             second.reap()
             assertEquals(emptyList(), second.history(kp.topicId))
         } finally {

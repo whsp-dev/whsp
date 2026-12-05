@@ -31,6 +31,7 @@ internal fun refusalMessage(e: ServerRefusal): String = when (e.code) {
         "this account has ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics, the most it can hold: remove one ('whsp topics rm <name>') to add another"
     "rate_limited" -> "too many requests from this address: try again ${e.retryAfterSeconds?.let { "in ${waitFor(it)}" } ?: "in a minute"} (${e.code})"
     "server_busy" -> "the server is busy: try again in a moment (${e.code})"
+    "bad_ttl" -> "this server doesn't keep messages that long: ${e.message} (${e.code})"
     else -> "${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})")
 }
 

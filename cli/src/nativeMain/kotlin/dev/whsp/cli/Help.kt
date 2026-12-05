@@ -62,7 +62,8 @@ object Help {
           --tag <tag>           A tag; repeat it, or separate tags with commas
           --click <url>         Where tapping the notification goes
           --action <Label=URL>  A button, up to 3; repeat it for more
-          --ttl <time>          How long the relay keeps it for devices that are offline: 1m to 7d, like 30m or 12h (default 24h)
+          --ttl <time>          How long the relay keeps it: 1h, 12h, 1d, 3d or 7d, or other hours or days (default 3d;
+                                whsp.dev keeps 7d at most)
 
         $KEYS_IN_ENV
 

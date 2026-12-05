@@ -32,7 +32,16 @@ data class PublishEnvelope(
     val priority: Int = 3,
 )
 
-/** Opaque message frame stored and broadcast by the blind relay server. */
+/**
+ * A text frame the relay sends on a WebSocket (docs/PROTOCOL.md §3, Live events), told apart by its `type`: `message` (a
+ * [RelayMessage], its fields beside `type`), `removed`, `synced` and `error`. Encode and decode one with [LiveEvent.serializer], never
+ * a subclass's own serializer, which leaves `type` out. A client skips a `type` it doesn't know.
+ */
+@Serializable
+sealed interface LiveEvent
+
+/** Opaque message stored and broadcast by the blind relay server; on a WebSocket it is the `message` [LiveEvent]. */
+@SerialName("message")
 @Serializable
 data class RelayMessage(
     val id: String,
@@ -41,7 +50,33 @@ data class RelayMessage(
     val ciphertext: String,
     @SerialName("created_at_ms") val createdAtMs: Long,
     val priority: Int = 3,
-)
+) : LiveEvent
+
+/** The relay no longer holds message [id] (it expired, was deleted or was pushed out by the topic's cap): drop it wherever it's shown. */
+@SerialName("removed")
+@Serializable
+data class RemovedEvent(val id: String, @SerialName("topic_id") val topicId: String) : LiveEvent
+
+/** Every message the relay held for the topic when the subscription began has been sent; what follows is live. */
+@SerialName("synced")
+@Serializable
+data class SyncedEvent(@SerialName("topic_id") val topicId: String) : LiveEvent
+
+/** The relay refused or ended one topic of an account connection: [error] is a code from the Errors table, as on HTTP. */
+@SerialName("error")
+@Serializable
+data class TopicErrorEvent(@SerialName("topic_id") val topicId: String, val error: String, val message: String) : LiveEvent
+
+/**
+ * The one frame a client sends on the account connection (`WS /v1/account/ws`): follow [topicIds], which the account of [token] must
+ * hold. Each one is replayed (`message` frames, then `synced`) and then streamed live; sending a topic again replays it again.
+ */
+@Serializable
+data class LiveSubscribeFrame(val type: String = TYPE, val token: String, @SerialName("topic_ids") val topicIds: List<String>) {
+    companion object {
+        const val TYPE = "subscribe"
+    }
+}
 
 /** Single topic entry inside a user's client-encrypted Topic Vault. */
 @Serializable
@@ -213,7 +248,14 @@ object WhspProtocol {
     const val PAIR_SEC_PREFIX: String = "whsp_pair_sec_"
     const val TOKEN_PREFIX: String = "whsp_tok_"
     const val PBKDF2_ITERATIONS: Int = 600_000
-    const val DEFAULT_TTL_SECONDS: Int = 86_400
+
+    /** How long the relay keeps a message: at least an hour, three days unless the publisher says otherwise. */
+    const val MIN_TTL_SECONDS: Int = 3_600
+    const val DEFAULT_TTL_SECONDS: Int = 259_200
+
+    /** The longest a relay keeps a message unless its operator raises it (`WHSP_MAX_TTL`), and the most it can be raised to. */
+    const val MAX_TTL_SECONDS: Int = 604_800
+    const val MAX_TTL_CEILING_SECONDS: Int = 2_592_000
     const val MAX_CIPHERTEXT_CHARS: Int = 65_536
     const val DEFAULT_SERVER_URL: String = "https://whsp.dev"
 }

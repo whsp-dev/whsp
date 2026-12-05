@@ -140,15 +140,16 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
 - **Server:** for `login` and keys, `--server <url>`, else `WHSP_SERVER`, else `https://whsp.dev`. Topics by name use the
   session's server.
 - **`pub` options:** `--title`, `--priority` (`1`–`5` or `min` `low` `default` `high` `max`), `--tag` (repeat it or separate with
-  commas), `--click <url>`, `--action "Label=URL"` (up to 3), `--ttl` (how long the relay keeps it for devices that are offline:
-  `1m` to `7d`, default `24h`).
+  commas), `--click <url>`, `--action "Label=URL"` (up to 3), `--ttl` (how long the relay keeps it: `1h`, `12h`, `1d`, `3d` or
+  `7d`, or other hours or days from `1h`; default `3d`; a server keeps `7d` at most unless its `WHSP_MAX_TTL` says longer).
 - **`sub` options:** `--once` (stored messages only, then exit), `--limit <n>` (exit after n messages across every topic, stored
   ones included), `--json` (one object per line, with `id`, `topic_id`, `created_at_ms`, `title`, `body`, `priority`, `tags`,
   `click_url`, `actions`, `sent_at_ms`, and `topic` for a topic by name), `--delete` (signed in: delete each message from the
   relay once shown, for a topic only this machine reads: other devices won't get it; only the account holding a topic deletes). Each message is opened on this machine; one the key
   can't open is skipped with a note on stderr. A dropped connection is retried.
 - **Messages are kept for a while, not forever:** the relay holds each one until its `--ttl` runs out (and a topic's newest `200`),
-  whether or not it was delivered, so a device that was offline catches up when it reconnects.
+  whether or not it was delivered, so a device that was offline catches up when it reconnects. When it goes (expired, deleted,
+  or pushed out by newer ones) the relay tells every device following the topic.
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 

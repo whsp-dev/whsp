@@ -12,6 +12,7 @@ import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.HealthStatus
+import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
@@ -22,8 +23,11 @@ import dev.whsp.core.RecoveryChallengeResponse
 import dev.whsp.core.RecoveryCompleteRequest
 import dev.whsp.core.RelayError
 import dev.whsp.core.RelayMessage
+import dev.whsp.core.RemovedEvent
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
+import dev.whsp.core.SyncedEvent
+import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import io.ktor.http.HttpStatusCode
@@ -56,7 +60,8 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     RecoveryCompleteRequest.serializer(), DeviceBundlePayload.serializer(), DevicePairStartRequest.serializer(),
     DevicePairStartResponse.serializer(), DevicePairLookupResponse.serializer(), DeviceMintTokenRequest.serializer(),
     DeviceMintTokenResponse.serializer(), DevicePairApproveRequest.serializer(), DevicePairPollResponse.serializer(),
-    RelayError.serializer(), HealthStatus.serializer(),
+    RelayError.serializer(), HealthStatus.serializer(), RemovedEvent.serializer(), SyncedEvent.serializer(),
+    TopicErrorEvent.serializer(), LiveSubscribeFrame.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -161,7 +166,9 @@ class ApiConventionsTest {
     @Test
     fun `every serializable model is checked here or named as not crossing the wire`() {
         val source = read(Path(root, "core/src/commonMain/kotlin/dev/whsp/core/WhspModels.kt"))
-        val declared = Regex("""@Serializable\s+data class (\w+)""").findAll(source).map { it.groupValues[1] }.toSet()
+        // A live event's serial name is its `type` (`message` for RelayMessage), which is what its descriptor gives.
+        val declared = Regex("""(?:@SerialName\("([^"]+)"\)\s+)?@Serializable\s+data class (\w+)""").findAll(source)
+            .map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toSet()
         val listed = WIRE_MODELS.map { it.descriptor.serialName.substringAfterLast('.') }.toSet()
         assertEquals(emptySet(), declared - listed - NOT_WIRE.keys, "add these to WIRE_MODELS, or to NOT_WIRE with why")
         assertEquals(emptySet(), (listed + NOT_WIRE.keys) - declared, "these are listed but not declared in WhspModels.kt")

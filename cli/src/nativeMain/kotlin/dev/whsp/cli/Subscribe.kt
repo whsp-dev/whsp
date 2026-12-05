@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.core.LiveEvent
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
@@ -9,6 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.coroutines.cancellation.CancellationException
 
 /** One topic `whsp sub` reads: its vault [name] (null for a raw key), its id and its secret key. */
@@ -105,16 +108,31 @@ class Subscribe(
 
         val full: Boolean get() = request.limit != null && shown >= request.limit
 
-        /** Shows a frame's message; the message, or null when the frame isn't one. */
+        /**
+         * Shows a frame's message; the message, or null when the frame isn't one. The other events (`removed`, `synced`, and any
+         * `type` a newer server adds) matter to a screen that keeps messages, not to lines already printed, so they are passed over.
+         */
         suspend fun show(topic: SubscribeTopic, frame: String): RelayMessage? {
             val message = try {
-                cliJson.decodeFromString<RelayMessage>(frame)
+                cliJson.decodeFromString(LiveEvent.serializer(), frame) as? RelayMessage ?: return null
             } catch (_: SerializationException) {
-                console.err("whsp: skipped a frame that isn't a relay message")
+                if (!isEvent(frame)) console.err("whsp: skipped a frame that isn't a relay event")
+                return null
+            } catch (_: IllegalArgumentException) {
+                console.err("whsp: skipped a frame that isn't a relay event")
                 return null
             }
             show(topic, message)
             return message
+        }
+
+        /** Whether [frame] is an event, of a `type` this CLI may not know. */
+        private fun isEvent(frame: String): Boolean = try {
+            cliJson.parseToJsonElement(frame).jsonObject["type"]?.jsonPrimitive?.isString == true
+        } catch (_: SerializationException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
         }
 
         /** Shows [message] unless it was seen or the limit is reached; false once the limit is reached. */

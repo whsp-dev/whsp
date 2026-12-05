@@ -50,13 +50,56 @@ For every published `NotificationPayload`:
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null}` |
-| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` is clamped to `60..604800` (1 min to 7 days); each topic keeps its newest `200` messages |
+| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` (absent: `259200`, 3 d) runs from `3600` (1 h) to the server's longest, `604800` (7 d) unless `WHSP_MAX_TTL` changes it; outside that is `400 bad_ttl`, never clamped. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
-| `WS /v1/topics/{topicId}/ws?since=<id>` | Subscribe to live stream | Replays buffered opaque messages after `since`, then streams live `RelayMessage` JSON text frames. A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`) |
+| `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
+| `WS /v1/account/ws` | Follow many topics on one connection | The client's first frame names the account and its topics (below); the server replays each topic's stored messages and then streams their live events |
 
 Publishing, reading and subscribing need no session: holding a topic's public or secret key is what lets a machine use it. They do
 need the topic to be registered to an account; anything else is `404 unknown_topic`.
+
+### Live events
+
+The server alone decides what exists. Whenever it removes a message (its `ttl_seconds` ran out, a client deleted it, or the
+topic's cap pushed it out) it tells every connection following that topic, so a client keeps no expiry timers of its own and
+shows only what the server still holds. Every frame either way is a JSON text frame whose `type` says what it is:
+
+| `type` | Fields | Meaning |
+| :--- | :--- | :--- |
+| `message` | the `RelayMessage` fields | A stored message: replayed on subscribing, or new |
+| `removed` | `id`, `topic_id` | The server no longer holds this message; drop it |
+| `synced` | `topic_id` | (account socket) Everything stored for this topic has been sent; what follows is live |
+| `error` | `topic_id`, `error`, `message` | (account socket) This topic is refused or gone: `bad_topic_id`, `unknown_topic`. The others go on |
+
+```json
+{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3}
+{"type":"removed","id":"…","topic_id":"…"}
+```
+
+A client skips a `type` it doesn't know, so new events can be added without breaking it.
+
+On `WS /v1/account/ws` the client sends, first and whenever its topics change, a subscribe frame for up to `100` topics:
+
+```json
+{"type":"subscribe","token":"whsp_tok_…","topic_ids":["…","…"]}
+```
+
+The token is the account's bearer token, sent in the frame because a browser can't set headers on a WebSocket. Each topic must be
+held by that account. Subscribing again to a topic already followed replays it again (ending in `synced`); a topic left out of a
+later frame keeps streaming until the connection closes. A topic unregistered while followed sends its `error` event.
+
+The server closes a connection with:
+
+| Code | Reason | When |
+| :--- | :--- | :--- |
+| `1008` | `bad_topic_id`, `unknown_topic` | (topic socket) The topic is refused, or unregistered while followed |
+| `1008` | `invalid_token` | (account socket) The token in a subscribe frame isn't a live session |
+| `1008` | `bad_request` | (account socket) A frame that isn't a subscribe frame, or more than `100` topics |
+| `1013` | `server_busy` | The client fell too far behind (`256` deliveries waiting; a replay counts as one) |
+
+After any drop a client reloads what is stored (it replays on subscribing) before it trusts its screen again: whatever was removed
+while it was away is simply missing from the replay. The server pings every `30 s`.
 
 ### Errors
 
@@ -78,6 +121,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
+| 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h) or over the server's longest (`604800`, 7 d, unless `WHSP_MAX_TTL` raises it) |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists) |
 | 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |
@@ -96,7 +140,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 429 | `rate_limited` | Too many requests from this address (§6); `Retry-After` gives the seconds to wait |
 | 500 | `server_error` | Anything unexpected; the message carries only the request id |
 | 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
-| 503 | `server_busy` | `1000` pairings are in progress, or no free pairing code was found: retry shortly |
+| 503 | `server_busy` | `1000` pairings are in progress, or no free pairing code was found: retry shortly. Also the close reason for a live connection that fell behind (Live events) |
 
 ---
 
@@ -195,6 +239,7 @@ If a pairing expires after `mint-token` but before the CLI collects its bundle, 
 | `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET` | unset | Require a Cloudflare Turnstile pass on sign-up (set both or neither) |
 | `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/pair`) |
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
+| `WHSP_MAX_TTL` | `7d` | The longest `ttl_seconds` a publisher may ask for, in hours or days (`336h`, `14d`), from `7d` to `30d`. Longer is `400 bad_ttl` |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
 
 Rate limits count requests per client address, in memory, in fixed windows; past one the server answers `429 rate_limited`
@@ -207,7 +252,7 @@ with `Retry-After`:
 | `POST /v1/auth/device/start` | `10` per minute |
 | `POST /v1/topics/{topicId}` | `120` per minute |
 
-Expired messages and pairings are swept every `60 s`.
+Expired messages and pairings are swept every `15 s`; each expired message is a `removed` event (§3) to whoever follows its topic.
 
 ---
 

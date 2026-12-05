@@ -143,13 +143,18 @@ SELECT * FROM message WHERE topic_id = ? AND seq > ? AND expires_at_ms > ? ORDER
 seqOfMessage:
 SELECT seq FROM message WHERE topic_id = ? AND id = ?;
 
-trimTopic:
-DELETE FROM message
+-- The messages past a topic's newest :keep, which publishing one more pushes out.
+messagesBeyondNewest:
+SELECT id FROM message
 WHERE topic_id = :topicId
   AND seq <= (SELECT seq FROM message WHERE topic_id = :topicId ORDER BY seq DESC LIMIT 1 OFFSET :keep);
 
 deleteMessage:
 DELETE FROM message WHERE topic_id = ? AND id = ?;
+
+-- Through message_expiry, so a sweep reads only what has expired.
+expiredMessages:
+SELECT id, topic_id FROM message WHERE expires_at_ms <= ?;
 
 deleteExpiredMessages:
 DELETE FROM message WHERE expires_at_ms <= ?;

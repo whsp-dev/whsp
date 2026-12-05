@@ -199,9 +199,14 @@ class CommandLineTest {
     @Test
     fun `pub takes how long the relay keeps a message`() = runTest {
         val keys = WhspCrypto.generateTopicKeyPair()
-        assertEquals(86_400, pub("--pub", keys.publicKey, "hi").ttlSeconds)
-        assertEquals(listOf(60, 90, 1800, 43_200, 604_800), listOf("1m", "90", "30m", "12H", "7d").map(Publish::parseTtl))
-        listOf("59s", "8d", "0", "soon", "5w", "").forEach { assertTrue(usageError { Publish.parseTtl(it) }.startsWith("--ttl"), it) }
+        assertEquals(259_200, pub("--pub", keys.publicKey, "hi").ttlSeconds)
+        assertEquals(
+            listOf(3_600, 43_200, 86_400, 259_200, 604_800, 7_200, 1_209_600, 2_592_000),
+            listOf("1h", "12h", "1d", "3d", "7d", "2H", "14d", "30d").map(Publish::parseTtl),
+        )
+        listOf("30m", "59m", "0h", "31d", "721h", "3600", "90s", "soon", "5w", "d", "").forEach {
+            assertTrue(usageError { Publish.parseTtl(it) }.startsWith("--ttl"), it)
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import dev.whsp.core.WhspProtocol
 import kotlinx.cinterop.toKString
 import platform.posix.getenv
 
@@ -23,6 +24,7 @@ fun interface Clock {
  * - `WHSP_CORS_ORIGINS`: comma-separated origins allowed to call the API from a browser on another origin
  * - `WHSP_TRUSTED_PROXIES`: comma-separated reverse-proxy addresses or IPv4 ranges whose `Forwarded` / `X-Forwarded-For` name the
  *   client (for rate limits); unset, the address that connected is the client
+ * - `WHSP_MAX_TTL` (`7d`): the longest a message may be kept, in hours or days (`14d`), from `7d` up to `30d`
  */
 data class ServerConfig(
     val host: String = "127.0.0.1",
@@ -34,10 +36,14 @@ data class ServerConfig(
     val webDir: String? = null,
     val corsOrigins: List<String> = emptyList(),
     val trustedProxies: List<String> = emptyList(),
+    val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
 ) {
     init {
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
             "Set both WHSP_TURNSTILE_SITE_KEY and WHSP_TURNSTILE_SECRET, or neither"
+        }
+        require(maxTtlSeconds in WhspProtocol.MAX_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
+            "WHSP_MAX_TTL must be from 7d to 30d"
         }
     }
 
@@ -70,7 +76,25 @@ data class ServerConfig(
                 webDir = env("WHSP_WEB_DIR"),
                 corsOrigins = list(env("WHSP_CORS_ORIGINS")).map { it.trimEnd('/') },
                 trustedProxies = trustedProxies,
+                maxTtlSeconds = env("WHSP_MAX_TTL")?.let(::parseMaxTtl) ?: WhspProtocol.MAX_TTL_SECONDS,
             )
         }
+
+        /** `WHSP_MAX_TTL`: whole hours (`336h`) or days (`14d`), from 7 to 30 days. Clients send a lifetime up to it, never past. */
+        fun parseMaxTtl(text: String): Int {
+            val unit = when (text.lastOrNull()?.lowercaseChar()) {
+                'h' -> SECONDS_PER_HOUR
+                'd' -> SECONDS_PER_DAY
+                else -> null
+            }
+            val seconds = unit?.let { text.dropLast(1).toIntOrNull()?.toLong()?.times(it) }
+            if (seconds == null || seconds !in WhspProtocol.MAX_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
+                throw IllegalArgumentException("WHSP_MAX_TTL: $text is not from 7d to 30d, in hours or days (like 14d)")
+            }
+            return seconds.toInt()
+        }
+
+        private const val SECONDS_PER_HOUR = 3_600L
+        private const val SECONDS_PER_DAY = 86_400L
     }
 }

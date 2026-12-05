@@ -50,18 +50,18 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
             return PublishRequest(session.serverUrl, topic.publicKey, topic.topicId, payload, ttl)
         }
 
-        private const val MIN_TTL_SECONDS = 60
-        private const val MAX_TTL_SECONDS = 7 * 24 * 60 * 60
-        private val TTL_UNITS = mapOf('s' to 1, 'm' to 60, 'h' to 60 * 60, 'd' to 24 * 60 * 60)
+        private val TTL_UNITS = mapOf('h' to 60 * 60, 'd' to 24 * 60 * 60)
 
-        /** `90s`, `30m`, `12h`, `7d`, or a number of seconds: 1 minute to 7 days, what the relay keeps (docs/PROTOCOL.md §3). */
+        /**
+         * Hours or days (`1h`, `12h`, `1d`, `3d`, `7d`): from an hour up to the most any relay keeps, 30 days. A relay keeps 7 days at
+         * most unless its operator raises it, and refuses a longer one with `bad_ttl` (docs/PROTOCOL.md §3).
+         */
         fun parseTtl(text: String): Int {
             val trimmed = text.trim().lowercase()
             val unit = TTL_UNITS[trimmed.lastOrNull()]
-            val number = (if (unit == null) trimmed else trimmed.dropLast(1)).toIntOrNull()
-            val seconds = number?.toLong()?.times(unit ?: 1)
-            if (seconds == null || seconds < MIN_TTL_SECONDS || seconds > MAX_TTL_SECONDS) {
-                throw UsageException("--ttl takes 1m to 7d, like 30m, 12h or 7d, not '$text'")
+            val seconds = unit?.let { trimmed.dropLast(1).toIntOrNull()?.toLong()?.times(it) }
+            if (seconds == null || seconds !in WhspProtocol.MIN_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
+                throw UsageException("--ttl takes hours or days from 1h, like 12h, 1d, 3d or 7d, not '$text'")
             }
             return seconds.toInt()
         }
