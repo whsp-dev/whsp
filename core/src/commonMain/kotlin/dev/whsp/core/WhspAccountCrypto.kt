@@ -10,6 +10,8 @@ import dev.whyoleg.cryptography.algorithms.PBKDF2
 import dev.whyoleg.cryptography.algorithms.SHA256
 import dev.whyoleg.cryptography.random.CryptographyRandom
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlin.io.encoding.Base64
 
 /** Split master keys derived client-side from `(email, password)`. */
@@ -138,20 +140,33 @@ object WhspAccountCrypto {
     }
 
     /** Encrypts the client's [TopicVault] JSON under [vaultDataKey] using AES-256-GCM. */
-    suspend fun encryptVault(vaultDataKey: ByteArray, vault: TopicVault): String {
+    suspend fun encryptVault(vaultDataKey: ByteArray, vault: TopicVault): String = sealVault(vaultDataKey, json.encodeToString(vault))
+
+    /** Decrypts [encryptedVault] back into a [TopicVault] using [vaultDataKey]. Fields this version doesn't know are dropped. */
+    suspend fun decryptVault(vaultDataKey: ByteArray, encryptedVault: String): TopicVault =
+        json.decodeFromString<TopicVault>(openVault(vaultDataKey, encryptedVault))
+
+    /**
+     * Encrypts a vault given as a JSON object, as [encryptVault] does. A client that changes one part of a vault and writes the rest
+     * back as it read it ([decryptVaultJson]) keeps the fields a newer client added.
+     */
+    suspend fun encryptVaultJson(vaultDataKey: ByteArray, vault: JsonObject): String = sealVault(vaultDataKey, vault.toString())
+
+    /** Decrypts [encryptedVault] to its JSON object, every field kept. */
+    suspend fun decryptVaultJson(vaultDataKey: ByteArray, encryptedVault: String): JsonObject =
+        json.parseToJsonElement(openVault(vaultDataKey, encryptedVault)).jsonObject
+
+    private suspend fun sealVault(vaultDataKey: ByteArray, plaintext: String): String {
         require(vaultDataKey.size == KEY_BYTES) { "Vault data key must be 32 bytes" }
         val key = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, vaultDataKey)
-        val plaintext = json.encodeToString(vault).encodeToByteArray()
-        val gcmBytes = key.cipher().encrypt(plaintext, associatedData = VAULT_AAD.encodeToByteArray())
+        val gcmBytes = key.cipher().encrypt(plaintext.encodeToByteArray(), associatedData = VAULT_AAD.encodeToByteArray())
         return b64.encode(gcmBytes)
     }
 
-    /** Decrypts [encryptedVault] back into a [TopicVault] using [vaultDataKey]. */
-    suspend fun decryptVault(vaultDataKey: ByteArray, encryptedVault: String): TopicVault {
+    private suspend fun openVault(vaultDataKey: ByteArray, encryptedVault: String): String {
         require(vaultDataKey.size == KEY_BYTES) { "Vault data key must be 32 bytes" }
         val key = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, vaultDataKey)
-        val plaintext = key.cipher().decrypt(b64.decode(encryptedVault), associatedData = VAULT_AAD.encodeToByteArray())
-        return json.decodeFromString<TopicVault>(plaintext.decodeToString())
+        return key.cipher().decrypt(b64.decode(encryptedVault), associatedData = VAULT_AAD.encodeToByteArray()).decodeToString()
     }
 
     /** Generates a transient P-256 keypair used for one `whsp login` browser-to-CLI pairing exchange. */

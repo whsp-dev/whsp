@@ -1,6 +1,8 @@
 package dev.whsp.core
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -96,5 +98,18 @@ class WhspAccountCryptoTest {
         assertFails {
             WhspAccountCrypto.openDeviceBundle(otherPair.privateKey, "ABCD-1234", sealed)
         }
+    }
+
+    @Test
+    fun `a vault read and written as json keeps the fields this version does not know`() = runTest {
+        val dataKey = WhspAccountCrypto.generateVaultDataKey()
+        val newer = """{"version":1,"updated_at_ms":5,"theme":"paper","topics":[{"topic_id":"t1","name":"alerts","public_key":"p",""" +
+            """"private_key":"s","created_at_ms":1,"color":"#ff0000"}]}"""
+        val sealed = WhspAccountCrypto.encryptVaultJson(dataKey, Json.parseToJsonElement(newer).jsonObject)
+
+        val opened = WhspAccountCrypto.decryptVaultJson(dataKey, sealed)
+        assertEquals(Json.parseToJsonElement(newer), opened)
+        assertEquals("alerts", WhspAccountCrypto.decryptVault(dataKey, sealed).topics.single().name, "the typed view reads it too")
+        assertFails { WhspAccountCrypto.decryptVaultJson(ByteArray(32) { 0x42 }, sealed) }
     }
 }

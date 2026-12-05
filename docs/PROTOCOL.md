@@ -106,6 +106,7 @@ With `normalizedEmail = lowercase(trim(email))`:
 ### Two-Key Vault Wrapping & Recovery Key (`whsp_rec_...`)
 - On signup, the client generates:
   - A random `32 B` `vault_data_key` (`AES-256-GCM`) used to encrypt `TopicVault` JSON (`AAD = "whsp-vault-v1"`).
+    A client that changes the vault writes back every field it doesn't know as it read it (top level and per topic), so an older client never drops what a newer one added.
   - A random `32 B` Recovery Key encoded as `whsp_rec_<base64url(rawRecovery)>` (displayed once).
 - Derive split recovery subkeys via `HKDF-SHA256(salt = empty)` on the `32 B` raw recovery secret:
   - `recovery_auth_key = base64url(HKDF(rawRecovery, info = "whsp-recovery-auth-v1", len = 32))`
