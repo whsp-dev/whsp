@@ -1,0 +1,10 @@
+# Generated, or not ours.
+package-lock.json
+.svelte-kit/
+build/
+node_modules/
+test-results/
+playwright-report/
+static/
+# Written by scripts/sync-tokens.mjs from design/tokens.json.
+src/lib/styles/tokens.css

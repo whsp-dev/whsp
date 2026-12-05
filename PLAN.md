@@ -6,7 +6,7 @@ commit as the work; `git log` is the record of what's finished.
 ## v1: website, web app, server and CLI
 
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
-pairing, static serving), lint and test tooling.
+pairing, static serving), lint and test tooling, the `web` scaffold.
 
 ### API: settle what clients read, before they're written
 
@@ -23,8 +23,6 @@ pairing, static serving), lint and test tooling.
 
 ### Web
 
-- [ ] **W1** Scaffold `web/`: SvelteKit 2, Svelte 5, adapter-static (`fallback: '200.html'`), Tailwind v4, shadcn-svelte, Lucide,
-  Inter and JetBrains Mono, Vitest. Its checks join `scripts/lint.sh`.
 - [ ] **W2** `web/src/lib/crypto/` on WebCrypto, passing `protocol/test-vectors.json` in Vitest.
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
 - [ ] **W4** `/app`: sign up (one-time recovery key, optional Turnstile), sign in, recover; topics, live stream, desktop

@@ -1,12 +1,13 @@
 #!/bin/sh
-# Checks the Kotlin (ktlint for style, detekt for structure), the shell scripts (shellcheck) and the tracked files for private
-# names, and lists any findings. With --fix, ktlint first rewrites what it can; the other findings need a person.
-# The web app's checks join here once web/ has a package.json.
+# Checks the Kotlin (ktlint for style, detekt for structure), the web app (svelte-check, Prettier, ESLint, Vitest), the shell
+# scripts (shellcheck) and the tracked files for private names, and lists any findings. With --fix, ktlint, Prettier and ESLint
+# first rewrite what they can; the other findings need a person.
 cd "$(dirname "$0")/.." || exit 1
 LOGS="$PWD/build/logs"
 mkdir -p "$LOGS"
 if [ "${1:-}" = "--fix" ]; then
     ./gradlew formatKotlin --console=plain -q 2>&1 | grep -v "^WARNING" | sed "s|$PWD/||"
+    if [ -d web/node_modules ]; then (cd web && npm run fix --silent > /dev/null); fi
 fi
 
 ./gradlew lintKotlin detekt --continue --console=plain > "$LOGS/lint.log" 2>&1
@@ -14,6 +15,18 @@ kotlin=$?
 grep -E "Lint error|^e: |\.kt:[0-9]+" "$LOGS/lint.log" | sed "s|$PWD/||; s|^e: ||"
 if [ $kotlin -ne 0 ] && ! grep -qE "Lint error|^e: |\.kt:[0-9]+" "$LOGS/lint.log"; then
     grep -E "What went wrong" -A3 "$LOGS/lint.log"
+fi
+
+# The web app: typecheck, formatting, ESLint and the unit tests (`npm run check`); the browser tests are `npm run e2e`.
+web=0
+if [ -f web/package.json ]; then
+    if [ -d web/node_modules ]; then
+        (cd web && npm run check --silent)
+        web=$?
+    else
+        echo "web: no node_modules, run (cd web && npm ci) first"
+        web=1
+    fi
 fi
 
 shellcheck -x -P SCRIPTDIR scripts/*.sh
@@ -31,8 +44,8 @@ if [ -s "$names" ]; then
     fi
 fi
 
-if [ $kotlin -eq 0 ] && [ $shell -eq 0 ] && [ $private -eq 0 ]; then
-    echo "lint: clean (ktlint, detekt, shellcheck, private names)"
+if [ $kotlin -eq 0 ] && [ $web -eq 0 ] && [ $shell -eq 0 ] && [ $private -eq 0 ]; then
+    echo "lint: clean (ktlint, detekt, web, shellcheck, private names)"
     exit 0
 fi
 echo "lint: findings above"

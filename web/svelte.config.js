@@ -1,0 +1,21 @@
+import adapter from '@sveltejs/adapter-static';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+
+/** @type {import('@sveltejs/kit').Config} */
+const config = {
+	preprocess: vitePreprocess(),
+	compilerOptions: { runes: true },
+	kit: {
+		// A static site: `whsp-server` serves it from WHSP_WEB_DIR and answers any page it doesn't have (`/app`, `/app/pair`)
+		// with the fallback, which boots the app in the browser.
+		adapter: adapter({ fallback: '200.html' }),
+		typescript: {
+			// Type-check the browser tests and their config with the app, so the linter's type-aware rules see them too.
+			config: (tsconfig) => {
+				tsconfig['include'] = [...tsconfig['include'], '../e2e/**/*.ts', '../playwright.config.ts'];
+			}
+		}
+	}
+};
+
+export default config;

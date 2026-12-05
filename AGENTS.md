@@ -20,8 +20,8 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 ## Checks before committing
 
-- `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, shellcheck, and a scan for the names in
-  `.git/info/private-names` (local only). The compiler treats warnings as errors.
+- `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, `web` (`npm run check`), shellcheck, and a scan for the
+  names in `.git/info/private-names` (local only). The compiler treats warnings as errors.
 - `./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test`. Always `./gradlew`, never a system Gradle.
 - Platform code (`expect`/`actual`, `platform.posix`, cinterop) also compiles Linux:
   `./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64`.
@@ -68,3 +68,20 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   rejects `.` `:` `/` `[` `]` `<` `>` in names.
 - Tests leave nothing behind: unique in-memory database names, temp folders deleted in `finally`.
 - `protocol/test-vectors.json` is checked on every run and rewritten only by `WHSP_UPDATE_VECTORS=1 ./gradlew :core:jvmTest`.
+
+## Web
+
+- SvelteKit 2 with Svelte 5 runes, adapter-static (`200.html` is the fallback `whsp-server` gives `/app`), Tailwind v4 over
+  `src/lib/styles/tokens.css`, shadcn-svelte on bits-ui, Lucide. `tokens.css` is written by `scripts/sync-tokens.mjs` from
+  `design/tokens.json`: change the JSON and rerun it, never the CSS.
+- Checks: `cd web && npm run check` (svelte-check with warnings as errors, Prettier, ESLint type-aware strict, Vitest). A change to
+  anything a person sees or touches (a page, component, wording, label, focus, style) also runs `npm run e2e` (Playwright: Chromium
+  desktop and phone, and WebKit) before committing. `npx playwright install chromium webkit` once per machine.
+- TypeScript `strict` with `noUncheckedIndexedAccess`; no `any`, no `@ts-ignore`, no non-null `!`. An ESLint disable carries a
+  comment saying why. Prettier owns the formatting (`npm run fix`); don't hand-format against it.
+- Dependencies at exact versions (`.npmrc` has `save-exact`), `package-lock.json` committed, `npm ci` to install. Fonts come from
+  `@fontsource-variable`: nothing loads from a CDN.
+- Unit tests: Vitest next to the code (`x.test.ts`), named as lower-case sentences without commas (`'later tailwind utilities win
+  over earlier ones'`); no mocks. Browser tests in `web/e2e/`, served from `build/` the way `whsp-server` serves it.
+- Accessibility: every page has one `h1`, one `main`, and a name on every control (icon buttons get `aria-label`); `e2e/a11y.spec.ts`
+  runs axe (WCAG 2.2 AA) on each page in both themes and drives it from the keyboard. A new page gets its entry in the same commit.

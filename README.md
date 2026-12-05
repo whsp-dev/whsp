@@ -31,7 +31,7 @@ and API details. What's next is in [PLAN.md](PLAN.md).
 ### Build & Test
 
 ```bash
-# Lint (ktlint, detekt, shellcheck) and run the core & server test suites
+# Lint (ktlint, detekt, the web checks, shellcheck) and run the core & server test suites
 scripts/lint.sh
 ./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test
 
@@ -60,3 +60,22 @@ scripts/lint.sh
   --title "Deploy" \
   "Release v1.0 is live"
 ```
+
+### Web App
+
+Needs Node 24 or later.
+
+```bash
+cd web
+npm ci                                  # exact versions from package-lock.json
+npx playwright install chromium webkit  # once per machine, for the browser tests
+
+npm run dev     # http://localhost:5173
+npm run check   # svelte-check, Prettier, ESLint, Vitest
+npm run e2e     # build, then Playwright on Chromium (desktop and phone) and WebKit, axe included
+npm run fix     # Prettier and ESLint rewrite what they can
+npm run build   # static site in web/build
+```
+
+`whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app` and `/app/pair` with
+`200.html`, which boots the app in the browser.
