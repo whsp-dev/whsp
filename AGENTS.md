@@ -47,9 +47,10 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 ## Code conventions
 
-- **Errors:** throw `ApiException(status, message)` or `badRequest` / `unauthorized` / `forbidden` / `notFound` / `conflict`.
-  Validation lives in the services (`AuthService`, `PairingService`, `RelayStore`); a route only turns HTTP into a call. Anything
-  unexpected is a 500 with no detail.
+- **Errors:** throw `ApiException(status, code, message)` or `badRequest` / `unauthorized` / `forbidden` / `notFound` /
+  `conflict` with `(code, message)`. The code is a literal from the Errors table in `docs/PROTOCOL.md`; a new one goes in that
+  table in the same commit (`ApiConventionsTest` checks). Validation lives in the services (`AuthService`, `PairingService`,
+  `RelayStore`); a route only turns HTTP into a call. Anything unexpected is a 500 whose message carries only the request id.
 - **Cancellation:** a broad catch in suspending code rethrows `CancellationException` first; never `runCatching` around a suspending
   call. A broad catch carries `@Suppress("TooGenericExceptionCaught")` and a comment saying why.
 - **detekt:** changes to defaults go in `config/detekt.yml` with the reason; an in-code suppression has a comment.
