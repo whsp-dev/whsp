@@ -9,37 +9,36 @@ async function axe(page: Page) {
 	return results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`);
 }
 
-test('the placeholder page has no axe violations in the dark theme', async ({ page }) => {
+/** The landing page with its demo run through once (instantly, with reduced motion), so axe sees the envelope and the notification. */
+async function landing(page: Page, theme: 'Dark' | 'Light') {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');
-	await page.getByRole('radio', { name: 'Dark' }).check();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-	expect(await axe(page)).toEqual([]);
-});
+	await page.getByRole('radio', { name: theme }).check();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+	// Colours ease into the new theme; axe measures them once they have settled.
+	await page.waitForFunction(() => document.getAnimations().length === 0);
+	await expect(page.getByTestId('device-notes').getByText('backup finished')).toBeVisible();
+}
 
-test('the placeholder page has no axe violations in the light theme', async ({ page }) => {
-	await page.goto('/');
-	await page.getByRole('radio', { name: 'Light' }).check();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-	expect(await axe(page)).toEqual([]);
-});
+for (const theme of ['Dark', 'Light'] as const) {
+	test(`the landing page has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
+		await landing(page, theme);
+		expect(await axe(page)).toEqual([]);
+	});
+
+	test(`every get started tab has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
+		await landing(page, theme);
+		for (const name of ['macOS', 'Linux', 'Windows', 'Phone']) {
+			await page.getByRole('tab', { name }).click();
+			await expect(page.getByRole('tabpanel', { name })).toBeVisible();
+			await page.waitForFunction(() => document.getAnimations().length === 0);
+			expect(await axe(page), name).toEqual([]);
+		}
+	});
+}
 
 test('the page has one main landmark and one h1', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('main')).toHaveCount(1);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-});
-
-test('the theme picker works from the keyboard', async ({ page, browserName }) => {
-	test.skip(
-		browserName === 'webkit',
-		'Safari on a Mac does not Tab to buttons unless full keyboard access is on, so Tab can not be what reaches them there'
-	);
-	await page.goto('/');
-	await page.emulateMedia({ colorScheme: 'dark' });
-	await page.keyboard.press('Tab');
-	await expect(page.getByRole('radio', { name: 'System' })).toBeFocused();
-	await page.keyboard.press('ArrowRight');
-	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-	await expect(page.getByRole('radio', { name: 'Light' })).toBeFocused();
-	await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
 });

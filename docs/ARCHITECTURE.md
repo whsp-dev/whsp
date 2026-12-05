@@ -62,3 +62,13 @@ Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
   Dark: `#030604` canvas, `#09110c` surfaces, phosphor green `#22d045`. Paper light: `#f3f6f3` canvas, `#ffffff` surfaces,
   `#0b5e26` ink (7:1 contrast, no glow).
 - JetBrains Mono for chrome, controls, keys, tags and snippets; Inter for notification titles and bodies; Lucide icons at 1.5 px.
+- One component per recurring piece, in `web/src/lib/components/`: `Cursor` (the blinking block cursor: half an em wide, 0.9em
+  tall, 0.1em below the baseline, `gap` after a heading), `Logo` (the boxed `>_` mark and name), `PageHeading`, `ThemeToggle`,
+  `CopyButton`, `KeyField`, `Panel` (a hairline frame with a dashed label strip; `active` lights the top rule, `footer` adds a
+  strip below), the `ui/tabs` underline tabs, and the site's `Section` (a landing band: the app's width, a heading sized like
+  `PageHeading`), `Tag` (a status label sized like the app's chips: works today, coming soon, planned; never a date) and
+  `CodeBlock` (commands after a `$` prompt in a `KeyField` box, copied without it).
+- The landing and the app share the header (logo, uppercase section links, outline buttons, the theme switch last), the
+  `max-w-5xl px-4` width and the footer. Only the landing's hero is bigger than the app: its headline and lead, and `lg` buttons.
+- Buttons: the solid default `Button`, with an icon, submits a form and is the one main action in its area; `outline` is for
+  everything else. A terminal-styled prompt, where Enter sends, takes an outline `Send ↵`.

@@ -9,8 +9,8 @@ Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `
 pairing, static serving, topics registered to accounts), the CLI (`login`, `logout`, `whoami`, `topics`, and `pub` and `sub`
 by name or by one topic's key), lint and test tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node,
 Chromium and WebKit), `/app`'s accounts, recovery and topics, `/app/pair`, which approves `whsp login` (tested end to end
-with the real CLI), and the live inbox (typed live events with removals pushed by the server, one account socket, lifetimes of
-1 h to 7 d).
+with the real CLI), the live inbox (typed live events with removals pushed by the server, one account socket, lifetimes of
+1 h to 7 d), and the `/` landing with its live sealed-box demo.
 
 ### API: settle what clients read, before they're written
 
@@ -19,11 +19,18 @@ with the real CLI), and the live inbox (typed live events with removals pushed b
 
 ### Web
 
-- [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
+- [ ] **W5** `/docs`: running the CLI and a relay, the security model in plain words, linked from the landing.
 - [ ] **W6** The inbox opens every stored message (up to `200` per topic, `100` topics) on each load and reconnect: measure it on
   a slow phone and, if it drags, open what's on screen first.
 - [ ] **W7** A dead connection the server never closed (a laptop waking, a proxy dropping it quietly) looks live in the browser,
   which can't see WebSocket pings: a client heartbeat, or reconnect when the tab becomes visible after a while.
+- [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
+  placeholders on the page; and its retention row, marked pending at 24 hours until the web inbox's 3 days (1 hour to 7) lands.
+- [ ] **W9** With the web inbox: the app's header takes `Logo`, the topics page's terminal block `<Cursor />`, `TopicCard`'s
+  send tabs `ui/tabs` (the same classes), and the landing's demo notifications `MessageCard`'s look from one component. Settle
+  the `$` prompt's colour: phosphor on the landing and the topics empty state, muted in `TopicCard`. Merging the inbox moves the
+  terminal block to `routes/app/topics/+page.svelte`, which `src/lib/conventions.test.ts` doesn't allow, so the merge fails the
+  test until it's done.
 
 ### Release readiness
 

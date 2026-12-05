@@ -1,14 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('the placeholder page loads with its title and heading', async ({ page }) => {
+test('the landing page loads with its title and heading', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	page.on('console', (message) => {
 		if (message.type() === 'error') errors.push(message.text());
 	});
 	await page.goto('/');
-	await expect(page).toHaveTitle('whsp');
-	await expect(page.getByRole('heading', { level: 1, name: 'whsp' })).toBeVisible();
+	await expect(page).toHaveTitle(/^whsp/);
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Push notifications the server can’t read.' })
+	).toBeVisible();
 	expect(errors).toEqual([]);
 });
 
@@ -34,25 +36,14 @@ test('the page follows the system theme until a theme is picked', async ({ page 
 	await expect(html).toHaveAttribute('data-theme', 'light');
 });
 
-test('the page content and footer are centred', async ({ page }) => {
-	await page.goto('/');
-	const width = page.viewportSize()?.width ?? 0;
-	for (const target of [page.getByRole('heading', { level: 1 }), page.getByRole('region', { name: 'Sample' })]) {
-		const box = await target.boundingBox();
-		expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - width / 2)).toBeLessThanOrEqual(1);
-	}
-	for (const target of [page.getByRole('main'), page.getByRole('contentinfo')]) {
-		expect(await target.evaluate((element) => getComputedStyle(element).textAlign)).toBe('center');
-	}
-});
-
 test('corners are square and borders are hairlines', async ({ page }) => {
 	await page.goto('/');
 	const themes = page.getByRole('radiogroup', { name: 'Theme' });
 	await expect(themes).toHaveCSS('border-radius', '0px');
-	const sample = page.getByRole('region', { name: 'Sample' });
-	await expect(sample).toHaveCSS('border-radius', '0px');
-	await expect(sample).toHaveCSS('border-left-width', '1px');
+	const relay = page.getByTestId('relay');
+	await expect(relay).toHaveCSS('border-radius', '0px');
+	await expect(relay).toHaveCSS('border-left-width', '1px');
+	await expect(page.getByRole('link', { name: 'Open the web app' })).toHaveCSS('border-radius', '0px');
 });
 
 test('the fonts come from the site and not a font cdn', async ({ page }) => {
@@ -72,4 +63,38 @@ test('a page path the site does not have gets the 200 html fallback that boots t
 	const response = await page.goto('/app');
 	expect(response?.status()).toBe(200);
 	expect(await response?.text()).toContain('/_app/immutable/');
+});
+
+/** Each block cursor on the page, in em of its own text: its width, how far it rises above the baseline and drops below it. */
+async function cursors(page: Page) {
+	return page.locator('span.bg-phosphor[aria-hidden="true"]').evaluateAll((elements) =>
+		elements.map((cursor) => {
+			const box = cursor.getBoundingClientRect();
+			const size = parseFloat(getComputedStyle(cursor).fontSize);
+			const probe = document.createElement('span');
+			probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+			cursor.after(probe);
+			const baseline = probe.getBoundingClientRect().bottom;
+			probe.remove();
+			return [box.width / size, (baseline - box.top) / size, (box.bottom - baseline) / size];
+		})
+	);
+}
+
+test('the landing and the app use one block cursor at every size', async ({ page }) => {
+	// Half an em wide, from 0.8em above the baseline to 0.1em below it, give or take a rounded pixel.
+	const shape = [0.5, 0.8, 0.1];
+	const expectShape = (measured: number[][], count: number) => {
+		expect(measured).toHaveLength(count);
+		for (const cursor of measured) cursor.forEach((value, i) => expect(value).toBeCloseTo(shape[i] ?? 0, 1));
+	};
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await expect(page.getByTestId('device-notes').getByText('backup finished')).toBeVisible();
+	// The headline's and the idle terminal prompt's.
+	expectShape(await cursors(page), 2);
+
+	await page.goto('/app/sign-in');
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+	expectShape(await cursors(page), 1);
 });
