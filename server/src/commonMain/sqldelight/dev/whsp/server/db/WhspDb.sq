@@ -42,7 +42,7 @@ CREATE INDEX topic_account ON topic(account_id);
 CREATE TABLE message (
     seq INTEGER PRIMARY KEY AUTOINCREMENT,
     id TEXT NOT NULL UNIQUE,
-    topic_id TEXT NOT NULL,
+    topic_id TEXT NOT NULL REFERENCES topic(id) ON DELETE CASCADE,
     version INTEGER NOT NULL,
     ciphertext TEXT NOT NULL,
     priority INTEGER NOT NULL,
@@ -131,9 +131,6 @@ SELECT count(*) FROM topic WHERE account_id = ?;
 
 deleteTopic:
 DELETE FROM topic WHERE id = ? AND account_id = ?;
-
-deleteMessagesForTopic:
-DELETE FROM message WHERE topic_id = ?;
 
 -- message ---------------------------------------------------------------------------------------------------------------
 

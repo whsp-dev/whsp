@@ -7,7 +7,6 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
-import kotlinx.io.files.SystemTemporaryDirectory
 import kotlinx.io.writeString
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,19 +14,9 @@ import kotlin.test.assertTrue
 
 class StaticFilesTest {
     /** A small web build in a fresh temp folder, removed after [block] even when it fails. */
-    private fun withSite(block: (root: String) -> Unit) {
-        val root = Path(SystemTemporaryDirectory, "whsp-web-" + ServerCrypto.randomId(8))
-        try {
-            writeSite(root)
-            block(root.toString())
-        } finally {
-            deleteRecursively(root)
-        }
-    }
-
-    private fun deleteRecursively(path: Path) {
-        if (SystemFileSystem.metadataOrNull(path)?.isDirectory == true) SystemFileSystem.list(path).forEach(::deleteRecursively)
-        SystemFileSystem.delete(path, mustExist = false)
+    private fun withSite(block: (root: String) -> Unit) = withTempDir("whsp-web-") { root ->
+        writeSite(root)
+        block(root.toString())
     }
 
     private fun writeSite(root: Path) {

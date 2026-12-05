@@ -4,7 +4,10 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import dev.whsp.server.db.WhspDb
 
-/** An open database and the driver behind it (closed with the server). */
+/**
+ * An open database and the driver behind it (closed with the server). Every connection the driver opens has SQLite's `foreign_keys`
+ * on (`foreignKeyConstraints`, which sets the pragma per connection): without it the schema's `ON DELETE CASCADE` do nothing.
+ */
 class WhspDatabase(val driver: SqlDriver) {
     val db: WhspDb = WhspDb(driver)
     val q get() = db.whspDbQueries

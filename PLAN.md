@@ -36,8 +36,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   `whsp sub` included (the curl engine's WebSockets have never run).
 - [ ] **R2** `SchemaTest` pinning the tables line for line; migrations from the first release on.
 - [ ] **R3** `scripts/check.sh`: every check in order, stopping at the first failure.
-- [ ] **R6** Turn on SQLite's `foreign_keys`: the schema's `REFERENCES ... ON DELETE CASCADE` do nothing without it (no route deletes
-  an account yet; unregistering a topic deletes its messages in code).
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
   and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1.

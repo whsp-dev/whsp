@@ -96,14 +96,14 @@ class RelayStore(
         }
     }
 
-    /** Unregisters a topic [accountId] holds and deletes its stored messages; its live connections are told it's gone. */
+    /**
+     * Unregisters a topic [accountId] holds, which deletes its stored messages (`ON DELETE CASCADE`); its live connections are told
+     * it's gone.
+     */
     suspend fun unregister(accountId: String, topicId: String) {
         mutex.withLock {
             requireOwner(accountId, topicId)
-            database.db.transaction {
-                q.deleteMessagesForTopic(topicId)
-                q.deleteTopic(topicId, accountId)
-            }
+            q.deleteTopic(topicId, accountId)
             sinks.remove(topicId)?.forEach { it.offer(Delivery.TopicGone(topicId)) }
         }
     }

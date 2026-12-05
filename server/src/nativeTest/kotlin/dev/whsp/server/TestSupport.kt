@@ -35,6 +35,9 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.files.SystemTemporaryDirectory
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
@@ -108,6 +111,22 @@ suspend fun HttpClient.publish(owned: OwnedTopic, body: String): RelayMessage = 
     json()
     setBody(PublishEnvelope(ciphertext = WhspCrypto.seal(owned.keys.publicKey, NotificationPayload(body = body))))
 }.body()
+
+/** Runs [block] with a fresh folder in the system's temp directory, deleted afterwards even when it fails. */
+fun <T> withTempDir(prefix: String, block: (Path) -> T): T {
+    val dir = Path(SystemTemporaryDirectory, prefix + ServerCrypto.randomId(8))
+    SystemFileSystem.createDirectories(dir)
+    try {
+        return block(dir)
+    } finally {
+        deleteRecursively(dir)
+    }
+}
+
+fun deleteRecursively(path: Path) {
+    if (SystemFileSystem.metadataOrNull(path)?.isDirectory == true) SystemFileSystem.list(path).forEach(::deleteRecursively)
+    SystemFileSystem.delete(path, mustExist = false)
+}
 
 fun HttpRequestBuilder.json() = contentType(ContentType.Application.Json)
 
