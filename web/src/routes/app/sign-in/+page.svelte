@@ -48,7 +48,9 @@
 <div class="mx-auto grid max-w-lg">
 	<div class="grid gap-6">
 		<PageHeading title={locked ? 'Unlock your vault' : 'Sign in'}>
-			{#if locked}
+			{#if session.deleted}
+				<span data-testid="account-deleted">Your account and everything in it were deleted from this server.</span>
+			{:else if locked}
 				Signed in as <span class="font-mono text-fg" data-testid="locked-email">{session.email}</span>. Your keys stay
 				only in this tab’s memory, so after a reload the password opens the vault again.
 			{:else}

@@ -75,6 +75,18 @@ test('an account is made and a topic added muted and deleted from the keyboard',
 	await expect(newTopic).toBeFocused();
 });
 
+test('the account is deleted from the keyboard', async ({ page }) => {
+	await signUp(page);
+	await tabTo(page, page.getByRole('banner').getByRole('link', { name: /^Account/ }));
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
+	await tabTo(page, page.getByLabel('Your password', { exact: true }));
+	await page.keyboard.type(PASSWORD);
+	await tabTo(page, page.getByRole('button', { name: 'Delete account' }), 5);
+	await page.keyboard.press('Enter');
+	await expect(page.getByTestId('account-deleted')).toBeVisible();
+});
+
 test('a message is sent from a topic and deleted from the inbox by keyboard', async ({ page }) => {
 	await signUp(page);
 	await addTopic(page, 'alerts');

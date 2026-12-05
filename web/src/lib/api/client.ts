@@ -141,6 +141,14 @@ export class ApiClient {
 		await this.call('POST', '/v1/auth/logout', null, token, () => undefined);
 	}
 
+	/**
+	 * `DELETE /v1/account`: deletes the account and everything the server holds for it, once [authKey] (derived from the password
+	 * again) proves it's the person's; `401 invalid_credentials` when it isn't, which leaves the session as it was.
+	 */
+	async deleteAccount(token: string, authKey: string): Promise<void> {
+		await this.request('DELETE', '/v1/account', { auth_key: authKey }, token);
+	}
+
 	async vault(token: string): Promise<EncryptedVaultRecord> {
 		return this.call('GET', '/v1/account/vault', null, token, vaultRecord);
 	}

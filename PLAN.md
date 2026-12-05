@@ -16,10 +16,9 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
   by the web app's type tests.
-- [ ] **E5** Delete an account: a route (`DELETE /v1/account`, re-checking `auth_key`) and a button in the web app, removing the
-  account, its vault, sessions, topics and messages. The Privacy Policy promises deletion by email until it exists.
-  `web/src/routes/delete-account` (the Play Store's delete account URL) gives the email steps: when E5 ships, its steps become
-  the button, and the Privacy Policy's "Your rights" follows.
+- [x] **E5** Delete an account: `DELETE /v1/account` (re-checking `auth_key`) and the web app's Account page. The site's
+  `/delete-account` (the store listings' delete account URL) gives its steps; the phone app's own button is A7 in
+  `docs/MOBILE.md`.
 
 ### Web
 

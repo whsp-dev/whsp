@@ -7,7 +7,7 @@ import { TOPIC_NAME_MAX, VaultEditError, type VaultEditProblem } from './vault';
 // status, never by the server's `message`, which is for people reading logs and may change.
 
 /** What the person was doing, which decides what a key that won't open means. */
-export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete';
+export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete' | 'delete-account';
 
 /** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
 export const NEWER_VAULT =
@@ -47,7 +47,9 @@ export function errorMessage(error: unknown, doing: Doing): string {
 	if (!(error instanceof ApiError)) return 'Something went wrong here. Reload the page and try again.';
 	switch (error.code) {
 		case 'invalid_credentials':
-			return 'That email and password don’t match an account.';
+			return doing === 'delete-account'
+				? 'That isn’t your password, so nothing was deleted.'
+				: 'That email and password don’t match an account.';
 		case 'invalid_recovery_key':
 			return 'That email and recovery key don’t match an account.';
 		case 'email_taken':

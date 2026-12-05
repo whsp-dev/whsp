@@ -3,9 +3,9 @@
 	import LegalPage from '$lib/components/site/LegalPage.svelte';
 	import { legal } from '$lib/site/legal';
 
-	// How to have a whsp.dev account deleted, and what goes and what stays. Google Play links it as the app's delete account URL,
-	// so the steps come first. Every fact and figure comes from the Privacy Policy (and the docs its header names): change this
-	// page with it. The steps are by email until the web app has a delete-account button (PLAN.md E5).
+	// How to delete a whsp.dev account, and what goes and what stays. Google Play links it as the app's delete account URL, so the
+	// steps come first. The steps follow the web app's Account page (`DELETE /v1/account`, docs/PROTOCOL.md §4); every fact and
+	// figure comes from the Privacy Policy (and the docs its header names): change this page with them.
 	const mail = `mailto:${legal.contact}`;
 </script>
 
@@ -18,19 +18,20 @@
 		whsp phone app. If you use a whsp server someone else runs, ask its operator instead.
 	</p>
 
-	<h2>How to ask for deletion</h2>
-	<p>There is no delete-account button yet. Until there is, we delete accounts by email:</p>
+	<h2>How to delete your account</h2>
 	<ol>
+		<li>Sign in to the web app at <a class="link-quiet" href={resolve('/app/account')}>whsp.dev/app</a>.</li>
+		<li>Open <strong>Account</strong>: your email address at the top right, or the person icon on a phone.</li>
 		<li>
-			Write to <a class="link-quiet" href={mail}>{legal.contact}</a> and ask us to delete your account, giving the email address
-			you signed up with.
+			Type your password and choose <strong>Delete account</strong>. Your account is deleted at once, and every browser,
+			CLI and phone signed in to it is signed out.
 		</li>
-		<li>
-			Because we never email you, we’ll ask you to prove that the account is yours before we act on the request. We only
-			ever write to answer you, never first.
-		</li>
-		<li>Once you have, we delete the account and everything listed below.</li>
 	</ol>
+	<p>
+		If you can’t sign in because you’ve lost both your password and your recovery key, write to
+		<a class="link-quiet" href={mail}>{legal.contact}</a> from the email address you signed up with. Because we never email
+		you, we’ll ask you to prove that the account is yours before we delete it.
+	</p>
 	<p>
 		You don’t have to delete your account to delete what it holds: you can remove topics and their messages yourself in
 		the web app at any time.
@@ -44,16 +45,12 @@
 		</li>
 		<li>Your encrypted vault, with your topics and the locked copies of its key.</li>
 		<li>Your sessions, which signs out every browser and CLI.</li>
-		<li>Your topics and every message stored on them.</li>
+		<li>Your topics, every message stored on them, and the records of messages that were removed.</li>
 		<li>Any phones registered for push notifications, and their push tokens.</li>
 	</ul>
 
 	<h2>What we keep, and for how long</h2>
 	<ul>
-		<li>
-			<strong>Removal records:</strong> a removed message’s ID, its topic’s ID and when it went, never its content, for 7
-			days at most.
-		</li>
 		<li>
 			<strong>Logs</strong>, until they are rotated out. They hold IDs the server made and the kind of any error, never
 			email addresses, IP addresses, tokens, keys or message bodies.

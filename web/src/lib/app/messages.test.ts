@@ -10,6 +10,11 @@ test('the message comes from the code and never from the server text', () => {
 	expect(errorMessage(error, 'sign-in')).toBe('That email and password don’t match an account.');
 });
 
+test('a wrong password when deleting the account says nothing was deleted', () => {
+	const error = new ApiError(401, 'invalid_credentials', 'Wrong password');
+	expect(errorMessage(error, 'delete-account')).toBe('That isn’t your password, so nothing was deleted.');
+});
+
 test('a rate limit says how long to wait', () => {
 	expect(errorMessage(new ApiError(429, 'rate_limited', '', 42), 'sign-in')).toBe(
 		'Too many attempts. Try again in 42 s.'

@@ -235,12 +235,10 @@
 			href={mail}
 		>
 			{legal.contact}
-		</a>. You can remove topics and their messages yourself in the web app. There is no delete-account button yet: until
-		there is, write to us and we’ll delete your account (<a class="link-quiet" href={resolve('/delete-account')}>
-			deleting your account
-		</a>
-		gives the steps). Because we never email you, we’ll ask you to prove that the account is yours before we act on a request.
-		In the EU you can also complain to your data protection authority; in {legal.country}
+		</a>. You can remove topics and their messages yourself in the web app. You can delete your account yourself, from
+		Account in the web app (<a class="link-quiet" href={resolve('/delete-account')}>deleting your account</a> gives the
+		steps and what stays in backups). Because we never email you, we’ll ask you to prove that the account is yours
+		before we act on a request. In the EU you can also complain to your data protection authority; in {legal.country}
 		that is
 		{legal.authority}.
 	</p>

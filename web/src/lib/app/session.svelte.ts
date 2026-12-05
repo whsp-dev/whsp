@@ -91,6 +91,8 @@ export class Session {
 	vault = $state.raw<TopicVault | null>(null);
 	/** Set when the server ended the session (the token was revoked, say by a recovery elsewhere), until the next sign-in. */
 	expired = $state(false);
+	/** Set once this tab deleted the account, until the next sign-in or sign-up, so sign-in can say it's done. */
+	deleted = $state(false);
 
 	/**
 	 * Whether this app may change the vault: false for one a newer client wrote, which it reads (topics, keys) but never saves, so
@@ -207,6 +209,26 @@ export class Session {
 			// The token is already gone from this page, which was the only place that had it; a server that can't be reached now
 			// keeps a session nobody can use.
 		}
+	}
+
+	/**
+	 * Deletes the account for good once [password] proves it's still the person's: the server deletes everything it holds and
+	 * signs out every device, and this tab forgets the keys and the email. A wrong password changes nothing.
+	 */
+	async deleteAccount(password: string): Promise<void> {
+		const secrets = this.#requireOpen();
+		const master = await deriveMasterKeys(secrets.email, password, this.#iterations);
+		try {
+			await this.#api.deleteAccount(secrets.token, master.authKey);
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+		this.#close('signed-out');
+		this.#remembered.clear();
+		this.email = null;
+		this.expired = false;
+		this.deleted = true;
 	}
 
 	/** From the lock screen: forget the remembered email, to sign in as someone else. */
@@ -437,6 +459,7 @@ export class Session {
 		this.email = response.email;
 		this.vault = vault.view;
 		this.expired = false;
+		this.deleted = false;
 		this.#remembered.set(response.email);
 	}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LogOut from '@lucide/svelte/icons/log-out';
+	import UserRound from '@lucide/svelte/icons/user-round';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -16,6 +17,7 @@
 		{ href: resolve('/app'), label: 'Inbox' },
 		{ href: resolve('/app/topics'), label: 'Topics' }
 	];
+	const accountHref = resolve('/app/account');
 
 	// What arrived since the inbox was last open, from topics that aren't muted: the badge on its link.
 	const followed = $derived(new Set((session.vault?.topics ?? []).filter((t) => !t.muted).map((t) => t.topic_id)));
@@ -54,12 +56,12 @@
 		<div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
 			<Logo href={resolve('/app')} />
 			{#if session.status === 'unlocked'}
-				<nav aria-label="App" class="mr-auto ml-2 flex items-center sm:ml-6">
+				<nav aria-label="App" class="mr-auto ml-1 flex items-center sm:ml-6">
 					{#each pages as link (link.href)}
 						<a
 							href={link.href}
 							aria-current={page.url.pathname === link.href ? 'page' : undefined}
-							class="border-b-2 border-transparent px-2 py-1 text-xs tracking-widest text-fg-muted uppercase hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:border-phosphor aria-[current=page]:text-fg sm:px-3"
+							class="border-b-2 border-transparent px-1.5 py-1 text-xs tracking-widest text-fg-muted uppercase hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:border-phosphor aria-[current=page]:text-fg sm:px-3"
 						>
 							{link.label}
 							{#if link.label === 'Inbox' && fresh > 0}
@@ -74,11 +76,25 @@
 					{/each}
 				</nav>
 			{/if}
-			<div class="flex min-w-0 items-center gap-3">
-				{#if session.status !== 'signed-out'}
+			<div class="flex min-w-0 items-center gap-2 sm:gap-3">
+				{#if session.status === 'unlocked'}
+					<!-- The account page (and deleting the account): the email on a wide screen, an icon on a phone, where the header is
+					narrow. Its name starts with "Account" either way. -->
+					<a
+						href={accountHref}
+						aria-current={page.url.pathname === accountHref ? 'page' : undefined}
+						class="grid size-7 shrink-0 place-items-center text-xs text-fg-muted hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:text-fg sm:flex sm:size-auto sm:min-w-0 sm:shrink sm:py-1"
+					>
+						<UserRound class="size-4 sm:hidden" strokeWidth={1.5} aria-hidden="true" />
+						<span class="sr-only">Account</span>
+						<span class="hidden truncate sm:inline" data-testid="account-email">{session.email}</span>
+					</a>
+				{:else if session.status === 'locked'}
 					<span class="hidden truncate text-xs text-fg-muted sm:inline" data-testid="account-email">
 						{session.email}
 					</span>
+				{/if}
+				{#if session.status !== 'signed-out'}
 					<Button variant="outline" size="sm" onclick={signOut}>
 						<LogOut strokeWidth={1.5} aria-hidden="true" />
 						<!-- The icon alone on a phone, where the header is narrow; the name stays for screen readers. -->

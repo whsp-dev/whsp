@@ -168,9 +168,11 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   publish-key snippet.
 - **A6** Push: FCM registration (S2), the wake-up handler running S1 and posting notifications by priority channel, the
   notification permission asked for after sign-in (Android 13 and later), a tap opening the message.
-- **A7** Settings and About: the Server row (value `whsp.dev`, opens a "coming soon" sheet), notifications, sign out; About with
-  name, version, build ID (the git commit and build number) and the scrollable licences (whsp's licence plus a generated
-  third-party list). The app's theme is forced to light.
+- **A7** Settings and About: the Server row (value `whsp.dev`, opens a "coming soon" sheet), notifications, sign out, **Delete
+  account** (the password again, then `DELETE /v1/account` as the web's Account page does; Google Play and the App Store both
+  require deletion started inside the app, so it ships with the first release that signs in); About with name, version, build ID
+  (the git commit and build number) and the scrollable licences (whsp's licence plus a generated third-party list). The app's theme
+  is forced to light.
 - **A8** End to end on the emulator against a local `whsp-server`: sign in, see a message published with `whsp pub` arrive live,
   delete it on the web and see it vanish, filters, About. FCM itself can't run locally: S3 is tested with a fake sender, and one
   manual check with a development Firebase project proves the real path.

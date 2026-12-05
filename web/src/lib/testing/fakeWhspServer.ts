@@ -147,6 +147,8 @@ export class FakeWhspServer {
 				if (token === null || !this.tokens.delete(token))
 					return refuse(401, 'invalid_token', 'Missing or invalid token');
 				return new Response(null, { status: 204 });
+			case 'DELETE /v1/account':
+				return this.#deleteAccount(body, token);
 			case 'GET /v1/account/vault': {
 				const account = this.#authed(token);
 				return account === undefined ? refuse(401, 'invalid_token', 'No session') : json(200, account.vault);
@@ -188,6 +190,21 @@ export class FakeWhspServer {
 		};
 		this.accounts.set(email, account);
 		return this.#session(account);
+	}
+
+	#deleteAccount(body: Record<string, unknown>, token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		if (account.authKey !== text(body.auth_key)) return refuse(401, 'invalid_credentials', 'Wrong password');
+		this.accounts.delete(account.email);
+		for (const [t, id] of this.tokens) if (id === account.id) this.tokens.delete(t);
+		for (const [topicId, id] of this.topics) {
+			if (id !== account.id) continue;
+			this.topics.delete(topicId);
+			for (const [messageId, message] of this.messages)
+				if (message.topic_id === topicId) this.messages.delete(messageId);
+		}
+		return new Response(null, { status: 204 });
 	}
 
 	#topic(register: boolean, topicId: string, token: string | null): Response {

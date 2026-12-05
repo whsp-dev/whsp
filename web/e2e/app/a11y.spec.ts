@@ -93,6 +93,26 @@ test('topics with a revealed secret and the delete dialog have no axe violations
 	await check(page, 'lock screen');
 });
 
+test('the account page with a refused password and the note after deleting have no axe violations', async ({
+	page
+}) => {
+	await signUp(page);
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: /^Account/ })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
+	await check(page, 'account');
+	await page.getByLabel('Your password', { exact: true }).fill('not my password');
+	await page.getByRole('button', { name: 'Delete account' }).click();
+	await expect(page.getByRole('alert')).toBeVisible();
+	await check(page, 'account with a refused password');
+	await page.getByLabel('Your password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Delete account' }).click();
+	await expect(page.getByTestId('account-deleted')).toBeVisible();
+	await check(page, 'sign in after deleting');
+});
+
 test('a vault a newer version saved has no axe violations', async ({ page, request }) => {
 	const { email } = await signUp(page);
 	await addTopic(page, 'alerts');

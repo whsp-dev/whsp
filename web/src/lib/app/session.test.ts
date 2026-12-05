@@ -182,6 +182,49 @@ describe('accounts', () => {
 	});
 });
 
+describe('deleting the account', () => {
+	test('the password deletes the account everywhere and leaves nothing here', async () => {
+		const remembered = memoryEmailMemory();
+		const server = new FakeWhspServer();
+		const session = device(server, remembered);
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.addTopic('alerts');
+		const elsewhere = device(server);
+		await elsewhere.signIn(EMAIL, PASSWORD);
+
+		await session.deleteAccount(PASSWORD);
+		expect(session.status).toBe('signed-out');
+		expect(session.deleted).toBe(true);
+		expect(session.email).toBeNull();
+		expect(session.vault).toBeNull();
+		expect(remembered.get()).toBeNull();
+		expect(server.accounts.size).toBe(0);
+		expect(server.tokens.size).toBe(0);
+		expect(server.topics.size).toBe(0);
+		expect(server.calls).toContain('DELETE /v1/account');
+
+		const error = await refusal(elsewhere.addTopic('backups'));
+		expect((error as ApiError).code).toBe('invalid_token');
+		await expect(device(server).signIn(EMAIL, PASSWORD)).rejects.toMatchObject({ code: 'invalid_credentials' });
+	});
+
+	test('a wrong password deletes nothing and keeps the session open', async () => {
+		const { server, session } = await signedUp();
+		const error = await refusal(session.deleteAccount('not my password'));
+		expect((error as ApiError).code).toBe('invalid_credentials');
+		expect(session.status).toBe('unlocked');
+		expect(session.deleted).toBe(false);
+		expect(server.accounts.size).toBe(1);
+	});
+
+	test('signing in again clears the note that the account was deleted', async () => {
+		const { session } = await signedUp();
+		await session.deleteAccount(PASSWORD);
+		await session.signUp(EMAIL, PASSWORD, null);
+		expect(session.deleted).toBe(false);
+	});
+});
+
 describe('recovery', () => {
 	test('the recovery key sets a new password and is replaced by a new one', async () => {
 		const { server, session, recoveryKey } = await signedUp();

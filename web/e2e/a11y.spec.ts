@@ -72,17 +72,16 @@ test('the footer links the legal pages and each one links the other', async ({ p
 	await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
 });
 
-test('the delete account page puts its mail link in the steps and is linked from the footer and the privacy policy', async ({
+test('the delete account page leads to the app and is linked from the footer and the privacy policy', async ({
 	page
 }) => {
 	await page.goto('/');
 	await page.getByRole('contentinfo').getByRole('link', { name: 'Delete account' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Delete your account' })).toBeVisible();
-	await expect(page.getByRole('main').getByRole('listitem').first().getByRole('link')).toHaveAttribute(
-		'href',
-		'mailto:support@whsp.dev'
-	);
+	const main = page.getByRole('main');
+	await expect(main.getByRole('listitem').first().getByRole('link')).toHaveAttribute('href', '/app/account');
+	await expect(main.getByRole('link', { name: 'support@whsp.dev' })).toHaveAttribute('href', 'mailto:support@whsp.dev');
 	await page.goto('/privacy');
-	await page.getByRole('main').getByRole('link', { name: 'deleting your account' }).click();
+	await main.getByRole('link', { name: 'deleting your account' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Delete your account' })).toBeVisible();
 });
