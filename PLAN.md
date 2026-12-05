@@ -59,3 +59,7 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
   else's phone that should get only that topic.
+- **M4** The mobile apps take any server, `whsp.dev` by default, as the CLI does. Only the published apps hold the APNs and FCM
+  keys, so a self-hosted server wakes a phone through a push relay on `whsp.dev` that carries only ciphertext, the way ntfy's
+  `upstream-base-url` does; the relay decides who may use it (free and rate-limited at personal scale). Without it a self-hosted
+  phone gets messages only while the app is open (iOS) or through a connection it holds open (Android).
