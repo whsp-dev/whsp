@@ -33,6 +33,14 @@ class ArgsTest {
     }
 
     @Test
+    fun `a topic id that starts with a dash is a positional`() {
+        val single = "-I8IstfRkld8LIuw5SXrFw"
+        val double = "--8IstfRkld8LIuw5SXrFw"
+        assertEquals(listOf(single, "hi", double), parse(single, "hi", double).positionals)
+        assertEquals("unknown option -x", assertFailsWith<UsageException> { parse("-x") }.message)
+    }
+
+    @Test
     fun `an equals sign inside a value is kept`() {
         assertEquals("a=b", parse("--title=a=b").single("title"))
     }

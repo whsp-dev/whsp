@@ -1,5 +1,7 @@
 package dev.whsp.cli
 
+import dev.whsp.core.WhspCrypto
+
 /** The command line can't be run as written: the CLI prints [message] and exits with [ExitCode.USAGE]. */
 class UsageException(message: String) : Exception(message)
 
@@ -20,7 +22,8 @@ class Args(private val values: Map<String, List<String>>, private val flags: Set
     companion object {
         /**
          * Parses [args] against the options that take a value and the flags that don't. Everything after `--`, and `-` on its own,
-         * is a positional, so a message may start with a dash.
+         * is a positional, so a message may start with a dash. So is a topic id that starts with one (ids are base64url, so about
+         * one in 64 does), unless it's also the name of an option or flag.
          */
         fun parse(args: List<String>, options: Set<String>, flags: Set<String>): Args {
             val values = LinkedHashMap<String, MutableList<String>>()
@@ -34,6 +37,8 @@ class Args(private val values: Map<String, List<String>>, private val flags: Set
                         positionals += args.subList(i, args.size)
                         i = args.size
                     }
+                    arg.startsWith("-") && WhspCrypto.isValidTopicId(arg) && arg.trimStart('-').let { it !in options && it !in flags } ->
+                        positionals += arg
                     arg.startsWith("--") -> {
                         val name = arg.removePrefix("--").substringBefore('=')
                         val inline = if ('=' in arg) arg.substringAfter('=') else null
