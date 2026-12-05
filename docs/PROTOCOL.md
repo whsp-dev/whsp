@@ -94,12 +94,13 @@ The server closes a connection with:
 | Code | Reason | When |
 | :--- | :--- | :--- |
 | `1008` | `bad_topic_id`, `unknown_topic` | (topic socket) The topic is refused, or unregistered while followed |
-| `1008` | `invalid_token` | (account socket) The token in a subscribe frame isn't a live session |
+| `1008` | `invalid_token` | (account socket) The token in a subscribe frame isn't a live session, or its session was revoked while connected (logout, recovery, an expired pairing): every connection the token opened closes at once, sending nothing more |
 | `1008` | `bad_request` | (account socket) A frame that isn't a subscribe frame, or more than `100` topics |
 | `1013` | `server_busy` | The client fell too far behind (`256` deliveries waiting; a replay counts as one) |
 
-After any drop a client reloads what is stored (it replays on subscribing) before it trusts its screen again: whatever was removed
-while it was away is simply missing from the replay. The server pings every `30 s`.
+A client that gets `invalid_token` is signed out: it drops what it holds and doesn't reconnect. After any other drop it reloads what
+is stored (it replays on subscribing) before it trusts its screen again: whatever was removed while it was away is simply missing
+from the replay. The server pings every `30 s`.
 
 ### Errors
 
@@ -177,14 +178,14 @@ With `normalizedEmail = lowercase(trim(email))`:
 | :--- | :--- | :--- |
 | `POST /v1/auth/signup` | Public (if `allow_signup`) | Creates account + initial encrypted vault (`revision = 1`) + returns Bearer `whsp_tok_...` |
 | `POST /v1/auth/login` | Public | Verifies `auth_key`; returns `account_id`, `email`, `token`, and `vault` (`EncryptedVaultRecord`) |
-| `POST /v1/auth/logout` | Bearer | Revokes current session token |
+| `POST /v1/auth/logout` | Bearer | Revokes current session token and closes the account sockets it opened (`1008 invalid_token`) |
 | `GET /v1/auth/me` | Bearer | Returns `{ account_id, email, created_at_ms }` |
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
 | `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account, no body: `201` when new, `204` when the account already holds it, `409 topic_taken`, `403 topic_limit` |
 | `DELETE /v1/account/topics/{topicId}` | Bearer | Unregisters a topic the account holds and deletes its stored messages: `204`, or `404 unknown_topic` |
 | `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
-| `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions; returns `AuthSessionResponse` with a fresh token |
+| `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions (closing their account sockets); returns `AuthSessionResponse` with a fresh token |
 
 A client registers a new topic before writing it into the vault, and removes it from the vault before unregistering it, so every
 topic in a vault is registered. Registering an id the account already holds succeeds, so a retry is safe. The server learns which
@@ -225,7 +226,8 @@ To authenticate the CLI without retyping the master password or letting the serv
 | `POST /v1/auth/device/approve` | Bearer (same account that minted) | `{ user_code, sealed_bundle }` → `204`; `409` if not minted by this account |
 | `GET /v1/auth/device/poll?pairing_id=&code=` | Public | `{ status: "pending" }` until approved, then `{ status: "approved", sealed_bundle }` exactly once; `404` if unknown, expired or already collected |
 
-If a pairing expires after `mint-token` but before the CLI collects its bundle, the server revokes the minted session.
+If a pairing expires after `mint-token` but before the CLI collects its bundle, the server revokes the minted session (and closes any
+connection it opened).
 
 ---
 

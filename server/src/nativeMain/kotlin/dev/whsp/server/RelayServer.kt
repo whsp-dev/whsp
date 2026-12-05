@@ -262,6 +262,7 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
         } finally {
             sender.cancel()
             relay.unsubscribe(sink)
+            auth.sockets.remove(sink)
         }
     }
 }
@@ -284,11 +285,13 @@ private suspend fun DefaultWebSocketServerSession.streamLive(relay: RelayStore, 
 
 /**
  * Sends each delivery as its frames (docs/PROTOCOL.md §3, Live events): a replay as its `message` frames then `synced`. A topic that
- * goes is the [goneNotice] for it, or, with none, the end of the connection (`1008 unknown_topic`). A connection the store cut off
- * for falling behind is closed with `1013 server_busy`: the client reconnects and reloads, which loses nothing.
+ * goes is the [goneNotice] for it, or, with none, the end of the connection (`1008 unknown_topic`). A connection whose session was
+ * revoked closes with `1008 invalid_token` and sends nothing it still had waiting. One the store cut off for falling behind is closed
+ * with `1013 server_busy`: the client reconnects and reloads, which loses nothing.
  */
 private suspend fun DefaultWebSocketServerSession.forward(sink: Sink, goneNotice: (String) -> LiveEvent?) {
     for (delivery in sink.deliveries) {
+        if (sink.revoked) break
         when (delivery) {
             is Delivery.Replay -> {
                 delivery.messages.forEach { send(frameOf(it)) }
@@ -305,7 +308,11 @@ private suspend fun DefaultWebSocketServerSession.forward(sink: Sink, goneNotice
             }
         }
     }
-    close(CloseReason(CloseReason.Codes.TRY_AGAIN_LATER, "server_busy"))
+    if (sink.revoked) {
+        close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "invalid_token"))
+    } else {
+        close(CloseReason(CloseReason.Codes.TRY_AGAIN_LATER, "server_busy"))
+    }
 }
 
 private fun frameOf(event: LiveEvent): Frame = Frame.Text(whspJson.encodeToString(LiveEvent.serializer(), event))
@@ -314,9 +321,9 @@ private const val UNREGISTERED = "The topic was removed from its account"
 
 /**
  * Handles one frame from a client on the account socket: a `subscribe` with a good token has each topic id it names replayed and
- * followed, and a topic it can't follow gets an `error` event. Gives the close reason for a frame that ends the connection: one that
- * isn't a subscribe (`bad_request`), names too many topics (`bad_request`) or carries a token the server doesn't know
- * (`invalid_token`).
+ * followed, until revoking that token closes the connection, and a topic it can't follow gets an `error` event. Gives the close
+ * reason for a frame that ends the connection: one that isn't a subscribe (`bad_request`), names too many topics (`bad_request`) or
+ * carries a token the server doesn't know (`invalid_token`).
  */
 private suspend fun subscribeFromFrame(text: String, auth: AuthService, relay: RelayStore, sink: Sink): String? {
     val request = try {
@@ -328,7 +335,7 @@ private suspend fun subscribeFromFrame(text: String, auth: AuthService, relay: R
     }
     if (request.type != LiveSubscribeFrame.TYPE || request.topicIds.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT) return "bad_request"
     val session = try {
-        auth.authenticate("Bearer ${request.token}")
+        auth.authenticateLive(request.token, sink)
     } catch (e: ApiException) {
         return e.code
     }

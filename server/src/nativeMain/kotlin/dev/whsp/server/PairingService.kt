@@ -60,7 +60,7 @@ class PairingService(
     }
 
     /** Mints the CLI's own session for the signed-in account; only once per pairing. */
-    fun mintToken(session: AuthedSession, userCode: String): DeviceMintTokenResponse {
+    suspend fun mintToken(session: AuthedSession, userCode: String): DeviceMintTokenResponse {
         val p = live(userCode)
         if (p.status != STATUS_PENDING) conflict("pairing_taken", "This pairing was already approved")
         val (token, hash) = auth.createSession(session.accountId, p.device_name)
@@ -91,13 +91,13 @@ class PairingService(
         return DevicePairPollResponse(STATUS_APPROVED, p.sealed_bundle)
     }
 
-    /** Deletes expired pairings and revokes any CLI session that was minted for one but never collected. */
-    fun reap() {
+    /** Deletes expired pairings and revokes any CLI session that was minted for one but never collected, closing its connections. */
+    suspend fun reap() {
         val now = clock.nowMs()
-        database.db.transaction {
-            q.expiredPairingTokens(now).executeAsList().forEach { q.deleteSession(it) }
-            q.deleteExpiredPairings(now)
+        val revoked = database.db.transactionWithResult {
+            q.expiredPairingTokens(now).executeAsList().onEach { q.deleteSession(it) }.also { q.deleteExpiredPairings(now) }
         }
+        auth.sockets.revoke(revoked)
     }
 
     private fun live(userCode: String): Device_pairing = q.livePairingByCode(WhspAccountCrypto.normalizeUserCode(userCode), clock.nowMs()).executeAsOneOrNull()

@@ -1,7 +1,11 @@
 package dev.whsp.server
 
 import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.LiveEvent
+import dev.whsp.core.NotificationPayload
+import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayError
+import dev.whsp.core.RelayMessage
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicVault
@@ -11,6 +15,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
@@ -26,8 +31,12 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 class MutableClock(var now: Long = 1_800_000_000_000L) : Clock {
     override fun nowMs(): Long = now
@@ -83,6 +92,22 @@ fun withLiveServer(
         database.close()
     }
 }
+
+/** How long a test waits for a frame or a close on a live connection. */
+const val WAIT_MS = 5_000L
+
+/** The next live event on this connection. */
+suspend fun DefaultClientWebSocketSession.nextEvent(): LiveEvent = withTimeout(WAIT_MS) {
+    val frame = incoming.receive()
+    assertIs<Frame.Text>(frame, "expected a text frame")
+    whspJson.decodeFromString(LiveEvent.serializer(), frame.readText())
+}
+
+/** Publishes [body] sealed to [owned]'s key. */
+suspend fun HttpClient.publish(owned: OwnedTopic, body: String): RelayMessage = post("/v1/topics/${owned.topicId}") {
+    json()
+    setBody(PublishEnvelope(ciphertext = WhspCrypto.seal(owned.keys.publicKey, NotificationPayload(body = body))))
+}.body()
 
 fun HttpRequestBuilder.json() = contentType(ContentType.Application.Json)
 

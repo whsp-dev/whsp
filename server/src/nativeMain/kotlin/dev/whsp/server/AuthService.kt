@@ -30,6 +30,9 @@ class AuthService(
     private val clock: Clock = Clock.System,
 ) {
     private val q get() = database.q
+
+    /** The live connections each session opened, closed when it's revoked. */
+    val sockets = SessionSockets()
     private val b64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
     suspend fun signup(req: SignupRequest): AuthSessionResponse {
@@ -71,8 +74,8 @@ class AuthService(
         return AuthSessionResponse(account.id, account.email, token, vaultRecord(account.id))
     }
 
-    fun logout(session: AuthedSession) {
-        q.deleteSession(session.tokenHash)
+    suspend fun logout(session: AuthedSession) {
+        revokeSession(session.tokenHash)
     }
 
     fun me(session: AuthedSession): AccountMeResponse {
@@ -111,7 +114,7 @@ class AuthService(
      * Rotates the password verifier, recovery verifier and both wrapped keys in one transaction, revokes every session,
      * and signs the recovering client in with a fresh one.
      */
-    fun recoveryComplete(req: RecoveryCompleteRequest): AuthSessionResponse {
+    suspend fun recoveryComplete(req: RecoveryCompleteRequest): AuthSessionResponse {
         val newAuth = clientKey(req.newAuthKey, "new_auth_key")
         val newRecovery = clientKey(req.newRecoveryAuthKey, "new_recovery_auth_key")
         validVault(req.encryptedVault)
@@ -123,7 +126,7 @@ class AuthService(
         val (recSalt, recHash) = ServerCrypto.verifier(newRecovery)
         val token = newToken()
         val now = clock.nowMs()
-        database.db.transaction {
+        val revoked = database.db.transactionWithResult {
             q.updateAccountKeys(authSalt, authHash, recSalt, recHash, account.id)
             val current = q.vaultByAccount(account.id).executeAsOne()
             q.updateVaultIfRevision(
@@ -134,9 +137,12 @@ class AuthService(
                 account.id,
                 current.revision,
             )
+            val sessions = q.sessionTokensForAccount(account.id).executeAsList()
             q.deleteSessionsForAccount(account.id)
             q.insertSession(hashToken(token), account.id, WEB_DEVICE, now, now)
+            sessions
         }
+        sockets.revoke(revoked)
         return AuthSessionResponse(account.id, account.email, token, vaultRecord(account.id))
     }
 
@@ -152,6 +158,15 @@ class AuthService(
         return AuthedSession(account.id, account.email, hash)
     }
 
+    /**
+     * [authenticate] for a live connection, which [sink] carries: from here on, revoking the session closes it. The sink is
+     * registered before the token is checked, so a revoke landing between the two still finds it.
+     */
+    suspend fun authenticateLive(token: String, sink: Sink): AuthedSession {
+        sockets.add(hashToken(token), sink)
+        return authenticate("Bearer $token")
+    }
+
     /** Creates a session for [accountId] named [deviceName] (used by device pairing); returns the token and its hash. */
     fun createSession(accountId: String, deviceName: String): Pair<String, ByteArray> {
         val token = newToken()
@@ -161,8 +176,10 @@ class AuthService(
         return token to hash
     }
 
-    fun revokeSession(tokenHash: ByteArray) {
+    /** Ends a session: its token stops working and the connections it opened close. */
+    suspend fun revokeSession(tokenHash: ByteArray) {
         q.deleteSession(tokenHash)
+        sockets.revoke(listOf(tokenHash))
     }
 
     private fun noSession(): Nothing = unauthorized("invalid_token", "Missing or invalid session token")

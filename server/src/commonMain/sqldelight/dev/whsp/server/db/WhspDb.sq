@@ -112,6 +112,9 @@ UPDATE session SET last_used_at_ms = ? WHERE token_hash = ?;
 deleteSession:
 DELETE FROM session WHERE token_hash = ?;
 
+sessionTokensForAccount:
+SELECT token_hash FROM session WHERE account_id = ?;
+
 deleteSessionsForAccount:
 DELETE FROM session WHERE account_id = ?;
 

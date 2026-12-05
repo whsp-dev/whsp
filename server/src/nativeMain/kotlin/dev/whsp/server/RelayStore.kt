@@ -11,6 +11,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.concurrent.Volatile
 
 /**
  * What the relay sends one live connection, in order: a topic's stored messages when it subscribes ([Replay]), each change after
@@ -34,11 +35,21 @@ sealed interface Delivery {
 class Sink(capacity: Int = DEFAULT_CAPACITY) {
     private val channel = Channel<Delivery>(capacity)
 
-    /** What the connection sends, in order; it ends when the store cut the connection off for falling behind. */
+    /** What the connection sends, in order; it ends when the store cut the connection off for falling behind, or on [revoked]. */
     val deliveries: ReceiveChannel<Delivery> get() = channel
+
+    /** The session that opened the connection was revoked ([SessionSockets]): it sends nothing more and closes. */
+    @Volatile
+    var revoked: Boolean = false
+        private set
 
     internal fun offer(delivery: Delivery) {
         if (!channel.trySend(delivery).isSuccess) channel.close()
+    }
+
+    internal fun revoke() {
+        revoked = true
+        channel.close()
     }
 
     companion object {

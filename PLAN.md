@@ -45,8 +45,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [ ] **R8** Linux packages of the CLI, after R1, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
   `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`). Then the AUR's `whsp-bin` (drafted), the
   AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf (Fedora) repos at `pkg.whsp.dev`.
-- [ ] **R9** Revoking a session (sign-out, "sign out everywhere") doesn't close an account socket it opened: that socket keeps
-  receiving ciphertext and removals until it drops. Close the revoked token's sockets.
 
 ## Later
 

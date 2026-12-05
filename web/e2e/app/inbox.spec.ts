@@ -226,6 +226,37 @@ test('a dropped connection says it is reconnecting then reloads what changed mea
 	await expect(inboxMessage(page, 'deleted while offline')).toHaveCount(0);
 });
 
+test('recovering the account on another device signs this tab out at once', async ({ browser, page }) => {
+	const { email, recoveryKey } = await signUp(page);
+	await addTopic(page, 'alerts');
+	await openInbox(page);
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+
+	// Recovery revokes every session; the relay closes this tab's live connection, which locks it with nothing asked of it.
+	const octet = () => Math.floor(Math.random() * 254) + 1;
+	const other = await browser.newPage({
+		baseURL: page.url(),
+		extraHTTPHeaders: { 'x-forwarded-for': `10.${octet()}.${octet()}.${octet()}` }
+	});
+	try {
+		await other.goto('/app/sign-in');
+		await expect(other.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+		await other.getByRole('link', { name: 'Forgot password?' }).click();
+		await expect(other.getByRole('heading', { level: 1, name: 'Recover your account' })).toBeVisible();
+		await other.getByLabel('Email').fill(email);
+		await other.getByLabel('Recovery key').fill(recoveryKey);
+		await other.getByRole('button', { name: 'Check recovery key' }).click();
+		await expect(other.getByRole('heading', { level: 1, name: 'Choose a new password' })).toBeVisible();
+		await other.getByLabel('New password', { exact: true }).fill(`${PASSWORD} again`);
+		await other.getByRole('button', { name: 'Set new password' }).click();
+		await expect(other.getByRole('heading', { level: 1, name: 'Save your new recovery key' })).toBeVisible();
+	} finally {
+		await other.close();
+	}
+	await expect(page.getByText('Your session ended on the server')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toHaveCount(0);
+});
+
 test('muted topics are left out and the filter shows one topic', async ({ page, request }) => {
 	await signUp(page);
 	await addTopic(page, 'alerts');

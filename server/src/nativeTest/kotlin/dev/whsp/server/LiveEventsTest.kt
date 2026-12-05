@@ -31,8 +31,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private const val WAIT_MS = 5_000L
-
 /** The deliveries waiting in [this], without waiting for more. */
 private fun ReceiveChannel<Delivery>.drain(): List<Delivery> = generateSequence { tryReceive().getOrNull() }.toList()
 
@@ -54,17 +52,6 @@ private suspend fun withStore(block: suspend (WhspDatabase) -> Unit) {
         database.close()
     }
 }
-
-private suspend fun DefaultClientWebSocketSession.nextEvent(): LiveEvent = withTimeout(WAIT_MS) {
-    val frame = incoming.receive()
-    assertIs<Frame.Text>(frame, "expected a text frame")
-    whspJson.decodeFromString(LiveEvent.serializer(), frame.readText())
-}
-
-private suspend fun HttpClient.publish(owned: OwnedTopic, body: String): RelayMessage = post("/v1/topics/${owned.topicId}") {
-    json()
-    setBody(PublishEnvelope(ciphertext = WhspCrypto.seal(owned.keys.publicKey, NotificationPayload(body = body))))
-}.body()
 
 class LiveEventsTest {
     @Test
