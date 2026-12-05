@@ -42,6 +42,8 @@ export interface EmailMemory {
 export interface SessionOptions {
 	api: ApiClient;
 	remembered: EmailMemory;
+	/** Deletes what this browser keeps for the account beyond the email (the inbox's ciphertext cache): signing out. */
+	forget?: () => Promise<void>;
 	now?: () => number;
 	/** PBKDF2 rounds. Only a test changes it, to run faster; the server can't tell, the account just needs the same number. */
 	iterations?: number;
@@ -111,12 +113,14 @@ export class Session {
 	#saves: Promise<unknown> = Promise.resolve();
 	readonly #api: ApiClient;
 	readonly #remembered: EmailMemory;
+	readonly #forget: () => Promise<void>;
 	readonly #now: () => number;
 	readonly #iterations: number;
 
 	constructor(options: SessionOptions) {
 		this.#api = options.api;
 		this.#remembered = options.remembered;
+		this.#forget = options.forget ?? (() => Promise.resolve());
 		this.#now = options.now ?? Date.now;
 		this.#iterations = options.iterations ?? WhspProtocol.PBKDF2_ITERATIONS;
 		const email = this.#remembered.get();
@@ -202,6 +206,7 @@ export class Session {
 		this.#close('signed-out');
 		this.#remembered.clear();
 		this.email = null;
+		await this.#forget().catch(() => undefined);
 		if (token === undefined) return;
 		try {
 			await this.#api.logout(token);
@@ -213,7 +218,7 @@ export class Session {
 
 	/**
 	 * Deletes the account for good once [password] proves it's still the person's: the server deletes everything it holds and
-	 * signs out every device, and this tab forgets the keys and the email. A wrong password changes nothing.
+	 * signs out every device, and this tab forgets the keys, the email and the cache. A wrong password changes nothing.
 	 */
 	async deleteAccount(password: string): Promise<void> {
 		const secrets = this.#requireOpen();
@@ -229,10 +234,12 @@ export class Session {
 		this.email = null;
 		this.expired = false;
 		this.deleted = true;
+		await this.#forget().catch(() => undefined);
 	}
 
 	/** From the lock screen: forget the remembered email, to sign in as someone else. */
 	forgetEmail(): void {
+		void this.#forget().catch(() => undefined);
 		this.#remembered.clear();
 		this.email = null;
 		this.expired = false;
@@ -287,6 +294,11 @@ export class Session {
 			// one that couldn't be leaves only its id on the server, whose messages expire in their time.
 			this.#refused(error);
 		}
+	}
+
+	/** The account's id while unlocked: whose cache the inbox opens. Not a secret: the server names it in every sign-in. */
+	get accountId(): string | null {
+		return this.#secrets?.accountId ?? null;
 	}
 
 	/**

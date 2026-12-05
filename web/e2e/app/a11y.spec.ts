@@ -5,10 +5,13 @@ import {
 	controlLiveSocket,
 	axe,
 	expect,
+	newDevice,
 	openInbox,
 	openSendForm,
 	openTopics,
 	PASSWORD,
+	publishMany,
+	scrollToEnd,
 	signUp,
 	startCliLogin,
 	test,
@@ -202,4 +205,40 @@ test('the inbox empty with messages and reconnecting and a topic’s send form h
 	await form.getByRole('button', { name: 'Send', exact: true }).click();
 	await expect(form.getByRole('status')).toContainText('and sent');
 	await check(page, 'a topic with its send form open');
+});
+
+test('the paged inbox with a failed page at its end and searching has no axe violations', async ({
+	browser,
+	page,
+	request
+}) => {
+	test.setTimeout(120_000);
+	const { email } = await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await publishMany(request, [keys], 60, (i) => ({ title: `Report ${String(i)}`, body: 'nas-01', tags: ['nas'] }));
+	// A new device: an empty cache, so the newest page comes from the server and older ones are left.
+	const device = await newDevice(browser, email);
+	const other = device.page;
+	try {
+		await openInbox(other);
+		await expect(other.getByTestId('message-count')).toHaveText('50+');
+		await check(other, 'inbox with older messages to load');
+
+		await other.route(/\/v1\/account\/messages\?.*before=/, (route) => route.abort());
+		await scrollToEnd(other);
+		await expect(other.getByText('Older messages couldn’t be loaded.')).toBeVisible();
+		await check(other, 'inbox with a page that failed');
+
+		await other.unroute(/\/v1\/account\/messages\?.*before=/);
+		await other.getByRole('button', { name: 'Load older messages' }).click();
+		await expect(other.getByTestId('history-end')).toBeVisible();
+		await check(other, 'inbox at the end of its history');
+
+		await other.getByLabel('Search messages').fill('report 5');
+		await expect(other.getByTestId('search-progress')).toContainText('every message the server holds');
+		await check(other, 'inbox searching');
+	} finally {
+		await device.close();
+	}
 });

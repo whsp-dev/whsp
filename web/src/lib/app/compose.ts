@@ -61,3 +61,9 @@ export function loginCommand(origin: string): string {
 export function messageCount(count: number): string {
 	return count === 0 ? 'none yet' : count === 1 ? '1 message' : `${count} messages`;
 }
+
+/** How many of a topic's messages are loaded, when older ones may be left on the server. */
+export function loadedCount(count: number, partial: boolean): string {
+	if (!partial) return messageCount(count);
+	return count === 0 ? 'none loaded' : `${String(count)} loaded`;
+}

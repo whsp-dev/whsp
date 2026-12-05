@@ -31,8 +31,12 @@ const PASSWORD = 'correct horse battery staple';
 // A clock that moves on every reading, so no two saves share an `updated_at_ms`.
 let clock = 1_800_000_000_000;
 
-function device(server: FakeWhspServer, remembered: EmailMemory = memoryEmailMemory()): Session {
-	return new Session({ api: new ApiClient(server.fetch), remembered, iterations: 1000, now: () => clock++ });
+function device(
+	server: FakeWhspServer,
+	remembered: EmailMemory = memoryEmailMemory(),
+	forget?: () => Promise<void>
+): Session {
+	return new Session({ api: new ApiClient(server.fetch), remembered, forget, iterations: 1000, now: () => clock++ });
 }
 
 async function signedUp(): Promise<{ server: FakeWhspServer; session: Session; recoveryKey: string }> {
@@ -150,12 +154,19 @@ describe('accounts', () => {
 		expect(reloaded.status).toBe('unlocked');
 	});
 
-	test('signing out forgets the email and revokes the token', async () => {
+	test('signing out forgets the email and the cache and revokes the token', async () => {
 		const remembered = memoryEmailMemory();
 		const server = new FakeWhspServer();
-		const session = device(server, remembered);
+		let forgotten = 0;
+		const session = device(server, remembered, () => {
+			forgotten++;
+			return Promise.resolve();
+		});
 		await session.signUp(EMAIL, PASSWORD, null);
+		expect(session.accountId).not.toBeNull();
 		await session.signOut();
+		expect(forgotten).toBe(1);
+		expect(session.accountId).toBeNull();
 		expect(session.status).toBe('signed-out');
 		expect(session.email).toBeNull();
 		expect(session.vault).toBeNull();
@@ -163,9 +174,14 @@ describe('accounts', () => {
 		expect(server.tokens.size).toBe(0);
 	});
 
-	test('forgetting the email on the lock screen leaves a blank sign-in', () => {
-		const session = device(new FakeWhspServer(), memoryEmailMemory(EMAIL));
+	test('forgetting the email on the lock screen leaves a blank sign-in and no cache', () => {
+		let forgotten = 0;
+		const session = device(new FakeWhspServer(), memoryEmailMemory(EMAIL), () => {
+			forgotten++;
+			return Promise.resolve();
+		});
 		session.forgetEmail();
+		expect(forgotten).toBe(1);
 		expect(session.status).toBe('signed-out');
 		expect(session.email).toBeNull();
 	});
@@ -186,7 +202,11 @@ describe('deleting the account', () => {
 	test('the password deletes the account everywhere and leaves nothing here', async () => {
 		const remembered = memoryEmailMemory();
 		const server = new FakeWhspServer();
-		const session = device(server, remembered);
+		let forgotten = 0;
+		const session = device(server, remembered, () => {
+			forgotten++;
+			return Promise.resolve();
+		});
 		await session.signUp(EMAIL, PASSWORD, null);
 		await session.addTopic('alerts');
 		const elsewhere = device(server);
@@ -195,6 +215,7 @@ describe('deleting the account', () => {
 		await session.deleteAccount(PASSWORD);
 		expect(session.status).toBe('signed-out');
 		expect(session.deleted).toBe(true);
+		expect(forgotten).toBe(1);
 		expect(session.email).toBeNull();
 		expect(session.vault).toBeNull();
 		expect(remembered.get()).toBeNull();

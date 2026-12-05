@@ -1,9 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { APIRequestContext } from '@playwright/test';
 import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_TIMEOUT_MS } from '../../src/lib/app/live';
-import { seal, type NotificationInput } from '../../src/lib/crypto';
 import { APP_URL } from '../ports';
 import {
 	accountToken,
@@ -14,6 +12,8 @@ import {
 	openInbox,
 	openSendForm,
 	PASSWORD,
+	publish,
+	scrollToEnd,
 	signUp,
 	test,
 	topicKeys,
@@ -23,26 +23,6 @@ import { CLI_RUNS_HERE, runCli, startCli } from './whsp-cli';
 
 // The live inbox against the real whsp-server: what arrives shows up without a reload, and what the relay removes (a delete in
 // any tab, a message pushed out by the topic's cap, one deleted while the connection was down) leaves every screen.
-
-/** What a script holding only the publish key does: seal here, post to the relay. [from] is the client address it posts as. */
-async function publish(
-	request: APIRequestContext,
-	keys: { publishKey: string; topicId: string },
-	payload: NotificationInput,
-	from?: string
-) {
-	const response = await request.post(`/v1/topics/${keys.topicId}`, {
-		data: {
-			version: 1,
-			ciphertext: await seal(keys.publishKey, payload),
-			ttl_seconds: 3_600,
-			priority: payload.priority ?? 3
-		},
-		headers: from === undefined ? undefined : { 'x-forwarded-for': from }
-	});
-	expect(response.status()).toBe(202);
-	return (await response.json()) as { id: string };
-}
 
 test('a message sent from a topic appears live and a delete in one tab removes it from another', async ({ page }) => {
 	await signUp(page);
@@ -189,9 +169,12 @@ test('a message pushed out by the topic cap leaves the inbox', async ({ page, re
 	for (let i = 0; i < 200; i++)
 		await publish(request, keys, { body: `n${i}` }, `10.200.${Math.floor(i / 250)}.${(i % 250) + 1}`);
 	await expect(page.getByTestId('message-count')).toHaveText('200');
-	await page.getByRole('button', { name: /Show older/ }).click();
-	await expect(page.getByTestId('message')).toHaveCount(200);
-	await expect(inboxMessage(page, 'n0')).toBeVisible();
+	// Each arrived live and was opened alone. At the end of the list the oldest left is n0; the one pushed out is gone.
+	await expect(async () => {
+		await scrollToEnd(page);
+		await expect(inboxMessage(page, 'n0')).toBeVisible({ timeout: 1_000 });
+	}).toPass();
+	await expect(page.getByTestId('history-end')).toBeVisible();
 	await expect(inboxMessage(page, 'the oldest')).toHaveCount(0);
 });
 

@@ -1,32 +1,50 @@
 <script lang="ts">
-	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import { tick } from 'svelte';
+	import Search from '@lucide/svelte/icons/search';
+	import Square from '@lucide/svelte/icons/square';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import CliPanel from '$lib/components/app/CliPanel.svelte';
+	import EmptyState from '$lib/components/app/EmptyState.svelte';
+	import FilterSelect from '$lib/components/app/FilterSelect.svelte';
+	import LiveStatus from '$lib/components/app/LiveStatus.svelte';
+	import LoadOlder from '$lib/components/app/LoadOlder.svelte';
 	import MessageCard from '$lib/components/app/MessageCard.svelte';
+	import Notice from '$lib/components/app/Notice.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { ApiError } from '$lib/api/client';
+	import { PRIORITIES, shellWord } from '$lib/app/compose';
+	import { Feed, type FeedEntry, type InboxMessage } from '$lib/app/feed.svelte';
 	import { inbox, session } from '$lib/app/instance';
-	import { shellWord } from '$lib/app/compose';
 	import { errorMessage } from '$lib/app/messages';
+	import { PageWindow } from '$lib/app/pageWindow';
 
-	// The live inbox: messages from every unmuted topic, newest first, as the relay holds them right now. The layout keeps the
-	// connection; this page shows it. A message leaves the list only when the relay says it's gone, here or in any other tab.
+	// The inbox: messages from every unmuted topic, newest first, as the relay holds them. The layout keeps the connection and the
+	// ciphertext cache; this page shows them a page at a time (docs/MOBILE.md, decision 10), opening the newest page first and older
+	// ones as the reader scrolls, and lets pages far off screen go. A message leaves the list when the relay says it's gone, here or
+	// in any other tab.
 
-	/** How many messages show at first, and how many more each "show older" adds. */
-	const PAGE = 100;
+	/** How tall a released page's placeholder is before it has been measured: about one card per message. */
+	const ESTIMATED_CARD_PX = 120;
+	/** How long typing rests before the search starts. */
+	const SEARCH_DELAY_MS = 250;
+
+	const feed = new Feed(inbox);
 
 	let filter = $state('all');
-	let showing = $state(PAGE);
+	let priority = $state('1');
+	let searchText = $state('');
 	let deleting = $state<ReadonlySet<string>>(new Set());
 	let deleteErrors = $state<ReadonlyMap<string, string>>(new Map());
-	let cards = $state<(HTMLElement | null | undefined)[]>([]);
+	let cards = $state<Record<string, HTMLElement | null | undefined>>({});
 	let listHeading = $state<HTMLHeadingElement | null>(null);
+	/** The measured height of each released page, so its placeholder holds its place. */
+	let heights = $state.raw<ReadonlyMap<number, number>>(new Map());
 	/** Where focus goes when the message being deleted leaves the list: its place in it. */
 	let refocus = $state<{ id: string; index: number } | null>(null);
 
@@ -36,26 +54,81 @@
 	const followed = $derived(new Set(unmuted.map((t) => t.topic_id)));
 	// A filter on a topic since muted or removed shows everything again.
 	const chosen = $derived(filter !== 'all' && followed.has(filter) ? filter : 'all');
-	const visible = $derived(
-		inbox.messages.filter((m) => (chosen === 'all' ? followed.has(m.topicId) : m.topicId === chosen))
+	const minPriority = $derived(Number(priority));
+	const searching = $derived(feed.query !== '');
+	const shows = (e: FeedEntry) => (chosen === 'all' ? followed.has(e.topicId) : e.topicId === chosen);
+	/** Every loaded message the list shows, opened or not. */
+	const entries = $derived(feed.pages.flatMap((p) => p.entries.filter(shows)));
+	/** What the list shows on screen, in order: the open pages' messages, or the search's matches. */
+	const shown = $derived(
+		searching
+			? entries.flatMap((e) => (feed.matched.has(e.id) ? (feed.opened.get(e.id) ?? []) : []))
+			: feed.pages.flatMap((p) => (p.open ? p.entries.filter(shows).flatMap((e) => feed.opened.get(e.id) ?? []) : []))
 	);
-	const shown = $derived(visible.slice(0, showing));
-	/** How many messages each topic holds now, for the terminal panel's list. */
+	const count = $derived(searching ? shown.length : entries.length);
+	/** How many messages of each topic are loaded, for the terminal panel's list. */
 	const counts = $derived(
-		inbox.messages.reduce(
-			(byTopic, m) => byTopic.set(m.topicId, (byTopic.get(m.topicId) ?? 0) + 1),
-			new Map<string, number>()
-		)
+		feed.pages
+			.flatMap((p) => p.entries)
+			.reduce((byTopic, e) => byTopic.set(e.topicId, (byTopic.get(e.topicId) ?? 0) + 1), new Map<string, number>())
 	);
-	const loading = $derived(
-		!inbox.loaded && (inbox.status === 'connecting' || [...inbox.loadingTopics].some((id) => followed.has(id)))
+	const refused = $derived([...inbox.refusedTopics].map((id) => names.get(id)).filter((name) => name !== undefined));
+	const priorityLabel = $derived(PRIORITIES.find((p) => p.value === minPriority)?.label ?? 'default');
+	const filterOptions = $derived([
+		{ value: 'all', label: 'All unmuted' },
+		...unmuted.map((t) => ({ value: t.topic_id, label: t.name }))
+	]);
+	const priorityOptions = [
+		{ value: '1', label: 'Any' },
+		...PRIORITIES.slice(1, 4).map((p) => ({ value: String(p.value), label: `${p.label} and up` })),
+		{ value: '5', label: 'max only' }
+	];
+	const olderError = $derived(
+		feed.olderError === null ? null : `Older messages couldn’t be loaded. ${errorMessage(feed.olderError, 'load')}`
 	);
-	const refused = $derived(
-		[...inbox.refusedTopics.keys()].map((id) => names.get(id)).filter((name) => name !== undefined)
-	);
+
+	// Pages far off screen let their plaintext go and come back when the reader scrolls near them again. Not while searching:
+	// the search shows only its matches, which it keeps.
+	const pageWindow = new PageWindow({
+		near: (key) => void feed.restore(key),
+		far: (key, items) => {
+			if (searching || items.length === 0) return;
+			const page = feed.pages.find((p) => p.key === key);
+			if (!page?.open) return;
+			if (items.some((item) => item.contains(document.activeElement))) return;
+			const tops = items.map((item) => item.getBoundingClientRect());
+			const height = Math.max(...tops.map((r) => r.bottom)) - Math.min(...tops.map((r) => r.top));
+			heights = new Map([...heights, [key, height]]);
+			feed.release(key);
+		}
+	});
+	onDestroy(() => pageWindow.disconnect());
 
 	$effect(() => {
 		if (session.status !== 'unlocked') void goto(resolve('/app/sign-in'), { replaceState: true });
+	});
+
+	// The list follows the vault's keys: one page at a time, from when the page opens until it closes.
+	$effect(() => {
+		untrack(() => feed.start(session.vault?.topics ?? []));
+		return () => feed.dispose();
+	});
+	$effect(() => {
+		const keys = topics;
+		untrack(() => feed.setTopics(keys));
+	});
+
+	// Topic and priority are the server's filters: a filtered list pages the same way.
+	$effect(() => {
+		const next = { topic: chosen === 'all' ? null : chosen, minPriority };
+		untrack(() => feed.setFilter(next));
+	});
+
+	// The search starts once typing rests, and a blank one ends it.
+	$effect(() => {
+		const query = searchText;
+		const timer = setTimeout(() => feed.setQuery(query), query.trim() === '' ? 0 : SEARCH_DELAY_MS);
+		return () => clearTimeout(timer);
 	});
 
 	// Looking at the inbox is reading it: the badge on its link clears, and stays clear while it's open.
@@ -69,15 +142,16 @@
 		if (target === null || shown.some((m) => m.id === target.id)) return;
 		refocus = null;
 		void tick().then(() => {
-			const next = cards[Math.min(target.index, shown.length - 1)];
-			(next ?? listHeading)?.focus();
+			const next = shown[Math.min(target.index, shown.length - 1)];
+			((next === undefined ? null : cards[next.id]) ?? listHeading)?.focus();
 		});
 	});
 
-	async function remove(topicId: string, id: string, index: number) {
+	async function remove(message: InboxMessage) {
+		const { id, topicId } = message;
 		deleting = new Set([...deleting, id]);
 		deleteErrors = new Map([...deleteErrors].filter(([key]) => key !== id));
-		refocus = { id, index };
+		refocus = { id, index: shown.findIndex((m) => m.id === id) };
 		try {
 			await session.deleteMessage(topicId, id);
 		} catch (caught) {
@@ -91,9 +165,24 @@
 			deleting = new Set([...deleting].filter((key) => key !== id));
 		}
 	}
+
+	function day(ms: number | null): string {
+		return ms === null ? '' : new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+	}
 </script>
 
 <svelte:head><title>Inbox · whsp</title></svelte:head>
+
+{#snippet card(message: InboxMessage)}
+	<MessageCard
+		{message}
+		topicName={names.get(message.topicId) ?? 'unknown topic'}
+		deleting={deleting.has(message.id)}
+		error={deleteErrors.get(message.id) ?? null}
+		ondelete={() => remove(message)}
+		bind:ref={cards[message.id]}
+	/>
+{/snippet}
 
 {#if session.status === 'unlocked'}
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-8">
@@ -103,40 +192,33 @@
 		</PageHeading>
 
 		{#if inbox.status === 'reconnecting'}
-			<div
-				class="flex flex-wrap items-center justify-between gap-3 border border-dashed border-warning/60 px-3 py-2 font-sans text-sm text-fg-muted"
-			>
-				<span>The connection dropped. Reconnecting; what’s below may be out of date until then.</span>
-				<Button variant="outline" size="sm" onclick={() => inbox.retryNow()}>
-					<RefreshCw strokeWidth={1.5} aria-hidden="true" />
-					Retry now
-				</Button>
-			</div>
+			<Notice tone="warning" dashed>
+				The connection dropped. Reconnecting; what’s below may be out of date until then.
+				{#snippet action()}
+					<Button variant="outline" size="sm" onclick={() => inbox.retryNow()}>
+						<RefreshCw strokeWidth={1.5} aria-hidden="true" />
+						Retry now
+					</Button>
+				{/snippet}
+			</Notice>
 		{:else if inbox.status === 'failed'}
-			<p role="alert" class="flex items-start gap-2 border border-danger/60 bg-danger/10 px-3 py-2 font-sans text-sm">
-				<CircleAlert class="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.5} aria-hidden="true" />
-				<span>The server refused the live connection ({inbox.failure}). Reload the page to try again.</span>
-			</p>
+			<Notice tone="danger" role="alert">
+				The server refused the live connection ({inbox.failure}). Reload the page to try again.
+			</Notice>
 		{/if}
 
 		{#if refused.length > 0}
-			<p class="flex items-start gap-2 border border-warning/60 bg-warning/10 px-3 py-2 font-sans text-sm">
-				<CircleAlert class="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.5} aria-hidden="true" />
-				<span>
-					The server no longer carries {refused.join(', ')}: it was removed on another device. Remove it from
-					<a class="link-quiet" href={resolve('/app/topics')}>your topics</a> too.
-				</span>
-			</p>
+			<Notice tone="warning">
+				The server no longer carries {refused.join(', ')}: it was removed on another device. Remove it from
+				<a class="link-quiet" href={resolve('/app/topics')}>your topics</a> too.
+			</Notice>
 		{/if}
 
 		{#if topics.length === 0}
-			<div class="grid gap-2 border border-dashed border-hairline-strong p-6" data-testid="inbox-empty">
-				<p class="text-sm font-semibold">No topics yet.</p>
-				<p class="font-sans text-sm text-fg-muted">
-					Messages arrive on topics. <a class="link-quiet" href="{resolve('/app/topics')}#new-topic">Add a topic</a> and give
-					its publish key to whatever sends alerts; what it sends shows up here as it arrives.
-				</p>
-			</div>
+			<EmptyState title="No topics yet." data-testid="inbox-empty">
+				Messages arrive on topics. <a class="link-quiet" href="{resolve('/app/topics')}#new-topic">Add a topic</a> and give
+				its publish key to whatever sends alerts; what it sends shows up here as it arrives.
+			</EmptyState>
 		{:else}
 			<section class="grid grid-cols-[minmax(0,1fr)] gap-4" aria-labelledby="messages-heading">
 				<div class="flex flex-wrap items-center justify-between gap-3">
@@ -147,106 +229,139 @@
 							tabindex="-1"
 							class="text-xs tracking-widest text-fg-muted uppercase outline-none"
 						>
-							Messages <span class="text-phosphor" data-testid="message-count">{visible.length}</span>
-						</h2>
-						<p
-							role="status"
-							class="flex items-center gap-2 text-xs text-fg-muted"
-							data-testid="live-status"
-							data-status={inbox.status}
-						>
-							<!-- Live: a steady dot with a slow halo, like a signal. Waiting: the dot itself pulses. -->
-							<span class="relative flex size-2 shrink-0" aria-hidden="true">
-								{#if inbox.status === 'live'}
-									<span
-										class="absolute inset-0 bg-phosphor opacity-50 motion-safe:animate-ping"
-										style="animation-duration: 2s"
-									></span>
-								{/if}
-								<span
-									class="relative size-2 {inbox.status === 'live'
-										? 'bg-phosphor'
-										: inbox.status === 'failed'
-											? 'bg-danger'
-											: 'bg-warning motion-safe:animate-pulse'}"
-								></span>
+							Messages <span class="text-phosphor" data-testid="message-count">
+								{count}{feed.more && !searching ? '+' : ''}
 							</span>
-							{#if inbox.status === 'live'}
-								Live
-							{:else if inbox.status === 'reconnecting'}
-								Reconnecting…
-							{:else if inbox.status === 'failed'}
-								Not connected
-							{:else}
-								Connecting…
-							{/if}
-						</p>
+						</h2>
+						<LiveStatus status={inbox.status} />
 					</div>
-					<div class="flex items-center gap-2">
-						<Label for="topic-filter" class="text-xs text-fg-muted">Filter by topic</Label>
-						<select
-							id="topic-filter"
-							bind:value={filter}
-							class="h-8 max-w-[12rem] min-w-0 border border-hairline-strong bg-subtle px-2 text-xs outline-none focus-visible:border-phosphor focus-visible:ring-1 focus-visible:ring-phosphor"
-						>
-							<option value="all">All unmuted</option>
-							{#each unmuted as topic (topic.topic_id)}
-								<option value={topic.topic_id}>{topic.name}</option>
-							{/each}
-						</select>
+					<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+						<FilterSelect id="topic-filter" label="Filter by topic" bind:value={filter} options={filterOptions} />
+						<FilterSelect id="priority-filter" label="Priority" bind:value={priority} options={priorityOptions} />
 					</div>
 				</div>
 
-				{#if loading && visible.length === 0}
+				<div class="grid gap-1.5">
+					<Label for="message-search" class="text-xs text-fg-muted">Search messages</Label>
+					<div class="relative">
+						<Search
+							class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted"
+							strokeWidth={1.5}
+							aria-hidden="true"
+						/>
+						<Input
+							id="message-search"
+							type="search"
+							class="pl-9"
+							autocomplete="off"
+							spellcheck={false}
+							aria-describedby="message-search-hint"
+							bind:value={searchText}
+						/>
+					</div>
+					<p id="message-search-hint" class="font-sans text-xs text-fg-muted">
+						Words, or <code class="font-mono">#tag</code>. Searched here in your browser: the server can’t read them.
+					</p>
+				</div>
+
+				{#if !feed.ready && feed.older !== 'failed'}
 					<Busy message="Opening your messages…" />
 				{:else if unmuted.length === 0}
-					<p
-						class="border border-dashed border-hairline-strong p-6 font-sans text-sm text-fg-muted"
+					<EmptyState title="Every topic is muted." data-testid="inbox-empty">
+						Unmute one in <a class="link-quiet" href={resolve('/app/topics')}>your topics</a> to see its messages here.
+					</EmptyState>
+				{:else if searching && shown.length === 0 && feed.search.state !== 'running'}
+					<EmptyState title="No messages match “{feed.query}”." data-testid="inbox-empty">
+						{feed.search.state === 'done'
+							? 'Nothing the server holds for these topics has it.'
+							: 'Nothing loaded so far has it; search older messages to look further.'}
+					</EmptyState>
+				{:else if !searching && count === 0 && !feed.more && feed.ready}
+					<EmptyState
+						title="No messages{chosen === 'all' ? '' : ` in ${names.get(chosen) ?? ''}`}{minPriority > 1
+							? ` at ${priorityLabel} priority or above`
+							: ''}."
+						command={`whsp pub ${shellWord(
+							names.get(chosen === 'all' ? (unmuted[0]?.topic_id ?? '') : chosen) ?? 'alerts'
+						)} "backup finished"`}
 						data-testid="inbox-empty"
 					>
-						Every topic is muted. Unmute one in <a class="link-quiet" href={resolve('/app/topics')}>your topics</a> to see
-						its messages here.
-					</p>
-				{:else if visible.length === 0}
-					<div class="grid gap-3 border border-dashed border-hairline-strong p-6" data-testid="inbox-empty">
-						<p class="text-sm font-semibold">
-							No messages{chosen === 'all' ? '' : ` in ${names.get(chosen) ?? ''}`}.
-						</p>
-						<p class="font-sans text-sm text-fg-muted">
-							Send one from its card in <a class="link-quiet" href={resolve('/app/topics')}>your topics</a>, or from any
-							machine with the topic’s publish key:
-						</p>
-						<pre class="overflow-x-auto border border-hairline bg-canvas px-3 py-2 text-xs text-fg-muted"><span
-								class="text-phosphor">$</span
-							> whsp pub {shellWord(
-								names.get(chosen === 'all' ? (unmuted[0]?.topic_id ?? '') : chosen) ?? 'alerts'
-							)} "backup finished"</pre>
-					</div>
-				{:else}
-					<ol class="grid gap-3" aria-label="Messages">
-						{#each shown as message, index (message.id)}
-							<li>
-								<MessageCard
-									{message}
-									topicName={names.get(message.topicId) ?? 'unknown topic'}
-									deleting={deleting.has(message.id)}
-									error={deleteErrors.get(message.id) ?? null}
-									ondelete={() => remove(message.topicId, message.id, index)}
-									bind:ref={cards[index]}
-								/>
-							</li>
+						Send one from its card in <a class="link-quiet" href={resolve('/app/topics')}>your topics</a>, or from any
+						machine with the topic’s publish key:
+					</EmptyState>
+				{:else if searching}
+					<ol class="grid gap-3" aria-label="Messages matching your search">
+						{#each shown as message (message.id)}
+							<li>{@render card(message)}</li>
 						{/each}
 					</ol>
-					{#if visible.length > shown.length}
-						<Button variant="outline" onclick={() => (showing += PAGE)}>
-							Show older ({visible.length - shown.length} more)
-						</Button>
-					{/if}
+				{:else}
+					<ol class="grid gap-3" aria-label="Messages">
+						{#each feed.pages as page (page.key)}
+							{#if page.open}
+								{#each page.entries as entry (entry.id)}
+									{@const message = shows(entry) ? feed.opened.get(entry.id) : undefined}
+									{#if message !== undefined}
+										<li {@attach pageWindow.watch(page.key)}>{@render card(message)}</li>
+									{/if}
+								{/each}
+							{:else if page.entries.some(shows)}
+								<!-- A page far off screen, its plaintext let go: its height holds its place until it comes near again. -->
+								<li
+									aria-hidden="true"
+									style:height="{heights.get(page.key) ?? page.entries.filter(shows).length * ESTIMATED_CARD_PX}px"
+									data-testid="released-page"
+									{@attach pageWindow.watch(page.key)}
+								></li>
+							{/if}
+						{/each}
+					</ol>
+				{/if}
+
+				{#if searching}
+					<div class="flex flex-wrap items-center justify-between gap-3" data-testid="search-progress">
+						{#if feed.search.state === 'running'}
+							<Busy
+								message="Searching older messages… {feed.search.searched} searched so far{feed.search.oldestMs === null
+									? ''
+									: `, back to ${day(feed.search.oldestMs)}`}."
+							/>
+							<Button variant="outline" size="sm" onclick={() => feed.stopSearch()}>
+								<Square strokeWidth={1.5} aria-hidden="true" />
+								Stop searching
+							</Button>
+						{:else}
+							<p role="status" class="text-xs text-fg-muted">
+								{shown.length}
+								{shown.length === 1 ? 'match' : 'matches'} in
+								{feed.search.searched}
+								{feed.search.searched === 1 ? 'message' : 'messages'}{feed.search.state === 'done'
+									? ': every message the server holds.'
+									: `, back to ${day(feed.search.oldestMs)}.`}
+							</p>
+							{#if feed.search.state === 'stopped'}
+								<Button variant="outline" size="sm" onclick={() => feed.resumeSearch()}>
+									<Search strokeWidth={1.5} aria-hidden="true" />
+									Search older messages
+								</Button>
+							{/if}
+						{/if}
+					</div>
+				{:else if (feed.ready || feed.older === 'failed') && !(count === 0 && !feed.more)}
+					<LoadOlder
+						more={feed.more}
+						loading={feed.older === 'loading'}
+						error={olderError}
+						announcement={feed.announcement}
+						label={feed.ready ? 'Load older messages' : 'Load messages'}
+						end="No older messages: the server keeps each one only as long as its sender chose."
+						onload={() => void feed.loadOlder()}
+					/>
 				{/if}
 
 				<!-- The other way to read the same messages: under the list, as an alternative to it, not a step before it. The "or"
 				     sits the same distance from the list as from the panel. -->
-				{#if !loading && unmuted.length > 0}
+				{#if feed.ready && unmuted.length > 0}
 					<div class="grid gap-4" data-testid="cli-read">
 						<div class="flex items-center gap-3 text-xs text-fg-muted" aria-hidden="true">
 							<span class="h-px flex-1 bg-hairline"></span>or<span class="h-px flex-1 bg-hairline"></span>
@@ -254,9 +369,10 @@
 						<CliPanel
 							topics={unmuted}
 							{counts}
+							partial={feed.more}
 							{chosen}
 							muted={topics.length - unmuted.length}
-							folded={visible.length > 0}
+							folded={count > 0}
 						/>
 					</div>
 				{/if}

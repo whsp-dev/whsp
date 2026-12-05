@@ -21,14 +21,16 @@
 
 	// What arrived since the inbox was last open, from topics that aren't muted: the badge on its link.
 	const followed = $derived(new Set((session.vault?.topics ?? []).filter((t) => !t.muted).map((t) => t.topic_id)));
-	const fresh = $derived(inbox.messages.filter((m) => inbox.unseen.has(m.id) && followed.has(m.topicId)).length);
+	const fresh = $derived([...inbox.unseen.values()].filter((topicId) => followed.has(topicId)).length);
 
-	// One live connection for the unlocked session, kept across pages: it follows every vault topic (muted ones too, so muting and
-	// unmuting is instant and the server can't tell which are muted), and goes when the session locks or signs out.
+	// One live connection for the unlocked session, kept across pages: it follows the whole account from its cursor (muted topics
+	// too, so muting and unmuting is instant and the server can't tell which are muted), and goes when the session locks or signs
+	// out. The ciphertext cache it keeps stays when the session locks; signing out deletes it.
 	$effect(() => {
 		const token = session.status === 'unlocked' ? session.liveToken : null;
-		const topics = session.vault?.topics ?? [];
-		untrack(() => (token === null ? inbox.stop() : inbox.start(token, topics)));
+		const account = session.accountId;
+		const topics = (session.vault?.topics ?? []).map((t) => t.topic_id);
+		untrack(() => (token === null || account === null ? inbox.stop() : inbox.start(token, account, topics)));
 	});
 
 	async function signOut() {

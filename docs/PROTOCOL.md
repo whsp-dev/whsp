@@ -122,7 +122,7 @@ WebSocket pings every `30 s`.
 
 ### Sync
 
-A client that keeps what it has seen (the phone's cache, the web's later) asks only for what changed since then. Each account
+A client that keeps what it has seen (the phone's cache, the web's IndexedDB) asks only for what changed since then. Each account
 numbers its changes: a stored message takes the account's next number, its `seq`, and so does each removal (a delete, the topic's
 cap pushing one out, an expiry) and each topic the account unregisters. Numbers only go up and belong to one account, so they say
 nothing about other accounts; a topic's own routes never show them, so a topic id tells nothing about the account's other topics.

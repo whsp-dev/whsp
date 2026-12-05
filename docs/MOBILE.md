@@ -131,9 +131,8 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   decision 2 through the FCM HTTP v1 API, with the priority of decision 3. Behind an interface, faked in tests. A token FCM reports
   as gone is deleted. Settings `WHSP_FCM_CREDENTIALS` (the path to a service-account file, never in the repo) and
   `WHSP_FCM_PROJECT`; without them the server runs with no push, as a self-hosted one does.
-- **S4** The web on S1: a ciphertext cache and the cursor in IndexedDB (no keys, so the "no keys at rest" rule holds), cleared on
-  sign-out. Unlock decrypts only the newest page of the cache and fetches the delta; older pages come from the cache, then from
-  S1b, as the reader scrolls. Search and tags follow decision 10.
+- **S4** is done: the web keeps a ciphertext cache and the cursor in IndexedDB (`docs/ARCHITECTURE.md`, Security model 8), pages
+  its inbox as decision 10 says, and searches over opened pages (PLAN.md W6, done with it).
 - **Risk first:** FCM HTTP v1 needs an OAuth access token from a service-account JWT signed with RSA (RS256). Check that the crypto
   library signs RS256 on the server's platforms (macOS and Linux) before building S3; if it can't, decide between another library
   and a small signing step outside Kotlin/Native.

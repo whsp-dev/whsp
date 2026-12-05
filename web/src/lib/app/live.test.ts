@@ -1,42 +1,42 @@
 import { expect, test } from 'vitest';
 import {
 	backoffMs,
+	followFrame,
 	Heartbeat,
 	HEARTBEAT_INTERVAL_MS,
 	HEARTBEAT_TIMEOUT_MS,
 	liveUrl,
 	parseLiveEvent,
-	pingFrame,
-	subscribeFrame
+	pingFrame
 } from './live';
 
 test('each event type the relay sends is read and an unknown one is skipped', () => {
-	const message = { id: 'm1', topic_id: 't1', version: 1, ciphertext: 'c', created_at_ms: 5, priority: 4 };
+	const message = { id: 'm1', topic_id: 't1', version: 1, ciphertext: 'c', created_at_ms: 5, priority: 4, seq: 9 };
 	expect(parseLiveEvent(JSON.stringify({ type: 'message', ...message }))).toEqual({ type: 'message', message });
-	expect(parseLiveEvent('{"type":"removed","id":"m1","topic_id":"t1"}')).toEqual({
+	expect(parseLiveEvent('{"type":"removed","id":"m1","topic_id":"t1","seq":10}')).toEqual({
 		type: 'removed',
 		id: 'm1',
-		topic_id: 't1'
-	});
-	expect(parseLiveEvent('{"type":"synced","topic_id":"t1"}')).toEqual({ type: 'synced', topic_id: 't1' });
-	expect(parseLiveEvent('{"type":"error","topic_id":"t1","error":"unknown_topic","message":"x"}')).toEqual({
-		type: 'error',
 		topic_id: 't1',
-		error: 'unknown_topic'
+		seq: 10
 	});
+	expect(parseLiveEvent('{"type":"topic_removed","topic_id":"t1","seq":11}')).toEqual({
+		type: 'topic_removed',
+		topic_id: 't1',
+		seq: 11
+	});
+	expect(parseLiveEvent('{"type":"synced","seq":11}')).toEqual({ type: 'synced', seq: 11 });
 	expect(parseLiveEvent('{"type":"pong"}')).toEqual({ type: 'pong' });
 	expect(parseLiveEvent('{"type":"later","topic_id":"t1"}')).toBeNull();
 	expect(parseLiveEvent('{"type":"removed","id":1}')).toBeNull();
+	// Following the account, every change is numbered: one without its seq isn't one this connection sends.
+	expect(parseLiveEvent(JSON.stringify({ type: 'message', ...message, seq: undefined }))).toBeNull();
+	expect(parseLiveEvent('{"type":"synced","seq":-1}')).toBeNull();
 	expect(parseLiveEvent('[]')).toBeNull();
 	expect(parseLiveEvent('nope')).toBeNull();
 });
 
-test('the subscribe frame carries the token and the topic ids', () => {
-	expect(JSON.parse(subscribeFrame('whsp_tok_x', ['a', 'b']))).toEqual({
-		type: 'subscribe',
-		token: 'whsp_tok_x',
-		topic_ids: ['a', 'b']
-	});
+test('the subscribe frame carries the token and the cursor', () => {
+	expect(JSON.parse(followFrame('whsp_tok_x', 42))).toEqual({ type: 'subscribe', token: 'whsp_tok_x', since: 42 });
 });
 
 test('the ping frame is only its type', () => {

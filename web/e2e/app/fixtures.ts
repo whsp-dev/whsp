@@ -1,14 +1,23 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type APIRequestContext, type Page, type WebSocketRoute } from '@playwright/test';
+import {
+	test as base,
+	expect,
+	type APIRequestContext,
+	type Browser,
+	type Page,
+	type WebSocketRoute
+} from '@playwright/test';
 import {
 	decryptVaultJson,
 	deriveMasterKeys,
 	deriveTopicIdFromPublic,
 	generatePairingKeyPair,
 	openDeviceBundle,
+	seal,
 	unwrapVaultDataKey,
 	WhspProtocol,
 	type DeviceBundlePayload,
+	type NotificationInput,
 	type PairingKeyPair
 } from '../../src/lib/crypto';
 import { encodeBase64Url } from '../../src/lib/crypto/base64url';
@@ -27,10 +36,16 @@ export const test = base.extend({
 	// The server limits sign-ins and recoveries per client address, and trusts 127.0.0.1 to name the client (e2e/whsp-server.ts):
 	// a made-up address for each test gives each its own budget, however many run in parallel.
 	extraHTTPHeaders: async ({}, use) => {
-		const octet = () => Math.floor(Math.random() * 254) + 1;
-		await use({ 'x-forwarded-for': `10.${octet()}.${octet()}.${octet()}` });
+		await use({ 'x-forwarded-for': madeUpAddress() });
 	}
 });
+
+const octet = () => Math.floor(Math.random() * 254) + 1;
+
+/** A client address of its own, for the server's limits per address. */
+export function madeUpAddress(): string {
+	return `10.${octet()}.${octet()}.${octet()}`;
+}
 
 export { expect };
 
@@ -234,4 +249,98 @@ export async function controlLiveSocket(page: Page): Promise<LiveSocketControl> 
 			online = true;
 		}
 	};
+}
+
+/** A topic's keys as a script holding only the publish key has them. */
+export interface PublishKeys {
+	publishKey: string;
+	topicId: string;
+}
+
+/** What a script holding only the publish key does: seal here, post to the relay. [from] is the client address it posts as. */
+export async function publish(
+	request: APIRequestContext,
+	keys: PublishKeys,
+	payload: NotificationInput,
+	from?: string
+): Promise<{ id: string }> {
+	const response = await request.post(`/v1/topics/${keys.topicId}`, {
+		data: {
+			version: 1,
+			ciphertext: await seal(keys.publishKey, payload),
+			ttl_seconds: 3_600,
+			priority: payload.priority ?? 3
+		},
+		headers: from === undefined ? undefined : { 'x-forwarded-for': from }
+	});
+	expect(response.status()).toBe(202);
+	return (await response.json()) as { id: string };
+}
+
+/**
+ * Publishes [count] messages, oldest first, to [topics] in turn, each from its own address (publishing is limited per address).
+ * [payload] gives message [i]'s.
+ */
+export async function publishMany(
+	request: APIRequestContext,
+	topics: readonly PublishKeys[],
+	count: number,
+	payload: (i: number) => NotificationInput
+): Promise<void> {
+	const [a, b] = [octet(), octet()];
+	for (let i = 0; i < count; i++) {
+		const keys = topics[i % topics.length];
+		if (keys === undefined) throw new Error('no topic to publish to');
+		await publish(request, keys, payload(i), `10.${a}.${(b + Math.floor(i / 250)) % 255}.${(i % 250) + 1}`);
+	}
+}
+
+/** The same account signed in on a new device: another browser, with an empty cache. Close it when done. */
+export async function newDevice(browser: Browser, email: string): Promise<{ page: Page; close: () => Promise<void> }> {
+	const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = test.info().project.use;
+	const context = await browser.newContext({
+		viewport,
+		userAgent,
+		deviceScaleFactor,
+		isMobile,
+		hasTouch,
+		baseURL: APP_URL,
+		extraHTTPHeaders: { 'x-forwarded-for': madeUpAddress() }
+	});
+	const page = await context.newPage();
+	await page.goto('/app/sign-in');
+	await signIn(page, email, PASSWORD);
+	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+	return { page, close: () => context.close() };
+}
+
+/** Scrolls the page to its end. */
+export async function scrollToEnd(page: Page): Promise<void> {
+	await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+}
+
+/** What the browser keeps in IndexedDB: the databases by name, and the inbox cache's records. */
+export async function storedCache(
+	page: Page
+): Promise<{ databases: string[]; messages: Record<string, unknown>[]; meta: unknown[] }> {
+	return page.evaluate(async () => {
+		const databases = (await indexedDB.databases()).flatMap((d) => (d.name === undefined ? [] : [d.name]));
+		if (!databases.includes('whsp-cache')) return { databases, messages: [], meta: [] };
+		const db = await new Promise<IDBDatabase>((resolve, reject) => {
+			const request = indexedDB.open('whsp-cache');
+			request.onsuccess = () => resolve(request.result);
+			request.onerror = () => reject(new Error('open failed'));
+		});
+		const all = (store: string) =>
+			new Promise<unknown[]>((resolve, reject) => {
+				const request = db.transaction(store).objectStore(store).getAll();
+				request.onsuccess = () => resolve(request.result as unknown[]);
+				request.onerror = () => reject(new Error('read failed'));
+			});
+		try {
+			return { databases, messages: (await all('messages')) as Record<string, unknown>[], meta: await all('meta') };
+		} finally {
+			db.close();
+		}
+	});
 }

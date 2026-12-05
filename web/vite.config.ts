@@ -14,13 +14,22 @@ export default defineConfig({
 	},
 	test: {
 		projects: [
-			{ extends: true, test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] } },
 			{
-				// The crypto again in real browsers: Node's WebCrypto is not the one people run it in.
+				extends: true,
+				test: {
+					name: 'unit',
+					environment: 'node',
+					include: ['src/**/*.test.ts'],
+					exclude: ['src/**/*.browser.test.ts']
+				}
+			},
+			{
+				// The crypto again in real browsers: Node's WebCrypto is not the one people run it in. And what only a browser has, such
+				// as IndexedDB (`*.browser.test.ts`).
 				extends: true,
 				test: {
 					name: 'browser',
-					include: ['src/lib/crypto/**/*.test.ts'],
+					include: ['src/lib/crypto/**/*.test.ts', 'src/**/*.browser.test.ts'],
 					browser: {
 						enabled: true,
 						provider: playwright(),

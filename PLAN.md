@@ -23,11 +23,17 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 ### Web
 
 - [ ] **W5** `/docs`: running the CLI and a relay, the security model in plain words, linked from the landing.
-- [ ] **W6** The inbox opens every stored message (up to `200` per topic, `100` topics) on each load and reconnect. Page it
-  instead, never decrypting everything at once: the newest page (about 50) first, older pages as the reader scrolls (a **Load
-  older messages** button that presses itself when it scrolls into view), topic and priority filters paged by the server,
-  search carrying on through older pages with progress shown. The same rule as the app's; the server side and the cache are
-  `docs/MOBILE.md` decision 10, S1, S1b and S4.
+- [ ] **W11** A message of a topic the web's copy of the vault doesn't have means the vault changed (docs/PROTOCOL.md §3, Sync):
+  fetch the vault again. Today the inbox keeps its ciphertext and shows it once the topic reaches the vault by a save or a
+  reload.
+- [ ] **W12** A vault topic unregistered on another device before this browser's cache existed is named as gone only when the
+  inbox is filtered to it (`404 unknown_topic`): following the account, the server sends `topic_removed` only in a delta. A route
+  listing the account's topic ids would let the app compare them with the vault's on unlock.
+- [ ] **W13** Two tabs of one account each follow the socket and write the same IndexedDB cache. Writes are idempotent and floors
+  only go down, but a tab with an older cursor can write it back over a newer one (the next load replays a little more). Untested:
+  test it, or let one tab own the socket (a `BroadcastChannel` or Web Locks).
+- [ ] **W14** A search keeps every match's plaintext for as long as it runs: one that matches nearly everything holds the whole
+  history decrypted. Cap the matches it holds (release the oldest, as the list releases far pages) or stop at a limit and say so.
 - [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
   placeholders on the page.
 - [ ] **W10** The legal pages (`/privacy`, `/terms`, details in `web/src/lib/site/legal.ts`): the operator is named on request only

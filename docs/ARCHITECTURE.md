@@ -37,6 +37,12 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    or a new tab asks for the password again (a lock screen naming the account); the only things remembered are the email and the
    theme, which open nothing. Signing out forgets the email too and revokes the token on the server. The cost is a password prompt
    per tab and per reload; a token left behind by a closed tab is valid on the server but known to no one.
+   **The inbox's cache holds ciphertext only.** So a reload fetches only what changed, the web app keeps one IndexedDB database
+   (`whsp-cache`): each message exactly as the server sent it (`id`, `topic_id`, `version`, `ciphertext`, `created_at_ms`,
+   `priority`, `seq`), the sync cursor, and how far down each list is known to be complete. That's what the server itself holds
+   and shows this account, so a copied profile learns nothing the server couldn't tell it; without the password nothing in it
+   opens. Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
+   one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out.
 9. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
 
@@ -72,7 +78,8 @@ Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
   `CopyButton`, `KeyField`, `Panel` (a hairline frame with a dashed label strip; `active` lights the top rule, `footer` adds a
   strip below), the `ui/tabs` underline tabs, and the site's `Section` (a landing band: the app's width, a heading sized like
   `PageHeading`), `Tag` (a status label sized like the app's chips: works today, coming soon, planned; never a date) and
-  `CodeBlock` (commands after a `$` prompt in a `KeyField` box, copied without it).
+  `CodeBlock` (commands after a `$` prompt in a `KeyField` box, copied without it); the inbox's `Notice` (an alert's frame and tone, under `FormAlert` too), `EmptyState`, `LiveStatus`,
+  `FilterSelect` and `LoadOlder` (the end of a paged list).
 - The landing and the app share the header (logo, uppercase section links, outline buttons, the theme switch last), the
   `max-w-5xl px-4` width and the footer. Only the landing's hero is bigger than the app: its headline and lead, and `lg` buttons.
 - Buttons: the solid default `Button`, with an icon, submits a form and is the one main action in its area; `outline` is for

@@ -7,7 +7,8 @@ import { TOPIC_NAME_MAX, VaultEditError, type VaultEditProblem } from './vault';
 // status, never by the server's `message`, which is for people reading logs and may change.
 
 /** What the person was doing, which decides what a key that won't open means. */
-export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete' | 'delete-account';
+export type Doing =
+	'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete' | 'delete-account' | 'load';
 
 /** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
 export const NEWER_VAULT =

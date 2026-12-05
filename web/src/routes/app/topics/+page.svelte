@@ -9,6 +9,7 @@
 	import Busy from '$lib/components/app/Busy.svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import Notice from '$lib/components/app/Notice.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import TopicCard from '$lib/components/app/TopicCard.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -75,13 +76,7 @@
 		</div>
 
 		{#if !session.editable}
-			<p
-				class="flex items-start gap-2 border border-warning/60 bg-warning/10 px-3 py-2 font-sans text-sm text-fg"
-				data-testid="newer-vault"
-			>
-				<Info class="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.5} aria-hidden="true" />
-				<span>{NEWER_VAULT}</span>
-			</p>
+			<Notice tone="warning" icon={Info} data-testid="newer-vault">{NEWER_VAULT}</Notice>
 		{/if}
 
 		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null}>

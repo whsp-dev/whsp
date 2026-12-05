@@ -208,8 +208,12 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Message card | `app/MessageCard.svelte` | `message/MessageCard.kt` (with `PriorityLabel`, `MessageLinks`) | |
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5) |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
-| Form alert | `app/FormAlert.svelte` | `feedback/FormAlert.kt` with `AlertTone` | |
-| Empty state | Inline in `routes/app/+page.svelte` (`inbox-empty`) | `feedback/EmptyState.kt` | |
+| Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
+| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
+| Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
+| Live status | `app/LiveStatus.svelte` | None | The inbox's live dot; the app's inbox (A4) gets its twin |
+| Filter select | `app/FilterSelect.svelte` | None | A labelled native `select` above a list, its own chevron |
+| Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |
 | Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
@@ -223,7 +227,8 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 
 ## Findings for the owner
 
-Where the shipped web disagrees with itself or with this file. None is fixed here; each is for W9 (the web side of the inventory).
+Where the shipped web disagrees with itself or with this file. Each open one is for W9 (the web side of the inventory); W6 (the
+paged inbox) resolved 5, 6, 11 and 12.
 The app matches each component's web twin as it is today.
 
 1. **Two focus rings.** Fields, tabs, links and toggles use `ring-1 ring-phosphor` (13 places); buttons use shadcn's `ring-3
@@ -236,10 +241,10 @@ The app matches each component's web twin as it is today.
 4. **Three chip looks.** The site's `Tag` (`text-fg-muted`), a message's topic chip (`text-fg`) and a message's tags (`bg-elevated
    text-fg-muted`) share their box but not their colours, and only the first is a component. The app has one `Tag` with tones;
    the web could too.
-5. **Alerts copied inline.** The inbox repeats `FormAlert`'s classes for its "refused the live connection" notice, and has a
-   warning version (`border-warning/60 bg-warning/10`) and a dashed reconnecting banner that aren't components.
-6. **Empty states aren't a component.** The inbox's three empty blocks differ: `gap-2` or `gap-3`, a `<p>` or a `grid`, a
-   `pre` with its own classes for the command (`bg-canvas`, `overflow-x-auto`) where the site's `CodeBlock` wraps instead.
+5. **Alerts copied inline.** Resolved in W6: `Notice` holds the alert's frame and tones (danger, warning, dashed for
+   reconnecting); `FormAlert` and the inbox's banners are built on it.
+6. **Empty states aren't a component.** Resolved in W6: `EmptyState` (a title, a sentence, the command in a `pre`). Its
+   command still scrolls where the site's `CodeBlock` wraps.
 7. **Section labels vs field labels.** Capitalised labels use `tracking-widest` (12 places); field labels use `tracking-wide
    font-medium`. Fine as two styles, but neither is a component: `overline` in the app.
 8. **Spacing from the breakpoint.** `Panel` is `p-4 sm:p-5` and headings `text-2xl sm:text-3xl`; the app takes the phone's values.
@@ -248,5 +253,5 @@ The app matches each component's web twin as it is today.
    each component. `tokens.json` now has `accentWidth` (`--accent-width`), which nothing on the web reads yet.
 10. **No switch.** The web has no on/off control; the app's `Toggle` is new. If the web gets one (notification settings), it
     should match.
-11. **The `select` in the inbox filter** is styled inline (`h-8 border-hairline-strong bg-subtle`), not a component.
-12. **The live dot** lives only in the inbox page; it should be a component (`LiveStatus`) before the app's inbox (A4) copies it.
+11. **The `select` in the inbox filter** Resolved in W6: `FilterSelect`, a native `select` with its own chevron.
+12. **The live dot** Resolved in W6: `LiveStatus`, ready for the app's inbox (A4) to copy.

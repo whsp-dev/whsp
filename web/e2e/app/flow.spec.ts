@@ -2,15 +2,20 @@ import { readFile } from 'node:fs/promises';
 import { deriveTopicIdFromPublic, open, seal } from '../../src/lib/crypto';
 import {
 	addTopic,
+	inboxMessage,
+	openInbox,
 	openTopics,
 	confirmRecoveryKey,
 	expect,
 	PASSWORD,
+	publish,
 	signIn,
 	signOut,
 	signUp,
+	storedCache,
 	test,
 	topic,
+	topicKeys,
 	uniqueEmail,
 	unlock,
 	upgradeVault
@@ -78,27 +83,45 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	expect(errors).toEqual([]);
 });
 
-test('a reload locks the vault and nothing secret is left in storage', async ({ page }) => {
+test('a reload locks the vault and nothing secret is left in storage', async ({ page, request }) => {
 	const { email } = await signUp(page);
 	await addTopic(page, 'deploys');
-	const stored = await page.evaluate(async () => ({
+	const keys = await topicKeys(page, 'deploys');
+	await publish(request, keys, { title: 'Release', body: 'shipped the secret plan' });
+	await openInbox(page);
+	await expect(inboxMessage(page, 'Release')).toBeVisible();
+	const stored = await page.evaluate(() => ({
 		local: JSON.stringify(Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]))),
 		session: JSON.stringify(Object.fromEntries(Object.keys(sessionStorage).map((k) => [k, sessionStorage.getItem(k)]))),
-		databases: (await indexedDB.databases()).length,
 		cookies: document.cookie
 	}));
-	expect(stored).toEqual({ local: JSON.stringify({ 'whsp.email': email }), session: '{}', databases: 0, cookies: '' });
+	expect(stored).toEqual({ local: JSON.stringify({ 'whsp.email': email }), session: '{}', cookies: '' });
+
+	// The one database is the inbox's cache: each message as the server sent it, and the cursor. Nothing in it opens anything.
+	await expect.poll(async () => (await storedCache(page)).messages.length).toBe(1);
+	const cache = await storedCache(page);
+	expect(cache.databases).toEqual(['whsp-cache']);
+	expect(cache.messages.map((m) => Object.keys(m).sort())).toEqual([
+		['ciphertext', 'created_at_ms', 'id', 'priority', 'seq', 'topic_id', 'version']
+	]);
+	expect(cache.meta).toEqual([{ account_id: expect.any(String), cursor: 1, floors: { '*:1': 0 } }]);
+	const written = JSON.stringify(cache);
+	for (const secret of ['whsp_tok_', 'whsp_sec_', 'whsp_pub_', PASSWORD, email, 'Release', 'secret plan'])
+		expect(written).not.toContain(secret);
 
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
 	await expect(page.getByTestId('locked-email')).toHaveText(email);
 	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Unlock' }).click();
+	await expect(inboxMessage(page, 'Release')).toBeVisible();
 	await openTopics(page);
 	await expect(topic(page, 'deploys')).toBeVisible();
 
+	// Signing out forgets the email and deletes the cache.
 	await signOut(page);
 	expect(await page.evaluate(() => localStorage.length)).toBe(0);
+	expect((await storedCache(page)).databases).toEqual([]);
 });
 
 test('a locked vault can be left for another account', async ({ page }) => {
@@ -228,11 +251,11 @@ test('a topic made here takes messages sealed with its publish key until it is d
 	const topicId = await deriveTopicIdFromPublic(publishKey);
 
 	// What a script given only the publish key does: seal here, post to the relay, no session.
-	const publish = async () =>
+	const post = async () =>
 		request.post(`/v1/topics/${topicId}`, {
 			data: { version: 1, ciphertext: await seal(publishKey, { body: 'backup finished' }) }
 		});
-	expect((await publish()).status()).toBe(202);
+	expect((await post()).status()).toBe(202);
 	const stored = (await (await request.get(`/v1/topics/${topicId}/messages`)).json()) as { ciphertext: string }[];
 	expect(stored).toHaveLength(1);
 	expect((await open(secretKey, topicId, stored[0]?.ciphertext ?? '')).body).toBe('backup finished');
@@ -240,7 +263,7 @@ test('a topic made here takes messages sealed with its publish key until it is d
 	await card.getByRole('button', { name: 'Delete alerts' }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete topic' }).click();
 	await expect(card).toHaveCount(0);
-	const refused = await publish();
+	const refused = await post();
 	expect(refused.status()).toBe(404);
 	expect(((await refused.json()) as { error: string }).error).toBe('unknown_topic');
 });

@@ -1,15 +1,16 @@
-import { obj, relayMessage, str, type RelayMessage } from '$lib/api/client';
+import { numberedMessage, obj, seq, str, type NumberedMessage } from '$lib/api/client';
 
-// The account connection, `WS /v1/account/ws` (docs/PROTOCOL.md §3, Live events): one socket for every topic of the account. The
-// client sends `subscribe` with its token and topic ids; the relay replays each topic's stored messages, says `synced`, then sends
-// each new message and each removal as it happens. The relay is the only authority on what exists: the app shows what it was sent
-// and drops what it is told is gone, and keeps no timers of its own beyond the heartbeat that tells a live connection from a dead one.
+// The account connection, `WS /v1/account/ws` (docs/PROTOCOL.md §3, Live events and Sync), following the whole account from a
+// cursor: the client sends `subscribe` with its token and `since`; the relay replays every change after it, says `synced`, then
+// sends each change as it happens, each numbered with its `seq`. The relay is the only authority on what exists: the app shows what
+// it was sent and drops what it is told is gone, and keeps no timers of its own beyond the heartbeat that tells a live connection
+// from a dead one.
 
 export type LiveEvent =
-	| { type: 'message'; message: RelayMessage }
-	| { type: 'removed'; id: string; topic_id: string }
-	| { type: 'synced'; topic_id: string }
-	| { type: 'error'; topic_id: string; error: string }
+	| { type: 'message'; message: NumberedMessage }
+	| { type: 'removed'; id: string; topic_id: string; seq: number }
+	| { type: 'topic_removed'; topic_id: string; seq: number }
+	| { type: 'synced'; seq: number }
 	| { type: 'pong' };
 
 /** The event a text frame carries; null for a frame that isn't JSON, or a `type` this version doesn't know (skipped, not fatal). */
@@ -18,13 +19,13 @@ export function parseLiveEvent(text: string): LiveEvent | null {
 		const o = obj(JSON.parse(text));
 		switch (o.type) {
 			case 'message':
-				return { type: 'message', message: relayMessage(o) };
+				return { type: 'message', message: numberedMessage(o) };
 			case 'removed':
-				return { type: 'removed', id: str(o, 'id'), topic_id: str(o, 'topic_id') };
+				return { type: 'removed', id: str(o, 'id'), topic_id: str(o, 'topic_id'), seq: seq(o, 'seq') };
+			case 'topic_removed':
+				return { type: 'topic_removed', topic_id: str(o, 'topic_id'), seq: seq(o, 'seq') };
 			case 'synced':
-				return { type: 'synced', topic_id: str(o, 'topic_id') };
-			case 'error':
-				return { type: 'error', topic_id: str(o, 'topic_id'), error: str(o, 'error') };
+				return { type: 'synced', seq: seq(o, 'seq') };
 			case 'pong':
 				return { type: 'pong' };
 			default:
@@ -35,9 +36,9 @@ export function parseLiveEvent(text: string): LiveEvent | null {
 	}
 }
 
-/** Follow these topics. Sending a topic again reloads it (its stored messages, then `synced`). */
-export function subscribeFrame(token: string, topicIds: readonly string[]): string {
-	return JSON.stringify({ type: 'subscribe', token, topic_ids: topicIds });
+/** Follow the whole account from [since], the cursor of the last change applied (`0` for an account with none). */
+export function followFrame(token: string, since: number): string {
+	return JSON.stringify({ type: 'subscribe', token, since });
 }
 
 /** The heartbeat: the relay answers it with `pong`, after whatever it already had waiting for this connection. */

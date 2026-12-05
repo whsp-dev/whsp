@@ -1,273 +1,134 @@
 import { expect, test } from 'vitest';
-import type { RelayMessage } from '$lib/api/client';
-import { generateTopicKeyPair, seal, type TopicKeyPair } from '$lib/crypto';
-import { Inbox } from './inbox.svelte';
-import type { LiveHandlers } from './live';
+import { ApiError } from '$lib/api/client';
+import { generateTopicKeyPair } from '$lib/crypto';
+import { EVERYTHING, MemoryCache } from './cache';
+import { PAGE_SIZE, type InboxEvent } from './inbox.svelte';
+import { FakeRelay, harness, idle, messageEvent } from './inboxTestSupport';
 
-// The inbox against a fake account socket: what the relay would send, frame by frame, with the real crypto opening each message.
+// The inbox against a fake relay: history pages as the server answers them and the account socket played frame by frame. The
+// inbox only ever moves ciphertext: it writes what the relay sends to the cache and tells the lists, which open it.
 
-/** One connection the inbox opened: what it sent, and a way to play the relay's side. */
-class FakeSocket {
-	readonly sent: unknown[] = [];
-	closed = false;
-
-	constructor(readonly handlers: LiveHandlers) {}
-
-	send(text: string) {
-		this.sent.push(JSON.parse(text));
-	}
-
-	close() {
-		this.closed = true;
-	}
-
-	event(event: object) {
-		this.handlers.message(JSON.stringify(event));
-	}
+function heard(events: InboxEvent[]) {
+	return events.map((e) =>
+		e.type === 'added'
+			? `added ${e.messages.map((m) => m.id).join(' ')}`
+			: e.type === 'removed'
+				? `removed ${[...e.ids].join(' ')}${[...e.topics.keys()].map((t) => ` topic ${t}`).join('')}`
+				: 'reset'
+	);
 }
 
-interface Timer {
-	ms: number;
-	run: () => void;
-	cancelled: boolean;
-	ran: boolean;
-}
-
-/**
- * An inbox whose connections are fake and whose timers run when the test says: [waits] are the waits before reconnecting, which
- * start while it is `reconnecting`, and [beats] the heartbeat's, which start while it is `live`. [clock] is its time.
- */
-function harness() {
-	const sockets: FakeSocket[] = [];
-	const waits: Timer[] = [];
-	const beats: Timer[] = [];
-	const clock = { now: 0 };
-	let ended = 0;
-	const inbox: Inbox = new Inbox({
-		connect: (handlers) => {
-			const socket = new FakeSocket(handlers);
-			sockets.push(socket);
-			return socket;
-		},
-		schedule: (run, ms) => {
-			const timer: Timer = {
-				ms,
-				run: () => {
-					timer.ran = true;
-					run();
-				},
-				cancelled: false,
-				ran: false
-			};
-			(inbox.status === 'reconnecting' ? waits : beats).push(timer);
-			return () => (timer.cancelled = true);
-		},
-		now: () => clock.now,
-		random: () => 0.5,
-		onSessionEnded: () => ended++
-	});
-	return {
-		inbox,
-		sockets,
-		waits,
-		beats,
-		clock,
-		/** The heartbeat timers still to run, by how long each waits. */
-		pendingBeats: () => beats.filter((t) => !t.cancelled && !t.ran).map((t) => t.ms),
-		/** Runs the heartbeat timer waiting [ms]: the next ping, or the deadline for an answer to the last one. */
-		beat: (ms: number) => {
-			const timer = beats.find((t) => !t.cancelled && !t.ran && t.ms === ms);
-			if (timer === undefined) throw new Error(`no heartbeat timer of ${String(ms)} ms`);
-			timer.run();
-		},
-		ended: () => ended,
-		last: () => {
-			const socket = sockets.at(-1);
-			if (socket === undefined) throw new Error('no socket yet');
-			return socket;
-		}
-	};
-}
-
-let time = 1_800_000_000_000;
-
-async function message(keys: TopicKeyPair, body: string, id = `m${time}`): Promise<RelayMessage & { type: 'message' }> {
-	return {
-		type: 'message',
-		id,
-		topic_id: keys.topicId,
-		version: 1,
-		ciphertext: await seal(keys.publicKey, { body, title: null }),
-		created_at_ms: time++,
-		priority: 3
-	};
-}
-
-const topic = (keys: TopicKeyPair) => ({ topic_id: keys.topicId, private_key: keys.privateKey });
-
-function bodies(inbox: Inbox): string[] {
-	return inbox.messages.map((m) => m.payload.body);
-}
-
-test('the inbox subscribes every topic and shows what each replays newest first once synced', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	const b = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a), topic(b)]);
-	expect(inbox.status).toBe('connecting');
-	last().handlers.open();
-	expect(inbox.status).toBe('live');
-	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', topic_ids: [a.topicId, b.topicId] }]);
-
-	last().event(await message(a, 'first'));
-	last().event(await message(b, 'second'));
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['first']);
-	expect(inbox.loaded).toBe(false);
-
-	last().event({ type: 'synced', topic_id: b.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['second', 'first']);
-	expect(inbox.loaded).toBe(true);
-});
-
-test('live messages arrive and a removal takes exactly that message away', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	const kept = await message(a, 'kept');
-	last().event(kept);
-	last().event({ type: 'synced', topic_id: a.topicId });
-	const gone = await message(a, 'gone');
-	last().event(gone);
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['gone', 'kept']);
-
-	last().event({ type: 'removed', id: gone.id, topic_id: a.topicId });
-	last().event({ type: 'removed', id: 'never-seen', topic_id: a.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['kept']);
-});
-
-test('a removal right behind its message is not overtaken while the message opens', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event({ type: 'synced', topic_id: a.topicId });
-	const brief = await message(a, 'brief');
-	last().event(brief);
-	last().event({ type: 'removed', id: brief.id, topic_id: a.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual([]);
-});
-
-test('a dropped connection reconnects after a wait and reloads so what went meanwhile disappears', async () => {
-	const { inbox, sockets, waits, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	const stays = await message(a, 'stays');
-	const deletedOffline = await message(a, 'deleted while offline');
-	last().event(stays);
-	last().event(deletedOffline);
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-
-	last().handlers.close(1006, '');
-	expect(inbox.status).toBe('reconnecting');
-	expect(waits.map((w) => w.ms)).toEqual([1000]);
-	// Until the reload, the list stays as it was: nothing flickers.
-	expect(bodies(inbox)).toEqual(['deleted while offline', 'stays']);
-
-	waits[0]?.run();
-	expect(sockets).toHaveLength(2);
-	last().handlers.open();
-	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', topic_ids: [a.topicId] }]);
-	const arrivedOffline = await message(a, 'sent while offline');
-	last().event(stays);
-	last().event(arrivedOffline);
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['deleted while offline', 'stays']);
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['sent while offline', 'stays']);
-	expect(inbox.status).toBe('live');
-});
-
-test('each failed reconnect waits longer up to thirty seconds and a sync starts over', async () => {
-	const { inbox, waits, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	for (let i = 0; i < 7; i++) {
-		last().handlers.close(1006, '');
-		waits.at(-1)?.run();
-	}
-	expect(waits.map((w) => w.ms)).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000]);
-
-	last().handlers.open();
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	last().handlers.close(1006, '');
-	expect(waits.at(-1)?.ms).toBe(1000);
-});
-
-test('retry now skips the wait', async () => {
-	const { inbox, sockets, waits, last } = harness();
-	inbox.start('whsp_tok_x', [topic(await generateTopicKeyPair())]);
-	last().handlers.close(1006, '');
-	inbox.retryNow();
-	expect(waits[0]?.cancelled).toBe(true);
-	expect(sockets).toHaveLength(2);
-	expect(inbox.status).toBe('reconnecting');
-	last().handlers.open();
-	expect(inbox.status).toBe('live');
-});
-
-test('a connection that stops answering the heartbeat is dropped and reconnected', async () => {
+test('a first start reads only the newest page then follows the account from its cursor', async () => {
 	const keys = await generateTopicKeyPair();
-	const { inbox, sockets, waits, pendingBeats, beat, last } = harness();
-	inbox.start('whsp_tok_x', [topic(keys)]);
-	last().handlers.open();
-	last().event(await message(keys, 'shown'));
-	last().event({ type: 'synced', topic_id: keys.topicId });
-	await inbox.settled();
-	expect(pendingBeats()).toEqual([30_000]);
+	const relay = new FakeRelay();
+	for (let i = 0; i < PAGE_SIZE + 10; i++) await relay.publish(keys, { body: `n${String(i)}` });
+	const { inbox, connect, cache } = harness(relay);
+	const events: InboxEvent[] = [];
+	inbox.listen((e) => events.push(e));
 
-	// Answered: a pong (or any frame) clears the wait for one.
-	beat(30_000);
-	expect(last().sent.at(-1)).toEqual({ type: 'ping' });
-	expect(pendingBeats()).toEqual([30_000, 10_000]);
-	last().event({ type: 'pong' });
-	expect(pendingBeats()).toEqual([30_000]);
-
-	// Unanswered: the connection is dead though it never closed, and goes the way of any drop, the list kept until the reload.
-	const quiet = last();
-	beat(30_000);
-	beat(10_000);
-	expect(quiet.closed).toBe(true);
-	expect(inbox.status).toBe('reconnecting');
-	expect(waits.map((w) => w.ms)).toEqual([1000]);
-	expect(pendingBeats()).toEqual([]);
-	expect(bodies(inbox)).toEqual(['shown']);
-	quiet.event(await message(keys, 'from the dead connection'));
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['shown']);
-
-	waits[0]?.run();
-	expect(sockets).toHaveLength(2);
-	last().handlers.open();
-	expect(inbox.status).toBe('live');
-	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', topic_ids: [keys.topicId] }]);
-	expect(pendingBeats()).toEqual([30_000]);
+	const socket = await connect('whsp_tok_x', 'acct-1', [keys.topicId]);
+	expect(relay.asked).toEqual([{ before: null, limit: PAGE_SIZE, topic: null, minPriority: 1 }]);
+	expect(socket.sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: relay.seq }]);
+	expect(inbox.ready).toBe(true);
+	expect(heard(events)).toEqual(['reset']);
+	// The newest page is cached and known to be complete down to its oldest message; nothing older was fetched.
+	const page = await cache.page(EVERYTHING, null, 100);
+	expect(page.messages).toHaveLength(PAGE_SIZE);
+	expect(page.floor).toBe(11);
+	expect(await cache.open('acct-1')).toBe(relay.seq);
 });
 
-test('waking checks a live connection that has been quiet and retries a dropped one now', async () => {
-	const { inbox, sockets, waits, pendingBeats, clock, last } = harness();
-	inbox.start('whsp_tok_x', [topic(await generateTopicKeyPair())]);
+test('a start with a cache asks the server for nothing and follows from the saved cursor', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	await relay.publish(keys, { body: 'stored' });
+	const cache = new MemoryCache();
+	const first = harness(relay, cache);
+	await first.connect();
+	await first.replay();
+	first.inbox.stop();
+
+	await relay.publish(keys, { body: 'while away' });
+	const again = harness(relay, cache);
+	const socket = await again.connect();
+	expect(relay.asked).toHaveLength(1);
+	expect(socket.sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: 1 }]);
+});
+
+test('the replay is cached with its cursor and told at synced and live changes one by one', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const kept = await relay.publish(keys, { body: 'kept' });
+	const doomed = await relay.publish(keys, { body: 'doomed' });
+	const { inbox, connect, replay, cache, last } = harness(relay);
+	await connect();
+	const events: InboxEvent[] = [];
+	inbox.listen((e) => events.push(e));
+
+	const later = await relay.publish(keys, { body: 'later' });
+	await replay(messageEvent(later), relay.remove(doomed.id));
+	expect(heard(events)).toEqual([`removed ${doomed.id}`, `added ${later.id}`]);
+	expect(inbox.loaded).toBe(true);
+	expect(await cache.open('acct-1')).toBe(relay.seq);
+	expect((await cache.page(EVERYTHING, null, 50)).messages.map((m) => m.id)).toEqual([later.id, kept.id]);
+
+	const live = await relay.publish(keys, { body: 'live' });
+	last().event(messageEvent(live));
+	await inbox.settled();
+	expect(heard(events).at(-1)).toBe(`added ${live.id}`);
+	expect(await cache.open('acct-1')).toBe(live.seq);
+});
+
+test('only what arrives after the first replay is new and looking at the inbox clears it', async () => {
+	const keys = await generateTopicKeyPair();
+	const { inbox, relay, connect, replay, last, waits } = harness();
+	await connect();
+	const replayed = await relay.publish(keys, { body: 'stored while closed' });
+	await replay(messageEvent(replayed));
+	expect(inbox.unseen.size).toBe(0);
+
+	const live = await relay.publish(keys, { body: 'live' });
+	last().event(messageEvent(live));
+	await inbox.settled();
+	expect([...inbox.unseen]).toEqual([[live.id, keys.topicId]]);
+
+	// A reconnect's replay arrived while it was down: new too. A removal takes one back out.
+	last().handlers.close(1006, '');
+	const meanwhile = await relay.publish(keys, { body: 'meanwhile' });
+	waits[0]?.run();
 	last().handlers.open();
+	await replay(messageEvent(meanwhile), relay.remove(live.id));
+	expect([...inbox.unseen.keys()]).toEqual([meanwhile.id]);
+	inbox.markSeen();
+	expect(inbox.unseen.size).toBe(0);
+});
+
+test('a dropped connection waits longer each time and resumes from the cursor', async () => {
+	const keys = await generateTopicKeyPair();
+	const { inbox, relay, connect, replay, last, waits, sockets } = harness();
+	await connect();
+	const one = await relay.publish(keys, { body: 'one' });
+	await replay(messageEvent(one));
+
+	last().handlers.close(1006, '');
+	expect(inbox.status).toBe('reconnecting');
+	waits[0]?.run();
+	last().handlers.close(1006, '');
+	waits[1]?.run();
+	expect(waits.map((w) => w.ms)).toEqual([1000, 2000]);
+	last().handlers.open();
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: one.seq }]);
+	await replay();
+	expect(inbox.status).toBe('live');
+	expect(sockets).toHaveLength(3);
+	// A sync resets the wait.
+	last().handlers.close(1006, '');
+	expect(waits.map((w) => w.ms)).toEqual([1000, 2000, 1000]);
+});
+
+test('retry now skips the wait and waking checks a quiet connection', async () => {
+	const { inbox, connect, last, waits, sockets, clock, pendingBeats } = harness();
+	await connect();
 	clock.now = 9_999;
 	inbox.wake();
 	expect(last().sent.map((f) => (f as { type: string }).type)).toEqual(['subscribe']);
@@ -277,172 +138,229 @@ test('waking checks a live connection that has been quiet and retries a dropped 
 	expect(pendingBeats()).toEqual([30_000, 10_000]);
 
 	last().handlers.close(1006, '');
-	inbox.wake();
+	inbox.retryNow();
 	expect(waits[0]?.cancelled).toBe(true);
 	expect(sockets).toHaveLength(2);
 });
 
+test('a connection that stops answering the heartbeat is dropped and reconnected from its cursor', async () => {
+	const keys = await generateTopicKeyPair();
+	const { inbox, relay, connect, replay, last, waits, beat, pendingBeats } = harness();
+	await connect();
+	await replay();
+	expect(pendingBeats()).toEqual([30_000]);
+
+	beat(30_000);
+	expect(last().sent.at(-1)).toEqual({ type: 'ping' });
+	last().event({ type: 'pong' });
+	expect(pendingBeats()).toEqual([30_000]);
+
+	const quiet = last();
+	beat(30_000);
+	beat(10_000);
+	expect(quiet.closed).toBe(true);
+	expect(inbox.status).toBe('reconnecting');
+	// What the dead connection still says is ignored: the next one replays it.
+	quiet.event(messageEvent(await relay.publish(keys, { body: 'late' })));
+	await inbox.settled();
+	waits[0]?.run();
+	last().handlers.open();
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: 0 }]);
+});
+
+test('an expired cursor drops the cache and starts over from the newest page', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const old = await relay.publish(keys, { body: 'old' });
+	const { inbox, connect, replay, last, cache, sockets } = harness(relay);
+	await connect();
+	await replay();
+	const events: InboxEvent[] = [];
+	inbox.listen((e) => events.push(e));
+
+	relay.remove(old.id);
+	const fresh = await relay.publish(keys, { body: 'fresh' });
+	last().handlers.close(1008, 'cursor_expired');
+	await idle();
+	expect(relay.asked).toHaveLength(2);
+	expect(heard(events)).toEqual(['reset']);
+	expect((await cache.page(EVERYTHING, null, 50)).messages.map((m) => m.id)).toEqual([fresh.id]);
+	expect(sockets).toHaveLength(2);
+	last().handlers.open();
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: relay.seq }]);
+});
+
 test('a refused token ends the session and a refused frame stops retrying', async () => {
 	const ended = harness();
-	ended.inbox.start('whsp_tok_revoked', [topic(await generateTopicKeyPair())]);
-	ended.last().handlers.open();
+	await ended.connect();
 	ended.last().handlers.close(1008, 'invalid_token');
 	expect(ended.ended()).toBe(1);
 	expect(ended.inbox.status).toBe('idle');
 	expect(ended.waits).toEqual([]);
 
 	const refused = harness();
-	refused.inbox.start('whsp_tok_x', [topic(await generateTopicKeyPair())]);
+	await refused.connect();
 	refused.last().handlers.close(1008, 'bad_request');
 	expect(refused.inbox.status).toBe('failed');
 	expect(refused.inbox.failure).toBe('bad_request');
 	expect(refused.waits).toEqual([]);
 });
 
-test('a topic added later is subscribed on its own and one removed leaves the list', async () => {
-	const { inbox, last } = harness();
+test('a first page refused for the token ends the session and one that fails is tried again', async () => {
+	const relay = new FakeRelay();
+	relay.failNext = new ApiError(401, 'invalid_token', 'gone');
+	const ended = harness(relay);
+	ended.inbox.start('whsp_tok_x', 'acct-1', []);
+	await idle();
+	expect(ended.ended()).toBe(1);
+
+	const flaky = new FakeRelay();
+	flaky.failNext = new ApiError(0, 'unreachable', 'down');
+	const retried = harness(flaky);
+	retried.inbox.start('whsp_tok_x', 'acct-1', []);
+	await idle();
+	expect(retried.inbox.status).toBe('reconnecting');
+	expect(retried.sockets).toHaveLength(0);
+	retried.waits[0]?.run();
+	await idle();
+	expect(retried.sockets).toHaveLength(1);
+	expect(flaky.asked).toHaveLength(2);
+});
+
+test('a topic that leaves the account while in the vault is named and comes back with a message', async () => {
+	const keys = await generateTopicKeyPair();
+	const { inbox, relay, connect, replay, last } = harness();
+	await connect('whsp_tok_x', 'acct-1', [keys.topicId, 'other']);
+	const one = await relay.publish(keys, { body: 'one' });
+	await replay(messageEvent(one));
+	const events: InboxEvent[] = [];
+	inbox.listen((e) => events.push(e));
+
+	last().event({ type: 'topic_removed', topic_id: keys.topicId, seq: ++relay.seq });
+	last().event({ type: 'topic_removed', topic_id: 'not-in-the-vault', seq: ++relay.seq });
+	await inbox.settled();
+	expect([...inbox.refusedTopics]).toEqual([keys.topicId]);
+	expect(heard(events)).toEqual([`removed  topic ${keys.topicId}`, 'removed  topic not-in-the-vault']);
+	expect(inbox.isGone(one.id, one.topic_id, one.seq)).toBe(true);
+
+	last().event(messageEvent(await relay.publish(keys, { body: 'registered again' })));
+	await inbox.settled();
+	expect(inbox.refusedTopics.size).toBe(0);
+	inbox.setTopics(['other']);
+	expect(inbox.refusedTopics.size).toBe(0);
+});
+
+test('a topic page the server refuses as unknown names the topic', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	// More than a page, so the cache isn't the whole history and the topic's page goes to the server.
+	for (let i = 0; i < PAGE_SIZE + 5; i++) await relay.publish(keys, { body: `n${String(i)}` });
+	const { inbox, connect } = harness(relay);
+	await connect('whsp_tok_x', 'acct-1', ['gone-elsewhere']);
+	relay.failNext = new ApiError(404, 'unknown_topic', 'no such topic');
+	const refused = await inbox.page({ topic: 'gone-elsewhere', minPriority: 1 }, null).catch((e: unknown) => e);
+	expect((refused as ApiError).code).toBe('unknown_topic');
+	expect([...inbox.refusedTopics]).toEqual(['gone-elsewhere']);
+});
+
+test('a page comes from the cache then from the server below what is known and is cached for next time', async () => {
 	const a = await generateTopicKeyPair();
 	const b = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event(await message(a, 'from a'));
-	last().event({ type: 'synced', topic_id: a.topicId });
+	const relay = new FakeRelay();
+	for (let i = 0; i < 120; i++) await relay.publish(i % 2 === 0 ? a : b, { body: `n${String(i)}` });
+	const { inbox, connect } = harness(relay);
+	await connect();
 
-	inbox.start('whsp_tok_x', [topic(a), topic(b)]);
-	expect(last().sent.at(-1)).toEqual({ type: 'subscribe', token: 'whsp_tok_x', topic_ids: [b.topicId] });
-	last().event(await message(b, 'from b'));
-	last().event({ type: 'synced', topic_id: b.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['from b', 'from a']);
+	const first = await inbox.page(EVERYTHING, null);
+	expect(first.messages.map((m) => m.seq)).toEqual(range(120, 71));
+	expect(first.more).toBe(true);
+	expect(relay.asked).toHaveLength(1);
 
-	inbox.setTopics([topic(b)]);
-	expect(bodies(inbox)).toEqual(['from b']);
+	const second = await inbox.page(EVERYTHING, 71);
+	expect(second.messages.map((m) => m.seq)).toEqual(range(70, 21));
+	expect(relay.asked.at(-1)).toEqual({ before: 71, limit: PAGE_SIZE, topic: null, minPriority: 1 });
+
+	// Read once, it comes from the cache.
+	await inbox.page(EVERYTHING, 71);
+	expect(relay.asked).toHaveLength(2);
+
+	const last = await inbox.page(EVERYTHING, 21);
+	expect(last.messages.map((m) => m.seq)).toEqual(range(20, 1));
+	expect(last.more).toBe(false);
+	expect(await inbox.page(EVERYTHING, 1)).toEqual({ messages: [], more: false });
+	expect(relay.asked).toHaveLength(3);
 });
 
-test('a topic the relay refuses is dropped and named', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event(await message(a, 'old'));
-	last().event({ type: 'synced', topic_id: a.topicId });
-	last().event({ type: 'error', topic_id: a.topicId, error: 'unknown_topic', message: 'gone' });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual([]);
-	expect([...inbox.refusedTopics]).toEqual([[a.topicId, 'unknown_topic']]);
-});
-
-test('a message its key cannot open and a frame of an unknown type are skipped', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	const other = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event({ ...(await message(other, 'sealed to another key')), topic_id: a.topicId });
-	last().event({ type: 'something_newer', topic_id: a.topicId });
-	last().handlers.message('not json');
-	last().event(await message(a, 'readable'));
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	expect(bodies(inbox)).toEqual(['readable']);
-});
-
-test('stopping closes the connection and forgets every message', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event(await message(a, 'secret'));
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	const socket = last();
-	inbox.stop();
-	expect(socket.closed).toBe(true);
-	expect(inbox.messages).toEqual([]);
-	// A late frame from the closed connection changes nothing.
-	socket.event(await message(a, 'late'));
-	await inbox.settled();
-	expect(inbox.messages).toEqual([]);
-});
-
-test('a message gone from the relay outside the connection leaves the list', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	const sent = await message(a, 'already deleted');
-	last().event(sent);
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	inbox.gone(a.topicId, sent.id);
-	expect(inbox.messages).toEqual([]);
-});
-
-test('only what arrives after the first load is new and looking at the inbox clears it', async () => {
-	const { inbox, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event(await message(a, 'stored before'));
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	expect(inbox.unseen.size).toBe(0);
-
-	const first = await message(a, 'first new');
-	const second = await message(a, 'second new');
-	last().event(first);
-	last().event(second);
-	await inbox.settled();
-	expect([...inbox.unseen].sort()).toEqual([first.id, second.id].sort());
-
-	last().event({ type: 'removed', id: first.id, topic_id: a.topicId });
-	await inbox.settled();
-	expect([...inbox.unseen]).toEqual([second.id]);
-
-	inbox.markSeen();
-	expect(inbox.unseen.size).toBe(0);
-	last().event(await message(a, 'after looking'));
-	await inbox.settled();
-	expect(inbox.unseen.size).toBe(1);
-});
-
-test('what a reconnect finds is new but what was already shown is not', async () => {
-	const { inbox, waits, last } = harness();
-	const a = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	const old = await message(a, 'old');
-	last().event(old);
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-
-	last().handlers.close(1006, '');
-	waits.at(-1)?.run();
-	last().handlers.open();
-	const missed = await message(a, 'sent while away');
-	last().event(old);
-	last().event(missed);
-	last().event({ type: 'synced', topic_id: a.topicId });
-	await inbox.settled();
-	expect([...inbox.unseen]).toEqual([missed.id]);
-});
-
-test('a topic added later counts as new only what arrives after it loads', async () => {
-	const { inbox, last } = harness();
+test('a filtered page uses what is cached for it then asks the server with the filter', async () => {
 	const a = await generateTopicKeyPair();
 	const b = await generateTopicKeyPair();
-	inbox.start('whsp_tok_x', [topic(a)]);
-	last().handlers.open();
-	last().event({ type: 'synced', topic_id: a.topicId });
-	inbox.setTopics([topic(a), topic(b)]);
-	last().event(await message(b, 'stored on b'));
-	last().event({ type: 'synced', topic_id: b.topicId });
-	await inbox.settled();
-	expect(inbox.unseen.size).toBe(0);
-	last().event(await message(b, 'new on b'));
-	await inbox.settled();
-	expect(inbox.unseen.size).toBe(1);
+	const relay = new FakeRelay();
+	for (let i = 0; i < 120; i++)
+		await relay.publish(i % 2 === 0 ? a : b, { body: `n${String(i)}` }, i % 3 === 0 ? 5 : 2);
+	const { inbox, connect } = harness(relay);
+	await connect();
 
-	inbox.stop();
-	expect(inbox.unseen.size).toBe(0);
+	const onlyA = { topic: a.topicId, minPriority: 1 };
+	const page = await inbox.page(onlyA, null);
+	// The 25 of the newest page that are a's, then the 35 a's from the server below it.
+	expect(page.messages).toHaveLength(60);
+	expect(page.messages.every((m) => m.topic_id === a.topicId)).toBe(true);
+	expect(relay.asked.at(-1)).toEqual({ before: 71, limit: PAGE_SIZE, topic: a.topicId, minPriority: 1 });
+	expect(page.more).toBe(false);
+
+	const urgent = { topic: null, minPriority: 5 };
+	const high = await inbox.page(urgent, null);
+	expect(high.messages.every((m) => m.priority === 5)).toBe(true);
+	expect(relay.asked.at(-1)).toEqual({ before: 71, limit: PAGE_SIZE, topic: null, minPriority: 5 });
+	expect(high.messages).toHaveLength(40);
 });
+
+test('a history page never brings back a message removed while it was on its way', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	for (let i = 0; i < 60; i++) await relay.publish(keys, { body: `n${String(i)}` });
+	const { inbox, connect, replay, cache, last } = harness(relay);
+	await connect();
+	await replay();
+
+	// The page is read on the server before the removal, and arrives after it.
+	const release = relay.hold();
+	const pending = inbox.page(EVERYTHING, 11);
+	await idle();
+	last().event(relay.remove('m3'));
+	await inbox.settled();
+	release();
+	const page = await pending;
+	expect(page.messages.map((m) => m.id)).toEqual(['m10', 'm9', 'm8', 'm7', 'm6', 'm5', 'm4', 'm2', 'm1']);
+	expect(await cache.get(['m3'])).toEqual([]);
+});
+
+test('a message the relay says is gone outside the connection is removed and told', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const one = await relay.publish(keys, { body: 'one' });
+	const { inbox, connect, cache } = harness(relay);
+	await connect();
+	const events: InboxEvent[] = [];
+	inbox.listen((e) => events.push(e));
+	inbox.gone(keys.topicId, one.id);
+	await inbox.settled();
+	expect(heard(events)).toEqual([`removed ${one.id}`]);
+	expect(await cache.get([one.id])).toEqual([]);
+});
+
+test('forgetting stops and deletes the cache', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	await relay.publish(keys, { body: 'kept' });
+	const { inbox, connect, cache, last } = harness(relay);
+	await connect();
+	await inbox.forget();
+	expect(last().closed).toBe(true);
+	expect(inbox.status).toBe('idle');
+	expect(await cache.open('acct-1')).toBeNull();
+});
+
+function range(from: number, to: number): number[] {
+	return Array.from({ length: from - to + 1 }, (_, i) => from - i);
+}

@@ -8,7 +8,7 @@
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { Button } from '$lib/components/ui/button';
 	import { priorityLabel } from '$lib/app/compose';
-	import type { InboxMessage } from '$lib/app/inbox.svelte';
+	import type { InboxMessage } from '$lib/app/feed.svelte';
 	import { LINK_REL, safeLink } from '$lib/app/links';
 	import FormAlert from './FormAlert.svelte';
 

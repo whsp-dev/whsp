@@ -87,6 +87,29 @@ export interface RelayMessage {
 	priority: number;
 }
 
+/** A message with its place among the account's changes (docs/PROTOCOL.md §3, Sync): what the sync and history routes send. */
+export interface NumberedMessage extends RelayMessage {
+	seq: number;
+}
+
+/** Which of an account's stored messages a history page holds (docs/PROTOCOL.md §3, History). */
+export interface HistoryQuery {
+	/** Only messages numbered below this; the newest when null. */
+	before: number | null;
+	limit: number;
+	/** One topic's messages, or every topic's. */
+	topic: string | null;
+	/** That priority and above; `1` is every message. */
+	minPriority: number;
+}
+
+/** One page of history: newest first, whether older ones are left, and the account's cursor when it was read. */
+export interface HistoryPage {
+	messages: NumberedMessage[];
+	cursor: number;
+	more: boolean;
+}
+
 /**
  * A refusal, by its stable `code` (the Errors table in docs/PROTOCOL.md): callers decide on `code` and `status`, never on
  * `message`. Two codes are the client's own and never come from a server: `unreachable` (status 0: no answer at all) and
@@ -230,6 +253,22 @@ export class ApiClient {
 		await this.request('DELETE', path, null, token);
 	}
 
+	/** A page of the account's stored messages, newest first (docs/PROTOCOL.md §3, History). */
+	async history(token: string, query: HistoryQuery): Promise<HistoryPage> {
+		const params = new URLSearchParams({ limit: String(query.limit) });
+		if (query.before !== null) params.set('before', String(query.before));
+		if (query.topic !== null) params.set('topic', query.topic);
+		if (query.minPriority > 1) params.set('min_priority', String(query.minPriority));
+		return this.call('GET', `/v1/account/messages?${params.toString()}`, null, token, (o) => {
+			if (!Array.isArray(o.messages)) throw new Malformed('expected an array for messages');
+			return {
+				messages: o.messages.map((m) => numberedMessage(obj(m))),
+				cursor: num(o, 'cursor'),
+				more: bool(o, 'more')
+			};
+		});
+	}
+
 	private async call<T>(
 		method: string,
 		path: string,
@@ -336,6 +375,18 @@ export function relayMessage(o: Json): RelayMessage {
 		created_at_ms: num(o, 'created_at_ms'),
 		priority: num(o, 'priority')
 	};
+}
+
+/** A relay message with its `seq`, from a history page or an event on a connection following the account. */
+export function numberedMessage(o: Json): NumberedMessage {
+	return { ...relayMessage(o), seq: seq(o, 'seq') };
+}
+
+/** A whole number from `0`: a `seq` or a cursor. */
+export function seq(o: Json, key: string): number {
+	const value = num(o, key);
+	if (value < 0) throw new Malformed(`expected a whole number for ${key}`);
+	return value;
 }
 
 function authSession(o: Json): AuthSession {

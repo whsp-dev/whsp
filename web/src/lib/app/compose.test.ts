@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { loginCommand, messageCount, shellWord } from './compose';
+import { loadedCount, loginCommand, messageCount, shellWord } from './compose';
 
 test('a topic name the shell leaves alone is shown as it is', () => {
 	for (const name of ['alerts', 'nas-backups', 'ci.main', 'home_assistant', 'a/b']) expect(shellWord(name)).toBe(name);
@@ -20,4 +20,10 @@ test('the login line is bare on whsp.dev and names any other server', () => {
 
 test('a message count reads as words', () => {
 	expect([0, 1, 2, 200].map(messageCount)).toEqual(['none yet', '1 message', '2 messages', '200 messages']);
+});
+
+test('a count with older messages left on the server says only what is loaded', () => {
+	expect(loadedCount(3, false)).toBe(messageCount(3));
+	expect(loadedCount(0, true)).toBe('none loaded');
+	expect(loadedCount(50, true)).toBe('50 loaded');
 });

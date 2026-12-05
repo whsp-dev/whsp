@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Terminal from '@lucide/svelte/icons/terminal';
 	import { page } from '$app/state';
-	import { loginCommand, messageCount, shellWord } from '$lib/app/compose';
+	import { loadedCount, loginCommand, shellWord } from '$lib/app/compose';
 	import CopyButton from './CopyButton.svelte';
 
 	// The other way to read the inbox: the same messages in a terminal with the whsp CLI. Signing in comes first (a fresh machine's
@@ -10,14 +10,17 @@
 	let {
 		topics,
 		counts,
+		partial,
 		chosen,
 		muted,
 		folded
 	}: {
 		/** The unmuted topics, as the inbox lists them. */
 		topics: readonly { topic_id: string; name: string }[];
-		/** How many messages each topic holds now, by topic id. */
+		/** How many messages of each topic are loaded, by topic id. */
 		counts: ReadonlyMap<string, number>;
+		/** Whether older messages are left on the server, so the counts are only what's loaded. */
+		partial: boolean;
 		/** The inbox's filter: `all`, or the topic id it shows. */
 		chosen: string;
 		/** How many topics are muted. */
@@ -64,7 +67,7 @@
 					>
 						{@render line(command, `Copy whsp sub for ${topic.name}`)}
 						<span class="w-24 shrink-0 text-fg-muted tabular-nums" data-testid="cli-topic-count">
-							{messageCount(counts.get(topic.topic_id) ?? 0)}
+							{loadedCount(counts.get(topic.topic_id) ?? 0, partial)}
 						</span>
 					</li>
 				{/each}
