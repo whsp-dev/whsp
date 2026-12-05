@@ -1,0 +1,83 @@
+package dev.whsp.ui.account
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.composeunstyled.Text
+import dev.whsp.ui.common.ScreenColumn
+import dev.whsp.ui.common.text
+import dev.whsp.ui.components.button.Button
+import dev.whsp.ui.components.button.ButtonVariant
+import dev.whsp.ui.components.feedback.Busy
+import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.field.PasswordField
+import dev.whsp.ui.components.navigation.BackBar
+import dev.whsp.ui.components.surface.Card
+import dev.whsp.ui.components.text.PageHeading
+import dev.whsp.ui.components.text.TextLink
+import dev.whsp.ui.icons.Lucide
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.delete_account_backups
+import dev.whsp.ui.resources.delete_account_busy
+import dev.whsp.ui.resources.delete_account_explainer
+import dev.whsp.ui.resources.delete_account_panel
+import dev.whsp.ui.resources.delete_account_panel_meta
+import dev.whsp.ui.resources.delete_account_password
+import dev.whsp.ui.resources.delete_account_submit
+import dev.whsp.ui.resources.delete_account_title
+import dev.whsp.ui.resources.delete_account_whats_kept
+import dev.whsp.ui.resources.home_signed_in
+import dev.whsp.ui.theme.WhspTheme
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Deleting the account (the web's Account page): what goes, what backups keep for a while, then the password and a destructive
+ * button. The card's rule stays at rest: nothing here should look inviting.
+ */
+@Composable
+fun DeleteAccountScreen(uiState: DeleteAccountUiState, onBack: () -> Unit, onDelete: (String) -> Unit, onReadMore: () -> Unit, modifier: Modifier = Modifier) {
+    val password = remember { TextFieldState() }
+    val submit = { onDelete(password.text.toString()) }
+    val colors = WhspTheme.colors
+    ScreenColumn(modifier) {
+        BackBar(onBack)
+        PageHeading(
+            stringResource(Res.string.delete_account_title),
+            description = stringResource(Res.string.home_signed_in, uiState.email),
+        )
+        Card(
+            label = stringResource(Res.string.delete_account_panel),
+            meta = stringResource(Res.string.delete_account_panel_meta),
+            active = false,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
+                Text(stringResource(Res.string.delete_account_explainer), style = WhspTheme.type.prose, color = colors.fgMuted)
+                Text(stringResource(Res.string.delete_account_backups), style = WhspTheme.type.prose, color = colors.fgMuted)
+                TextLink(stringResource(Res.string.delete_account_whats_kept), onClick = onReadMore)
+                PasswordField(
+                    state = password,
+                    label = stringResource(Res.string.delete_account_password),
+                    enabled = !uiState.busy,
+                    isError = uiState.error != null,
+                    onKeyboardAction = { submit() },
+                )
+                FormAlert(uiState.error?.text())
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
+                    Button(
+                        text = stringResource(Res.string.delete_account_submit),
+                        onClick = submit,
+                        variant = ButtonVariant.Destructive,
+                        icon = Lucide.Trash2,
+                        enabled = !uiState.busy,
+                    )
+                    Busy(if (uiState.busy) stringResource(Res.string.delete_account_busy) else null)
+                }
+            }
+        }
+    }
+}

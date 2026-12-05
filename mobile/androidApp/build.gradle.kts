@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.aboutLibraries)
 }
 
 android {
@@ -54,6 +55,14 @@ fun gitCommit(): String {
         isIgnoreExitValue = true
     }.standardOutput.asText.get().trim()
     return commit.ifEmpty { "unknown" }
+}
+
+// About's licences (docs/MOBILE.md, A7): every library the app is built with, written to res/raw/aboutlibraries.json on each
+// build from the dependencies' own metadata. Offline, so a build never reaches the network for licence texts.
+aboutLibraries {
+    offlineMode = true
+    collect { fetchRemoteLicense = false }
+    export { excludeFields.addAll("developers", "funding", "scm", "organization") }
 }
 
 kotlin {

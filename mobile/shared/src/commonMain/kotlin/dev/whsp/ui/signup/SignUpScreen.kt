@@ -122,16 +122,7 @@ private fun Form(
                     PasswordField(state = password, label = stringResource(Res.string.password), enabled = !uiState.busy)
                     StrengthFor(password.text.toString(), email.text.toString())
                 }
-                if (uiState.humanCheckUrl != null) {
-                    if (humanCheckShown) {
-                        key(uiState.humanCheckAttempt) {
-                            HumanCheckFrame(uiState.humanCheckUrl, onHumanCheck, Modifier.fillMaxWidth().height(HumanCheckHeight))
-                        }
-                    } else {
-                        Spacer(Modifier.fillMaxWidth().height(HumanCheckHeight))
-                    }
-                    if (uiState.checkFailed) FormAlert(stringResource(Res.string.sign_up_check_failed))
-                }
+                if (uiState.humanCheckUrl != null) HumanCheck(uiState.humanCheckUrl, uiState, humanCheckShown, onHumanCheck)
                 FormAlert(uiState.error?.text())
                 FlowRow(
                     verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
@@ -167,4 +158,17 @@ private fun StrengthFor(password: String, email: String) {
         hint = if (password.isEmpty()) stringResource(Res.string.strength_empty) else rating.hint?.text(),
         label = stringResource(Res.string.strength_label),
     )
+}
+
+/** The human check in the theme showing, or its space held until [shown] (the screen's slide has ended), then why it failed. */
+@Composable
+private fun HumanCheck(url: String, uiState: SignUpUiState.Ready, shown: Boolean, onHumanCheck: (HumanCheckEvent) -> Unit) {
+    if (shown) {
+        key(uiState.humanCheckAttempt) {
+            HumanCheckFrame(humanCheckPage(url, WhspTheme.isDark), onHumanCheck, Modifier.fillMaxWidth().height(HumanCheckHeight))
+        }
+    } else {
+        Spacer(Modifier.fillMaxWidth().height(HumanCheckHeight))
+    }
+    if (uiState.checkFailed) FormAlert(stringResource(Res.string.sign_up_check_failed))
 }

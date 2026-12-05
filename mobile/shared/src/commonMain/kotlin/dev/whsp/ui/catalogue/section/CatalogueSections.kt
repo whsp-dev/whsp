@@ -12,6 +12,7 @@ import dev.whsp.ui.resources.catalogue_fields
 import dev.whsp.ui.resources.catalogue_logo_and_cursor
 import dev.whsp.ui.resources.catalogue_message_card
 import dev.whsp.ui.resources.catalogue_page_heading
+import dev.whsp.ui.resources.catalogue_settings
 import dev.whsp.ui.resources.catalogue_tabs
 import dev.whsp.ui.resources.catalogue_tags
 import dev.whsp.ui.resources.catalogue_toggles
@@ -38,6 +39,7 @@ val catalogueSections: List<CatalogueSection> =
         CatalogueSection(Res.string.catalogue_card) { Cards() },
         CatalogueSection(Res.string.catalogue_message_card) { Messages() },
         CatalogueSection(Res.string.catalogue_topic_row) { Topics() },
+        CatalogueSection(Res.string.catalogue_settings) { Settings() },
         CatalogueSection(Res.string.catalogue_alerts_and_busy) { Alerts() },
         CatalogueSection(Res.string.catalogue_empty_state) { Empty() },
         CatalogueSection(Res.string.catalogue_tabs) { TabsDemo() },

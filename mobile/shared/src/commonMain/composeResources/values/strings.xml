@@ -10,6 +10,7 @@
 
     <!-- Shared by the components. -->
     <string name="close">Close</string>
+    <string name="back">Back</string>
     <string name="copied">Copied</string>
     <string name="password_show">Show</string>
     <string name="password_hide">Hide</string>
@@ -140,6 +141,7 @@
     <string name="catalogue_card">Card</string>
     <string name="catalogue_message_card">Message card</string>
     <string name="catalogue_topic_row">Topic row</string>
+    <string name="catalogue_settings">Setting rows and back</string>
     <string name="catalogue_alerts_and_busy">Alerts and busy</string>
     <string name="catalogue_empty_state">Empty state</string>
     <string name="catalogue_tabs">Tabs</string>
@@ -186,6 +188,11 @@
         <item quantity="one">%1$d device</item>
         <item quantity="other">%1$d devices</item>
     </plurals>
+    <string name="sample_setting_group">this phone</string>
+    <string name="sample_setting_opens">Server</string>
+    <string name="sample_setting_value">whsp.dev</string>
+    <string name="sample_setting_now">Lock</string>
+    <string name="sample_setting_danger">Delete account</string>
     <string name="sample_card_body">A card’s body, in the hairline frame with its phosphor rule.</string>
     <string name="sample_card_rest_label">at rest</string>
     <string name="sample_card_rest_body">Not active: the top rule is the strong hairline.</string>
@@ -265,6 +272,48 @@
     <string name="recovery_confirm_wrong">That isn’t how the key ends. Type its last %1$s characters, as shown above.</string>
     <string name="home_title">Inbox</string>
     <string name="home_signed_in">Signed in as %1$s.</string>
-    <string name="home_lock">Lock</string>
-    <string name="home_sign_out">Sign out</string>
+    <string name="home_settings">Settings</string>
+
+    <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_phone_group">this phone</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_server_sheet">server</string>
+    <string name="settings_server_soon">Choosing your own server is coming soon. For now the app uses whsp.dev, the only server that can wake it when a message arrives.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">On</string>
+    <string name="settings_notifications_off">Off</string>
+    <string name="settings_account_group">account</string>
+    <string name="settings_lock">Lock</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_about_group">about</string>
+    <string name="settings_about">About</string>
+
+    <!-- About. -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_build">Build</string>
+    <string name="about_licence">licence</string>
+    <string name="about_licence_undecided">whsp’s own licence is still to be decided.</string>
+    <string name="about_libraries">third-party licences</string>
+    <plurals name="about_libraries_count">
+        <item quantity="one">%1$d library</item>
+        <item quantity="other">%1$d libraries</item>
+    </plurals>
+    <!-- A library and its version: Activity 1.13.0. -->
+    <string name="about_library_version">%1$s %2$s</string>
+    <string name="about_libraries_reading">Reading the licences…</string>
+    <string name="about_libraries_failed">The list of licences couldn’t be read.</string>
+
+    <!-- Deleting the account, as the web's Account page. -->
+    <string name="delete_account_title">Delete your account</string>
+    <string name="delete_account_panel">delete account</string>
+    <string name="delete_account_panel_meta">can’t be undone</string>
+    <string name="delete_account_explainer">This deletes your account from this server at once: its email address, your vault with every topic and its keys, every message stored for you, and every session, so each browser, CLI and phone signed in to it is signed out. Nobody can bring it back.</string>
+    <string name="delete_account_backups">On whsp.dev, encrypted backups can hold it for up to 30 days, until they’re pruned.</string>
+    <string name="delete_account_whats_kept">What’s deleted and what’s kept</string>
+    <string name="delete_account_password">Your password</string>
+    <string name="delete_account_submit">Delete account</string>
+    <string name="delete_account_busy">Checking your password and deleting your account…</string>
 </resources>

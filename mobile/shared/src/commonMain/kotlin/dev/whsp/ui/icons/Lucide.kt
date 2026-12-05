@@ -15,6 +15,14 @@ import androidx.compose.ui.unit.dp
  * composeResources/files/licences.
  */
 object Lucide {
+    val ArrowLeft: ImageVector by lazy {
+        icon(
+            "arrow-left",
+            "m12 19-7-7 7-7",
+            "M19 12H5",
+        )
+    }
+
     val Bell: ImageVector by lazy {
         icon(
             "bell",
@@ -44,6 +52,13 @@ object Lucide {
         icon(
             "chevron-down",
             "m6 9 6 6 6-6",
+        )
+    }
+
+    val ChevronRight: ImageVector by lazy {
+        icon(
+            "chevron-right",
+            "m9 18 6-6-6-6",
         )
     }
 
@@ -158,6 +173,14 @@ object Lucide {
             "send",
             "M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z",
             "M20.7 3.3 9.34 14.66",
+        )
+    }
+
+    val Settings: ImageVector by lazy {
+        icon(
+            "settings",
+            "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",
+            "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
         )
     }
 

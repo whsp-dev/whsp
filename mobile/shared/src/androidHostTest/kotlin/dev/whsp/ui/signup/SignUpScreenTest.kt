@@ -43,7 +43,7 @@ class SignUpScreenTest {
     }
 
     private companion object {
-        const val CHECK_URL = "https://whsp.example.com/human-check?sitekey=site-key&theme=light"
+        const val CHECK_URL = "https://whsp.example.com/human-check?sitekey=site-key"
         const val CREATE = "Create account"
     }
 }

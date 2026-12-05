@@ -14,10 +14,12 @@ const check = process.argv.includes('--check');
 
 // The icons, by the name the web imports them by (`@lucide/svelte/icons/<name>`).
 const icons = [
+	'arrow-left',
 	'bell',
 	'bell-off',
 	'check',
 	'chevron-down',
+	'chevron-right',
 	'chevron-up',
 	'chevrons-down',
 	'chevrons-up',
@@ -32,6 +34,7 @@ const icons = [
 	'moon',
 	'pencil',
 	'send',
+	'settings',
 	'sun',
 	'terminal',
 	'trash-2',

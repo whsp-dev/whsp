@@ -127,6 +127,27 @@ class AccountSessionTest {
     }
 
     @Test
+    fun `deleting the account with the password removes it and forgets everything here`() = runTest {
+        val session = backgroundScope.signedUp()
+        session.deleteAccount(PASSWORD)
+        assertEquals(SessionState.SignedOut(deleted = true), session.state.value)
+        assertTrue(!server.hasAccount(EMAIL))
+        assertNull(store.bytes)
+        assertNull(preferences.email)
+        assertEquals(1, cacheForgotten)
+    }
+
+    @Test
+    fun `a wrong password deletes nothing and keeps the account open`() = runTest {
+        val session = backgroundScope.signedUp()
+        val refusal = assertFailsWith<ServerRefusal> { session.deleteAccount("not the password") }
+        assertEquals(ErrorCode.INVALID_CREDENTIALS, refusal.code)
+        assertIs<SessionState.Unlocked>(session.state.value)
+        assertTrue(server.hasAccount(EMAIL))
+        assertNotNull(store.bytes)
+    }
+
+    @Test
     fun `sign-out forgets the email and the cache and revokes the token`() = runTest {
         val session = backgroundScope.signedUp()
         session.signOut()

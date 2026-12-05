@@ -193,6 +193,20 @@ class AccountSession(
         token?.let { revoke(it) }
     }
 
+    override suspend fun deleteAccount(password: String) {
+        val account = checkNotNull(open)
+        val master = withContext(Dispatchers.Default) { WhspAccountCrypto.deriveMasterKeys(account.email, password, iterations) }
+        try {
+            api.deleteAccount(account.token, master.authKey)
+        } catch (refusal: ServerRefusal) {
+            refused(refusal)
+            throw refusal
+        }
+        close { SessionState.SignedOut(deleted = true) }
+        preferences.email = null
+        forget()
+    }
+
     override suspend fun forgetEmail() {
         preferences.email = null
         forget()

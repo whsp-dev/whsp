@@ -20,12 +20,7 @@ private val LocalWhspDark = staticCompositionLocalOf { true }
  */
 @Composable
 fun WhspTheme(choice: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
-    val dark =
-        when (choice) {
-            ThemeChoice.System -> isSystemInDarkTheme()
-            ThemeChoice.Light -> false
-            ThemeChoice.Dark -> true
-        }
+    val dark = choice.isDark()
     val colors = if (dark) DarkColors else LightColors
     val fonts = rememberWhspFonts()
     val type = remember(fonts) { WhspType(fonts) }
@@ -38,6 +33,15 @@ fun WhspTheme(choice: ThemeChoice = ThemeChoice.System, content: @Composable () 
         LocalIndication provides FocusRingIndication(colors.accent),
         content = content,
     )
+}
+
+/** Whether this choice shows the dark theme now: the system's setting for [ThemeChoice.System], followed as it changes. */
+@Composable
+@ReadOnlyComposable
+fun ThemeChoice.isDark(): Boolean = when (this) {
+    ThemeChoice.System -> isSystemInDarkTheme()
+    ThemeChoice.Light -> false
+    ThemeChoice.Dark -> true
 }
 
 /** The current theme's values, inside [WhspTheme]. */

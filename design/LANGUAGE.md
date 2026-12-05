@@ -52,9 +52,10 @@ default, which takes the strong hairline so an ordinary inbox isn't a wall of gr
 ## Themes
 
 - **The system's theme by default, dark when it gives none**; light or dark when picked (the three-way `ThemeToggle`). The web
-  remembers the pick in `localStorage` `whsp.theme`. **The app is light only in v1**, forced whatever the system says; dark and
-  following the system come later as a premium feature (`docs/MOBILE.md`, Later). Both themes stay built and in the screenshot
-  tests.
+  remembers the pick in `localStorage` `whsp.theme`; the app has the same choice in Settings, kept in its preferences, and draws
+  the system bars to match. Every component and screen is in the screenshot tests in both themes.
+- **The launcher icon** is the mark in the dark accent on the dark canvas whatever the theme, both from `tokens.json` (the
+  generated `values/tokens.xml`); its monochrome layer is the same stroke, for Android's themed icons.
 - **Dark** is a near-black green canvas with phosphor green. **Paper light** is a pale green-grey canvas, white surfaces and a
   deep green ink at 7:1 contrast, with no glow.
 - Both pass WCAG 2.2 AA in every component (the web's axe checks); the light accent is chosen for AAA on text.
@@ -220,6 +221,8 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Filter select | `app/FilterSelect.svelte` | None | A labelled native `select` above a list, its own chevron |
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |
+| Setting row | None | `navigation/SettingRow.kt` | A label, a value or a control at the end, a chevron when it opens something; rows edge to edge in a `Card(padded = false)` |
+| Back bar | None | `navigation/BackBar.kt` | A ghost back arrow above a screen opened from another; the web has the browser's |
 | Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
 | Dialog | `ui/alert-dialog/` | `overlay/Dialog.kt`, `overlay/DialogPanelContent.kt` | |

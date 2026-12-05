@@ -7,7 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.whsp.data.Licence
 import dev.whsp.data.SignInStep
+import dev.whsp.data.ThirdPartyLibrary
+import dev.whsp.ui.about.AboutScreen
+import dev.whsp.ui.about.AboutUiState
+import dev.whsp.ui.account.DeleteAccountScreen
+import dev.whsp.ui.account.DeleteAccountUiState
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.home.HomeScreen
 import dev.whsp.ui.home.HomeUiState
@@ -16,8 +22,11 @@ import dev.whsp.ui.recovery.RecoveryKeyScreen
 import dev.whsp.ui.recovery.RecoveryKeyUiState
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_invalid_credentials
+import dev.whsp.ui.resources.error_invalid_password
 import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.recovery_confirm_wrong
+import dev.whsp.ui.settings.SettingsScreen
+import dev.whsp.ui.settings.SettingsUiState
 import dev.whsp.ui.signin.SignInScreen
 import dev.whsp.ui.signin.SignInUiState
 import dev.whsp.ui.signup.SignUpScreen
@@ -51,8 +60,40 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "recovery-key-wrong" to {
         Recovery(RecoveryKeyUiState(EMAIL, RECOVERY_KEY, UiMessage(Res.string.recovery_confirm_wrong, listOf(CONFIRM_CHARS.toString()))))
     },
-    "home" to { HomeScreen(HomeUiState(EMAIL), onLock = {}, onSignOut = {}) },
+    "home" to { HomeScreen(HomeUiState(EMAIL), onSettings = {}) },
+    "settings" to { Settings(SettingsUiState(EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
+    "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", LIBRARIES)) },
+    "about-reading" to { About(AboutUiState("0.1.0", "b1f5c85a0e")) },
+    "delete-account" to { DeleteAccount(DeleteAccountUiState(EMAIL)) },
+    "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
 )
+
+private val apache = Licence("The Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0.txt")
+private val LIBRARIES = listOf(
+    ThirdPartyLibrary("androidx.activity:activity", "Activity", "1.13.0", listOf(apache)),
+    ThirdPartyLibrary("io.insert-koin:koin-core", "Koin", "4.2.2", listOf(apache)),
+    ThirdPartyLibrary("io.ktor:ktor-client-core", "Ktor client", "3.6.2", listOf(apache)),
+    ThirdPartyLibrary("com.composables:compose-unstyled", "Compose Unstyled", "1.49.1", listOf(Licence("MIT", "https://opensource.org/license/mit"))),
+)
+
+@Composable
+private fun Settings(state: SettingsUiState) = SettingsScreen(
+    state,
+    notificationsOn = true,
+    onBack = {},
+    onTheme = {},
+    onNotifications = {},
+    onAbout = {},
+    onLock = {},
+    onSignOut = {},
+    onDeleteAccount = {},
+)
+
+@Composable
+private fun About(state: AboutUiState) = AboutScreen(state, onBack = {}, onLicence = {})
+
+@Composable
+private fun DeleteAccount(state: DeleteAccountUiState) = DeleteAccountScreen(state, onBack = {}, onDelete = {}, onReadMore = {})
 
 @Composable
 private fun SignIn(state: SignInUiState) = SignInScreen(state, onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {})
@@ -64,13 +105,13 @@ private fun SignUp(state: SignUpUiState) = SignUpScreen(state, onSubmit = { _, _
 private fun Recovery(state: RecoveryKeyUiState) = RecoveryKeyScreen(state, onConfirm = {})
 
 /**
- * Pins every screen, in the light theme the app ships with, against src/androidHostTest/screenshots/screens (as
- * CatalogueScreenshotTest pins the components). The human check isn't drawn: it is a WebView, which Robolectric can't render.
+ * Pins every screen in both themes against src/androidHostTest/screenshots/screens (as CatalogueScreenshotTest pins the
+ * components). The human check isn't drawn: it is a WebView, which Robolectric can't render.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-xhdpi")
-class ScreenScreenshotTest(private val screen: String) {
+class ScreenScreenshotTest(private val screen: String, private val theme: ThemeChoice) {
     @Before
     fun removeAnimations() {
         Settings.Global.putFloat(RuntimeEnvironment.getApplication().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
@@ -78,8 +119,8 @@ class ScreenScreenshotTest(private val screen: String) {
 
     @Test
     fun `each screen looks as pinned`() {
-        captureRoboImage("src/androidHostTest/screenshots/screens/$screen.png") {
-            WhspTheme(ThemeChoice.Light) {
+        captureRoboImage("src/androidHostTest/screenshots/screens/$screen-${theme.name.lowercase()}.png") {
+            WhspTheme(theme) {
                 Box(Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas)) { screens.getValue(screen)() }
             }
         }
@@ -87,7 +128,7 @@ class ScreenScreenshotTest(private val screen: String) {
 
     companion object {
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun parameters(): List<Array<Any>> = screens.keys.map { arrayOf(it) }
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
+        fun parameters(): List<Array<Any>> = screens.keys.flatMap { screen -> listOf(ThemeChoice.Light, ThemeChoice.Dark).map { arrayOf(screen, it) } }
     }
 }

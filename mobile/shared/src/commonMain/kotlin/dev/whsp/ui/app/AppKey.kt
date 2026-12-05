@@ -27,6 +27,15 @@ sealed interface AppKey : NavKey {
     /** The signed-in app's first screen. */
     @Serializable
     data object Home : AppKey
+
+    @Serializable
+    data object Settings : AppKey
+
+    @Serializable
+    data object About : AppKey
+
+    @Serializable
+    data object DeleteAccount : AppKey
 }
 
 /** How the back stack is saved: every [AppKey], listed for platforms that can't find subclasses by reflection. */
@@ -36,5 +45,8 @@ internal val appKeys = SerializersModule {
         subclass(AppKey.SignUp::class)
         subclass(AppKey.RecoveryKey::class)
         subclass(AppKey.Home::class)
+        subclass(AppKey.Settings::class)
+        subclass(AppKey.About::class)
+        subclass(AppKey.DeleteAccount::class)
     }
 }

@@ -1,0 +1,54 @@
+package dev.whsp.ui.account
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.whsp.data.Session
+import dev.whsp.data.SessionState
+import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.errorMessage
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.sign_in_password_required
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Deleting the account, as the web's Account page does (docs/MOBILE.md, A7): the password again, then the session deletes it on
+ * the server and forgets everything here, and the app goes back to sign-in, which says so.
+ */
+class DeleteAccountViewModel(private val session: Session) : ViewModel() {
+    private val local = MutableStateFlow(DeleteAccountUiState())
+
+    val uiState: StateFlow<DeleteAccountUiState> =
+        combine(session.state, local) { state, mine -> mine.copy(email = (state as? SessionState.Unlocked)?.email.orEmpty()) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, DeleteAccountUiState())
+
+    fun onDelete(password: String) {
+        if (local.value.busy) return
+        if (password.isEmpty()) {
+            local.update { it.copy(error = UiMessage(Res.string.sign_in_password_required)) }
+            return
+        }
+        local.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            try {
+                session.deleteAccount(password)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                // Every failure is the person's to read: a wrong password, no connection, the server's refusal.
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                local.update { it.copy(error = errorMessage(e, Doing.DeleteAccount)) }
+            } finally {
+                local.update { it.copy(busy = false) }
+            }
+        }
+    }
+}

@@ -4,6 +4,7 @@ import dev.whsp.client.AccountClient
 import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
 import dev.whsp.data.AppConfig
+import dev.whsp.data.AppSettings
 import dev.whsp.data.SecretStore
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,10 +21,11 @@ class KoinGraphTest {
     fun `the app's graph gives everything the screens ask for`() {
         val koin = koinApplication {
             androidContext(RuntimeEnvironment.getApplication())
-            modules(whspModules(AppConfig(ServerUrl.parse("https://example.com"), "0.1.0", "abc123")))
+            modules(whspModules(AppConfig(ServerUrl.parse("https://example.com"), "0.1.0", "abc123")) { "{}" })
         }.koin
         assertNotNull(koin.get<AccountClient>())
         assertNotNull(koin.get<RelayClient>())
         assertNotNull(koin.get<SecretStore>())
+        assertNotNull(koin.get<AppSettings>())
     }
 }

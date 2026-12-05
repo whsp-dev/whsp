@@ -41,7 +41,7 @@ class SignUpViewModelTest {
     fun `a server with a human check loads its page in the light theme and waits for it`() {
         withCheck()
         val form = SignUpViewModel(session, config).ready()
-        assertEquals("https://whsp.example.com/human-check?sitekey=site-key&theme=light", form.humanCheckUrl)
+        assertEquals("https://whsp.example.com/human-check?sitekey=site-key", form.humanCheckUrl)
         assertTrue(form.awaitingCheck)
     }
 

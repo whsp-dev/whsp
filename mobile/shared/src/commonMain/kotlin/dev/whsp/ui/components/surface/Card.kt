@@ -23,8 +23,9 @@ import dev.whsp.ui.theme.WhspTheme
 
 /**
  * The hairline frame (`Panel.svelte`): a 1 px border with a 2 px top rule, phosphor when [active] (the default) and the strong
- * hairline at rest, then a dashed strip naming what's inside ([label], with [meta] at its end), the body, and an optional
- * [footer] behind a dashed divider. The strip is decoration unless [labelled], when it names the card for screen readers too.
+ * hairline at rest, then a dashed strip naming what's inside ([label], with [meta] at its end), the body (inset unless not
+ * [padded], for rows that run edge to edge), and an optional [footer] behind a dashed divider. The strip is decoration unless
+ * [labelled], when it names the card for screen readers too.
  */
 @Composable
 fun Card(
@@ -33,6 +34,7 @@ fun Card(
     meta: String? = null,
     active: Boolean = true,
     labelled: Boolean = false,
+    padded: Boolean = true,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -61,7 +63,7 @@ fun Card(
                 Text(meta, style = WhspTheme.type.caption, color = colors.fgMuted, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
             }
         }
-        Column(Modifier.fillMaxWidth().padding(spacing.four), content = content)
+        Column(Modifier.fillMaxWidth().then(if (padded) Modifier.padding(spacing.four) else Modifier), content = content)
         if (footer != null) {
             Column(Modifier.fillMaxWidth().dashedTop(colors.border), content = footer)
         }

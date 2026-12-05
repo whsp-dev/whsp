@@ -98,13 +98,11 @@ class SignUpViewModel(private val session: Session, private val config: AppConfi
     private fun ready(change: (SignUpUiState.Ready) -> SignUpUiState.Ready) =
         state.update { current -> if (current is SignUpUiState.Ready) change(current) else current }
 
-    /** The server's human check page (web/src/routes/human-check), in the app's light theme. */
-    private fun humanCheckUrl(siteKey: String) = "${config.server.http}$HUMAN_CHECK_PATH?$SITE_KEY=$siteKey&$THEME=$LIGHT"
+    /** The server's human check page (web/src/routes/human-check); the screen adds the theme showing ([humanCheckPage]). */
+    private fun humanCheckUrl(siteKey: String) = "${config.server.http}$HUMAN_CHECK_PATH?$SITE_KEY=$siteKey"
 
     private companion object {
         const val HUMAN_CHECK_PATH = "/human-check"
         const val SITE_KEY = "sitekey"
-        const val THEME = "theme"
-        const val LIGHT = "light"
     }
 }

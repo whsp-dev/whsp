@@ -1,9 +1,7 @@
 package dev.whsp.app
 
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dev.whsp.ui.app.WhspApp
@@ -12,11 +10,8 @@ import dev.whsp.ui.app.WhspApp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Dark icons on clear bars whatever the system's theme: the app is light only in v1 (docs/MOBILE.md).
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-        )
+        // Clear bars from the first frame; WhspApp sets their icons for the theme picked in Settings.
+        enableEdgeToEdge()
         setContent { WhspApp() }
     }
 }

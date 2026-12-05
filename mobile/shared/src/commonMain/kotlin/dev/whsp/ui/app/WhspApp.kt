@@ -19,26 +19,33 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import dev.whsp.data.AppSettings
 import dev.whsp.data.Session
+import dev.whsp.ui.about.AboutRoute
+import dev.whsp.ui.account.DeleteAccountRoute
+import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberWebUriHandler
 import dev.whsp.ui.home.HomeRoute
 import dev.whsp.ui.recovery.RecoveryKeyRoute
+import dev.whsp.ui.settings.SettingsRoute
 import dev.whsp.ui.signin.SignInRoute
 import dev.whsp.ui.signup.SignUpRoute
-import dev.whsp.ui.theme.ThemeChoice
 import dev.whsp.ui.theme.WhspTheme
+import dev.whsp.ui.theme.isDark
 import org.koin.compose.koinInject
 
 private val backStackConfiguration = SavedStateConfiguration { serializersModule = appKeys }
 
 /**
- * The app, in the paper-light theme whatever the system says (docs/MOBILE.md: light only in v1). The [Session] picks the [Gate];
+ * The app, in the theme picked in Settings (the system's by default, followed as it changes). The [Session] picks the [Gate];
  * each gate has its own back stack of [AppKey]s, starting at its first screen, and the app fades from one to the next (signed in,
  * locked, the recovery key saved). Within one, screens move as Android's own do. Links to the web open in a Custom Tab.
  */
 @Composable
-fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject()) {
-    WhspTheme(ThemeChoice.Light) {
+fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), settings: AppSettings = koinInject()) {
+    val theme by settings.theme.collectAsStateWithLifecycle()
+    SystemBars(dark = theme.isDark())
+    WhspTheme(theme) {
         CompositionLocalProvider(LocalUriHandler provides rememberWebUriHandler()) {
             val state by session.state.collectAsStateWithLifecycle()
             AnimatedContent(
@@ -70,7 +77,18 @@ private fun GateScreens(root: AppKey) {
             entry<AppKey.SignIn> { Opaque { SignInRoute(onCreateAccount = { backStack.add(AppKey.SignUp) }) } }
             entry<AppKey.SignUp> { Opaque { SignUpRoute(onSignIn = { backStack.pop() }) } }
             entry<AppKey.RecoveryKey> { Opaque { RecoveryKeyRoute() } }
-            entry<AppKey.Home> { Opaque { HomeRoute() } }
+            entry<AppKey.Home> { Opaque { HomeRoute(onSettings = { backStack.add(AppKey.Settings) }) } }
+            entry<AppKey.Settings> {
+                Opaque {
+                    SettingsRoute(
+                        onBack = { backStack.pop() },
+                        onAbout = { backStack.add(AppKey.About) },
+                        onDeleteAccount = { backStack.add(AppKey.DeleteAccount) },
+                    )
+                }
+            }
+            entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }) } }
+            entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
         },
     )
 }

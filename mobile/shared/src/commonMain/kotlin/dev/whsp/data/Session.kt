@@ -29,6 +29,13 @@ interface Session {
     /** Forgets everything this phone keeps for the account, the cache included, and revokes the token. */
     suspend fun signOut()
 
+    /**
+     * Deletes the account on the server once [password] proves it's still the person's (its key, never the password itself), then
+     * forgets everything here as [signOut] does, ending at [SessionState.SignedOut] with `deleted`. A wrong password is the
+     * server's `invalid_credentials`, and nothing changes.
+     */
+    suspend fun deleteAccount(password: String)
+
     /** From the lock screen: forget the remembered email (and the cache), to sign in as someone else. */
     suspend fun forgetEmail()
 }

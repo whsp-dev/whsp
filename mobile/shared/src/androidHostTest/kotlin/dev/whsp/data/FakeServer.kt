@@ -4,11 +4,13 @@ import dev.whsp.client.AccountClient
 import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerUrl
 import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.RelayError
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
+import dev.whsp.ui.theme.ThemeChoice
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -66,6 +68,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
             path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultOf(accounts.getValue(tokens.getValue(token)))))
             }
+            path == "/v1/account" && request.method == HttpMethod.Delete -> deleteAccount(request)
             else -> refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)
         }
     }
@@ -82,6 +85,21 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         if (account == null || account.authKey != request.authKey) return refuse(HttpStatusCode.Unauthorized, ErrorCode.INVALID_CREDENTIALS)
         return session(request.email)
     }
+
+    /** Deletes the account once `auth_key` proves it, and every session it had. */
+    private suspend fun MockRequestHandleScope.deleteAccount(request: HttpRequestData): HttpResponseData {
+        val body = json.decodeFromString(DeleteAccountRequest.serializer(), request.text())
+        return withToken(request) { token ->
+            val email = tokens.getValue(token)
+            if (accounts.getValue(email).authKey != body.authKey) return@withToken refuse(HttpStatusCode.Unauthorized, ErrorCode.INVALID_CREDENTIALS)
+            accounts.remove(email)
+            tokens.entries.removeAll { it.value == email }
+            respond("", HttpStatusCode.NoContent)
+        }
+    }
+
+    /** Whether an account with [email] is on the server. */
+    fun hasAccount(email: String) = email in accounts
 
     private fun MockRequestHandleScope.session(email: String): HttpResponseData {
         val token = "whsp_tok_${++minted}"
@@ -124,4 +142,4 @@ class MemorySecretStore(var bytes: ByteArray? = null) : SecretStore {
     }
 }
 
-class MemoryPreferences(override var email: String? = null) : Preferences
+class MemoryPreferences(override var email: String? = null, override var theme: ThemeChoice = ThemeChoice.System) : Preferences

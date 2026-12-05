@@ -17,10 +17,10 @@
             android:strokeMiterLimit="10">
             <aapt:attr name="android:strokeColor">
                 <gradient
-                    android:endColor="#7322D045"
+                    android:endColor="@color/token_dark_accent_fade"
                     android:endX="28"
                     android:endY="0"
-                    android:startColor="#FF22D045"
+                    android:startColor="@color/token_dark_accent"
                     android:startX="4"
                     android:startY="0"
                     android:type="linear" />

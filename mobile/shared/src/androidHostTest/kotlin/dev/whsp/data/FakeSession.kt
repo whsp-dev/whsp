@@ -17,6 +17,8 @@ class FakeSession(initial: SessionState = SessionState.SignedOut()) : Session {
     var locks = 0
     var signOuts = 0
     var forgotEmail = 0
+    var deleteFails: Exception? = null
+    val deletes = mutableListOf<String>()
 
     override suspend fun config(): ServerPublicConfig = config.invoke()
 
@@ -47,6 +49,12 @@ class FakeSession(initial: SessionState = SessionState.SignedOut()) : Session {
     override suspend fun signOut() {
         signOuts++
         state.value = SessionState.SignedOut()
+    }
+
+    override suspend fun deleteAccount(password: String) {
+        deletes += password
+        deleteFails?.let { throw it }
+        state.value = SessionState.SignedOut(deleted = true)
     }
 
     override suspend fun forgetEmail() {
