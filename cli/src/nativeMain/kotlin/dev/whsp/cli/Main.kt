@@ -1,6 +1,6 @@
 package dev.whsp.cli
 
-import io.ktor.client.HttpClient
+import dev.whsp.client.whspHttpClient
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
@@ -23,7 +23,7 @@ import kotlin.time.Clock
 
 fun main(args: Array<String>) {
     val code = runBlocking {
-        HttpClient { configureWhsp() }.use { http ->
+        whspHttpClient().use { http ->
             Cli(
                 http = http,
                 env = { getenv(it)?.toKString() },

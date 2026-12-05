@@ -1,7 +1,14 @@
 package dev.whsp.cli
 
+import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.RelayClient
+import dev.whsp.client.ServerRefusal
+import dev.whsp.client.ServerUrl
+import dev.whsp.client.Unreachable
 import dev.whsp.core.WhspProtocol
 import io.ktor.client.HttpClient
+import kotlinx.serialization.json.Json
 
 const val ENV_SERVER = "WHSP_SERVER"
 const val ENV_PUB_KEY = "WHSP_PUB_KEY"
@@ -17,21 +24,32 @@ object ExitCode {
     const val USAGE = 2
 }
 
+/** How the CLI reads and writes JSON: its session file, `sub --json`, and what it reads from the vault. */
+internal val cliJson = Json {
+    encodeDefaults = true
+    explicitNulls = true
+    ignoreUnknownKeys = true
+}
+
 /** `--server`, else `WHSP_SERVER`, else `https://whsp.dev`. */
 internal fun serverUrl(args: Args, env: (String) -> String?): ServerUrl =
-    ServerUrl.parse(args.single("server") ?: env(ENV_SERVER)?.takeIf { it.isNotBlank() } ?: WhspProtocol.DEFAULT_SERVER_URL)
+    parseServer(args.single("server") ?: env(ENV_SERVER)?.takeIf { it.isNotBlank() } ?: WhspProtocol.DEFAULT_SERVER_URL)
+
+/** A server URL from the command line, the environment or the session file. */
+internal fun parseServer(raw: String): ServerUrl =
+    ServerUrl.parseOrNull(raw) ?: throw UsageException("the server must be an http:// or https:// URL, not '$raw'")
 
 /**
  * What the CLI says about a refusal: its own words for the codes it knows, else the server's sentence with the code. It goes by the
  * code (docs/PROTOCOL.md, Errors), never by the server's sentence, which may change.
  */
 internal fun refusalMessage(e: ServerRefusal): String = when (e.code) {
-    Login.INVALID_TOKEN -> "the server no longer accepts this device's sign-in (${e.code}): run 'whsp login --force' to sign in again"
-    "topic_limit" ->
+    ErrorCode.INVALID_TOKEN -> "the server no longer accepts this device's sign-in (${e.code}): run 'whsp login --force' to sign in again"
+    ErrorCode.TOPIC_LIMIT ->
         "this account has ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics, the most it can hold: remove one ('whsp topics rm <name>') to add another"
-    "rate_limited" -> "too many requests from this address: try again ${e.retryAfterSeconds?.let { "in ${waitFor(it)}" } ?: "in a minute"} (${e.code})"
-    "server_busy" -> "the server is busy: try again in a moment (${e.code})"
-    "bad_ttl" -> "this server doesn't keep messages that long: ${e.message} (${e.code})"
+    ErrorCode.RATE_LIMITED -> "too many requests from this address: try again ${e.retryAfterSeconds?.let { "in ${waitFor(it)}" } ?: "in a minute"} (${e.code})"
+    ErrorCode.SERVER_BUSY -> "the server is busy: try again in a moment (${e.code})"
+    ErrorCode.BAD_TTL -> "this server doesn't keep messages that long: ${e.message} (${e.code})"
     else -> "${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})")
 }
 

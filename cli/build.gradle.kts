@@ -21,16 +21,10 @@ kotlin {
     applyDefaultHierarchyTemplate()
 
     sourceSets {
+        // Every call to the server is the shared client's (docs/MOBILE.md, decision 11), on each platform's engine.
         nativeMain.dependencies {
             implementation(project(":core"))
-            implementation(libs.ktor.client.core)
-        }
-        // Ktor's CIO client has no TLS on Kotlin/Native, so Darwin on a Mac, curl on Linux.
-        appleMain.dependencies {
-            implementation(libs.ktor.client.darwin)
-        }
-        linuxMain.dependencies {
-            implementation(libs.ktor.client.curl)
+            implementation(project(":client"))
         }
         // The end-to-end tests run pub and sub against the real server, in process, on a local port.
         nativeTest.dependencies {

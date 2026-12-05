@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.client.configureWhsp
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

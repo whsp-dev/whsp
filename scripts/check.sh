@@ -1,8 +1,9 @@
 #!/bin/sh
 # Every check, in order, stopping at the first that fails: lint (Kotlin, shell scripts, private names), the Kotlin tests (the
-# schema's migration check with them), the Linux compiles, the Android app where an Android SDK is found (its build, unit tests and
-# screenshot tests; skipped with a line saying so elsewhere), the web app's checks (npm run check) and its browser tests (npm run e2e;
-# --quick skips them). One line per step; each step's output is in build/logs/check-<step>.log, and a failed one's end is printed.
+# schema's migration check with them), the Linux compiles (the client, the server and the CLI), the Android app and the client's
+# Android build where an Android SDK is found (their builds, unit tests and screenshot tests; skipped with a line saying so
+# elsewhere), the web app's checks (npm run check) and its browser tests (npm run e2e; --quick skips them). One line per step; each
+# step's output is in build/logs/check-<step>.log, and a failed one's end is printed.
 cd "$(dirname "$0")/.." || exit 1
 LOGS="$PWD/build/logs"
 mkdir -p "$LOGS"
@@ -45,19 +46,20 @@ step() {
 }
 
 kotlin_tests() {
-    ./gradlew :core:jvmTest ":core:${host}Test" ":server:${host}Test" ":cli:${host}Test" --console=plain
+    ./gradlew :core:jvmTest ":core:${host}Test" ":client:${host}Test" ":server:${host}Test" ":cli:${host}Test" --console=plain
 }
 
 linux_compiles() {
-    ./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64 :cli:compileKotlinLinuxArm64 \
-        --console=plain
+    ./gradlew :client:compileKotlinLinuxX64 :client:compileKotlinLinuxArm64 :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 \
+        :cli:compileKotlinLinuxX64 :cli:compileKotlinLinuxArm64 --console=plain
 }
 
 # The Android app: the debug build (the component catalogue), the unit tests and the screenshot tests, which compare every
-# component against the images in mobile/shared/src/androidHostTest/screenshots (Roborazzi, on the JVM; no device).
+# component against the images in mobile/shared/src/androidHostTest/screenshots (Roborazzi, on the JVM; no device). Also the shared
+# client's Android build and its unit tests on the JVM.
 android() {
     ./gradlew :mobile:androidApp:assembleDebug :mobile:androidApp:testDebugUnitTest :mobile:shared:verifyRoborazziAndroidHostTest \
-        --console=plain
+        :client:assembleAndroidMain :client:testAndroidHostTest --console=plain
 }
 
 # Subshells, so the cd stays inside them.

@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 rootProject.name = "whsp"
 
 include(":core")
+include(":client")
 include(":server")
 include(":cli")
 

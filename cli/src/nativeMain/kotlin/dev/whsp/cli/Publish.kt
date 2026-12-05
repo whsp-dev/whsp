@@ -1,5 +1,7 @@
 package dev.whsp.cli
 
+import dev.whsp.client.RelayClient
+import dev.whsp.client.ServerUrl
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PublishEnvelope

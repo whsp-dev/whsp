@@ -1,5 +1,8 @@
 package dev.whsp.cli
 
+import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.TopicVault
@@ -102,7 +105,7 @@ class Vault(private val account: AccountClient, private val session: Session, pr
                 account.putVault(session.token, PutVaultRequest(expectedRevision = current.revision, encryptedVault = encrypted))
                 return wanted
             } catch (e: ServerRefusal) {
-                if (e.code != VAULT_CONFLICT) throw e
+                if (e.code != ErrorCode.VAULT_CONFLICT) throw e
             }
         }
         throw CommandFailure("the vault kept changing on another device while this was saved ($MAX_TRIES tries): try again")
@@ -132,7 +135,6 @@ class Vault(private val account: AccountClient, private val session: Session, pr
 
     companion object {
         const val MAX_TRIES = 5
-        const val VAULT_CONFLICT = "vault_conflict"
     }
 }
 

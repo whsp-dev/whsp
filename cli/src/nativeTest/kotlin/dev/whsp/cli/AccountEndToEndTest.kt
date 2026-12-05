@@ -1,5 +1,7 @@
 package dev.whsp.cli
 
+import dev.whsp.client.AccountClient
+import dev.whsp.client.configureWhsp
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.server.Clock
 import dev.whsp.server.RateLimit

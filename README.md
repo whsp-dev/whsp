@@ -13,6 +13,7 @@ Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in 
 ```text
 whsp/
 ├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
+├── client/      # Shared KMP API client: every call the CLI and the Android app make to the server (Ktor)
 ├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
 ├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`)
 ├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors

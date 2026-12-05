@@ -1,7 +1,7 @@
 # Working on whsp
 
-Zero-knowledge E2EE push notifications (an ntfy.sh alternative). Kotlin Multiplatform `core/`, Kotlin/Native `server/` and `cli/`,
-SvelteKit `web/`. Start with `HANDOFF.md` if it exists (private, git-excluded: where things stand), then `PLAN.md` (what's next).
+Zero-knowledge E2EE push notifications (an ntfy.sh alternative). Kotlin Multiplatform `core/` and `client/` (the API client the CLI
+and the app share), Kotlin/Native `server/` and `cli/`, SvelteKit `web/`. Start with `HANDOFF.md` if it exists (private, git-excluded: where things stand), then `PLAN.md` (what's next).
 When they disagree with `git log --oneline -20`, the commits win: say so and fix the doc.
 
 ## Keep the context small
@@ -24,20 +24,23 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   It passes in full before a commit; `--quick` skips the browser tests while you work.
 - What it runs: `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, `web` (`npm run check`), shellcheck, and a
   scan for the names in `.git/info/private-names` (local only). The compiler treats warnings as errors.
-- `./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test :cli:macosArm64Test` (the server's run the schema's
-  migration check first). Always `./gradlew`, never a system Gradle.
-- Platform code (`expect`/`actual`, `platform.posix`, cinterop) also compiles Linux:
-  `./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64 :cli:compileKotlinLinuxArm64`.
+- `./gradlew :core:jvmTest :core:macosArm64Test :client:macosArm64Test :server:macosArm64Test :cli:macosArm64Test` (the server's
+  run the schema's migration check first). Always `./gradlew`, never a system Gradle.
+- Platform code (`expect`/`actual`, `platform.posix`, cinterop) also compiles Linux: `./gradlew :client:compileKotlinLinuxX64
+  :client:compileKotlinLinuxArm64 :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64
+  :cli:compileKotlinLinuxArm64`.
 - `cd web && npm run check`, then `npm run e2e` (Web, below).
-- Where an Android SDK is found (`scripts/android-sdk.sh`), `mobile/` is in the build: lint adds Android lint, and the checks build
-  the app, run its unit tests and verify its Roborazzi screenshots (`recordRoborazziAndroidHostTest` after a deliberate change).
+- Where an Android SDK is found (`scripts/android-sdk.sh`), `mobile/` and the client's Android target are in the build: lint adds
+  Android lint, and the checks build the app, run its unit tests and verify its Roborazzi screenshots
+  (`recordRoborazziAndroidHostTest` after a deliberate change), and build the client for Android and run its tests on the JVM
+  (`:client:testAndroidHostTest`).
 - Docs-only changes: a diff review, no builds.
 - Review the staged diff: nothing the change doesn't need, regenerated files above all.
 
 ## Commits
 
 - Only commit when asked. Conventional Commits `type(scope): subject`: types `feat` `fix` `refactor` `perf` `test` `docs` `build`
-  `ci` `chore`; scopes `core` `server` `cli` `web` `build` `docs`, none when a change spans several. Subject imperative, lower case,
+  `ci` `chore`; scopes `core` `client` `server` `cli` `web` `build` `docs`, none when a change spans several. Subject imperative, lower case,
   72 characters at most; a body says why.
 - One logical change per commit, with its tests and docs. Formatting apart from behaviour.
 - `TZ=UTC git commit`. No `Co-Authored-By`, tool trailers or AI attribution anywhere.

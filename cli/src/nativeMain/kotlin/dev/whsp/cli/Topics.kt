@@ -1,5 +1,7 @@
 package dev.whsp.cli
 
+import dev.whsp.client.ServerRefusal
+import dev.whsp.client.Unreachable
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlin.coroutines.cancellation.CancellationException

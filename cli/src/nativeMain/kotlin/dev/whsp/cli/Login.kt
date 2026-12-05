@@ -1,5 +1,10 @@
 package dev.whsp.cli
 
+import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
+import dev.whsp.client.ServerUrl
+import dev.whsp.client.Unreachable
 import dev.whsp.core.DeviceBundlePayload
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
@@ -91,7 +96,7 @@ class Login(
             e.message
         } catch (e: ServerRefusal) {
             // A token the server no longer knows is already as revoked as it gets.
-            if (e.code == INVALID_TOKEN) null else "${e.message} (${e.code ?: "HTTP ${e.status}"})"
+            if (e.code == ErrorCode.INVALID_TOKEN) null else "${e.message} (${e.code ?: "HTTP ${e.status}"})"
         }
         sessionFile.delete()
         console.out("Signed out of ${session.server}")
@@ -195,7 +200,7 @@ class Login(
     } catch (_: Unreachable) {
         false
     } catch (e: ServerRefusal) {
-        e.code == INVALID_TOKEN
+        e.code == ErrorCode.INVALID_TOKEN
     }
 
     companion object {
@@ -204,7 +209,6 @@ class Login(
 
         /** How often to ask whether the browser has approved: the server gives no interval, and the pairing lives ten minutes. */
         const val POLL_INTERVAL_MS = 2_000L
-        const val INVALID_TOKEN = "invalid_token"
         private const val APPROVED = "approved"
         private const val HTTP_NOT_FOUND = 404
         private const val HTTP_TOO_MANY_REQUESTS = 429

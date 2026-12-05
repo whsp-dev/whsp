@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.client.configureWhsp
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.server.Clock
 import dev.whsp.server.ServerConfig

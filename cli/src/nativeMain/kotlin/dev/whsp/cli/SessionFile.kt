@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.client.ServerUrl
 import dev.whsp.core.WhspAccountCrypto
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
@@ -48,7 +49,7 @@ class Session(
     val token: String,
     @SerialName("vault_data_key") val vaultDataKey: String,
 ) {
-    val serverUrl: ServerUrl get() = ServerUrl.parse(server)
+    val serverUrl: ServerUrl get() = parseServer(server)
 
     fun vaultKey(): ByteArray = WhspAccountCrypto.decodeKeyBase64Url(vaultDataKey)
 
