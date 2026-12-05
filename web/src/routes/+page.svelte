@@ -117,15 +117,12 @@
 			source: 4
 		},
 		{
-			// What main does today. The web-inbox work moves it to 3 days by default, 1 hour to 7 days: update this row, and drop
-			// `pending`, when that lands.
 			label: 'Messages kept for offline devices',
-			whsp: '24 hours by default, 1 minute to 7 days',
+			whsp: '3 days by default, 1 hour to 7 days',
 			whspAhead: true,
 			ntfy: '12 hours by default',
 			ntfyAhead: false,
-			source: 5,
-			pending: true
+			source: 5
 		},
 		{
 			label: 'Self-hosting',

@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import Cursor from '$lib/components/app/Cursor.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import TopicCard from '$lib/components/app/TopicCard.svelte';
@@ -133,8 +134,7 @@
 					class="self-center border border-hairline bg-canvas px-4 py-3 text-xs leading-relaxed whitespace-pre-wrap text-fg-muted"
 					aria-hidden="true"><span class="text-phosphor">$</span> whsp pub "backup finished"
 <span class="text-phosphor">✓</span> sealed here · the server relays ciphertext
-<span class="text-phosphor">$</span> <span
-						class="inline-block h-3 w-1.5 translate-y-0.5 bg-phosphor motion-safe:cursor-blink"></span></pre>
+<span class="text-phosphor">$</span> <Cursor /></pre>
 			</div>
 		{:else}
 			<ul class="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label="Your topics">

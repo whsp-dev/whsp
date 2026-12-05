@@ -25,11 +25,6 @@ function filesWith(needle: string): string[] {
 
 describe('one look one component', () => {
 	it('blinks a cursor only in the cursor component', () => {
-		expect(filesWith('cursor-blink')).toEqual([
-			'src/lib/components/app/Cursor.svelte',
-			// The topics page's terminal block, left as it was while the web inbox moves the file (PLAN.md W7). Its new path is
-			// not on this list: the merge fails here until the block uses <Cursor />.
-			'src/routes/app/+page.svelte'
-		]);
+		expect(filesWith('cursor-blink')).toEqual(['src/lib/components/app/Cursor.svelte']);
 	});
 });

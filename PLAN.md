@@ -25,12 +25,10 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [ ] **W7** A dead connection the server never closed (a laptop waking, a proxy dropping it quietly) looks live in the browser,
   which can't see WebSocket pings: a client heartbeat, or reconnect when the tab becomes visible after a while.
 - [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
-  placeholders on the page; and its retention row, marked pending at 24 hours until the web inbox's 3 days (1 hour to 7) lands.
-- [ ] **W9** With the web inbox: the app's header takes `Logo`, the topics page's terminal block `<Cursor />`, `TopicCard`'s
-  send tabs `ui/tabs` (the same classes), and the landing's demo notifications `MessageCard`'s look from one component. Settle
-  the `$` prompt's colour: phosphor on the landing and the topics empty state, muted in `TopicCard`. Merging the inbox moves the
-  terminal block to `routes/app/topics/+page.svelte`, which `src/lib/conventions.test.ts` doesn't allow, so the merge fails the
-  test until it's done.
+  placeholders on the page.
+- [ ] **W9** One component per look across the landing and the app: the app's header takes `Logo`, `TopicCard`'s send tabs
+  `ui/tabs` (the same classes), and the landing's demo notifications `MessageCard`'s look. Settle the `$` prompt's colour:
+  phosphor on the landing and the topics empty state, muted in `TopicCard`.
 
 ### Release readiness
 
