@@ -10,6 +10,10 @@ test('a long passphrase of plain words is strong without digits or symbols', () 
 	expect(passwordStrength('correct horse battery staple').level).toBe('strong');
 });
 
+test('a strong password gets no advice beside its level', () => {
+	expect(passwordStrength('correct horse battery staple').hint).toBeNull();
+});
+
 test('a common password with a little added is weak', () => {
 	expect(passwordStrength('Password123').level).toBe('weak');
 });

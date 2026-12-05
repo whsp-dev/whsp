@@ -104,7 +104,7 @@
 			{#if value === ''}
 				{m.app_password_hint_empty({ min: PASSWORD_MIN })}
 			{:else}
-				<span class="font-mono text-fg">{levelText}</span> · {rating.hint}
+				<span class="font-mono text-fg">{levelText}</span>{#if rating.hint !== null}{` · ${rating.hint}`}{/if}
 			{/if}
 		</p>
 	{/if}

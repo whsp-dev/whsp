@@ -13,8 +13,8 @@ export interface Strength {
 	level: StrengthLevel;
 	/** 0 to 4, for the meter. */
 	score: number;
-	/** One sentence on what would help, or why it's fine. */
-	hint: string;
+	/** One sentence on what would help; null when nothing would (a strong password, which its level already says). */
+	hint: string | null;
 }
 
 const COMMON = [
@@ -57,7 +57,7 @@ export function passwordStrength(password: string, email = ''): Strength {
 	if (bits < 40) return { level: 'weak', score: 1, hint: m.app_password_hint_weak() };
 	if (bits < 60) return { level: 'fair', score: 2, hint: m.app_password_hint_fair() };
 	if (bits < 80) return { level: 'good', score: 3, hint: m.app_password_hint_good() };
-	return { level: 'strong', score: 4, hint: m.app_password_hint_strong() };
+	return { level: 'strong', score: 4, hint: null };
 }
 
 /** The size of the alphabet [chars] seem drawn from. */
