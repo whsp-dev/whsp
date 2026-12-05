@@ -271,6 +271,23 @@ class AccountEndToEndTest {
     }
 
     @Test
+    fun `sub delete removes what it shows from the relay`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            listOf("one", "two").forEach { assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", it, "--ttl", "30m", env = env).code) }
+
+            val first = runCli(http, "sub", "alerts", "--once", "--delete", env = env)
+            assertEquals(ExitCode.OK, first.code, first.err.joinToString("\n"))
+            assertEquals(2, first.out.size)
+            assertTrue(first.err.isEmpty(), first.err.joinToString("\n"))
+            assertEquals(emptyList(), runCli(http, "sub", "alerts", "--once", env = env).out)
+        }
+    }
+
+    @Test
     fun `the cli keeps vault fields it does not know when it writes`() = withRelay { http, relay ->
         withTempDir { dir ->
             val env = configEnv(dir)

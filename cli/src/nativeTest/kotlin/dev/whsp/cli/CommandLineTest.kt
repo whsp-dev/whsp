@@ -197,6 +197,21 @@ class CommandLineTest {
     }
 
     @Test
+    fun `pub takes how long the relay keeps a message`() = runTest {
+        val keys = WhspCrypto.generateTopicKeyPair()
+        assertEquals(86_400, pub("--pub", keys.publicKey, "hi").ttlSeconds)
+        assertEquals(listOf(60, 90, 1800, 43_200, 604_800), listOf("1m", "90", "30m", "12H", "7d").map(Publish::parseTtl))
+        listOf("59s", "8d", "0", "soon", "5w", "").forEach { assertTrue(usageError { Publish.parseTtl(it) }.startsWith("--ttl"), it) }
+    }
+
+    @Test
+    fun `sub takes delete only when asked`() = runTest {
+        val keys = WhspCrypto.generateTopicKeyPair()
+        assertFalse(sub("--sec", keys.privateKey).delete)
+        assertTrue(sub("--sec", keys.privateKey, "--delete").delete)
+    }
+
+    @Test
     fun `reconnects back off from one second to thirty`() {
         assertEquals(listOf(1000L, 2000L, 4000L, 8000L, 16000L, 30000L, 30000L), (1..7).map(Subscribe::backoffMs))
     }

@@ -16,9 +16,18 @@ class SubscribeTopic(val name: String?, val topicId: String, val secretKey: Stri
 
 /**
  * A checked `whsp sub` command line. [labelled] when it follows several topics, so each message says which. [limit] is null for no
- * limit, and counts across every topic; [once] reads what's stored and doesn't wait for more.
+ * limit, and counts across every topic; [once] reads what's stored and doesn't wait for more. [delete] removes each message from the
+ * relay once it's shown, for a topic only this machine reads.
  */
-class SubscribeRequest(val server: ServerUrl, val topics: List<SubscribeTopic>, val labelled: Boolean, val once: Boolean, val limit: Int?, val json: Boolean)
+class SubscribeRequest(
+    val server: ServerUrl,
+    val topics: List<SubscribeTopic>,
+    val labelled: Boolean,
+    val once: Boolean,
+    val limit: Int?,
+    val json: Boolean,
+    val delete: Boolean = false,
+)
 
 /**
  * `whsp sub`: replays each topic's stored messages and streams new ones, opening them locally with the topic's secret key. A dropped
@@ -31,8 +40,8 @@ class Subscribe(
     private val sleep: suspend (Long) -> Unit,
 ) {
     suspend fun run(request: SubscribeRequest): Int {
-        val output = Output(request)
         val client = relay(request.server)
+        val output = Output(request, client)
         if (request.once) {
             val stored = request.topics.map { topic -> client.history(topic.topicId).map { topic to it } }.flatten()
             for ((topic, message) in stored.sortedBy { it.second.createdAtMs }) {
@@ -86,7 +95,9 @@ class Subscribe(
      * delivers its frames on the HTTP engine's threads, so showing a message holds [lock]: two topics can't both take the last place
      * under the limit, or interleave their lines.
      */
-    private inner class Output(private val request: SubscribeRequest) {
+    private inner class Output(private val request: SubscribeRequest, private val client: RelayClient) {
+        private var deleteFailed = false
+
         private val lock = Mutex()
         private val seen = LinkedHashSet<String>()
         private var shown = 0
@@ -127,13 +138,28 @@ class Subscribe(
             val opened = OpenedMessage.of(message, payload, topic.name)
             if (request.json) console.out(opened.toJsonLine()) else opened.toPlainLines(request.labelled, formatTime).forEach(console::out)
             shown++
+            if (request.delete) delete(topic, message)
             return !full
+        }
+
+        /** Deletes a shown message from the relay; a failure is noted once and doesn't stop the run. */
+        private suspend fun delete(topic: SubscribeTopic, message: RelayMessage) {
+            val problem = try {
+                client.delete(topic.topicId, message.id)
+                null
+            } catch (e: Unreachable) {
+                e.message
+            } catch (e: ServerRefusal) {
+                "${e.message} (${e.code ?: "HTTP ${e.status}"})"
+            }
+            if (problem != null && !deleteFailed) console.err("whsp: couldn't delete message ${message.id} from the relay: $problem")
+            deleteFailed = deleteFailed || problem != null
         }
     }
 
     companion object {
         val OPTIONS = setOf("sec", "server", "limit")
-        val FLAGS = setOf("once", "json")
+        val FLAGS = setOf("once", "json", "delete")
         private const val SEEN_CAP = 1000
         private const val MS_PER_SECOND = 1000
         private const val MAX_BACKOFF_MS = 30_000L
@@ -154,7 +180,7 @@ class Subscribe(
             if (key != null) {
                 if (args.positionals.isNotEmpty()) throw UsageException("give a secret key or a topic name, not both")
                 val topic = SubscribeTopic(null, topicIdOfSecretKey(key), key)
-                return SubscribeRequest(serverUrl(args, env), listOf(topic), labelled = false, args.has("once"), limit, args.has("json"))
+                return SubscribeRequest(serverUrl(args, env), listOf(topic), labelled = false, args.has("once"), limit, args.has("json"), args.has("delete"))
             }
 
             val session = topics.session(KEY_HINT)
@@ -176,6 +202,7 @@ class Subscribe(
                 once = args.has("once"),
                 limit = limit,
                 json = args.has("json"),
+                delete = args.has("delete"),
             )
         }
 

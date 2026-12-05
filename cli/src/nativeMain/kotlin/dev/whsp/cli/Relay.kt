@@ -9,6 +9,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
@@ -94,6 +95,16 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
             }
         },
     )
+
+    /** Deletes a stored message; false when the relay no longer has it. */
+    suspend fun delete(topicId: String, messageId: String): Boolean {
+        val answer = api.send {
+            delete("${server.http}/v1/topics/$topicId/messages/$messageId") { timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS } }
+        }
+        if (answer.status == HttpStatusCode.NotFound) return false
+        api.check(answer)
+        return true
+    }
 
     /**
      * Streams the topic: stored messages after [since], then live ones, each frame's text passed to [onFrame] until it returns false.

@@ -71,6 +71,7 @@ object Help {
           --tag <tag>           A tag; repeat it, or separate tags with commas
           --click <url>         Where tapping the notification goes
           --action <Label=URL>  A button, up to 3; repeat it for more
+          --ttl <time>          How long the relay keeps it for devices that are offline: 1m to 7d, like 30m or 12h (default 24h)
 
         $KEYS_IN_ENV
 
@@ -93,8 +94,10 @@ object Help {
           --sec <key>       The topic's secret key (or WHSP_SEC_KEY), instead of a name
           --server <url>    With a key: the relay (or WHSP_SERVER; default https://whsp.dev)
           --once            Print the stored messages and exit, without waiting for more
-          --limit <n>       Exit after n messages, stored ones included
+          --limit <n>       Exit after n messages in all, across every topic and stored ones included
           --json            One JSON object per message and line, for scripts; a topic by name adds its "topic"
+          --delete          Delete each message from the relay once it's shown, for a topic only this machine reads:
+                            your other devices won't get it
 
         $KEYS_IN_ENV
 

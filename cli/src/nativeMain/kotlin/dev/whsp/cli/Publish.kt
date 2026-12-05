@@ -6,20 +6,27 @@ import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 
-/** A checked `whsp pub` command line: where to send, and the payload to seal. */
-class PublishRequest(val server: ServerUrl, val publicKey: String, val topicId: String, val payload: NotificationPayload)
+/** A checked `whsp pub` command line: where to send, the payload to seal, and how long the relay keeps it. */
+class PublishRequest(
+    val server: ServerUrl,
+    val publicKey: String,
+    val topicId: String,
+    val payload: NotificationPayload,
+    val ttlSeconds: Int = WhspProtocol.DEFAULT_TTL_SECONDS,
+)
 
 /** `whsp pub`: seals a notification with a topic's publish key and posts the ciphertext to the relay. */
 class Publish(private val relay: (ServerUrl) -> RelayClient, private val console: Console) {
     suspend fun run(request: PublishRequest): Int {
         val ciphertext = WhspCrypto.seal(request.publicKey, request.payload)
-        val stored = relay(request.server).publish(request.topicId, PublishEnvelope(ciphertext = ciphertext, priority = request.payload.priority))
+        val envelope = PublishEnvelope(ciphertext = ciphertext, ttlSeconds = request.ttlSeconds, priority = request.payload.priority)
+        val stored = relay(request.server).publish(request.topicId, envelope)
         console.out("published ${stored.id}")
         return ExitCode.OK
     }
 
     companion object {
-        val OPTIONS = setOf("pub", "server", "title", "priority", "tag", "click", "action")
+        val OPTIONS = setOf("pub", "server", "title", "priority", "tag", "click", "action", "ttl")
         private const val MAX_ACTIONS = 3
 
         private const val KEY_HINT = "give the topic's publish key: --pub <whsp_pub_...>, or set $ENV_PUB_KEY"
@@ -30,14 +37,33 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
          */
         suspend fun parse(args: Args, env: (String) -> String?, input: Input, nowMs: Long, topics: TopicSource = NoTopics): PublishRequest {
             val key = (args.single("pub") ?: env(ENV_PUB_KEY)?.takeIf { it.isNotBlank() })?.trim()
-            if (key != null) return PublishRequest(serverUrl(args, env), key, topicIdOfPublicKey(key), payload(args, args.positionals, input, nowMs))
+            val ttl = args.single("ttl")?.let(::parseTtl) ?: WhspProtocol.DEFAULT_TTL_SECONDS
+            if (key != null) {
+                return PublishRequest(serverUrl(args, env), key, topicIdOfPublicKey(key), payload(args, args.positionals, input, nowMs), ttl)
+            }
 
             val session = topics.session(KEY_HINT)
             checkNoServer(args, session)
             val name = args.positionals.firstOrNull() ?: throw UsageException("name the topic: whsp pub <topic> [message]; 'whsp topics' lists them")
             val payload = payload(args, args.positionals.drop(1), input, nowMs)
             val topic = topics.read(session).require(name)
-            return PublishRequest(session.serverUrl, topic.publicKey, topic.topicId, payload)
+            return PublishRequest(session.serverUrl, topic.publicKey, topic.topicId, payload, ttl)
+        }
+
+        private const val MIN_TTL_SECONDS = 60
+        private const val MAX_TTL_SECONDS = 7 * 24 * 60 * 60
+        private val TTL_UNITS = mapOf('s' to 1, 'm' to 60, 'h' to 60 * 60, 'd' to 24 * 60 * 60)
+
+        /** `90s`, `30m`, `12h`, `7d`, or a number of seconds: 1 minute to 7 days, what the relay keeps (docs/PROTOCOL.md §3). */
+        fun parseTtl(text: String): Int {
+            val trimmed = text.trim().lowercase()
+            val unit = TTL_UNITS[trimmed.lastOrNull()]
+            val number = (if (unit == null) trimmed else trimmed.dropLast(1)).toIntOrNull()
+            val seconds = number?.toLong()?.times(unit ?: 1)
+            if (seconds == null || seconds < MIN_TTL_SECONDS || seconds > MAX_TTL_SECONDS) {
+                throw UsageException("--ttl takes 1m to 7d, like 30m, 12h or 7d, not '$text'")
+            }
+            return seconds.toInt()
         }
 
         private fun payload(args: Args, message: List<String>, input: Input, nowMs: Long): NotificationPayload {
