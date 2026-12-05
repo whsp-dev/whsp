@@ -43,7 +43,9 @@ object WhspCrypto {
     suspend fun generateTopicKeyPair(): TopicKeyPair {
         val pair = ecdh.keyPairGenerator(EC.Curve.P256).generateKey()
         val rawPub = pair.publicKey.encodeToByteArray(EC.PublicKey.Format.RAW)
-        val privBytes = encodePrivateKey(pair.privateKey)
+        val privBytes = pair.privateKey.encodeToByteArray(EC.PrivateKey.Format.RAW)
+        require(rawPub.size == 65) { "Expected 65-byte uncompressed P-256 public key, got ${rawPub.size}" }
+        require(privBytes.size == 32) { "Expected 32-byte raw P-256 private scalar, got ${privBytes.size}" }
         val topicId = deriveTopicId(rawPub)
         val pubStr = WhspProtocol.PUB_PREFIX + b64.encode(rawPub)
         val secBytes = packSecretBlob(rawPub, privBytes)
@@ -139,10 +141,6 @@ object WhspCrypto {
         ).deriveSecretToByteArray(sharedSecret)
     }
 
-    private suspend fun encodePrivateKey(key: ECDH.PrivateKey): ByteArray =
-        runCatching { key.encodeToByteArray(EC.PrivateKey.Format.RAW) }
-            .getOrElse { key.encodeToByteArray(EC.PrivateKey.Format.DER) }
-
     private suspend fun decodePrivateKey(bytes: ByteArray): ECDH.PrivateKey {
         val format = if (bytes.size == 32) EC.PrivateKey.Format.RAW else EC.PrivateKey.Format.DER
         return ecdh.privateKeyDecoder(EC.Curve.P256).decodeFromByteArray(format, bytes)
@@ -151,11 +149,18 @@ object WhspCrypto {
     private fun decodePublicKeyBytes(publicKey: String): ByteArray {
         require(publicKey.startsWith(WhspProtocol.PUB_PREFIX)) { "Public key must start with ${WhspProtocol.PUB_PREFIX}" }
         val bytes = b64.decode(publicKey.removePrefix(WhspProtocol.PUB_PREFIX))
-        require(bytes.size >= 65) { "Invalid P-256 raw public key length: ${bytes.size}" }
+        require(bytes.size == 65) { "Invalid P-256 raw public key length: ${bytes.size}" }
         return bytes
     }
 
-    private fun packSecretBlob(rawPub: ByteArray, privBytes: ByteArray): ByteArray {
+    private fun packSecretBlob(rawPub: ByteArray, privBytes: ByteArray): ByteArray = packKeyPairBytes(rawPub, privBytes)
+
+    /**
+     * Packs a raw P-256 keypair as `[ver=1][u16 pubLen][rawPub][u16 privLen][rawPriv]` (102 B for P-256).
+     * Shared by `whsp_sec_...` topic keys and `whsp_pair_sec_...` pairing keys so no client ever has to
+     * derive a public key from a private scalar (unsupported on the JDK provider without BouncyCastle).
+     */
+    internal fun packKeyPairBytes(rawPub: ByteArray, privBytes: ByteArray): ByteArray {
         val out = ByteArray(1 + 2 + rawPub.size + 2 + privBytes.size)
         out[0] = SEC_FORMAT_VERSION
         writeU16(out, 1, rawPub.size)
@@ -168,7 +173,11 @@ object WhspCrypto {
 
     private fun unpackSecretBlob(privateKey: String): Pair<ByteArray, ByteArray> {
         require(privateKey.startsWith(WhspProtocol.SEC_PREFIX)) { "Secret key must start with ${WhspProtocol.SEC_PREFIX}" }
-        val raw = b64.decode(privateKey.removePrefix(WhspProtocol.SEC_PREFIX))
+        return unpackKeyPairBytes(b64.decode(privateKey.removePrefix(WhspProtocol.SEC_PREFIX)))
+    }
+
+    /** Inverse of [packKeyPairBytes]: returns `(rawPub, rawPriv)`. */
+    internal fun unpackKeyPairBytes(raw: ByteArray): Pair<ByteArray, ByteArray> {
         require(raw.size >= 5 && raw[0] == SEC_FORMAT_VERSION) { "Unsupported secret key format" }
         val pubLen = readU16(raw, 1)
         val privLenOff = 3 + pubLen

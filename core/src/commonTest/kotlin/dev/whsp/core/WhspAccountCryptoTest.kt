@@ -1,0 +1,100 @@
+package dev.whsp.core
+
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class WhspAccountCryptoTest {
+    @Test
+    fun masterKeyDerivationDeterminismAndNormalization() = runTest {
+        val a = WhspAccountCrypto.deriveMasterKeys("  Alice@Example.COM ", "correct-horse-battery-staple", iterations = 2_000)
+        val b = WhspAccountCrypto.deriveMasterKeys("alice@example.com", "correct-horse-battery-staple", iterations = 2_000)
+        assertEquals(a.authKey, b.authKey)
+        assertContentEquals(a.passwordUnlockKey, b.passwordUnlockKey)
+
+        val wrongPw = WhspAccountCrypto.deriveMasterKeys("alice@example.com", "wrong-password", iterations = 2_000)
+        assertNotEquals(a.authKey, wrongPw.authKey)
+    }
+
+    @Test
+    fun vaultWrapAndEncryptRoundTripWithPasswordAndRecoveryKey() = runTest {
+        val keys = WhspAccountCrypto.deriveMasterKeys("alice@whsp.dev", "hunter2-strong-pass", iterations = 1_000)
+        val recoveryKey = WhspAccountCrypto.generateRecoveryKey()
+        assertTrue(recoveryKey.startsWith(WhspProtocol.REC_PREFIX))
+        val recKeys = WhspAccountCrypto.deriveRecoveryKeys(recoveryKey)
+
+        val dataKey = WhspAccountCrypto.generateVaultDataKey()
+        val pwWrapped = WhspAccountCrypto.wrapVaultDataKey(keys.passwordUnlockKey, dataKey, "password")
+        val recWrapped = WhspAccountCrypto.wrapVaultDataKey(recKeys.recoveryUnlockKey, dataKey, "recovery")
+
+        assertContentEquals(dataKey, WhspAccountCrypto.unwrapVaultDataKey(keys.passwordUnlockKey, pwWrapped, "password"))
+        assertContentEquals(dataKey, WhspAccountCrypto.unwrapVaultDataKey(recKeys.recoveryUnlockKey, recWrapped, "recovery"))
+
+        // Swapping wrap purpose AAD must fail authentication.
+        assertFails {
+            WhspAccountCrypto.unwrapVaultDataKey(keys.passwordUnlockKey, pwWrapped, "recovery")
+        }
+
+        val topicKp = WhspCrypto.generateTopicKeyPair()
+        val vault = TopicVault(
+            updatedAtMs = 1_796_472_000_000L,
+            topics = listOf(
+                VaultTopic(
+                    topicId = topicKp.topicId,
+                    name = "prod-alerts",
+                    icon = "server",
+                    publicKey = topicKp.publicKey,
+                    privateKey = topicKp.privateKey,
+                    createdAtMs = 1_796_472_000_000L,
+                ),
+            ),
+        )
+        val encryptedVault = WhspAccountCrypto.encryptVault(dataKey, vault)
+        assertTrue(!encryptedVault.contains("prod-alerts"))
+        assertEquals(vault, WhspAccountCrypto.decryptVault(dataKey, encryptedVault))
+
+        assertFails {
+            WhspAccountCrypto.decryptVault(ByteArray(32) { 0x42 }, encryptedVault)
+        }
+    }
+
+    @Test
+    fun full600kIterationKdfWorksOnAllTargets() = runTest {
+        val full = WhspAccountCrypto.deriveMasterKeys("ops@whsp.dev", "zero-knowledge-test")
+        assertEquals(43, full.authKey.length)
+        assertEquals(32, full.passwordUnlockKey.size)
+    }
+
+    @Test
+    fun devicePairingSealOpenAndCodeBinding() = runTest {
+        val pair = WhspAccountCrypto.generatePairingKeyPair()
+        assertTrue(pair.publicKey.startsWith(WhspProtocol.PAIR_PUB_PREFIX))
+        assertTrue(pair.privateKey.startsWith(WhspProtocol.PAIR_SEC_PREFIX))
+
+        val bundle = DeviceBundlePayload(
+            accountId = "acct_12345",
+            email = "ops@whsp.dev",
+            token = "whsp_tok_secret_cli_token",
+            vaultDataKey = WhspAccountCrypto.encodeKeyBase64Url(WhspAccountCrypto.generateVaultDataKey()),
+        )
+
+        val sealed = WhspAccountCrypto.sealDeviceBundle(pair.publicKey, "abcd-1234", bundle)
+        val opened = WhspAccountCrypto.openDeviceBundle(pair.privateKey, "ABCD1234", sealed)
+        assertEquals(bundle, opened)
+
+        // Mismatched pairing user code must fail AAD check.
+        assertFails {
+            WhspAccountCrypto.openDeviceBundle(pair.privateKey, "WXYZ-9999", sealed)
+        }
+
+        // Wrong pairing private key must fail.
+        val otherPair = WhspAccountCrypto.generatePairingKeyPair()
+        assertFails {
+            WhspAccountCrypto.openDeviceBundle(otherPair.privateKey, "ABCD-1234", sealed)
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # whsp Protocol Specification (v1)
 
-`whsp` separates **transport routing** from **message confidentiality**: the relay server routes opaque envelopes by derived topic IDs and never sees plaintext notifications, topic names, or encryption keys.
+`whsp` separates **transport routing** from **message confidentiality**: the relay server routes opaque envelopes by derived topic IDs and never sees plaintext notifications, topic names, encryption keys, or vault contents.
 
 ---
 
@@ -10,8 +10,8 @@ A recipient creates an asymmetric topic keypair on-device (`ECDH` over NIST `P-2
 
 | Artifact | Prefix / Derivation | Role | Held By |
 | :--- | :--- | :--- | :--- |
-| **Public key** | `whsp_pub_<base64url(rawPub)>` (`65 B` uncompressed `P-256` point) | Encrypts notifications (write-only) | Publishers (CI, servers, scripts) |
-| **Secret key** | `whsp_sec_<base64url(v1 \|\| pub \|\| priv)>` | Decrypts notifications + derives `topic_id` | Subscribers (CLI, Android, iOS) |
+| **Public key** | `whsp_pub_<base64url(rawPub)>` (`65 B` uncompressed `P-256` point `0x04 \|\| X \|\| Y`) | Encrypts notifications (write-only) | Publishers (CI, servers, scripts) |
+| **Secret key** | `whsp_sec_<base64url(v1 \|\| u16(65) \|\| rawPub \|\| u16(32) \|\| rawPriv)>` (`102 B`) | Decrypts notifications + derives `topic_id` | Subscribers (CLI, Web Vault, Mobile) |
 | **Topic ID** | `base64url(SHA-256("whsp-topic-v1:" \|\| rawPub)[0..15])` (`22` chars) | Blind routing key on the relay | Relay + Publishers + Subscribers |
 
 - Giving a server or GitHub Action `WHSP_PUB` lets it **publish** alerts without ever being able to **read** past or future messages on the channel.
@@ -26,62 +26,92 @@ For every published `NotificationPayload`:
 1. Publisher generates a fresh ephemeral `P-256` keypair `(ephPriv, ephPub)`.
 2. Compute `sharedSecret = ECDH(ephPriv, recipientPub)`.
 3. Derive a 256-bit content key using `HKDF-SHA256`:
-   - `salt = recipientRawPub`
+   - `salt = recipientRawPub` (`65 B`)
    - `info = "whsp-v1:" || topicId || ":" || ephRawPub`
    - `okm = 32 bytes`
-4. Serialize `NotificationPayload` (`title`, `body`, `priority`, `tags`, `click_url`, `sent_at_ms`) as compact UTF-8 JSON.
+4. Serialize `NotificationPayload` (`title`, `body`, `priority`, `tags`, `click_url`, `actions[]`, `sent_at_ms`) as compact UTF-8 JSON. Each action item contains `{ "label": string, "url": string }` (up to 3 actions recommended).
 5. Encrypt with `AES-256-GCM` (`96-bit` random IV, `128-bit` tag):
    - **AAD:** `"whsp-v1:" || topicId` (binds ciphertext strictly to the intended topic).
 6. Encode envelope:
    ```text
-   byte(0x01) || uint16_be(len(ephRawPub)) || ephRawPub || iv_ciphertext_tag
+   byte(0x01) || uint16_be(len(ephRawPub)) || ephRawPub || iv(12B) || ciphertext || tag(16B)
    ```
    and Base64URL-encode (no padding) into `PublishEnvelope.ciphertext`.
 
 ---
 
-## 3. Relay HTTP & WebSocket API (`v1`)
+## 3. Blind Relay HTTP & WebSocket API (`v1`)
 
 | Method / Route | Purpose | Notes |
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
+| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null}` |
 | `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage` |
-| `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns buffered `RelayMessage[]` after optional `since` cursor |
+| `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns buffered non-expired `RelayMessage[]` after optional `since` cursor |
+| `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message from buffer | Deletes buffered message by ID |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Subscribe to live stream | Replays buffered opaque messages after `since`, then streams live `RelayMessage` JSON text frames |
 
 ---
 
 ## 4. Zero-Knowledge Accounts, Encrypted Topic Vault & Recovery Key
 
-To keep multi-device setup effortless across Web, Android, iOS, and CLI without sacrificing zero-knowledge guarantees, accounts follow a **split-key vault** architecture designed for 100% parity between WebCrypto (`web/`) and KMP `:core`:
+All key derivation runs strictly client-side in both WebCrypto (`crypto.subtle`) and KMP `:core` using identical parameters:
 
 ### Client-Side Master Key Derivation
-On signup / login with `(email, password)` and an explicit domain-separated salt (`"whsp-kdf-v1:" || lowercase(trim(email))`):
+With `normalizedEmail = lowercase(trim(email))`:
 
-1. Run **PBKDF2-HMAC-SHA256** (`600,000` iterations, `32`-byte master secret `masterKey`). The raw password never leaves the client.
-2. Expand `masterKey` via **HKDF-SHA256** into two independent subkeys:
-   - `auth_key = HKDF-SHA256(ikm = masterKey, info = "whsp-auth-v1", len = 32)` → sent over TLS (`base64url`) to authenticate sessions (server stores a salted hash / verifier of `auth_key`).
-   - `vault_key = HKDF-SHA256(ikm = masterKey, info = "whsp-vault-v1", len = 32)` → never leaves the device; encrypts/decrypts the user's Topic Vault.
+1. `salt = UTF8("whsp-kdf-v1:" || normalizedEmail)`
+2. `masterKey = PBKDF2-HMAC-SHA256(password, salt, iterations = 600_000, len = 32)`
+3. Expand `masterKey` with `HKDF-SHA256` (`salt = empty`):
+   - `auth_key = base64url(HKDF(masterKey, info = "whsp-auth-v1", len = 32))` — sent over TLS for server authentication; server stores `salt(16B) + SHA-256(salt || rawAuthKey)` and compares in constant time.
+   - `password_unlock_key = HKDF(masterKey, info = "whsp-vault-v1", len = 32)` — never leaves the client.
 
-### Encrypted Topic Vault Blob
-The vault JSON holds the user's topic metadata (`name`, `icon`, `created_at_ms`) alongside each topic's `TopicKeyPair` (`topic_id`, `public_key`, `private_key`). Before uploading (`PUT /v1/account/vault`), the client seals the vault JSON with **AES-256-GCM**:
-- **Key:** `vault_key` (or `master_data_key` wrapped under both `vault_key` and `recovery_key`)
-- **AAD:** `"whsp-vault-v1:" || account_id`
+### Two-Key Vault Wrapping & Recovery Key (`whsp_rec_...`)
+- On signup, the client generates:
+  - A random `32 B` `vault_data_key` (`AES-256-GCM`) used to encrypt `TopicVault` JSON (`AAD = "whsp-vault-v1"`).
+  - A random `32 B` Recovery Key encoded as `whsp_rec_<base64url(rawRecovery)>` (displayed once).
+- Derive split recovery subkeys via `HKDF-SHA256(salt = empty)` on the `32 B` raw recovery secret:
+  - `recovery_auth_key = base64url(HKDF(rawRecovery, info = "whsp-recovery-auth-v1", len = 32))`
+  - `recovery_unlock_key = HKDF(rawRecovery, info = "whsp-recovery-wrap-v1", len = 32)`
+- Wrap `vault_data_key` twice (`base64url(iv(12B) || ciphertext || tag(16B))`):
+  - `password_wrapped_key = AES-256-GCM(key = password_unlock_key, data = vault_data_key, aad = "whsp-wrap-v1:password")`
+  - `recovery_wrapped_key = AES-256-GCM(key = recovery_unlock_key, data = vault_data_key, aad = "whsp-wrap-v1:recovery")`
 
-Logging in on any new device authenticates via `auth_key`, downloads the ciphertext vault blob, and unlocks all topics locally with `vault_key`.
+### Authenticated Account & Vault Routes
 
-### Recovery Key (Zero-Backdoor Password Reset)
-Wrapping the vault data key with both `vault_key` and a client-generated `256`-bit random **Recovery Key** (`whsp_rec_...`, shown once at signup) lets users reset a forgotten password or recover their vault without giving the server decryption access.
+| Method / Route | Auth | Purpose |
+| :--- | :--- | :--- |
+| `POST /v1/auth/signup` | Public (if `allow_signup`) | Creates account + initial encrypted vault (`revision = 1`) + returns Bearer `whsp_tok_...` |
+| `POST /v1/auth/login` | Public | Verifies `auth_key`; returns `account_id`, `email`, `token`, and `vault` (`EncryptedVaultRecord`) |
+| `POST /v1/auth/logout` | Bearer | Revokes current session token |
+| `GET /v1/auth/me` | Bearer | Returns `{ account_id, email, created_at_ms }` |
+| `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
+| `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
+| `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
+| `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions |
 
 ---
 
-## 5. Planned Delivery Roadmap (v0.2+)
+## 5. Zero-Knowledge Browser-to-CLI Device Pairing (`whsp login`)
 
-1. **Accounts, Encrypted Vault & Persistence (`:core` + `:server` + `:cli`):**
-   - PBKDF2 + HKDF account/vault primitives in `:core`.
-   - SQLDelight SQLite persistence (accounts, opaque vaults, TTL message buffer, push device registrations) + account/vault routes in `:server`, plus `whsp login` in `:cli`.
-2. **Astro Website & WebCrypto Dashboard (`web/`):**
-   - Marketing/docs site (`whsp.dev`) paired with a client-side WebCrypto `/app` console for signup, topic creation, live encrypted feed, and QR device pairing.
-3. **APNs/FCM Wake-Up & Mobile Apps (`mobile/`):**
-   - HTTP/2 push dispatch (`ktor-client-curl` / `nghttp2`) to APNs and FCM.
-   - Native UI clients linking `:core`: **Jetpack Compose** on Android and **SwiftUI** + 24 MB-safe **iOS Notification Service Extension (NSE)** (`WhspCrypto.open(...)` before display).
+To authenticate the CLI without retyping the master password or letting the server see `vault_data_key`:
+
+1. CLI generates an ephemeral P-256 keypair:
+   - `cliPublicKey = whsp_pair_pub_<base64url(rawPub65)>`
+   - `cliPrivateKey = whsp_pair_sec_<base64url(0x01 || u16_be(65) || rawPub65 || u16_be(32) || rawPriv32)>` (102 B, same layout as `whsp_sec_...`; carrying `rawPub` means no client has to derive it from the scalar, and WebCrypto can import it directly as JWK `{ x, y, d }`)
+2. CLI calls `POST /v1/auth/device/start` with `{ cli_public_key, device_name }` and receives `{ pairing_id, user_code: "XXXX-XXXX", expires_at_ms }`.
+3. CLI prints `https://whsp.dev/app/pair?code=XXXX-XXXX#pub=<cliPublicKey>` (fragment `#pub=` is never sent to the server).
+4. In the unlocked browser `/app/pair`:
+   - Browser fetches `GET /v1/auth/device/lookup?code=XXXX-XXXX` and verifies `server.cli_public_key === window.location.hash #pub=` to detect MITM substitution.
+   - Browser calls `POST /v1/auth/device/mint-token` (`Bearer` web token) to mint an isolated CLI Bearer token (`whsp_tok_...`).
+   - Browser seals `DeviceBundlePayload = { account_id, email, token, vault_data_key }` to `cliPublicKey` bound to `user_code`:
+     - Ephemeral ECDH P-256 + `HKDF-SHA256(salt = cliRawPub, info = "whsp-pair-v1:" || userCode || ":" || ephRawPub, len = 32)` + `AES-256-GCM(aad = "whsp-pair-v1:" || userCode)`.
+     - Envelope: `0x01 || u16_be(len(ephRawPub)) || ephRawPub || iv(12B) || ciphertext || tag(16B)` (Base64URL).
+   - Browser submits `POST /v1/auth/device/approve` with `{ user_code, sealed_bundle }`.
+5. CLI polls `GET /v1/auth/device/poll?pairing_id=...&code=XXXX-XXXX` (single-read: server deletes the pairing row immediately once `sealed_bundle` is returned), opens the bundle locally with `cliPrivateKey`, and stores `{ server, account_id, email, token, vault_data_key }` in `~/.config/whsp/session.json` (`0600`).
+
+---
+
+## 6. Interoperability Test Vectors
+
+Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).

@@ -1,0 +1,75 @@
+{
+    "version": 1,
+    "topic_vector": {
+        "keypair": {
+            "topicId": "jR0cpPhLOoxf_9nIO31gsw",
+            "publicKey": "whsp_pub_BBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABs",
+            "privateKey": "whsp_sec_AQBBBBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABsAIMK-1if8GGihOXSvkB37nPjlVxJbZ2kAplZOFXYAj2Vk"
+        },
+        "payload": {
+            "title": "Deploy Complete",
+            "body": "api-eu-west rollout #418 succeeded",
+            "priority": 4,
+            "tags": [
+                "deploy",
+                "prod"
+            ],
+            "click_url": "https://whsp.dev/docs",
+            "actions": [
+                {
+                    "label": "View Release",
+                    "url": "https://whsp.dev/docs#release"
+                },
+                {
+                    "label": "Rollback",
+                    "url": "https://whsp.dev/docs#rollback"
+                }
+            ],
+            "sent_at_ms": 1796472000000
+        },
+        "ciphertext": "AQBBBE_Jm3QjHJorEHpU86hsQh_g_zON5HfMRn_lWI0z4vkBS_ssNuqvHjRz0R8zWKCDqGUyVRgJ5kv7tRQW_QKOpQfTf7ZGJhhKJDbCcjFotzlyCw7Oh9YJKeqnqdE1fn_nmeNHgpT8j1dpZ-topxcinDXtxuuGKCsddrH2eomhlzbPULRH5WLi6_mNrMZLJrP5oey0wpBhku9p7tNKOvZUWuKzDukfFjm1Wd3dYx4O6aipt7auy5ZfNivj5MgESO0Bz4OvRZYmgt93J9ZWotAHRQFUzAcgLsfaQtgXcrkZ3fXQ6nNEuESPQ2NzAvZ0QYabQJ_GgfKoMegLya3D0TfIKgGE7ZOEP1mvPddGUobqdJK1FMihjKe02yY3TKeBP-J5I4rhLO6QGpGlSlUZm2SNl5UFNZVxU7I3m7OsjXQwSO6FiD0oggUpnkNpyfD6NKjoVfhv69wYa_99E4MAtVDPpE8JFgcDxI1OSWP88ctOnUpP5CTMheNq1mw6SkigxWdAyIBrFqEPf32aet4jwAEDBg"
+    },
+    "account_vector": {
+        "email": "  Alice@Whsp.Dev  ",
+        "password": "correct-horse-battery-staple",
+        "iterations": 600000,
+        "auth_key": "UK2GqlhlW2hAeyJhsRB1JM1MWJKTVw3fwmUOCwfccTU",
+        "password_unlock_key": "Btgb_VsIQpfxyxoLgk6zveuDqUWJkP7JXsX7FzCEZ2E",
+        "recovery_key": "whsp_rec_Bx_XXRltrRNB1X_F2pQJSwSnIMWKTadVcYupBOa8Bnk",
+        "recovery_auth_key": "nnYTYliiPvzudpLDYy-5UUvfL_SPU52Nz-t2bMp9Ac0",
+        "recovery_unlock_key": "AyVt9_hd8qLLHc01PMcEi8YK8rtaa4YaWsaocmCzCss",
+        "vault_data_key": "hHJV3gk0e-g5uI2pLOALjPYFlz7jvEHrPXwgmuamxHM",
+        "password_wrapped_key": "nbeTEZsUbC-I2l8BVmWmXde74Q_OMYZWaRDB7_0WwG7hMyxbX54zO74t2PrMJRaeICdcM7mCqnoS-ffK",
+        "recovery_wrapped_key": "pS1KNrADMlK9HojNOR2g1K8IQzwDlLwcnc9o4A0oLuSEcNFnypmDtQs1-lfve7NMlKLlVzIxOQyaZLCX",
+        "vault": {
+            "version": 1,
+            "updated_at_ms": 1796472111000,
+            "topics": [
+                {
+                    "topic_id": "jR0cpPhLOoxf_9nIO31gsw",
+                    "name": "prod-deploys",
+                    "icon": "rocket",
+                    "public_key": "whsp_pub_BBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABs",
+                    "private_key": "whsp_sec_AQBBBBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABsAIMK-1if8GGihOXSvkB37nPjlVxJbZ2kAplZOFXYAj2Vk",
+                    "created_at_ms": 1796472000000,
+                    "muted": false
+                }
+            ]
+        },
+        "encrypted_vault": "MabUVZto-Jf6x9XS7n20aEkWj5G3XoG2neHteXlYjdeWaCsVkfGfAGb7evtE_eBDDsAY7vUoBjdG3-VHPGaHNZGsh2NgiwFG-tO-FXg8enge6ILnbklsnwyydorbdcOt_-u-M1ChKgzVkENSnTcPlBfR_2Dfez8lZGjo5CqiUPBb1BFGhPfyjDIDDNttxZd-QvZqEvxVpR52xiQGQ_XLgRqyNImgVGxj2lojsmjcHHykmep1lTujjLdxmrpBekawep_QGJapoCfbOfHYpLCmSa9hynkZeyKVHX2JdSIOV3jcSisiMcuwud9dMCClkkrq3uTKZNaHhvCFkCdeUbuRjzcLbCdOQ1Gf8MjXLctikbNC38MKmU2xLT9jq3HfCgfiUcyuZy0OuGsOrjc-rj-GrhN9jVYqOim4owhJu1Py5PDL38mgfkZSbuQ5VxdXNp9Rr7BNUVyaASpbF47cYW8FlHAFDmyJotruRiKrWd36njDn3RBW4l6Kfe9taDlgfAz3fuMfdw-EnVivyKuHRQAVGqWbjMELAuWEvctqfSNnwgZf8nBoF6lQPge8XhfqVj8BVbF0NQnSdKRGYlzuQZoWhLqLRCi0vJvgXzMMyNoWP2odBLGhUGo5VuauYL0"
+    },
+    "pairing_vector": {
+        "user_code": "WHSP-2026",
+        "keypair": {
+            "publicKey": "whsp_pair_pub_BAPMYY5N_VhYjUL-u-g9BVXSa_OWTS78NCgDjiZ1Oc_7O0oXdisCwACrz6wHi8Mk4wK-adAMr7LB5eYTUFMXtV4",
+            "privateKey": "whsp_pair_sec_AQBBBAPMYY5N_VhYjUL-u-g9BVXSa_OWTS78NCgDjiZ1Oc_7O0oXdisCwACrz6wHi8Mk4wK-adAMr7LB5eYTUFMXtV4AIF5EeBjxbr3TZAxGV8bdQQCEanzHvCBZk9VtfHisbJBH"
+        },
+        "bundle": {
+            "account_id": "acct_vector_01",
+            "email": "alice@whsp.dev",
+            "token": "whsp_tok_vector_01",
+            "vault_data_key": "hHJV3gk0e-g5uI2pLOALjPYFlz7jvEHrPXwgmuamxHM"
+        },
+        "sealed_bundle": "AQBBBMfmtMS17sVT7rr8hUEnBbXXN_Sgs70aRnd09KnrZZ5HI_XQZanTMSrCDyAre6uI5qerO12OmiMBvT-GTH5BmhXxfhyHHa-C-06RcCjU0qOlwZXexXIVYhMGciyzB1GAipTsDv2d0L-3YXS6TmEYvhX-hw8YH-tB38DlxLlQdCq-kw3U9g43FHOar2VUSMgREf6u1LoH5yL0ZCdV874P7Ste4zpn7xh4iJH6bwmnqo_XSFOksvcRsoOAC95rU0nIwNcTQtMEXvQqA4FBMFtbnNXtH9K4iB-yCV0fL9Etqkq55gzAic8LVyWgDKiaDGI2iQ"
+    }
+}
