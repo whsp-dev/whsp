@@ -2,16 +2,26 @@
    immutable copies through $state.raw, once per change: reactive collections would track every one of thousands of entries. */
 import type { RelayMessage } from '$lib/api/client';
 import { open, type NotificationPayload } from '$lib/crypto';
-import { backoffMs, parseLiveEvent, subscribeFrame, type Connect, type LiveEvent, type LiveSocket } from './live';
+import {
+	backoffMs,
+	Heartbeat,
+	parseLiveEvent,
+	pingFrame,
+	subscribeFrame,
+	type Connect,
+	type LiveEvent,
+	type LiveSocket
+} from './live';
 
 // The live inbox: every message the relay holds for the account's topics, opened in the browser, kept current over one account
 // connection (docs/PROTOCOL.md §3, Live events). The relay is the authority on what exists: a message appears when the relay sends
 // it and goes when the relay says it was removed (expired, deleted, pushed out by the topic's cap). The inbox keeps no timers of its
-// own beyond the wait before reconnecting.
+// own beyond the wait before reconnecting and the heartbeat.
 //
 // A dropped connection loses nothing: the inbox reconnects (waiting longer after each failure) and subscribes again, which has the
 // relay replay each topic's stored messages; when a topic says `synced`, what it replayed replaces what was shown, so a message
-// deleted or expired while the connection was down disappears. Until then the old list stays on screen, so nothing flickers.
+// deleted or expired while the connection was down disappears. Until then the old list stays on screen, so nothing flickers. A
+// connection that went quiet without closing (a laptop waking, a proxy dropping it) is found by the heartbeat and treated the same.
 
 /**
  * `idle` before [Inbox.start]; `connecting` on the way to the first connection; `live` while connected; `reconnecting` while waiting
@@ -40,6 +50,8 @@ export interface InboxOptions {
 	openMessage?: (privateKey: string, topicId: string, ciphertext: string) => Promise<NotificationPayload>;
 	/** Runs [run] after [ms]; gives a function that cancels it. */
 	schedule?: (run: () => void, ms: number) => () => void;
+	/** The time in milliseconds, for the heartbeat. */
+	now?: () => number;
 	random?: () => number;
 	/** The relay refused the token: the session has ended (revoked, or the account recovered elsewhere). */
 	onSessionEnded?: () => void;
@@ -52,6 +64,8 @@ const defaultSchedule = (run: () => void, ms: number) => {
 
 /** The close code and reason a refused connection gets (docs/PROTOCOL.md §3). */
 const POLICY = 1008;
+/** What the browser reports for a connection that ended without a close frame. */
+const ABNORMAL = 1006;
 
 export class Inbox {
 	status = $state<InboxStatus>('idle');
@@ -74,6 +88,7 @@ export class Inbox {
 	readonly #connect: Connect;
 	readonly #open: (privateKey: string, topicId: string, ciphertext: string) => Promise<NotificationPayload>;
 	readonly #schedule: (run: () => void, ms: number) => () => void;
+	readonly #now: () => number;
 	readonly #random: () => number;
 	readonly #onSessionEnded: () => void;
 
@@ -88,6 +103,7 @@ export class Inbox {
 	/** Topics loaded at least once since [start]: their arrivals from then on are new, not what was stored before. */
 	#primed = new Set<string>();
 	#socket: LiveSocket | null = null;
+	#heartbeat: Heartbeat | null = null;
 	/** Which connection is current: events from an older one are dropped. */
 	#generation = 0;
 	#attempt = 0;
@@ -99,6 +115,7 @@ export class Inbox {
 		this.#connect = options.connect;
 		this.#open = options.openMessage ?? open;
 		this.#schedule = options.schedule ?? defaultSchedule;
+		this.#now = options.now ?? Date.now;
 		this.#random = options.random ?? Math.random;
 		this.#onSessionEnded = options.onSessionEnded ?? (() => undefined);
 	}
@@ -133,6 +150,8 @@ export class Inbox {
 		this.#generation++;
 		this.#cancelRetry?.();
 		this.#cancelRetry = null;
+		this.#heartbeat?.stop();
+		this.#heartbeat = null;
 		this.#socket?.close();
 		this.#socket = null;
 		this.#token = null;
@@ -161,6 +180,15 @@ export class Inbox {
 	}
 
 	/**
+	 * The tab is visible again, perhaps after a long while hidden (or asleep): a connection that looks live is checked at once, and
+	 * one waiting to reconnect tries now.
+	 */
+	wake(): void {
+		if (this.status === 'live') this.#heartbeat?.wake();
+		else this.retryNow();
+	}
+
+	/**
 	 * The relay said, outside the connection, that it doesn't hold this message (a delete answered `404 not_found`): drop it, as a
 	 * `removed` event would.
 	 */
@@ -186,9 +214,19 @@ export class Inbox {
 				if (!current()) return;
 				this.status = 'live';
 				this.#subscribe([...this.#topics.keys()]);
+				this.#heartbeat = new Heartbeat({
+					ping: () => this.#socket?.send(pingFrame()),
+					dead: () => {
+						if (current()) this.#dead();
+					},
+					schedule: this.#schedule,
+					now: this.#now
+				});
+				this.#heartbeat.start();
 			},
 			message: (text) => {
 				if (!current()) return;
+				this.#heartbeat?.heard();
 				const event = parseLiveEvent(text);
 				if (event === null) return;
 				this.#queue = this.#queue.then(() => (current() ? this.#handle(event, current) : undefined));
@@ -206,7 +244,16 @@ export class Inbox {
 		this.#socket.send(subscribeFrame(this.#token, topicIds));
 	}
 
+	/** The heartbeat went unanswered: the connection is dead though never closed. Drop it and reconnect as after any drop. */
+	#dead(): void {
+		this.#generation++;
+		this.#socket?.close();
+		this.#closed(ABNORMAL, '');
+	}
+
 	#closed(code: number, reason: string): void {
+		this.#heartbeat?.stop();
+		this.#heartbeat = null;
 		this.#socket = null;
 		this.#incoming = new Map();
 		if (code === POLICY && reason === 'invalid_token') {
@@ -264,6 +311,8 @@ export class Inbox {
 				this.#primed.add(event.topic_id);
 				return;
 			}
+			case 'pong':
+				return;
 			case 'error': {
 				if (!this.#topics.has(event.topic_id)) return;
 				this.#incoming.delete(event.topic_id);

@@ -12,10 +12,12 @@ import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.HealthStatus
+import dev.whsp.core.LivePingFrame
 import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
+import dev.whsp.core.PongEvent
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.RecoveryChallengeRequest
@@ -61,7 +63,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     DevicePairStartResponse.serializer(), DevicePairLookupResponse.serializer(), DeviceMintTokenRequest.serializer(),
     DeviceMintTokenResponse.serializer(), DevicePairApproveRequest.serializer(), DevicePairPollResponse.serializer(),
     RelayError.serializer(), HealthStatus.serializer(), RemovedEvent.serializer(), SyncedEvent.serializer(),
-    TopicErrorEvent.serializer(), LiveSubscribeFrame.serializer(),
+    TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -167,7 +169,7 @@ class ApiConventionsTest {
     fun `every serializable model is checked here or named as not crossing the wire`() {
         val source = read(Path(root, "core/src/commonMain/kotlin/dev/whsp/core/WhspModels.kt"))
         // A live event's serial name is its `type` (`message` for RelayMessage), which is what its descriptor gives.
-        val declared = Regex("""(?:@SerialName\("([^"]+)"\)\s+)?@Serializable\s+data class (\w+)""").findAll(source)
+        val declared = Regex("""(?:@SerialName\("([^"]+)"\)\s+)?@Serializable\s+data (?:class|object) (\w+)""").findAll(source)
             .map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toSet()
         val listed = WIRE_MODELS.map { it.descriptor.serialName.substringAfterLast('.') }.toSet()
         assertEquals(emptySet(), declared - listed - NOT_WIRE.keys, "add these to WIRE_MODELS, or to NOT_WIRE with why")

@@ -35,8 +35,13 @@
 	}
 </script>
 
-<!-- Back online: reconnect now rather than at the end of the wait. -->
+<!-- Back online: reconnect now rather than at the end of the wait. Visible again: check the connection still works. -->
 <svelte:window ononline={() => inbox.retryNow()} />
+<svelte:document
+	onvisibilitychange={() => {
+		if (document.visibilityState === 'visible') inbox.wake();
+	}}
+/>
 
 <div class="relative flex min-h-dvh flex-col">
 	<!-- A faint dot grid behind the app, fading out down the page. -->

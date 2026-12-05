@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { APIRequestContext } from '@playwright/test';
+import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_TIMEOUT_MS } from '../../src/lib/app/live';
 import { seal, type NotificationInput } from '../../src/lib/crypto';
 import { APP_URL } from '../ports';
 import {
@@ -224,6 +225,41 @@ test('a dropped connection says it is reconnecting then reloads what changed mea
 	await expect(inboxMessage(page, 'sent while offline')).toBeVisible();
 	await expect(inboxMessage(page, 'kept')).toBeVisible();
 	await expect(inboxMessage(page, 'deleted while offline')).toHaveCount(0);
+});
+
+test('a connection that goes quiet without closing is found by the heartbeat and reconnected', async ({
+	page,
+	request
+}) => {
+	await page.clock.install();
+	// Between the page and the relay: once silent, nothing passes either way but neither end closes, as when a proxy drops a
+	// connection quietly or a laptop wakes on another network.
+	let silent = false;
+	await page.routeWebSocket(/\/v1\/account\/ws$/, (ws) => {
+		const server = ws.connectToServer();
+		ws.onMessage((frame) => {
+			if (!silent) server.send(frame);
+		});
+		server.onMessage((frame) => {
+			if (!silent) ws.send(frame);
+		});
+	});
+
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+
+	silent = true;
+	await publish(request, keys, { body: 'sent while it was quiet' });
+	await page.clock.runFor(HEARTBEAT_INTERVAL_MS + HEARTBEAT_TIMEOUT_MS);
+	await expect(page.getByTestId('live-status')).toHaveText('Reconnecting…');
+
+	silent = false;
+	await page.clock.runFor(2_000);
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+	await expect(inboxMessage(page, 'sent while it was quiet')).toBeVisible();
 });
 
 test('recovering the account on another device signs this tab out at once', async ({ browser, page }) => {

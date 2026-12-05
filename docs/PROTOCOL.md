@@ -71,6 +71,7 @@ shows only what the server still holds. Every frame either way is a JSON text fr
 | `removed` | `id`, `topic_id` | The server no longer holds this message; drop it |
 | `synced` | `topic_id` | (account socket) Everything stored for this topic has been sent; what follows is live |
 | `error` | `topic_id`, `error`, `message` | (account socket) This topic is refused or gone: `bad_topic_id`, `unknown_topic`. The others go on |
+| `pong` | none | (account socket) The answer to the client's `ping`, sent after whatever the connection already had waiting |
 
 ```json
 {"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3}
@@ -89,18 +90,30 @@ The token is the account's bearer token, sent in the frame because a browser can
 held by that account. Subscribing again to a topic already followed replays it again (ending in `synced`); a topic left out of a
 later frame keeps streaming until the connection closes. A topic unregistered while followed sends its `error` event.
 
+A browser never sees WebSocket pings, so a connection that died without closing (a laptop waking, a proxy dropping it quietly) looks
+open to it. The client may send a heartbeat at any time, before subscribing too, and the server answers each with `pong`:
+
+```json
+{"type":"ping"}
+```
+
+The web app pings every `30 s`, and when no frame at all comes back within `10 s` of one (any frame counts: a `pong` waits behind
+what was already on its way) it drops the connection and reconnects. When its tab becomes visible and nothing has arrived for `10 s`,
+it pings at once rather than waiting for the next beat. The server never requires pings: a client that sends none (the CLI) keeps
+its connection.
+
 The server closes a connection with:
 
 | Code | Reason | When |
 | :--- | :--- | :--- |
 | `1008` | `bad_topic_id`, `unknown_topic` | (topic socket) The topic is refused, or unregistered while followed |
 | `1008` | `invalid_token` | (account socket) The token in a subscribe frame isn't a live session, or its session was revoked while connected (logout, recovery, an expired pairing): every connection the token opened closes at once, sending nothing more |
-| `1008` | `bad_request` | (account socket) A frame that isn't a subscribe frame, or more than `100` topics |
+| `1008` | `bad_request` | (account socket) A frame that is neither a subscribe nor a ping frame, or more than `100` topics |
 | `1013` | `server_busy` | The client fell too far behind (`256` deliveries waiting; a replay counts as one) |
 
 A client that gets `invalid_token` is signed out: it drops what it holds and doesn't reconnect. After any other drop it reloads what
 is stored (it replays on subscribing) before it trusts its screen again: whatever was removed while it was away is simply missing
-from the replay. The server pings every `30 s`.
+from the replay. The server sends WebSocket pings every `30 s`.
 
 ### Errors
 

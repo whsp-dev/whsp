@@ -3,13 +3,14 @@ import { obj, relayMessage, str, type RelayMessage } from '$lib/api/client';
 // The account connection, `WS /v1/account/ws` (docs/PROTOCOL.md §3, Live events): one socket for every topic of the account. The
 // client sends `subscribe` with its token and topic ids; the relay replays each topic's stored messages, says `synced`, then sends
 // each new message and each removal as it happens. The relay is the only authority on what exists: the app shows what it was sent
-// and drops what it is told is gone, and keeps no timers of its own.
+// and drops what it is told is gone, and keeps no timers of its own beyond the heartbeat that tells a live connection from a dead one.
 
 export type LiveEvent =
 	| { type: 'message'; message: RelayMessage }
 	| { type: 'removed'; id: string; topic_id: string }
 	| { type: 'synced'; topic_id: string }
-	| { type: 'error'; topic_id: string; error: string };
+	| { type: 'error'; topic_id: string; error: string }
+	| { type: 'pong' };
 
 /** The event a text frame carries; null for a frame that isn't JSON, or a `type` this version doesn't know (skipped, not fatal). */
 export function parseLiveEvent(text: string): LiveEvent | null {
@@ -24,6 +25,8 @@ export function parseLiveEvent(text: string): LiveEvent | null {
 				return { type: 'synced', topic_id: str(o, 'topic_id') };
 			case 'error':
 				return { type: 'error', topic_id: str(o, 'topic_id'), error: str(o, 'error') };
+			case 'pong':
+				return { type: 'pong' };
 			default:
 				return null;
 		}
@@ -32,9 +35,14 @@ export function parseLiveEvent(text: string): LiveEvent | null {
 	}
 }
 
-/** The one frame the app sends: follow these topics. Sending a topic again reloads it (its stored messages, then `synced`). */
+/** Follow these topics. Sending a topic again reloads it (its stored messages, then `synced`). */
 export function subscribeFrame(token: string, topicIds: readonly string[]): string {
 	return JSON.stringify({ type: 'subscribe', token, topic_ids: topicIds });
+}
+
+/** The heartbeat: the relay answers it with `pong`, after whatever it already had waiting for this connection. */
+export function pingFrame(): string {
+	return JSON.stringify({ type: 'ping' });
 }
 
 /** The account socket's URL on the origin [page] came from: `wss:` under `https:`. */
@@ -53,6 +61,82 @@ const MAX_BACKOFF_MS = 30_000;
 export function backoffMs(attempt: number, random: number): number {
 	const base = Math.min(MAX_BACKOFF_MS, 1000 * 2 ** Math.min(Math.max(attempt - 1, 0), 5));
 	return Math.round(base * (0.8 + 0.4 * random));
+}
+
+/** How often the app pings the relay on the account socket, and how long it waits for any frame back (docs/PROTOCOL.md §3). */
+export const HEARTBEAT_INTERVAL_MS = 30_000;
+export const HEARTBEAT_TIMEOUT_MS = 10_000;
+
+export interface HeartbeatOptions {
+	/** Sends a ping. */
+	ping: () => void;
+	/** Nothing came back in time: the connection is dead, however open the browser thinks it is. */
+	dead: () => void;
+	/** Runs [run] after [ms]; gives a function that cancels it. */
+	schedule: (run: () => void, ms: number) => () => void;
+	now: () => number;
+}
+
+/**
+ * Tells a live connection from a dead one the browser still calls open (a laptop waking, a proxy that dropped it quietly): a browser
+ * never sees WebSocket pings, so the app pings the relay itself. Every [HEARTBEAT_INTERVAL_MS] it sends one; when no frame at all
+ * arrives within [HEARTBEAT_TIMEOUT_MS] of it, the connection is [HeartbeatOptions.dead]. Any frame counts, since a pong waits behind
+ * whatever the relay was already sending.
+ */
+export class Heartbeat {
+	readonly #options: HeartbeatOptions;
+	#lastHeardMs = 0;
+	#cancelNext: (() => void) | null = null;
+	#cancelDeadline: (() => void) | null = null;
+
+	constructor(options: HeartbeatOptions) {
+		this.#options = options;
+	}
+
+	/** The connection opened. */
+	start(): void {
+		this.#lastHeardMs = this.#options.now();
+		this.#next();
+	}
+
+	/** A frame arrived. */
+	heard(): void {
+		this.#lastHeardMs = this.#options.now();
+		this.#cancelDeadline?.();
+		this.#cancelDeadline = null;
+	}
+
+	/**
+	 * The tab is visible again: a connection heard from in the last [HEARTBEAT_TIMEOUT_MS] is trusted, any other is pinged now rather
+	 * than at the next beat, which timers in a hidden tab may have pushed far off.
+	 */
+	wake(): void {
+		if (this.#options.now() - this.#lastHeardMs >= HEARTBEAT_TIMEOUT_MS) this.#beat();
+	}
+
+	/** The connection is gone: no more pings. */
+	stop(): void {
+		this.#cancelNext?.();
+		this.#cancelNext = null;
+		this.#cancelDeadline?.();
+		this.#cancelDeadline = null;
+	}
+
+	#next(): void {
+		this.#cancelNext?.();
+		this.#cancelNext = this.#options.schedule(() => this.#beat(), HEARTBEAT_INTERVAL_MS);
+	}
+
+	#beat(): void {
+		this.#next();
+		if (this.#cancelDeadline !== null) return;
+		this.#options.ping();
+		this.#cancelDeadline = this.#options.schedule(() => {
+			this.#cancelDeadline = null;
+			this.stop();
+			this.#options.dead();
+		}, HEARTBEAT_TIMEOUT_MS);
+	}
 }
 
 /** The socket as the inbox uses it: text in and out, and closing. */

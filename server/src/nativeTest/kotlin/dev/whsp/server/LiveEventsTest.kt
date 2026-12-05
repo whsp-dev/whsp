@@ -1,8 +1,10 @@
 package dev.whsp.server
 
 import dev.whsp.core.LiveEvent
+import dev.whsp.core.LivePingFrame
 import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.NotificationPayload
+import dev.whsp.core.PongEvent
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.RemovedEvent
@@ -193,6 +195,24 @@ class LiveEventsTest {
             val gone = assertIs<TopicErrorEvent>(nextEvent())
             assertEquals(second.topicId to "unknown_topic", gone.topicId to gone.error)
             assertEquals(client.publish(first, "still live"), nextEvent())
+        }
+    }
+
+    @Test
+    fun `the account socket answers each ping with a pong after what it already had waiting`() = withLiveServer { _, client, ws ->
+        val owned = client.ownedTopic()
+        val stored = client.publish(owned, "stored")
+        val ping = Frame.Text(whspJson.encodeToString(LivePingFrame()))
+        client.webSocket("$ws/v1/account/ws") {
+            // Before subscribing too: a ping needs no token.
+            send(ping)
+            val pong = withTimeout(WAIT_MS) { incoming.receive() }
+            assertEquals("""{"type":"pong"}""", assertIs<Frame.Text>(pong).readText())
+
+            send(Frame.Text(whspJson.encodeToString(LiveSubscribeFrame(token = owned.token, topicIds = listOf(owned.topicId)))))
+            send(ping)
+            assertEquals(listOf(stored, SyncedEvent(owned.topicId), PongEvent), List(3) { nextEvent() })
+            assertEquals(client.publish(owned, "live"), nextEvent())
         }
     }
 

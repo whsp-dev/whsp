@@ -6,8 +6,10 @@ import dev.whsp.core.DevicePairApproveRequest
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.HealthStatus
 import dev.whsp.core.LiveEvent
+import dev.whsp.core.LivePingFrame
 import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
+import dev.whsp.core.PongEvent
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.RecoveryChallengeRequest
@@ -59,6 +61,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration.Companion.seconds
 
 val whspJson: Json = Json {
@@ -253,7 +257,7 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
         val sender = launch { forward(sink) { TopicErrorEvent(it, "unknown_topic", UNREGISTERED) } }
         try {
             for (frame in incoming) {
-                val refusal = if (frame is Frame.Text) subscribeFromFrame(frame.readText(), auth, relay, sink) else null
+                val refusal = if (frame is Frame.Text) answer(frame.readText(), auth, relay, sink) else null
                 if (refusal != null) {
                     close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, refusal))
                     break
@@ -320,12 +324,17 @@ private fun frameOf(event: LiveEvent): Frame = Frame.Text(whspJson.encodeToStrin
 private const val UNREGISTERED = "The topic was removed from its account"
 
 /**
- * Handles one frame from a client on the account socket: a `subscribe` with a good token has each topic id it names replayed and
- * followed, until revoking that token closes the connection, and a topic it can't follow gets an `error` event. Gives the close
- * reason for a frame that ends the connection: one that isn't a subscribe (`bad_request`), names too many topics (`bad_request`) or
- * carries a token the server doesn't know (`invalid_token`).
+ * Handles one frame from a client on the account socket. A `ping` is answered with `pong`, after whatever the connection already has
+ * waiting. A `subscribe` with a good token has each topic id it names replayed and followed, until revoking that token closes the
+ * connection, and a topic it can't follow gets an `error` event. Gives the close reason for a frame that ends the connection: one
+ * that is neither (`bad_request`), names too many topics (`bad_request`) or carries a token the server doesn't know
+ * (`invalid_token`).
  */
-private suspend fun subscribeFromFrame(text: String, auth: AuthService, relay: RelayStore, sink: Sink): String? {
+private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, sink: Sink): String? {
+    if (frameType(text) == LivePingFrame.TYPE) {
+        sink.offer(Delivery.Event(PongEvent))
+        return null
+    }
     val request = try {
         whspJson.decodeFromString<LiveSubscribeFrame>(text)
     } catch (_: SerializationException) {
@@ -348,6 +357,17 @@ private suspend fun subscribeFromFrame(text: String, auth: AuthService, relay: R
         }
     }
     return null
+}
+
+/** The `type` of a JSON object frame; null for anything else. */
+private fun frameType(text: String): String? {
+    val frame = try {
+        whspJson.parseToJsonElement(text)
+    } catch (_: SerializationException) {
+        return null
+    }
+    val type = (frame as? JsonObject)?.get("type") as? JsonPrimitive
+    return type?.takeIf { it.isString }?.content
 }
 
 private fun ApplicationCall.session(auth: AuthService): AuthedSession = auth.authenticate(request.headers[HttpHeaders.Authorization])

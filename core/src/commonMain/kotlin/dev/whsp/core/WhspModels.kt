@@ -34,7 +34,7 @@ data class PublishEnvelope(
 
 /**
  * A text frame the relay sends on a WebSocket (docs/PROTOCOL.md §3, Live events), told apart by its `type`: `message` (a
- * [RelayMessage], its fields beside `type`), `removed`, `synced` and `error`. Encode and decode one with [LiveEvent.serializer], never
+ * [RelayMessage], its fields beside `type`), `removed`, `synced`, `error` and `pong`. Encode and decode one with [LiveEvent.serializer], never
  * a subclass's own serializer, which leaves `type` out. A client skips a `type` it doesn't know.
  */
 @Serializable
@@ -68,13 +68,32 @@ data class SyncedEvent(@SerialName("topic_id") val topicId: String) : LiveEvent
 data class TopicErrorEvent(@SerialName("topic_id") val topicId: String, val error: String, val message: String) : LiveEvent
 
 /**
- * The one frame a client sends on the account connection (`WS /v1/account/ws`): follow [topicIds], which the account of [token] must
+ * The relay's answer to a [LivePingFrame], sent after whatever it already had waiting for the connection: proof the connection works
+ * both ways, which a browser can't get from WebSocket pings.
+ */
+@SerialName("pong")
+@Serializable
+data object PongEvent : LiveEvent
+
+/**
+ * The frame a client sends on the account connection (`WS /v1/account/ws`) to follow [topicIds], which the account of [token] must
  * hold. Each one is replayed (`message` frames, then `synced`) and then streamed live; sending a topic again replays it again.
  */
 @Serializable
 data class LiveSubscribeFrame(val type: String = TYPE, val token: String, @SerialName("topic_ids") val topicIds: List<String>) {
     companion object {
         const val TYPE = "subscribe"
+    }
+}
+
+/**
+ * The client's heartbeat on the account connection, which the relay answers with [PongEvent]. The web app sends one every `30 s` and
+ * reconnects when nothing comes back within `10 s` (docs/PROTOCOL.md §3); a client may never send one.
+ */
+@Serializable
+data class LivePingFrame(val type: String = TYPE) {
+    companion object {
+        const val TYPE = "ping"
     }
 }
 

@@ -22,8 +22,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [ ] **W5** `/docs`: running the CLI and a relay, the security model in plain words, linked from the landing.
 - [ ] **W6** The inbox opens every stored message (up to `200` per topic, `100` topics) on each load and reconnect: measure it on
   a slow phone and, if it drags, open what's on screen first.
-- [ ] **W7** A dead connection the server never closed (a laptop waking, a proxy dropping it quietly) looks live in the browser,
-  which can't see WebSocket pings: a client heartbeat, or reconnect when the tab becomes visible after a while.
 - [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
   placeholders on the page.
 - [ ] **W9** One component per look across the landing and the app: the app's header takes `Logo`, `TopicCard`'s send tabs

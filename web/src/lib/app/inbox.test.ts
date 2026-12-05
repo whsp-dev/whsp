@@ -26,22 +26,43 @@ class FakeSocket {
 	}
 }
 
-/** An inbox whose connections are fake and whose reconnect waits run when the test says. */
+interface Timer {
+	ms: number;
+	run: () => void;
+	cancelled: boolean;
+	ran: boolean;
+}
+
+/**
+ * An inbox whose connections are fake and whose timers run when the test says: [waits] are the waits before reconnecting, which
+ * start while it is `reconnecting`, and [beats] the heartbeat's, which start while it is `live`. [clock] is its time.
+ */
 function harness() {
 	const sockets: FakeSocket[] = [];
-	const waits: { ms: number; run: () => void; cancelled: boolean }[] = [];
+	const waits: Timer[] = [];
+	const beats: Timer[] = [];
+	const clock = { now: 0 };
 	let ended = 0;
-	const inbox = new Inbox({
+	const inbox: Inbox = new Inbox({
 		connect: (handlers) => {
 			const socket = new FakeSocket(handlers);
 			sockets.push(socket);
 			return socket;
 		},
 		schedule: (run, ms) => {
-			const wait = { ms, run, cancelled: false };
-			waits.push(wait);
-			return () => (wait.cancelled = true);
+			const timer: Timer = {
+				ms,
+				run: () => {
+					timer.ran = true;
+					run();
+				},
+				cancelled: false,
+				ran: false
+			};
+			(inbox.status === 'reconnecting' ? waits : beats).push(timer);
+			return () => (timer.cancelled = true);
 		},
+		now: () => clock.now,
 		random: () => 0.5,
 		onSessionEnded: () => ended++
 	});
@@ -49,6 +70,16 @@ function harness() {
 		inbox,
 		sockets,
 		waits,
+		beats,
+		clock,
+		/** The heartbeat timers still to run, by how long each waits. */
+		pendingBeats: () => beats.filter((t) => !t.cancelled && !t.ran).map((t) => t.ms),
+		/** Runs the heartbeat timer waiting [ms]: the next ping, or the deadline for an answer to the last one. */
+		beat: (ms: number) => {
+			const timer = beats.find((t) => !t.cancelled && !t.ran && t.ms === ms);
+			if (timer === undefined) throw new Error(`no heartbeat timer of ${String(ms)} ms`);
+			timer.run();
+		},
 		ended: () => ended,
 		last: () => {
 			const socket = sockets.at(-1);
@@ -193,6 +224,62 @@ test('retry now skips the wait', async () => {
 	expect(inbox.status).toBe('reconnecting');
 	last().handlers.open();
 	expect(inbox.status).toBe('live');
+});
+
+test('a connection that stops answering the heartbeat is dropped and reconnected', async () => {
+	const keys = await generateTopicKeyPair();
+	const { inbox, sockets, waits, pendingBeats, beat, last } = harness();
+	inbox.start('whsp_tok_x', [topic(keys)]);
+	last().handlers.open();
+	last().event(await message(keys, 'shown'));
+	last().event({ type: 'synced', topic_id: keys.topicId });
+	await inbox.settled();
+	expect(pendingBeats()).toEqual([30_000]);
+
+	// Answered: a pong (or any frame) clears the wait for one.
+	beat(30_000);
+	expect(last().sent.at(-1)).toEqual({ type: 'ping' });
+	expect(pendingBeats()).toEqual([30_000, 10_000]);
+	last().event({ type: 'pong' });
+	expect(pendingBeats()).toEqual([30_000]);
+
+	// Unanswered: the connection is dead though it never closed, and goes the way of any drop, the list kept until the reload.
+	const quiet = last();
+	beat(30_000);
+	beat(10_000);
+	expect(quiet.closed).toBe(true);
+	expect(inbox.status).toBe('reconnecting');
+	expect(waits.map((w) => w.ms)).toEqual([1000]);
+	expect(pendingBeats()).toEqual([]);
+	expect(bodies(inbox)).toEqual(['shown']);
+	quiet.event(await message(keys, 'from the dead connection'));
+	await inbox.settled();
+	expect(bodies(inbox)).toEqual(['shown']);
+
+	waits[0]?.run();
+	expect(sockets).toHaveLength(2);
+	last().handlers.open();
+	expect(inbox.status).toBe('live');
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', topic_ids: [keys.topicId] }]);
+	expect(pendingBeats()).toEqual([30_000]);
+});
+
+test('waking checks a live connection that has been quiet and retries a dropped one now', async () => {
+	const { inbox, sockets, waits, pendingBeats, clock, last } = harness();
+	inbox.start('whsp_tok_x', [topic(await generateTopicKeyPair())]);
+	last().handlers.open();
+	clock.now = 9_999;
+	inbox.wake();
+	expect(last().sent.map((f) => (f as { type: string }).type)).toEqual(['subscribe']);
+	clock.now = 10_000;
+	inbox.wake();
+	expect(last().sent.at(-1)).toEqual({ type: 'ping' });
+	expect(pendingBeats()).toEqual([30_000, 10_000]);
+
+	last().handlers.close(1006, '');
+	inbox.wake();
+	expect(waits[0]?.cancelled).toBe(true);
+	expect(sockets).toHaveLength(2);
 });
 
 test('a refused token ends the session and a refused frame stops retrying', async () => {
