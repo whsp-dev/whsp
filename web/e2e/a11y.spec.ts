@@ -37,7 +37,7 @@ for (const theme of ['Dark', 'Light'] as const) {
 	});
 }
 
-for (const path of ['/', '/privacy', '/terms']) {
+for (const path of ['/', '/privacy', '/terms', '/delete-account']) {
 	test(`${path} has one main landmark and one h1`, async ({ page }) => {
 		await page.goto(path);
 		await expect(page.getByRole('main')).toHaveCount(1);
@@ -48,7 +48,8 @@ for (const path of ['/', '/privacy', '/terms']) {
 for (const theme of ['Dark', 'Light'] as const) {
 	for (const [name, path] of [
 		['privacy policy', '/privacy'],
-		['terms of service', '/terms']
+		['terms of service', '/terms'],
+		['delete account page', '/delete-account']
 	] as const) {
 		test(`the ${name} has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
 			await page.goto(path);
@@ -69,4 +70,19 @@ test('the footer links the legal pages and each one links the other', async ({ p
 	await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service' })).toBeVisible();
 	await page.getByRole('main').getByRole('link', { name: 'Privacy Policy' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+});
+
+test('the delete account page puts its mail link in the steps and is linked from the footer and the privacy policy', async ({
+	page
+}) => {
+	await page.goto('/');
+	await page.getByRole('contentinfo').getByRole('link', { name: 'Delete account' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Delete your account' })).toBeVisible();
+	await expect(page.getByRole('main').getByRole('listitem').first().getByRole('link')).toHaveAttribute(
+		'href',
+		'mailto:support@whsp.dev'
+	);
+	await page.goto('/privacy');
+	await page.getByRole('main').getByRole('link', { name: 'deleting your account' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Delete your account' })).toBeVisible();
 });

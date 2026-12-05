@@ -18,6 +18,8 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   by the web app's type tests.
 - [ ] **E5** Delete an account: a route (`DELETE /v1/account`, re-checking `auth_key`) and a button in the web app, removing the
   account, its vault, sessions, topics and messages. The Privacy Policy promises deletion by email until it exists.
+  `web/src/routes/delete-account` (the Play Store's delete account URL) gives the email steps: when E5 ships, its steps become
+  the button, and the Privacy Policy's "Your rights" follows.
 
 ### Web
 

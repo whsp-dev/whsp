@@ -7,8 +7,9 @@
 	import { legal } from '$lib/site/legal';
 	import { REPO } from '$lib/site/project';
 
-	// A legal page of the site (the Privacy Policy, the Terms of Service): the site's header and footer around a column of prose,
-	// set as the landing sets its prose (Inter, muted, relaxed), with headings, lists and hairline tables in the site's look.
+	// A legal page of the site (the Privacy Policy, the Terms of Service, deleting an account): the site's header and footer
+	// around a column of prose, set as the landing sets its prose (Inter, muted, relaxed), with headings, lists (squares, or
+	// numbers for steps) and hairline tables in the site's look.
 	let { title, description, children }: { title: string; description: string; children: Snippet } = $props();
 </script>
 
@@ -51,7 +52,7 @@
 		font-size: 1rem;
 		font-weight: 600;
 	}
-	.legal :global(:is(p, ul)) {
+	.legal :global(:is(p, ul, ol)) {
 		margin-top: 0.75rem;
 		font-family: var(--font-sans-stack);
 		font-size: 0.9375rem;
@@ -62,11 +63,18 @@
 		padding-left: 1.25rem;
 		list-style: square;
 	}
+	.legal :global(ol) {
+		padding-left: 1.75rem;
+		list-style: decimal;
+	}
 	.legal :global(li) {
 		margin-top: 0.4rem;
 	}
 	.legal :global(li::marker) {
 		color: var(--accent-phosphor);
+	}
+	.legal :global(ol > li::marker) {
+		font-family: var(--font-mono-stack);
 	}
 	.legal :global(strong) {
 		font-weight: 600;

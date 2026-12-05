@@ -9,6 +9,7 @@
 	<nav aria-label="Legal and source" class="flex flex-wrap justify-center gap-x-4">
 		<a class="inline-block py-1 link-quiet" href={resolve('/privacy')}>Privacy</a>
 		<a class="inline-block py-1 link-quiet" href={resolve('/terms')}>Terms</a>
+		<a class="inline-block py-1 link-quiet" href={resolve('/delete-account')}>Delete account</a>
 		<RepoLink class="inline-block py-1">Source</RepoLink>
 	</nav>
 </footer>
