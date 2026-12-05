@@ -1,13 +1,18 @@
 package dev.whsp.client
 
 import dev.whsp.core.AccountMeResponse
+import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DevicePairPollResponse
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LiveSubscribeFrame
+import dev.whsp.core.LoginRequest
 import dev.whsp.core.MessagePage
 import dev.whsp.core.PutVaultRequest
+import dev.whsp.core.ServerPublicConfig
+import dev.whsp.core.SignupRequest
 import dev.whsp.core.SyncPage
 import dev.whsp.core.SyncedEvent
 import io.ktor.client.HttpClient
@@ -35,6 +40,34 @@ import kotlinx.coroutines.flow.flow
  */
 class AccountClient(private val http: HttpClient, private val server: ServerUrl) {
     private val api = Api(http, server)
+
+    /** What the server allows (`GET /v1/config`): whether it takes sign-ups, and the Turnstile site key when it asks for a human check. */
+    suspend fun config(): ServerPublicConfig = api.decode(api.send { get(api.url("/v1/config")) { timed() } })
+
+    /**
+     * Makes the account with its verifiers and its encrypted, empty vault (`POST /v1/auth/signup`), signed in: the keys are made by
+     * the caller, with `core`, and never sent. Refused with `409` [ErrorCode.EMAIL_TAKEN], `403` [ErrorCode.SIGNUP_CLOSED] or
+     * [ErrorCode.CAPTCHA_FAILED], `503` [ErrorCode.CAPTCHA_UNAVAILABLE].
+     */
+    suspend fun signUp(request: SignupRequest): AuthSessionResponse =
+        api.decode(api.send { post(api.url("/v1/auth/signup")) { json(whspJson.encodeToString(request)) } })
+
+    /** Signs in with the password's `auth_key` (`POST /v1/auth/login`); `401` [ErrorCode.INVALID_CREDENTIALS] when they don't match. */
+    suspend fun logIn(request: LoginRequest): AuthSessionResponse =
+        api.decode(api.send { post(api.url("/v1/auth/login")) { json(whspJson.encodeToString(request)) } })
+
+    /**
+     * Deletes the account of [token] and everything it holds (`DELETE /v1/account`), once [authKey], derived from the password
+     * again, proves it's still the person's: `401` [ErrorCode.INVALID_CREDENTIALS] otherwise, and nothing changes.
+     */
+    suspend fun deleteAccount(token: String, authKey: String) = api.check(
+        api.send {
+            delete(api.url("/v1/account")) {
+                bearer(token)
+                json(whspJson.encodeToString(DeleteAccountRequest(authKey)))
+            }
+        },
+    )
 
     suspend fun startPairing(request: DevicePairStartRequest): DevicePairStartResponse = api.decode(
         api.send { post(api.url("/v1/auth/device/start")) { json(whspJson.encodeToString(request)) } },

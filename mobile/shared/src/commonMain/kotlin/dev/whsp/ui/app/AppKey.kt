@@ -1,0 +1,40 @@
+package dev.whsp.ui.app
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
+
+/**
+ * Where the app can be: each screen is a key on a back stack (Navigation 3), saved with the activity's state, so the stack survives
+ * the process being stopped. A key carries only ids, never a secret or a message's text. Each [Gate]
+ * has its own stack, starting at its first screen.
+ */
+@Serializable
+sealed interface AppKey : NavKey {
+    /** Sign-in, or unlock with the remembered email. */
+    @Serializable
+    data object SignIn : AppKey
+
+    @Serializable
+    data object SignUp : AppKey
+
+    /** The recovery key, shown once after sign-up. */
+    @Serializable
+    data object RecoveryKey : AppKey
+
+    /** The signed-in app's first screen. */
+    @Serializable
+    data object Home : AppKey
+}
+
+/** How the back stack is saved: every [AppKey], listed for platforms that can't find subclasses by reflection. */
+internal val appKeys = SerializersModule {
+    polymorphic(NavKey::class) {
+        subclass(AppKey.SignIn::class)
+        subclass(AppKey.SignUp::class)
+        subclass(AppKey.RecoveryKey::class)
+        subclass(AppKey.Home::class)
+    }
+}

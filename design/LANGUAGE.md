@@ -162,6 +162,8 @@ app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Mo
   danger dot. With less motion, all three hold still. The app gets it with the inbox (A4).
 - **The spinner** (Lucide `loader-circle`) turns once a second, linearly.
 - **Dialogs** fade in and out over 150 ms, scrim and panel together; a sheet slides up from the bottom edge.
+- **Screens** in the app move as Android's own activities do: 96 dp sideways over 450 ms (`fast_out_extra_slow_in`), the one on
+  top fading in 83 ms; the back gesture scrubs the same motion. Between signed out and signed in, a quick fade.
 - **Colour changes** on a card's rule take 300 ms; the inbox badge zooms in. Nothing else is animated.
 
 ## Icons
@@ -202,7 +204,10 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Cursor | `app/Cursor.svelte` | `brand/Cursor.kt`, `brand/CursorInlineContent.kt` | |
 | Button | `ui/button/button.svelte` | `button/Button.kt`, `button/IconButton.kt` (with `ButtonVariant`, `ButtonSize`, `IconButtonSize`) | Primary is the web's `default`, Secondary its `outline` |
 | Text field | `ui/input/input.svelte` with `ui/label/label.svelte` | `field/TextField.kt` | State-based (`TextFieldState`) |
-| Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none. No strength meter yet: sign-up comes to the app in A2 |
+| Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none |
+| Password strength | The meter and hint in `app/PasswordInput.svelte` (with `strength`) | `field/PasswordStrengthMeter.kt` | Four segments; the rating is `app/password.ts`, ported as `ui/signup/PasswordStrength.kt` |
+| Text link | The underlined links of the app's pages (sign-in's "Other ways in") | `text/TextLink.kt` | Primary text over a thin phosphor underline |
+| Human check | `app/Turnstile.svelte` | `platform/HumanCheckFrame.kt` | The app shows the server's `/human-check` page in a WebView |
 | Tag | `site/Tag.svelte`; the chips in `app/MessageCard.svelte` | `text/Tag.kt` with `TagTone` | One component for the three chip looks |
 | Card | `app/Panel.svelte` | `surface/Card.kt` | |
 | Message card | `app/MessageCard.svelte` | `message/MessageCard.kt` (with `PriorityLabel`, `MessageLinks`) | |

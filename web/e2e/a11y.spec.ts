@@ -37,7 +37,7 @@ for (const theme of ['Dark', 'Light'] as const) {
 	});
 }
 
-for (const path of ['/', '/privacy', '/terms', '/delete-account']) {
+for (const path of ['/', '/privacy', '/terms', '/delete-account', '/human-check']) {
 	test(`${path} has one main landmark and one h1`, async ({ page }) => {
 		await page.goto(path);
 		await expect(page.getByRole('main')).toHaveCount(1);

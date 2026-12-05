@@ -18,7 +18,8 @@ whsp/
 ├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`)
 ├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
 ├── protocol/    # test-vectors.json: the byte-level contract every client passes
-├── design/      # Design tokens shared by web and (later) mobile
+├── mobile/      # Compose Multiplatform: the Android app and its design system (iOS declared only)
+├── design/      # Design tokens and the design language the web and the app share
 └── docs/        # ARCHITECTURE.md (security model, modules), PROTOCOL.md (wire format, routes, settings)
 ```
 
@@ -94,6 +95,24 @@ on a scratch folder.
 `127.0.0.1:4174` with a temporary data directory, building the release binary first when the sources are newer. On macOS arm64
 it also links the release `whsp` CLI the same way and signs it in through `/app/pair` (`e2e/app/cli-login.spec.ts`). Two runs less
 than about 30 s apart can fail with `EADDRINUSE` until the server binds with `reuseAddress` (PLAN.md R5).
+
+### Android App
+
+Needs an Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`); without one Gradle leaves `mobile/` out. A release
+build talks to `whsp.dev`; a debug build takes any server, so it can run against a local `whsp-server` serving `web/build`
+(sign-up's human check is the server's `/human-check` page, shown in a web view):
+
+```bash
+WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build \
+  WHSP_TURNSTILE_SITE_KEY=1x00000000000000000000AA WHSP_TURNSTILE_SECRET=1x0000000000000000000000000000000AA \
+  ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe        # Turnstile's test keys: the check always passes
+adb reverse tcp:8080 tcp:8080                                              # the phone's localhost:8080 is this machine's
+./gradlew :mobile:androidApp:installDebug -Pwhsp.server=http://localhost:8080
+./gradlew :core:connectedAndroidDeviceTest                                 # the test vectors on the attached device
+```
+
+Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
+`10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
 
 ### Self-hosting on Linux (systemd)
 

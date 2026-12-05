@@ -49,8 +49,15 @@ class HardcodedTextTest {
                 "WhspTheme.type is read outside WhspTheme",
             )
 
-        // Annotations take literals that are names for the compiler and detekt, not text.
-        val annotation = Regex("""@(?:file:)?(?:Suppress|OptIn)\([^)]*\)""")
+        // Annotations take literals that are names for the compiler, detekt and the wire, not text.
+        val annotation = Regex("""@(?:file:)?(?:Suppress|SuppressLint|OptIn|SerialName)\([^)]*\)""")
+
+        // A `const val` is a name for a machine: a wire field, a storage key, a cipher. Words a person reads come from resources,
+        // which can't be constants, so a constant is never one of them.
+        val constant = Regex("""const val \w+(?:: String)? = "(?:[^"\\]|\\.)*"""")
+
+        // A list in a constant's name (`val COMMON = listOf("password", …)`) is data the code matches against, for the same reason.
+        val constantList = Regex("""val [A-Z][A-Z0-9_]* = listOf\((?:[^()]|\([^)]*\))*\)""")
         val template = Regex("""\$\{[^}]*}|\$[A-Za-z_]\w*""")
         val escape = Regex("""\\u[0-9A-Fa-f]{4}|\\.""")
 
@@ -58,7 +65,7 @@ class HardcodedTextTest {
 
         /** The string literals in [source], outside comments, with their escapes left as written. */
         fun literals(source: String): List<String> {
-            val code = source.replace(annotation, "")
+            val code = source.replace(annotation, "").replace(constant, "").replace(constantList, "")
             val found = mutableListOf<String>()
             var i = 0
             while (i < code.length) {

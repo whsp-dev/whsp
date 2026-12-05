@@ -35,6 +35,95 @@
     <string name="topic_added">added %1$s</string>
     <string name="topic_added_muted">added %1$s · muted</string>
 
+    <!-- Fields shared by the account screens. -->
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+
+    <!-- Busy lines while keys are made, checked and opened. -->
+    <string name="step_deriving">Deriving your keys on this device…</string>
+    <string name="step_making_keys">Making your keys on this device…</string>
+    <string name="step_checking">Checking with the server…</string>
+    <string name="step_opening">Opening your vault…</string>
+
+    <!-- Sign in, and unlock (a locked account: the email is remembered, the keys aren't). -->
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_card">sign in</string>
+    <string name="sign_in_kdf">pbkdf2 · 600k</string>
+    <string name="sign_in_description">Your password turns into keys on this device. The server checks one of them and never sees the password.</string>
+    <string name="sign_in_deleted">Your account and everything in it were deleted from this server.</string>
+    <string name="sign_in_expired">Your session ended on the server (a password reset, perhaps). Sign in again.</string>
+    <string name="sign_in_email_required">Enter your email.</string>
+    <string name="sign_in_password_required">Enter your password.</string>
+    <string name="sign_in_no_account">No account?</string>
+    <string name="sign_in_create_one">Create one</string>
+    <string name="sign_in_not_you">Not you?</string>
+    <string name="sign_in_switch">Switch account</string>
+    <string name="sign_in_forgot">Forgot password?</string>
+    <string name="retry">Try again</string>
+
+    <!-- Create an account. -->
+    <string name="sign_up_title">Create an account</string>
+    <string name="sign_up_asking">Asking the server how it signs people up…</string>
+    <string name="sign_up_closed">Sign-up is closed on this server. Sign in if you have an account.</string>
+    <string name="sign_up_description">Your password never leaves this device, so nobody can reset it for you, whsp included. Next you get a recovery key for the day you forget it.</string>
+    <string name="sign_up_card">sign up</string>
+    <string name="sign_up_meta">keys made here</string>
+    <string name="sign_up_button">Create account</string>
+    <string name="sign_up_password_short">Use at least %1$s characters for your password.</string>
+    <string name="sign_up_check_hint">Finish the human check to continue.</string>
+    <string name="sign_up_check_failed">The human check couldn’t load. Check your connection, then try again.</string>
+    <string name="sign_up_have_account">Have an account?</string>
+
+    <!-- A new password's strength: the meter's name, each level, and what would help. -->
+    <string name="strength_label">Password strength</string>
+    <string name="strength_empty">At least 8 characters. Length beats symbols: a few unrelated words work well.</string>
+    <string name="strength_too_short">too short</string>
+    <string name="strength_weak">weak</string>
+    <string name="strength_fair">fair</string>
+    <string name="strength_good">good</string>
+    <string name="strength_strong">strong</string>
+    <string name="strength_too_short_hint">Use at least %1$s characters.</string>
+    <string name="strength_has_email">Leave your email out of it.</string>
+    <string name="strength_common">This is close to one of the most common passwords.</string>
+    <string name="strength_longer">Make it longer: a few unrelated words work well.</string>
+    <string name="strength_another_word">Longer is better: add another word or two.</string>
+    <string name="strength_nearly_strong">Good. A little longer would make it strong.</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_card">unlock</string>
+    <string name="unlock_title">Unlock your vault</string>
+    <string name="unlock_description">Signed in as %1$s. This phone locked your vault, so the password opens it again.</string>
+
+    <!-- Refusals, as the web words them (web/src/lib/app/messages.ts): what happened, then what to do. -->
+    <string name="error_something">Something went wrong here. Try again.</string>
+    <string name="error_unreachable">The server can’t be reached. Check your connection and try again.</string>
+    <string name="error_newer_vault">Your vault was saved by a newer version of whsp. Your topics and keys are here to read and copy, but changing them needs that newer version: update whsp.</string>
+    <string name="error_vault_unreadable">Your vault couldn’t be decrypted on this device.</string>
+    <string name="error_invalid_credentials">That email and password don’t match an account.</string>
+    <string name="error_invalid_password">That isn’t your password, so nothing was deleted.</string>
+    <string name="error_email_taken">There’s already an account with this email. Sign in instead.</string>
+    <string name="error_bad_email">That doesn’t look like an email address.</string>
+    <string name="error_signup_closed">Sign-up is closed on this server.</string>
+    <string name="error_captcha_failed">The human check didn’t pass. Try it again.</string>
+    <string name="error_captcha_unavailable">The human check can’t be reached right now. Try again in a minute.</string>
+    <string name="error_message_gone">That message is already gone from the server.</string>
+    <string name="error_unknown_topic">This topic isn’t on the server any more: it was removed, here or on another device.</string>
+    <string name="error_bad_ttl">This server doesn’t keep messages that long. Pick a shorter time.</string>
+    <string name="error_invalid_token">Your session has ended. Sign in again.</string>
+    <string name="error_vault_conflict">Your topics kept changing on another device. Try again.</string>
+    <string name="error_topic_limit">This account has %1$s topics, the most it can hold. Delete one to add another.</string>
+    <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
+    <string name="error_payload_too_large_send">This message is too large to send: keep it under about 48 KB.</string>
+    <string name="error_payload_too_large_vault">Your vault is too large to save.</string>
+    <string name="error_rate_limited">Too many attempts. Wait a moment and try again.</string>
+    <string name="error_rate_limited_seconds">Too many attempts. Try again in %1$s s.</string>
+    <string name="error_rate_limited_minutes">Too many attempts. Try again in %1$s min.</string>
+    <string name="error_rate_limited_send">Too many messages sent from here. Wait a moment and try again.</string>
+    <string name="error_rate_limited_send_seconds">Too many messages sent from here. Try again in %1$s s.</string>
+    <string name="error_rate_limited_send_minutes">Too many messages sent from here. Try again in %1$s min.</string>
+    <string name="error_server_busy">The server is busy right now. Try again in a moment.</string>
+    <string name="error_server">The server ran into a problem. Try again shortly.</string>
+    <string name="error_refused">The server refused this: %1$s.</string>
+
     <!-- The debug build's component catalogue: its own words, then the stand-in content each section shows. -->
     <string name="catalogue_title">Components</string>
     <string name="catalogue_step">Debug build</string>
@@ -167,4 +256,15 @@
     <string name="sample_snippet_copy">Copy the whsp pub lines for alerts</string>
     <string name="sample_copy_publish_key">Copy publish key of alerts</string>
     <string name="sample_copy_topic_id">Copy topic id of alerts</string>
+    <string name="recovery_title">Save your recovery key</string>
+    <string name="recovery_description">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</string>
+    <string name="recovery_card">recovery key</string>
+    <string name="recovery_copy">Copy recovery key</string>
+    <string name="recovery_confirm_label">Type the last %1$d characters of the key</string>
+    <string name="recovery_confirm_button">I’ve saved it: continue</string>
+    <string name="recovery_confirm_wrong">That isn’t how the key ends. Type its last %1$s characters, as shown above.</string>
+    <string name="home_title">Inbox</string>
+    <string name="home_signed_in">Signed in as %1$s.</string>
+    <string name="home_lock">Lock</string>
+    <string name="home_sign_out">Sign out</string>
 </resources>

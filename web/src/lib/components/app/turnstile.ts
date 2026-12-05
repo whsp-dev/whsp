@@ -4,6 +4,8 @@
 interface TurnstileOptions {
 	sitekey: string;
 	theme: 'dark' | 'light';
+	/** `flexible` fills its container's width (300 px at least); the default is a fixed 300 px. */
+	size?: 'normal' | 'flexible' | 'compact';
 	callback: (token: string) => void;
 	'expired-callback': () => void;
 	'error-callback': () => void;

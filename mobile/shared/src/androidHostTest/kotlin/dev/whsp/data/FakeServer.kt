@@ -1,0 +1,127 @@
+package dev.whsp.data
+
+import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerUrl
+import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.EncryptedVaultRecord
+import dev.whsp.core.LoginRequest
+import dev.whsp.core.RelayError
+import dev.whsp.core.ServerPublicConfig
+import dev.whsp.core.SignupRequest
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.serialization.json.Json
+import java.io.IOException
+
+/**
+ * The few routes the session uses, answered in memory as whsp-server answers them (docs/PROTOCOL.md): accounts by email, tokens
+ * that work until logged out or [revokeAll]. It holds what the real server holds, ciphertext and `auth_key` alone. [unreachable]
+ * drops every connection.
+ */
+class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
+    private val json = Json { ignoreUnknownKeys = true }
+    private val accounts = mutableMapOf<String, SignupRequest>()
+    private val tokens = mutableMapOf<String, String>()
+    private var minted = 0
+
+    var unreachable = false
+
+    /** Tokens logged out or revoked: what the session gave up. */
+    val revoked = mutableListOf<String>()
+
+    val client = AccountClient(
+        HttpClient(MockEngine { request -> answer(request) }) { install(HttpTimeout) },
+        ServerUrl.parse("http://whsp.test"),
+    )
+
+    /** Ends every session, as a password reset elsewhere does. */
+    fun revokeAll() {
+        revoked += tokens.keys
+        tokens.clear()
+    }
+
+    private suspend fun MockRequestHandleScope.answer(request: HttpRequestData): HttpResponseData {
+        if (unreachable) throw IOException("connection refused")
+        val path = request.url.encodedPath
+        return when {
+            path == "/v1/config" -> ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey)))
+            path == "/v1/auth/signup" -> signUp(json.decodeFromString(SignupRequest.serializer(), request.text()))
+            path == "/v1/auth/login" -> logIn(json.decodeFromString(LoginRequest.serializer(), request.text()))
+            path == "/v1/auth/logout" -> withToken(request) { token ->
+                tokens.remove(token)
+                revoked += token
+                respond("", HttpStatusCode.NoContent)
+            }
+            path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
+                ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultOf(accounts.getValue(tokens.getValue(token)))))
+            }
+            else -> refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)
+        }
+    }
+
+    private fun MockRequestHandleScope.signUp(request: SignupRequest): HttpResponseData {
+        if (!allowSignup) return refuse(HttpStatusCode.Forbidden, ErrorCode.SIGNUP_CLOSED)
+        if (request.email in accounts) return refuse(HttpStatusCode.Conflict, ErrorCode.EMAIL_TAKEN)
+        accounts[request.email] = request
+        return session(request.email)
+    }
+
+    private fun MockRequestHandleScope.logIn(request: LoginRequest): HttpResponseData {
+        val account = accounts[request.email]
+        if (account == null || account.authKey != request.authKey) return refuse(HttpStatusCode.Unauthorized, ErrorCode.INVALID_CREDENTIALS)
+        return session(request.email)
+    }
+
+    private fun MockRequestHandleScope.session(email: String): HttpResponseData {
+        val token = "whsp_tok_${++minted}"
+        tokens[token] = email
+        val response = AuthSessionResponse("acct_${email.hashCode().toUInt()}", email, token, vaultOf(accounts.getValue(email)))
+        return ok(json.encodeToString(AuthSessionResponse.serializer(), response))
+    }
+
+    private fun vaultOf(account: SignupRequest) =
+        EncryptedVaultRecord(1, account.encryptedVault, account.passwordWrappedKey, account.recoveryWrappedKey, UPDATED_AT_MS)
+
+    private fun MockRequestHandleScope.withToken(request: HttpRequestData, block: (String) -> HttpResponseData): HttpResponseData {
+        val token = request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
+        if (token == null || token !in tokens) return refuse(HttpStatusCode.Unauthorized, ErrorCode.INVALID_TOKEN)
+        return block(token)
+    }
+
+    private fun MockRequestHandleScope.ok(body: String) = respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+
+    private fun MockRequestHandleScope.refuse(status: HttpStatusCode, code: String) =
+        respond(json.encodeToString(RelayError.serializer(), RelayError(code, code)), status, headersOf(HttpHeaders.ContentType, "application/json"))
+
+    private suspend fun HttpRequestData.text() = body.toByteArray().decodeToString()
+
+    private companion object {
+        const val UPDATED_AT_MS = 1_796_472_000_000L
+    }
+}
+
+/** A [SecretStore] in memory: what the keystore would seal. */
+class MemorySecretStore(var bytes: ByteArray? = null) : SecretStore {
+    override suspend fun read(): ByteArray? = bytes
+
+    override suspend fun write(secret: ByteArray) {
+        bytes = secret
+    }
+
+    override suspend fun clear() {
+        bytes = null
+    }
+}
+
+class MemoryPreferences(override var email: String? = null) : Preferences

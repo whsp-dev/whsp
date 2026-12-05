@@ -76,8 +76,9 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
     call to the server: auth, the vault, topics, publish, sync and history, the account WebSocket, the wire models and the
     error codes. It runs on Ktor's client with kotlinx.serialization, on each platform's own engine: OkHttp on Android (HTTP/2,
     the system's TLS, solid WebSockets), Darwin on macOS and iOS, curl on Linux. The CLI's calls move into it first (A0), so a
-    wire change is made once and both clients' tests cover it. No Retrofit (Android only) and no dependency-injection
-    framework: a repository takes the client in its constructor.
+    wire change is made once and both clients' tests cover it. No Retrofit (Android only). The app's graph is wired with
+    **Koin** (multiplatform, no code generation): a repository takes what it needs in its constructor, the modules in
+    `dev.whsp.di` say what gets what, and each platform adds its own module (the keystore, storage) through `expect`/`actual`.
 
 ## Conventions
 
@@ -93,21 +94,26 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
   optional parameter (compose-rules checks). They never see a ViewModel.
 - **MVVM per feature**: `XViewModel` (the multiplatform androidx `ViewModel`) holds `val uiState: StateFlow<XUiState>` and takes
   events as functions (`onThemesChange`); what must survive the process being stopped goes in its `SavedStateHandle`.
-  `XRoute` gets the ViewModel (`viewModel { }`) and collects the state with `collectAsStateWithLifecycle`; `XScreen(uiState,
+  `XRoute` gets the ViewModel (`koinViewModel()`) and collects the state with `collectAsStateWithLifecycle`; `XScreen(uiState,
   onEvent…)` is stateless, and the screenshot tests and previews draw it. State that belongs to one element (a field's text, an
   open dialog) stays in the composable.
 - **`XUiState`**: a screen that waits on something is a sealed interface, `Loading`, `Success(…)` and `Error(…)` (an error carries
   a `StringResource`, not text); a screen that loads nothing is a data class. Both are `@Immutable`.
 - **No text in Kotlin.** Every word a person reads or hears is in `composeResources/values/strings.xml` and reached with
   `stringResource` (`pluralStringResource` for counts); a translation is `values-<language>/strings.xml`. `HardcodedTextTest`
-  fails on a string literal with a letter in it outside its short list of exceptions.
+  fails on a string literal with a letter in it outside its short list of exceptions; a `const val` is a name for a machine (a
+  wire field, a storage key) and is left out.
 - **The catalogue stays.** Debug builds keep it under a second launcher icon, "whsp ui" (`CatalogueActivity` in
   `androidApp/src/debug`), beside the app itself (`MainActivity`); release builds don't have it. A new component gets its
   catalogue section, in both themes, in the same change, and so its screenshots.
 - **Tests**: a ViewModel is tested on its own with a real `SavedStateHandle` (no mocks); a screen or component by its Roborazzi
   screenshot.
-- **Data** (the API client, the cache, the Keystore) arrives with A2 and A3 as repositories a ViewModel takes in its constructor.
-  Nothing in `mobile/` talks to the network yet.
+- **Data** (the API client, the cache, the keystore) lives in `dev.whsp.data` as repositories a ViewModel takes in its
+  constructor; Koin builds them (`dev.whsp.di`) and a route gets its ViewModel with `koinViewModel()`. Platform code (the Android
+  Keystore, the database driver, the human check's web view) sits behind a common interface or an `expect`, with its `actual` in
+  each platform's source set and its binding in that platform's `platformModule`.
+- **Navigation**: Navigation 3, one back stack of `AppKey`s (`dev.whsp.ui.app`), each entry with its own saved state and
+  ViewModels. A key carries ids only, never a secret or a message's text.
 
 ## Phase L: design language and components (first)
 
@@ -144,19 +150,17 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   changes, each with its cursor), tested against the real server. Targets: macOS and Linux, Android where an Android SDK is
   found, iOS declared. A2 and A3 build on `AccountClient` and `whspHttpClient()`.
 
-- **A1** `mobile/`: the skeleton is in (phase L): Compose Multiplatform, `mobile/shared` and `androidApp`, iOS targets declared
-  only (decision 7), included where an Android SDK is found, with ktlint, detekt (and compose-rules), Android lint and warnings
-  as errors in `scripts/lint.sh` and `scripts/check.sh`. Left: `core` gains an Android target and passes
-  `protocol/test-vectors.json` there too, and the shared module gains state and the cache.
-- **A2** Sign-in and sign-up: email and password, the KDF on the phone with progress (PBKDF2 at 600,000 rounds can take seconds
-  on a slow phone), the Keystore-wrapped session (decision 4), lock and sign-out, and the web link for recovery.
-  - **Sign-up in the app**, as `web/src/routes/app/sign-up` does it: `GET /v1/config` for `allow_signup` and the Turnstile site
-    key, the password rules, the keys made on the phone, the recovery key shown once with copy and save to a file (the system's
-    file picker), and a confirmation before the app goes on. The same errors (`captcha_failed`, `captcha_unavailable`, a taken
-    email) with the same wording, and the same terms acceptance with links to the privacy policy and terms (PLAN.md W10).
-  - **The human check is the risk.** Cloudflare Turnstile has no native Android library: the likely way is a WebView showing a
-    small whsp.dev page that runs the widget and hands the token to the app. Prove that on the emulator first; Play Integrity
-    is the alternative if it can't work, at the cost of a second check on the server.
+- **A1** is done: `mobile/` (Compose Multiplatform, `mobile/shared` and `androidApp`, iOS declared only), with ktlint, detekt (and
+  compose-rules), Android lint and warnings as errors; `core` builds for Android and passes `protocol/test-vectors.json` on the
+  JVM and on a device (`:core:connectedAndroidDeviceTest`, run by hand with an emulator); the app has its graph (Koin), its back
+  stack (Navigation 3) and the light theme, and a debug build takes any server (`-Pwhsp.server=…`, README).
+- **A2** is done: sign-in and unlock with each step of the key derivation shown; sign-up as the web's, with `GET /v1/config`
+  first, the password meter, the human check, and the recovery key shown once with Copy, typed back
+  before the app goes on (no save to a file: on a phone it would stay on the phone); the session sealed by the Keystore (decision
+  4, security model 9), lock and sign-out, and Forgot password opening `/app/recover` in a Custom Tab. The human check is the
+  server's `/human-check` page in a WebView (proven on the emulator with Turnstile's test keys), drawn in software, since a
+  hardware-drawn WebView's first frame stalled the whole app for seconds on the emulator. The signed-in home is a placeholder with
+  Lock and Sign out until A4. Screens move with Android's own activity transitions.
 - **A3** The cache and sync: SQLDelight for the ciphertext cache and cursor (it already runs the server and works on iOS), S1 on
   launch, on resume, on a push and on reconnect; the WebSocket while in the foreground with backoff. History fills in through S1b
   a page at a time (decision 10).

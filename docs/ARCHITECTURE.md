@@ -43,7 +43,18 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    and shows this account, so a copied profile learns nothing the server couldn't tell it; without the password nothing in it
    opens. Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
    one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out.
-9. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
+9. **Keys at rest on the phone: sealed by the Android Keystore.** The app keeps one record, the account id, email, session token,
+   `vault_data_key` and the encrypted vault as last fetched, sealed with AES-256-GCM under a Keystore key that never leaves the
+   Keystore (in hardware where the phone has it), in a file in the app's no-backup folder, so the app opens without the password
+   and the record leaves the phone in no backup. The password and the recovery key are never stored: the recovery key is shown
+   once after sign-up, to be copied into a password manager or written down (the app offers no file, which would stay on the
+   phone), and dropped once its end is typed back. The phone's own preferences hold only the email, for the lock screen. Lock
+   deletes the record and its key and revokes the token, keeping the email; sign-out also forgets the email and the cache. A
+   record the Keystore can no longer open (the key lost with a restore to another phone, say) is dropped, and the person signs in
+   again. So someone with the unlocked phone in hand has the account, as with any app that stays signed in; a copied backup or
+   storage dump has nothing that opens it. The human check at sign-up is the server's own `/human-check` page in a web view
+   (Turnstile has no native library), which hands its pass to the app through a message channel only that page's origin can use.
+10. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
 
 ## Modules

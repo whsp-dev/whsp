@@ -212,6 +212,8 @@
 	"app_password_strength_label": "Password strength",
 	"app_password_strength_empty": "empty",
 	"app_password_hint_empty": "At least {min} characters. Length beats symbols: a few unrelated words work well.",
+	"human_check_title": "Human check",
+	"human_check_failed": "The human check couldn’t load.",
 	"app_password_hint_too_short": "Use at least {min} characters.",
 	"app_password_hint_email": "Leave your email out of it.",
 	"app_password_hint_common": "This is close to one of the most common passwords.",

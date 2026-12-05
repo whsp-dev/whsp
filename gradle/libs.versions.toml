@@ -15,6 +15,13 @@ composeUnstyled = "1.49.1"
 # JetBrains' multiplatform builds of androidx lifecycle: ViewModel, SavedStateHandle and collectAsStateWithLifecycle.
 lifecycle = "2.11.0"
 androidxActivity = "1.13.0"
+# JetBrains' multiplatform Navigation 3: the app's back stack of typed keys, each entry with its own ViewModels.
+navigation3 = "1.2.0"
+# The human check's WebView (its origin-checked message listener) and Custom Tabs for the web's recovery page.
+androidxWebkit = "1.15.0"
+androidxBrowser = "1.9.0"
+# Dependency injection for the app (docs/MOBILE.md, decision 11): the graph in Koin modules, ViewModels through koinViewModel.
+koin = "4.2.2"
 # The androidx Compose that Compose Multiplatform 1.13.0 resolves to on Android, for the test-only artifacts it doesn't republish.
 androidxCompose = "1.13.0"
 junit = "4.13.2"
@@ -44,6 +51,7 @@ ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negoti
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-curl = { module = "io.ktor:ktor-client-curl", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
@@ -60,6 +68,15 @@ lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifec
 lifecycle-viewmodel-savedstate = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
+androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidxWebkit" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "androidxBrowser" }
+koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
+koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
+koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+koin-test = { module = "io.insert-koin:koin-test", version.ref = "koin" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

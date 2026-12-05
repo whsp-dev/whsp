@@ -19,6 +19,7 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonSize
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.modifier.dashedFrame
+import dev.whsp.ui.components.text.TextLink
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.message_action_unsafe
@@ -45,7 +46,7 @@ internal fun MessageLinks(clickUrl: String?, actions: List<MessageAction>) {
                     horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.one),
                 ) {
                     Icon(Lucide.ExternalLink, contentDescription = null, tint = colors.fgPrimary, modifier = Modifier.size(SmallIcon))
-                    QuietLink(clickUrl)
+                    TextLink(clickUrl)
                 }
             } else {
                 Text(clickUrl, style = type.caption, color = colors.fgMuted)

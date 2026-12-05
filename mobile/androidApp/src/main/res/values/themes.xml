@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Compose draws everything; the window only needs the canvas colour, so the first frame isn't white. -->
-    <style name="Theme.Whsp" parent="android:Theme.Material.NoActionBar">
+    <!-- Compose draws everything; the window only needs the canvas colour, so the first frame matches. Light only in v1
+         (docs/MOBILE.md), so the system bars and the human check's web view are light too. -->
+    <style name="Theme.Whsp" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/canvas</item>
     </style>
 </resources>

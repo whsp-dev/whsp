@@ -1,0 +1,99 @@
+package dev.whsp.ui.common
+
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
+import dev.whsp.client.Unreachable
+import dev.whsp.core.NewerVaultException
+import dev.whsp.core.WhspProtocol
+import dev.whsp.data.VaultUnreadable
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_bad_email
+import dev.whsp.ui.resources.error_bad_ttl
+import dev.whsp.ui.resources.error_captcha_failed
+import dev.whsp.ui.resources.error_captcha_unavailable
+import dev.whsp.ui.resources.error_email_taken
+import dev.whsp.ui.resources.error_invalid_credentials
+import dev.whsp.ui.resources.error_invalid_password
+import dev.whsp.ui.resources.error_invalid_token
+import dev.whsp.ui.resources.error_message_gone
+import dev.whsp.ui.resources.error_newer_vault
+import dev.whsp.ui.resources.error_payload_too_large_send
+import dev.whsp.ui.resources.error_payload_too_large_vault
+import dev.whsp.ui.resources.error_rate_limited
+import dev.whsp.ui.resources.error_rate_limited_minutes
+import dev.whsp.ui.resources.error_rate_limited_seconds
+import dev.whsp.ui.resources.error_rate_limited_send
+import dev.whsp.ui.resources.error_rate_limited_send_minutes
+import dev.whsp.ui.resources.error_rate_limited_send_seconds
+import dev.whsp.ui.resources.error_refused
+import dev.whsp.ui.resources.error_server
+import dev.whsp.ui.resources.error_server_busy
+import dev.whsp.ui.resources.error_signup_closed
+import dev.whsp.ui.resources.error_something
+import dev.whsp.ui.resources.error_topic_limit
+import dev.whsp.ui.resources.error_topic_taken
+import dev.whsp.ui.resources.error_unknown_topic
+import dev.whsp.ui.resources.error_unreachable
+import dev.whsp.ui.resources.error_vault_conflict
+import dev.whsp.ui.resources.error_vault_unreadable
+import kotlin.math.ceil
+import kotlin.math.max
+
+/**
+ * What the app tells a person when [error] stopped what they were [doing], as the web says it (web/src/lib/app/messages.ts): by the
+ * server's error code and status, never its message, which is for logs.
+ */
+fun errorMessage(error: Throwable, doing: Doing): UiMessage = when (error) {
+    is NewerVaultException -> UiMessage(Res.string.error_newer_vault)
+    is VaultUnreadable -> UiMessage(Res.string.error_vault_unreadable)
+    is Unreachable -> UiMessage(Res.string.error_unreachable)
+    is ServerRefusal -> refusalMessage(error, doing)
+    else -> UiMessage(Res.string.error_something)
+}
+
+private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when (error.code) {
+    ErrorCode.INVALID_CREDENTIALS ->
+        UiMessage(if (doing == Doing.DeleteAccount) Res.string.error_invalid_password else Res.string.error_invalid_credentials)
+    ErrorCode.EMAIL_TAKEN -> UiMessage(Res.string.error_email_taken)
+    ErrorCode.BAD_EMAIL -> UiMessage(Res.string.error_bad_email)
+    ErrorCode.SIGNUP_CLOSED -> UiMessage(Res.string.error_signup_closed)
+    ErrorCode.CAPTCHA_FAILED -> UiMessage(Res.string.error_captcha_failed)
+    ErrorCode.CAPTCHA_UNAVAILABLE -> UiMessage(Res.string.error_captcha_unavailable)
+    ErrorCode.NOT_FOUND -> if (doing == Doing.Delete) UiMessage(Res.string.error_message_gone) else byStatus(error)
+    ErrorCode.UNKNOWN_TOPIC -> UiMessage(Res.string.error_unknown_topic)
+    ErrorCode.BAD_TTL -> UiMessage(Res.string.error_bad_ttl)
+    ErrorCode.INVALID_TOKEN -> UiMessage(Res.string.error_invalid_token)
+    ErrorCode.VAULT_CONFLICT -> UiMessage(Res.string.error_vault_conflict)
+    ErrorCode.TOPIC_LIMIT -> UiMessage(Res.string.error_topic_limit, listOf(WhspProtocol.MAX_TOPICS_PER_ACCOUNT.toString()))
+    ErrorCode.TOPIC_TAKEN -> UiMessage(Res.string.error_topic_taken)
+    ErrorCode.PAYLOAD_TOO_LARGE ->
+        UiMessage(if (doing == Doing.Send) Res.string.error_payload_too_large_send else Res.string.error_payload_too_large_vault)
+    ErrorCode.RATE_LIMITED -> rateLimited(error.retryAfterSeconds, doing == Doing.Send)
+    ErrorCode.SERVER_BUSY -> UiMessage(Res.string.error_server_busy)
+    else -> byStatus(error)
+}
+
+private fun rateLimited(seconds: Long?, sending: Boolean): UiMessage = when {
+    seconds == null -> UiMessage(if (sending) Res.string.error_rate_limited_send else Res.string.error_rate_limited)
+    seconds < WAIT_IN_SECONDS_BELOW -> UiMessage(
+        if (sending) Res.string.error_rate_limited_send_seconds else Res.string.error_rate_limited_seconds,
+        listOf(max(1L, seconds).toString()),
+    )
+    else -> UiMessage(
+        if (sending) Res.string.error_rate_limited_send_minutes else Res.string.error_rate_limited_minutes,
+        listOf(ceil(seconds / SECONDS_PER_MINUTE).toLong().toString()),
+    )
+}
+
+/** A code this app doesn't know yet: the status family says enough. */
+private fun byStatus(error: ServerRefusal): UiMessage = if (error.status >=
+    SERVER_ERRORS
+) {
+    UiMessage(Res.string.error_server)
+} else {
+    UiMessage(Res.string.error_refused, listOf(error.code ?: error.status.toString()))
+}
+
+private const val WAIT_IN_SECONDS_BELOW = 90
+private const val SECONDS_PER_MINUTE = 60.0
+private const val SERVER_ERRORS = 500

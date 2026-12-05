@@ -1,0 +1,291 @@
+package dev.whsp.data
+
+import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
+import dev.whsp.client.Unreachable
+import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.EncryptedVaultRecord
+import dev.whsp.core.LoginRequest
+import dev.whsp.core.ServerPublicConfig
+import dev.whsp.core.SignupRequest
+import dev.whsp.core.TopicVault
+import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspProtocol
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlin.time.Clock
+
+/**
+ * What an unlocked account holds in memory: the token, `vault_data_key`, and the vault as read at [revision], every field kept
+ * (what edits change and saves write back, docs/PROTOCOL.md §4).
+ */
+internal class OpenAccount(
+    val accountId: String,
+    val email: String,
+    val token: String,
+    val vaultDataKey: ByteArray,
+    var revision: Long,
+    var vaultJson: JsonObject,
+    var vaultRecord: EncryptedVaultRecord,
+)
+
+private val recordJson = Json { ignoreUnknownKeys = true }
+
+/**
+ * [Session] on the server through [api], with the session sealed in [store] so the app opens without the password (decision 4),
+ * and the email in [preferences] for the lock screen. [forgetCache] deletes what the phone keeps for the account beyond that (the
+ * ciphertext cache): signing out. [iterations] is PBKDF2's rounds; only a test changes it.
+ */
+class AccountSession(
+    private val api: AccountClient,
+    private val store: SecretStore,
+    private val preferences: Preferences,
+    private val scope: CoroutineScope,
+    private val forgetCache: suspend () -> Unit = {},
+    private val clock: Clock = Clock.System,
+    private val iterations: Int = WhspProtocol.PBKDF2_ITERATIONS,
+) : Session {
+    private val mutableState = MutableStateFlow<SessionState>(SessionState.Starting)
+    override val state: StateFlow<SessionState> = mutableState.asStateFlow()
+
+    private val lock = Mutex()
+    private var open: OpenAccount? = null
+
+    init {
+        scope.launch { restore() }
+    }
+
+    /** The open account, for the repositories that act for it (sync, topics); null unless unlocked. */
+    internal val account: OpenAccount? get() = open
+
+    /** Reads the sealed session, if any: unlocked at once from it, then the vault is refreshed from the server. */
+    private suspend fun restore() {
+        val record = store.read()?.let { bytes ->
+            try {
+                recordJson.decodeFromString(SessionRecord.serializer(), bytes.decodeToString())
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+        val opened = record?.let { reopen(it) }
+        if (opened == null) {
+            store.clear()
+            mutableState.value = preferences.email?.let { SessionState.Locked(it) } ?: SessionState.SignedOut()
+            return
+        }
+        refreshVault()
+    }
+
+    private suspend fun reopen(record: SessionRecord): OpenAccount? = try {
+        val key = WhspAccountCrypto.decodeKeyBase64Url(record.vaultDataKey)
+        val json = WhspAccountCrypto.decryptVaultJson(key, record.vault.encryptedVault)
+        val account = OpenAccount(record.accountId, record.email, record.token, key, record.vault.revision, json, record.vault)
+        lock.withLock { publish(account, null) }
+        account
+    } catch (
+        // A record that no longer opens (a key or vault written wrong) is dropped, and the person signs in again.
+        @Suppress("TooGenericExceptionCaught") e: Exception,
+    ) {
+        if (e is CancellationException) throw e
+        null
+    }
+
+    /** Fetches the vault again; a revoked token locks the app. Without a connection the sealed copy stays. */
+    suspend fun refreshVault() {
+        val account = open ?: return
+        try {
+            val record = api.vault(account.token)
+            val json = WhspAccountCrypto.decryptVaultJson(account.vaultDataKey, record.encryptedVault)
+            lock.withLock {
+                if (open !== account) return
+                account.revision = record.revision
+                account.vaultJson = json
+                account.vaultRecord = record
+                seal(account)
+                val current = mutableState.value as? SessionState.Unlocked
+                publish(account, current?.recoveryKey)
+            }
+        } catch (e: ServerRefusal) {
+            refused(e)
+        } catch (_: Unreachable) {
+            // Offline: the topics as last sealed stay.
+        }
+    }
+
+    override suspend fun config(): ServerPublicConfig = api.config()
+
+    override suspend fun signUp(email: String, password: String, captchaToken: String?, onStep: (SignInStep) -> Unit) {
+        onStep(SignInStep.DerivingKeys)
+        val prepared = withContext(Dispatchers.Default) {
+            val master = WhspAccountCrypto.deriveMasterKeys(email, password, iterations)
+            val recoveryKey = WhspAccountCrypto.generateRecoveryKey()
+            val recovery = WhspAccountCrypto.deriveRecoveryKeys(recoveryKey)
+            val vaultDataKey = WhspAccountCrypto.generateVaultDataKey()
+            val vault = emptyVault()
+            val request = SignupRequest(
+                email = WhspAccountCrypto.normalizeEmail(email),
+                authKey = master.authKey,
+                recoveryAuthKey = recovery.recoveryAuthKey,
+                encryptedVault = WhspAccountCrypto.encryptVaultJson(vaultDataKey, vault),
+                passwordWrappedKey = WhspAccountCrypto.wrapVaultDataKey(master.passwordUnlockKey, vaultDataKey, PASSWORD),
+                recoveryWrappedKey = WhspAccountCrypto.wrapVaultDataKey(recovery.recoveryUnlockKey, vaultDataKey, RECOVERY),
+                turnstileToken = captchaToken,
+            )
+            Triple(request, vaultDataKey, recoveryKey)
+        }
+        onStep(SignInStep.Checking)
+        val (request, vaultDataKey, recoveryKey) = prepared
+        val response = api.signUp(request)
+        onStep(SignInStep.Opening)
+        openAccount(response, vaultDataKey, WhspAccountCrypto.decryptVaultJson(vaultDataKey, response.vault.encryptedVault), recoveryKey)
+    }
+
+    override fun recoveryKeySaved() {
+        val current = mutableState.value as? SessionState.Unlocked ?: return
+        mutableState.value = current.copy(recoveryKey = null)
+    }
+
+    override suspend fun signIn(email: String, password: String, onStep: (SignInStep) -> Unit) {
+        onStep(SignInStep.DerivingKeys)
+        val master = withContext(Dispatchers.Default) { WhspAccountCrypto.deriveMasterKeys(email, password, iterations) }
+        onStep(SignInStep.Checking)
+        val response = api.logIn(LoginRequest(WhspAccountCrypto.normalizeEmail(email), master.authKey))
+        onStep(SignInStep.Opening)
+        val (vaultDataKey, json) = try {
+            withContext(Dispatchers.Default) {
+                val key = WhspAccountCrypto.unwrapVaultDataKey(master.passwordUnlockKey, response.vault.passwordWrappedKey, PASSWORD)
+                key to WhspAccountCrypto.decryptVaultJson(key, response.vault.encryptedVault)
+            }
+        } catch (
+            // Signed in, but the vault won't open (it was written wrong): don't leave a live token behind.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            if (e is CancellationException) throw e
+            revoke(response.token)
+            throw VaultUnreadable(e)
+        }
+        openAccount(response, vaultDataKey, json, null)
+    }
+
+    override suspend fun lock() {
+        val token = close { email -> SessionState.Locked(email) }
+        token?.let { revoke(it) }
+    }
+
+    override suspend fun signOut() {
+        val token = close { SessionState.SignedOut() }
+        preferences.email = null
+        forget()
+        token?.let { revoke(it) }
+    }
+
+    override suspend fun forgetEmail() {
+        preferences.email = null
+        forget()
+        lock.withLock { if (mutableState.value is SessionState.Locked) mutableState.value = SessionState.SignedOut() }
+    }
+
+    /** The server refused the token (on a request or the live connection): lock, saying the session ended. */
+    internal suspend fun refused(refusal: ServerRefusal) {
+        if (refusal.code != ErrorCode.INVALID_TOKEN) return
+        close { email -> SessionState.Locked(email, expired = true) }
+    }
+
+    private suspend fun openAccount(response: AuthSessionResponse, vaultDataKey: ByteArray, json: JsonObject, recoveryKey: String?) {
+        val account = OpenAccount(
+            response.accountId,
+            response.email,
+            response.token,
+            vaultDataKey,
+            response.vault.revision,
+            json,
+            response.vault,
+        )
+        lock.withLock {
+            open?.vaultDataKey?.fill(0)
+            open = account
+            seal(account)
+            preferences.email = response.email
+            publish(account, recoveryKey)
+        }
+    }
+
+    /** Shows [account] as unlocked; the caller holds [lock]. */
+    private fun publish(account: OpenAccount, recoveryKey: String?) {
+        open = account
+        val vault = recordJson.decodeFromJsonElement(TopicVault.serializer(), account.vaultJson)
+        mutableState.value = SessionState.Unlocked(account.accountId, account.email, vault, recoveryKey)
+    }
+
+    private suspend fun seal(account: OpenAccount) {
+        val record = SessionRecord(
+            account.accountId,
+            account.email,
+            account.token,
+            WhspAccountCrypto.encodeKeyBase64Url(account.vaultDataKey),
+            account.vaultRecord,
+        )
+        store.write(recordJson.encodeToString(SessionRecord.serializer(), record).encodeToByteArray())
+    }
+
+    /** Forgets the keys here and in the keystore; the new state comes from [next] with the account's email. The token, to revoke. */
+    private suspend fun close(next: (String) -> SessionState): String? = lock.withLock {
+        val account = open
+        val email = account?.email ?: (mutableState.value as? SessionState.Locked)?.email ?: preferences.email
+        open = null
+        account?.vaultDataKey?.fill(0)
+        store.clear()
+        mutableState.value = email?.let(next) ?: SessionState.SignedOut()
+        account?.token
+    }
+
+    private suspend fun forget() {
+        try {
+            forgetCache()
+        } catch (
+            // The cache holds only ciphertext; one that can't be deleted now is deleted with the app's data.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            if (e is CancellationException) throw e
+        }
+    }
+
+    /** Revokes [token] on the server; one that can't be reached keeps a session nobody can use. */
+    private suspend fun revoke(token: String) {
+        try {
+            api.logout(token)
+        } catch (_: ServerRefusal) {
+            // Already gone.
+        } catch (_: Unreachable) {
+            // The token left this phone, the only place that had it.
+        }
+    }
+
+    private fun emptyVault(): JsonObject = buildJsonObject {
+        put(VERSION, WhspProtocol.VAULT_VERSION)
+        put(UPDATED_AT, clock.now().toEpochMilliseconds())
+        putJsonArray(TOPICS) {}
+    }
+
+    private companion object {
+        const val PASSWORD = "password"
+        const val RECOVERY = "recovery"
+        const val VERSION = "version"
+        const val UPDATED_AT = "updated_at_ms"
+        const val TOPICS = "topics"
+    }
+}

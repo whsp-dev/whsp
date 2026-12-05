@@ -16,7 +16,22 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        // The server the app talks to: whsp.dev only (docs/MOBILE.md, decision 1).
+        buildConfigField("String", "WHSP_SERVER", "\"https://whsp.dev\"")
+        // The build ID About shows: the commit the app was built from, and the build number once releases have one (R-A3).
+        buildConfigField("String", "BUILD_ID", "\"${gitCommit()}\"")
     }
+
+    buildTypes {
+        // Debug builds take any server, for development against a local whsp-server: `-Pwhsp.server=http://10.0.2.2:8080` (the
+        // emulator's name for this machine). Plain HTTP is allowed in debug builds only (src/debug/res/xml).
+        debug {
+            val server = providers.gradleProperty("whsp.server").orElse("https://whsp.dev").get()
+            buildConfigField("String", "WHSP_SERVER", "\"$server\"")
+        }
+    }
+
+    buildFeatures { buildConfig = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -30,6 +45,15 @@ android {
         // Versions are pinned on purpose and moved by hand, together (gradle/libs.versions.toml); lint would flag every release.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
     }
+}
+
+/** The commit being built, short, with `-dirty` when the tree has changes; `unknown` outside a git checkout. */
+fun gitCommit(): String {
+    val commit = providers.exec {
+        commandLine("git", "describe", "--always", "--dirty", "--abbrev=10", "--exclude=*")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+    return commit.ifEmpty { "unknown" }
 }
 
 kotlin {
