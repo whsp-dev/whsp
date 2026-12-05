@@ -16,6 +16,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** `pub` then `sub` against a real whsp server, in process. */
@@ -101,6 +102,29 @@ class EndToEndTest {
         assertEquals(1, sub.out.size)
         assertTrue(sub.out.single().contains("\"body\":\"real\""))
         assertTrue(sub.err.single().contains("doesn't open with this key"), sub.err.joinToString("\n"))
+    }
+
+    @Test
+    fun `a message with payload fields no client knows yet is shown with the ones it knows`() = withRelay { http, relay ->
+        // The shared vector: sealed to the topic vector's key, with `attachments` and `future` beside the known fields.
+        val vectors = protocolVectors()
+        val keypair = vectors.getValue("topic_vector").jsonObject.getValue("keypair").jsonObject
+        val ciphertext = vectors.getValue("unknown_payload_vector").jsonObject.getValue("ciphertext").jsonPrimitive.content
+        val secretKey = keypair.getValue("privateKey").jsonPrimitive.content
+        val owner = WebAccount.signUp(http, relay.url, email = "vector@example.com")
+        owner.registerTopic(keypair.getValue("topicId").jsonPrimitive.content)
+        val published = http.post("${relay.url}/v1/topics/${keypair.getValue("topicId").jsonPrimitive.content}") {
+            setBody(TextContent(cliJson.encodeToString(PublishEnvelope(ciphertext = ciphertext)), ContentType.Application.Json))
+        }
+        assertEquals(202, published.status.value)
+
+        val sub = runCli(http, "sub", "--server", relay.url, "--sec", secretKey, "--once", "--json")
+        assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
+        val line = Json.parseToJsonElement(sub.out.single()).jsonObject
+        assertEquals("nightly backup finished", line.getValue("body").jsonPrimitive.content)
+        assertEquals("Backup", line.getValue("title").jsonPrimitive.content)
+        assertFalse(line.containsKey("attachments"), "fields the cli doesn't know aren't shown as if it did")
+        assertTrue(sub.err.isEmpty(), sub.err.joinToString("\n"))
     }
 
     @Test

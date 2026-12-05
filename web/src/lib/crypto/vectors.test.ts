@@ -58,6 +58,7 @@ interface Vectors {
 	pairing_vector: { user_code: string; keypair: PairingKeyPair; bundle: DeviceBundlePayload; sealed_bundle: string };
 	unknown_fields_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
 	newer_vault_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
+	unknown_payload_vector: { payload_json: Record<string, unknown>; payload: NotificationPayload; ciphertext: string };
 }
 
 const vectors = JSON.parse(vectorsJson) as Vectors;
@@ -66,7 +67,8 @@ const {
 	account_vector: account,
 	pairing_vector: pairing,
 	unknown_fields_vector: unknownFields,
-	newer_vault_vector: newerVault
+	newer_vault_vector: newerVault,
+	unknown_payload_vector: unknownPayload
 } = vectors;
 
 test('the vectors are protocol version 1', () => {
@@ -201,5 +203,19 @@ describe('newer vault vector', () => {
 		expect(isVaultEditable(readVault(json))).toBe(false);
 		await expect(encryptVaultJson(vaultDataKey(), json)).rejects.toThrow(NewerVaultError);
 		await expect(encryptVault(vaultDataKey(), newerVault.known_vault)).rejects.toThrow(NewerVaultError);
+	});
+});
+
+describe('unknown payload vector', () => {
+	test('the sealed json carries fields no client knows yet', async () => {
+		const plaintext = await openText(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext);
+		expect(JSON.parse(plaintext)).toEqual(unknownPayload.payload_json);
+		expect(Object.keys(unknownPayload.payload_json)).toEqual(expect.arrayContaining(['attachments', 'future']));
+	});
+
+	test('the payload opens with the known fields and the unknown ones ignored', async () => {
+		const opened = await open(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext);
+		expect(opened).toEqual(unknownPayload.payload);
+		expect(opened).not.toHaveProperty('attachments');
 	});
 });

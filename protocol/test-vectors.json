@@ -167,5 +167,39 @@
             ]
         },
         "encrypted_vault": "LJJkkKhC9trnC023NQ96_vRAngeANUwe-VyWQ-9ZHUqWVCb_jNFerTYrNlOnCD7iPACVIVPoeuudcwlwUZyQq62QciwwN511SWsyIp4GkAynGXU6l-mYgLPGq4g5eoh90stFymcibl-OoVf3totZieICpeO8zrV_hMgaaWoMluGXHOug3tVaakd43OIv8DIOcAVBjCm42oW0-7r9jK7fzvH4fp0Cuvob8Og2KFhIJeFdoMiy0ZKi2QqUOFhH3PUpe0KuTDoNs9txuGmnqaKSZkQ6sExDDXegV9i5745vsUvWkmOb0iSkd97iUvYvdV4VIjP79TJgagMaqJlwWVKezHP_6HPSuhg2fG5ezpzdzFuVxogvDsUX-zyDKJSNSS1mYvPpqLjoqaTT2CnrZI6u6mS2318EkF61zx2GUqHAQyaE9M-UMCc9WiLwZyprsDMygRpV1wnhmwJN1tj7OVnmZP4pvue0VqX0xCl_zquNSqhfq6PlMWkJS6uhjBKq5WtQzM-XDsWqBnsY22lU7WjsQyR5kakdfurxqoRDUVvkoxN60Z0zMkYa5L7tuALFIrPDg-gaAvJQjuSbWABUMDWRkBnFGyI7gJs9NvW6NsuMpu1Ujt4KJmvu50paRk8-9AuvKDM3foccaK7pf7PMz158vAg0itWFHxZ0PYxQ4sl4_vKiUG3gBbG7fvCTRk9ohikzMkLsEv62FHZJoktvqiG5hEDQXuNHS5hLs2-2LDkogFKS8fxSnD7KyRxDneGDbMIJS1GpZ0u8VFK9H5QGYEUus6cOdP0"
+    },
+    "unknown_payload_vector": {
+        "payload_json": {
+            "title": "Backup",
+            "future": 1,
+            "body": "nightly backup finished",
+            "priority": 3,
+            "tags": [
+                "backup"
+            ],
+            "attachments": [
+                {
+                    "url": "https://example.com/a",
+                    "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                    "name": "a.txt",
+                    "size": 3
+                }
+            ],
+            "click_url": null,
+            "actions": [],
+            "sent_at_ms": 1796472444000
+        },
+        "payload": {
+            "title": "Backup",
+            "body": "nightly backup finished",
+            "priority": 3,
+            "tags": [
+                "backup"
+            ],
+            "click_url": null,
+            "actions": [],
+            "sent_at_ms": 1796472444000
+        },
+        "ciphertext": "AQBBBNhmftGyNt5HzxlIcvbBXUcCVpXIAvrAaOdMy_XAkXPBlaDXqDB7fUVxsuUUfCFNYC9KZkrWfOnKtbbdvZD2K9C66rg67zplvan6xByP18XYAn6NixpjOqdl3QkfngVNo8TUVPJpP6InI2A8D8IWC3p3TGYAv_-IYZGg2E5AdwebLHZpht3eQ0aHUrwX0woNB75j0LaSHFf-z67tTw796J0EvDArqzVxzgHX02W1ZgLqxt5fSWUJvsE52yCT3qOtnVurZcNocbpzqj4l5jtPbPhQcLuS7eYbRBo09_w8HZ-02Z31ijKD1gepeOqRwagQjOI4TyjdDAHV5RgZRGoMk5YsTwCdJLZQUNNwDxuTgAovn9YK8ZY-tAliNwDgyIcSMthXPAoJoFlfZZfALqVJtJAsCCVJocGkeonyCPvVHE4V5DwZWIpPf9W6To9lRF9JnJc-WeuB0CACgoPNy5a7WXNValpnDYTPrckwKUlP7g"
     }
 }

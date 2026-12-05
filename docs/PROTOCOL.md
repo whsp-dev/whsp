@@ -33,6 +33,7 @@ For every published `NotificationPayload`:
    - `info = "whsp-v1:" || topicId || ":" || ephRawPub`
    - `okm = 32 bytes`
 4. Serialize `NotificationPayload` (`title`, `body`, `priority`, `tags`, `click_url`, `actions[]`, `sent_at_ms`) as compact UTF-8 JSON. Each action item contains `{ "label": string, "url": string }` (up to 3 actions recommended).
+   New payload features (attachments, say) come as optional fields, which a client that doesn't know them ignores: it shows the fields it knows and never refuses the message. A change an older client can't safely ignore bumps the envelope `version` (the first byte below) instead. The vault follows the same rule through its unknown fields (§4). `unknown_payload_vector` (§7) checks it.
 5. Encrypt with `AES-256-GCM` (`96-bit` random IV, `128-bit` tag):
    - **AAD:** `"whsp-v1:" || topicId` (binds ciphertext strictly to the intended topic).
 6. Encode envelope:
@@ -213,4 +214,4 @@ Expired messages and pairings are swept every `60 s`.
 ## 7. Interoperability Test Vectors
 
 Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).
-Among them, `unknown_fields_vector` is a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again.
+Among them, `unknown_payload_vector` is a notification whose payload has fields no client knows, which every client must open with the known fields intact, `unknown_fields_vector` a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again.

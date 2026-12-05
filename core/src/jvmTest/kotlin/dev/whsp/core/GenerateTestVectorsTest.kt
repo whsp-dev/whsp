@@ -21,6 +21,7 @@ data class WhspTestVectors(
     @SerialName("pairing_vector") val pairingVector: PairingVector,
     @SerialName("unknown_fields_vector") val unknownFieldsVector: UnknownFieldsVector,
     @SerialName("newer_vault_vector") val newerVaultVector: NewerVaultVector,
+    @SerialName("unknown_payload_vector") val unknownPayloadVector: UnknownPayloadVector,
 )
 
 @Serializable
@@ -74,6 +75,14 @@ data class NewerVaultVector(
     @SerialName("known_vault") val knownVault: TopicVault,
     @SerialName("encrypted_vault") val encryptedVault: String,
 )
+
+/**
+ * A notification sealed to the topic vector's key whose payload carries fields no client knows yet (an `attachments` list, a
+ * number), as a later version might send. [payloadJson] is the JSON exactly as sealed, [payload] what a client reads from it:
+ * every client opens it, keeps the known fields and ignores the rest, never an error (docs/PROTOCOL.md §2).
+ */
+@Serializable
+data class UnknownPayloadVector(@SerialName("payload_json") val payloadJson: JsonObject, val payload: NotificationPayload, val ciphertext: String)
 
 /**
  * `protocol/test-vectors.json` is the contract every client (Kotlin, WebCrypto, later Swift) is checked against. It holds random keys,
@@ -140,6 +149,9 @@ class GenerateTestVectorsTest {
         assertFalse(newerKnown.isEditable, "a newer vault is read, never written")
         assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVaultJson(vaultDataKey, newerOpened) }
         assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVault(vaultDataKey, newerKnown) }
+
+        val unknownPayload = vectors.unknownPayloadVector
+        assertEquals(unknownPayload.payload, WhspCrypto.open(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext))
     }
 
     private suspend fun newVectors(): WhspTestVectors {
@@ -148,7 +160,8 @@ class GenerateTestVectorsTest {
         val vaultDataKey = WhspAccountCrypto.decodeKeyBase64Url(account.vaultDataKey)
         val unknown = newUnknownFieldsVector(topic.keypair, vaultDataKey)
         val newer = newNewerVaultVector(topic.keypair, vaultDataKey)
-        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer)
+        val payload = newUnknownPayloadVector(topic.keypair)
+        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer, payload)
     }
 
     private suspend fun newTopicVector(): TopicVector {
@@ -240,5 +253,18 @@ class GenerateTestVectorsTest {
         )
         // encryptVaultJson refuses a vault newer than it knows, which is the point: the vector is sealed below that check.
         return NewerVaultVector(vault, known, WhspAccountCrypto.sealVault(vaultDataKey, vault.toString()))
+    }
+
+    private suspend fun newUnknownPayloadVector(kp: TopicKeyPair): UnknownPayloadVector {
+        // Unknown fields between known ones: a list of objects, as attachments might be, and a scalar.
+        val payloadJson = Json.parseToJsonElement(
+            """
+            {"title":"Backup","future":1,"body":"nightly backup finished","priority":3,"tags":["backup"],"attachments":[{"url":
+            "https://example.com/a","key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","name":"a.txt","size":3}],"click_url":null,
+            "actions":[],"sent_at_ms":1796472444000}
+            """.trimIndent().replace("\n", ""),
+        ).jsonObject
+        val payload = NotificationPayload(title = "Backup", body = "nightly backup finished", tags = listOf("backup"), sentAtMs = 1_796_472_444_000L)
+        return UnknownPayloadVector(payloadJson, payload, WhspCrypto.sealText(kp.publicKey, payloadJson.toString()))
     }
 }

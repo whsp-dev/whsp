@@ -66,7 +66,10 @@ object WhspCrypto {
     fun derivePublicKeyFromSecret(privateKey: String): String = WhspProtocol.PUB_PREFIX + b64.encode(unpackSecretBlob(privateKey).first)
 
     /** Encrypts [payload] into a Base64URL sealed envelope for holders of [publicKey]. */
-    suspend fun seal(publicKey: String, payload: NotificationPayload): String {
+    suspend fun seal(publicKey: String, payload: NotificationPayload): String = sealText(publicKey, json.encodeToString(payload))
+
+    /** Seals [plaintext] as [seal] seals a payload's JSON: only for the vector test's payload with fields no client knows. */
+    internal suspend fun sealText(publicKey: String, plaintext: String): String {
         val recipientRawPub = decodePublicKeyBytes(publicKey)
         val recipientPub = ecdh.publicKeyDecoder(EC.Curve.P256).decodeFromByteArray(EC.PublicKey.Format.RAW, recipientRawPub)
         val topicId = deriveTopicId(recipientRawPub)
@@ -77,9 +80,8 @@ object WhspCrypto {
 
         val keyBytes = deriveAesKey(sharedSecret, recipientRawPub, topicId, ephRawPub)
         val aesKey = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, keyBytes)
-        val plaintext = json.encodeToString(payload).encodeToByteArray()
         val aad = "$AAD_PREFIX$topicId".encodeToByteArray()
-        val gcmBytes = aesKey.cipher().encrypt(plaintext, associatedData = aad)
+        val gcmBytes = aesKey.cipher().encrypt(plaintext.encodeToByteArray(), associatedData = aad)
 
         val out = ByteArray(1 + 2 + ephRawPub.size + gcmBytes.size)
         out[0] = WhspProtocol.VERSION.toByte()
