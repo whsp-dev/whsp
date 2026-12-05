@@ -38,6 +38,8 @@ and its WebCrypto port of the crypto.
 - [ ] **R2** `SchemaTest` pinning the tables line for line; migrations from the first release on.
 - [ ] **R3** `scripts/check.sh`: every check in order, stopping at the first failure.
 - [ ] **R4** Who may delete a message: today anyone with the topic id, which a publish key also gives.
+- [ ] **R5** `whsp-server` binds with `reuseAddress`: today a restart fails with `EADDRINUSE` while the last run's connections
+  wait in TIME_WAIT (about 30 s on macOS).
 
 ## Later
 
