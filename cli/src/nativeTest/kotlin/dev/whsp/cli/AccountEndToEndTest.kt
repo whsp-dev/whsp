@@ -269,7 +269,7 @@ class AccountEndToEndTest {
 
             val run = runCli(http, "topics", env = env)
             assertEquals(ExitCode.REFUSED, run.code)
-            assertTrue(run.err.single().contains("(invalid_token): run 'whsp logout', then 'whsp login'"), run.err.single())
+            assertTrue(run.err.single().contains("(invalid_token): run 'whsp login --force' to sign in again"), run.err.single())
             assertEquals(ExitCode.OK, runCli(http, "logout", env = env).code, "logout of a revoked token just deletes the file")
         }
     }
@@ -327,6 +327,43 @@ class AccountEndToEndTest {
             assertEquals("paper", vault.getValue("theme").jsonPrimitive.content)
             val topic = vault.getValue("topics").jsonArray.single().jsonObject
             assertEquals("#ff0000", topic.getValue("color").jsonPrimitive.content)
+        }
+    }
+
+    @Test
+    fun `login force replaces a sign-in and revokes the old token`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            val old = cliJson.decodeFromString<Session>(readText("$dir/whsp/session.json")).token
+
+            val again = login(http, relay.url, dir, web, "--force", "--name", "renamed")
+            assertEquals(ExitCode.OK, again.code, again.err.joinToString("\n"))
+            assertTrue(again.err.last().endsWith("its token is revoked"), again.err.last())
+            val now = cliJson.decodeFromString<Session>(readText("$dir/whsp/session.json"))
+            assertEquals("renamed", now.deviceName)
+            val revoked = http.get("${relay.url}/v1/account/vault") { header(HttpHeaders.Authorization, "Bearer $old") }
+            assertEquals(401, revoked.status.value)
+            assertEquals(ExitCode.OK, runCli(http, "topics", env = configEnv(dir)).code)
+        }
+    }
+
+    @Test
+    fun `whoami check asks the server whether the sign-in still works`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            val ok = runCli(http, "whoami", "--check", env = env)
+            assertEquals(ExitCode.OK, ok.code, ok.err.joinToString("\n"))
+            assertEquals("status  signed in (the server accepts this device)", ok.out.last())
+
+            val session = cliJson.decodeFromString<Session>(readText("$dir/whsp/session.json"))
+            AccountClient(http, session.serverUrl).logout(session.token)
+            val revoked = runCli(http, "whoami", "--check", env = env)
+            assertEquals(ExitCode.REFUSED, revoked.code)
+            assertTrue(revoked.err.single().contains("invalid_token"), revoked.err.single())
+            assertEquals(ExitCode.OK, runCli(http, "whoami", env = env).code, "without --check it reads only the file")
         }
     }
 }

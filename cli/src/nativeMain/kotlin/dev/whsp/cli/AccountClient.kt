@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.core.AccountMeResponse
 import dev.whsp.core.DevicePairPollResponse
 import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
@@ -35,6 +36,9 @@ class AccountClient(http: HttpClient, private val server: ServerUrl) {
             }
         },
     )
+
+    /** The account [token] signs in; `401 invalid_token` once it's revoked. */
+    suspend fun me(token: String): AccountMeResponse = api.decode(api.send { get(url("/v1/auth/me")) { bearer(token) } })
 
     /** Revokes [token] on the server. */
     suspend fun logout(token: String) = api.check(api.send { post(url("/v1/auth/logout")) { bearer(token) } })

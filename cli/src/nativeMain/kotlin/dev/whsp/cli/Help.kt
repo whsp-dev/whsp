@@ -17,9 +17,6 @@ object Help {
 
     private const val EXIT_CODES = """Exit codes: 0 done, 1 refused (by the server, or not signed in) or unreachable, 2 a usage error."""
 
-    private const val SESSION_FILE = """The session is kept in ${'$'}XDG_CONFIG_HOME/whsp/session.json, else ~/.config/whsp/session.json, readable
-        only by you: it holds the key to your vault."""
-
     val MAIN = """
         whsp: end-to-end encrypted push notifications. The relay only ever sees ciphertext.
 
@@ -104,7 +101,7 @@ object Help {
     """.trimIndent()
 
     val LOGIN = """
-        Usage: whsp login [--server <url>] [--name <device>] [--no-browser]
+        Usage: whsp login [--server <url>] [--name <device>] [--no-browser] [--force]
 
         Signs this device in to your account without typing your password here. It prints a page to open where you're signed in
         to whsp (and tries to open it): check the code it shows, approve, and this device gets its own session and your topics'
@@ -114,8 +111,10 @@ object Help {
           --server <url>    The server (or WHSP_SERVER; default https://whsp.dev)
           --name <device>   What your account calls this device (default: this machine's name)
           --no-browser      Only print the page, for a machine without a browser
+          --force           Replace this device's sign-in, revoking its token once the new one works
 
-        $SESSION_FILE
+        The session is kept in ${'$'}XDG_CONFIG_HOME/whsp/session.json, else ~/.config/whsp/session.json, readable only by you:
+        it holds the key to your vault.
 
         $EXIT_CODES
     """.trimIndent()
@@ -128,9 +127,15 @@ object Help {
     """.trimIndent()
 
     val WHOAMI = """
-        Usage: whsp whoami
+        Usage: whsp whoami [--check]
 
-        Shows the email, server and device name this device is signed in with. It never shows the session's token or keys.
+        Shows the email, server and device name this device is signed in with, from the session file. It never shows the session's
+        token or keys.
+
+        Options:
+          --check   Also ask the server whether it still accepts this device's sign-in
+
+        $EXIT_CODES
     """.trimIndent()
 
     val TOPICS = """

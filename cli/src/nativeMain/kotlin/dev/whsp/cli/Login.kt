@@ -40,8 +40,9 @@ class Login(
     private val nowMs: () -> Long,
     private val sleep: suspend (Long) -> Unit,
 ) {
-    suspend fun login(server: ServerUrl, deviceName: String, openBrowser: Boolean): Int {
-        checkSignedOut()
+    /** With [replace], a session already here is replaced once the new one works, and its token revoked. */
+    suspend fun login(server: ServerUrl, deviceName: String, openBrowser: Boolean, replace: Boolean = false): Int {
+        val previous = existingSession(replace)
         val client = account(server)
         val keys = WhspAccountCrypto.generatePairingKeyPair()
         val pairing = client.startPairing(DevicePairStartRequest(keys.publicKey, deviceName))
@@ -66,6 +67,11 @@ class Login(
             throw e
         }
         sessionFile.write(session)
+        if (previous != null) {
+            val revoked = revokeQuietly(account(previous.serverUrl), previous.token)
+            val note = if (revoked) "its token is revoked" else "its token couldn't be revoked, so the server may still accept it"
+            console.err("whsp: replaced the sign-in as ${previous.email} on ${previous.server}; $note")
+        }
         val count = vault.topics.size
         console.out("Signed in as ${session.email} on ${server.http} ($count ${if (count == 1) "topic" else "topics"})")
         return ExitCode.OK
@@ -95,23 +101,33 @@ class Login(
         return ExitCode.REFUSED
     }
 
-    fun whoami(): Int {
+    /** The session's email, server and device; with [check], also asks the server whether it still accepts the token. */
+    suspend fun whoami(check: Boolean = false): Int {
         val session = sessionFile.read() ?: throw CommandFailure("not signed in: run 'whsp login'")
         console.out("email   ${session.email}")
         console.out("server  ${session.server}")
         console.out("device  ${printable(session.deviceName)}")
+        if (check) {
+            // A token the server no longer accepts is refused with invalid_token, which the CLI turns into its own message.
+            account(session.serverUrl).me(session.token)
+            console.out("status  signed in (the server accepts this device)")
+        }
         return ExitCode.OK
     }
 
-    private fun checkSignedOut() {
+    /** The session already here, when [replace] allows replacing it; a file that isn't a session counts as none. */
+    private fun existingSession(replace: Boolean): Session? {
         val existing = try {
             sessionFile.read(strict = false)
         } catch (_: CommandFailure) {
             null
         }
-        if (existing != null) {
-            throw CommandFailure("already signed in as ${existing.email} on ${existing.server}: run 'whsp logout' first")
+        if (existing != null && !replace) {
+            throw CommandFailure(
+                "already signed in as ${existing.email} on ${existing.server}: run 'whsp logout' first, or 'whsp login --force' to replace it",
+            )
         }
+        return existing
     }
 
     /** Polls until the browser approves; the sealed bundle. A dropped connection is retried until the pairing would have expired. */
@@ -172,19 +188,19 @@ class Login(
         return Session(server.http, bundle.accountId, bundle.email, deviceName, bundle.token, bundle.vaultDataKey)
     }
 
-    private suspend fun revokeQuietly(client: AccountClient, token: String) {
-        try {
-            client.logout(token)
-        } catch (_: Unreachable) {
-            // Nothing more to do: the sign-in has already failed, and that is what gets reported.
-        } catch (_: ServerRefusal) {
-            // Likewise.
-        }
+    /** True when the server revoked [token] or no longer knew it; a failure here is only ever reported alongside another outcome. */
+    private suspend fun revokeQuietly(client: AccountClient, token: String): Boolean = try {
+        client.logout(token)
+        true
+    } catch (_: Unreachable) {
+        false
+    } catch (e: ServerRefusal) {
+        e.code == INVALID_TOKEN
     }
 
     companion object {
         val OPTIONS = setOf("server", "name")
-        val FLAGS = setOf("no-browser")
+        val FLAGS = setOf("no-browser", "force")
 
         /** How often to ask whether the browser has approved: the server gives no interval, and the pairing lives ten minutes. */
         const val POLL_INTERVAL_MS = 2_000L

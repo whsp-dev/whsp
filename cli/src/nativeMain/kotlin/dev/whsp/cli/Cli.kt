@@ -65,7 +65,7 @@ class Cli(
             ExitCode.USAGE
         } catch (e: ServerRefusal) {
             if (e.code == Login.INVALID_TOKEN) {
-                console.err("whsp: the server no longer accepts this device's sign-in (${e.code}): run 'whsp logout', then 'whsp login'")
+                console.err("whsp: the server no longer accepts this device's sign-in (${e.code}): run 'whsp login --force' to sign in again")
             } else {
                 console.err("whsp: ${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})"))
             }
@@ -95,15 +95,16 @@ class Cli(
         "login" to { rest ->
             val args = Args.parse(rest, Login.OPTIONS, Login.FLAGS)
             if (args.positionals.isNotEmpty()) throw UsageException("login takes no arguments; name this device with --name")
-            login().login(serverUrl(args, env), Login.deviceName(args, hostName), openBrowser = !args.has("no-browser"))
+            login().login(serverUrl(args, env), Login.deviceName(args, hostName), openBrowser = !args.has("no-browser"), replace = args.has("force"))
         },
         "logout" to { rest ->
             checkNoArguments("logout", rest)
             login().logout()
         },
         "whoami" to { rest ->
-            checkNoArguments("whoami", rest)
-            login().whoami()
+            val args = Args.parse(rest, options = emptySet(), flags = setOf("check"))
+            if (args.positionals.isNotEmpty()) throw UsageException("whoami takes no arguments")
+            login().whoami(check = args.has("check"))
         },
         "topics" to { rest ->
             val args = Args.parse(rest, options = emptySet(), Topics.FLAGS)

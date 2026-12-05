@@ -91,8 +91,8 @@ than about 30 s apart can fail with `EADDRINUSE` until the server binds with `re
 ## CLI
 
 ```text
-whsp login [--server <url>] [--name <device>]            Sign this device in, approving it in your browser
-whsp whoami                                              The email, server and device this one is signed in as
+whsp login [--server <url>] [--name <device>] [--force]  Sign this device in, approving it in your browser
+whsp whoami [--check]                                    The email, server and device this one is signed in as
 whsp logout                                              Revoke this device's token and delete its session
 whsp topics [list]                                       Your topics: names, topic ids, publish keys
 whsp topics add <name> | rm <name> [--yes]               Add a topic (with new keys) or remove one
@@ -114,7 +114,8 @@ whsp keygen                                              A topic outside any acc
   your vault key to a key made for this sign-in (docs/PROTOCOL.md §5), so no password is typed in a terminal. The session goes to
   `$XDG_CONFIG_HOME/whsp/session.json`, else `~/.config/whsp/session.json`, in a `0700` directory and readable only by you (`0600`):
   it holds the key to your whole vault. A session file others can read is refused, as ssh refuses a private key; `whsp logout` still
-  revokes it. A server that no longer accepts the token (`invalid_token`) means `whsp logout`, then `whsp login`.
+  revokes it. `whsp login --force` replaces a sign-in (after a revoked token, `invalid_token`), revoking the old token once the
+  new one works. `whsp whoami --check` asks the server whether it still accepts this device.
 - **Topics** live in your encrypted vault, synced through the server, which can't read it. A change made on another device at the
   same time is kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app
   may add, are written back as they were. `rm` asks first unless `--yes`.

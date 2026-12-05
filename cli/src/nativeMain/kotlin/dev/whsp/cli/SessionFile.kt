@@ -72,9 +72,9 @@ class SessionFile(private val dir: String) {
         return try {
             cliJson.decodeFromString<Session>(bytes.decodeToString()).also { it.vaultKey() }
         } catch (_: SerializationException) {
-            throw CommandFailure("$path isn't a whsp session: run 'whsp logout', then 'whsp login'")
+            throw CommandFailure("$path isn't a whsp session: run 'whsp login --force' to sign in again")
         } catch (_: IllegalArgumentException) {
-            throw CommandFailure("$path isn't a whsp session: run 'whsp logout', then 'whsp login'")
+            throw CommandFailure("$path isn't a whsp session: run 'whsp login --force' to sign in again")
         }
     }
 
@@ -119,7 +119,7 @@ class SessionFile(private val dir: String) {
             if (fstat(fd, info.ptr) != 0) throw failure("can't read", path)
             val mode = info.st_mode.convert<Int>() and PERMISSION_BITS
             if (strict && info.st_uid != getuid()) {
-                throw CommandFailure("$path belongs to another user: it isn't yours to use. Run 'whsp logout', then 'whsp login'")
+                throw CommandFailure("$path belongs to another user: it isn't yours to use. Run 'whsp login --force' to sign in again")
             }
             if (strict && mode and GROUP_AND_OTHER_BITS != 0) {
                 throw CommandFailure(

@@ -91,7 +91,7 @@ class Vault(private val account: AccountClient, private val session: Session, pr
         // person running the CLI, whatever the crypto provider or the JSON decoder threw.
         @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
-        throw CommandFailure("your vault doesn't open with this device's key (${e::class.simpleName}): run 'whsp logout', then 'whsp login'")
+        throw CommandFailure("your vault doesn't open with this device's key (${e::class.simpleName}): run 'whsp login --force' to sign in again")
     }
 
     companion object {
