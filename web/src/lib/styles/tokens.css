@@ -1,0 +1,97 @@
+/* Generated from design/tokens.json via scripts/sync-tokens.mjs. Do not edit by hand. */
+
+:root {
+  --radius: 0rem;
+  --border-width: 1px;
+  --font-mono-stack: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans-stack: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #030604;
+  --bg-surface: #09110c;
+  --bg-elevated: #0f1b13;
+  --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea;
+  --fg-muted: #8ca192;
+  --fg-subtle: #5c7062;
+  --border-hairline: #182b1f;
+  --border-strong: #274532;
+  --accent-phosphor: #22d045;
+  --accent-hover: #33e056;
+  --accent-fg: #021206;
+  --accent-muted: #0d2b15;
+  --danger-color: #ef4444;
+  --warning-color: #f59e0b;
+  --prio-1: #5c7062;
+  --prio-2: #8ca192;
+  --prio-3: #22d045;
+  --prio-4: #f59e0b;
+  --prio-5: #ef4444;
+  /* shadcn-svelte semantic CSS variables */
+  --background: #030604;
+  --foreground: #e8f0ea;
+  --card: #09110c;
+  --card-foreground: #e8f0ea;
+  --popover: #0f1b13;
+  --popover-foreground: #e8f0ea;
+  --primary: #22d045;
+  --primary-foreground: #021206;
+  --secondary: #0f1b13;
+  --secondary-foreground: #e8f0ea;
+  --muted: #060b08;
+  --muted-foreground: #8ca192;
+  --accent: #0d2b15;
+  --accent-foreground: #e8f0ea;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #182b1f;
+  --input: #274532;
+  --ring: #22d045;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f3f6f3;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ebf0ec;
+  --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d;
+  --fg-muted: #3f5245;
+  --fg-subtle: #637869;
+  --border-hairline: #c5d3c8;
+  --border-strong: #9ab09f;
+  --accent-phosphor: #0b5e26;
+  --accent-hover: #08471c;
+  --accent-fg: #f5faf6;
+  --accent-muted: #d9ecdf;
+  --danger-color: #b91c1c;
+  --warning-color: #b45309;
+  --prio-1: #637869;
+  --prio-2: #3f5245;
+  --prio-3: #0b5e26;
+  --prio-4: #b45309;
+  --prio-5: #b91c1c;
+  /* shadcn-svelte semantic CSS variables */
+  --background: #f3f6f3;
+  --foreground: #0a140d;
+  --card: #ffffff;
+  --card-foreground: #0a140d;
+  --popover: #ebf0ec;
+  --popover-foreground: #0a140d;
+  --primary: #0b5e26;
+  --primary-foreground: #f5faf6;
+  --secondary: #ebf0ec;
+  --secondary-foreground: #0a140d;
+  --muted: #e4ebe5;
+  --muted-foreground: #3f5245;
+  --accent: #d9ecdf;
+  --accent-foreground: #0a140d;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #c5d3c8;
+  --input: #9ab09f;
+  --ring: #0b5e26;
+}

@@ -1,0 +1,57 @@
+# whsp (`whsp.dev`)
+
+Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in **Kotlin Multiplatform & Kotlin/Native**.
+
+- **Blind relay:** The relay server routes opaque ciphertext envelopes by hashed `topic_id`s and never sees notification content, human topic names, or decryption keys.
+- **Write-only publish keys (`whsp_pub_...`):** Hand servers, cron jobs, and CI pipelines a public key that can seal and send alerts without granting read access to the topic.
+- **Single shared `:core`:** One pure Kotlin Multiplatform crypto & wire-protocol module powers the Kotlin/Native server, Kotlin/Native CLI, and future Android + iOS/NSE clients.
+
+---
+
+## Architecture
+
+```text
+whsp/
+├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
+├── server/      # Kotlin/Native blind relay (ktor-server-cio + WebSockets, cross-compiles to Linux & macOS)
+├── cli/         # Kotlin/Native CLI (`whsp keygen`, `whsp pub`, `whsp sub`)
+└── docs/        # Wire protocol & security specification (docs/PROTOCOL.md)
+```
+
+See [docs/PROTOCOL.md](docs/PROTOCOL.md) for full cryptographic details.
+
+---
+
+## Quickstart
+
+### Build & Test
+
+```bash
+# Run shared crypto & relay server test suites
+gradle :core:jvmTest :core:macosArm64Test :server:macosArm64Test
+
+# Link native Release binaries (macOS arm64)
+gradle :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
+```
+
+### Run Relay & CLI Locally
+
+```bash
+# Terminal 1 — start local blind relay
+./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
+
+# Terminal 2 — generate a topic keypair
+./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe keygen
+
+# Subscribe (holds secret key)
+./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe sub \
+  --server http://127.0.0.1:8080 \
+  --sec "whsp_sec_..."
+
+# Publish (holds write-only public key)
+./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe pub \
+  --server http://127.0.0.1:8080 \
+  --pub "whsp_pub_..." \
+  --title "Deploy" \
+  "Release v1.0 is live"
+```
