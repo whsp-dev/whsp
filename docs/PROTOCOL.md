@@ -58,6 +58,9 @@ Every refusal, on every route, is `{"error": "<code>", "message": "<for people>"
 `invalid_*` (`401`) credentials, keys or tokens the server doesn't recognise, `*_limit` (`403`) a cap reached (none yet); the rest
 are named. A client that meets a code it doesn't know goes by the status.
 
+Every response carries an `X-Request-Id`: the one the request sent when it is 1 to 64 of `A-Z a-z 0-9 . _ -`, otherwise one the
+server makes. A `500` quotes it in `message`, and the server's log line for the failure carries it, so a report can be matched.
+
 | Status | Code | When |
 | :--- | :--- | :--- |
 | 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type) |
@@ -74,12 +77,13 @@ are named. A client that meets a code it doesn't know goes by the status.
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
 | 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault or path |
+| 405 | `method_not_allowed` | The path exists but not with this method; `Allow` lists the ones it takes |
 | 409 | `email_taken` | Sign-up with an email that already has an account |
 | 409 | `vault_conflict` | `expected_revision` is stale: fetch the vault, merge, retry |
 | 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
 | 413 | `payload_too_large` | A body over `2 MB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
-| 500 | `server_error` | Anything unexpected; the message carries no detail |
+| 500 | `server_error` | Anything unexpected; the message carries only the request id |
 | 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
 | 503 | `server_busy` | `1000` pairings are in progress, or no free pairing code was found: retry shortly |
 

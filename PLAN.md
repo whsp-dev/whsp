@@ -14,7 +14,6 @@ pairing, static serving), lint and test tooling.
   by the web app's type tests.
 - [ ] **E4** Rate limits on login, recovery, pairing start and publish (`429` with `Retry-After`), aware of the real client address
   behind a reverse proxy.
-- [ ] **E5** `X-Request-Id` on every response (a 500 quotes it), logging through Kermit, `405` with `Allow` for a wrong method.
 
 ### CLI
 

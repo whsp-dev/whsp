@@ -43,6 +43,7 @@ kotlin {
             implementation(libs.ktor.server.cors)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.sqldelight.native.driver)
+            implementation(libs.kermit)
         }
         // Outgoing HTTPS (Turnstile check): Ktor's CIO client has no TLS on Kotlin/Native, so Darwin on a Mac, curl on Linux.
         appleMain.dependencies {

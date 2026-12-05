@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import co.touchlab.kermit.Logger
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DevicePairApproveRequest
 import dev.whsp.core.DevicePairStartRequest
@@ -79,6 +80,7 @@ class WhspServices(
 /** Requests larger than this are refused before their body is read (the largest legitimate one is a ~1 MB vault). */
 private const val MAX_REQUEST_BYTES = 2L * 1024 * 1024
 private const val REAP_INTERVAL_MS = 60_000L
+private val log = Logger.withTag("http")
 
 private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
     onCall { call ->
@@ -91,6 +93,7 @@ private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
 
 /** Configures the relay, account, vault, pairing and (optionally) static web routes. */
 fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
+    install(RequestIds)
     install(ContentNegotiation) { json(whspJson) }
     install(WebSockets)
     installErrors()
@@ -102,6 +105,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
             allowMethod(HttpMethod.Delete)
             allowHeader(HttpHeaders.Authorization)
             allowHeader(HttpHeaders.ContentType)
+            exposeHeader(REQUEST_ID_HEADER)
             allowNonSimpleContentTypes = true
         }
     }
@@ -119,7 +123,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
                     // A failed sweep (a locked or full disk) must not end the loop; the next one tries again.
                     @Suppress("TooGenericExceptionCaught") e: Exception,
                 ) {
-                    println("whsp-server: reaper failed: ${e::class.simpleName}")
+                    Logger.withTag("reaper").w { "sweep failed: ${e::class.simpleName}" }
                 }
             }
         }
@@ -142,7 +146,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     }
 }
 
-/** Every refusal as `{"error": code, "message": ...}` (docs/PROTOCOL.md, Errors); anything unexpected is a 500 with no detail. */
+/** Every refusal as `{"error": code, "message": ...}` (docs/PROTOCOL.md, Errors); anything unexpected is a 500 quoting only the request id. */
 private fun Application.installErrors() {
     install(StatusPages) {
         exception<ApiException> { call, e -> call.respond(e.status, RelayError(e.code, e.message)) }
@@ -155,11 +159,28 @@ private fun Application.installErrors() {
         }
         exception<Throwable> { call, cause ->
             if (cause is CancellationException) throw cause
-            println("whsp-server: unhandled ${cause::class.simpleName} on ${call.request.local.uri.substringBefore('?')}")
-            call.respond(HttpStatusCode.InternalServerError, RelayError("server_error", "Internal server error"))
+            // The class only: an exception's message can quote a body, a key or an address.
+            log.e { "unhandled ${cause::class.simpleName} on ${call.request.local.method.value} request=${call.requestId}" }
+            call.respond(
+                HttpStatusCode.InternalServerError,
+                RelayError("server_error", "Internal server error; quote request ${call.requestId} if you report it"),
+            )
         }
-        // A path no route serves gets the same shape as every other refusal, not an empty body.
-        status(HttpStatusCode.NotFound) { call, _ -> call.respond(HttpStatusCode.NotFound, RelayError("not_found", "Not found")) }
+        // What Ktor answers on its own (a path no route serves, a method the path doesn't take) gets the same shape as every other
+        // refusal, not an empty body. Ktor calls some wrong methods a 404 (GET on a publish path), so both look at the routes, and a
+        // 405 says in Allow which methods the path takes.
+        status(HttpStatusCode.NotFound) { call, _ -> call.respondUnrouted() }
+        status(HttpStatusCode.MethodNotAllowed) { call, _ -> call.respondUnrouted() }
+    }
+}
+
+private suspend fun ApplicationCall.respondUnrouted() {
+    val allowed = allowedMethods()
+    if (allowed.isEmpty() || request.local.method.value in allowed) {
+        respond(HttpStatusCode.NotFound, RelayError("not_found", "Not found"))
+    } else {
+        response.header(HttpHeaders.Allow, allowed.joinToString(", "))
+        respond(HttpStatusCode.MethodNotAllowed, RelayError("method_not_allowed", "This path takes ${allowed.joinToString(", ")}"))
     }
 }
 

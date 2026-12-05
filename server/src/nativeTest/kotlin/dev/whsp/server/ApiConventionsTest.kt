@@ -86,6 +86,7 @@ private val NAMED_CODES = mapOf(
     "signup_closed" to 403,
     "captcha_failed" to 403,
     "not_found" to 404,
+    "method_not_allowed" to 405,
     "email_taken" to 409,
     "vault_conflict" to 409,
     "pairing_taken" to 409,
@@ -222,12 +223,11 @@ class ApiConventionsTest {
         // The helpers themselves, and StatusPages passing an ApiException's code through, are the only calls without one.
         val passThrough = setOf("RelayError(e.code, e.message)")
         val wrong = serverSources.filterKeys { it != "ApiException.kt" }.flatMap { (file, text) ->
+            val named = listOf(HELPER_CALL, EXCEPTION_CALL, ERROR_BODY).flatMap { regex -> regex.findAll(text).map { it.range } }
             calls.findAll(text).mapNotNull { call ->
                 val at = call.range.first
-                val start = text.lastIndexOf("HttpStatusCode.", at).takeIf { it >= 0 && at - it < 40 } ?: at
-                val named = listOf(HELPER_CALL, EXCEPTION_CALL, ERROR_BODY).any { it.matchAt(text, at) != null || it.matchAt(text, start) != null }
                 val line = text.substring(at, text.indexOf('\n', at)).trim()
-                if (named || passThrough.any { line.startsWith(it) }) null else "$file: $line"
+                if (named.any { at in it } || passThrough.any { line.startsWith(it) }) null else "$file: $line"
             }
         }
         assertEquals(emptyList(), wrong)
