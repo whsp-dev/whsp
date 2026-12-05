@@ -90,6 +90,14 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   Its tests use the real WebCrypto, never a stand-in, and run in Node, Chromium and WebKit.
 - Unit tests: Vitest next to the code (`x.test.ts`), named as lower-case sentences without commas (`'later tailwind utilities win
   over earlier ones'`); no mocks. Browser tests in `web/e2e/`, served from `build/` the way `whsp-server` serves it.
+- One look, one component. Before styling an element, look in `src/lib/components/` and `docs/ARCHITECTURE.md` (Design system)
+  and reuse what's there; a look that would appear a second time is extracted into a component first, in the same change. Never
+  copy a shared piece's classes (`src/lib/conventions.test.ts` fails on a second `cursor-blink`). Things that follow text are
+  sized in `em`, so they fit any size of it.
+- The shipped components and the Design system win over a prototype in `design/`, which gives layout and wording. Where they
+  disagree, tell the owner instead of quietly copying either.
+- Check a look against its reference by measuring in the browser (computed sizes, line heights, boxes) and with full-resolution
+  screenshots: a scaled-down screenshot hides the 1 px details this design is made of.
 - Accessibility: every page has one `h1`, one `main`, and a name on every control (icon buttons get `aria-label`); `e2e/a11y.spec.ts`
   (the site) and `e2e/app/a11y.spec.ts` (the app, against a real `whsp-server`) run axe (WCAG 2.2 AA) on each page in both themes,
   and the keyboard specs drive them without a mouse. A new page gets its entry in the same commit.
