@@ -43,7 +43,7 @@ if [ $check_web -eq 1 ] && [ -f web/package.json ]; then
     fi
 fi
 
-shellcheck -x -P SCRIPTDIR scripts/*.sh
+shellcheck -x -P SCRIPTDIR scripts/*.sh deploy/*.sh
 shell=$?
 
 # Names that must never be in a tracked file (people, employers, machines), one extended regex per line, in a file git never

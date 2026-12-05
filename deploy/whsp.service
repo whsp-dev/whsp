@@ -1,0 +1,50 @@
+[Unit]
+Description=whsp server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=whsp
+Group=whsp
+# Every setting and secret comes from this root-owned file (see whsp.env.example); none is in this unit.
+EnvironmentFile=/etc/whsp.env
+WorkingDirectory=/opt/whsp
+ExecStart=/opt/whsp/whsp-server.kexe
+Restart=on-failure
+RestartSec=5
+
+# The database lives in /var/lib/whsp; /var/lib/whsp-backups holds the snapshot a backup job may take of it. systemd makes both,
+# owned by the service user.
+StateDirectory=whsp whsp-backups
+StateDirectoryMode=0700
+UMask=0077
+
+# The service can't reach anything it doesn't need: the rest of the disk is read-only, no home directories, no devices, no new
+# privileges.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+# The server idles near 25 MB; this keeps a runaway from taking a small machine with it.
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

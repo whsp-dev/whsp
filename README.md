@@ -94,6 +94,25 @@ on a scratch folder.
 it also links the release `whsp` CLI the same way and signs it in through `/app/pair` (`e2e/app/cli-login.spec.ts`). Two runs less
 than about 30 s apart can fail with `EADDRINUSE` until the server binds with `reuseAddress` (PLAN.md R5).
 
+### Self-hosting on Linux (systemd)
+
+`deploy/` installs `whsp-server` and the web app as a hardened systemd service on a Linux machine (Debian 13 / Raspberry Pi OS,
+glibc, `libsqlite3` 3.40 or newer). From a clean `main` on a Mac:
+
+```bash
+deploy/push.sh user@host arm64        # or x64; builds the web app and the server, installs, asks for sudo on the machine
+ssh -t user@host 'sudoedit /etc/whsp.env && sudo systemctl start whsp'
+```
+
+The first install only enables the service: fill in `/etc/whsp.env` first (made from `deploy/whsp.env.example`; every setting is
+in [docs/PROTOCOL.md](docs/PROTOCOL.md) §6). It runs as user `whsp` with its database in `/var/lib/whsp`, listening on
+`127.0.0.1` for a tunnel or reverse proxy on the same machine (`WHSP_TRUSTED_PROXIES=127.0.0.1` then gives each client its own
+rate limits). Each deploy is tagged `server/<UTC date>.<n>`. Running `deploy/push.sh` again updates the binary and the web app
+and keeps the settings and data.
+
+Back up `/etc/whsp.env` and a copy of the database taken while it is open, never the live file (it is in WAL mode):
+`sqlite3 /var/lib/whsp/whsp.db "VACUUM INTO '/path/to/copy.db'"`, run as user `whsp`.
+
 ---
 
 ## CLI
