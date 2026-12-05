@@ -11,12 +11,14 @@ async function axe(page: Page) {
 
 test('the placeholder page has no axe violations in the dark theme', async ({ page }) => {
 	await page.goto('/');
+	await page.getByRole('radio', { name: 'Dark' }).check();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	expect(await axe(page)).toEqual([]);
 });
 
 test('the placeholder page has no axe violations in the light theme', async ({ page }) => {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Switch to the light theme' }).click();
+	await page.getByRole('radio', { name: 'Light' }).check();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	expect(await axe(page)).toEqual([]);
 });
@@ -27,16 +29,17 @@ test('the page has one main landmark and one h1', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });
 
-test('the theme toggle works from the keyboard', async ({ page, browserName }) => {
+test('the theme picker works from the keyboard', async ({ page, browserName }) => {
 	test.skip(
 		browserName === 'webkit',
 		'Safari on a Mac does not Tab to buttons unless full keyboard access is on, so Tab can not be what reaches them there'
 	);
 	await page.goto('/');
+	await page.emulateMedia({ colorScheme: 'dark' });
 	await page.keyboard.press('Tab');
-	const toggle = page.getByRole('button', { name: 'Switch to the light theme' });
-	await expect(toggle).toBeFocused();
-	await page.keyboard.press('Enter');
+	await expect(page.getByRole('radio', { name: 'System' })).toBeFocused();
+	await page.keyboard.press('ArrowRight');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-	await expect(page.getByRole('button', { name: 'Switch to the dark theme' })).toBeFocused();
+	await expect(page.getByRole('radio', { name: 'Light' })).toBeFocused();
+	await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
 });

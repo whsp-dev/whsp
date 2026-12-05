@@ -18,13 +18,14 @@ async function check(page: Page, what: string) {
 	await settle(page);
 	await expect(page.getByRole('main'), what).toHaveCount(1);
 	await expect(page.getByRole('heading', { level: 1 }), what).toHaveCount(1);
+	await page.getByRole('radio', { name: 'Dark' }).check();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await settle(page);
 	expect(await axe(page), `${what}, dark`).toEqual([]);
-	await page.getByRole('button', { name: 'Switch to the light theme' }).click();
+	await page.getByRole('radio', { name: 'Light' }).check();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	await settle(page);
 	expect(await axe(page), `${what}, light`).toEqual([]);
-	await page.getByRole('button', { name: 'Switch to the dark theme' }).click();
-	await settle(page);
 }
 
 test('sign in sign up and recover have no axe violations', async ({ page }) => {

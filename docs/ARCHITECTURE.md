@@ -20,9 +20,9 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    terminal, and the server relays only ciphertext.
 6. **Keys at rest in the browser: none.** The web app keeps the session token and `vault_data_key` in the tab's memory only, never
    in `localStorage`, `sessionStorage`, IndexedDB or a cookie, so nothing on disk opens the vault or acts as the account. A reload
-   or a new tab asks for the password again (a lock screen naming the account); the only thing remembered is the email, which
-   opens nothing. Signing out forgets the email too and revokes the token on the server. The cost is a password prompt per tab
-   and per reload; a token left behind by a closed tab is valid on the server but known to no one.
+   or a new tab asks for the password again (a lock screen naming the account); the only things remembered are the email and the
+   theme, which open nothing. Signing out forgets the email too and revokes the token on the server. The cost is a password prompt
+   per tab and per reload; a token left behind by a closed tab is valid on the server but known to no one.
 7. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
 
@@ -48,6 +48,7 @@ Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
 
 - `0px` corners everywhere (`--radius: 0rem`), `1px solid` hairline borders, `1px dashed` inner dividers, a `2px` top accent on hover
   and active, no `backdrop-filter` on anything that scrolls.
-- Dark by default: `#030604` canvas, `#09110c` surfaces, phosphor green `#22d045`. Paper light: `#f3f6f3` canvas, `#ffffff` surfaces,
+- The system's theme by default (dark when it gives none); light or dark when picked, remembered in `localStorage` `whsp.theme`.
+  Dark: `#030604` canvas, `#09110c` surfaces, phosphor green `#22d045`. Paper light: `#f3f6f3` canvas, `#ffffff` surfaces,
   `#0b5e26` ink (7:1 contrast, no glow).
 - JetBrains Mono for chrome, controls, keys, tags and snippets; Inter for notification titles and bodies; Lucide icons at 1.5 px.
