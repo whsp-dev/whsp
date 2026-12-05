@@ -20,12 +20,15 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 ## Checks before committing
 
-- `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, `web` (`npm run check`), shellcheck, and a scan for the
-  names in `.git/info/private-names` (local only). The compiler treats warnings as errors.
-- `./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test :cli:macosArm64Test`. Always `./gradlew`, never a system
-  Gradle.
+- `scripts/check.sh` runs every check below in order and stops at the first failure, one line per step (logs in `build/logs/`).
+  It passes in full before a commit; `--quick` skips the browser tests while you work.
+- What it runs: `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, `web` (`npm run check`), shellcheck, and a
+  scan for the names in `.git/info/private-names` (local only). The compiler treats warnings as errors.
+- `./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test :cli:macosArm64Test` (the server's run the schema's
+  migration check first). Always `./gradlew`, never a system Gradle.
 - Platform code (`expect`/`actual`, `platform.posix`, cinterop) also compiles Linux:
   `./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64 :cli:compileKotlinLinuxArm64`.
+- `cd web && npm run check`, then `npm run e2e` (Web, below).
 - Docs-only changes: a diff review, no builds.
 - Review the staged diff: nothing the change doesn't need, regenerated files above all.
 

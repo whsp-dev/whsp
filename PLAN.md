@@ -32,7 +32,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 - [ ] **R1** Link and run the Linux binaries (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host,
   `whsp sub` included (the curl engine's WebSockets have never run).
-- [ ] **R3** `scripts/check.sh`: every check in order, stopping at the first failure.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
   and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1.
@@ -45,7 +44,8 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 - **M1** Mobile (v1.1): Compose Multiplatform + `compose-unstyled`, iOS Notification Service Extension linking `core`.
 - **M2** Push wake-ups through APNs and FCM carrying only ciphertext.
-- **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic.
+- **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic. That socket closes
+  with `1008 invalid_token` when the CLI's session is revoked: `whsp sub` says it was signed out and stops instead of reconnecting.
 - **N1** Notifications through web push, replacing in-tab desktop notifications; then key rotation for a topic and a `⌘K`
   command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
