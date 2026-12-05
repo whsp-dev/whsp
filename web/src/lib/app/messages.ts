@@ -1,7 +1,7 @@
 import { ApiError } from '$lib/api/client';
-import { WhspCryptoError, WhspProtocol } from '$lib/crypto';
+import { NewerVaultError, WhspCryptoError, WhspProtocol } from '$lib/crypto';
 import { PairingKeyMismatchError } from './pairing';
-import { TOPIC_NAME_MAX, VaultEditError, type TopicNameProblem } from './vault';
+import { TOPIC_NAME_MAX, VaultEditError, type VaultEditProblem } from './vault';
 
 // What the app tells a person when something is refused. It goes by the server's `error` code (docs/PROTOCOL.md, Errors) and the
 // status, never by the server's `message`, which is for people reading logs and may change.
@@ -9,8 +9,14 @@ import { TOPIC_NAME_MAX, VaultEditError, type TopicNameProblem } from './vault';
 /** What the person was doing, which decides what a key that won't open means. */
 export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair';
 
-export function topicNameMessage(problem: TopicNameProblem): string {
+/** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
+export const NEWER_VAULT =
+	'Your vault was saved by a newer version of whsp. Your topics and keys are here to read and copy, but changing them needs that newer version: update whsp, then reload.';
+
+export function vaultEditMessage(problem: VaultEditProblem): string {
 	switch (problem) {
+		case 'newer_vault':
+			return NEWER_VAULT;
 		case 'blank':
 			return 'Give the topic a name.';
 		case 'too_long':
@@ -30,7 +36,8 @@ export const PAIRING_MISMATCH =
 export const PAIRING_TAKEN = `This sign-in was already approved, here or in another tab. ${NEW_CODE}`;
 
 export function errorMessage(error: unknown, doing: Doing): string {
-	if (error instanceof VaultEditError) return topicNameMessage(error.problem);
+	if (error instanceof VaultEditError) return vaultEditMessage(error.problem);
+	if (error instanceof NewerVaultError) return NEWER_VAULT;
 	if (error instanceof PairingKeyMismatchError) return PAIRING_MISMATCH;
 	if (error instanceof WhspCryptoError) {
 		return doing === 'recover'

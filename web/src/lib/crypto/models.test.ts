@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { decodeDeviceBundle, decodePayload, decodeVault, encodePayload, encodeVault } from './models';
+import {
+	decodeDeviceBundle,
+	decodePayload,
+	decodeVault,
+	encodePayload,
+	encodeVault,
+	isVaultEditable,
+	vaultVersion
+} from './models';
 
 describe('payload json', () => {
 	test('a payload with only a body writes every default as kotlin does', () => {
@@ -46,6 +54,15 @@ describe('vault json', () => {
 
 	test('a vault without its update time is refused', () => {
 		expect(() => decodeVault('{"topics":[]}')).toThrow('Missing field updated_at_ms');
+	});
+
+	test('a vault without a version is this version and one that is not a whole number is never written', () => {
+		expect(vaultVersion({ updated_at_ms: 2 })).toBe(1);
+		expect(vaultVersion({ version: 2 })).toBe(2);
+		expect(vaultVersion({ version: '1' })).toBe(2 ** 31 - 1);
+		expect(vaultVersion({ version: 1.5 })).toBe(2 ** 31 - 1);
+		expect(isVaultEditable(decodeVault('{"updated_at_ms":2}'))).toBe(true);
+		expect(isVaultEditable(decodeVault('{"version":2,"updated_at_ms":2}'))).toBe(false);
 	});
 });
 

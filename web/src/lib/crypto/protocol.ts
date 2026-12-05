@@ -1,6 +1,8 @@
 /** Wire constants shared with Kotlin's `WhspProtocol` (core/.../WhspModels.kt). */
 export const WhspProtocol = {
 	VERSION: 1,
+	/** The Topic Vault format this client reads and writes; a vault with a higher `version` it only reads (§4). */
+	VAULT_VERSION: 1,
 	/** How many topics the server registers to one account (`403 topic_limit` past it). */
 	MAX_TOPICS_PER_ACCOUNT: 100,
 	PUB_PREFIX: 'whsp_pub_',

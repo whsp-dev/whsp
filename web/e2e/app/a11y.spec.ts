@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { generatePairingKeyPair } from '../../src/lib/crypto';
-import { addTopic, axe, expect, PASSWORD, signUp, startCliLogin, test, topic } from './fixtures';
+import { addTopic, axe, expect, PASSWORD, signUp, startCliLogin, test, topic, unlock, upgradeVault } from './fixtures';
 
 // axe (WCAG 2.2 AA) on every /app page and state, in the dark theme and paper light. Each page has one main and one h1.
 
@@ -74,6 +74,16 @@ test('topics with a revealed secret and the delete dialog have no axe violations
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
 	await check(page, 'lock screen');
+});
+
+test('a vault a newer version saved has no axe violations', async ({ page, request }) => {
+	const { email } = await signUp(page);
+	await addTopic(page, 'alerts');
+	await upgradeVault(request, email);
+	await page.reload();
+	await unlock(page);
+	await expect(page.getByTestId('newer-vault')).toBeVisible();
+	await check(page, 'newer vault read only');
 });
 
 test('the pairing page has no axe violations in any state', async ({ page, request }) => {

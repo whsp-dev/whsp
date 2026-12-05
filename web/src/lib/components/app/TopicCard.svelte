@@ -20,7 +20,7 @@
 	import KeyField from './KeyField.svelte';
 
 	// One topic: what a publisher needs (the topic id, the publish key and a `whsp pub` line), the secret key behind a reveal, and
-	// mute, rename and delete.
+	// mute, rename and delete. A vault a newer whsp wrote is only read here, so those three are off for it ([Session.editable]).
 	let { topic, session, ondeleted }: { topic: VaultTopic; session: Session; ondeleted: () => void } = $props();
 
 	let renaming = $state(false);
@@ -154,6 +154,7 @@
 					variant="ghost"
 					size="icon"
 					onclick={toggleMuted}
+					disabled={!session.editable}
 					aria-busy={busy}
 					aria-pressed={topic.muted}
 					aria-label={`Mute ${topic.name}`}
@@ -171,6 +172,7 @@
 					variant="ghost"
 					size="icon"
 					onclick={startRename}
+					disabled={!session.editable}
 					aria-label={`Rename ${topic.name}`}
 					title="Rename"
 				>
@@ -181,6 +183,7 @@
 						variant="ghost"
 						size="icon"
 						onclick={() => (confirming = true)}
+						disabled={!session.editable}
 						aria-label={`Delete ${topic.name}`}
 						title="Delete"
 						class="hover:text-danger"

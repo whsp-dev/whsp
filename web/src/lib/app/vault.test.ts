@@ -126,3 +126,29 @@ describe('fields a newer client wrote', () => {
 		expect(removeTopic(newer, 'gone')).toBe(newer);
 	});
 });
+
+describe('a vault a newer client wrote', () => {
+	// The shared vector (protocol/test-vectors.json): `version` one past this app's, which it reads but never writes.
+	const newerVersion = (JSON.parse(vectorsJson) as { newer_vault_vector: { vault: VaultJson } }).newer_vault_vector
+		.vault;
+	const id = topics(newerVersion)[0]?.topic_id ?? '';
+
+	test('is read like any other', () => {
+		expect(topics(newerVersion).map((t) => t.name)).toEqual(['prod-deploys']);
+	});
+
+	test('refuses every edit with newer_vault', () => {
+		const edits = [
+			() => addTopic(newerVersion, 'ci', keys(3), 9),
+			() => renameTopic(newerVersion, id, 'staging'),
+			() => removeTopic(newerVersion, id),
+			() => setTopicMuted(newerVersion, id, true)
+		];
+		for (const edit of edits) expect(edit).toThrow(new VaultEditError('newer_vault'));
+	});
+
+	test('refuses even an edit that would change nothing', () => {
+		expect(() => removeTopic(newerVersion, 'gone')).toThrow(VaultEditError);
+		expect(() => setTopicMuted(newerVersion, id, false)).toThrow(VaultEditError);
+	});
+});

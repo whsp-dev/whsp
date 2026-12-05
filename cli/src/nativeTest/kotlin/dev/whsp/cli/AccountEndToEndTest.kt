@@ -375,6 +375,46 @@ class AccountEndToEndTest {
     }
 
     @Test
+    fun `a vault a newer whsp wrote is read and used by name but never written`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            // The shared vector: an account whose vault a newer client sealed, version one past this one's.
+            val vectors = protocolVectors()
+            val newer = vectors.getValue("newer_vault_vector").jsonObject
+            val account = vectors.getValue("account_vector").jsonObject
+            val vaultDataKey = WhspAccountCrypto.decodeKeyBase64Url(account.getValue("vault_data_key").jsonPrimitive.content)
+            val topic = newer.getValue("known_vault").jsonObject.getValue("topics").jsonArray.single().jsonObject
+            val name = topic.getValue("name").jsonPrimitive.content
+            val web = WebAccount.signUp(http, relay.url, vaultDataKey = vaultDataKey)
+            web.registerTopic(topic.getValue("topic_id").jsonPrimitive.content)
+            web.putEncryptedVault(newer.getValue("encrypted_vault").jsonPrimitive.content)
+            val before = web.encryptedVault()
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            assertTrue(runCli(http, "topics", env = env).out.any { it.startsWith(name) })
+            val key = runCli(http, "topics", "key", name, env = env)
+            assertEquals("WHSP_PUB_KEY=${topic.getValue("public_key").jsonPrimitive.content}", key.out.last())
+            assertEquals(ExitCode.OK, runCli(http, "pub", name, "still works", env = env).code)
+            assertTrue(runCli(http, "sub", name, "--once", env = env).out.single().endsWith("still works"))
+
+            val edits = listOf(
+                listOf("topics", "add", "another"),
+                listOf("topics", "rm", name, "--yes"),
+                listOf("topics", "mute", name),
+                listOf("topics", "unmute", name),
+            )
+            edits.forEach { edit ->
+                val run = runCli(http, *edit.toTypedArray(), env = env)
+                assertEquals(ExitCode.REFUSED, run.code, edit.joinToString(" "))
+                assertTrue(run.err.single().endsWith("update whsp to change your topics"), run.err.single())
+            }
+            val after = web.encryptedVault()
+            assertEquals(before.revision, after.revision, "nothing was saved")
+            assertEquals(before.encryptedVault, after.encryptedVault)
+        }
+    }
+
+    @Test
     fun `a rate limited login says how long to wait`() = withRelay { http, relay ->
         withTempDir { dir ->
             // Pairing starts are limited per address; the test and the cli share 127.0.0.1.

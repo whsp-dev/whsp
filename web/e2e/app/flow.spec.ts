@@ -11,7 +11,8 @@ import {
 	test,
 	topic,
 	uniqueEmail,
-	unlock
+	unlock,
+	upgradeVault
 } from './fixtures';
 
 const NEW_PASSWORD = 'a different long passphrase';
@@ -193,6 +194,23 @@ test('a topic is muted and unmuted and stays so after a reload', async ({ page }
 	await page.reload();
 	await unlock(page);
 	await expect(mute).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a vault a newer version saved is read here but never changed', async ({ page, request }) => {
+	const { email } = await signUp(page);
+	await addTopic(page, 'alerts');
+	await upgradeVault(request, email);
+	await page.reload();
+	await unlock(page);
+
+	await expect(page.getByTestId('newer-vault')).toContainText('update whsp');
+	const card = topic(page, 'alerts');
+	await expect(card.getByTestId('publish-key')).toHaveText(/^whsp_pub_/);
+	await card.getByRole('button', { name: 'Reveal secret key' }).click();
+	await expect(card.getByTestId('secret-key')).toHaveText(/^whsp_sec_/);
+	for (const name of ['Mute alerts', 'Rename alerts', 'Delete alerts', 'Add topic'])
+		await expect(page.getByRole('button', { name })).toBeDisabled();
+	await expect(page.getByLabel('New topic')).toBeDisabled();
 });
 
 test('a topic made here takes messages sealed with its publish key until it is deleted', async ({ page, request }) => {

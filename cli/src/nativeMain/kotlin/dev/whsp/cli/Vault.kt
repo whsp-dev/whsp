@@ -5,6 +5,7 @@ import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspProtocol
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -37,7 +38,19 @@ class VaultSnapshot(val revision: Long, val json: JsonObject) {
 
     fun require(name: String): VaultTopic = find(name)
         ?: throw CommandFailure("there's no topic called '${printable(name)}' in your vault: 'whsp topics' lists them")
+
+    /**
+     * This snapshot, when the CLI may change it. A vault a newer whsp wrote is read (its topics listed, used by name, their keys
+     * shown) but never written, so nothing that newer client keeps in it can be damaged (docs/PROTOCOL.md §4).
+     */
+    fun requireEditable(): VaultSnapshot {
+        if (!vault.isEditable) throw CommandFailure("${newerVault(vault.version)}, so this one only reads it: update whsp to change your topics")
+        return this
+    }
 }
+
+/** How the CLI names a vault of [version], which a newer whsp wrote. */
+internal fun newerVault(version: Int) = "your vault was saved by a newer whsp (vault version $version; this one knows ${WhspProtocol.VAULT_VERSION})"
 
 /** One change the CLI makes to a vault, applied to its JSON so everything else in it stays as it was. */
 sealed interface VaultChange {
@@ -78,11 +91,11 @@ class Vault(private val account: AccountClient, private val session: Session, pr
 
     /**
      * Makes the change [change] returns for the latest vault and writes it; [change] may run more than once, and returns null when
-     * there's nothing to change. The change made, or null.
+     * there's nothing to change. The change made, or null. A vault a newer whsp wrote is never written ([VaultSnapshot.requireEditable]).
      */
     suspend fun update(change: (VaultSnapshot) -> VaultChange?): VaultChange? {
         repeat(MAX_TRIES) {
-            val current = read()
+            val current = read().requireEditable()
             val wanted = change(current) ?: return null
             val encrypted = WhspAccountCrypto.encryptVaultJson(session.vaultKey(), wanted.applyTo(current.json, nowMs()))
             try {
@@ -95,16 +108,26 @@ class Vault(private val account: AccountClient, private val session: Session, pr
         throw CommandFailure("the vault kept changing on another device while this was saved ($MAX_TRIES tries): try again")
     }
 
-    private suspend fun open(record: EncryptedVaultRecord): VaultSnapshot = try {
-        VaultSnapshot(record.revision, WhspAccountCrypto.decryptVaultJson(session.vaultKey(), record.encryptedVault))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (
-        // A vault this key can't open (a key from an old sign-in, a vault re-keyed elsewhere, a newer format) is one failure to the
-        // person running the CLI, whatever the crypto provider or the JSON decoder threw.
-        @Suppress("TooGenericExceptionCaught") e: Exception,
-    ) {
-        throw CommandFailure("your vault doesn't open with this device's key (${e::class.simpleName}): run 'whsp login --force' to sign in again")
+    private suspend fun open(record: EncryptedVaultRecord): VaultSnapshot {
+        val json = try {
+            WhspAccountCrypto.decryptVaultJson(session.vaultKey(), record.encryptedVault)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // A vault this key can't open (a key from an old sign-in, a vault re-keyed elsewhere) is one failure to the person running
+            // the CLI, whatever the crypto provider or the JSON parser threw.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            throw CommandFailure("your vault doesn't open with this device's key (${e::class.simpleName}): run 'whsp login --force' to sign in again")
+        }
+        return try {
+            VaultSnapshot(record.revision, json)
+        } catch (e: IllegalArgumentException) {
+            // It opened, so the key is right: a newer whsp may have changed what this one reads.
+            val version = WhspAccountCrypto.vaultVersion(json)
+            if (version > WhspProtocol.VAULT_VERSION) throw CommandFailure("${newerVault(version)} that this one can't read: update whsp")
+            throw CommandFailure("your vault opened but isn't one this whsp can read (${e::class.simpleName})")
+        }
     }
 
     companion object {

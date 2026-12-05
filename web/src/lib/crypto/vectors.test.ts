@@ -11,13 +11,17 @@ import {
 	deriveTopicIdFromPublic,
 	deriveTopicIdFromSecret,
 	encodeKeyBase64Url,
+	encryptVault,
 	encryptVaultJson,
+	isVaultEditable,
+	NewerVaultError,
 	open,
 	openDeviceBundle,
 	openDeviceBundleText,
 	openText,
 	readVault,
 	unwrapVaultDataKey,
+	WhspProtocol,
 	type DeviceBundlePayload,
 	type NotificationPayload,
 	type PairingKeyPair,
@@ -53,6 +57,7 @@ interface Vectors {
 	};
 	pairing_vector: { user_code: string; keypair: PairingKeyPair; bundle: DeviceBundlePayload; sealed_bundle: string };
 	unknown_fields_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
+	newer_vault_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
 }
 
 const vectors = JSON.parse(vectorsJson) as Vectors;
@@ -60,7 +65,8 @@ const {
 	topic_vector: topic,
 	account_vector: account,
 	pairing_vector: pairing,
-	unknown_fields_vector: unknownFields
+	unknown_fields_vector: unknownFields,
+	newer_vault_vector: newerVault
 } = vectors;
 
 test('the vectors are protocol version 1', () => {
@@ -173,5 +179,27 @@ describe('unknown fields vector', () => {
 		const json = await decryptVaultJson(vaultDataKey(), unknownFields.encrypted_vault);
 		const resealed = await encryptVaultJson(vaultDataKey(), json);
 		expect(await decryptVaultText(vaultDataKey(), resealed)).toBe(plaintext);
+	});
+});
+
+describe('newer vault vector', () => {
+	const vaultDataKey = () => decodeKeyBase64Url(account.vault_data_key);
+
+	test('the vault is one version past this one', () => {
+		expect(newerVault.known_vault.version).toBe(WhspProtocol.VAULT_VERSION + 1);
+	});
+
+	test('the vault opens and its topics read like any other', async () => {
+		const json = await decryptVaultJson(vaultDataKey(), newerVault.encrypted_vault);
+		expect(json).toEqual(newerVault.vault);
+		expect(readVault(json)).toEqual(newerVault.known_vault);
+		expect(await decryptVault(vaultDataKey(), newerVault.encrypted_vault)).toEqual(newerVault.known_vault);
+	});
+
+	test('the vault is never encrypted again', async () => {
+		const json = await decryptVaultJson(vaultDataKey(), newerVault.encrypted_vault);
+		expect(isVaultEditable(readVault(json))).toBe(false);
+		await expect(encryptVaultJson(vaultDataKey(), json)).rejects.toThrow(NewerVaultError);
+		await expect(encryptVault(vaultDataKey(), newerVault.known_vault)).rejects.toThrow(NewerVaultError);
 	});
 });

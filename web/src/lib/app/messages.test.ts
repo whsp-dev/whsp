@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
-import { WhspCryptoError } from '$lib/crypto';
-import { errorMessage, PAIRING_MISMATCH, PAIRING_TAKEN } from './messages';
+import { NewerVaultError, WhspCryptoError } from '$lib/crypto';
+import { errorMessage, NEWER_VAULT, PAIRING_MISMATCH, PAIRING_TAKEN } from './messages';
 import { PairingKeyMismatchError } from './pairing';
 import { VaultEditError } from './vault';
 
@@ -32,6 +32,12 @@ test('a busy server says to try again', () => {
 	expect(errorMessage(new ApiError(503, 'server_busy', 'x'), 'pair')).toBe(
 		'The server is busy right now. Try again in a moment.'
 	);
+});
+
+test('a vault a newer version wrote says to update whsp', () => {
+	expect(errorMessage(new VaultEditError('newer_vault'), 'vault')).toBe(NEWER_VAULT);
+	expect(errorMessage(new NewerVaultError(2), 'vault')).toBe(NEWER_VAULT);
+	expect(NEWER_VAULT).toMatch(/update whsp/);
 });
 
 test('an unknown code falls back to its status with the request id', () => {

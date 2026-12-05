@@ -129,7 +129,8 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
   new one works. `whsp whoami --check` asks the server whether it still accepts this device.
 - **Topics** live in your encrypted vault, synced through the server, which can't read it. A change made on another device at the
   same time is kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app
-  may add, are written back as they were. `rm` asks first unless `--yes`.
+  may add, are written back as they were. `rm` asks first unless `--yes`. A vault saved by a newer whsp is only read: topics
+  list, `pub`, `sub` and `key` work, and every change asks you to update whsp.
 - **Muting** a topic (`topics mute`, or the bell in the web app) leaves it out of `sub` with no topic, on every device. Its
   messages still arrive, and `sub <name>` still reads them. It is kept in your vault, so the server never knows.
 - **By name or by key:** `pub` and `sub` take a topic's name (or its topic id) from your vault, on the server you signed in to.

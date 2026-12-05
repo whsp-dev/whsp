@@ -55,9 +55,24 @@ data class VaultTopic(
     val muted: Boolean = false,
 )
 
-/** Decrypted Topic Vault synced opaquely as AES-256-GCM ciphertext through `whsp-server`. */
+/**
+ * Decrypted Topic Vault synced opaquely as AES-256-GCM ciphertext through `whsp-server`. A vault whose [version] is newer than
+ * [WhspProtocol.VAULT_VERSION] was written by a newer client: this one reads what it understands and never writes it
+ * (docs/PROTOCOL.md §4).
+ */
 @Serializable
-data class TopicVault(val version: Int = WhspProtocol.VERSION, @SerialName("updated_at_ms") val updatedAtMs: Long, val topics: List<VaultTopic> = emptyList())
+data class TopicVault(
+    val version: Int = WhspProtocol.VAULT_VERSION,
+    @SerialName("updated_at_ms") val updatedAtMs: Long,
+    val topics: List<VaultTopic> = emptyList(),
+) {
+    /** Whether this client may change and save the vault: only one whose version it knows. */
+    val isEditable: Boolean get() = version <= WhspProtocol.VAULT_VERSION
+}
+
+/** A vault of [version], newer than this client knows, that it was asked to write: it reads such a vault, never writes it. */
+class NewerVaultException(val version: Int) :
+    IllegalStateException("The vault is version $version, newer than this client's ${WhspProtocol.VAULT_VERSION}: it is read, never written")
 
 /** Server-stored opaque vault record alongside key-wrapping blobs and optimistic revision. */
 @Serializable
@@ -185,6 +200,9 @@ data class HealthStatus(val status: String, val service: String)
 /** Wire protocol constants and limits shared across relay, CLI, web, and mobile clients. */
 object WhspProtocol {
     const val VERSION: Int = 1
+
+    /** The Topic Vault format this client reads and writes; a vault with a higher `version` it only reads. */
+    const val VAULT_VERSION: Int = 1
 
     /** How many topics the server registers to one account (`403 topic_limit` past it). */
     const val MAX_TOPICS_PER_ACCOUNT: Int = 100

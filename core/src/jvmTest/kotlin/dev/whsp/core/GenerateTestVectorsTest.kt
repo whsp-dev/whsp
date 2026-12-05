@@ -10,6 +10,8 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 @Serializable
 data class WhspTestVectors(
@@ -18,6 +20,7 @@ data class WhspTestVectors(
     @SerialName("account_vector") val accountVector: AccountVector,
     @SerialName("pairing_vector") val pairingVector: PairingVector,
     @SerialName("unknown_fields_vector") val unknownFieldsVector: UnknownFieldsVector,
+    @SerialName("newer_vault_vector") val newerVaultVector: NewerVaultVector,
 )
 
 @Serializable
@@ -55,6 +58,18 @@ data class PairingVector(
  */
 @Serializable
 data class UnknownFieldsVector(
+    val vault: JsonObject,
+    @SerialName("known_vault") val knownVault: TopicVault,
+    @SerialName("encrypted_vault") val encryptedVault: String,
+)
+
+/**
+ * A vault a newer client wrote, its `version` one past [WhspProtocol.VAULT_VERSION], encrypted under the account vector's
+ * `vault_data_key`. [vault] is the JSON exactly as encrypted, [knownVault] what a client reads from it. Every client must open it
+ * and read its topics, and refuse to encrypt it again: a newer vault is read, never written (docs/PROTOCOL.md §4).
+ */
+@Serializable
+data class NewerVaultVector(
     val vault: JsonObject,
     @SerialName("known_vault") val knownVault: TopicVault,
     @SerialName("encrypted_vault") val encryptedVault: String,
@@ -115,13 +130,25 @@ class GenerateTestVectorsTest {
         assertEquals(unknown.knownVault, WhspAccountCrypto.decryptVault(vaultDataKey, unknown.encryptedVault))
         val resealed = WhspAccountCrypto.encryptVaultJson(vaultDataKey, opened)
         assertEquals(unknown.vault, WhspAccountCrypto.decryptVaultJson(vaultDataKey, resealed), "written back as read")
+
+        val newer = vectors.newerVaultVector
+        assertEquals(WhspProtocol.VAULT_VERSION + 1, newer.knownVault.version)
+        val newerOpened = WhspAccountCrypto.decryptVaultJson(vaultDataKey, newer.encryptedVault)
+        assertEquals(newer.vault, newerOpened)
+        val newerKnown = WhspAccountCrypto.decryptVault(vaultDataKey, newer.encryptedVault)
+        assertEquals(newer.knownVault, newerKnown)
+        assertFalse(newerKnown.isEditable, "a newer vault is read, never written")
+        assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVaultJson(vaultDataKey, newerOpened) }
+        assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVault(vaultDataKey, newerKnown) }
     }
 
     private suspend fun newVectors(): WhspTestVectors {
         val topic = newTopicVector()
         val account = newAccountVector(topic.keypair)
-        val unknown = newUnknownFieldsVector(topic.keypair, WhspAccountCrypto.decodeKeyBase64Url(account.vaultDataKey))
-        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown)
+        val vaultDataKey = WhspAccountCrypto.decodeKeyBase64Url(account.vaultDataKey)
+        val unknown = newUnknownFieldsVector(topic.keypair, vaultDataKey)
+        val newer = newNewerVaultVector(topic.keypair, vaultDataKey)
+        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer)
     }
 
     private suspend fun newTopicVector(): TopicVector {
@@ -195,5 +222,23 @@ class GenerateTestVectorsTest {
             topics = listOf(VaultTopic(kp.topicId, "prod-deploys", "rocket", kp.publicKey, kp.privateKey, 1_796_472_000_000L, muted = true)),
         )
         return UnknownFieldsVector(vault, known, WhspAccountCrypto.encryptVaultJson(vaultDataKey, vault))
+    }
+
+    private suspend fun newNewerVaultVector(kp: TopicKeyPair, vaultDataKey: ByteArray): NewerVaultVector {
+        val version = WhspProtocol.VAULT_VERSION + 1
+        val vault = Json.parseToJsonElement(
+            """
+            {"version":$version,"updated_at_ms":1796472333000,"topics":[{"topic_id":"${kp.topicId}","name":"prod-deploys","icon":"rocket",
+            "public_key":"${kp.publicKey}","private_key":"${kp.privateKey}","created_at_ms":1796472000000,"muted":false,
+            "schedule":{"quiet_from":"22:00","quiet_to":"07:00"}}],"folders":[{"name":"work","topic_ids":["${kp.topicId}"]}]}
+            """.trimIndent().replace("\n", ""),
+        ).jsonObject
+        val known = TopicVault(
+            version = version,
+            updatedAtMs = 1_796_472_333_000L,
+            topics = listOf(VaultTopic(kp.topicId, "prod-deploys", "rocket", kp.publicKey, kp.privateKey, 1_796_472_000_000L)),
+        )
+        // encryptVaultJson refuses a vault newer than it knows, which is the point: the vector is sealed below that check.
+        return NewerVaultVector(vault, known, WhspAccountCrypto.sealVault(vaultDataKey, vault.toString()))
     }
 }

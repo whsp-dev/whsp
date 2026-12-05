@@ -1,11 +1,12 @@
 import { decodeBase64Url, encodeBase64Url } from './base64url';
 import { fromUtf8, randomBytes, utf8, type Bytes } from './bytes';
-import { check } from './errors';
+import { check, NewerVaultError } from './errors';
 import { encodeKeyBase64Url } from './keys';
 import {
 	decodeVault,
 	encodeVault,
 	parseVaultJson,
+	vaultVersion,
 	type TopicVault,
 	type TopicVaultInput,
 	type VaultJson
@@ -96,8 +97,13 @@ export async function unwrapVaultDataKey(wrappingKey: Bytes, wrappedKey: string,
 	return key;
 }
 
-/** The topic vault's JSON under AES-256-GCM with [vaultDataKey], AAD `whsp-vault-v1`. */
+/**
+ * The topic vault's JSON under AES-256-GCM with [vaultDataKey], AAD `whsp-vault-v1`. Throws [NewerVaultError] for a vault newer than
+ * this client knows, which it never writes.
+ */
 export async function encryptVault(vaultDataKey: Bytes, vault: TopicVaultInput): Promise<string> {
+	const version = vault.version ?? WhspProtocol.VAULT_VERSION;
+	if (version > WhspProtocol.VAULT_VERSION) throw new NewerVaultError(version);
 	return encodeBase64Url(await gcmSeal(vaultDataKey, utf8(encodeVault(vault)), utf8(VAULT_AAD)));
 }
 
@@ -105,8 +111,13 @@ export async function decryptVault(vaultDataKey: Bytes, encryptedVault: string):
 	return decodeVault(await decryptVaultText(vaultDataKey, encryptedVault));
 }
 
-/** [encryptVault] of a vault given as its JSON object, written as it is: what a client that changed part of it saves. */
+/**
+ * [encryptVault] of a vault given as its JSON object, written as it is: what a client that changed part of it saves. Refuses a newer
+ * vault likewise.
+ */
 export async function encryptVaultJson(vaultDataKey: Bytes, vault: VaultJson): Promise<string> {
+	const version = vaultVersion(vault);
+	if (version > WhspProtocol.VAULT_VERSION) throw new NewerVaultError(version);
 	return encodeBase64Url(await gcmSeal(vaultDataKey, utf8(JSON.stringify(vault)), utf8(VAULT_AAD)));
 }
 

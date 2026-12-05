@@ -1,5 +1,12 @@
 import { graphemes } from './text';
-import { readVault, type TopicKeyPair, type TopicVault, type VaultJson, type VaultTopic } from '$lib/crypto';
+import {
+	isVaultEditable,
+	readVault,
+	type TopicKeyPair,
+	type TopicVault,
+	type VaultJson,
+	type VaultTopic
+} from '$lib/crypto';
 
 // Edits to the decrypted Topic Vault, as pure functions of the vault they apply to. A save that meets `409 vault_conflict` applies
 // the same edit again to the vault another device saved, so an edit names its topic by `topic_id` and makes its keys beforehand:
@@ -8,19 +15,32 @@ import { readVault, type TopicKeyPair, type TopicVault, type VaultJson, type Vau
 // An edit takes the vault as its JSON and changes only what it is about, the `topics` list and the one topic in it; every other
 // field, top level or per topic, goes back as it was read, so a field a newer client added survives (docs/PROTOCOL.md §4). The
 // checks read the typed view, which also refuses a vault that isn't one.
+//
+// A vault a newer client wrote (its `version` past the one this app knows) is read, never written: every edit refuses it, so nothing
+// that newer client keeps in it can be damaged (§4).
 
 export const TOPIC_NAME_MAX = 64;
 
 /** Why a topic name can't be used. */
 export type TopicNameProblem = 'blank' | 'too_long' | 'taken';
 
+/** Why the vault, as it now stands, refuses an edit: a name it can't take, or a vault a newer client wrote. */
+export type VaultEditProblem = TopicNameProblem | 'newer_vault';
+
 /** An edit the person asked for that the vault, as it now stands, refuses. */
 export class VaultEditError extends Error {
 	override readonly name = 'VaultEditError';
 
-	constructor(readonly problem: TopicNameProblem) {
-		super(`Topic name is ${problem.replace('_', ' ')}`);
+	constructor(readonly problem: VaultEditProblem) {
+		super(`The vault refuses this edit: ${problem.replace('_', ' ')}`);
 	}
+}
+
+/** The typed view of [vault], when this app may change it; a [VaultEditError] for a vault a newer client wrote. */
+function editable(vault: VaultJson): TopicVault {
+	const known = readVault(vault);
+	if (!isVaultEditable(known)) throw new VaultEditError('newer_vault');
+	return known;
 }
 
 /** What's wrong with [name] in [vault] (ignoring topic [exceptId], the one being renamed), or `null`. */
@@ -45,7 +65,7 @@ function checkName(vault: TopicVault, name: string, exceptId: string | null): st
 
 /** [vault] with a new topic named [name] on [keys], last in the list. Already there (a retried save): unchanged. */
 export function addTopic(vault: VaultJson, name: string, keys: TopicKeyPair, nowMs: number): VaultJson {
-	const known = readVault(vault);
+	const known = editable(vault);
 	if (known.topics.some((t) => t.topic_id === keys.topicId)) return vault;
 	const topic: VaultTopic = {
 		topic_id: keys.topicId,
@@ -61,7 +81,7 @@ export function addTopic(vault: VaultJson, name: string, keys: TopicKeyPair, now
 
 /** [vault] with topic [topicId] named [name]. Gone (deleted elsewhere) or already so named: unchanged. */
 export function renameTopic(vault: VaultJson, topicId: string, name: string): VaultJson {
-	const known = readVault(vault);
+	const known = editable(vault);
 	const topic = known.topics.find((t) => t.topic_id === topicId);
 	if (topic === undefined || topic.name === name.trim()) return vault;
 	const trimmed = checkName(known, name, topicId);
@@ -70,7 +90,7 @@ export function renameTopic(vault: VaultJson, topicId: string, name: string): Va
 
 /** [vault] without topic [topicId]. Already gone: unchanged. */
 export function removeTopic(vault: VaultJson, topicId: string): VaultJson {
-	if (!readVault(vault).topics.some((t) => t.topic_id === topicId)) return vault;
+	if (!editable(vault).topics.some((t) => t.topic_id === topicId)) return vault;
 	return { ...vault, topics: topicsOf(vault).filter((t) => t.topic_id !== topicId) };
 }
 
@@ -79,7 +99,7 @@ export function removeTopic(vault: VaultJson, topicId: string): VaultJson {
  * topic. Gone (deleted elsewhere) or already so: unchanged.
  */
 export function setTopicMuted(vault: VaultJson, topicId: string, muted: boolean): VaultJson {
-	const topic = readVault(vault).topics.find((t) => t.topic_id === topicId);
+	const topic = editable(vault).topics.find((t) => t.topic_id === topicId);
 	if (topic === undefined || topic.muted === muted) return vault;
 	return { ...vault, topics: topicsOf(vault).map((t) => (t.topic_id === topicId ? { ...t, muted } : t)) };
 }

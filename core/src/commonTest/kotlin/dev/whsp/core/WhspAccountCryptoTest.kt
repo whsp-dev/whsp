@@ -7,6 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -111,5 +113,34 @@ class WhspAccountCryptoTest {
         assertEquals(Json.parseToJsonElement(newer), opened)
         assertEquals("alerts", WhspAccountCrypto.decryptVault(dataKey, sealed).topics.single().name, "the typed view reads it too")
         assertFails { WhspAccountCrypto.decryptVaultJson(ByteArray(32) { 0x42 }, sealed) }
+    }
+
+    @Test
+    fun `a vault newer than this version opens but is never encrypted again`() = runTest {
+        val dataKey = WhspAccountCrypto.generateVaultDataKey()
+        val newer = WhspProtocol.VAULT_VERSION + 1
+        val text = """{"version":$newer,"updated_at_ms":5,"folders":[],"topics":[{"topic_id":"t1","name":"alerts","public_key":"p",""" +
+            """"private_key":"s","created_at_ms":1}]}"""
+        val sealed = WhspAccountCrypto.sealVault(dataKey, text)
+
+        val opened = WhspAccountCrypto.decryptVaultJson(dataKey, sealed)
+        val vault = WhspAccountCrypto.decryptVault(dataKey, sealed)
+        assertEquals("alerts", vault.topics.single().name)
+        assertFalse(vault.isEditable)
+        assertEquals(newer, WhspAccountCrypto.vaultVersion(opened))
+        assertEquals(newer, assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVaultJson(dataKey, opened) }.version)
+        assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVault(dataKey, vault) }
+    }
+
+    @Test
+    fun `a vault without a version is this version and one with a version that is not a number is never written`() = runTest {
+        val dataKey = WhspAccountCrypto.generateVaultDataKey()
+        val unversioned = Json.parseToJsonElement("""{"updated_at_ms":5,"topics":[]}""").jsonObject
+        assertEquals(WhspProtocol.VAULT_VERSION, WhspAccountCrypto.vaultVersion(unversioned))
+        WhspAccountCrypto.encryptVaultJson(dataKey, unversioned)
+        assertTrue(TopicVault(updatedAtMs = 5).isEditable)
+
+        val odd = Json.parseToJsonElement("""{"version":"1","updated_at_ms":5,"topics":[]}""").jsonObject
+        assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVaultJson(dataKey, odd) }
     }
 }

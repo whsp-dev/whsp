@@ -21,12 +21,15 @@ import kotlinx.cinterop.pointed
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKString
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import platform.posix.chmod
 import platform.posix.closedir
 import platform.posix.fclose
 import platform.posix.fgets
 import platform.posix.fopen
 import platform.posix.fputs
+import platform.posix.getcwd
 import platform.posix.mkdtemp
 import platform.posix.opendir
 import platform.posix.readdir
@@ -195,4 +198,17 @@ fun writeText(path: String, text: String) {
     } finally {
         fclose(file)
     }
+}
+
+/** `protocol/test-vectors.json`, found from the working directory up: the vectors every client is checked against. */
+fun protocolVectors(): JsonObject {
+    var dir = memScoped {
+        val buffer = allocArray<ByteVar>(4096)
+        getcwd(buffer, 4096.convert())?.toKString() ?: error("getcwd failed")
+    }
+    while (modeOf("$dir/settings.gradle.kts") == null) {
+        check(dir.contains('/') && dir != "/") { "no settings.gradle.kts above the working directory" }
+        dir = dir.substringBeforeLast('/').ifEmpty { "/" }
+    }
+    return cliJson.parseToJsonElement(readText("$dir/protocol/test-vectors.json")).jsonObject
 }

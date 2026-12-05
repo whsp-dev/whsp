@@ -11,6 +11,7 @@ import {
 	generateVaultDataKey,
 	normalizeEmail,
 	normalizeUserCode,
+	isVaultEditable,
 	readVault,
 	sealDeviceBundle,
 	unwrapVaultDataKey,
@@ -89,6 +90,14 @@ export class Session {
 	/** Set when the server ended the session (the token was revoked, say by a recovery elsewhere), until the next sign-in. */
 	expired = $state(false);
 
+	/**
+	 * Whether this app may change the vault: false for one a newer client wrote, which it reads (topics, keys) but never saves, so
+	 * nothing that client keeps in it is damaged (docs/PROTOCOL.md §4). Every edit refuses such a vault in any case.
+	 */
+	get editable(): boolean {
+		return this.vault !== null && isVaultEditable(this.vault);
+	}
+
 	#secrets: Secrets | null = null;
 	/**
 	 * A bundle sealed for a pairing whose approval hasn't been answered yet. A CLI token is minted only once per pairing, so a retry
@@ -119,7 +128,7 @@ export class Session {
 		const recoveryKey = generateRecoveryKey();
 		const recovery = await deriveRecoveryKeys(recoveryKey);
 		const vaultDataKey = generateVaultDataKey();
-		const vault: VaultJson = { version: WhspProtocol.VERSION, updated_at_ms: this.#now(), topics: [] };
+		const vault: VaultJson = { version: WhspProtocol.VAULT_VERSION, updated_at_ms: this.#now(), topics: [] };
 		const response = await this.#api.signup({
 			email: normalizeEmail(email),
 			auth_key: master.authKey,

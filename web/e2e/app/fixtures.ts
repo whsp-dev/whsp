@@ -1,11 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 import {
+	decryptVaultJson,
+	deriveMasterKeys,
 	generatePairingKeyPair,
 	openDeviceBundle,
+	unwrapVaultDataKey,
+	WhspProtocol,
 	type DeviceBundlePayload,
 	type PairingKeyPair
 } from '../../src/lib/crypto';
+import { encodeBase64Url } from '../../src/lib/crypto/base64url';
+import { utf8 } from '../../src/lib/crypto/bytes';
+import { gcmSeal } from '../../src/lib/crypto/primitives';
 import { APP_URL } from '../ports';
 
 // What the app's tests share: the real whsp-server as the base URL, a made-up client address per test, and a few steps.
@@ -115,6 +122,33 @@ export async function collectBundle(request: APIRequestContext, login: CliLogin)
 	const body = (await response.json()) as { status: string; sealed_bundle?: string | null };
 	if (body.sealed_bundle == null) return null;
 	return openDeviceBundle(login.cli.privateKey, login.code, body.sealed_bundle);
+}
+
+/**
+ * What a newer whsp does to [email]'s vault: writes it back as a newer format, `version` one past this app's, through the real
+ * server. This app's crypto rightly refuses to encrypt such a vault, so the stand-in seals it with the AES-GCM step underneath.
+ */
+export async function upgradeVault(request: APIRequestContext, email: string): Promise<void> {
+	const master = await deriveMasterKeys(email, PASSWORD);
+	const login = await request.post('/v1/auth/login', { data: { email, auth_key: master.authKey } });
+	expect(login.status()).toBe(200);
+	const session = (await login.json()) as {
+		token: string;
+		vault: { revision: number; encrypted_vault: string; password_wrapped_key: string };
+	};
+	const key = await unwrapVaultDataKey(master.passwordUnlockKey, session.vault.password_wrapped_key, 'password');
+	const vault = {
+		...(await decryptVaultJson(key, session.vault.encrypted_vault)),
+		version: WhspProtocol.VAULT_VERSION + 1
+	};
+	const sealed = await gcmSeal(key, utf8(JSON.stringify(vault)), utf8('whsp-vault-v1'));
+	const headers = { authorization: `Bearer ${session.token}` };
+	const put = await request.put('/v1/account/vault', {
+		headers,
+		data: { expected_revision: session.vault.revision, encrypted_vault: encodeBase64Url(sealed) }
+	});
+	expect(put.status()).toBe(200);
+	await request.post('/v1/auth/logout', { headers });
 }
 
 /** From the lock screen a reload leaves: types the password and waits for the topics. */

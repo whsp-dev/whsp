@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { goto } from '$app/navigation';
@@ -11,7 +12,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { session } from '$lib/app/instance';
-	import { errorMessage } from '$lib/app/messages';
+	import { errorMessage, NEWER_VAULT } from '$lib/app/messages';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
@@ -55,10 +56,20 @@
 				</div>
 				<div class="grid gap-1 bg-surface px-4 py-2">
 					<dt class="tracking-widest text-fg-muted uppercase">Vault</dt>
-					<dd class="text-lg">sealed</dd>
+					<dd class="text-lg">{session.editable ? 'sealed' : 'read only'}</dd>
 				</div>
 			</dl>
 		</div>
+
+		{#if !session.editable}
+			<p
+				class="flex items-start gap-2 border border-warning/60 bg-warning/10 px-3 py-2 font-sans text-sm text-fg"
+				data-testid="newer-vault"
+			>
+				<Info class="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.5} aria-hidden="true" />
+				<span>{NEWER_VAULT}</span>
+			</p>
+		{/if}
 
 		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null}>
 			<Label for="new-topic">New topic</Label>
@@ -78,10 +89,10 @@
 						spellcheck={false}
 						placeholder="a name, like nas-backups"
 						required
-						disabled={busy !== null}
+						disabled={busy !== null || !session.editable}
 					/>
 				</div>
-				<Button type="submit" disabled={busy !== null}>
+				<Button type="submit" disabled={busy !== null || !session.editable}>
 					{#if busy === null}
 						<Plus strokeWidth={1.5} aria-hidden="true" />
 					{:else}

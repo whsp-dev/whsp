@@ -77,7 +77,7 @@ export function encodePayload(payload: NotificationInput): string {
 
 export function encodeVault(vault: TopicVaultInput): string {
 	return JSON.stringify({
-		version: vault.version ?? WhspProtocol.VERSION,
+		version: vault.version ?? WhspProtocol.VAULT_VERSION,
 		updated_at_ms: vault.updated_at_ms,
 		topics: (vault.topics ?? []).map((topic) => ({
 			topic_id: topic.topic_id,
@@ -130,7 +130,7 @@ export function parseVaultJson(json: string): VaultJson {
 /** The typed view of [vault]: the fields this version knows, with their defaults; the rest are only in [vault]. */
 export function readVault(vault: VaultJson): TopicVault {
 	return {
-		version: integer(vault, 'version', WhspProtocol.VERSION),
+		version: integer(vault, 'version', WhspProtocol.VAULT_VERSION),
 		updated_at_ms: long(vault, 'updated_at_ms'),
 		topics: list(vault, 'topics', (item) => {
 			const topic = object(item, 'topics');
@@ -145,6 +145,23 @@ export function readVault(vault: VaultJson): TopicVault {
 			};
 		})
 	};
+}
+
+/**
+ * The `version` of [vault]: [WhspProtocol.VAULT_VERSION] when it has none, and the largest Kotlin `Int` when it isn't a whole number
+ * in that range, so a vault no client could have meant is never written either. Kotlin's `WhspAccountCrypto.vaultVersion`.
+ */
+export function vaultVersion(vault: VaultJson): number {
+	const version = field(vault, 'version');
+	if (version === undefined) return WhspProtocol.VAULT_VERSION;
+	const whole =
+		typeof version === 'number' && Number.isSafeInteger(version) && version >= INT_MIN && version <= INT_MAX;
+	return whole ? version : INT_MAX;
+}
+
+/** Whether this client may change and save [vault]: only one whose version it knows. A newer vault is read, never written (§4). */
+export function isVaultEditable(vault: TopicVault): boolean {
+	return vault.version <= WhspProtocol.VAULT_VERSION;
 }
 
 export function decodeDeviceBundle(json: string): DeviceBundlePayload {

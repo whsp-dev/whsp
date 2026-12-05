@@ -11,6 +11,8 @@ import dev.whyoleg.cryptography.algorithms.SHA256
 import dev.whyoleg.cryptography.random.CryptographyRandom
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlin.io.encoding.Base64
 
@@ -139,8 +141,14 @@ object WhspAccountCrypto {
         return unwrapped
     }
 
-    /** Encrypts the client's [TopicVault] JSON under [vaultDataKey] using AES-256-GCM. */
-    suspend fun encryptVault(vaultDataKey: ByteArray, vault: TopicVault): String = sealVault(vaultDataKey, json.encodeToString(vault))
+    /**
+     * Encrypts the client's [TopicVault] JSON under [vaultDataKey] using AES-256-GCM. Throws [NewerVaultException] for a vault newer
+     * than this client knows, which it never writes.
+     */
+    suspend fun encryptVault(vaultDataKey: ByteArray, vault: TopicVault): String {
+        if (!vault.isEditable) throw NewerVaultException(vault.version)
+        return sealVault(vaultDataKey, json.encodeToString(vault))
+    }
 
     /** Decrypts [encryptedVault] back into a [TopicVault] using [vaultDataKey]. Fields this version doesn't know are dropped. */
     suspend fun decryptVault(vaultDataKey: ByteArray, encryptedVault: String): TopicVault =
@@ -150,13 +158,27 @@ object WhspAccountCrypto {
      * Encrypts a vault given as a JSON object, as [encryptVault] does. A client that changes one part of a vault and writes the rest
      * back as it read it ([decryptVaultJson]) keeps the fields a newer client added.
      */
-    suspend fun encryptVaultJson(vaultDataKey: ByteArray, vault: JsonObject): String = sealVault(vaultDataKey, vault.toString())
+    suspend fun encryptVaultJson(vaultDataKey: ByteArray, vault: JsonObject): String {
+        val version = vaultVersion(vault)
+        if (version > WhspProtocol.VAULT_VERSION) throw NewerVaultException(version)
+        return sealVault(vaultDataKey, vault.toString())
+    }
+
+    /**
+     * The `version` of a vault given as its JSON object: [WhspProtocol.VAULT_VERSION] when it has none, and [Int.MAX_VALUE] when it
+     * isn't a whole number, so a vault no client could have meant is never written either.
+     */
+    fun vaultVersion(vault: JsonObject): Int {
+        val version = vault["version"] ?: return WhspProtocol.VAULT_VERSION
+        return ((version as? JsonPrimitive)?.takeIf { !it.isString })?.intOrNull ?: Int.MAX_VALUE
+    }
 
     /** Decrypts [encryptedVault] to its JSON object, every field kept. */
     suspend fun decryptVaultJson(vaultDataKey: ByteArray, encryptedVault: String): JsonObject =
         json.parseToJsonElement(openVault(vaultDataKey, encryptedVault)).jsonObject
 
-    private suspend fun sealVault(vaultDataKey: ByteArray, plaintext: String): String {
+    /** Seals vault JSON with no version check: only [encryptVault] and [encryptVaultJson], and the vector test's newer vault. */
+    internal suspend fun sealVault(vaultDataKey: ByteArray, plaintext: String): String {
         require(vaultDataKey.size == KEY_BYTES) { "Vault data key must be 32 bytes" }
         val key = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, vaultDataKey)
         val gcmBytes = key.cipher().encrypt(plaintext.encodeToByteArray(), associatedData = VAULT_AAD.encodeToByteArray())

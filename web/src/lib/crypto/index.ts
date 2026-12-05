@@ -1,6 +1,6 @@
 // whsp's crypto on WebCrypto alone, byte for byte with Kotlin's `core` (protocol/test-vectors.json is the contract).
 
-export { WhspCryptoError } from './errors';
+export { NewerVaultError, WhspCryptoError } from './errors';
 export { WhspProtocol } from './protocol';
 export type { Bytes } from './bytes';
 export type {
@@ -14,7 +14,7 @@ export type {
 	VaultTopic,
 	VaultTopicInput
 } from './models';
-export { readVault } from './models';
+export { isVaultEditable, readVault, vaultVersion } from './models';
 export {
 	decodeKeyBase64Url,
 	deriveTopicIdFromPublic,

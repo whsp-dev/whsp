@@ -15,8 +15,6 @@ with the real CLI).
 
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
   by the web app's type tests.
-- [ ] **E6** What a client does with a vault whose `version` is newer than it knows: refuse to save it, or save it with its unknown
-  fields kept as today (docs/PROTOCOL.md §4). One rule for every client, written into §4 before the vault format first changes.
 
 ### Web
 

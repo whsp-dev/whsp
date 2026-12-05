@@ -92,6 +92,18 @@ class WebAccount private constructor(
         }.decode<EncryptedVaultRecord>()
     }
 
+    /** Puts [encryptedVault] as the vault exactly as given, sealed by a client this test stands in for. */
+    suspend fun putEncryptedVault(encryptedVault: String) {
+        val record = http.get("$server/v1/account/vault") { bearer() }.decode<EncryptedVaultRecord>()
+        http.put("$server/v1/account/vault") {
+            bearer()
+            json(cliJson.encodeToString(PutVaultRequest(expectedRevision = record.revision, encryptedVault = encryptedVault)))
+        }.decode<EncryptedVaultRecord>()
+    }
+
+    /** The vault as the server holds it, still encrypted. */
+    suspend fun encryptedVault(): EncryptedVaultRecord = http.get("$server/v1/account/vault") { bearer() }.decode<EncryptedVaultRecord>()
+
     /** Registers [topicId] to the account, as the web app does for each topic it makes. */
     suspend fun registerTopic(topicId: String) {
         val answer = http.put("$server/v1/account/topics/$topicId") { bearer() }
@@ -117,9 +129,14 @@ class WebAccount private constructor(
     private fun HttpRequestBuilder.bearer() = header(HttpHeaders.Authorization, "Bearer $token")
 
     companion object {
-        suspend fun signUp(http: HttpClient, server: String, email: String = "alice@example.com", password: String = "correct horse battery"): WebAccount {
+        suspend fun signUp(
+            http: HttpClient,
+            server: String,
+            email: String = "alice@example.com",
+            password: String = "correct horse battery",
+            vaultDataKey: ByteArray = WhspAccountCrypto.generateVaultDataKey(),
+        ): WebAccount {
             val keys = WhspAccountCrypto.deriveMasterKeys(email, password, TEST_ITERATIONS)
-            val vaultDataKey = WhspAccountCrypto.generateVaultDataKey()
             val recovery = WhspAccountCrypto.deriveRecoveryKeys(WhspAccountCrypto.generateRecoveryKey())
             val request = SignupRequest(
                 email = email,

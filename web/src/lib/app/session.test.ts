@@ -15,6 +15,9 @@ import {
 	type PairingKeyPair,
 	type VaultJson
 } from '$lib/crypto';
+import { encodeBase64Url } from '$lib/crypto/base64url';
+import { utf8 } from '$lib/crypto/bytes';
+import { gcmSeal } from '$lib/crypto/primitives';
 import { FakeWhspServer } from '$lib/testing/fakeWhspServer';
 import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './session.svelte';
 
@@ -58,6 +61,16 @@ async function newerClient(server: FakeWhspServer) {
 			const record = await api.vault(token);
 			const changed = change(await decryptVaultJson(key, record.encrypted_vault));
 			await api.putVault(token, record.revision, await encryptVaultJson(key, changed));
+		},
+		/**
+		 * Writes the vault as a newer vault format, `version` one past this app's. [encryptVaultJson] rightly refuses that, so this
+		 * stand-in for the newer client seals it with the AES-GCM step underneath.
+		 */
+		upgrade: async (): Promise<void> => {
+			const record = await api.vault(token);
+			const vault = { ...(await decryptVaultJson(key, record.encrypted_vault)), version: 2, folders: [] };
+			const sealed = await gcmSeal(key, utf8(JSON.stringify(vault)), utf8('whsp-vault-v1'));
+			await api.putVault(token, record.revision, encodeBase64Url(sealed));
 		}
 	};
 }
@@ -581,5 +594,51 @@ describe('fields a newer client wrote', () => {
 			['alerts', 'alerts'],
 			['deploys', undefined]
 		]);
+	});
+});
+
+describe('a vault a newer version wrote', () => {
+	async function upgraded() {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		await (await newerClient(server)).upgrade();
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		return { server, session, other, id: other.vault?.topics[0]?.topic_id ?? '' };
+	}
+
+	test('opens with its topics and keys to read', async () => {
+		const { other } = await upgraded();
+		expect(other.status).toBe('unlocked');
+		expect(other.vault?.version).toBe(2);
+		expect(names(other)).toEqual(['alerts']);
+		expect(other.vault?.topics[0]?.private_key).toMatch(/^whsp_sec_/);
+		expect(other.editable).toBe(false);
+	});
+
+	test('refuses every edit and never saves or registers anything', async () => {
+		const { server, other, id } = await upgraded();
+		const before = server.accounts.get(EMAIL)?.vault;
+		const calls = server.calls.length;
+		const edits = [
+			() => other.addTopic('ci'),
+			() => other.renameTopic(id, 'pager'),
+			() => other.deleteTopic(id),
+			() => other.setTopicMuted(id, true)
+		];
+		for (const edit of edits)
+			expect(await refusal(edit())).toMatchObject({ name: 'VaultEditError', problem: 'newer_vault' });
+		expect(server.calls.slice(calls)).toEqual([]);
+		expect(server.accounts.get(EMAIL)?.vault).toEqual(before);
+		expect(other.status).toBe('unlocked');
+	});
+
+	test('upgraded on another device during a save is refused after the re-read', async () => {
+		const { server, session, id } = await upgraded();
+		expect(session.editable).toBe(true);
+		const before = server.accounts.get(EMAIL)?.vault;
+		expect(await refusal(session.renameTopic(id, 'pager'))).toMatchObject({ problem: 'newer_vault' });
+		expect(server.accounts.get(EMAIL)?.vault).toEqual(before);
+		expect(session.editable).toBe(false);
 	});
 });

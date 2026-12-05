@@ -116,6 +116,7 @@ With `normalizedEmail = lowercase(trim(email))`:
 - On signup, the client generates:
   - A random `32 B` `vault_data_key` (`AES-256-GCM`) used to encrypt `TopicVault` JSON (`AAD = "whsp-vault-v1"`).
     A client that changes the vault writes back every field it doesn't know as it read it (top level and per topic), so an older client never drops what a newer one added.
+    A vault whose `version` is higher than the client knows (`1` today), or isn't a whole number, is **read, never written**: the client uses what it understands (lists topics, subscribes, publishes by name, shows keys) and refuses every edit (add, rename, delete, mute) with a message to update whsp. It never re-encrypts or saves that vault, so a newer client's data can't be damaged. A missing `version` is `1`.
     A topic's `muted` (default `false`) is a client-side preference: a client following all of an account's topics (`whsp sub` with no topic) leaves muted ones out. The server never sees it, and it doesn't stop delivery, nor a client that names the topic.
   - A random `32 B` Recovery Key encoded as `whsp_rec_<base64url(rawRecovery)>` (displayed once).
 - Derive split recovery subkeys via `HKDF-SHA256(salt = empty)` on the `32 B` raw recovery secret:
@@ -212,3 +213,4 @@ Expired messages and pairings are swept every `60 s`.
 ## 7. Interoperability Test Vectors
 
 Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).
+Among them, `unknown_fields_vector` is a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again.
