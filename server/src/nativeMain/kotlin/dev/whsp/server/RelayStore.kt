@@ -4,9 +4,13 @@ import dev.whsp.core.LiveEvent
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.RemovedEvent
+import dev.whsp.core.SyncPage
+import dev.whsp.core.TopicRemovedEvent
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import dev.whsp.server.db.Message
+import dev.whsp.server.db.Tombstone
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.sync.Mutex
@@ -14,12 +18,20 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.Volatile
 
 /**
- * What the relay sends one live connection, in order: a topic's stored messages when it subscribes ([Replay]), each change after
- * ([Event]), and [TopicGone] when the topic is unregistered. A connection turns them into frames (docs/PROTOCOL.md §3).
+ * What the relay sends one live connection, in order: a topic's stored messages when it subscribes ([Replay]), or an account's
+ * changes when it follows the account ([AccountReplay]), each change after ([Event]), and [TopicGone] when a followed topic is
+ * unregistered. A connection turns them into frames (docs/PROTOCOL.md §3).
  */
 sealed interface Delivery {
     /** The stored messages of [topicId] at the moment the subscription began, oldest first; live events follow. */
     class Replay(val topicId: String, val messages: List<RelayMessage>) : Delivery
+
+    /**
+     * The changes of [accountId] numbered after [after] up to [upTo], its newest when the connection began following it. They're
+     * read a page at a time as they're sent ([RelayStore.changes]), never all at once; every live event that follows is numbered
+     * past [upTo], so between them nothing is missed or sent twice.
+     */
+    class AccountReplay(val accountId: String, val after: Long, val upTo: Long) : Delivery
 
     class Event(val event: LiveEvent) : Delivery
 
@@ -65,6 +77,9 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  *
  * It carries only topics an account registered ([register]): any other topic id is `404 unknown_topic`, and only the account that
  * holds a topic deletes its messages.
+ *
+ * Each account numbers its changes (docs/PROTOCOL.md §3, Sync): a stored message takes the next number, and so does each removal,
+ * which leaves a tombstone kept for [maxTtlSeconds]. A client that holds a number (its cursor) asks for what came after it.
  */
 class RelayStore(
     private val database: WhspDatabase,
@@ -76,6 +91,7 @@ class RelayStore(
     private val q get() = database.q
     private val mutex = Mutex()
     private val sinks = HashMap<String, MutableSet<Sink>>()
+    private val accountSinks = HashMap<String, MutableSet<Sink>>()
 
     /** Registers [topicId] to [accountId]: true when it's new, false when this account already holds it. */
     suspend fun register(accountId: String, topicId: String): Boolean = mutex.withLock {
@@ -103,8 +119,12 @@ class RelayStore(
     suspend fun unregister(accountId: String, topicId: String) {
         mutex.withLock {
             requireOwner(accountId, topicId)
-            q.deleteTopic(topicId, accountId)
+            val seq = database.db.transactionWithResult {
+                q.deleteTopic(topicId, accountId)
+                tombstone(accountId, topicId, messageId = null)
+            }
             sinks.remove(topicId)?.forEach { it.offer(Delivery.TopicGone(topicId)) }
+            deliverToAccount(accountId, TopicRemovedEvent(topicId, seq))
         }
     }
 
@@ -112,7 +132,7 @@ class RelayStore(
         if (envelope.ttlSeconds !in WhspProtocol.MIN_TTL_SECONDS..maxTtlSeconds) {
             badRequest("bad_ttl", "ttl_seconds must be ${WhspProtocol.MIN_TTL_SECONDS} (1 h) to $maxTtlSeconds (${days(maxTtlSeconds)})")
         }
-        requireTopic(topicId)
+        val accountId = requireTopic(topicId)
         val now = clock.nowMs()
         val message = RelayMessage(
             id = ServerCrypto.randomId(12),
@@ -122,7 +142,8 @@ class RelayStore(
             createdAtMs = now,
             priority = envelope.priority.coerceIn(1, 5),
         )
-        val pushedOut = database.db.transactionWithResult {
+        val (seq, pushedOut) = database.db.transactionWithResult {
+            val seq = nextSeq(accountId)
             q.insertMessage(
                 id = message.id,
                 topic_id = topicId,
@@ -131,11 +152,17 @@ class RelayStore(
                 priority = message.priority.toLong(),
                 created_at_ms = now,
                 expires_at_ms = now + envelope.ttlSeconds * 1000L,
+                account_id = accountId,
+                account_seq = seq,
             )
-            q.messagesBeyondNewest(topicId, maxMessagesPerTopic.toLong()).executeAsList().onEach { q.deleteMessage(topicId, it) }
+            val pushedOut = q.messagesBeyondNewest(topicId, maxMessagesPerTopic.toLong()).executeAsList().map { id ->
+                q.deleteMessage(topicId, id)
+                RemovedEvent(id, topicId, tombstone(accountId, topicId, id))
+            }
+            seq to pushedOut
         }
-        deliver(topicId, Delivery.Event(message))
-        pushedOut.forEach { deliver(topicId, Delivery.Event(RemovedEvent(it, topicId))) }
+        deliver(topicId, accountId, message.copy(seq = seq))
+        pushedOut.forEach { deliver(topicId, accountId, it) }
         message
     }
 
@@ -151,12 +178,42 @@ class RelayStore(
         }
     }
 
-    /** Stops [sink] following every topic, when its connection ends. */
+    /**
+     * Has [sink] follow every topic of [accountId], those it registers later included, in place of any topics it followed: it gets
+     * the account's changes after [since] as one [Delivery.AccountReplay], then every change, each with its number. Following again
+     * replays again from the new [since].
+     */
+    suspend fun followAccount(accountId: String, sink: Sink, since: Long) {
+        mutex.withLock {
+            val upTo = requireCursor(accountId, since)
+            stopFollowingTopics(sink)
+            accountSinks.getOrPut(accountId) { LinkedHashSet() }.add(sink)
+            sink.offer(Delivery.AccountReplay(accountId, since, upTo))
+        }
+    }
+
+    /** Stops [sink] following every topic and account, when its connection ends. */
     suspend fun unsubscribe(sink: Sink) {
         mutex.withLock {
-            sinks.values.forEach { it.remove(sink) }
-            sinks.entries.removeAll { it.value.isEmpty() }
+            stopFollowingTopics(sink)
+            accountSinks.values.forEach { it.remove(sink) }
+            accountSinks.entries.removeAll { it.value.isEmpty() }
         }
+    }
+
+    /**
+     * One page of [accountId]'s changes after [since] (`GET /v1/account/sync`): at most [limit] of them, oldest first, and the cursor
+     * to ask from next. A cursor the account's tombstones no longer reach back to, or one it never gave, is `410 cursor_expired`.
+     */
+    suspend fun sync(accountId: String, since: Long, limit: Int): SyncPage = mutex.withLock {
+        val upTo = requireCursor(accountId, since)
+        readChanges(accountId, since, upTo, limit.coerceIn(1, WhspProtocol.MAX_SYNC_PAGE))
+    }
+
+    /** The page of [accountId]'s changes after [after], up to [upTo], that an account connection's replay sends next. */
+    suspend fun changes(accountId: String, after: Long, upTo: Long, limit: Int): SyncPage = mutex.withLock {
+        requireCursor(accountId, after)
+        readChanges(accountId, after, upTo, limit)
     }
 
     suspend fun history(topicId: String, sinceId: String? = null): List<RelayMessage> = mutex.withLock {
@@ -167,32 +224,99 @@ class RelayStore(
     /** Deletes one stored message from a topic [accountId] holds; true when it existed. Its live connections are told. */
     suspend fun delete(accountId: String, topicId: String, messageId: String): Boolean = mutex.withLock {
         requireOwner(accountId, topicId)
-        val deleted = q.deleteMessage(topicId, messageId).value > 0
-        if (deleted) deliver(topicId, Delivery.Event(RemovedEvent(messageId, topicId)))
-        deleted
+        val seq = database.db.transactionWithResult {
+            if (q.deleteMessage(topicId, messageId).value > 0) tombstone(accountId, topicId, messageId) else null
+        }
+        if (seq != null) deliver(topicId, accountId, RemovedEvent(messageId, topicId, seq))
+        seq != null
     }
 
     /** Whether an account holds [topicId]. */
     suspend fun isRegistered(topicId: String): Boolean = mutex.withLock { q.topicOwner(topicId).executeAsOneOrNull() != null }
 
-    /** Deletes the messages whose time is up and tells the connections following their topics. */
+    /**
+     * Deletes the messages whose time is up, each leaving a tombstone, and tells the connections following their topics; prunes the
+     * tombstones kept longer than the longest lifetime, raising each account's floor past them.
+     */
     suspend fun reap() {
         mutex.withLock {
             val now = clock.nowMs()
             val expired = database.db.transactionWithResult {
-                q.expiredMessages(now).executeAsList().also { q.deleteExpiredMessages(now) }
+                val expired = q.expiredMessages(now).executeAsList().map {
+                    Triple(it.topic_id, it.account_id, RemovedEvent(it.id, it.topic_id, tombstone(it.account_id, it.topic_id, it.id, now)))
+                }
+                q.deleteExpiredMessages(now)
+                val keptSince = now - maxTtlSeconds * 1000L
+                q.raisePrunedSeq(keptSince)
+                q.deleteOldTombstones(keptSince)
+                expired
             }
-            expired.forEach { deliver(it.topic_id, Delivery.Event(RemovedEvent(it.id, it.topic_id))) }
+            expired.forEach { (topicId, accountId, event) -> deliver(topicId, accountId, event) }
         }
     }
 
-    private fun deliver(topicId: String, delivery: Delivery) {
-        sinks[topicId]?.forEach { it.offer(delivery) }
+    /**
+     * Sends [event] (numbered) to the connections following [accountId], and without its number to those following [topicId]: a
+     * topic's number in its account's changes would tell a topic's followers how busy the account's other topics are.
+     */
+    private fun deliver(topicId: String, accountId: String, event: LiveEvent) {
+        val unnumbered = when (event) {
+            is RelayMessage -> event.copy(seq = null)
+            is RemovedEvent -> event.copy(seq = null)
+            else -> event
+        }
+        sinks[topicId]?.forEach { it.offer(Delivery.Event(unnumbered)) }
+        deliverToAccount(accountId, event)
     }
 
-    private fun requireTopic(topicId: String) {
-        if (q.topicOwner(topicId).executeAsOneOrNull() == null) unknownTopic()
+    private fun deliverToAccount(accountId: String, event: LiveEvent) {
+        accountSinks[accountId]?.forEach { it.offer(Delivery.Event(event)) }
     }
+
+    private fun stopFollowingTopics(sink: Sink) {
+        sinks.values.forEach { it.remove(sink) }
+        sinks.entries.removeAll { it.value.isEmpty() }
+    }
+
+    /** Takes [accountId]'s next change number; inside the transaction making the change. */
+    private fun nextSeq(accountId: String): Long {
+        q.bumpSyncSeq(accountId)
+        return q.syncState(accountId).executeAsOne().sync_seq
+    }
+
+    /** Records that [messageId] (or, when null, the whole topic) left [accountId], under its next number, which it gives. */
+    private fun tombstone(accountId: String, topicId: String, messageId: String?, now: Long = clock.nowMs()): Long {
+        val seq = nextSeq(accountId)
+        q.insertTombstone(accountId, seq, topicId, messageId, now)
+        return seq
+    }
+
+    /**
+     * [since] as a cursor of [accountId]'s: from its floor (what pruned tombstones reached) to its newest change, which it gives. Below
+     * the floor a removal may have been forgotten; above the newest is a cursor this server never gave (another server's, or one from
+     * before its database was replaced). Either way the client starts over.
+     */
+    private fun requireCursor(accountId: String, since: Long): Long {
+        val state = q.syncState(accountId).executeAsOne()
+        if (since < state.pruned_seq || since > state.sync_seq) {
+            throw ApiException(HttpStatusCode.Gone, "cursor_expired", "This cursor is too old or not this server's: start over from the newest page")
+        }
+        return state.sync_seq
+    }
+
+    /** At most [limit] changes after [after] up to [upTo], oldest first: the messages still held and the tombstones, merged. */
+    private fun readChanges(accountId: String, after: Long, upTo: Long, limit: Int): SyncPage {
+        val fetch = limit + 1L
+        val messages = q.syncMessages(accountId, after, upTo, clock.nowMs(), fetch).executeAsList().map { it.account_seq to it.toNumberedMessage() }
+        val removals = q.syncTombstones(accountId, after, upTo, fetch).executeAsList().map { it.seq to it.toEvent() }
+        val merged = (messages + removals).sortedBy { it.first }
+        val page = merged.take(limit)
+        val more = merged.size > limit
+        return SyncPage(changes = page.map { it.second }, cursor = if (more) page.last().first else upTo, more = more)
+    }
+
+    /** The account holding [topicId], which must be registered. */
+    private fun requireTopic(topicId: String): String = q.topicOwner(topicId).executeAsOneOrNull() ?: unknownTopic()
 
     /** Another account's topic is refused as unknown too: whose a topic is stays between that account and the server. */
     private fun requireOwner(accountId: String, topicId: String) {
@@ -215,6 +339,11 @@ class RelayStore(
         createdAtMs = created_at_ms,
         priority = priority.toInt(),
     )
+
+    /** With its number, for the account's own routes ([readChanges], history pages). */
+    private fun Message.toNumberedMessage() = toRelayMessage().copy(seq = account_seq)
+
+    private fun Tombstone.toEvent(): LiveEvent = message_id?.let { RemovedEvent(it, topic_id, seq) } ?: TopicRemovedEvent(topic_id, seq)
 
     companion object {
         const val MAX_TOPICS_PER_ACCOUNT = WhspProtocol.MAX_TOPICS_PER_ACCOUNT

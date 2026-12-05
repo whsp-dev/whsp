@@ -1,0 +1,24 @@
+-- Version 1 to 2: delta sync (docs/PROTOCOL.md §3, Sync). Each account numbers its changes, and removals leave tombstones.
+
+ALTER TABLE account ADD COLUMN sync_seq INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE account ADD COLUMN pruned_seq INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE message ADD COLUMN account_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE message ADD COLUMN account_seq INTEGER NOT NULL DEFAULT 0;
+
+-- A stored message takes its row's seq as its number: it rises in the order messages arrived, which is all a number needs, and
+-- each account carries on from its highest.
+UPDATE message SET account_id = (SELECT account_id FROM topic WHERE topic.id = message.topic_id), account_seq = seq;
+UPDATE account SET sync_seq = coalesce((SELECT max(account_seq) FROM message WHERE message.account_id = account.id), 0);
+
+CREATE INDEX message_account ON message(account_id, account_seq);
+
+CREATE TABLE tombstone (
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    seq INTEGER NOT NULL,
+    topic_id TEXT NOT NULL,
+    message_id TEXT,
+    removed_at_ms INTEGER NOT NULL,
+    PRIMARY KEY (account_id, seq)
+);
+
+CREATE INDEX tombstone_removed ON tombstone(removed_at_ms);

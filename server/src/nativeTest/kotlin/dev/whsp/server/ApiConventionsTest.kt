@@ -28,8 +28,10 @@ import dev.whsp.core.RelayMessage
 import dev.whsp.core.RemovedEvent
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
+import dev.whsp.core.SyncPage
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicErrorEvent
+import dev.whsp.core.TopicRemovedEvent
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import io.ktor.http.HttpStatusCode
@@ -64,6 +66,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     DeviceMintTokenResponse.serializer(), DevicePairApproveRequest.serializer(), DevicePairPollResponse.serializer(),
     RelayError.serializer(), HealthStatus.serializer(), RemovedEvent.serializer(), SyncedEvent.serializer(),
     TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
+    TopicRemovedEvent.serializer(), SyncPage.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -78,6 +81,9 @@ private val PLAIN_NUMBERS = mapOf(
     "priority" to "a level from 1 to 5, as ntfy has it",
     "revision" to "the vault's optimistic-lock counter, which only goes up",
     "expected_revision" to "the vault revision a client last read, sent back to lock against",
+    "seq" to "a change's number among its account's changes, which only goes up",
+    "cursor" to "the seq a client asks for changes after",
+    "since" to "a cursor, sent back",
 )
 
 /** Fields named `<thing>_id` inside that thing, where its own id would be `id`. */
@@ -94,6 +100,7 @@ private val NAMED_CODES = mapOf(
     "captcha_failed" to 403,
     "not_found" to 404,
     "unknown_topic" to 404,
+    "cursor_expired" to 410,
     "method_not_allowed" to 405,
     "email_taken" to 409,
     "vault_conflict" to 409,

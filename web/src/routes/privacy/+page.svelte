@@ -112,6 +112,14 @@
 					</td>
 				</tr>
 				<tr>
+					<td>Removed messages</td>
+					<td>
+						When a message expires, is deleted or is pushed out, or its topic is removed: the message’s ID, its topic’s
+						ID and when it went, never its content, so your other devices learn it’s gone the next time they catch up.
+					</td>
+					<td>7 days after it went</td>
+				</tr>
+				<tr>
 					<td>CLI sign-in requests</td>
 					<td>
 						When you run <code>whsp login</code>: the CLI’s public key, its device name, the short code and the

@@ -37,8 +37,8 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 1. A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
-// numbered migration (server/src/commonMain/sqldelight/migrations/1.sqm takes version 1 to 2), which MigrationTest checks.
+// Version 2 (1.sqm added delta sync). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
+// numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest checks.
 private val PINNED = """
 table account
   id TEXT NOT NULL PRIMARY KEY
@@ -48,6 +48,8 @@ table account
   recovery_salt BLOB NOT NULL
   recovery_hash BLOB NOT NULL
   created_at_ms INTEGER NOT NULL
+  sync_seq INTEGER NOT NULL DEFAULT 0
+  pruned_seq INTEGER NOT NULL DEFAULT 0
   unique (email)
 table device_pairing
   id TEXT NOT NULL PRIMARY KEY
@@ -72,8 +74,11 @@ table message
   priority INTEGER NOT NULL
   created_at_ms INTEGER NOT NULL
   expires_at_ms INTEGER NOT NULL
+  account_id TEXT NOT NULL DEFAULT ''
+  account_seq INTEGER NOT NULL DEFAULT 0
   foreign key topic_id -> topic(id) on delete CASCADE
   unique (id)
+  index message_account (account_id, account_seq)
   index message_expiry (expires_at_ms)
   index message_topic (topic_id, seq)
 table session
@@ -84,6 +89,14 @@ table session
   last_used_at_ms INTEGER NOT NULL
   foreign key account_id -> account(id) on delete CASCADE
   index session_account (account_id)
+table tombstone
+  account_id TEXT NOT NULL PRIMARY KEY
+  seq INTEGER NOT NULL PRIMARY KEY
+  topic_id TEXT NOT NULL
+  message_id TEXT
+  removed_at_ms INTEGER NOT NULL
+  foreign key account_id -> account(id) on delete CASCADE
+  index tombstone_removed (removed_at_ms)
 table topic
   id TEXT NOT NULL PRIMARY KEY
   account_id TEXT NOT NULL

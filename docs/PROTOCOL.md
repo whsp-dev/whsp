@@ -54,7 +54,8 @@ For every published `NotificationPayload`:
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
-| `WS /v1/account/ws` | Follow many topics on one connection | The client's first frame names the account and its topics (below); the server replays each topic's stored messages and then streams their live events |
+| `WS /v1/account/ws` | Follow many topics on one connection | The client's first frame names the account and its topics (below); the server replays each topic's stored messages and then streams their live events. With `since`, it follows the whole account by its numbered changes instead ([Sync](#sync)) |
+| `GET /v1/account/sync?since=<seq>&limit=<n>` | An account's changes since a cursor | Bearer. One page of new messages and removals across the account's topics, oldest first, with the next cursor and `more` ([Sync](#sync)) |
 
 Publishing, reading and subscribing need no session: holding a topic's public or secret key is what lets a machine use it. They do
 need the topic to be registered to an account; anything else is `404 unknown_topic`.
@@ -69,7 +70,8 @@ shows only what the server still holds. Every frame either way is a JSON text fr
 | :--- | :--- | :--- |
 | `message` | the `RelayMessage` fields | A stored message: replayed on subscribing, or new |
 | `removed` | `id`, `topic_id` | The server no longer holds this message; drop it |
-| `synced` | `topic_id` | (account socket) Everything stored for this topic has been sent; what follows is live |
+| `synced` | `topic_id`, or `seq` | (account socket) Everything stored for this topic has been sent; what follows is live. Following the account, `seq` instead: the replay is over, up to that change ([Sync](#sync)) |
+| `topic_removed` | `topic_id`, `seq` | (account socket following the account, and sync) The topic left the account: drop all its messages |
 | `error` | `topic_id`, `error`, `message` | (account socket) This topic is refused or gone: `bad_topic_id`, `unknown_topic`. The others go on |
 | `pong` | none | (account socket) The answer to the client's `ping`, sent after whatever the connection already had waiting |
 
@@ -108,12 +110,64 @@ The server closes a connection with:
 | :--- | :--- | :--- |
 | `1008` | `bad_topic_id`, `unknown_topic` | (topic socket) The topic is refused, or unregistered while followed |
 | `1008` | `invalid_token` | (account socket) The token in a subscribe frame isn't a live session, or its session was revoked while connected (logout, recovery, an expired pairing): every connection the token opened closes at once, sending nothing more |
-| `1008` | `bad_request` | (account socket) A frame that is neither a subscribe nor a ping frame, or more than `100` topics |
+| `1008` | `bad_request` | (account socket) A frame that is neither a subscribe nor a ping frame, more than `100` topics, a negative `since`, or a frame naming topics on a connection that follows its account |
+| `1008` | `cursor_expired` | (account socket) `since` is a cursor the server can't serve ([Sync](#sync)) |
 | `1013` | `server_busy` | The client fell too far behind (`256` deliveries waiting; a replay counts as one) |
 
 A client that gets `invalid_token` is signed out: it drops what it holds and doesn't reconnect. After any other drop it reloads what
 is stored (it replays on subscribing) before it trusts its screen again: whatever was removed while it was away is simply missing
-from the replay. The server sends WebSocket pings every `30 s`.
+from the replay. A client following its account reconnects with its cursor instead, and gets only what changed. The server sends
+WebSocket pings every `30 s`.
+
+### Sync
+
+A client that keeps what it has seen (the phone's cache, the web's later) asks only for what changed since then. Each account
+numbers its changes: a stored message takes the account's next number, its `seq`, and so does each removal (a delete, the topic's
+cap pushing one out, an expiry) and each topic the account unregisters. Numbers only go up and belong to one account, so they say
+nothing about other accounts; a topic's own routes never show them, so a topic id tells nothing about the account's other topics.
+A client's **cursor** is the `seq` of the last change it applied (`0` on an account with none).
+
+`GET /v1/account/sync?since=<seq>&limit=<n>` (Bearer) answers one page:
+
+```json
+{"changes":[{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"seq":42},
+            {"type":"removed","id":"…","topic_id":"…","seq":43},{"type":"topic_removed","topic_id":"…","seq":44}],
+ "cursor":44,"more":false}
+```
+
+- `changes` are the account's changes after `since`, oldest first, at most `limit` (`200` when absent, clamped to `1`–`500`):
+  `message` (stored, and still held), `removed` (drop this message) and `topic_removed` (drop every message of the topic). Applied in
+  order they leave exactly what the server holds. A message stored and removed since the cursor comes only as its `removed`, and
+  a removal may name a message the client never had: it skips it. A message of a topic after its `topic_removed` belongs to the
+  topic registered again.
+- `cursor` is what the client saves once it has applied the page. With `more: true` there are further changes: it asks again from
+  `cursor` straight away. Changes made between pages come in a later page, never twice and never missed.
+- **Topics** are the account's own on the server; the client sends no list. A topic registered since the cursor needs nothing of
+  its own: it held no messages when registered, so every message it has is numbered after that and comes in the delta. A message
+  of a topic the client's copy of the vault doesn't have means the vault changed: it fetches the vault again.
+- Each removal leaves a **tombstone** (which message or topic, and when), kept for the server's longest lifetime (`WHSP_MAX_TTL`,
+  `7 d` unless raised), after which anything it removed would have expired anyway. A cursor from before the oldest tombstone
+  kept, or past the account's newest change (another server's, or from before a server's database was replaced), is
+  `410 cursor_expired`: the client drops what it holds and starts over.
+- `since` missing or not a whole number from `0`, or `limit` not a whole number, is `400 bad_request`.
+
+On `WS /v1/account/ws`, a subscribe frame with `since` (and no `topic_ids`) follows the whole account, topics registered later
+included, in place of any topics the connection followed:
+
+```json
+{"type":"subscribe","token":"whsp_tok_…","since":42}
+```
+
+The server replays the changes after `since`, as the sync route would page them, then sends `{"type":"synced","seq":<n>}`, `n` being
+the account's newest change when the frame arrived, then streams every change as it happens, each with its `seq`: `message`,
+`removed` and `topic_removed`. Between the replay and the live events nothing is missed or sent twice. A cursor the server can't
+serve closes the connection with `1008 cursor_expired`, and so does one that runs out while it's replayed. A later frame with
+`since` replays again from it; one naming topics closes with `1008 bad_request`, as their events would come twice. After a drop,
+`1013 server_busy` included, the client reconnects with the cursor of the last change it applied.
+
+Sync answers are gzipped (`Content-Encoding: gzip`) when the request's `Accept-Encoding` takes gzip and the answer is `1 KB` or
+more; they always say `Vary: Accept-Encoding`. A browser asks for gzip and unpacks it on its own. The account socket's replay isn't
+compressed.
 
 ### Errors
 
@@ -127,7 +181,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 
 | Status | Code | When |
 | :--- | :--- | :--- |
-| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type) |
+| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), or a query parameter isn't the whole number it should be (`since`, `limit`) |
 | 400 | `bad_topic_id` | `{topicId}` isn't a topic id |
 | 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
 | 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |
@@ -150,6 +204,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 409 | `topic_taken` | Registering a topic id another account holds |
 | 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
+| 410 | `cursor_expired` | Sync: the cursor is older than the oldest tombstone kept, or newer than the account's newest change ([Sync](#sync)); start over |
 | 413 | `payload_too_large` | A body over `2 MB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
 | 429 | `rate_limited` | Too many requests from this address (§6); `Retry-After` gives the seconds to wait |
 | 500 | `server_error` | Anything unexpected; the message carries only the request id |
@@ -210,6 +265,9 @@ Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
 - Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
 - Registered topics are stored as `(topic_id, account_id, created_at_ms)`.
+- For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
+  one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
+  removed_at_ms)` for `WHSP_MAX_TTL`.
 
 ---
 
@@ -268,6 +326,7 @@ with `Retry-After`:
 | `POST /v1/topics/{topicId}` | `120` per minute |
 
 Expired messages and pairings are swept every `15 s`; each expired message is a `removed` event (§3) to whoever follows its topic.
+The same sweep prunes the tombstones older than `WHSP_MAX_TTL` (§3, Sync).
 
 ---
 

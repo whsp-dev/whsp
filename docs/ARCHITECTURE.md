@@ -18,6 +18,10 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    `ttl_seconds`, and the client's address. `priority` stays outside the ciphertext so the relay (and later the push services)
    can deliver urgent messages first; `ttl_seconds` so it knows when to remove a message. Padding sizes and hiding timing would
    cost more than they protect for alerts, so whsp doesn't; a topic whose priority or rhythm would say too much is better split.
+   For delta sync it also keeps, per account, a number for each change (each message stored or removed, each topic unregistered)
+   and, for `WHSP_MAX_TTL` after each removal, a tombstone: which message (or topic) went and when. So a deleted message leaves
+   its id, topic and time of deletion on the server for up to that long, never its ciphertext. The numbers count one account's
+   changes and are shown only to that account, never on a topic's own routes.
 5. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
    Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
    never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a

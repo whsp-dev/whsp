@@ -1,5 +1,7 @@
 package dev.whsp.core
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -34,13 +36,19 @@ data class PublishEnvelope(
 
 /**
  * A text frame the relay sends on a WebSocket (docs/PROTOCOL.md §3, Live events), told apart by its `type`: `message` (a
- * [RelayMessage], its fields beside `type`), `removed`, `synced`, `error` and `pong`. Encode and decode one with [LiveEvent.serializer], never
- * a subclass's own serializer, which leaves `type` out. A client skips a `type` it doesn't know.
+ * [RelayMessage], its fields beside `type`), `removed`, `topic_removed`, `synced`, `error` and `pong`; also a change in a [SyncPage].
+ * Encode and decode one with [LiveEvent.serializer], never a subclass's own serializer, which leaves `type` out. A client skips a
+ * `type` it doesn't know.
+ *
+ * [seq] is the change's number among its account's changes (§3, Sync), sent only to that account (by sync, history pages and an
+ * account connection that follows the account): a topic's own routes leave it out, so a topic id tells nothing about the account's
+ * other topics.
  */
 @Serializable
 sealed interface LiveEvent
 
 /** Opaque message stored and broadcast by the blind relay server; on a WebSocket it is the `message` [LiveEvent]. */
+@OptIn(ExperimentalSerializationApi::class)
 @SerialName("message")
 @Serializable
 data class RelayMessage(
@@ -50,17 +58,32 @@ data class RelayMessage(
     val ciphertext: String,
     @SerialName("created_at_ms") val createdAtMs: Long,
     val priority: Int = 3,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val seq: Long? = null,
 ) : LiveEvent
 
 /** The relay no longer holds message [id] (it expired, was deleted or was pushed out by the topic's cap): drop it wherever it's shown. */
+@OptIn(ExperimentalSerializationApi::class)
 @SerialName("removed")
 @Serializable
-data class RemovedEvent(val id: String, @SerialName("topic_id") val topicId: String) : LiveEvent
+data class RemovedEvent(val id: String, @SerialName("topic_id") val topicId: String, @EncodeDefault(EncodeDefault.Mode.NEVER) val seq: Long? = null) :
+    LiveEvent
 
-/** Every message the relay held for the topic when the subscription began has been sent; what follows is live. */
+/** (Account sync only) [topicId] left the account: every message of it is gone, so drop them all. */
+@SerialName("topic_removed")
+@Serializable
+data class TopicRemovedEvent(@SerialName("topic_id") val topicId: String, val seq: Long) : LiveEvent
+
+/**
+ * The replay is over and what follows is live: for one topic ([topicId]) when the connection follows a list of topics, or for the
+ * whole account, up to change [seq], when it follows the account.
+ */
+@OptIn(ExperimentalSerializationApi::class)
 @SerialName("synced")
 @Serializable
-data class SyncedEvent(@SerialName("topic_id") val topicId: String) : LiveEvent
+data class SyncedEvent(
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("topic_id") val topicId: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val seq: Long? = null,
+) : LiveEvent
 
 /** The relay refused or ended one topic of an account connection: [error] is a code from the Errors table, as on HTTP. */
 @SerialName("error")
@@ -76,11 +99,19 @@ data class TopicErrorEvent(@SerialName("topic_id") val topicId: String, val erro
 data object PongEvent : LiveEvent
 
 /**
- * The frame a client sends on the account connection (`WS /v1/account/ws`) to follow [topicIds], which the account of [token] must
- * hold. Each one is replayed (`message` frames, then `synced`) and then streamed live; sending a topic again replays it again.
+ * The frame a client sends on the account connection (`WS /v1/account/ws`). Without [since] it follows [topicIds], which the account
+ * of [token] must hold: each one is replayed (`message` frames, then `synced`) and then streamed live; sending a topic again replays
+ * it again. With [since] (a cursor from §3, Sync) it follows the whole account instead, topics added later included: the changes
+ * after [since] are replayed, then `synced`, then each change live, every one carrying its `seq`.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class LiveSubscribeFrame(val type: String = TYPE, val token: String, @SerialName("topic_ids") val topicIds: List<String>) {
+data class LiveSubscribeFrame(
+    val type: String = TYPE,
+    val token: String,
+    @SerialName("topic_ids") val topicIds: List<String> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val since: Long? = null,
+) {
     companion object {
         const val TYPE = "subscribe"
     }
@@ -96,6 +127,14 @@ data class LivePingFrame(val type: String = TYPE) {
         const val TYPE = "ping"
     }
 }
+
+/**
+ * One page of an account's delta (`GET /v1/account/sync`): its [changes] after the cursor it was asked for, oldest first (`message`,
+ * `removed` and `topic_removed` events, each with its `seq`), and the [cursor] to ask from next. While [more] is true there are
+ * further changes, and the next page is asked for from [cursor] straight away.
+ */
+@Serializable
+data class SyncPage(val changes: List<LiveEvent>, val cursor: Long, val more: Boolean)
 
 /** Single topic entry inside a user's client-encrypted Topic Vault. */
 @Serializable
@@ -276,5 +315,9 @@ object WhspProtocol {
     const val MAX_TTL_SECONDS: Int = 604_800
     const val MAX_TTL_CEILING_SECONDS: Int = 2_592_000
     const val MAX_CIPHERTEXT_CHARS: Int = 65_536
+
+    /** The most changes one `GET /v1/account/sync` page holds, and how many when the client doesn't say. */
+    const val MAX_SYNC_PAGE: Int = 500
+    const val DEFAULT_SYNC_PAGE: Int = 200
     const val DEFAULT_SERVER_URL: String = "https://whsp.dev"
 }

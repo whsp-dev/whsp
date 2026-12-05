@@ -25,6 +25,7 @@ import io.ktor.http.CacheControl
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Parameters
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
@@ -253,11 +254,12 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
     }
 
     webSocket("/v1/account/ws") {
-        val sink = Sink()
-        val sender = launch { forward(sink) { TopicErrorEvent(it, "unknown_topic", UNREGISTERED) } }
+        val connection = AccountConnection(Sink())
+        val sink = connection.sink
+        val sender = launch { forward(sink, relay) { TopicErrorEvent(it, "unknown_topic", UNREGISTERED) } }
         try {
             for (frame in incoming) {
-                val refusal = if (frame is Frame.Text) answer(frame.readText(), auth, relay, sink) else null
+                val refusal = if (frame is Frame.Text) answer(frame.readText(), auth, relay, connection) else null
                 if (refusal != null) {
                     close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, refusal))
                     break
@@ -276,7 +278,7 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
  * seen.
  */
 private suspend fun DefaultWebSocketServerSession.streamLive(relay: RelayStore, sink: Sink) {
-    val sender = launch { forward(sink) { null } }
+    val sender = launch { forward(sink, relay) { null } }
     try {
         for (frame in incoming) {
             if (frame is Frame.Close) break
@@ -288,18 +290,27 @@ private suspend fun DefaultWebSocketServerSession.streamLive(relay: RelayStore, 
 }
 
 /**
- * Sends each delivery as its frames (docs/PROTOCOL.md §3, Live events): a replay as its `message` frames then `synced`. A topic that
- * goes is the [goneNotice] for it, or, with none, the end of the connection (`1008 unknown_topic`). A connection whose session was
- * revoked closes with `1008 invalid_token` and sends nothing it still had waiting. One the store cut off for falling behind is closed
- * with `1013 server_busy`: the client reconnects and reloads, which loses nothing.
+ * Sends each delivery as its frames (docs/PROTOCOL.md §3, Live events): a replay as its `message` frames then `synced`, an account's
+ * replay a page at a time then `synced` with its last number. A topic that goes is the [goneNotice] for it, or, with none, the end of
+ * the connection (`1008 unknown_topic`). A connection whose session was revoked closes with `1008 invalid_token` and sends nothing
+ * it still had waiting. One the store cut off for falling behind is closed with `1013 server_busy`: the client reconnects and
+ * reloads (or, following its account, carries on from the last number it got), which loses nothing. An account replay whose cursor
+ * runs out while it's sent closes with `1008 cursor_expired`.
  */
-private suspend fun DefaultWebSocketServerSession.forward(sink: Sink, goneNotice: (String) -> LiveEvent?) {
+private suspend fun DefaultWebSocketServerSession.forward(sink: Sink, relay: RelayStore, goneNotice: (String) -> LiveEvent?) {
     for (delivery in sink.deliveries) {
         if (sink.revoked) break
         when (delivery) {
             is Delivery.Replay -> {
                 delivery.messages.forEach { send(frameOf(it)) }
-                send(frameOf(SyncedEvent(delivery.topicId)))
+                send(frameOf(SyncedEvent(topicId = delivery.topicId)))
+            }
+            is Delivery.AccountReplay -> {
+                val refusal = replay(delivery, sink, relay)
+                if (refusal != null) {
+                    close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, refusal))
+                    return
+                }
             }
             is Delivery.Event -> send(frameOf(delivery.event))
             is Delivery.TopicGone -> {
@@ -319,6 +330,28 @@ private suspend fun DefaultWebSocketServerSession.forward(sink: Sink, goneNotice
     }
 }
 
+/** Sends [replay] a page at a time, then `synced`; gives the close reason when its cursor ran out on the way. */
+private suspend fun DefaultWebSocketServerSession.replay(replay: Delivery.AccountReplay, sink: Sink, relay: RelayStore): String? {
+    var after = replay.after
+    while (!sink.revoked) {
+        val page = try {
+            relay.changes(replay.accountId, after, replay.upTo, WhspProtocol.DEFAULT_SYNC_PAGE)
+        } catch (e: ApiException) {
+            return e.code
+        }
+        page.changes.forEach { send(frameOf(it)) }
+        if (!page.more) break
+        after = page.cursor
+    }
+    if (!sink.revoked) send(frameOf(SyncedEvent(seq = replay.upTo)))
+    return null
+}
+
+/** One account connection: its queue, and whether a subscribe frame with `since` has it following the whole account. */
+private class AccountConnection(val sink: Sink) {
+    var followsAccount = false
+}
+
 private fun frameOf(event: LiveEvent): Frame = Frame.Text(whspJson.encodeToString(LiveEvent.serializer(), event))
 
 private const val UNREGISTERED = "The topic was removed from its account"
@@ -326,11 +359,13 @@ private const val UNREGISTERED = "The topic was removed from its account"
 /**
  * Handles one frame from a client on the account socket. A `ping` is answered with `pong`, after whatever the connection already has
  * waiting. A `subscribe` with a good token has each topic id it names replayed and followed, until revoking that token closes the
- * connection, and a topic it can't follow gets an `error` event. Gives the close reason for a frame that ends the connection: one
- * that is neither (`bad_request`), names too many topics (`bad_request`) or carries a token the server doesn't know
- * (`invalid_token`).
+ * connection, and a topic it can't follow gets an `error` event; with `since`, the whole account's changes after it instead. Gives
+ * the close reason for a frame that ends the connection: one that is neither (`bad_request`), names too many topics
+ * (`bad_request`), names topics on a connection that follows its account (`bad_request`), carries a token the server doesn't know
+ * (`invalid_token`) or a cursor it can't serve (`cursor_expired`).
  */
-private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, sink: Sink): String? {
+private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, connection: AccountConnection): String? {
+    val sink = connection.sink
     if (frameType(text) == LivePingFrame.TYPE) {
         sink.offer(Delivery.Event(PongEvent))
         return null
@@ -343,10 +378,23 @@ private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, s
         return "bad_request"
     }
     if (request.type != LiveSubscribeFrame.TYPE || request.topicIds.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT) return "bad_request"
+    val since = request.since
+    // A list of topics beside the whole account would send their events twice.
+    val topicsBesideAccount = since == null && connection.followsAccount
+    if (topicsBesideAccount || (since ?: 0) < 0) return "bad_request"
     val session = try {
         auth.authenticateLive(request.token, sink)
     } catch (e: ApiException) {
         return e.code
+    }
+    if (since != null) {
+        try {
+            relay.followAccount(session.accountId, sink, since)
+        } catch (e: ApiException) {
+            return e.code
+        }
+        connection.followsAccount = true
+        return null
     }
     for (topicId in request.topicIds.distinct()) {
         try {
@@ -368,6 +416,12 @@ private fun frameType(text: String): String? {
     }
     val type = (frame as? JsonObject)?.get("type") as? JsonPrimitive
     return type?.takeIf { it.isString }?.content
+}
+
+/** The query parameter [name] as a whole number; null when absent, `400 bad_request` when it isn't one. */
+private fun Parameters.wholeNumber(name: String): Int? {
+    val text = this[name] ?: return null
+    return text.toIntOrNull() ?: badRequest("bad_request", "$name must be a whole number")
 }
 
 private fun ApplicationCall.session(auth: AuthService): AuthedSession = auth.authenticate(request.headers[HttpHeaders.Authorization])
@@ -403,6 +457,17 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
             val session = call.session(auth)
             relay.unregister(session.accountId, call.topicId())
             call.respond(HttpStatusCode.NoContent)
+        }
+    }
+    // Its own route, so gzip covers this answer and no others.
+    route("/v1/account/sync") {
+        install(Gzip)
+        get {
+            val session = call.session(auth)
+            val params = call.request.queryParameters
+            val since = params["since"]?.toLongOrNull()?.takeIf { it >= 0 } ?: badRequest("bad_request", "since must be a cursor: a whole number from 0")
+            val limit = params.wholeNumber("limit") ?: WhspProtocol.DEFAULT_SYNC_PAGE
+            call.respond(relay.sync(session.accountId, since, limit))
         }
     }
     route("/v1/account/vault") {

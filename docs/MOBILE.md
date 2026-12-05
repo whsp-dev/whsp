@@ -85,12 +85,7 @@ The app can only look like the website if the website's look is written down and
 
 ## Phase S: sync and push on the server
 
-- **S1** Delta sync. Every message gets a sequence number; removals (deleted, trimmed past 200, expired) leave a tombstone kept for
-  the longest lifetime (`WHSP_MAX_TTL`), after which the message would have expired anyway. `GET /v1/account/sync?since=<cursor>`
-  returns new messages and removals for the account's topics in pages (`more` until done) and the next cursor; a cursor older than
-  the tombstones gets a named error and the client starts over. The account WebSocket takes `since` too, replays the delta, then
-  streams, and every live event carries its cursor so a client can store it. Responses are gzip-compressed. Documented in
-  PROTOCOL.md, codes in the Errors table, names checked by `ApiConventionsTest`.
+- **S1** delta sync is done: `docs/PROTOCOL.md` §3, Sync.
 - **S1b** History pages (decision 10): `GET /v1/account/messages?before=<seq>&limit=<n>`, newest first, with optional `topic` and
   `min_priority` filters, returns one page and whether there's more. A new client asks for the first page and the current cursor
   together, so it never fetches the whole history up front, and deltas carry on from that cursor.
@@ -146,5 +141,5 @@ The app can only look like the website if the website's look is written down and
 
 ## Order
 
-L1 → L2 → L3 (with L4 on the web) → S1 → S1b → S4 → the RS256 check → S2 → S3 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Phase L and
-S1 can run side by side (different files); everything in phase A waits for L3 and S1.
+L1 → L2 → L3 (with L4 on the web) → S1b → S4 → the RS256 check → S2 → S3 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Everything in
+phase A waits for L3.

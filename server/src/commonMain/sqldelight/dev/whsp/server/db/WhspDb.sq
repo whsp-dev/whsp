@@ -8,7 +8,11 @@ CREATE TABLE account (
     auth_hash BLOB NOT NULL,
     recovery_salt BLOB NOT NULL,
     recovery_hash BLOB NOT NULL,
-    created_at_ms INTEGER NOT NULL
+    created_at_ms INTEGER NOT NULL,
+    -- Delta sync (docs/PROTOCOL.md §3, Sync): the number the account's newest change took (a message stored or removed, a topic
+    -- removed), and the newest number a pruned tombstone took, below which a cursor can't be served.
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    pruned_seq INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE vault (
@@ -47,11 +51,30 @@ CREATE TABLE message (
     ciphertext TEXT NOT NULL,
     priority INTEGER NOT NULL,
     created_at_ms INTEGER NOT NULL,
-    expires_at_ms INTEGER NOT NULL
+    expires_at_ms INTEGER NOT NULL,
+    -- The topic's account, and the message's number in that account's changes (its sync_seq when stored). The defaults are only
+    -- there because ALTER TABLE needs one: every insert sets both.
+    account_id TEXT NOT NULL DEFAULT '',
+    account_seq INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX message_topic ON message(topic_id, seq);
 CREATE INDEX message_expiry ON message(expires_at_ms);
+CREATE INDEX message_account ON message(account_id, account_seq);
+
+-- A removal an account's clients learn by delta sync: message_id was deleted, pushed out by its topic's cap or expired, or, when
+-- null, the whole topic left the account. Kept for WHSP_MAX_TTL after removed_at_ms, when the message would have expired anyway;
+-- pruning one raises account.pruned_seq.
+CREATE TABLE tombstone (
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    seq INTEGER NOT NULL,
+    topic_id TEXT NOT NULL,
+    message_id TEXT,
+    removed_at_ms INTEGER NOT NULL,
+    PRIMARY KEY (account_id, seq)
+);
+
+CREATE INDEX tombstone_removed ON tombstone(removed_at_ms);
 
 -- status: pending (CLI waiting) -> approving (browser minted the CLI's token) -> approved (sealed bundle waiting for one poll).
 CREATE TABLE device_pairing (
@@ -135,7 +158,8 @@ DELETE FROM topic WHERE id = ? AND account_id = ?;
 -- message ---------------------------------------------------------------------------------------------------------------
 
 insertMessage:
-INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms, account_id, account_seq)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 messagesAfter:
 SELECT * FROM message WHERE topic_id = ? AND seq > ? AND expires_at_ms > ? ORDER BY seq;
@@ -154,10 +178,41 @@ DELETE FROM message WHERE topic_id = ? AND id = ?;
 
 -- Through message_expiry, so a sweep reads only what has expired.
 expiredMessages:
-SELECT id, topic_id FROM message WHERE expires_at_ms <= ?;
+SELECT id, topic_id, account_id FROM message WHERE expires_at_ms <= ?;
 
 deleteExpiredMessages:
 DELETE FROM message WHERE expires_at_ms <= ?;
+
+-- One page of an account's delta, through message_account: the messages it still holds numbered after :after, up to :upTo.
+syncMessages:
+SELECT * FROM message
+WHERE account_id = :accountId AND account_seq > :after AND account_seq <= :upTo AND expires_at_ms > :now
+ORDER BY account_seq
+LIMIT :limit;
+
+-- sync ------------------------------------------------------------------------------------------------------------------
+
+-- Takes the account's next change number; syncState reads it back in the same transaction.
+bumpSyncSeq:
+UPDATE account SET sync_seq = sync_seq + 1 WHERE id = ?;
+
+syncState:
+SELECT sync_seq, pruned_seq FROM account WHERE id = ?;
+
+insertTombstone:
+INSERT INTO tombstone(account_id, seq, topic_id, message_id, removed_at_ms) VALUES (?, ?, ?, ?, ?);
+
+syncTombstones:
+SELECT * FROM tombstone WHERE account_id = :accountId AND seq > :after AND seq <= :upTo ORDER BY seq LIMIT :limit;
+
+-- Before the tombstones removed before :before go, each account they belong to keeps the newest number among them.
+raisePrunedSeq:
+UPDATE account
+SET pruned_seq = max(pruned_seq, (SELECT max(seq) FROM tombstone WHERE tombstone.account_id = account.id AND removed_at_ms < :before))
+WHERE id IN (SELECT account_id FROM tombstone WHERE removed_at_ms < :before);
+
+deleteOldTombstones:
+DELETE FROM tombstone WHERE removed_at_ms < ?;
 
 -- device_pairing --------------------------------------------------------------------------------------------------------
 

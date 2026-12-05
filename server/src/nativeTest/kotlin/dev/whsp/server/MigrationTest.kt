@@ -30,9 +30,15 @@ private val V1_DATA = listOf(
     "INSERT INTO account VALUES ('acct-1', 'ada@example.com', X'00', X'01', X'02', X'03', 1000)",
     "INSERT INTO vault VALUES ('acct-1', 3, 'vault', 'pw-wrapped', 'rec-wrapped', 2000)",
     "INSERT INTO session VALUES (X'0A0B', 'acct-1', 'web', 1000, 3000)",
+    "INSERT INTO account VALUES ('acct-2', 'bob@example.com', X'00', X'01', X'02', X'03', 1000)",
     "INSERT INTO topic VALUES ('topic-1', 'acct-1', 1500)",
+    "INSERT INTO topic VALUES ('topic-2', 'acct-2', 1500)",
     "INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms) " +
         "VALUES ('msg-1', 'topic-1', 1, 'sealed', 4, 2500, 9000000000000)",
+    "INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms) " +
+        "VALUES ('msg-2', 'topic-2', 1, 'sealed-2', 3, 2600, 9000000000000)",
+    "INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms) " +
+        "VALUES ('msg-3', 'topic-1', 1, 'sealed-3', 3, 2700, 9000000000000)",
     "INSERT INTO device_pairing VALUES ('pair-1', 'ABCD-EFGH', 'whsp_pair_pub_x', 'laptop', 'approving', 'acct-1', X'0C', NULL, 1000, " +
         "9000000000000)",
 )
@@ -65,7 +71,13 @@ class MigrationTest {
             assertEquals(3, q.vaultByAccount("acct-1").executeAsOne().revision)
             assertEquals("acct-1", q.sessionByHash(byteArrayOf(0x0A, 0x0B)).executeAsOne().account_id)
             assertEquals("acct-1", q.topicOwner("topic-1").executeAsOne())
-            assertEquals(listOf("sealed"), q.messagesAfter("topic-1", 0, 0).executeAsList().map { it.ciphertext })
+            assertEquals(listOf("sealed", "sealed-3"), q.messagesAfter("topic-1", 0, 0).executeAsList().map { it.ciphertext })
+            // 2: each stored message is numbered in its account, in the order it arrived, and each account goes on from its highest.
+            val synced = q.syncMessages("acct-1", 0, Long.MAX_VALUE, 0, 10).executeAsList()
+            assertEquals(listOf("msg-1" to 1L, "msg-3" to 3L), synced.map { it.id to it.account_seq })
+            assertEquals(3, q.syncState("acct-1").executeAsOne().sync_seq)
+            assertEquals(listOf("msg-2"), q.syncMessages("acct-2", 0, Long.MAX_VALUE, 0, 10).executeAsList().map { it.id })
+            assertEquals(0, q.syncState("acct-2").executeAsOne().pruned_seq)
             assertEquals("approving", q.livePairingByCode("ABCD-EFGH", 0).executeAsOne().status)
         } finally {
             upgraded.close()
