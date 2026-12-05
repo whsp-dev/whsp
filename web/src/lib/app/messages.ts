@@ -7,7 +7,7 @@ import { TOPIC_NAME_MAX, VaultEditError, type VaultEditProblem } from './vault';
 // status, never by the server's `message`, which is for people reading logs and may change.
 
 /** What the person was doing, which decides what a key that won't open means. */
-export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair';
+export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete';
 
 /** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
 export const NEWER_VAULT =
@@ -61,9 +61,14 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'captcha_unavailable':
 			return 'The human check can’t be reached right now. Try again in a minute.';
 		case 'not_found':
+			if (doing === 'delete') return 'That message is already gone from the server.';
 			return doing === 'pair'
 				? `This code has expired or was already used: codes last 10 minutes and work once. ${NEW_CODE}`
 				: byStatus(error);
+		case 'unknown_topic':
+			return 'This topic isn’t on the server any more: it was removed, here or on another device.';
+		case 'bad_ttl':
+			return 'This server doesn’t keep messages that long. Pick a shorter time.';
 		case 'pairing_taken':
 		case 'pairing_not_minted':
 			return PAIRING_TAKEN;
@@ -76,11 +81,15 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'topic_taken':
 			return 'That topic belongs to another account. Try adding it again.';
 		case 'payload_too_large':
-			return 'Your vault is too large to save.';
-		case 'rate_limited':
+			return doing === 'send'
+				? 'This message is too large to send: keep it under about 48 KB.'
+				: 'Your vault is too large to save.';
+		case 'rate_limited': {
+			const what = doing === 'send' ? 'Too many messages sent from here.' : 'Too many attempts.';
 			return error.retryAfterSeconds === null
-				? 'Too many attempts. Wait a moment and try again.'
-				: `Too many attempts. Try again in ${waitFor(error.retryAfterSeconds)}.`;
+				? `${what} Wait a moment and try again.`
+				: `${what} Try again in ${waitFor(error.retryAfterSeconds)}.`;
+		}
 		case 'server_busy':
 			return 'The server is busy right now. Try again in a moment.';
 		case 'unreachable':

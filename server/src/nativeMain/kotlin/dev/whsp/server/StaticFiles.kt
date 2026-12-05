@@ -8,7 +8,7 @@ import kotlinx.io.readByteArray
 
 /**
  * Serves a static SvelteKit build (`adapter-static`) from [root]. A path resolves to the file itself, then `<path>.html`, then
- * `<path>/index.html`; any other page path (no extension) gets the SPA fallback `200.html`, so `/app` and `/app/pair` work.
+ * `<path>/index.html`; any other page path (no extension) gets the SPA fallback `200.html`, so `/app`, `/app/topics` and `/app/pair` work.
  * A segment that could leave [root] or name a hidden file makes the request not found.
  */
 class StaticFiles(private val root: String) {

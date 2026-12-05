@@ -1,4 +1,4 @@
-import type { EncryptedVaultRecord, Fetch } from '$lib/api/client';
+import type { EncryptedVaultRecord, Fetch, RelayMessage } from '$lib/api/client';
 import { normalizeUserCode } from '$lib/crypto';
 
 // The account, vault, topic and pairing routes of whsp-server, and publishing, in memory, behind a `fetch`: enough of the real
@@ -37,6 +37,10 @@ export class FakeWhspServer {
 	turnstileSiteKey: string | null = null;
 	/** The next this many vault saves each lose a race: another device saves first. */
 	interferingSaves = 0;
+	/** Stored messages by id, as the relay keeps them. */
+	readonly messages = new Map<string, RelayMessage>();
+	/** Every publish body, as sent. */
+	readonly published: Record<string, unknown>[] = [];
 	/** Every request, as `METHOD /path`. */
 	readonly calls: string[] = [];
 	#next = 1;
@@ -90,9 +94,33 @@ export class FakeWhspServer {
 		if (topic !== null) return this.#topic(topic[1] === 'PUT', decodeURIComponent(topic[2] ?? ''), token);
 		const publish = /^POST \/v1\/topics\/([^/]+)$/.exec(route);
 		if (publish !== null) {
-			if (!this.topics.has(decodeURIComponent(publish[1] ?? '')))
-				return refuse(404, 'unknown_topic', 'No account holds this topic');
-			return json(202, { id: `msg_${this.#next++}` });
+			const topicId = decodeURIComponent(publish[1] ?? '');
+			if (!this.topics.has(topicId)) return refuse(404, 'unknown_topic', 'No account holds this topic');
+			const ttl = typeof body.ttl_seconds === 'number' ? body.ttl_seconds : 259_200;
+			if (ttl < 3_600 || ttl > 604_800) return refuse(400, 'bad_ttl', 'ttl_seconds out of range');
+			const message = {
+				id: `msg_${this.#next++}`,
+				topic_id: topicId,
+				version: 1,
+				ciphertext: text(body.ciphertext),
+				created_at_ms: this.#now++,
+				priority: typeof body.priority === 'number' ? body.priority : 3
+			};
+			this.messages.set(message.id, message);
+			this.published.push(body);
+			return json(202, message);
+		}
+		const remove = /^DELETE \/v1\/topics\/([^/]+)\/messages\/([^/]+)$/.exec(route);
+		if (remove !== null) {
+			const account = this.#authed(token);
+			if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+			const topicId = decodeURIComponent(remove[1] ?? '');
+			if (this.topics.get(topicId) !== account.id)
+				return refuse(404, 'unknown_topic', 'This account does not hold this topic');
+			const id = decodeURIComponent(remove[2] ?? '');
+			if (this.messages.get(id)?.topic_id !== topicId) return refuse(404, 'not_found', 'Message not found');
+			this.messages.delete(id);
+			return new Response(null, { status: 204 });
 		}
 		switch (route) {
 			case 'POST /v1/auth/device/start':

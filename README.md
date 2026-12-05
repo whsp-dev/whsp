@@ -61,8 +61,9 @@ whsp sub alerts
 whsp pub alerts --title "Deploy" --tag ci "Release v1.0 is live"
 ```
 
-Every topic belongs to an account, so the CLI needs a sign-in first, which the web app's `/app` and `/app/pair` give (PLAN W4,
-W5: until they land, only the CLI's tests sign in, playing the browser).
+Every topic belongs to an account, so the CLI needs a sign-in first, which the web app approves at `/app/pair`. The web app's
+inbox at `/app` shows the same messages live as they arrive; `/app/topics` adds, mutes and removes topics, and sends a message
+to one from the browser, sealed there as `whsp pub` would.
 
 ### Web App
 
@@ -80,7 +81,7 @@ npm run fix     # Prettier and ESLint rewrite what they can
 npm run build   # static site in web/build
 ```
 
-`whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app` and `/app/pair` with
+`whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app`, `/app/topics` and `/app/pair` with
 `200.html`, which boots the app in the browser.
 
 `npm run dev` proxies `/v1` (WebSockets included) to a `whsp-server` on `http://127.0.0.1:8080`, so the app at
@@ -131,8 +132,9 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
   same time is kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app
   may add, are written back as they were. `rm` asks first unless `--yes`. A vault saved by a newer whsp is only read: topics
   list, `pub`, `sub` and `key` work, and every change asks you to update whsp.
-- **Muting** a topic (`topics mute`, or the bell in the web app) leaves it out of `sub` with no topic, on every device. Its
-  messages still arrive, and `sub <name>` still reads them. It is kept in your vault, so the server never knows.
+- **Muting** a topic (`topics mute`, or the bell in the web app) leaves it out of `sub` with no topic and out of the web app's
+  inbox, on every device. Its messages still arrive, and `sub <name>` still reads them. It is kept in your vault, so the server
+  never knows: the inbox follows muted topics too and only hides them.
 - **By name or by key:** `pub` and `sub` take a topic's name (or its topic id) from your vault, on the server you signed in to.
   `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). A key
   (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) wins over a session. Prefer the variables: a key typed on the command
@@ -149,7 +151,8 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
   can't open is skipped with a note on stderr. A dropped connection is retried.
 - **Messages are kept for a while, not forever:** the relay holds each one until its `--ttl` runs out (and a topic's newest `200`),
   whether or not it was delivered, so a device that was offline catches up when it reconnects. When it goes (expired, deleted,
-  or pushed out by newer ones) the relay tells every device following the topic.
+  or pushed out by newer ones) the relay tells every device following the topic, and the web app's inbox drops it on every
+  screen.
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 

@@ -186,7 +186,7 @@
 
 		{#if view.kind !== 'ready' && view.kind !== 'checking'}
 			<p class="text-sm text-fg-muted">
-				<a class="link-quiet" href={resolve('/app')}>Back to your topics</a>
+				<a class="link-quiet" href={resolve('/app')}>Back to your inbox</a>
 			</p>
 		{/if}
 	</div>

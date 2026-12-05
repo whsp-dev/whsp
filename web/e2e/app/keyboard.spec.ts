@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { collectBundle, expect, PASSWORD, signUp, startCliLogin, test, uniqueEmail } from './fixtures';
+import { addTopic, collectBundle, expect, PASSWORD, signUp, startCliLogin, test, uniqueEmail } from './fixtures';
 
 // The app from the keyboard alone: Tab to each control, Enter to submit or press, Escape to back out.
 
@@ -32,6 +32,9 @@ test('an account is made and a topic added muted and deleted from the keyboard',
 	await tabTo(page, page.getByRole('button', { name: 'Copy recovery key' }));
 	await tabTo(page, page.getByLabel('Type the last 6 characters of the key'));
 	await page.keyboard.type(key.slice(-6));
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+	await tabTo(page, page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Topics' }));
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
 
@@ -70,6 +73,50 @@ test('an account is made and a topic added muted and deleted from the keyboard',
 	await page.keyboard.press('Enter');
 	await expect(card).toHaveCount(0);
 	await expect(newTopic).toBeFocused();
+});
+
+test('a message is sent from a topic and deleted from the inbox by keyboard', async ({ page }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+
+	// The terminal lines show first; the arrow keys move to the other way of sending.
+	const terminal = page.getByRole('tab', { name: 'Terminal' });
+	await expect(terminal).toHaveAttribute('aria-selected', 'true');
+	await expect(page.getByLabel('Message', { exact: true })).toBeHidden();
+	await tabTo(page, terminal);
+	await page.keyboard.press('ArrowRight');
+	const browser = page.getByRole('tab', { name: 'Test from here' });
+	await expect(browser).toBeFocused();
+	await expect(browser).toHaveAttribute('aria-selected', 'true');
+	await tabTo(page, page.getByLabel('Title'), 5);
+	await page.keyboard.type('Deploy');
+	await page.keyboard.press('Tab');
+	await expect(page.getByLabel('Message', { exact: true })).toBeFocused();
+	await page.keyboard.type('first line');
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('second line');
+	// The priority and lifetime fold open from the keyboard too.
+	await page.keyboard.press('Tab');
+	const more = page.locator('summary');
+	await expect(more).toBeFocused();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Tab');
+	await expect(page.getByLabel('Priority')).toBeFocused();
+	await tabTo(page, page.getByRole('button', { name: 'Send', exact: true }), 10);
+	await page.keyboard.press('Enter');
+	await expect(page.getByLabel('Message', { exact: true })).toBeFocused();
+	await expect(page.getByLabel('Message', { exact: true })).toHaveValue('');
+
+	await tabTo(page, page.getByRole('link', { name: 'See it in your inbox' }), 10);
+	await page.keyboard.press('Enter');
+	const card = page.getByRole('article', { name: 'Deploy', exact: true });
+	await expect(card).toBeVisible();
+	expect(await card.getByTestId('message-body').innerText()).toBe('first line\nsecond line');
+
+	await tabTo(page, card.getByRole('button', { name: 'Delete message: Deploy' }));
+	await page.keyboard.press('Enter');
+	await expect(card).toHaveCount(0);
+	await expect(page.getByRole('heading', { level: 2, name: /Messages/ })).toBeFocused();
 });
 
 test('the password is shown from the keyboard after the field', async ({ page }) => {

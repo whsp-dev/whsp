@@ -1,4 +1,4 @@
-import { ApiError, type ApiClient, type AuthSession, type PairingLookup } from '$lib/api/client';
+import { ApiError, type ApiClient, type AuthSession, type PairingLookup, type RelayMessage } from '$lib/api/client';
 import {
 	decryptVault,
 	decryptVaultJson,
@@ -13,11 +13,13 @@ import {
 	normalizeUserCode,
 	isVaultEditable,
 	readVault,
+	seal,
 	sealDeviceBundle,
 	unwrapVaultDataKey,
 	wrapVaultDataKey,
 	WhspProtocol,
 	type Bytes,
+	type NotificationInput,
 	type TopicVault,
 	type VaultJson
 } from '$lib/crypto';
@@ -260,8 +262,49 @@ export class Session {
 			await this.#api.unregisterTopic(secrets.token, topicId);
 		} catch (error) {
 			// The topic is out of the vault, which is what the person asked for. One already unregistered (by another device) is fine;
-			// one that couldn't be leaves only its id on the server, whose messages expire within 7 days.
+			// one that couldn't be leaves only its id on the server, whose messages expire in their time.
 			this.#refused(error);
+		}
+	}
+
+	/**
+	 * The token, for the live connection, which carries it in its first frame (a browser can't set headers on a WebSocket); null when
+	 * not unlocked. It stays in memory like the rest.
+	 */
+	get liveToken(): string | null {
+		return this.#secrets?.token ?? null;
+	}
+
+	/** The relay refused the token on the live connection: lock, as a refusal of a request does. */
+	sessionEnded(): void {
+		this.#refused(new ApiError(401, 'invalid_token', 'The relay refused the token'));
+	}
+
+	/**
+	 * Seals [payload] here with the topic's publish key and sends only the ciphertext, which the relay keeps for [ttlSeconds]. The
+	 * message comes back on the live connection like any other.
+	 */
+	async publish(topicId: string, payload: NotificationInput, ttlSeconds: number): Promise<RelayMessage> {
+		const topic = this.vault?.topics.find((t) => t.topic_id === topicId);
+		if (topic === undefined) throw new ApiError(404, 'unknown_topic', 'No such topic in this vault');
+		const priority = payload.priority ?? 3;
+		const ciphertext = await seal(topic.public_key, { ...payload, priority, sent_at_ms: this.#now() });
+		return this.#api.publish(topicId, {
+			version: WhspProtocol.VERSION,
+			ciphertext,
+			ttl_seconds: ttlSeconds,
+			priority
+		});
+	}
+
+	/** Deletes a message from the relay; it leaves every screen when the relay says it was removed. */
+	async deleteMessage(topicId: string, messageId: string): Promise<void> {
+		const secrets = this.#requireOpen();
+		try {
+			await this.#api.deleteMessage(secrets.token, topicId, messageId);
+		} catch (error) {
+			this.#refused(error);
+			throw error;
 		}
 	}
 

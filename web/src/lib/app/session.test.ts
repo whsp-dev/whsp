@@ -8,6 +8,7 @@ import {
 	deriveMasterKeys,
 	encryptVaultJson,
 	generatePairingKeyPair,
+	open,
 	openDeviceBundle,
 	seal,
 	unwrapVaultDataKey,
@@ -640,5 +641,54 @@ describe('a vault a newer version wrote', () => {
 		expect(await refusal(session.renameTopic(id, 'pager'))).toMatchObject({ problem: 'newer_vault' });
 		expect(server.accounts.get(EMAIL)?.vault).toEqual(before);
 		expect(session.editable).toBe(false);
+	});
+});
+
+describe('messages', () => {
+	test('a message is sealed here and the relay gets only ciphertext with the priority and lifetime', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const topic = session.vault?.topics[0];
+		if (topic === undefined) throw new Error('no topic');
+		const stored = await session.publish(topic.topic_id, { title: 'Disk', body: 'nearly full', priority: 4 }, 3_600);
+		expect(stored.topic_id).toBe(topic.topic_id);
+		const sent = server.published[0] ?? {};
+		expect(Object.keys(sent).sort()).toEqual(['ciphertext', 'priority', 'ttl_seconds', 'version']);
+		expect(sent).toMatchObject({ version: 1, priority: 4, ttl_seconds: 3_600 });
+		expect(JSON.stringify(sent)).not.toContain('nearly full');
+		const opened = await open(topic.private_key, topic.topic_id, String(sent.ciphertext));
+		expect(opened).toMatchObject({ title: 'Disk', body: 'nearly full', priority: 4 });
+		expect(opened.sent_at_ms).not.toBeNull();
+	});
+
+	test('a lifetime the server does not keep is refused with bad_ttl', async () => {
+		const { session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		expect(await refusal(session.publish(id, { body: 'hi' }, 30 * 86_400))).toMatchObject({ code: 'bad_ttl' });
+	});
+
+	test('deleting a message uses the session and a revoked token locks the app', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		const stored = await session.publish(id, { body: 'hi' }, 3_600);
+		await session.deleteMessage(id, stored.id);
+		expect(server.messages.size).toBe(0);
+		expect(await refusal(session.deleteMessage(id, stored.id))).toMatchObject({ code: 'not_found' });
+
+		server.revokeSessions(EMAIL);
+		expect(await refusal(session.deleteMessage(id, stored.id))).toMatchObject({ code: 'invalid_token' });
+		expect(session.status).toBe('locked');
+		expect(session.expired).toBe(true);
+	});
+
+	test('the live connection ending the session locks it like a refused request', async () => {
+		const { session } = await signedUp();
+		expect(session.liveToken).not.toBeNull();
+		session.sessionEnded();
+		expect(session.status).toBe('locked');
+		expect(session.expired).toBe(true);
+		expect(session.liveToken).toBeNull();
 	});
 });

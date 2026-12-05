@@ -237,7 +237,7 @@ If a pairing expires after `mint-token` but before the CLI collects its bundle, 
 | `WHSP_DATA_DIR` | `data` | Directory holding `whsp.db` (SQLite) |
 | `WHSP_ALLOW_SIGNUP` | `true` | `false` closes sign-up (create your own account first on a private server) |
 | `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET` | unset | Require a Cloudflare Turnstile pass on sign-up (set both or neither) |
-| `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/pair`) |
+| `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/topics`, `/app/pair`) |
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
 | `WHSP_MAX_TTL` | `7d` | The longest `ttl_seconds` a publisher may ask for, in hours or days (`336h`, `14d`), from `7d` to `30d`. Longer is `400 bad_ttl` |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |

@@ -1,4 +1,6 @@
 import { ApiClient } from '$lib/api/client';
+import { Inbox } from './inbox.svelte';
+import { browserConnect, liveUrl } from './live';
 import { localEmailMemory, Session } from './session.svelte';
 
 /** The client for the origin the app was served from. */
@@ -6,3 +8,12 @@ export const api = new ApiClient();
 
 /** The page's one session, made when /app first loads; a reload makes a new one, locked if an email is remembered. */
 export const session = new Session({ api, remembered: localEmailMemory() });
+
+/**
+ * The page's live inbox, on the origin the app was served from. The app's layout starts it when the session unlocks and stops it
+ * when it locks, so moving between pages keeps one connection.
+ */
+export const inbox = new Inbox({
+	connect: (handlers) => browserConnect(liveUrl(new URL(location.href)))(handlers),
+	onSessionEnded: () => session.sessionEnded()
+});

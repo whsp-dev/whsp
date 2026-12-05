@@ -1,6 +1,22 @@
 import type { Page } from '@playwright/test';
-import { generatePairingKeyPair } from '../../src/lib/crypto';
-import { addTopic, axe, expect, PASSWORD, signUp, startCliLogin, test, topic, unlock, upgradeVault } from './fixtures';
+import { generatePairingKeyPair, seal } from '../../src/lib/crypto';
+import {
+	addTopic,
+	controlLiveSocket,
+	axe,
+	expect,
+	openInbox,
+	openSendForm,
+	openTopics,
+	PASSWORD,
+	signUp,
+	startCliLogin,
+	test,
+	topic,
+	topicKeys,
+	unlock,
+	upgradeVault
+} from './fixtures';
 
 // axe (WCAG 2.2 AA) on every /app page and state, in the dark theme and paper light. Each page has one main and one h1.
 
@@ -55,6 +71,7 @@ test('the recovery key step the topics and the lock screen have no axe violation
 
 test('topics with a revealed secret and the delete dialog have no axe violations', async ({ page }) => {
 	await signUp(page);
+	await openTopics(page);
 	await check(page, 'no topics');
 	await addTopic(page, 'backups');
 	await topic(page, 'backups').getByRole('button', { name: 'Mute backups' }).click();
@@ -111,4 +128,57 @@ test('the pairing page has no axe violations in any state', async ({ page, reque
 	await page.getByRole('button', { name: 'Unlock' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Don’t approve this sign-in' })).toBeVisible();
 	await check(page, 'pairing key mismatch');
+});
+
+test('the inbox empty with messages and reconnecting and a topic’s send form have no axe violations', async ({
+	page,
+	request
+}) => {
+	const live = await controlLiveSocket(page);
+
+	await signUp(page);
+	await expect(page.getByTestId('inbox-empty')).toBeVisible();
+	await check(page, 'inbox without topics');
+
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+	await check(page, 'inbox without messages');
+
+	for (const [priority, title] of [
+		[5, 'Disk full'],
+		[3, 'Backup done'],
+		[1, 'Weekly report']
+	] as const) {
+		const response = await request.post(`/v1/topics/${keys.topicId}`, {
+			data: {
+				version: 1,
+				ciphertext: await seal(keys.publishKey, {
+					title,
+					body: 'nas-01\nsee the log',
+					priority,
+					tags: ['nas'],
+					click_url: 'https://example.com/log',
+					actions: [{ label: 'Open', url: 'javascript:void(0)' }]
+				}),
+				ttl_seconds: 3_600,
+				priority
+			}
+		});
+		expect(response.status()).toBe(202);
+	}
+	await expect(page.getByTestId('message')).toHaveCount(3);
+	await check(page, 'inbox with messages');
+
+	await live.drop();
+	await expect(page.getByTestId('live-status')).toHaveText('Reconnecting…');
+	await check(page, 'inbox reconnecting');
+
+	const form = await openSendForm(page, 'alerts');
+	await form.locator('summary').click();
+	await form.getByLabel('Message', { exact: true }).fill('hello');
+	await form.getByRole('button', { name: 'Send', exact: true }).click();
+	await expect(form.getByRole('status')).toContainText('and sent');
+	await check(page, 'a topic with its send form open');
 });

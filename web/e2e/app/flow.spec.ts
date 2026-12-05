@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { deriveTopicIdFromPublic, open, seal } from '../../src/lib/crypto';
 import {
 	addTopic,
+	openTopics,
 	confirmRecoveryKey,
 	expect,
 	PASSWORD,
@@ -49,6 +50,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 
 	await signOut(page);
 	await signIn(page, email, PASSWORD);
+	await openTopics(page);
 	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
 
 	await signOut(page);
@@ -63,6 +65,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	await expect(page.getByRole('heading', { level: 1, name: 'Save your new recovery key' })).toBeVisible();
 	const newRecoveryKey = await confirmRecoveryKey(page);
 	expect(newRecoveryKey).not.toBe(recoveryKey);
+	await openTopics(page);
 	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
 
 	await signOut(page);
@@ -70,6 +73,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	await expect(page.getByRole('alert')).toHaveText('That email and password don’t match an account.');
 	await page.getByLabel('Password', { exact: true }).fill(NEW_PASSWORD);
 	await page.getByRole('button', { name: 'Sign in' }).click();
+	await openTopics(page);
 	await expect(topic(page, 'alerts').getByTestId('publish-key')).toHaveText(publishKey);
 	expect(errors).toEqual([]);
 });
@@ -90,6 +94,7 @@ test('a reload locks the vault and nothing secret is left in storage', async ({ 
 	await expect(page.getByTestId('locked-email')).toHaveText(email);
 	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Unlock' }).click();
+	await openTopics(page);
 	await expect(topic(page, 'deploys')).toBeVisible();
 
 	await signOut(page);

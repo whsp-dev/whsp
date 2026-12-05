@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Page, type WebSocketRoute } from '@playwright/test';
 import {
 	decryptVaultJson,
 	deriveMasterKeys,
+	deriveTopicIdFromPublic,
 	generatePairingKeyPair,
 	openDeviceBundle,
 	unwrapVaultDataKey,
@@ -53,11 +54,11 @@ export async function confirmRecoveryKey(page: Page): Promise<string> {
 	expect(key).toMatch(/^whsp_rec_[A-Za-z0-9_-]{43}$/);
 	await page.getByLabel('Type the last 6 characters of the key').fill(key.slice(-6));
 	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
 	return key;
 }
 
-/** A new account, signed in and on its topics, and its recovery key. */
+/** A new account, signed in and on its inbox, and its recovery key. */
 export async function signUp(page: Page, email = uniqueEmail()): Promise<{ email: string; recoveryKey: string }> {
 	await page.goto('/app/sign-up');
 	await page.getByLabel('Email').fill(email);
@@ -73,7 +74,24 @@ export async function signIn(page: Page, email: string, password: string): Promi
 	await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
+/** Goes to the topics page through the app's own navigation: a page load would lock the vault. */
+export async function openTopics(page: Page): Promise<void> {
+	const heading = page.getByRole('heading', { level: 1, name: 'Topics' });
+	if (await heading.isVisible()) return;
+	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Topics' }).click();
+	await expect(heading).toBeVisible();
+}
+
+/** Goes to the inbox the same way. */
+export async function openInbox(page: Page): Promise<void> {
+	const heading = page.getByRole('heading', { level: 1, name: 'Inbox' });
+	if (await heading.isVisible()) return;
+	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Inbox' }).click();
+	await expect(heading).toBeVisible();
+}
+
 export async function addTopic(page: Page, name: string): Promise<void> {
+	await openTopics(page);
 	await page.getByLabel('New topic').fill(name);
 	await page.getByRole('button', { name: 'Add topic' }).click();
 	await expect(topic(page, name)).toBeVisible();
@@ -151,10 +169,69 @@ export async function upgradeVault(request: APIRequestContext, email: string): P
 	await request.post('/v1/auth/logout', { headers });
 }
 
-/** From the lock screen a reload leaves: types the password and waits for the topics. */
-export async function unlock(page: Page): Promise<void> {
+/** A token for [email]'s account, as another device of its own would hold: for what a test does outside the page. */
+export async function accountToken(request: APIRequestContext, email: string): Promise<string> {
+	const master = await deriveMasterKeys(email, PASSWORD);
+	const login = await request.post('/v1/auth/login', { data: { email, auth_key: master.authKey } });
+	expect(login.status()).toBe(200);
+	return ((await login.json()) as { token: string }).token;
+}
+
+/** A topic's publish key and id, read off its card on the topics page. */
+export async function topicKeys(page: Page, name: string): Promise<{ publishKey: string; topicId: string }> {
+	await openTopics(page);
+	const publishKey = (await topic(page, name).getByTestId('publish-key').innerText()).trim();
+	return { publishKey, topicId: await deriveTopicIdFromPublic(publishKey) };
+}
+
+/** Opens the send form on [name]'s card on the topics page, and returns the form. */
+export async function openSendForm(page: Page, name: string) {
+	await openTopics(page);
+	const card = topic(page, name);
+	await card.getByRole('tab', { name: 'Test from here' }).click();
+	const form = card.getByRole('form', { name: `Send a message to ${name}` });
+	await expect(form.getByLabel('Message', { exact: true })).toBeVisible();
+	return form;
+}
+
+/** The inbox's card for the message titled (or, untitled, starting) [label]. */
+export function inboxMessage(page: Page, label: string) {
+	return page.getByRole('article', { name: label, exact: true });
+}
+
+/** From the lock screen a reload leaves: types the password, waits for the inbox it lands on, then opens [then]. */
+export async function unlock(page: Page, then: 'topics' | 'inbox' = 'topics'): Promise<void> {
 	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
 	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Unlock' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+	if (then === 'topics') await openTopics(page);
+}
+
+/** The page's live socket, routed through Playwright so a test can drop it and keep it from coming back until [restore]. */
+export interface LiveSocketControl {
+	drop(): Promise<void>;
+	restore(): void;
+}
+
+export async function controlLiveSocket(page: Page): Promise<LiveSocketControl> {
+	let online = true;
+	let current: WebSocketRoute | null = null;
+	await page.routeWebSocket(/\/v1\/account\/ws$/, async (ws) => {
+		if (!online) {
+			await ws.close({ code: 1011, reason: 'offline' });
+			return;
+		}
+		current = ws;
+		ws.connectToServer();
+	});
+	return {
+		async drop() {
+			online = false;
+			await current?.close({ code: 1011, reason: 'dropped' });
+		},
+		restore() {
+			online = true;
+		}
+	};
 }

@@ -4,10 +4,12 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import Send from '@lucide/svelte/icons/send';
 	import Terminal from '@lucide/svelte/icons/terminal';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { tick } from 'svelte';
+	import { Tabs } from 'bits-ui';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -18,14 +20,16 @@
 	import CopyButton from './CopyButton.svelte';
 	import FormAlert from './FormAlert.svelte';
 	import KeyField from './KeyField.svelte';
+	import SendForm from './SendForm.svelte';
 
-	// One topic: what a publisher needs (the topic id, the publish key and a `whsp pub` line), the secret key behind a reveal, and
-	// mute, rename and delete. A vault a newer whsp wrote is only read here, so those three are off for it ([Session.editable]).
+	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
+	// a test from this browser), the secret key behind a reveal, and mute, rename and delete. A vault a newer whsp wrote is only read here, so those three are off for it ([Session.editable]).
 	let { topic, session, ondeleted }: { topic: VaultTopic; session: Session; ondeleted: () => void } = $props();
 
 	let renaming = $state(false);
 	let newName = $state('');
 	let revealed = $state(false);
+	let sendWay = $state<'terminal' | 'browser'>('terminal');
 	let confirming = $state(false);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
@@ -35,6 +39,8 @@
 	const message = $derived(`Hello from ${topic.name}`);
 	const snippet = $derived(`export WHSP_PUB_KEY=${topic.public_key}\nwhsp pub "${message}"`);
 	const secretId = $derived(`secret-${topic.topic_id}`);
+	const tab =
+		'flex items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 text-fg-muted outline-none hover:text-fg focus-visible:ring-1 focus-visible:ring-phosphor focus-visible:ring-inset data-[state=active]:border-phosphor data-[state=active]:text-fg';
 	const added = $derived(
 		new Date(topic.created_at_ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 	);
@@ -226,20 +232,39 @@
 			/>
 		</dd>
 
-		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Send</dt>
+		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
+			Send <span class="block font-sans tracking-normal normal-case">from a script, or a test from here</span>
+		</dt>
 		<dd class="min-w-0">
-			<div class="border border-hairline bg-canvas">
-				<div class="flex items-center justify-between border-b border-dashed border-hairline pl-3 text-fg-muted">
-					<span aria-hidden="true">sh</span>
-					<CopyButton value={snippet} label={`Copy the whsp pub lines for ${topic.name}`} attached />
+			<!-- Two ways to send, one at a time: the terminal by default, the browser form only when asked for. -->
+			<Tabs.Root bind:value={sendWay} class="border border-hairline bg-canvas">
+				<div class="flex items-stretch justify-between border-b border-dashed border-hairline">
+					<Tabs.List class="flex" aria-label={`Ways to send to ${topic.name}`}>
+						<Tabs.Trigger value="terminal" class={tab}>
+							<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+							Terminal
+						</Tabs.Trigger>
+						<Tabs.Trigger value="browser" class={tab}>
+							<Send class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+							Test from here
+						</Tabs.Trigger>
+					</Tabs.List>
+					{#if sendWay === 'terminal'}
+						<CopyButton value={snippet} label={`Copy the whsp pub lines for ${topic.name}`} attached />
+					{/if}
 				</div>
-				<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
-						><span class="text-fg-muted" aria-hidden="true">$ </span>export WHSP_PUB_KEY=<span class="text-phosphor"
-							>{topic.public_key}</span
-						>
+				<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
+					<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
+							><span class="text-fg-muted" aria-hidden="true">$ </span>export WHSP_PUB_KEY=<span class="text-phosphor"
+								>{topic.public_key}</span
+							>
 <span class="text-fg-muted" aria-hidden="true">$ </span>whsp pub "{message}"</code
-					></pre>
-			</div>
+						></pre>
+				</Tabs.Content>
+				<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
+					<SendForm {session} {topic} />
+				</Tabs.Content>
+			</Tabs.Root>
 		</dd>
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">Secret key</dt>

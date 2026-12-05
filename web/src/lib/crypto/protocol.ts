@@ -11,5 +11,9 @@ export const WhspProtocol = {
 	PAIR_PUB_PREFIX: 'whsp_pair_pub_',
 	PAIR_SEC_PREFIX: 'whsp_pair_sec_',
 	TOKEN_PREFIX: 'whsp_tok_',
-	PBKDF2_ITERATIONS: 600_000
+	PBKDF2_ITERATIONS: 600_000,
+	/** How long the relay keeps a message: an hour at least, three days unless the sender says, seven at most unless raised. */
+	MIN_TTL_SECONDS: 3_600,
+	DEFAULT_TTL_SECONDS: 259_200,
+	MAX_TTL_SECONDS: 604_800
 } as const;

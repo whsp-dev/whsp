@@ -69,6 +69,24 @@ export interface MintedCliToken {
 	pairing_id: string;
 }
 
+/** What a publisher sends to `POST /v1/topics/{topicId}`: the sealed payload, and the two fields the relay reads. */
+export interface PublishEnvelope {
+	version: number;
+	ciphertext: string;
+	ttl_seconds: number;
+	priority: number;
+}
+
+/** A message as the relay stores and sends it: its ciphertext, and what the relay itself knows of it. */
+export interface RelayMessage {
+	id: string;
+	topic_id: string;
+	version: number;
+	ciphertext: string;
+	created_at_ms: number;
+	priority: number;
+}
+
 /**
  * A refusal, by its stable `code` (the Errors table in docs/PROTOCOL.md): callers decide on `code` and `status`, never on
  * `message`. Two codes are the client's own and never come from a server: `unreachable` (status 0: no answer at all) and
@@ -190,6 +208,20 @@ export class ApiClient {
 		await this.request('DELETE', `/v1/account/topics/${encodeURIComponent(topicId)}`, null, token);
 	}
 
+	/** Publishes a sealed message; anyone with a topic's publish key may, so no token. The relay answers with what it stored. */
+	async publish(topicId: string, envelope: PublishEnvelope): Promise<RelayMessage> {
+		return this.call('POST', `/v1/topics/${encodeURIComponent(topicId)}`, envelope, null, relayMessage);
+	}
+
+	/**
+	 * Deletes a stored message from a topic the account holds; `404 not_found` when the relay no longer has it. Every open connection
+	 * following the topic hears of it as a `removed` event, this one included.
+	 */
+	async deleteMessage(token: string, topicId: string, messageId: string): Promise<void> {
+		const path = `/v1/topics/${encodeURIComponent(topicId)}/messages/${encodeURIComponent(messageId)}`;
+		await this.request('DELETE', path, null, token);
+	}
+
 	private async call<T>(
 		method: string,
 		path: string,
@@ -244,16 +276,16 @@ async function refusal(response: Response, requestId: string | null): Promise<Ap
 
 // ---- Decoding: the fields a route promises, with their types, or `bad_response` ----
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 class Malformed extends Error {}
 
-function obj(value: unknown): Json {
+export function obj(value: unknown): Json {
 	if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Malformed('expected an object');
 	return value as Json;
 }
 
-function str(o: Json, key: string): string {
+export function str(o: Json, key: string): string {
 	const value = o[key];
 	if (typeof value !== 'string') throw new Malformed(`expected a string for ${key}`);
 	return value;
@@ -283,6 +315,18 @@ function vaultRecord(o: Json): EncryptedVaultRecord {
 		password_wrapped_key: str(o, 'password_wrapped_key'),
 		recovery_wrapped_key: str(o, 'recovery_wrapped_key'),
 		updated_at_ms: num(o, 'updated_at_ms')
+	};
+}
+
+/** A relay message, from an HTTP answer or a `message` event (docs/PROTOCOL.md §3). */
+export function relayMessage(o: Json): RelayMessage {
+	return {
+		id: str(o, 'id'),
+		topic_id: str(o, 'topic_id'),
+		version: num(o, 'version'),
+		ciphertext: str(o, 'ciphertext'),
+		created_at_ms: num(o, 'created_at_ms'),
+		priority: num(o, 'priority')
 	};
 }
 

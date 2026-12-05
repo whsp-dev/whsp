@@ -8,8 +8,9 @@ commit as the work; `git log` is the record of what's finished.
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
 pairing, static serving, topics registered to accounts), the CLI (`login`, `logout`, `whoami`, `topics`, and `pub` and `sub`
 by name or by one topic's key), lint and test tooling, the `web` scaffold and its WebCrypto port of the crypto (tested in Node,
-Chromium and WebKit), `/app`'s accounts, recovery and topics, and `/app/pair`, which approves `whsp login` (tested end to end
-with the real CLI).
+Chromium and WebKit), `/app`'s accounts, recovery and topics, `/app/pair`, which approves `whsp login` (tested end to end
+with the real CLI), and the live inbox (typed live events with removals pushed by the server, one account socket, lifetimes of
+1 h to 7 d).
 
 ### API: settle what clients read, before they're written
 
@@ -19,8 +20,10 @@ with the real CLI).
 ### Web
 
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
-- [ ] **W4** `/app`, the rest: the live stream of a vault's topics (leaving muted ones out), desktop notifications, a test alert,
-  key rotation and `⌘K` (accounts, recovery, topics registered to the account and muting are done).
+- [ ] **W6** The inbox opens every stored message (up to `200` per topic, `100` topics) on each load and reconnect: measure it on
+  a slow phone and, if it drags, open what's on screen first.
+- [ ] **W7** A dead connection the server never closed (a laptop waking, a proxy dropping it quietly) looks live in the browser,
+  which can't see WebSocket pings: a client heartbeat, or reconnect when the tab becomes visible after a while.
 
 ### Release readiness
 
@@ -47,5 +50,7 @@ with the real CLI).
 - **M1** Mobile (v1.1): Compose Multiplatform + `compose-unstyled`, iOS Notification Service Extension linking `core`.
 - **M2** Push wake-ups through APNs and FCM carrying only ciphertext.
 - **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic.
+- **N1** Notifications through web push, replacing in-tab desktop notifications; then key rotation for a topic and a `⌘K`
+  command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
   else's phone that should get only that topic.

@@ -1,0 +1,319 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { APIRequestContext } from '@playwright/test';
+import { seal, type NotificationInput } from '../../src/lib/crypto';
+import { APP_URL } from '../ports';
+import {
+	accountToken,
+	addTopic,
+	controlLiveSocket,
+	expect,
+	inboxMessage,
+	openInbox,
+	openSendForm,
+	PASSWORD,
+	signUp,
+	test,
+	topicKeys,
+	unlock
+} from './fixtures';
+import { buildCli, CLI_RUNS_HERE, runCli, startCli } from './whsp-cli';
+
+// The live inbox against the real whsp-server: what arrives shows up without a reload, and what the relay removes (a delete in
+// any tab, a message pushed out by the topic's cap, one deleted while the connection was down) leaves every screen.
+
+/** What a script holding only the publish key does: seal here, post to the relay. [from] is the client address it posts as. */
+async function publish(
+	request: APIRequestContext,
+	keys: { publishKey: string; topicId: string },
+	payload: NotificationInput,
+	from?: string
+) {
+	const response = await request.post(`/v1/topics/${keys.topicId}`, {
+		data: {
+			version: 1,
+			ciphertext: await seal(keys.publishKey, payload),
+			ttl_seconds: 3_600,
+			priority: payload.priority ?? 3
+		},
+		headers: from === undefined ? undefined : { 'x-forwarded-for': from }
+	});
+	expect(response.status()).toBe(202);
+	return (await response.json()) as { id: string };
+}
+
+test('a message sent from a topic appears live and a delete in one tab removes it from another', async ({ page }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await openInbox(page);
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+	await expect(page.getByTestId('inbox-empty')).toContainText('No messages');
+
+	const other = await page.context().newPage();
+	try {
+		await other.goto('/app');
+		await unlock(other, 'inbox');
+
+		const form = await openSendForm(page, 'alerts');
+		await form.getByLabel('Title').fill('Backup');
+		await form.getByLabel('Message', { exact: true }).fill('nas-01 finished\nin 4 min, 12 GB');
+		await expect(form.locator('summary')).toHaveText('Priority default · kept 3 days');
+		await form.locator('summary').click();
+		await form.getByLabel('Priority').selectOption({ label: '4 · high' });
+		await form.getByLabel('Keep for').selectOption({ label: '1 hour' });
+		await expect(form.locator('summary')).toHaveText('Priority high · kept 1 hour');
+		const button = form.locator('button[type=submit]');
+		await button.click();
+		// It says what it's doing, then that it's done, then is ready again.
+		await expect(button).toHaveText('Sending…');
+		await expect(button).toHaveText('Sent');
+		await expect(form.getByRole('status')).toContainText('Sealed in this browser and sent.');
+		await expect(button).toHaveText('Send');
+		await form.getByRole('link', { name: 'See it in your inbox' }).click();
+		await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+
+		for (const tab of [page, other]) {
+			const card = inboxMessage(tab, 'Backup');
+			await expect(card).toBeVisible();
+			// Text, line break kept, never HTML.
+			expect(await card.getByTestId('message-body').innerText()).toBe('nas-01 finished\nin 4 min, 12 GB');
+			await expect(card.getByTestId('message-topic')).toHaveText('alerts');
+			await expect(card.getByTestId('message-priority')).toHaveText('high');
+		}
+
+		await inboxMessage(other, 'Backup').getByRole('button', { name: 'Delete message: Backup' }).click();
+		for (const tab of [other, page]) await expect(inboxMessage(tab, 'Backup')).toHaveCount(0);
+		await expect(other.getByRole('heading', { level: 2, name: /Messages/ })).toBeFocused();
+	} finally {
+		await other.close();
+	}
+});
+
+test('an inbox with no topics sends you to the new topic field', async ({ page }) => {
+	await signUp(page);
+	await expect(page.getByTestId('inbox-empty')).toBeVisible();
+	await page.getByRole('link', { name: 'Add a topic' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible();
+	await expect(page.getByLabel('New topic')).toBeFocused();
+});
+
+test('the inbox link counts what arrived while you were elsewhere until you open it', async ({ page, request }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await publish(request, keys, { body: 'stored before' });
+	await openInbox(page);
+	await expect(inboxMessage(page, 'stored before')).toBeVisible();
+	const badge = page.getByTestId('inbox-badge');
+	await expect(badge).toHaveCount(0);
+
+	// Sent from the topics page: the inbox isn't open, so its link says so.
+	const form = await openSendForm(page, 'alerts');
+	await form.getByLabel('Message', { exact: true }).fill('new one');
+	await form.locator('button[type=submit]').click();
+	await expect(badge).toHaveText('1 new');
+	await publish(request, keys, { body: 'another' });
+	await expect(badge).toHaveText('2 new');
+	await expect(page.getByRole('link', { name: 'Inbox 2 new' })).toBeVisible();
+
+	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: /Inbox/ }).click();
+	await expect(inboxMessage(page, 'another')).toBeVisible();
+	await expect(badge).toHaveCount(0);
+	// While it's open, what arrives is read as it comes.
+	await publish(request, keys, { body: 'while looking' });
+	await expect(inboxMessage(page, 'while looking')).toBeVisible();
+	await expect(badge).toHaveCount(0);
+});
+
+test('links in a message open only http and https and the rest is shown as text', async ({ page, request }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	await publish(request, keys, {
+		title: 'Links',
+		body: '<b>not bold</b> <img src=x onerror=alert(1)>',
+		tags: ['ci', 'nas'],
+		click_url: 'javascript:alert(1)',
+		actions: [
+			{ label: 'Logs', url: 'https://ci.example.com/build/1' },
+			{ label: 'Trap', url: 'data:text/html,<script>alert(1)</script>' }
+		]
+	});
+	const card = inboxMessage(page, 'Links');
+	await expect(card).toBeVisible();
+	await expect(card.getByTestId('message-body')).toHaveText('<b>not bold</b> <img src=x onerror=alert(1)>');
+	await expect(card.locator('b, img')).toHaveCount(0);
+	await expect(card.getByRole('listitem')).toHaveText(['#ci', '#nas']);
+
+	const links = card.getByRole('link');
+	await expect(links).toHaveCount(1);
+	await expect(links.first()).toHaveAttribute('href', 'https://ci.example.com/build/1');
+	await expect(links.first()).toHaveAttribute('rel', 'noopener noreferrer');
+	await expect(links.first()).toHaveAttribute('target', '_blank');
+	await expect(card.getByTestId('unsafe-link')).toHaveText(['javascript:alert(1)', /Trap: data:text\/html/]);
+});
+
+test('a message pushed out by the topic cap leaves the inbox', async ({ page, request, isMobile, browserName }) => {
+	test.skip(
+		isMobile || browserName !== 'chromium',
+		'The relay pushes the message out; one browser is enough to see it go'
+	);
+	test.setTimeout(120_000);
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	await publish(request, keys, { body: 'the oldest' });
+	await expect(inboxMessage(page, 'the oldest')).toBeVisible();
+
+	// 200 more fill the topic's cap and push the oldest out. Each posts as its own address: publishing is limited per address.
+	for (let i = 0; i < 200; i++)
+		await publish(request, keys, { body: `n${i}` }, `10.200.${Math.floor(i / 250)}.${(i % 250) + 1}`);
+	await expect(page.getByTestId('message-count')).toHaveText('200');
+	await page.getByRole('button', { name: /Show older/ }).click();
+	await expect(page.getByTestId('message')).toHaveCount(200);
+	await expect(inboxMessage(page, 'n0')).toBeVisible();
+	await expect(inboxMessage(page, 'the oldest')).toHaveCount(0);
+});
+
+test('a dropped connection says it is reconnecting then reloads what changed meanwhile', async ({ page, request }) => {
+	const live = await controlLiveSocket(page);
+
+	const { email } = await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	const doomed = await publish(request, keys, { body: 'deleted while offline' });
+	await publish(request, keys, { body: 'kept' });
+	await expect(inboxMessage(page, 'deleted while offline')).toBeVisible();
+
+	await live.drop();
+	await expect(page.getByTestId('live-status')).toHaveText('Reconnecting…');
+	await expect(page.getByText('The connection dropped.')).toBeVisible();
+
+	const token = await accountToken(request, email);
+	const deleted = await request.delete(`/v1/topics/${keys.topicId}/messages/${doomed.id}`, {
+		headers: { authorization: `Bearer ${token}` }
+	});
+	expect(deleted.status()).toBe(204);
+	await publish(request, keys, { body: 'sent while offline' });
+	// Nothing changes on screen while it's down: no flicker, and nothing decided here.
+	await expect(inboxMessage(page, 'deleted while offline')).toBeVisible();
+
+	live.restore();
+	await page.getByRole('button', { name: 'Retry now' }).click();
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+	await expect(inboxMessage(page, 'sent while offline')).toBeVisible();
+	await expect(inboxMessage(page, 'kept')).toBeVisible();
+	await expect(inboxMessage(page, 'deleted while offline')).toHaveCount(0);
+});
+
+test('muted topics are left out and the filter shows one topic', async ({ page, request }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await addTopic(page, 'backups');
+	const alerts = await topicKeys(page, 'alerts');
+	const backups = await topicKeys(page, 'backups');
+	await publish(request, alerts, { body: 'from alerts' });
+	await publish(request, backups, { body: 'from backups' });
+	await openInbox(page);
+	await expect(page.getByTestId('message-count')).toHaveText('2');
+	await expect(page.getByTestId('cli-read').locator('code')).toHaveText('$ whsp sub');
+
+	await page.getByLabel('Filter by topic').selectOption({ label: 'backups' });
+	await expect(page.getByTestId('message')).toHaveCount(1);
+	await expect(page.getByTestId('cli-read').locator('code')).toHaveText('$ whsp sub backups');
+	await expect(inboxMessage(page, 'from backups')).toBeVisible();
+
+	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Topics' }).click();
+	await page.getByRole('button', { name: 'Mute backups' }).click();
+	await expect(page.getByRole('button', { name: 'Mute backups' })).toHaveAttribute('aria-pressed', 'true');
+	await openInbox(page);
+	await expect(page.getByTestId('message')).toHaveCount(1);
+	await expect(inboxMessage(page, 'from alerts')).toBeVisible();
+});
+
+test('the inbox fits a phone screen without sideways scrolling', async ({ page, request, isMobile }) => {
+	test.skip(!isMobile, 'The phone project checks the narrow layout');
+	await signUp(page);
+	await addTopic(page, 'a-topic-with-a-rather-long-name-for-a-phone');
+	const keys = await topicKeys(page, 'a-topic-with-a-rather-long-name-for-a-phone');
+	await openInbox(page);
+	await publish(request, keys, {
+		title: 'A title long enough to wrap across more than one line on a phone screen',
+		body: `one-unbroken-word-${'x'.repeat(200)}`,
+		click_url: `https://example.com/${'path/'.repeat(40)}`,
+		tags: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+	});
+	await expect(page.getByTestId('message')).toHaveCount(1);
+	const overflow = () =>
+		page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+	expect(await overflow(), 'inbox').toBeLessThanOrEqual(0);
+	const form = await openSendForm(page, 'a-topic-with-a-rather-long-name-for-a-phone');
+	await form.locator('summary').click();
+	expect(await overflow(), 'topic with its send form').toBeLessThanOrEqual(0);
+});
+
+test.describe('with the real cli', () => {
+	test.skip(
+		({ browserName, isMobile }) => browserName !== 'chromium' || isMobile,
+		'The CLI does not depend on the browser: desktop Chromium is enough'
+	);
+	test.skip(!CLI_RUNS_HERE, 'The CLI these tests build is the macOS arm64 release binary');
+
+	test.beforeAll(() => {
+		test.setTimeout(15 * 60_000);
+		buildCli();
+	});
+
+	test('a message published with whsp pub appears live', async ({ page }) => {
+		await signUp(page);
+		await addTopic(page, 'alerts');
+		const configDir = mkdtempSync(join(tmpdir(), 'whsp-cli-e2e-'));
+		const login = startCli(['login', '--server', APP_URL, '--name', 'build-box', '--no-browser'], configDir);
+		try {
+			await page.goto(await login.line(/^\s+(http:\/\/\S+\/app\/pair\?code=\S+#pub=\S+)$/));
+			await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+			await page.getByRole('button', { name: 'Unlock' }).click();
+			await page.getByRole('button', { name: 'Approve sign-in' }).click();
+			expect((await login.done).code).toBe(0);
+			await page.getByRole('link', { name: 'Back to your inbox' }).click();
+			await expect(page.getByTestId('live-status')).toHaveText('Live');
+
+			const published = await runCli(
+				[
+					'pub',
+					'alerts',
+					'--title',
+					'Deploy',
+					'--priority',
+					'max',
+					'--tag',
+					'ci',
+					'--ttl',
+					'12h',
+					'Release v1.0 is live'
+				],
+				configDir
+			);
+			expect(published.code, published.stderr).toBe(0);
+			const card = inboxMessage(page, 'Deploy');
+			await expect(card).toBeVisible();
+			await expect(card.getByTestId('message-body')).toHaveText('Release v1.0 is live');
+			await expect(card.getByTestId('message-priority')).toHaveText('max');
+			await expect(card.getByRole('listitem')).toHaveText(['#ci']);
+
+			// The CLI reads the same message, and a delete from the page empties it for the CLI too.
+			const read = await runCli(['sub', 'alerts', '--once', '--json'], configDir);
+			expect(read.stdout).toContain('"body":"Release v1.0 is live"');
+			await card.getByRole('button', { name: 'Delete message: Deploy' }).click();
+			await expect(card).toHaveCount(0);
+			expect((await runCli(['sub', 'alerts', '--once'], configDir)).stdout).toBe('');
+		} finally {
+			login.kill();
+			rmSync(configDir, { recursive: true, force: true });
+		}
+	});
+});
