@@ -20,8 +20,12 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 ## Checks before committing
 
-- `scripts/check.sh` runs every check below in order and stops at the first failure, one line per step (logs in `build/logs/`).
-  It passes in full before a commit; `--quick` skips the browser tests while you work.
+- `scripts/check.sh` runs every check below in order and stops at the first failure, one line per step (logs in `build/logs/`);
+  `--quick` skips the browser tests.
+- Run only what the change can affect, and nothing twice: a `web/`-only change runs `npm run check` (and `npm run e2e` if a
+  person sees or touches what changed), never the Kotlin, Linux or Android steps; a Kotlin change skips the web's. Once a step has
+  passed, run it again only for what changed since, and only the narrowest step that covers it (a rebase or a fix unit tests
+  cover doesn't rerun the browser tests). The full `scripts/check.sh` is for changes that span the modules.
 - What it runs: `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, `web` (`npm run check`), shellcheck, and a
   scan for the names in `.git/info/private-names` (local only). The compiler treats warnings as errors.
 - `./gradlew :core:jvmTest :core:macosArm64Test :client:macosArm64Test :server:macosArm64Test :cli:macosArm64Test` (the server's
