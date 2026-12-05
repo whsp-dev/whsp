@@ -38,8 +38,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [ ] **R3** `scripts/check.sh`: every check in order, stopping at the first failure.
 - [ ] **R6** Turn on SQLite's `foreign_keys`: the schema's `REFERENCES ... ON DELETE CASCADE` do nothing without it (no route deletes
   an account yet; unregistering a topic deletes its messages in code).
-- [ ] **R5** `whsp-server` binds with `reuseAddress`: today a restart fails with `EADDRINUSE` while the last run's connections
-  wait in TIME_WAIT (about 30 s on macOS).
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
   and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1.

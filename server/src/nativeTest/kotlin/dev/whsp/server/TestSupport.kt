@@ -24,9 +24,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
-import io.ktor.server.cio.CIO
-import io.ktor.server.engine.connector
-import io.ktor.server.engine.embeddedServer
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.runBlocking
@@ -66,13 +63,8 @@ fun withLiveServer(
     block: suspend (services: WhspServices, client: HttpClient, wsUrl: String) -> Unit,
 ) = runBlocking {
     val database = WhspDatabase.inMemory()
-    val services = WhspServices(config, database, clock)
-    val server = embeddedServer(CIO, configure = {
-        connector {
-            host = "127.0.0.1"
-            port = 0
-        }
-    }) { whspModule(services) }
+    val services = WhspServices(config.copy(host = "127.0.0.1", port = 0), database, clock)
+    val server = whspServer(services)
     try {
         server.startSuspend(wait = false)
         val port = server.engine.resolvedConnectors().first().port
