@@ -52,7 +52,9 @@ default, which takes the strong hairline so an ordinary inbox isn't a wall of gr
 ## Themes
 
 - **The system's theme by default, dark when it gives none**; light or dark when picked (the three-way `ThemeToggle`). The web
-  remembers the pick in `localStorage` `whsp.theme`; the app will keep it in its settings (A7).
+  remembers the pick in `localStorage` `whsp.theme`. **The app is light only in v1**, forced whatever the system says; dark and
+  following the system come later as a premium feature (`docs/MOBILE.md`, Later). Both themes stay built and in the screenshot
+  tests.
 - **Dark** is a near-black green canvas with phosphor green. **Paper light** is a pale green-grey canvas, white surfaces and a
   deep green ink at 7:1 contrast, with no glow.
 - Both pass WCAG 2.2 AA in every component (the web's axe checks); the light accent is chosen for AAA on text.
@@ -200,7 +202,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Cursor | `app/Cursor.svelte` | `brand/Cursor.kt`, `brand/CursorInlineContent.kt` | |
 | Button | `ui/button/button.svelte` | `button/Button.kt`, `button/IconButton.kt` (with `ButtonVariant`, `ButtonSize`, `IconButtonSize`) | Primary is the web's `default`, Secondary its `outline` |
 | Text field | `ui/input/input.svelte` with `ui/label/label.svelte` | `field/TextField.kt` | State-based (`TextFieldState`) |
-| Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none. No strength meter yet (sign-up stays on the web) |
+| Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none. No strength meter yet: sign-up comes to the app in A2 |
 | Tag | `site/Tag.svelte`; the chips in `app/MessageCard.svelte` | `text/Tag.kt` with `TagTone` | One component for the three chip looks |
 | Card | `app/Panel.svelte` | `surface/Card.kt` | |
 | Message card | `app/MessageCard.svelte` | `message/MessageCard.kt` (with `PriorityLabel`, `MessageLinks`) | |

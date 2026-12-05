@@ -6,26 +6,32 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 
 ## What the app is
 
-- **Sign-in is required.** The first screen is sign-in; nothing works without an account. "Create an account" and "Forgot your
-  password" open the web app (`whsp.dev/app/sign-up`, `/app/recover`) in a Custom Tab, so sign-up's human check and the one-time
-  recovery key stay in one place. Sign-up inside the app can come later.
+- **An account is required, and the app makes one.** The first screen is sign-in, with **Create an account** beside it; nothing
+  works without an account. Sign-up is in the app from v1 (A2): the keys are made on the phone, the human check passes, and the
+  one-time recovery key is shown with copy and save, as the web's sign-up does. "Forgot your password" opens the web app's
+  recovery (`whsp.dev/app/recover`) in a Custom Tab for now.
 - **Home is the message list**, live over the account WebSocket while the app is open and woken by **Firebase Cloud Messaging
   (FCM) from day one** while it isn't.
 - **Filters:** by topic, by priority (high and urgent only), unread only, by tag, and text search over the decrypted messages.
 - **A send screen**, like the web app's: pick a topic, title, body, priority and lifetime; sealed on the phone.
 - **Topics:** list, add, rename, mute, delete; each topic's publish key with a `whsp pub` snippet to copy.
-- **Settings:** notifications (system permission, per-priority channels), sign out, and **About**: the app's name, version and
-  build ID, then the licences, scrollable underneath (whsp's own, then every third-party library's), and a greyed-out **Change
-  server** row marked **Coming soon**.
+- **Settings** is a list of ordinary setting rows: **Server** (showing `whsp.dev`), notifications (system permission,
+  per-priority channels), sign out, and About. The Server row looks like every other setting, a label with its value and a
+  chevron; opening it says that choosing your own server is coming soon, rather than the row being greyed out.
+- **About**: the app's name, version and build ID, then the licences, scrollable underneath (whsp's own, then every third-party
+  library's). Nothing else.
 - **Empty states teach.** With no messages yet, home says where messages come from: the web app (`whsp.dev/app`), this app's send
   screen, and the CLI, with a copyable `whsp pub "backup finished"` and a **Send a test message** button.
 - **The website's design language**, as closely as Compose allows: the same tokens, type, borders and components (phase L).
+- **Light only in v1.** The app is forced to the paper-light theme whatever the system says. Dark, and following the system, are
+  a premium feature for later (see Later); the dark tokens and components stay built and in the catalogue's screenshot tests, so
+  turning them on is a setting, not a redesign.
 
 ## Decisions
 
 1. **The app talks to `whsp.dev` only, for now.** Only the published app holds the Firebase credentials that can wake it, so a
-   self-hosted server can't push to it until the push relay exists (PLAN.md M4). That's why Change server is greyed out. Debug
-   builds take any server, for development against a local `whsp-server`.
+   self-hosted server can't push to it until the push relay exists (PLAN.md M4). That's why the Server setting only says it's
+   coming soon. Debug builds take any server, for development against a local `whsp-server`.
 2. **A push carries no message.** FCM gets a data-only wake-up: no topic, no title, no ciphertext. The app wakes, fetches what's
    new from whsp.dev (S1), decrypts and shows the notifications itself. Google learns only that this phone got something, and when.
    Wake-ups for one account collapse into one (`collapse_key`), so a burst of 50 messages costs one wake-up and one sync.
@@ -66,6 +72,12 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
       into view (an `IntersectionObserver`). Mouse and touch readers just scroll. Keyboard and screen-reader users get a real
       button to reach and press, and when a page fails to load, the same button retries it. A polite live region says how
       many messages were added, and the end of the history says so instead of the button.
+11. **Ktor for networking, in one API client the CLI and the app share.** A Kotlin Multiplatform module, `client/`, holds every
+    call to the server: auth, the vault, topics, publish, sync and history, the account WebSocket, the wire models and the
+    error codes. It runs on Ktor's client with kotlinx.serialization, on each platform's own engine: OkHttp on Android (HTTP/2,
+    the system's TLS, solid WebSockets), Darwin on macOS and iOS, curl on Linux. The CLI's calls move into it first (A0), so a
+    wire change is made once and both clients' tests cover it. No Retrofit (Android only) and no dependency-injection
+    framework: a repository takes the client in its constructor.
 
 ## Conventions
 
@@ -128,12 +140,24 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 
 ## Phase A: the Android app
 
+- **A0** The shared client (decision 11): `client/` with the CLI's current calls (`cli/src/nativeMain/.../AccountClient.kt`,
+  `Relay.kt` and the parts of `Messages.kt`, `Topics.kt` and `Subscribe.kt` that talk to the server) moved in, the CLI using
+  it with no change in behaviour (its end-to-end tests prove that), then S1's sync and S1b's history added, with tests against
+  the real server as the CLI's are. Targets: macOS and Linux for the CLI, Android, and iOS declared only.
+
 - **A1** `mobile/`: the skeleton is in (phase L): Compose Multiplatform, `mobile/shared` and `androidApp`, iOS targets declared
   only (decision 7), included where an Android SDK is found, with ktlint, detekt (and compose-rules), Android lint and warnings
   as errors in `scripts/lint.sh` and `scripts/check.sh`. Left: `core` gains an Android target and passes
   `protocol/test-vectors.json` there too, and the shared module gains state and the cache.
-- **A2** Sign-in: email and password, the KDF on the phone with progress (PBKDF2 at 600,000 rounds can take seconds on a slow
-  phone), the Keystore-wrapped session (decision 4), lock and sign-out, the web links for sign-up and recovery.
+- **A2** Sign-in and sign-up: email and password, the KDF on the phone with progress (PBKDF2 at 600,000 rounds can take seconds
+  on a slow phone), the Keystore-wrapped session (decision 4), lock and sign-out, and the web link for recovery.
+  - **Sign-up in the app**, as `web/src/routes/app/sign-up` does it: `GET /v1/config` for `allow_signup` and the Turnstile site
+    key, the password rules, the keys made on the phone, the recovery key shown once with copy and save to a file (the system's
+    file picker), and a confirmation before the app goes on. The same errors (`captcha_failed`, `captcha_unavailable`, a taken
+    email) with the same wording, and the same terms acceptance with links to the privacy policy and terms (PLAN.md W10).
+  - **The human check is the risk.** Cloudflare Turnstile has no native Android library: the likely way is a WebView showing a
+    small whsp.dev page that runs the widget and hands the token to the app. Prove that on the emulator first; Play Integrity
+    is the alternative if it can't work, at the cost of a second check on the server.
 - **A3** The cache and sync: SQLDelight for the ciphertext cache and cursor (it already runs the server and works on iOS), S1 on
   launch, on resume, on a push and on reconnect; the WebSocket while in the foreground with backoff. History fills in through S1b
   a page at a time (decision 10).
@@ -144,11 +168,31 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   publish-key snippet.
 - **A6** Push: FCM registration (S2), the wake-up handler running S1 and posting notifications by priority channel, the
   notification permission asked for after sign-in (Android 13 and later), a tap opening the message.
-- **A7** Settings and About: notifications, sign out, About with name, version, build ID (the git commit and build number), the
-  scrollable licences (whsp's licence plus a generated third-party list) and the greyed-out Change server, Coming soon.
+- **A7** Settings and About: the Server row (value `whsp.dev`, opens a "coming soon" sheet), notifications, sign out; About with
+  name, version, build ID (the git commit and build number) and the scrollable licences (whsp's licence plus a generated
+  third-party list). The app's theme is forced to light.
 - **A8** End to end on the emulator against a local `whsp-server`: sign in, see a message published with `whsp pub` arrive live,
   delete it on the web and see it vanish, filters, About. FCM itself can't run locally: S3 is tested with a fake sender, and one
   manual check with a development Firebase project proves the real path.
+
+## Later
+
+Considered for the app and agreed, but not in v1.
+
+- **Premium: dark and system themes.** The three-way theme choice the web has (light, dark, system), as a paid feature. Needs a
+  premium tier first: what it costs, how it's bought on Android and the web, and how the server knows an account has it.
+- **Fingerprint or face unlock**, on top of the Keystore-wrapped session (decision 4).
+- **A home-screen widget** with the newest messages.
+- **Tablet and foldable layouts**: the list and a message side by side.
+- **Lock-screen privacy**: notifications that say "New message in servers" on the lock screen and show the text only once
+  unlocked.
+- **Do Not Disturb**: letting max-priority messages through when the user allows it. The channels per priority themselves are v1
+  (A6).
+- **Share into whsp**: text shared from any app, sealed on the phone and published to a chosen topic.
+- **Offline state**: a quiet "offline" in place of the live dot, while the cache keeps showing what's saved.
+- **Long-press to copy** a message's text.
+- **Recovery in the app** instead of the web's, in a Custom Tab.
+- **iOS** (decision 7).
 
 ## Phase R: release on Google Play
 
@@ -166,5 +210,5 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 
 ## Order
 
-L1 → L2 → L3 (with L4 on the web) → S4 → the RS256 check → S2 → S3 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Everything in
-phase A waits for L3.
+L1 → L2 → L3 (with L4 on the web) → S4 → the RS256 check → S2 → S3 → A0 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Everything in
+phase A waits for L3. A0 needs only S1 and S1b, so it can run beside S4 and the FCM work.
