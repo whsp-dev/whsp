@@ -1,0 +1,231 @@
+// Generated from @lucide/svelte 1.88.0 by scripts/sync-icons.mjs. Do not edit by hand: add the icon to the script and run it.
+package dev.whsp.ui.icons
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.dp
+
+/**
+ * The Lucide icons the app uses, the same version as the web's, drawn at whsp's 1.5 px stroke on Lucide's 24-unit grid (so 1 px at
+ * 16 dp, as on the web). They're drawn in black: the Icon that shows one tints it with the content colour. Lucide's licence is in
+ * composeResources/files/licences.
+ */
+object Lucide {
+    val Bell: ImageVector by lazy {
+        icon(
+            "bell",
+            "M10.268 21a2 2 0 0 0 3.464 0",
+            "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326",
+        )
+    }
+
+    val BellOff: ImageVector by lazy {
+        icon(
+            "bell-off",
+            "M10.268 21a2 2 0 0 0 3.464 0",
+            "M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742",
+            "m2 2 20 20",
+            "M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
+        )
+    }
+
+    val Check: ImageVector by lazy {
+        icon(
+            "check",
+            "M20 6 9 17l-5-5",
+        )
+    }
+
+    val ChevronDown: ImageVector by lazy {
+        icon(
+            "chevron-down",
+            "m6 9 6 6 6-6",
+        )
+    }
+
+    val ChevronUp: ImageVector by lazy {
+        icon(
+            "chevron-up",
+            "m18 15-6-6-6 6",
+        )
+    }
+
+    val ChevronsDown: ImageVector by lazy {
+        icon(
+            "chevrons-down",
+            "m7 6 5 5 5-5",
+            "m7 13 5 5 5-5",
+        )
+    }
+
+    val ChevronsUp: ImageVector by lazy {
+        icon(
+            "chevrons-up",
+            "m17 11-5-5-5 5",
+            "m17 18-5-5-5 5",
+        )
+    }
+
+    val CircleAlert: ImageVector by lazy {
+        icon(
+            "circle-alert",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M12 8L12 12",
+            "M12 16L12.01 16",
+        )
+    }
+
+    val Copy: ImageVector by lazy {
+        icon(
+            "copy",
+            "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
+            "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+        )
+    }
+
+    val ExternalLink: ImageVector by lazy {
+        icon(
+            "external-link",
+            "M15 3h6v6",
+            "M10 14 21 3",
+            "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+        )
+    }
+
+    val Eye: ImageVector by lazy {
+        icon(
+            "eye",
+            "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+            "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+        )
+    }
+
+    val EyeOff: ImageVector by lazy {
+        icon(
+            "eye-off",
+            "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49",
+            "M14.084 14.158a3 3 0 0 1-4.242-4.242",
+            "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
+            "m2 2 20 20",
+        )
+    }
+
+    val Inbox: ImageVector by lazy {
+        icon(
+            "inbox",
+            "M22 12L16 12L14 15L10 15L8 12L2 12",
+            "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11",
+        )
+    }
+
+    val LoaderCircle: ImageVector by lazy {
+        icon(
+            "loader-circle",
+            "M21 12a9 9 0 1 1-6.219-8.56",
+        )
+    }
+
+    val Monitor: ImageVector by lazy {
+        icon(
+            "monitor",
+            "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z",
+            "M8 21L16 21",
+            "M12 17L12 21",
+        )
+    }
+
+    val Moon: ImageVector by lazy {
+        icon(
+            "moon",
+            "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+        )
+    }
+
+    val Pencil: ImageVector by lazy {
+        icon(
+            "pencil",
+            "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+            "m15 5 4 4",
+        )
+    }
+
+    val Send: ImageVector by lazy {
+        icon(
+            "send",
+            "M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z",
+            "M20.7 3.3 9.34 14.66",
+        )
+    }
+
+    val Sun: ImageVector by lazy {
+        icon(
+            "sun",
+            "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+            "M12 2v2",
+            "M12 20v2",
+            "m4.93 4.93 1.41 1.41",
+            "m17.66 17.66 1.41 1.41",
+            "M2 12h2",
+            "M20 12h2",
+            "m6.34 17.66-1.41 1.41",
+            "m19.07 4.93-1.41 1.41",
+        )
+    }
+
+    val Terminal: ImageVector by lazy {
+        icon(
+            "terminal",
+            "M12 19h8",
+            "m4 17 6-6-6-6",
+        )
+    }
+
+    val Trash2: ImageVector by lazy {
+        icon(
+            "trash-2",
+            "M10 11v6",
+            "M14 11v6",
+            "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+            "M3 6h18",
+            "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+        )
+    }
+
+    val TriangleAlert: ImageVector by lazy {
+        icon(
+            "triangle-alert",
+            "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+            "M12 9v4",
+            "M12 17h.01",
+        )
+    }
+
+    val X: ImageVector by lazy {
+        icon(
+            "x",
+            "M18 6 6 18",
+            "m6 6 12 12",
+        )
+    }
+}
+
+private const val GRID = 24f
+private const val STROKE = 1.5f
+
+private fun icon(name: String, vararg paths: String): ImageVector = ImageVector
+    .Builder(name = name, defaultWidth = GRID.dp, defaultHeight = GRID.dp, viewportWidth = GRID, viewportHeight = GRID)
+    .apply {
+        paths.forEach { data ->
+            addPath(
+                pathData = PathParser().parsePathString(data).toNodes(),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = STROKE,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+    }.build()
