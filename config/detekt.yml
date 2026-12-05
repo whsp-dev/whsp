@@ -28,6 +28,8 @@ style:
       - '1000'
       - '0xFF'
     ignoreRanges: true
+    # An enum of limits (RateLimit) is a table: each number sits beside the name that says what it is.
+    ignoreEnums: true
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
   ReturnCount:

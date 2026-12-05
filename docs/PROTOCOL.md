@@ -83,6 +83,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
 | 413 | `payload_too_large` | A body over `2 MB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
+| 429 | `rate_limited` | Too many requests from this address (§6); `Retry-After` gives the seconds to wait |
 | 500 | `server_error` | Anything unexpected; the message carries only the request id |
 | 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
 | 503 | `server_busy` | `1000` pairings are in progress, or no free pairing code was found: retry shortly |
@@ -174,6 +175,17 @@ If a pairing expires after `mint-token` but before the CLI collects its bundle, 
 | `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET` | unset | Require a Cloudflare Turnstile pass on sign-up (set both or neither) |
 | `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/pair`) |
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
+| `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
+
+Rate limits count requests per client address, in memory, in fixed windows; past one the server answers `429 rate_limited`
+with `Retry-After`:
+
+| Routes | Requests per window |
+| :--- | :--- |
+| `POST /v1/auth/login` | `10` per minute |
+| `POST /v1/auth/recover/challenge` and `/complete` (together) | `10` per 10 minutes |
+| `POST /v1/auth/device/start` | `10` per minute |
+| `POST /v1/topics/{topicId}` | `120` per minute |
 
 Expired messages and pairings are swept every `60 s`.
 

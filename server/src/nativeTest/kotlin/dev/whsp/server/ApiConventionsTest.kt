@@ -92,6 +92,7 @@ private val NAMED_CODES = mapOf(
     "pairing_taken" to 409,
     "pairing_not_minted" to 409,
     "payload_too_large" to 413,
+    "rate_limited" to 429,
     "server_error" to 500,
     "captcha_unavailable" to 503,
     "server_busy" to 503,

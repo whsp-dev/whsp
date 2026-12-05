@@ -5,9 +5,15 @@ import io.ktor.http.HttpStatusCode
 /**
  * A refusal the client should see as-is: the status and a `{"error": code, "message": message}` body. [code] is the stable
  * `snake_case` name a client acts on (`bad_*` 400, `invalid_*` 401, `*_limit` 403, named codes otherwise), listed in
- * `docs/PROTOCOL.md`; [message] is for people and may change.
+ * `docs/PROTOCOL.md`; [message] is for people and may change. [headers] go out with it (`Retry-After` on a 429).
  */
-class ApiException(val status: HttpStatusCode, val code: String, override val message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+class ApiException(
+    val status: HttpStatusCode,
+    val code: String,
+    override val message: String,
+    cause: Throwable? = null,
+    val headers: Map<String, String> = emptyMap(),
+) : RuntimeException(message, cause)
 
 // Every call names its code as a literal, so a search for a code finds each place that sends it (ApiConventionsTest relies on it).
 

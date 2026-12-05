@@ -21,6 +21,8 @@ fun interface Clock {
  * - `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET`: require a Cloudflare Turnstile pass on signup (both or neither)
  * - `WHSP_WEB_DIR`: a built `web/` (`web/build`) to serve the site and `/app` from the same origin
  * - `WHSP_CORS_ORIGINS`: comma-separated origins allowed to call the API from a browser on another origin
+ * - `WHSP_TRUSTED_PROXIES`: comma-separated reverse-proxy addresses or IPv4 ranges whose `Forwarded` / `X-Forwarded-For` name the
+ *   client (for rate limits); unset, the address that connected is the client
  */
 data class ServerConfig(
     val host: String = "127.0.0.1",
@@ -31,6 +33,7 @@ data class ServerConfig(
     val turnstileSecret: String? = null,
     val webDir: String? = null,
     val corsOrigins: List<String> = emptyList(),
+    val trustedProxies: List<String> = emptyList(),
 ) {
     init {
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
@@ -41,6 +44,7 @@ data class ServerConfig(
     companion object {
         fun fromEnvironment(args: Array<String>): ServerConfig {
             fun env(name: String): String? = getenv(name)?.toKString()?.trim()?.ifEmpty { null }
+            fun list(value: String?): List<String> = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 
             var host = env("WHSP_HOST") ?: "127.0.0.1"
             var port = env("WHSP_PORT")?.toIntOrNull() ?: 8080
@@ -52,6 +56,10 @@ data class ServerConfig(
                 }
                 idx++
             }
+            val trustedProxies = list(env("WHSP_TRUSTED_PROXIES"))
+            trustedProxies.firstOrNull { !TrustedProxies.isValidEntry(it) }?.let {
+                throw IllegalArgumentException("WHSP_TRUSTED_PROXIES: $it is not an address or an IPv4 range like 10.0.0.0/8")
+            }
             return ServerConfig(
                 host = host,
                 port = port,
@@ -60,7 +68,8 @@ data class ServerConfig(
                 turnstileSiteKey = env("WHSP_TURNSTILE_SITE_KEY"),
                 turnstileSecret = env("WHSP_TURNSTILE_SECRET"),
                 webDir = env("WHSP_WEB_DIR"),
-                corsOrigins = env("WHSP_CORS_ORIGINS")?.split(',')?.map { it.trim().trimEnd('/') }?.filter { it.isNotEmpty() }.orEmpty(),
+                corsOrigins = list(env("WHSP_CORS_ORIGINS")).map { it.trimEnd('/') },
+                trustedProxies = trustedProxies,
             )
         }
     }

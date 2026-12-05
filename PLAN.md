@@ -12,8 +12,6 @@ pairing, static serving), lint and test tooling.
 
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
   by the web app's type tests.
-- [ ] **E4** Rate limits on login, recovery, pairing start and publish (`429` with `Retry-After`), aware of the real client address
-  behind a reverse proxy.
 
 ### CLI
 

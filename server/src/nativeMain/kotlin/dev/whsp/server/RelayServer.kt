@@ -68,12 +68,14 @@ class WhspServices(
     val relay = RelayStore(database, clock = clock)
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
+    val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
     val staticFiles = config.webDir?.let { StaticFiles(it) }
 
-    /** Expired messages, idle live feeds, expired pairings (and the sessions minted for ones never collected). */
+    /** Expired messages, idle live feeds, expired pairings (and the sessions minted for ones never collected), ended rate windows. */
     suspend fun reap() {
         relay.reap()
         pairing.reap()
+        limits.limiter.reap()
     }
 }
 
@@ -106,6 +108,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
             allowHeader(HttpHeaders.Authorization)
             allowHeader(HttpHeaders.ContentType)
             exposeHeader(REQUEST_ID_HEADER)
+            exposeHeader(HttpHeaders.RetryAfter)
             allowNonSimpleContentTypes = true
         }
     }
@@ -139,9 +142,9 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
                 ),
             )
         }
-        topicRoutes(services.relay)
-        accountRoutes(services.auth)
-        pairingRoutes(services.auth, services.pairing)
+        topicRoutes(services.relay, services.limits)
+        accountRoutes(services.auth, services.limits)
+        pairingRoutes(services.auth, services.pairing, services.limits)
         services.staticFiles?.let { staticRoutes(it) }
     }
 }
@@ -149,7 +152,10 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
 /** Every refusal as `{"error": code, "message": ...}` (docs/PROTOCOL.md, Errors); anything unexpected is a 500 quoting only the request id. */
 private fun Application.installErrors() {
     install(StatusPages) {
-        exception<ApiException> { call, e -> call.respond(e.status, RelayError(e.code, e.message)) }
+        exception<ApiException> { call, e ->
+            e.headers.forEach { (name, value) -> call.response.header(name, value) }
+            call.respond(e.status, RelayError(e.code, e.message))
+        }
         exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request")) }
         exception<ContentTransformationException> { call, _ ->
             call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request body"))
@@ -190,8 +196,9 @@ private fun ApplicationCall.topicId(): String {
     return topicId
 }
 
-private fun Route.topicRoutes(relay: RelayStore) {
+private fun Route.topicRoutes(relay: RelayStore, limits: RateLimits) {
     post("/v1/topics/{topicId}") {
+        limits.check(call, RateLimit.PUBLISH)
         val topicId = call.topicId()
         val envelope = call.receive<PublishEnvelope>()
         if (envelope.version != WhspProtocol.VERSION) badRequest("bad_version", "Unsupported protocol version: ${envelope.version}")
@@ -238,17 +245,26 @@ private fun Route.topicRoutes(relay: RelayStore) {
 
 private fun ApplicationCall.session(auth: AuthService): AuthedSession = auth.authenticate(request.headers[HttpHeaders.Authorization])
 
-private fun Route.accountRoutes(auth: AuthService) {
+private fun Route.accountRoutes(auth: AuthService, limits: RateLimits) {
     route("/v1/auth") {
         post("/signup") { call.respond(HttpStatusCode.Created, auth.signup(call.receive<SignupRequest>())) }
-        post("/login") { call.respond(auth.login(call.receive<LoginRequest>())) }
+        post("/login") {
+            limits.check(call, RateLimit.LOGIN)
+            call.respond(auth.login(call.receive<LoginRequest>()))
+        }
         post("/logout") {
             auth.logout(call.session(auth))
             call.respond(HttpStatusCode.NoContent)
         }
         get("/me") { call.respond(auth.me(call.session(auth))) }
-        post("/recover/challenge") { call.respond(auth.recoveryChallenge(call.receive<RecoveryChallengeRequest>())) }
-        post("/recover/complete") { call.respond(auth.recoveryComplete(call.receive<RecoveryCompleteRequest>())) }
+        post("/recover/challenge") {
+            limits.check(call, RateLimit.RECOVERY)
+            call.respond(auth.recoveryChallenge(call.receive<RecoveryChallengeRequest>()))
+        }
+        post("/recover/complete") {
+            limits.check(call, RateLimit.RECOVERY)
+            call.respond(auth.recoveryComplete(call.receive<RecoveryCompleteRequest>()))
+        }
     }
     route("/v1/account/vault") {
         get { call.respond(auth.getVault(call.session(auth))) }
@@ -259,9 +275,12 @@ private fun Route.accountRoutes(auth: AuthService) {
     }
 }
 
-private fun Route.pairingRoutes(auth: AuthService, pairing: PairingService) {
+private fun Route.pairingRoutes(auth: AuthService, pairing: PairingService, limits: RateLimits) {
     route("/v1/auth/device") {
-        post("/start") { call.respond(HttpStatusCode.Created, pairing.start(call.receive<DevicePairStartRequest>())) }
+        post("/start") {
+            limits.check(call, RateLimit.PAIRING_START)
+            call.respond(HttpStatusCode.Created, pairing.start(call.receive<DevicePairStartRequest>()))
+        }
         get("/lookup") {
             call.session(auth)
             call.respond(pairing.lookup(call.request.queryParameters["code"].orEmpty()))
