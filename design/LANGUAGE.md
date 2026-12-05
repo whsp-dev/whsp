@@ -160,7 +160,7 @@ app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Mo
   (`steps(1)`, 1.1 s). After a heading it sits 4 px from the last word and wraps with it. With less motion it stays on.
 - **The live dot** (the inbox's connection status): an 8 px square. Live: a steady phosphor dot with a halo that grows and fades
   every 2 s (`animate-ping`). Connecting or reconnecting: the dot itself pulses in warning (`animate-pulse`). Failed: a still
-  danger dot. With less motion, all three hold still. The app gets it with the inbox (A4).
+  danger dot. With less motion, all three hold still. The app's (`LiveStatus.kt`) has live and waiting: a refused token locks it.
 - **The spinner** (Lucide `loader-circle`) turns once a second, linearly.
 - **Dialogs** fade in and out over 150 ms, scrim and panel together; a sheet slides up from the bottom edge.
 - **Screens** in the app move as Android's own activities do: 96 dp sideways over 450 ms (`fast_out_extra_slow_in`), the one on
@@ -212,13 +212,17 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Tag | `site/Tag.svelte`; the chips in `app/MessageCard.svelte` | `text/Tag.kt` with `TagTone` | One component for the three chip looks |
 | Card | `app/Panel.svelte` | `surface/Card.kt` | |
 | Message card | `app/MessageCard.svelte` | `message/MessageCard.kt` (with `PriorityLabel`, `MessageLinks`) | |
+| Message row | None | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread |
+| Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5) |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
 | Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
-| Live status | `app/LiveStatus.svelte` | None | The inbox's live dot; the app's inbox (A4) gets its twin |
-| Filter select | `app/FilterSelect.svelte` | None | A labelled native `select` above a list, its own chevron |
+| Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
+| Filter select | `app/FilterSelect.svelte` | `selection/FilterChip.kt` | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look |
+| Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |
+| List heading | The inbox's `messages-heading` | `text/ListHeading.kt` | Muted capitals spaced wide, a count after it in phosphor; the app's day headings too |
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |
 | Setting row | None | `navigation/SettingRow.kt` | A label, a value or a control at the end, a chevron when it opens something; rows edge to edge in a `Card(padded = false)` |
@@ -262,4 +266,4 @@ The app matches each component's web twin as it is today.
 10. **No switch.** The web has no on/off control; the app's `Toggle` is new. If the web gets one (notification settings), it
     should match.
 11. **The `select` in the inbox filter** Resolved in W6: `FilterSelect`, a native `select` with its own chevron.
-12. **The live dot** Resolved in W6: `LiveStatus`, ready for the app's inbox (A4) to copy.
+12. **The live dot** Resolved in W6: `LiveStatus`, and its twin in the app's inbox (A4).

@@ -27,7 +27,8 @@ import dev.whsp.ui.about.AboutRoute
 import dev.whsp.ui.account.DeleteAccountRoute
 import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberWebUriHandler
-import dev.whsp.ui.home.HomeRoute
+import dev.whsp.ui.inbox.InboxRoute
+import dev.whsp.ui.message.MessageRoute
 import dev.whsp.ui.recovery.RecoveryKeyRoute
 import dev.whsp.ui.settings.SettingsRoute
 import dev.whsp.ui.signin.SignInRoute
@@ -84,7 +85,10 @@ private fun GateScreens(root: AppKey) {
             entry<AppKey.SignIn> { Opaque { SignInRoute(onCreateAccount = { backStack.add(AppKey.SignUp) }) } }
             entry<AppKey.SignUp> { Opaque { SignUpRoute(onSignIn = { backStack.pop() }) } }
             entry<AppKey.RecoveryKey> { Opaque { RecoveryKeyRoute() } }
-            entry<AppKey.Home> { Opaque { HomeRoute(onSettings = { backStack.add(AppKey.Settings) }) } }
+            entry<AppKey.Home> {
+                Opaque { InboxRoute(onSettings = { backStack.add(AppKey.Settings) }, onOpen = { backStack.add(AppKey.Message(it)) }) }
+            }
+            entry<AppKey.Message> { key -> Opaque { MessageRoute(key.id, onBack = { backStack.pop() }) } }
             entry<AppKey.Settings> {
                 Opaque {
                     SettingsRoute(

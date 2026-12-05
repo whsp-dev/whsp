@@ -125,8 +125,7 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 
 - **L4** The web side of the same inventory (PLAN.md W9): one component per look, the same names. `design/LANGUAGE.md`
   (Findings) lists where the web disagrees with itself; the owner picks a side for each.
-- **L5** The live dot as a component (`LiveStatus`) on both sides before the inbox (A4) needs it: the web has it only inside the
-  inbox page.
+- **L5** is done: the live dot is a component on both sides, `LiveStatus.svelte` and `feedback/LiveStatus.kt`.
 
 ## Phase S: sync and push on the server
 
@@ -167,9 +166,13 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   replay is S1, then live), reconnecting with backoff from one second to a minute, `cursor_expired` clearing the cache and
   starting again, `invalid_token` locking; history through S1b a page at a time below each filter's floor (decision 10), as the
   web's `page()`. A topic made elsewhere fetches the vault apart from the socket. A push running S1 comes with A6.
-- **A4** Home: the message list (newest first, grouped by day, paged as decision 10 says, with a lazy list that decrypts a page as
-  it comes into view), filters and search, unread, delete, pull to refresh, the teaching
-  empty state, `click_url` and actions opened only for `http`/`https`.
+- **A4** is done: home is the inbox (`ui/inbox`): the live dot, the search (words and `#tags`, on the phone over opened messages,
+  then on through older pages with its progress and Stop), filter chips (unread, high and up, each unmuted topic), and the
+  messages newest first, grouped by day, in a lazy list that opens a page as it comes near and lets far-off pages' plaintext go
+  (decision 10). A row opens the message on its own (`ui/message`, marking it read: the read flag stays on the phone); swiped, it's
+  deleted or marked read, both also accessibility actions. Empty states teach: no topics, all muted, nothing unread, no match, and
+  an empty list with its `whsp pub` line. Topics are made in the web app until the send and topics screens (A5), so the empty
+  states open it. No pull to refresh: the socket replays everything missed each time the app comes back.
 - **A5** Send and topics: the send screen, topics with add, rename, mute (which also updates S2's `muted_topic_ids`), delete and the
   publish-key snippet.
 - **A6** Push: FCM registration (S2), the wake-up handler running S1 and posting notifications by priority channel, the

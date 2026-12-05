@@ -48,17 +48,16 @@ class InboxSync(
     private val session: AccountSession,
     private val scope: CoroutineScope,
     private val retry: (attempt: Int) -> Duration = ::backoff,
-) {
+) : InboxSource {
     private val mutableStatus = MutableStateFlow(LiveStatus.Offline)
-    val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
+    override val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
 
     private val mutableEvents = MutableSharedFlow<InboxEvent>(extraBufferCapacity = EVENT_BUFFER)
-    val events: SharedFlow<InboxEvent> = mutableEvents.asSharedFlow()
+    override val events: SharedFlow<InboxEvent> = mutableEvents.asSharedFlow()
 
     private val mutableReady = MutableStateFlow(false)
 
-    /** Whether the open account's cache has a cursor, so its pages can be read. */
-    val ready: StateFlow<Boolean> = mutableReady.asStateFlow()
+    override val ready: StateFlow<Boolean> = mutableReady.asStateFlow()
 
     private val foregroundState = MutableStateFlow(false)
     private val writes = Mutex()
@@ -91,11 +90,8 @@ class InboxSync(
         }
     }
 
-    /**
-     * The page of messages matching [filter] numbered below [before] (the newest when null): from the cache as far as it's known to
-     * be complete, then from the server, whose answer is cached for next time.
-     */
-    suspend fun page(filter: CacheFilter, before: Long?): InboxPage {
+    /** From the cache as far as it's known to be complete, then from the server, whose answer is cached for next time. */
+    override suspend fun page(filter: CacheFilter, before: Long?): InboxPage {
         val account = session.account ?: throw ServerRefusal(UNAUTHORIZED, ErrorCode.INVALID_TOKEN, ErrorCode.INVALID_TOKEN)
         // One more than a page says whether there's anything after it.
         val cached = cache.page(filter, before, PAGE_SIZE + 1)
@@ -109,11 +105,30 @@ class InboxSync(
         }
     }
 
-    /** Marks these messages read on this phone; the server never hears of it. */
-    suspend fun markRead(ids: Collection<String>) = cache.markRead(ids)
+    override suspend fun markRead(ids: Collection<String>) {
+        if (ids.isEmpty()) return
+        cache.markRead(ids)
+        mutableEvents.emit(InboxEvent.Read(ids.toSet()))
+    }
 
-    /** The cached messages with these ids that the server still holds: to open a page again. */
-    suspend fun get(ids: Collection<String>): List<CachedMessage> = cache.get(ids).filter { !isGone(it.message) }
+    override suspend fun get(ids: Collection<String>): List<CachedMessage> = cache.get(ids).filter { !isGone(it.message) }
+
+    override suspend fun delete(topicId: String, messageId: String) {
+        val account = session.account ?: throw ServerRefusal(UNAUTHORIZED, ErrorCode.INVALID_TOKEN, ErrorCode.INVALID_TOKEN)
+        try {
+            feed.delete(account.token, topicId, messageId)
+        } catch (e: ServerRefusal) {
+            refused(e)
+            throw e
+        }
+        // Gone either way (deleted now, or before): drop it here at once rather than wait for the socket to say so.
+        writes.withLock {
+            if (accountId != account.accountId) return@withLock
+            val removed = RemovedEvent(messageId, topicId)
+            cache.write(CacheWrite(changes = listOf(removed)))
+            tell(listOf(removed))
+        }
+    }
 
     private suspend fun pageFromServer(account: OpenAccount, filter: CacheFilter, before: Long?, cached: CachedPage): InboxPage {
         val floor = cached.floor
@@ -184,8 +199,10 @@ class InboxSync(
         askForVault(added)
     }
 
-    /** A message of a topic this phone's vault doesn't have means the vault changed: fetch it again, once per topic. */
-    // A topic made elsewhere arrives before the vault that names it. The fetch runs apart, so it never holds up the socket.
+    /**
+     * A message of a topic this phone's vault doesn't have means the vault changed (a topic made elsewhere arrives before the vault
+     * that names it): fetch it again, once per topic, apart from the socket so it never holds it up.
+     */
     private fun askForVault(added: List<RelayMessage>) {
         val known = (session.state.value as? SessionState.Unlocked)?.vault?.topics?.map { it.topicId }?.toSet() ?: return
         val unknown = added.map { it.topicId }.filter { it !in known && vaultAskedFor.add(it) }

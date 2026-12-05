@@ -1,0 +1,264 @@
+package dev.whsp.ui.inbox
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.composeunstyled.Text
+import dev.whsp.ui.common.formatDay
+import dev.whsp.ui.common.formatTime
+import dev.whsp.ui.common.localDay
+import dev.whsp.ui.common.text
+import dev.whsp.ui.components.brand.Logo
+import dev.whsp.ui.components.button.Button
+import dev.whsp.ui.components.button.ButtonSize
+import dev.whsp.ui.components.button.ButtonVariant
+import dev.whsp.ui.components.button.IconButton
+import dev.whsp.ui.components.feedback.Busy
+import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.feedback.LiveStatus
+import dev.whsp.ui.components.field.SearchField
+import dev.whsp.ui.components.message.MessageRow
+import dev.whsp.ui.components.message.SwipeActions
+import dev.whsp.ui.components.modifier.frame
+import dev.whsp.ui.components.selection.FilterChip
+import dev.whsp.ui.components.text.ListHeading
+import dev.whsp.ui.components.text.PageHeading
+import dev.whsp.ui.icons.Lucide
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.home_settings
+import dev.whsp.ui.resources.inbox_day_today
+import dev.whsp.ui.resources.inbox_day_yesterday
+import dev.whsp.ui.resources.inbox_filter_high
+import dev.whsp.ui.resources.inbox_filter_unread
+import dev.whsp.ui.resources.inbox_filters_label
+import dev.whsp.ui.resources.inbox_history_end
+import dev.whsp.ui.resources.inbox_list_heading
+import dev.whsp.ui.resources.inbox_load_older
+import dev.whsp.ui.resources.inbox_opening_messages
+import dev.whsp.ui.resources.inbox_search_hint
+import dev.whsp.ui.resources.inbox_search_label
+import dev.whsp.ui.resources.inbox_title
+import dev.whsp.ui.theme.WhspTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import org.jetbrains.compose.resources.stringResource
+
+// A far-off message's place while its plaintext is let go: about a two-line row's height.
+private val SealedHeight = 96.dp
+
+/**
+ * The inbox (docs/MOBILE.md, A4): the live dot, the search, the filters, then the messages grouped by day, newest first, loading
+ * older pages as the end comes near. A row opens the message on its own; swiped, it's deleted or marked read. With nothing to show,
+ * it says where messages come from ([InboxEmptyState]).
+ */
+@Composable
+fun InboxScreen(
+    uiState: InboxUiState,
+    search: TextFieldState,
+    nowMs: Long,
+    onSettings: () -> Unit,
+    onOpen: (String) -> Unit,
+    onFilter: (InboxFilter) -> Unit,
+    onVisible: (Int, Int) -> Unit,
+    onLoadOlder: () -> Unit,
+    onDelete: (String) -> Unit,
+    onMarkRead: (String) -> Unit,
+    onStopSearch: () -> Unit,
+    onResumeSearch: () -> Unit,
+    onOpenTopics: () -> Unit,
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+) {
+    val rowIndex = uiState.rows.withIndex().associate { (index, row) -> row.id to index }
+    val latestIndex by rememberUpdatedState(rowIndex)
+    val visible by rememberUpdatedState(onVisible)
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.mapNotNull { latestIndex[it.key] } }
+            .distinctUntilChanged()
+            .collect { shown -> if (shown.isNotEmpty()) visible(shown.min(), shown.max()) }
+    }
+    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    LazyColumn(
+        modifier.fillMaxSize().imePadding(),
+        state = listState,
+        contentPadding = PaddingValues(
+            start = WhspTheme.spacing.four,
+            end = WhspTheme.spacing.four,
+            top = insets.calculateTopPadding() + WhspTheme.spacing.four,
+            bottom = insets.calculateBottomPadding() + WhspTheme.spacing.four,
+        ),
+        verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three),
+    ) {
+        item(key = TOP) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Logo()
+                Spacer(Modifier.weight(1f))
+                IconButton(Lucide.Settings, label = stringResource(Res.string.home_settings), onClick = onSettings)
+            }
+        }
+        item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title)) }
+        when (uiState.empty) {
+            InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
+            else -> messages(uiState, search, nowMs, onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics)
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+private fun LazyListScope.messages(
+    uiState: InboxUiState,
+    search: TextFieldState,
+    nowMs: Long,
+    onOpen: (String) -> Unit,
+    onFilter: (InboxFilter) -> Unit,
+    onLoadOlder: () -> Unit,
+    onDelete: (String) -> Unit,
+    onMarkRead: (String) -> Unit,
+    onStopSearch: () -> Unit,
+    onResumeSearch: () -> Unit,
+    onOpenTopics: () -> Unit,
+) {
+    item(key = SEARCH) {
+        SearchField(
+            search,
+            label = stringResource(Res.string.inbox_search_label),
+            hint = stringResource(Res.string.inbox_search_hint, TAG_EXAMPLE),
+        )
+    }
+    item(key = FILTERS) { Filters(uiState, onFilter) }
+    item(key = COUNT) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val count = uiState.count.toString() + if (uiState.more && !uiState.searching) MORE else ""
+            ListHeading(stringResource(Res.string.inbox_list_heading), count = count)
+            Spacer(Modifier.weight(1f))
+            LiveStatus(uiState.live)
+        }
+    }
+    uiState.deleteError?.let { error -> item(key = DELETE_ERROR) { FormAlert(error.text()) } }
+    when {
+        uiState.opening -> item(key = OPENING) { Busy(stringResource(Res.string.inbox_opening_messages)) }
+        uiState.empty != null -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
+        else -> rows(uiState.rows, nowMs, onOpen, onDelete, onMarkRead)
+    }
+    if (uiState.searching) {
+        item(key = FOOTER) { SearchFooter(uiState, onStopSearch, onResumeSearch) }
+    } else if (!uiState.opening && uiState.empty == null) {
+        item(key = FOOTER) { ListFooter(uiState, onLoadOlder) }
+    }
+}
+
+private fun LazyListScope.rows(rows: List<InboxRow>, nowMs: Long, onOpen: (String) -> Unit, onDelete: (String) -> Unit, onMarkRead: (String) -> Unit) {
+    var day: Long? = null
+    rows.forEach { row ->
+        val rowDay = localDay(row.createdAtMs)
+        if (rowDay != day) {
+            day = rowDay
+            item(key = DAY + rowDay) { ListHeading(dayLabel(rowDay, row.createdAtMs, nowMs), Modifier.padding(top = WhspTheme.spacing.three)) }
+        }
+        item(key = row.id) {
+            when (row) {
+                is InboxRow.Opened -> {
+                    val message = row.message
+                    SwipeActions(
+                        onDelete = { onDelete(row.id) },
+                        onMarkRead = if (message.read) null else ({ onMarkRead(row.id) }),
+                        modifier = Modifier.animateItem(),
+                    ) {
+                        MessageRow(
+                            topic = row.topicName,
+                            priority = message.payload.priority,
+                            title = message.payload.title,
+                            body = message.payload.body,
+                            time = formatTime(message.relay.createdAtMs),
+                            unread = !message.read,
+                            onClick = { onOpen(row.id) },
+                        )
+                    }
+                }
+                is InboxRow.Sealed -> Box(Modifier.fillMaxWidth().height(SealedHeight).frame(WhspTheme.colors.border))
+            }
+        }
+    }
+}
+
+@Composable
+private fun dayLabel(day: Long, ms: Long, nowMs: Long): String {
+    val today = localDay(nowMs)
+    return when (day) {
+        today -> stringResource(Res.string.inbox_day_today)
+        today - 1 -> stringResource(Res.string.inbox_day_yesterday)
+        else -> formatDay(ms)
+    }
+}
+
+/** The filters, in a row that scrolls sideways: unread, high and up, then each unmuted topic (picked again, it's let go). */
+@Composable
+private fun Filters(uiState: InboxUiState, onFilter: (InboxFilter) -> Unit) {
+    val filter = uiState.filter
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(Res.string.inbox_filters_label), style = WhspTheme.type.caption, color = WhspTheme.colors.fgMuted)
+        FilterChip(stringResource(Res.string.inbox_filter_unread), filter.unreadOnly, { onFilter(filter.copy(unreadOnly = it)) })
+        FilterChip(stringResource(Res.string.inbox_filter_high), filter.highOnly, { onFilter(filter.copy(highOnly = it)) })
+        uiState.topics.forEach { topic ->
+            FilterChip(topic.name, filter.topic == topic.id, { onFilter(filter.copy(topic = if (it) topic.id else null)) })
+        }
+    }
+}
+
+/** The end of the list: the next page loading, why it couldn't with a way to try again, or the end of the history. */
+@Composable
+private fun ListFooter(uiState: InboxUiState, onLoadOlder: () -> Unit) {
+    val error = uiState.olderError
+    when {
+        error != null -> {
+            Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+                FormAlert(error.text())
+                Button(stringResource(Res.string.inbox_load_older), onClick = onLoadOlder, variant = ButtonVariant.Secondary, size = ButtonSize.Sm)
+            }
+        }
+        uiState.loadingOlder || uiState.more -> Busy(stringResource(Res.string.inbox_opening_messages))
+        else -> Text(stringResource(Res.string.inbox_history_end), style = WhspTheme.type.caption, color = WhspTheme.colors.fgMuted)
+    }
+}
+
+private const val TOP = "top"
+private const val HEADING = "heading"
+private const val SEARCH = "search"
+private const val FILTERS = "filters"
+private const val COUNT = "count"
+private const val DELETE_ERROR = "delete-error"
+private const val OPENING = "opening"
+private const val EMPTY = "empty"
+private const val FOOTER = "footer"
+private const val DAY = "day-"
+private const val MORE = "+"
+private const val TAG_EXAMPLE = "#tag"

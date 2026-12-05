@@ -28,6 +28,10 @@ sealed interface AppKey : NavKey {
     @Serializable
     data object Home : AppKey
 
+    /** One message on its own, by its id. */
+    @Serializable
+    data class Message(val id: String) : AppKey
+
     @Serializable
     data object Settings : AppKey
 
@@ -45,6 +49,7 @@ internal val appKeys = SerializersModule {
         subclass(AppKey.SignUp::class)
         subclass(AppKey.RecoveryKey::class)
         subclass(AppKey.Home::class)
+        subclass(AppKey.Message::class)
         subclass(AppKey.Settings::class)
         subclass(AppKey.About::class)
         subclass(AppKey.DeleteAccount::class)

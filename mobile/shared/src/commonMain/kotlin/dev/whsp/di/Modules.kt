@@ -8,6 +8,7 @@ import dev.whsp.data.AccountSession
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.ClientFeed
+import dev.whsp.data.InboxSource
 import dev.whsp.data.InboxSync
 import dev.whsp.data.LicenceSource
 import dev.whsp.data.MessageCache
@@ -15,7 +16,8 @@ import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
-import dev.whsp.ui.home.HomeViewModel
+import dev.whsp.ui.inbox.InboxViewModel
+import dev.whsp.ui.message.MessageViewModel
 import dev.whsp.ui.recovery.RecoveryKeyViewModel
 import dev.whsp.ui.settings.SettingsViewModel
 import dev.whsp.ui.signin.SignInViewModel
@@ -43,14 +45,16 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<MessageCache> { SqlMessageCache(get()) }
     // Signing out (or deleting the account) deletes the cache with the keys.
     single { AccountSession(get(), get(), get(), get(), forgetCache = { get<MessageCache>().destroy() }) }
-    single<AccountFeed> { ClientFeed(get()) }
+    single<AccountFeed> { ClientFeed(get(), get()) }
     single { InboxSync(get(), get(), get(), get()) }
+    single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
     viewModelOf(::SignInViewModel)
     viewModelOf(::SignUpViewModel)
     viewModelOf(::RecoveryKeyViewModel)
-    viewModelOf(::HomeViewModel)
+    viewModel { InboxViewModel(get(), get()) }
+    viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
     viewModelOf(::SettingsViewModel)
     viewModel { AboutViewModel(get(), get()) }
     viewModelOf(::DeleteAccountViewModel)

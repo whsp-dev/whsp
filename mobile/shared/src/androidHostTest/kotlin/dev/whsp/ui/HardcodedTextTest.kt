@@ -34,6 +34,9 @@ class HardcodedTextTest {
                 "turn",
                 "cursor",
                 "blink",
+                "live",
+                "ping",
+                "pulse",
                 // The cursor's inline-content id in an AnnotatedString.
                 "whsp.cursor",
                 // OpenType features: no ligatures in keys and code.

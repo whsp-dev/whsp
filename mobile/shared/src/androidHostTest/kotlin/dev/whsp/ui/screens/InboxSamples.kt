@@ -1,0 +1,87 @@
+package dev.whsp.ui.screens
+
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.Composable
+import dev.whsp.core.NotificationAction
+import dev.whsp.core.NotificationPayload
+import dev.whsp.core.RelayMessage
+import dev.whsp.data.OpenedMessage
+import dev.whsp.ui.components.feedback.LiveState
+import dev.whsp.ui.inbox.InboxEmpty
+import dev.whsp.ui.inbox.InboxRow
+import dev.whsp.ui.inbox.InboxScreen
+import dev.whsp.ui.inbox.InboxTopic
+import dev.whsp.ui.inbox.InboxUiState
+import dev.whsp.ui.inbox.SearchProgress
+import dev.whsp.ui.inbox.SearchState
+import dev.whsp.ui.message.MessageScreen
+import dev.whsp.ui.message.MessageUiState
+
+// 2026-12-06 12:00 UTC: the screenshots run in UTC, so today and yesterday fall where they should.
+internal const val NOW = 1_796_558_400_000L
+private const val HOUR = 3_600_000L
+
+private val topics = listOf(InboxTopic("t1", "backups"), InboxTopic("t2", "nas"), InboxTopic("t3", "ci"))
+
+private fun opened(seq: Long, topic: String, at: Long, payload: NotificationPayload, read: Boolean) =
+    OpenedMessage(RelayMessage("m$seq", topic, 1, "sealed", at, payload.priority, seq), payload, read)
+
+private val deploy =
+    opened(
+        4,
+        "t3",
+        NOW - HOUR / 3,
+        NotificationPayload(
+            title = "Deploy failed",
+            body = "main: 3 tests failed in auth/session. The previous release is still serving.",
+            priority = 4,
+            tags = listOf("deploy", "ci"),
+            clickUrl = "https://example.com/ci/runs/812",
+            actions = listOf(NotificationAction("Open run", "https://example.com/ci/runs/812")),
+        ),
+        read = false,
+    )
+private val backup =
+    opened(3, "t1", NOW - 2 * HOUR - HOUR / 3, NotificationPayload("Backup finished", "nas-01: 412 GB in 38 min.\nNext run at 02:00."), read = false)
+private val disk = opened(2, "t2", NOW - 13 * HOUR, NotificationPayload(body = "Disk /dev/sda1 is 97% full", priority = 5), read = true)
+private val digest = opened(1, "t1", NOW - 74 * HOUR, NotificationPayload(body = "Weekly digest is ready", priority = 2), read = true)
+private val names = mapOf("t1" to "backups", "t2" to "nas", "t3" to "ci")
+
+private fun row(message: OpenedMessage) = InboxRow.Opened(message, names.getValue(message.topicId))
+
+internal val inboxList =
+    InboxUiState(topics = topics, rows = listOf(deploy, backup, disk, digest).map(::row), count = 4, opening = false, live = LiveState.Live)
+internal val inboxEmpty = InboxUiState(topics = topics, opening = false, live = LiveState.Live, empty = InboxEmpty.NoMessages, exampleTopic = "backups")
+internal val inboxNoTopics = InboxUiState(opening = false, empty = InboxEmpty.NoTopics)
+internal val inboxSearch =
+    InboxUiState(
+        topics = topics,
+        query = "deploy",
+        rows = listOf(row(deploy)),
+        count = 1,
+        opening = false,
+        live = LiveState.Reconnecting,
+        search = SearchProgress(SearchState.Done, 4, NOW - 74 * HOUR),
+    )
+internal val messageOpen = MessageUiState(message = deploy.copy(read = true), topicName = "ci")
+internal val messageGone = MessageUiState(gone = true)
+
+@Composable
+internal fun Inbox(state: InboxUiState) = InboxScreen(
+    uiState = state,
+    search = rememberTextFieldState(state.query),
+    nowMs = NOW,
+    onSettings = {},
+    onOpen = {},
+    onFilter = {},
+    onVisible = { _, _ -> },
+    onLoadOlder = {},
+    onDelete = {},
+    onMarkRead = {},
+    onStopSearch = {},
+    onResumeSearch = {},
+    onOpenTopics = {},
+)
+
+@Composable
+internal fun Message(state: MessageUiState) = MessageScreen(state, onBack = {}, onDelete = {})

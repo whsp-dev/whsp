@@ -140,6 +140,7 @@
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Card</string>
     <string name="catalogue_message_card">Message card</string>
+    <string name="catalogue_inbox">Inbox: live dot, filters, search, rows</string>
     <string name="catalogue_topic_row">Topic row</string>
     <string name="catalogue_settings">Setting rows and back</string>
     <string name="catalogue_alerts_and_busy">Alerts and busy</string>
@@ -199,6 +200,8 @@
     <string name="sample_card_footer">A footer behind a dashed divider.</string>
 
     <string name="sample_message_backups">backups</string>
+    <string name="sample_inbox_tag">#tag</string>
+    <string name="sample_inbox_count">12+</string>
     <string name="sample_message_backup_title">Backup finished</string>
     <string name="sample_message_backup_body">nas-01: 412 GB in 38 min.\nNext run at 02:00.</string>
     <string name="sample_message_backup_time">09:41</string>
@@ -270,9 +273,59 @@
     <string name="recovery_confirm_label">Type the last %1$d characters of the key</string>
     <string name="recovery_confirm_button">I’ve saved it: continue</string>
     <string name="recovery_confirm_wrong">That isn’t how the key ends. Type its last %1$s characters, as shown above.</string>
-    <string name="home_title">Inbox</string>
     <string name="home_signed_in">Signed in as %1$s.</string>
     <string name="home_settings">Settings</string>
+    <string name="live_live">Live</string>
+    <string name="live_connecting">Connecting…</string>
+    <string name="live_reconnecting">Reconnecting…</string>
+    <string name="message_unread">unread</string>
+    <string name="message_mark_read">Mark read</string>
+    <string name="message_gone_title">This message is gone.</string>
+    <string name="message_gone_body">Its sender’s time for it ran out, or it was deleted, here or on another device.</string>
+    <string name="inbox_title">Inbox</string>
+    <string name="inbox_search_label">Search messages</string>
+    <string name="inbox_search_hint">Words, or %1$s. Searched here on your phone: the server can’t read them.</string>
+    <string name="inbox_filters_label">Show</string>
+    <string name="inbox_filter_unread">Unread</string>
+    <string name="inbox_filter_high">High and up</string>
+    <string name="inbox_list_heading">Messages</string>
+    <string name="inbox_opening_messages">Opening your messages…</string>
+    <string name="inbox_day_today">Today</string>
+    <string name="inbox_day_yesterday">Yesterday</string>
+    <string name="inbox_load_older">Load older messages</string>
+    <string name="inbox_history_end">No older messages: the server keeps each one only as long as its sender chose.</string>
+    <string name="inbox_no_topics_title">No topics yet.</string>
+    <string name="inbox_no_topics_body">Messages arrive on topics. Add one in the web app and give its publish key to whatever sends alerts: what it sends shows up here as it arrives.</string>
+    <string name="inbox_all_muted_title">Every topic is muted.</string>
+    <string name="inbox_all_muted_body">Unmute one in the web app to see its messages here.</string>
+    <string name="inbox_open_topics">Open your topics</string>
+    <string name="inbox_nothing_unread_title">Nothing unread.</string>
+    <string name="inbox_nothing_unread_body">Every message loaded here has been read.</string>
+    <string name="inbox_search_empty_title">No messages match “%1$s”.</string>
+    <string name="inbox_search_empty_done">Nothing the server holds for these topics has it.</string>
+    <string name="inbox_search_empty_partial">Nothing loaded so far has it; search older messages to look further.</string>
+    <string name="inbox_empty_title">No messages.</string>
+    <string name="inbox_empty_title_topic">No messages in %1$s.</string>
+    <string name="inbox_empty_title_priority">No messages at %1$s priority or above.</string>
+    <string name="inbox_empty_title_topic_priority">No messages in %1$s at %2$s priority or above.</string>
+    <string name="inbox_empty_body">Send one from its topic in the web app, or from any machine with the topic’s publish key:</string>
+    <string name="inbox_empty_command">whsp pub %1$s "backup finished"</string>
+    <string name="inbox_empty_command_label">Copy the command</string>
+    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_search_running">Searching older messages… %1$s searched so far.</string>
+    <string name="inbox_search_running_back_to">Searching older messages… %1$s searched so far, back to %2$s.</string>
+    <string name="inbox_search_stop">Stop searching</string>
+    <string name="inbox_search_done">%1$s in %2$s: every message the server holds.</string>
+    <string name="inbox_search_partial">%1$s in %2$s, back to %3$s.</string>
+    <string name="inbox_search_older">Search older messages</string>
+    <plurals name="inbox_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+    <plurals name="inbox_messages_searched">
+        <item quantity="one">%1$d message</item>
+        <item quantity="other">%1$d messages</item>
+    </plurals>
 
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>

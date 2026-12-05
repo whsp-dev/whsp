@@ -54,6 +54,16 @@ class FakeFeed : AccountFeed {
         socket?.trySend(event)
     }
 
+    val deleted = mutableListOf<String>()
+
+    override suspend fun delete(token: String, topicId: String, messageId: String): Boolean {
+        check()
+        deleted += messageId
+        val held = messageId in this.held
+        remove(messageId)
+        return held
+    }
+
     /** Ends the open socket as a dropped connection does. */
     fun drop() {
         socket?.trySend(null)

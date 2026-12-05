@@ -1,0 +1,419 @@
+package dev.whsp.ui.inbox
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.whsp.core.RelayMessage
+import dev.whsp.core.VaultTopic
+import dev.whsp.data.CachedMessage
+import dev.whsp.data.InboxEvent
+import dev.whsp.data.InboxSource
+import dev.whsp.data.LiveStatus
+import dev.whsp.data.OpenedMessage
+import dev.whsp.data.PAGE_SIZE
+import dev.whsp.data.Session
+import dev.whsp.data.SessionState
+import dev.whsp.data.matchesSearch
+import dev.whsp.data.openMessage
+import dev.whsp.data.searchTerms
+import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.errorMessage
+import dev.whsp.ui.components.feedback.LiveState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
+
+/**
+ * The inbox (docs/MOBILE.md, A4): every unmuted topic's messages, newest first, a page at a time (decision 10). The newest page
+ * opens first and older ones as the reader scrolls near the end; messages far off screen let their plaintext go and are opened
+ * again from the cache when the reader comes back. A live message is opened alone, never the rest of the list. The search runs
+ * here over opened messages, then on through older pages a page at a time until it's done or stopped, keeping only its matches.
+ *
+ * Messages are opened on [opening], off the main thread; everything else runs on it, so the state needs no locks.
+ */
+@OptIn(FlowPreview::class)
+class InboxViewModel(private val source: InboxSource, private val session: Session, private val opening: CoroutineDispatcher = Dispatchers.Default) :
+    ViewModel() {
+    private val mutableState = MutableStateFlow(InboxUiState())
+    val uiState: StateFlow<InboxUiState> = mutableState.asStateFlow()
+
+    private var vault: List<VaultTopic> = vaultOf(session.state.value)
+    private var filter = InboxFilter()
+
+    /** The list for the server's filters, newest first, as far down as it's been loaded. */
+    private var entries: List<CachedMessage> = emptyList()
+    private val opened = mutableMapOf<String, OpenedMessage>()
+    private val unreadable = mutableSetOf<String>()
+    private val deleting = mutableSetOf<String>()
+    private var more = false
+    private var ready = false
+    private var loadingOlder = false
+    private var olderError: UiMessage? = null
+    private var deleteError: UiMessage? = null
+    private var live = LiveState.Connecting
+    private var connectedOnce = false
+    private var window = 0..PAGE_SIZE
+    private var loads: Job? = null
+    private var openJob: Job? = null
+
+    private val query = MutableStateFlow("")
+    private var terms: List<String> = emptyList()
+    private var matches: List<OpenedMessage> = emptyList()
+    private val searched = mutableSetOf<String>()
+    private var search: SearchProgress? = null
+    private var searchJob: Job? = null
+
+    init {
+        viewModelScope.launch { source.ready.collect { if (it) reload() } }
+        viewModelScope.launch { source.events.collect(::onEvent) }
+        viewModelScope.launch { source.status.collect(::onStatus) }
+        viewModelScope.launch { session.state.map(::vaultOf).distinctUntilChanged().collect(::onVault) }
+        viewModelScope.launch {
+            // The search starts once typing rests; a blank one ends it at once.
+            query.debounce { if (it.isBlank()) 0.milliseconds else SEARCH_DELAY }.distinctUntilChanged().collect(::startSearch)
+        }
+        publish()
+    }
+
+    fun onQuery(text: String) {
+        query.value = text
+        mutableState.value = mutableState.value.copy(query = text)
+    }
+
+    /** Shows what [next] picks: a topic (or every unmuted one), high and up, unread. */
+    fun onFilter(next: InboxFilter) = setFilter(next)
+
+    /** The rows from [first] to [last] are on screen: open what's near them, let go of what's far, and load more near the end. */
+    fun onVisible(first: Int, last: Int) {
+        if (window == first..last) return
+        window = first..last
+        openNearby()
+        if (search == null && last >= visible().size - LOAD_AHEAD) loadOlder()
+    }
+
+    /** Loads the next older page, or retries the one that failed. */
+    fun onLoadOlder() {
+        olderError = null
+        if (ready) loadOlder() else reload()
+    }
+
+    fun onDelete(id: String) {
+        val message = opened[id] ?: matches.firstOrNull { it.id == id } ?: return
+        deleting += id
+        deleteError = null
+        publish()
+        viewModelScope.launch {
+            try {
+                source.delete(message.topicId, id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                // Refused or unreachable: the message comes back, and the reason shows above the list.
+                deleteError = errorMessage(e, Doing.Delete)
+            } finally {
+                deleting -= id
+                publish()
+            }
+        }
+    }
+
+    fun onMarkRead(id: String) {
+        viewModelScope.launch { source.markRead(listOf(id)) }
+    }
+
+    fun onStopSearch() {
+        searchJob?.cancel()
+        search = search?.copy(state = SearchState.Stopped)
+        publish()
+    }
+
+    fun onResumeSearch() {
+        val progress = search ?: return
+        search = progress.copy(state = SearchState.Running)
+        searchJob = viewModelScope.launch { runSearch() }
+        publish()
+    }
+
+    private fun setFilter(next: InboxFilter) {
+        if (next == filter) return
+        val reloads = next.cache != filter.cache
+        filter = next
+        if (reloads) reload() else afterChange()
+    }
+
+    private fun reload() {
+        loads?.cancel()
+        ready = false
+        olderError = null
+        loadingOlder = false
+        publish()
+        loads = viewModelScope.launch {
+            try {
+                val page = source.page(filter.cache, null)
+                entries = page.messages
+                more = page.more
+                ready = true
+                opened.keys.retainAll(entries.map { it.message.id }.toSet())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                // Offline with nothing cached, or refused: say so where the list would be, with a way to try again.
+                olderError = errorMessage(e, Doing.Load)
+            }
+            afterChange()
+            if (search != null) startSearch(query.value)
+        }
+    }
+
+    /** Whether the next page can be asked for: the first is in, there's more, and nothing's loading or waiting for a retry. */
+    private val canLoadOlder: Boolean get() = ready && more && !loadingOlder && olderError == null
+
+    private fun loadOlder() {
+        if (!canLoadOlder) return
+        loadingOlder = true
+        publish()
+        loads = viewModelScope.launch { fetchOlder() }
+    }
+
+    /** Fetches the page below the last loaded message; true if it got one. */
+    private suspend fun fetchOlder(): Boolean {
+        val before = entries.lastOrNull()?.message?.seq
+        return try {
+            val page = source.page(filter.cache, before)
+            val known = entries.map { it.message.id }.toSet()
+            entries = entries + page.messages.filter { it.message.id !in known }
+            more = page.more
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            // The button at the end of the list says why, and tries again.
+            olderError = errorMessage(e, Doing.Load)
+            false
+        } finally {
+            loadingOlder = false
+            afterChange()
+        }
+    }
+
+    private fun onEvent(event: InboxEvent) {
+        when (event) {
+            is InboxEvent.Added -> added(event.messages)
+            is InboxEvent.Removed -> removed { it.isGone(event) }
+            is InboxEvent.Read -> read(event.ids)
+            InboxEvent.Reset -> reload()
+        }
+    }
+
+    private fun added(messages: List<RelayMessage>) {
+        if (!ready) return
+        val known = entries.map { it.message.id }.toSet()
+        val fresh = messages.filter { filter.cache.matches(it) && it.id !in known }.map { CachedMessage(it, read = false) }
+        if (fresh.isEmpty()) return
+        entries = (fresh + entries).sortedByDescending { it.message.seq ?: Long.MAX_VALUE }
+        // A live message is opened on its own, and searched if a search is on.
+        viewModelScope.launch {
+            val keys = vaultKeys()
+            val news = withContext(opening) { fresh.mapNotNull { openMessage(it, keys) } }
+            news.forEach { opened[it.id] = it }
+            if (search != null) {
+                matches = (matches + news.filter { matchesSearch(it.payload, terms) }).sortedByDescending { it.relay.seq ?: Long.MAX_VALUE }
+                searched += news.map { it.id }
+            }
+            afterChange()
+        }
+        afterChange()
+    }
+
+    private fun removed(gone: (RelayMessage) -> Boolean) {
+        entries = entries.filterNot { gone(it.message) }
+        matches = matches.filterNot { gone(it.relay) }
+        opened.values.removeAll { gone(it.relay) }
+        afterChange()
+    }
+
+    private fun read(ids: Set<String>) {
+        entries = entries.map { if (it.message.id in ids) it.copy(read = true) else it }
+        matches = matches.map { if (it.id in ids) it.copy(read = true) else it }
+        ids.forEach { id -> opened[id]?.let { opened[id] = it.copy(read = true) } }
+        afterChange()
+    }
+
+    private fun onStatus(status: LiveStatus) {
+        if (status == LiveStatus.Live) connectedOnce = true
+        live = when {
+            status == LiveStatus.Live -> LiveState.Live
+            connectedOnce -> LiveState.Reconnecting
+            else -> LiveState.Connecting
+        }
+        publish()
+    }
+
+    private fun onVault(topics: List<VaultTopic>) {
+        vault = topics
+        // A filter on a topic since muted or removed shows everything again.
+        val chosen = filter.topic
+        if (chosen != null && topics.none { it.topicId == chosen && !it.muted }) {
+            setFilter(filter.copy(topic = null))
+        } else {
+            afterChange()
+        }
+    }
+
+    private fun startSearch(text: String) {
+        searchJob?.cancel()
+        matches = emptyList()
+        searched.clear()
+        terms = searchTerms(text)
+        if (terms.isEmpty()) {
+            search = null
+            afterChange()
+            return
+        }
+        search = SearchProgress(SearchState.Running, 0, null)
+        publish()
+        searchJob = viewModelScope.launch { runSearch() }
+    }
+
+    /** Searches what's loaded and not yet searched, a page at a time, then older pages from the server until there are none. */
+    private suspend fun runSearch() {
+        while (true) {
+            val next = visible().filter { it.message.id !in searched }.take(PAGE_SIZE)
+            if (next.isNotEmpty()) {
+                val keys = vaultKeys()
+                val found = withContext(opening) { next.mapNotNull { opened[it.message.id] ?: openMessage(it, keys) } }
+                searched += next.map { it.message.id }
+                matches = (matches + found.filter { matchesSearch(it.payload, terms) }).sortedByDescending { it.relay.seq ?: Long.MAX_VALUE }
+                search = SearchProgress(SearchState.Running, searched.size, next.last().message.createdAtMs)
+                publish()
+            } else if (!more || !fetchOlder()) {
+                break
+            }
+        }
+        val progress = search ?: return
+        search = progress.copy(state = if (olderError == null) SearchState.Done else SearchState.Stopped)
+        publish()
+    }
+
+    /** Opens the messages near what's on screen and lets go of those far from it. */
+    private fun openNearby() {
+        openJob?.cancel()
+        openJob = viewModelScope.launch {
+            val list = visible()
+            val near = list.slice(nearby(window, NEAR, list.size)).filter { it.message.id !in opened }
+            if (near.isNotEmpty()) {
+                val keys = vaultKeys()
+                val results = withContext(opening) { near.map { it to openMessage(it, keys) } }
+                results.forEach { (entry, message) -> if (message == null) unreadable += entry.message.id else opened[message.id] = message }
+            }
+            val kept = list.slice(nearby(window, FAR, list.size)).map { it.message.id }.toSet()
+            if (search == null) opened.keys.retainAll(kept)
+            publish()
+        }
+    }
+
+    /**
+     * After the list changed: show it, open what came into view, and keep loading while a filtered list shows nothing (with no
+     * rows on screen, the list can't say its end is near).
+     */
+    private fun afterChange() {
+        publish()
+        openNearby()
+        if (search == null && ready && visible().isEmpty()) loadOlder()
+    }
+
+    private fun publish() {
+        val names = vault.associate { it.topicId to it.name }
+        val unmuted = vault.filter { !it.muted }
+        val shown = visible()
+        val progress = search
+        val rows =
+            if (progress != null) {
+                matches.filter { it.id !in deleting && (!filter.unreadOnly || !it.read) }.map { InboxRow.Opened(it, names[it.topicId].orEmpty()) }
+            } else {
+                shown.map { entry ->
+                    val id = entry.message.id
+                    opened[id]?.let { InboxRow.Opened(it, names[it.topicId].orEmpty()) } ?: InboxRow.Sealed(id, entry.message.createdAtMs)
+                }
+            }
+        mutableState.value =
+            mutableState.value.copy(
+                topics = unmuted.map { InboxTopic(it.topicId, it.name) },
+                filter = filter,
+                rows = rows,
+                count = if (progress != null) rows.size else shown.size,
+                more = more,
+                opening = !ready && olderError == null,
+                loadingOlder = loadingOlder,
+                olderError = olderError,
+                deleteError = deleteError,
+                live = live,
+                search = progress,
+                empty = emptiness(rows.isEmpty(), unmuted.isEmpty(), progress),
+                exampleTopic = (filter.topic?.let(names::get) ?: unmuted.firstOrNull()?.name),
+            )
+    }
+
+    private fun emptiness(noRows: Boolean, allMuted: Boolean, progress: SearchProgress?): InboxEmpty? = when {
+        vault.isEmpty() -> InboxEmpty.NoTopics
+        allMuted -> InboxEmpty.AllMuted
+        !noRows -> null
+        progress != null -> if (progress.state == SearchState.Running) null else InboxEmpty.NoMatches
+        !ready || more || loadingOlder -> null
+        filter.unreadOnly -> InboxEmpty.NothingUnread
+        else -> InboxEmpty.NoMessages
+    }
+
+    /** The loaded messages the list shows: of an unmuted topic the vault has, that open, not being deleted, unread if asked. */
+    private fun visible(): List<CachedMessage> {
+        val followed = vault.filter { !it.muted || it.topicId == filter.topic }.map { it.topicId }.toSet()
+        return entries.filter {
+            val id = it.message.id
+            it.message.topicId in followed && id !in unreadable && id !in deleting && (!filter.unreadOnly || !it.read)
+        }
+    }
+
+    private fun vaultKeys(): Map<String, VaultTopic> = vault.associateBy { it.topicId }
+
+    private companion object {
+        val SEARCH_DELAY = 250.milliseconds
+
+        /** Rows either side of the screen to have open: a page. */
+        const val NEAR = PAGE_SIZE
+
+        /** Past three pages from the screen, a message's plaintext goes. */
+        const val FAR = PAGE_SIZE * 3
+
+        /** How near the end the next page is asked for. */
+        const val LOAD_AHEAD = 10
+    }
+}
+
+/** Whether [event] took this message away: by its id, or with its topic. */
+private fun RelayMessage.isGone(event: InboxEvent.Removed): Boolean {
+    if (id in event.ids) return true
+    val left = event.topics[topicId] ?: return false
+    return (seq ?: 0) < left
+}
+
+private fun vaultOf(state: SessionState): List<VaultTopic> = (state as? SessionState.Unlocked)?.vault?.topics.orEmpty()
+
+/** The indexes within [reach] rows of [window], inside a list of [size]. */
+private fun nearby(window: IntRange, reach: Int, size: Int): IntRange = maxOf(0, window.first - reach)..minOf(size - 1, window.last + reach)

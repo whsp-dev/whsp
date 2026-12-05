@@ -15,8 +15,6 @@ import dev.whsp.ui.about.AboutUiState
 import dev.whsp.ui.account.DeleteAccountScreen
 import dev.whsp.ui.account.DeleteAccountUiState
 import dev.whsp.ui.common.UiMessage
-import dev.whsp.ui.home.HomeScreen
-import dev.whsp.ui.home.HomeUiState
 import dev.whsp.ui.recovery.CONFIRM_CHARS
 import dev.whsp.ui.recovery.RecoveryKeyScreen
 import dev.whsp.ui.recovery.RecoveryKeyUiState
@@ -40,6 +38,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.util.TimeZone
 
 private const val EMAIL = "alice@example.com"
 private const val RECOVERY_KEY = "whsp_rec_Hs4mmCQkMVSrKLokmdetwfXz0_DUhw6SCwQPFeNm2k0"
@@ -60,7 +59,12 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "recovery-key-wrong" to {
         Recovery(RecoveryKeyUiState(EMAIL, RECOVERY_KEY, UiMessage(Res.string.recovery_confirm_wrong, listOf(CONFIRM_CHARS.toString()))))
     },
-    "home" to { HomeScreen(HomeUiState(EMAIL), onSettings = {}) },
+    "inbox" to { Inbox(inboxList) },
+    "inbox-empty" to { Inbox(inboxEmpty) },
+    "inbox-no-topics" to { Inbox(inboxNoTopics) },
+    "inbox-search" to { Inbox(inboxSearch) },
+    "message" to { Message(messageOpen) },
+    "message-gone" to { Message(messageGone) },
     "settings" to { Settings(SettingsUiState(EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", LIBRARIES)) },
     "about-reading" to { About(AboutUiState("0.1.0", "b1f5c85a0e")) },
@@ -115,6 +119,8 @@ class ScreenScreenshotTest(private val screen: String, private val theme: ThemeC
     @Before
     fun removeAnimations() {
         Settings.Global.putFloat(RuntimeEnvironment.getApplication().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        // Times and days are drawn in the phone's zone: pinned, so the screenshots don't move with the machine's.
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
     }
 
     @Test
