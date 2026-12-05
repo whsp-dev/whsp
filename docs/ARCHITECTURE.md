@@ -13,22 +13,27 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    carries nothing for an id no account holds; only that account deletes its messages, and unregistering ends the topic. So the
    server learns which topic ids are whose and how busy each is, but nothing inside them. A machine given one topic's key
    uses that topic with no session.
-4. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
+4. **What the relay sees, by design.** Not what a message says, but around it: topic ids and which account holds each, when each
+   message arrives and when a device connects or follows a topic, the size of each ciphertext, each message's `priority` and
+   `ttl_seconds`, and the client's address. `priority` stays outside the ciphertext so the relay (and later the push services)
+   can deliver urgent messages first; `ttl_seconds` so it knows when to remove a message. Padding sizes and hiding timing would
+   cost more than they protect for alerts, so whsp doesn't; a topic whose priority or rhythm would say too much is better split.
+5. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
    Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
    never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a
    new device signs in and has every topic, with no keys copied by hand.
-5. **Recovery key (`whsp_rec_...`).** Made on the device at sign-up and shown once. It wraps the same `vault_data_key`, so a
+6. **Recovery key (`whsp_rec_...`).** Made on the device at sign-up and shown once. It wraps the same `vault_data_key`, so a
    forgotten password loses nothing and the server still can't open the vault.
-6. **CLI sign-in by browser approval (`whsp login`).** The CLI prints `/app/pair?code=XXXX-XXXX#pub=<cliPub>`; the signed-in browser
+7. **CLI sign-in by browser approval (`whsp login`).** The CLI prints `/app/pair?code=XXXX-XXXX#pub=<cliPub>`; the signed-in browser
    checks the key, then seals `{ account_id, email, token, vault_data_key }` to it (ephemeral ECDH P-256). No password is typed in a
    terminal, and the server relays only ciphertext. A signed-out or locked browser signs in first and is brought back with the code
    and `#pub=` (still in the fragment); a key that differs from the server's copy is refused before anything is minted or sealed.
-7. **Keys at rest in the browser: none.** The web app keeps the session token and `vault_data_key` in the tab's memory only, never
+8. **Keys at rest in the browser: none.** The web app keeps the session token and `vault_data_key` in the tab's memory only, never
    in `localStorage`, `sessionStorage`, IndexedDB or a cookie, so nothing on disk opens the vault or acts as the account. A reload
    or a new tab asks for the password again (a lock screen naming the account); the only things remembered are the email and the
    theme, which open nothing. Signing out forgets the email too and revokes the token on the server. The cost is a password prompt
    per tab and per reload; a token left behind by a closed tab is valid on the server but known to no one.
-8. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
+9. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
 
 ## Modules
@@ -38,7 +43,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 | `core/` | The one implementation of the crypto (sealed boxes, KDF, vault, recovery, pairing) and the wire models | JVM, macOS, Linux, iOS |
 | `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving | macOS arm64, Linux x64/arm64 |
 | `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub` | macOS arm64, Linux x64/arm64 |
-| `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app`, `/app/pair`) | Browser |
+| `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app` inbox, `/app/topics`, `/app/pair`) | Browser |
 | `protocol/` | `test-vectors.json`: the byte-level contract every client is tested against | |
 | `design/` | `tokens.json`, the design tokens (`scripts/sync-tokens.mjs` writes `web/src/lib/styles/tokens.css`) | |
 | `mobile/` | Planned for v1.1: Compose Multiplatform with `compose-unstyled` on the same tokens, plus a Swift iOS Notification Service Extension linking `core` | |
