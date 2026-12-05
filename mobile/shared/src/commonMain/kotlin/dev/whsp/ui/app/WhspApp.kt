@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -20,6 +21,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.whsp.data.AppSettings
+import dev.whsp.data.InboxSync
 import dev.whsp.data.Session
 import dev.whsp.ui.about.AboutRoute
 import dev.whsp.ui.account.DeleteAccountRoute
@@ -42,8 +44,13 @@ private val backStackConfiguration = SavedStateConfiguration { serializersModule
  * locked, the recovery key saved). Within one, screens move as Android's own do. Links to the web open in a Custom Tab.
  */
 @Composable
-fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), settings: AppSettings = koinInject()) {
+fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), settings: AppSettings = koinInject(), sync: InboxSync = koinInject()) {
     val theme by settings.theme.collectAsStateWithLifecycle()
+    // The account socket runs while the app is showing (docs/MOBILE.md, A3); in the background, pushes wake it (A6).
+    LifecycleStartEffect(sync) {
+        sync.foreground = true
+        onStopOrDispose { sync.foreground = false }
+    }
     SystemBars(dark = theme.isDark())
     WhspTheme(theme) {
         CompositionLocalProvider(LocalUriHandler provides rememberWebUriHandler()) {

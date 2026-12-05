@@ -1,0 +1,80 @@
+-- What the phone keeps between launches (docs/MOBILE.md, decision 5; docs/ARCHITECTURE.md, security model 9): the account's
+-- messages exactly as the server sent them (ciphertext, opened only in memory), the cursor of the last change applied
+-- (docs/PROTOCOL.md §3, Sync), how far down each list is known to be complete, and which messages were read on this phone.
+-- Nothing in it opens without the keys the Keystore seals.
+
+-- A message as the server holds it, and whether it was read here. A message never changes once stored.
+CREATE TABLE cached_message (
+    id TEXT NOT NULL PRIMARY KEY,
+    topic_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    ciphertext TEXT NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    priority INTEGER NOT NULL,
+    seq INTEGER NOT NULL,
+    read INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX cached_message_seq ON cached_message(seq);
+
+-- The one account the cache belongs to, and its cursor (null until a first page or change is applied).
+CREATE TABLE cache_state (
+    only_row INTEGER NOT NULL PRIMARY KEY CHECK (only_row = 1),
+    account_id TEXT NOT NULL,
+    cursor INTEGER
+);
+
+-- For each list (a topic or all, and the lowest priority shown), the lowest seq it's complete down to.
+CREATE TABLE cache_floor (
+    filter_key TEXT NOT NULL PRIMARY KEY,
+    seq INTEGER NOT NULL
+);
+
+insertMessage:
+INSERT OR IGNORE INTO cached_message (id, topic_id, version, ciphertext, created_at_ms, priority, seq)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deleteMessage:
+DELETE FROM cached_message WHERE id = ?;
+
+deleteTopicBefore:
+DELETE FROM cached_message WHERE topic_id = ? AND seq < ?;
+
+page:
+SELECT * FROM cached_message
+WHERE seq >= :floor AND seq < :before AND (:topic IS NULL OR topic_id = :topic) AND priority >= :minPriority
+ORDER BY seq DESC
+LIMIT :limit;
+
+byIds:
+SELECT * FROM cached_message WHERE id IN ?;
+
+markRead:
+UPDATE cached_message SET read = 1 WHERE id IN ?;
+
+unreadCount:
+SELECT count(*) FROM cached_message WHERE read = 0;
+
+state:
+SELECT account_id, cursor FROM cache_state WHERE only_row = 1;
+
+setAccount:
+INSERT OR REPLACE INTO cache_state (only_row, account_id, cursor) VALUES (1, ?, NULL);
+
+setCursor:
+UPDATE cache_state SET cursor = ? WHERE only_row = 1;
+
+floors:
+SELECT filter_key, seq FROM cache_floor;
+
+setFloor:
+INSERT OR REPLACE INTO cache_floor (filter_key, seq) VALUES (?, ?);
+
+clearMessages:
+DELETE FROM cached_message;
+
+clearFloors:
+DELETE FROM cache_floor;
+
+clearState:
+DELETE FROM cache_state;

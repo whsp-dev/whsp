@@ -3,11 +3,16 @@ package dev.whsp.di
 import dev.whsp.client.AccountClient
 import dev.whsp.client.RelayClient
 import dev.whsp.client.whspHttpClient
+import dev.whsp.data.AccountFeed
 import dev.whsp.data.AccountSession
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
+import dev.whsp.data.ClientFeed
+import dev.whsp.data.InboxSync
 import dev.whsp.data.LicenceSource
+import dev.whsp.data.MessageCache
 import dev.whsp.data.Session
+import dev.whsp.data.SqlMessageCache
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.home.HomeViewModel
@@ -35,7 +40,11 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { whspHttpClient() }
     single { AccountClient(get(), config.server) }
     single { RelayClient(get(), config.server) }
-    single { AccountSession(get(), get(), get(), get()) }
+    single<MessageCache> { SqlMessageCache(get()) }
+    // Signing out (or deleting the account) deletes the cache with the keys.
+    single { AccountSession(get(), get(), get(), get(), forgetCache = { get<MessageCache>().destroy() }) }
+    single<AccountFeed> { ClientFeed(get()) }
+    single { InboxSync(get(), get(), get(), get()) }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
     viewModelOf(::SignInViewModel)
@@ -47,7 +56,10 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModelOf(::DeleteAccountViewModel)
 }
 
-/** What this platform provides: the [dev.whsp.data.SecretStore] over its keystore, and its [dev.whsp.data.Preferences]. */
+/**
+ * What this platform provides: the [dev.whsp.data.SecretStore] over its keystore, its [dev.whsp.data.Preferences], and the SQLite
+ * driver for the ciphertext cache.
+ */
 expect val platformModule: Module
 
 /** Every module the app starts with; [licences] is the list the app's build wrote, for About. */

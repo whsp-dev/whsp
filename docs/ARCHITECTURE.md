@@ -46,7 +46,8 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    `priority`, `seq`), the sync cursor, and how far down each list is known to be complete. That's what the server itself holds
    and shows this account, so a copied profile learns nothing the server couldn't tell it; without the password nothing in it
    opens. Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
-   one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out.
+   one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out. The phone app
+   keeps the same in SQLite (`whsp-cache.db`, out of backups), plus a read flag per message that never leaves the phone.
 9. **Keys at rest on the phone: sealed by the Android Keystore.** The app keeps one record, the account id, email, session token,
    `vault_data_key` and the encrypted vault as last fetched, sealed with AES-256-GCM under a Keystore key that never leaves the
    Keystore (in hardware where the phone has it), in a file in the app's no-backup folder, so the app opens without the password

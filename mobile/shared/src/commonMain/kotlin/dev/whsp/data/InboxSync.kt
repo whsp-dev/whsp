@@ -1,0 +1,287 @@
+package dev.whsp.data
+
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
+import dev.whsp.client.Unreachable
+import dev.whsp.core.LiveEvent
+import dev.whsp.core.MessagePage
+import dev.whsp.core.RelayMessage
+import dev.whsp.core.RemovedEvent
+import dev.whsp.core.SyncedEvent
+import dev.whsp.core.TopicRemovedEvent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+
+/** How many messages a page holds, from the cache or the server (docs/MOBILE.md, decision 10). */
+const val PAGE_SIZE = 50
+
+/**
+ * Keeps the [cache] in step with what the server holds for the open account (docs/MOBILE.md, A3): an empty cache starts from the
+ * newest page of history, never the whole of it; after that only changes are fetched, from the cursor. While the app is in the
+ * foreground ([foreground]) the account socket streams them live, reconnecting with backoff after a drop; [refresh] fetches them
+ * once over HTTP (a push, A6). Older pages come from the cache as far as it's complete, then from the server ([page]).
+ *
+ * Writes are applied one at a time and never move the cursor back, so a change is never applied twice or out of order. A removal
+ * seen since the app started is remembered, so a history page read while it happened can't bring the message back. A refused
+ * token locks the session; an expired cursor drops the cache and starts over.
+ */
+class InboxSync(
+    private val feed: AccountFeed,
+    private val cache: MessageCache,
+    private val session: AccountSession,
+    private val scope: CoroutineScope,
+    private val retry: (attempt: Int) -> Duration = ::backoff,
+) {
+    private val mutableStatus = MutableStateFlow(LiveStatus.Offline)
+    val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
+
+    private val mutableEvents = MutableSharedFlow<InboxEvent>(extraBufferCapacity = EVENT_BUFFER)
+    val events: SharedFlow<InboxEvent> = mutableEvents.asSharedFlow()
+
+    private val mutableReady = MutableStateFlow(false)
+
+    /** Whether the open account's cache has a cursor, so its pages can be read. */
+    val ready: StateFlow<Boolean> = mutableReady.asStateFlow()
+
+    private val foregroundState = MutableStateFlow(false)
+    private val writes = Mutex()
+    private var accountId: String? = null
+    private var cursor: Long? = null
+    private val removedIds = mutableSetOf<String>()
+    private val removedTopics = mutableMapOf<String, Long>()
+    private val vaultAskedFor = mutableSetOf<String>()
+
+    init {
+        scope.launch { followWhileShown() }
+    }
+
+    /** Whether the app is showing: the socket follows the account only then. */
+    var foreground: Boolean
+        get() = foregroundState.value
+        set(value) {
+            foregroundState.value = value
+        }
+
+    /** Fetches what changed since the cursor over HTTP, once. A refusal or no connection is thrown, for the caller to say. */
+    suspend fun refresh() {
+        val account = session.account ?: return
+        try {
+            val since = prepare(account)
+            feed.sync(account.token, since).collect { page -> apply(account.accountId, page.changes, page.cursor) }
+        } catch (e: ServerRefusal) {
+            if (!refused(e)) throw e
+            if (e.code == ErrorCode.CURSOR_EXPIRED) refresh()
+        }
+    }
+
+    /**
+     * The page of messages matching [filter] numbered below [before] (the newest when null): from the cache as far as it's known to
+     * be complete, then from the server, whose answer is cached for next time.
+     */
+    suspend fun page(filter: CacheFilter, before: Long?): InboxPage {
+        val account = session.account ?: throw ServerRefusal(UNAUTHORIZED, ErrorCode.INVALID_TOKEN, ErrorCode.INVALID_TOKEN)
+        // One more than a page says whether there's anything after it.
+        val cached = cache.page(filter, before, PAGE_SIZE + 1)
+        val floor = cached.floor
+        return when {
+            cached.messages.size > PAGE_SIZE -> InboxPage(cached.messages.take(PAGE_SIZE), more = true)
+            floor == 0L -> InboxPage(cached.messages, more = false)
+            // A whole page cached: the server is asked for what's below it only when the reader gets there.
+            cached.messages.size == PAGE_SIZE -> InboxPage(cached.messages, more = true)
+            else -> pageFromServer(account, filter, before, cached)
+        }
+    }
+
+    /** Marks these messages read on this phone; the server never hears of it. */
+    suspend fun markRead(ids: Collection<String>) = cache.markRead(ids)
+
+    /** The cached messages with these ids that the server still holds: to open a page again. */
+    suspend fun get(ids: Collection<String>): List<CachedMessage> = cache.get(ids).filter { !isGone(it.message) }
+
+    private suspend fun pageFromServer(account: OpenAccount, filter: CacheFilter, before: Long?, cached: CachedPage): InboxPage {
+        val floor = cached.floor
+        // Below the floor the cache may have gaps: what's older comes from the server, from the floor down.
+        val below = if (floor == null || (before != null && before < floor)) before else floor
+        val page = try {
+            feed.history(account.token, below, PAGE_SIZE, filter)
+        } catch (e: ServerRefusal) {
+            refused(e)
+            throw e
+        }
+        val kept = page.messages.filter { !isGone(it) }
+        // The page joins what's complete only when it starts where that ends.
+        val joins = floor != null && below == floor
+        writes.withLock {
+            if (accountId != account.accountId) return@withLock
+            cache.write(CacheWrite(page = kept, floor = if (joins) CacheFloor(filter, floorOf(page)) else null))
+        }
+        val read = cache.get(kept.map { it.id }).associate { it.message.id to it.read }
+        return InboxPage(cached.messages + kept.map { CachedMessage(it, read[it.id] ?: false) }, page.more)
+    }
+
+    /** Opens the account's cache and gives its cursor, filling an empty cache with the newest page first. */
+    private suspend fun prepare(account: OpenAccount): Long = writes.withLock {
+        if (accountId != account.accountId) {
+            accountId = account.accountId
+            cursor = null
+            removedIds.clear()
+            removedTopics.clear()
+            vaultAskedFor.clear()
+            mutableReady.value = false
+        }
+        cursor?.let { return@withLock it }
+        val stored = cache.open(account.accountId)
+        val start = stored ?: firstPage(account)
+        cursor = start
+        mutableReady.value = true
+        mutableEvents.tryEmit(InboxEvent.Reset)
+        start
+    }
+
+    private suspend fun firstPage(account: OpenAccount): Long {
+        val page = feed.history(account.token, null, PAGE_SIZE, CacheFilter.Everything)
+        cache.write(CacheWrite(page = page.messages, cursor = page.cursor, floor = CacheFloor(CacheFilter.Everything, floorOf(page))))
+        return page.cursor
+    }
+
+    /** Applies [changes] up to [next], skipping what the cursor has passed, and tells the lists. */
+    private suspend fun apply(account: String, changes: List<LiveEvent>, next: Long) {
+        writes.withLock {
+            val now = cursor ?: return@withLock
+            if (accountId != account || next <= now) return@withLock
+            val fresh = changes.filter { (seqOf(it) ?: Long.MAX_VALUE) > now }
+            cache.write(CacheWrite(changes = fresh, cursor = next))
+            cursor = next
+            tell(fresh)
+        }
+    }
+
+    private suspend fun tell(changes: List<LiveEvent>) {
+        val added = changes.filterIsInstance<RelayMessage>()
+        val ids = changes.filterIsInstance<RemovedEvent>().map { it.id }.toSet()
+        val topics = changes.filterIsInstance<TopicRemovedEvent>().associate { it.topicId to it.seq }
+        removedIds += ids
+        removedTopics += topics
+        if (added.isNotEmpty()) mutableEvents.emit(InboxEvent.Added(added))
+        if (ids.isNotEmpty() || topics.isNotEmpty()) mutableEvents.emit(InboxEvent.Removed(ids, topics))
+        askForVault(added)
+    }
+
+    /** A message of a topic this phone's vault doesn't have means the vault changed: fetch it again, once per topic. */
+    // A topic made elsewhere arrives before the vault that names it. The fetch runs apart, so it never holds up the socket.
+    private fun askForVault(added: List<RelayMessage>) {
+        val known = (session.state.value as? SessionState.Unlocked)?.vault?.topics?.map { it.topicId }?.toSet() ?: return
+        val unknown = added.map { it.topicId }.filter { it !in known && vaultAskedFor.add(it) }
+        if (unknown.isNotEmpty()) scope.launch { session.refreshVault() }
+    }
+
+    private fun isGone(message: RelayMessage): Boolean {
+        if (message.id in removedIds) return true
+        val left = removedTopics[message.topicId] ?: return false
+        return (message.seq ?: 0) < left
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun followWhileShown() {
+        combine(session.state.map { (it as? SessionState.Unlocked)?.accountId }.distinctUntilChanged(), foregroundState) { id, shown ->
+            id.takeIf { shown }
+        }.distinctUntilChanged().collectLatest { id ->
+            if (id == null) {
+                mutableStatus.value = LiveStatus.Offline
+                if (session.state.value !is SessionState.Unlocked) forgetAccount()
+            } else {
+                follow()
+            }
+        }
+    }
+
+    private suspend fun forgetAccount() = writes.withLock {
+        accountId = null
+        cursor = null
+        mutableReady.value = false
+    }
+
+    /** Follows the account until cancelled: reconnecting after each drop, waiting longer each time until it's live again. */
+    private suspend fun follow() {
+        var attempt = 0
+        while (true) {
+            val account = session.account ?: return
+            mutableStatus.value = LiveStatus.Connecting
+            try {
+                feed.follow(account.token, prepare(account)).collect { event ->
+                    if (event.event is SyncedEvent) {
+                        mutableStatus.value = LiveStatus.Live
+                        attempt = 0
+                    } else {
+                        apply(account.accountId, listOf(event.event), event.cursor)
+                    }
+                }
+            } catch (e: ServerRefusal) {
+                if (refused(e) && e.code == ErrorCode.INVALID_TOKEN) {
+                    mutableStatus.value = LiveStatus.Offline
+                    return
+                }
+                // An expired cursor starts over at once; any other refusal waits like a drop.
+                if (e.code == ErrorCode.CURSOR_EXPIRED) continue
+            } catch (_: Unreachable) {
+                // Dropped or never connected: wait, then try again from the cursor.
+            }
+            mutableStatus.value = LiveStatus.Offline
+            delay(retry(attempt++))
+        }
+    }
+
+    /** Handles the refusals that change what's held: a token gone (lock), a cursor gone (start over). True if it was one. */
+    private suspend fun refused(e: ServerRefusal): Boolean = when (e.code) {
+        ErrorCode.INVALID_TOKEN -> {
+            session.refused(e)
+            true
+        }
+        ErrorCode.CURSOR_EXPIRED -> {
+            writes.withLock {
+                cache.clear()
+                cursor = null
+                mutableReady.value = false
+            }
+            true
+        }
+        else -> false
+    }
+
+    private companion object {
+        const val EVENT_BUFFER = 64
+        const val UNAUTHORIZED = 401
+    }
+}
+
+/** The floor a history page leaves: its last message's seq when older ones are left, else 0 (the whole history is held). */
+private fun floorOf(page: MessagePage): Long = if (page.more) page.messages.lastOrNull()?.seq ?: 0 else 0
+
+private fun seqOf(change: LiveEvent): Long? = when (change) {
+    is RelayMessage -> change.seq
+    is RemovedEvent -> change.seq
+    is TopicRemovedEvent -> change.seq
+    else -> null
+}
+
+/** 1 s, 2 s, 4 s … up to a minute between attempts to reconnect. */
+private fun backoff(attempt: Int): Duration = minOf(1.seconds * (1 shl minOf(attempt, MAX_DOUBLINGS)), 1.minutes)
+
+private const val MAX_DOUBLINGS = 6

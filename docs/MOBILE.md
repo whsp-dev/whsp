@@ -162,9 +162,11 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   server's `/human-check` page in a WebView (proven on the emulator with Turnstile's test keys), drawn in software, since a
   hardware-drawn WebView's first frame stalled the whole app for seconds on the emulator. The signed-in home is a placeholder with
   Lock and Sign out until A4. Screens move with Android's own activity transitions.
-- **A3** The cache and sync: SQLDelight for the ciphertext cache and cursor (it already runs the server and works on iOS), S1 on
-  launch, on resume, on a push and on reconnect; the WebSocket while in the foreground with backoff. History fills in through S1b
-  a page at a time (decision 10).
+- **A3** is done: the ciphertext cache and cursor in SQLDelight (`whsp-cache.db`, `data/SqlMessageCache.kt`, the web cache's
+  contract tests ported, plus a phone-only read flag) and `data/InboxSync.kt`: the account socket while the app is showing (its
+  replay is S1, then live), reconnecting with backoff from one second to a minute, `cursor_expired` clearing the cache and
+  starting again, `invalid_token` locking; history through S1b a page at a time below each filter's floor (decision 10), as the
+  web's `page()`. A topic made elsewhere fetches the vault apart from the socket. A push running S1 comes with A6.
 - **A4** Home: the message list (newest first, grouped by day, paged as decision 10 says, with a lazy list that decrypts a page as
   it comes into view), filters and search, unread, delete, pull to refresh, the teaching
   empty state, `click_url` and actions opened only for `http`/`https`.
