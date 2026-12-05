@@ -1,0 +1,146 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { encodeBase64Url } from './base64url';
+import {
+	decodeKeyBase64Url,
+	decryptVault,
+	decryptVaultText,
+	deriveMasterKeys,
+	deriveRecoveryKeys,
+	derivePublicKeyFromSecret,
+	deriveTopicIdFromPublic,
+	deriveTopicIdFromSecret,
+	encodeKeyBase64Url,
+	open,
+	openDeviceBundle,
+	openDeviceBundleText,
+	openText,
+	unwrapVaultDataKey,
+	type DeviceBundlePayload,
+	type NotificationPayload,
+	type PairingKeyPair,
+	type TopicKeyPair,
+	type TopicVault
+} from './index';
+import { encodeDeviceBundle, encodePayload, encodeVault } from './models';
+
+// protocol/test-vectors.json is the contract with Kotlin's core: written there (WHSP_UPDATE_VECTORS=1), read here from the repo root,
+// never copied. Ciphertexts use random keys and IVs, so they can only be opened, not reproduced; the plaintexts and every derived key
+// must match byte for byte, and so must the JSON this side would write for the same values.
+
+interface Vectors {
+	version: number;
+	topic_vector: { keypair: TopicKeyPair; payload: NotificationPayload; ciphertext: string };
+	account_vector: {
+		email: string;
+		password: string;
+		iterations: number;
+		auth_key: string;
+		password_unlock_key: string;
+		recovery_key: string;
+		recovery_auth_key: string;
+		recovery_unlock_key: string;
+		vault_data_key: string;
+		password_wrapped_key: string;
+		recovery_wrapped_key: string;
+		vault: TopicVault;
+		encrypted_vault: string;
+	};
+	pairing_vector: { user_code: string; keypair: PairingKeyPair; bundle: DeviceBundlePayload; sealed_bundle: string };
+}
+
+const vectors = JSON.parse(
+	readFileSync(join(import.meta.dirname, '../../../../protocol/test-vectors.json'), 'utf8')
+) as Vectors;
+const { topic_vector: topic, account_vector: account, pairing_vector: pairing } = vectors;
+
+test('the vectors are protocol version 1', () => {
+	expect(vectors.version).toBe(1);
+});
+
+describe('topic vector', () => {
+	test('the topic id derives from the public key and from the secret key', async () => {
+		expect(await deriveTopicIdFromPublic(topic.keypair.publicKey)).toBe(topic.keypair.topicId);
+		expect(await deriveTopicIdFromSecret(topic.keypair.privateKey)).toBe(topic.keypair.topicId);
+	});
+
+	test('the public key comes back out of the secret key', () => {
+		expect(derivePublicKeyFromSecret(topic.keypair.privateKey)).toBe(topic.keypair.publicKey);
+	});
+
+	test('the kotlin sealed message opens to the payload', async () => {
+		expect(await open(topic.keypair.privateKey, topic.keypair.topicId, topic.ciphertext)).toEqual(topic.payload);
+	});
+
+	test('the payload json is byte for byte what kotlin sealed', async () => {
+		const plaintext = await openText(topic.keypair.privateKey, topic.keypair.topicId, topic.ciphertext);
+		expect(encodePayload(topic.payload)).toBe(plaintext);
+	});
+});
+
+describe('account vector', () => {
+	test('the email and password derive the auth key and the password unlock key', async () => {
+		const master = await deriveMasterKeys(account.email, account.password, account.iterations);
+		expect(master.authKey).toBe(account.auth_key);
+		expect(encodeKeyBase64Url(master.passwordUnlockKey)).toBe(account.password_unlock_key);
+	});
+
+	test('the recovery key derives the recovery auth key and the recovery unlock key', async () => {
+		const recovery = await deriveRecoveryKeys(account.recovery_key);
+		expect(recovery.recoveryAuthKey).toBe(account.recovery_auth_key);
+		expect(encodeKeyBase64Url(recovery.recoveryUnlockKey)).toBe(account.recovery_unlock_key);
+	});
+
+	test('both wrapped keys unwrap to the vault data key', async () => {
+		const vaultDataKey = account.vault_data_key;
+		const passwordKey = decodeKeyBase64Url(account.password_unlock_key);
+		const recoveryKey = decodeKeyBase64Url(account.recovery_unlock_key);
+		const byPassword = await unwrapVaultDataKey(passwordKey, account.password_wrapped_key, 'password');
+		const byRecovery = await unwrapVaultDataKey(recoveryKey, account.recovery_wrapped_key, 'recovery');
+		expect(encodeBase64Url(byPassword)).toBe(vaultDataKey);
+		expect(encodeBase64Url(byRecovery)).toBe(vaultDataKey);
+	});
+
+	test('a wrapped key does not unwrap under the other purpose', async () => {
+		const passwordKey = decodeKeyBase64Url(account.password_unlock_key);
+		await expect(unwrapVaultDataKey(passwordKey, account.password_wrapped_key, 'recovery')).rejects.toThrow(
+			'Could not decrypt'
+		);
+	});
+
+	test('the encrypted vault decrypts to the vault', async () => {
+		expect(await decryptVault(decodeKeyBase64Url(account.vault_data_key), account.encrypted_vault)).toEqual(
+			account.vault
+		);
+	});
+
+	test('the vault json is byte for byte what kotlin encrypted', async () => {
+		const plaintext = await decryptVaultText(decodeKeyBase64Url(account.vault_data_key), account.encrypted_vault);
+		expect(encodeVault(account.vault)).toBe(plaintext);
+	});
+});
+
+describe('pairing vector', () => {
+	test('the kotlin sealed bundle opens to the bundle', async () => {
+		expect(await openDeviceBundle(pairing.keypair.privateKey, pairing.user_code, pairing.sealed_bundle)).toEqual(
+			pairing.bundle
+		);
+	});
+
+	test('the bundle json is byte for byte what kotlin sealed', async () => {
+		const plaintext = await openDeviceBundleText(pairing.keypair.privateKey, pairing.user_code, pairing.sealed_bundle);
+		expect(encodeDeviceBundle(pairing.bundle)).toBe(plaintext);
+	});
+
+	test('the user code matches however it is typed', async () => {
+		const typed = pairing.user_code.toLowerCase().replace('-', ' ');
+		expect(await openDeviceBundle(pairing.keypair.privateKey, typed, pairing.sealed_bundle)).toEqual(pairing.bundle);
+	});
+
+	test('another user code does not open the bundle', async () => {
+		await expect(openDeviceBundle(pairing.keypair.privateKey, 'WHSP-2027', pairing.sealed_bundle)).rejects.toThrow(
+			'Could not decrypt'
+		);
+	});
+});

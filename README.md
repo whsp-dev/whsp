@@ -15,7 +15,7 @@ whsp/
 ├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
 ├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
 ├── cli/         # Kotlin/Native CLI (`whsp keygen`, `whsp pub`, `whsp sub`)
-├── web/         # SvelteKit site and WebCrypto app (in progress)
+├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
 ├── protocol/    # test-vectors.json: the byte-level contract every client passes
 ├── design/      # Design tokens shared by web and (later) mobile
 └── docs/        # ARCHITECTURE.md (security model, modules), PROTOCOL.md (wire format, routes, settings)
@@ -71,7 +71,7 @@ npm ci                                  # exact versions from package-lock.json
 npx playwright install chromium webkit  # once per machine, for the browser tests
 
 npm run dev     # http://localhost:5173
-npm run check   # svelte-check, Prettier, ESLint, Vitest
+npm run check   # svelte-check, Prettier, ESLint, Vitest (the crypto against protocol/test-vectors.json)
 npm run e2e     # build, then Playwright on Chromium (desktop and phone) and WebKit, axe included
 npm run fix     # Prettier and ESLint rewrite what they can
 npm run build   # static site in web/build

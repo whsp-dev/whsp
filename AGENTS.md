@@ -81,6 +81,9 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   comment saying why. Prettier owns the formatting (`npm run fix`); don't hand-format against it.
 - Dependencies at exact versions (`.npmrc` has `save-exact`), `package-lock.json` committed, `npm ci` to install. Fonts come from
   `@fontsource-variable`: nothing loads from a CDN.
+- `src/lib/crypto/` uses `crypto.subtle` alone, no crypto library. It mirrors `core` and passes `protocol/test-vectors.json`, read
+  from the repo root by `vectors.test.ts`; where WebCrypto's encodings differ from Kotlin's, the web converts, the vectors never do.
+  Its tests use the real WebCrypto, never a stand-in.
 - Unit tests: Vitest next to the code (`x.test.ts`), named as lower-case sentences without commas (`'later tailwind utilities win
   over earlier ones'`); no mocks. Browser tests in `web/e2e/`, served from `build/` the way `whsp-server` serves it.
 - Accessibility: every page has one `h1`, one `main`, and a name on every control (icon buttons get `aria-label`); `e2e/a11y.spec.ts`

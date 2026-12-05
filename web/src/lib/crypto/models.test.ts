@@ -1,0 +1,58 @@
+import { describe, expect, test } from 'vitest';
+import { decodeDeviceBundle, decodePayload, decodeVault, encodePayload, encodeVault } from './models';
+
+describe('payload json', () => {
+	test('a payload with only a body writes every default as kotlin does', () => {
+		expect(encodePayload({ body: 'hi' })).toBe(
+			'{"title":null,"body":"hi","priority":3,"tags":[],"click_url":null,"actions":[],"sent_at_ms":null}'
+		);
+	});
+
+	test('missing fields read as their defaults and unknown fields are ignored', () => {
+		expect(decodePayload('{"body":"hi","extra":1}')).toEqual({
+			title: null,
+			body: 'hi',
+			priority: 3,
+			tags: [],
+			click_url: null,
+			actions: [],
+			sent_at_ms: null
+		});
+	});
+
+	test('a payload without a body or with a wrong type is refused', () => {
+		expect(() => decodePayload('{"title":"x"}')).toThrow('Missing field body');
+		expect(() => decodePayload('{"body":"x","priority":"high"}')).toThrow('Expected an integer for priority');
+		expect(() => decodePayload('{"body":"x","priority":2147483648}')).toThrow('Expected an integer for priority');
+		expect(() => decodePayload('{"body":"x","tags":"a"}')).toThrow('Expected a list for tags');
+		expect(() => decodePayload('{"body":"x","actions":[{"label":"a"}]}')).toThrow('Missing field url');
+		expect(() => decodePayload('[]')).toThrow('Expected an object for payload');
+		expect(() => decodePayload('not json')).toThrow('Decrypted data is not JSON');
+	});
+
+	test('characters json must escape are escaped as kotlin escapes them', () => {
+		expect(encodePayload({ body: 'a"b\\c\n\t\u0001é' })).toContain(String.raw`"body":"a\"b\\c\n\t\u0001é"`);
+	});
+});
+
+describe('vault json', () => {
+	test('a topic without an icon or muted flag gets kotlin defaults', () => {
+		const topic = { topic_id: 't', name: 'n', public_key: 'p', private_key: 's', created_at_ms: 1 };
+		expect(encodeVault({ updated_at_ms: 2, topics: [topic] })).toBe(
+			'{"version":1,"updated_at_ms":2,"topics":[{"topic_id":"t","name":"n","icon":"terminal","public_key":"p","private_key":"s","created_at_ms":1,"muted":false}]}'
+		);
+		expect(decodeVault('{"updated_at_ms":2}')).toEqual({ version: 1, updated_at_ms: 2, topics: [] });
+	});
+
+	test('a vault without its update time is refused', () => {
+		expect(() => decodeVault('{"topics":[]}')).toThrow('Missing field updated_at_ms');
+	});
+});
+
+describe('device bundle json', () => {
+	test('a bundle missing a field is refused', () => {
+		expect(() => decodeDeviceBundle('{"account_id":"a","email":"e","token":"t"}')).toThrow(
+			'Missing field vault_data_key'
+		);
+	});
+});
