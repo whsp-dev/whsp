@@ -2,25 +2,27 @@ package dev.whsp.server
 
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
-import kotlinx.cinterop.toKString
-import platform.posix.getenv
+import platform.posix.mkdir
 
 fun main(args: Array<String>) {
-    var host = getenv("WHSP_HOST")?.toKString()?.ifBlank { null } ?: "127.0.0.1"
-    var port = getenv("WHSP_PORT")?.toKString()?.toIntOrNull() ?: 8080
-
-    var idx = 0
-    while (idx < args.size) {
-        when (args[idx]) {
-            "--host" -> if (idx + 1 < args.size) host = args[++idx]
-            "--port" -> if (idx + 1 < args.size) port = args[++idx].toIntOrNull() ?: port
-        }
-        idx++
+    val config = try {
+        ServerConfig.fromEnvironment(args)
+    } catch (e: IllegalArgumentException) {
+        println("whsp-server: ${e.message}")
+        return
     }
+    mkdir(config.dataDir, 0x1C0u) // 0700; already there is fine
+    val database = WhspDatabase.open(config.dataDir)
+    val services = WhspServices(config, database)
 
-    val store = RelayStore()
-    println("whsp-server listening on http://$host:$port")
-    embeddedServer(CIO, port = port, host = host) {
-        whspModule(store)
-    }.start(wait = true)
+    println("whsp-server listening on http://${config.host}:${config.port}")
+    println("  data: ${config.dataDir}/whsp.db, sign-up ${if (config.allowSignup) "open" else "closed"}")
+    config.webDir?.let { println("  web:  $it") }
+    try {
+        embeddedServer(CIO, port = config.port, host = config.host) {
+            whspModule(services, runReaper = true)
+        }.start(wait = true)
+    } finally {
+        database.close()
+    }
 }

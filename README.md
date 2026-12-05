@@ -13,7 +13,7 @@ Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in 
 ```text
 whsp/
 ├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
-├── server/      # Kotlin/Native blind relay (ktor-server-cio + WebSockets, cross-compiles to Linux & macOS)
+├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
 ├── cli/         # Kotlin/Native CLI (`whsp keygen`, `whsp pub`, `whsp sub`)
 └── docs/        # Wire protocol & security specification (docs/PROTOCOL.md)
 ```
@@ -37,7 +37,7 @@ gradle :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosAr
 ### Run Relay & CLI Locally
 
 ```bash
-# Terminal 1 — start local blind relay
+# Terminal 1 — start local relay (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
 ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
 
 # Terminal 2 — generate a topic keypair

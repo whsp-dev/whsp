@@ -2,9 +2,9 @@
     "version": 1,
     "topic_vector": {
         "keypair": {
-            "topicId": "jR0cpPhLOoxf_9nIO31gsw",
-            "publicKey": "whsp_pub_BBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABs",
-            "privateKey": "whsp_sec_AQBBBBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABsAIMK-1if8GGihOXSvkB37nPjlVxJbZ2kAplZOFXYAj2Vk"
+            "topicId": "4Bfs_pb8JSsXb1z009i-fA",
+            "publicKey": "whsp_pub_BHegMUH7WCZN9mnDG2c0axp7_ZieCaTvbp9obxtNSZMG8hkHk_vmOanNIAKp8AgWPumdhklNIsDoXlUsp3A2r2A",
+            "privateKey": "whsp_sec_AQBBBHegMUH7WCZN9mnDG2c0axp7_ZieCaTvbp9obxtNSZMG8hkHk_vmOanNIAKp8AgWPumdhklNIsDoXlUsp3A2r2AAIErTNRC3bjGJi1Yr9Kpen7ojUv1Y_23OFx_dF-W0WgWN"
         },
         "payload": {
             "title": "Deploy Complete",
@@ -27,7 +27,7 @@
             ],
             "sent_at_ms": 1796472000000
         },
-        "ciphertext": "AQBBBE_Jm3QjHJorEHpU86hsQh_g_zON5HfMRn_lWI0z4vkBS_ssNuqvHjRz0R8zWKCDqGUyVRgJ5kv7tRQW_QKOpQfTf7ZGJhhKJDbCcjFotzlyCw7Oh9YJKeqnqdE1fn_nmeNHgpT8j1dpZ-topxcinDXtxuuGKCsddrH2eomhlzbPULRH5WLi6_mNrMZLJrP5oey0wpBhku9p7tNKOvZUWuKzDukfFjm1Wd3dYx4O6aipt7auy5ZfNivj5MgESO0Bz4OvRZYmgt93J9ZWotAHRQFUzAcgLsfaQtgXcrkZ3fXQ6nNEuESPQ2NzAvZ0QYabQJ_GgfKoMegLya3D0TfIKgGE7ZOEP1mvPddGUobqdJK1FMihjKe02yY3TKeBP-J5I4rhLO6QGpGlSlUZm2SNl5UFNZVxU7I3m7OsjXQwSO6FiD0oggUpnkNpyfD6NKjoVfhv69wYa_99E4MAtVDPpE8JFgcDxI1OSWP88ctOnUpP5CTMheNq1mw6SkigxWdAyIBrFqEPf32aet4jwAEDBg"
+        "ciphertext": "AQBBBIlyUbxuwIlDEbacC35swsBlMPfABHnZUcvgCDdYfnNeSUCzDqhCXH7JF9jHMv9JnKRwCD6uJm16QNk3dK2xO6JMTbCeAe6ERNV2PYEoi6IcYEgqlIk_NJ4UvPFZPQlEE_0kfpcDThh3Q2FxfU7aYaRukkA7U2TUjRiFQwE6cqC104c1kj7ClZCipautwMhag7J0mXhb-avJGIUF37NDcA0nXasBQZrdMIamk4pDk_UlKW7M2morT9Ux14Pmr00K4hHgjYWuPGNMn7Zh4TqY35qONfwYcHb-9MLzW4NYHHQnvpBgvpk2B2EubLrsW6JfbXc71klSa2LLBliET2Sxz7p1AllgMHL4k9rYmnaezClq570ImpJmJLXc0iYw199TOtVkoe1F2NMz8q9f-AKHiD_OcQb0VF5Ai3VSB9HXqC8l97VQVJPHGyxwynIU8Wf9Fd140Qy3qMOKtXIAItn5E6zfNbtyt2jVeDMFI_t9aV1Djslt3Tyw1uUMnppSJGuhsZnlyTjP2oROdX5JnXixiQ"
     },
     "account_vector": {
         "email": "  Alice@Whsp.Dev  ",
@@ -35,41 +35,41 @@
         "iterations": 600000,
         "auth_key": "UK2GqlhlW2hAeyJhsRB1JM1MWJKTVw3fwmUOCwfccTU",
         "password_unlock_key": "Btgb_VsIQpfxyxoLgk6zveuDqUWJkP7JXsX7FzCEZ2E",
-        "recovery_key": "whsp_rec_Bx_XXRltrRNB1X_F2pQJSwSnIMWKTadVcYupBOa8Bnk",
-        "recovery_auth_key": "nnYTYliiPvzudpLDYy-5UUvfL_SPU52Nz-t2bMp9Ac0",
-        "recovery_unlock_key": "AyVt9_hd8qLLHc01PMcEi8YK8rtaa4YaWsaocmCzCss",
-        "vault_data_key": "hHJV3gk0e-g5uI2pLOALjPYFlz7jvEHrPXwgmuamxHM",
-        "password_wrapped_key": "nbeTEZsUbC-I2l8BVmWmXde74Q_OMYZWaRDB7_0WwG7hMyxbX54zO74t2PrMJRaeICdcM7mCqnoS-ffK",
-        "recovery_wrapped_key": "pS1KNrADMlK9HojNOR2g1K8IQzwDlLwcnc9o4A0oLuSEcNFnypmDtQs1-lfve7NMlKLlVzIxOQyaZLCX",
+        "recovery_key": "whsp_rec__GrIk9aGASu_X9uc7cXx6B1FeCHyWd3ViJ5pdk70ZfQ",
+        "recovery_auth_key": "-4QrVhVlhZ1yUezkmcoaWTsSeQOjXQSQf7smLDK-9qg",
+        "recovery_unlock_key": "XbhGXMik-LIWThIdCbM8Xi5S7ahc2g9bO6vi9gf5WNk",
+        "vault_data_key": "OycacZSBeQTRYTRj6zxyrC2AvW9rplNj7643pgyeP9o",
+        "password_wrapped_key": "-9gdfhMvQ0_hhFXw06CWOZIX0eBJ0EBpCODf-mJUJ9cKTTxHeKeYWGAFTZFcLYjEx5vdqFPrF7aIAwqC",
+        "recovery_wrapped_key": "Arr7GkxaTYeHGD-Yh6X3DgqwxSUC7X7bk0JAVxP59Q__7HJ7TJinJVHlzSdnw0VeCkn_-PBGT_OkaPoX",
         "vault": {
             "version": 1,
             "updated_at_ms": 1796472111000,
             "topics": [
                 {
-                    "topic_id": "jR0cpPhLOoxf_9nIO31gsw",
+                    "topic_id": "4Bfs_pb8JSsXb1z009i-fA",
                     "name": "prod-deploys",
                     "icon": "rocket",
-                    "public_key": "whsp_pub_BBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABs",
-                    "private_key": "whsp_sec_AQBBBBIp78lzQJlg8S7RbZU9tZt5dmv8QKuWMPXmZBh1kG-jTKpX8qBvoT82XGfk_s67xUiFuIZxrmT8h9jTWgBMABsAIMK-1if8GGihOXSvkB37nPjlVxJbZ2kAplZOFXYAj2Vk",
+                    "public_key": "whsp_pub_BHegMUH7WCZN9mnDG2c0axp7_ZieCaTvbp9obxtNSZMG8hkHk_vmOanNIAKp8AgWPumdhklNIsDoXlUsp3A2r2A",
+                    "private_key": "whsp_sec_AQBBBHegMUH7WCZN9mnDG2c0axp7_ZieCaTvbp9obxtNSZMG8hkHk_vmOanNIAKp8AgWPumdhklNIsDoXlUsp3A2r2AAIErTNRC3bjGJi1Yr9Kpen7ojUv1Y_23OFx_dF-W0WgWN",
                     "created_at_ms": 1796472000000,
                     "muted": false
                 }
             ]
         },
-        "encrypted_vault": "MabUVZto-Jf6x9XS7n20aEkWj5G3XoG2neHteXlYjdeWaCsVkfGfAGb7evtE_eBDDsAY7vUoBjdG3-VHPGaHNZGsh2NgiwFG-tO-FXg8enge6ILnbklsnwyydorbdcOt_-u-M1ChKgzVkENSnTcPlBfR_2Dfez8lZGjo5CqiUPBb1BFGhPfyjDIDDNttxZd-QvZqEvxVpR52xiQGQ_XLgRqyNImgVGxj2lojsmjcHHykmep1lTujjLdxmrpBekawep_QGJapoCfbOfHYpLCmSa9hynkZeyKVHX2JdSIOV3jcSisiMcuwud9dMCClkkrq3uTKZNaHhvCFkCdeUbuRjzcLbCdOQ1Gf8MjXLctikbNC38MKmU2xLT9jq3HfCgfiUcyuZy0OuGsOrjc-rj-GrhN9jVYqOim4owhJu1Py5PDL38mgfkZSbuQ5VxdXNp9Rr7BNUVyaASpbF47cYW8FlHAFDmyJotruRiKrWd36njDn3RBW4l6Kfe9taDlgfAz3fuMfdw-EnVivyKuHRQAVGqWbjMELAuWEvctqfSNnwgZf8nBoF6lQPge8XhfqVj8BVbF0NQnSdKRGYlzuQZoWhLqLRCi0vJvgXzMMyNoWP2odBLGhUGo5VuauYL0"
+        "encrypted_vault": "HrjeFgRt15t0GlBUgeXHegffyYr-3v6iLtaaNC8_qqLT88ctBP6ZJaqKosB8LdPsNBFCKQv4Xm74xw0Dgome_RoVgdlRF6QY5jgWJB_9j2_dDyR9YgQLjdEhLUsVVIHJvszC06qPqBdrdwTYLkEj8VQ8QWihWQN3UdrBI6bkHwM5BUlouTDiomawR5QdsTS0Vx0EPh9DYiSCA044u5Ig5oUcS2NpAoTINa4OOI9uW8_p9zQGQG-VjKbufR1gROssncn0rvwHIzFEqMMahcjmPKGCDNhw6Uj1O5Rr4ISvRr9zb9sgV31rMhS6-b9YHtjx60JXkJLzi7TZS8n12hmUqiMQLnaInhNiBWLwPgtfDrE1e_6ZZ3ct-r-Gm3KbDa5jH-Ha9Iy-SfGtp6JU7XXQOpLVd2w2oaGknZbgsWjXOLONJ86eEDh2YuobFo_4qhkvjF1ZiM3n8kYJWv1HSo7dQGEPveVvjdOaPYUIKEkb5WuJsB9KnXY6a1zZ5gP0KkfhKZx306hjt36OpCqHHE98A5bx2Pj2SPBOoYGPDzY6ZP8gpEwQhpJijHeswhbIHNe-y0aJzptpSS5O3DCC-459kS91rjU9zIuUDIX70-46ph4jvDWP4zsQpx24q9A"
     },
     "pairing_vector": {
         "user_code": "WHSP-2026",
         "keypair": {
-            "publicKey": "whsp_pair_pub_BAPMYY5N_VhYjUL-u-g9BVXSa_OWTS78NCgDjiZ1Oc_7O0oXdisCwACrz6wHi8Mk4wK-adAMr7LB5eYTUFMXtV4",
-            "privateKey": "whsp_pair_sec_AQBBBAPMYY5N_VhYjUL-u-g9BVXSa_OWTS78NCgDjiZ1Oc_7O0oXdisCwACrz6wHi8Mk4wK-adAMr7LB5eYTUFMXtV4AIF5EeBjxbr3TZAxGV8bdQQCEanzHvCBZk9VtfHisbJBH"
+            "publicKey": "whsp_pair_pub_BB32yTBQ1EsVwm7qLSQ2XwX8KVZ-lReT7dt_76fFY9l_LN3kK86KqiM2dbfmgb_URjGroMRE4OuRzEMjTgScFos",
+            "privateKey": "whsp_pair_sec_AQBBBB32yTBQ1EsVwm7qLSQ2XwX8KVZ-lReT7dt_76fFY9l_LN3kK86KqiM2dbfmgb_URjGroMRE4OuRzEMjTgScFosAIOmMhpBpz49dDukp8lxlavH7Si6Kj7XmvoQdx909YWuU"
         },
         "bundle": {
             "account_id": "acct_vector_01",
             "email": "alice@whsp.dev",
             "token": "whsp_tok_vector_01",
-            "vault_data_key": "hHJV3gk0e-g5uI2pLOALjPYFlz7jvEHrPXwgmuamxHM"
+            "vault_data_key": "OycacZSBeQTRYTRj6zxyrC2AvW9rplNj7643pgyeP9o"
         },
-        "sealed_bundle": "AQBBBMfmtMS17sVT7rr8hUEnBbXXN_Sgs70aRnd09KnrZZ5HI_XQZanTMSrCDyAre6uI5qerO12OmiMBvT-GTH5BmhXxfhyHHa-C-06RcCjU0qOlwZXexXIVYhMGciyzB1GAipTsDv2d0L-3YXS6TmEYvhX-hw8YH-tB38DlxLlQdCq-kw3U9g43FHOar2VUSMgREf6u1LoH5yL0ZCdV874P7Ste4zpn7xh4iJH6bwmnqo_XSFOksvcRsoOAC95rU0nIwNcTQtMEXvQqA4FBMFtbnNXtH9K4iB-yCV0fL9Etqkq55gzAic8LVyWgDKiaDGI2iQ"
+        "sealed_bundle": "AQBBBLUnttvVLuuazg8XuZkBjGpTHSqiRpUMVLN8_UwM1r96ATogITQ9vDPsn-8AxI2qWDZ49nS8DsxMNBN6U4mSaFQvjILHhHUqzP80A7ajPMcd0cTUUBEly4UqDjJ2kSjB2K4dSMW7A-PuXF2jEm6yXAbrmrvOx_eYOi4zmT-E7rg-Miw2kIS_y8_mmsCAXLkXLr0SlzlCxGyGcaB9o2IHjEquZL7M8p6CfXgEu_oFQ_dKRqJ_y6gaBYerw6KXM81vH6i52RZM8zaDy9B6v8caXQoUxy2Txff4lEYPETYufnuynDNYmX65FxZpDQdT9a62Nw"
     }
 }

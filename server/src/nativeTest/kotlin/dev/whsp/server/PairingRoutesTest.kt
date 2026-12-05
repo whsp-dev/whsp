@@ -1,0 +1,149 @@
+package dev.whsp.server
+
+import dev.whsp.core.AccountMeResponse
+import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeviceBundlePayload
+import dev.whsp.core.DeviceMintTokenRequest
+import dev.whsp.core.DeviceMintTokenResponse
+import dev.whsp.core.DevicePairApproveRequest
+import dev.whsp.core.DevicePairLookupResponse
+import dev.whsp.core.DevicePairPollResponse
+import dev.whsp.core.DevicePairStartRequest
+import dev.whsp.core.DevicePairStartResponse
+import dev.whsp.core.WhspAccountCrypto
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.HttpStatusCode
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class PairingRoutesTest {
+    private suspend fun signUp(client: HttpClient, account: TestAccount): AuthSessionResponse =
+        client.post("/v1/auth/signup") {
+            json()
+            setBody(account.request)
+        }.body()
+
+    @Test
+    fun cliLoginThroughBrowserApproval() = withServer { _, client ->
+        val account = testAccount()
+        val web = signUp(client, account)
+
+        // CLI: ephemeral keypair, start, print the URL, poll.
+        val cliKeys = WhspAccountCrypto.generatePairingKeyPair()
+        val start = client.post("/v1/auth/device/start") {
+            json()
+            setBody(DevicePairStartRequest(cliKeys.publicKey, "laptop\u0007 cli"))
+        }
+        assertEquals(HttpStatusCode.Created, start.status)
+        val started = start.body<DevicePairStartResponse>()
+        assertTrue(Regex("[A-Z2-9]{4}-[A-Z2-9]{4}").matches(started.userCode))
+        val pollUrl = "/v1/auth/device/poll?pairing_id=${started.pairingId}&code=${started.userCode}"
+        assertEquals("pending", client.get(pollUrl).body<DevicePairPollResponse>().status)
+
+        // Browser: lookup needs a session, and shows the key the CLI printed (MITM check against #pub=).
+        assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/auth/device/lookup?code=${started.userCode}").status)
+        val lookup = client.get("/v1/auth/device/lookup?code=${started.userCode.lowercase().replace("-", "")}") {
+            bearer(web.token)
+        }.body<DevicePairLookupResponse>()
+        assertEquals(cliKeys.publicKey, lookup.cliPublicKey)
+        assertEquals("laptop cli", lookup.deviceName)
+        assertEquals("pending", lookup.status)
+
+        val minted = client.post("/v1/auth/device/mint-token") {
+            json()
+            bearer(web.token)
+            setBody(DeviceMintTokenRequest(started.userCode))
+        }.body<DeviceMintTokenResponse>()
+        val again = client.post("/v1/auth/device/mint-token") {
+            json()
+            bearer(web.token)
+            setBody(DeviceMintTokenRequest(started.userCode))
+        }
+        assertEquals(HttpStatusCode.Conflict, again.status)
+        assertEquals("pending", client.get(pollUrl).body<DevicePairPollResponse>().status)
+
+        val bundle = DeviceBundlePayload(
+            accountId = web.accountId,
+            email = web.email,
+            token = minted.cliSessionToken,
+            vaultDataKey = WhspAccountCrypto.encodeKeyBase64Url(account.vaultDataKey),
+        )
+        val sealed = WhspAccountCrypto.sealDeviceBundle(minted.cliPublicKey, started.userCode, bundle)
+        val approve = client.post("/v1/auth/device/approve") {
+            json()
+            bearer(web.token)
+            setBody(DevicePairApproveRequest(started.userCode, sealed))
+        }
+        assertEquals(HttpStatusCode.NoContent, approve.status)
+
+        // CLI: takes the bundle exactly once, opens it locally, and its token works.
+        val polled = client.get(pollUrl).body<DevicePairPollResponse>()
+        assertEquals("approved", polled.status)
+        val opened = WhspAccountCrypto.openDeviceBundle(cliKeys.privateKey, started.userCode, assertNotNull(polled.sealedBundle))
+        assertEquals(bundle, opened)
+        assertEquals(HttpStatusCode.NotFound, client.get(pollUrl).status)
+        val me = client.get("/v1/auth/me") { bearer(opened.token) }.body<AccountMeResponse>()
+        assertEquals(web.accountId, me.accountId)
+    }
+
+    @Test
+    fun anotherAccountCannotApproveAndWrongCodeCannotPoll() = withServer { _, client ->
+        val alice = signUp(client, testAccount())
+        val mallory = signUp(client, testAccount(email = "mallory@example.com"))
+        val cliKeys = WhspAccountCrypto.generatePairingKeyPair()
+        val started = client.post("/v1/auth/device/start") {
+            json()
+            setBody(DevicePairStartRequest(cliKeys.publicKey))
+        }.body<DevicePairStartResponse>()
+
+        client.post("/v1/auth/device/mint-token") {
+            json()
+            bearer(alice.token)
+            setBody(DeviceMintTokenRequest(started.userCode))
+        }
+        val hijack = client.post("/v1/auth/device/approve") {
+            json()
+            bearer(mallory.token)
+            setBody(DevicePairApproveRequest(started.userCode, "AQBB" + "A".repeat(200)))
+        }
+        assertEquals(HttpStatusCode.Conflict, hijack.status)
+        assertEquals(HttpStatusCode.NotFound, client.get("/v1/auth/device/poll?pairing_id=${started.pairingId}&code=ZZZZ-ZZZZ").status)
+
+        val badKey = client.post("/v1/auth/device/start") {
+            json()
+            setBody(DevicePairStartRequest("whsp_pair_pub_AAAA"))
+        }
+        assertEquals(HttpStatusCode.BadRequest, badKey.status)
+    }
+
+    @Test
+    fun expiredPairingRevokesUncollectedToken() {
+        val clock = MutableClock()
+        withServer(clock = clock) { services, client ->
+            val web = signUp(client, testAccount())
+            val cliKeys = WhspAccountCrypto.generatePairingKeyPair()
+            val started = client.post("/v1/auth/device/start") {
+                json()
+                setBody(DevicePairStartRequest(cliKeys.publicKey))
+            }.body<DevicePairStartResponse>()
+            val minted = client.post("/v1/auth/device/mint-token") {
+                json()
+                bearer(web.token)
+                setBody(DeviceMintTokenRequest(started.userCode))
+            }.body<DeviceMintTokenResponse>()
+            assertEquals(HttpStatusCode.OK, client.get("/v1/auth/me") { bearer(minted.cliSessionToken) }.status)
+
+            clock.now += PairingService.PAIRING_TTL_MS + 1
+            services.reap()
+            assertEquals(HttpStatusCode.Unauthorized, client.get("/v1/auth/me") { bearer(minted.cliSessionToken) }.status)
+            assertEquals(HttpStatusCode.OK, client.get("/v1/auth/me") { bearer(web.token) }.status)
+            assertEquals(HttpStatusCode.NotFound, client.get("/v1/auth/device/lookup?code=${started.userCode}") { bearer(web.token) }.status)
+        }
+    }
+}

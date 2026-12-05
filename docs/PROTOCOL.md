@@ -46,9 +46,9 @@ For every published `NotificationPayload`:
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null}` |
-| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage` |
-| `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns buffered non-expired `RelayMessage[]` after optional `since` cursor |
-| `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message from buffer | Deletes buffered message by ID |
+| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` is clamped to `60..604800` (1 min to 7 days); each topic keeps its newest `200` messages |
+| `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
+| `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | `204`, or `404` if unknown |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Subscribe to live stream | Replays buffered opaque messages after `since`, then streams live `RelayMessage` JSON text frames |
 
 ---
@@ -88,7 +88,13 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
 | `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
-| `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions |
+| `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions; returns `AuthSessionResponse` with a fresh token |
+
+Errors are `{"error": "<message>"}` with `400` (malformed), `401` (bad credentials or token; same message for an unknown email), `403` (sign-up closed or human check failed), `409` (duplicate email or stale `expected_revision`), `413` (body over 2 MB or vault over 1 MB) or `503` (human check unavailable). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.
+
+### Server Storage
+- `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
+- Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
 
 ---
 
@@ -110,8 +116,33 @@ To authenticate the CLI without retyping the master password or letting the serv
    - Browser submits `POST /v1/auth/device/approve` with `{ user_code, sealed_bundle }`.
 5. CLI polls `GET /v1/auth/device/poll?pairing_id=...&code=XXXX-XXXX` (single-read: server deletes the pairing row immediately once `sealed_bundle` is returned), opens the bundle locally with `cliPrivateKey`, and stores `{ server, account_id, email, token, vault_data_key }` in `~/.config/whsp/session.json` (`0600`).
 
+| Method / Route | Auth | Purpose |
+| :--- | :--- | :--- |
+| `POST /v1/auth/device/start` | Public | `{ cli_public_key, device_name }` → `201` `{ pairing_id, user_code, expires_at_ms }`; pairings live `10 min`; `503` past `1000` live pairings |
+| `GET /v1/auth/device/lookup?code=` | Bearer | `DevicePairLookupResponse` (`status`: `pending` \| `approving` \| `approved`); `404` if unknown or expired. Codes match case- and dash-insensitively |
+| `POST /v1/auth/device/mint-token` | Bearer | `{ user_code }` → `{ cli_session_token, cli_public_key, pairing_id }`; once per pairing (`409` after) |
+| `POST /v1/auth/device/approve` | Bearer (same account that minted) | `{ user_code, sealed_bundle }` → `204`; `409` if not minted by this account |
+| `GET /v1/auth/device/poll?pairing_id=&code=` | Public | `{ status: "pending" }` until approved, then `{ status: "approved", sealed_bundle }` exactly once; `404` if unknown, expired or already collected |
+
+If a pairing expires after `mint-token` but before the CLI collects its bundle, the server revokes the minted session.
+
 ---
 
-## 6. Interoperability Test Vectors
+## 6. Running `whsp-server`
+
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `WHSP_HOST` / `WHSP_PORT` (or `--host` / `--port`) | `127.0.0.1` / `8080` | Listen address |
+| `WHSP_DATA_DIR` | `data` | Directory holding `whsp.db` (SQLite) |
+| `WHSP_ALLOW_SIGNUP` | `true` | `false` closes sign-up (create your own account first on a private server) |
+| `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET` | unset | Require a Cloudflare Turnstile pass on sign-up (set both or neither) |
+| `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/pair`) |
+| `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
+
+Expired messages and pairings are swept every `60 s`.
+
+---
+
+## 7. Interoperability Test Vectors
 
 Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).

@@ -1,0 +1,159 @@
+-- Everything the relay keeps. Nothing here is plaintext: vaults, wrapped keys, messages and pairing bundles are client-side
+-- ciphertext; auth and recovery keys are stored only as salted SHA-256 hashes; session tokens only as SHA-256 hashes.
+
+CREATE TABLE account (
+    id TEXT NOT NULL PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    auth_salt BLOB NOT NULL,
+    auth_hash BLOB NOT NULL,
+    recovery_salt BLOB NOT NULL,
+    recovery_hash BLOB NOT NULL,
+    created_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE vault (
+    account_id TEXT NOT NULL PRIMARY KEY REFERENCES account(id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL,
+    encrypted_vault TEXT NOT NULL,
+    password_wrapped_key TEXT NOT NULL,
+    recovery_wrapped_key TEXT NOT NULL,
+    updated_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE session (
+    token_hash BLOB NOT NULL PRIMARY KEY,
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    device_name TEXT NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    last_used_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX session_account ON session(account_id);
+
+CREATE TABLE message (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    topic_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    ciphertext TEXT NOT NULL,
+    priority INTEGER NOT NULL,
+    created_at_ms INTEGER NOT NULL,
+    expires_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX message_topic ON message(topic_id, seq);
+CREATE INDEX message_expiry ON message(expires_at_ms);
+
+-- status: pending (CLI waiting) -> approving (browser minted the CLI's token) -> approved (sealed bundle waiting for one poll).
+CREATE TABLE device_pairing (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_code TEXT NOT NULL UNIQUE,
+    cli_public_key TEXT NOT NULL,
+    device_name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    account_id TEXT REFERENCES account(id) ON DELETE CASCADE,
+    session_token_hash BLOB,
+    sealed_bundle TEXT,
+    created_at_ms INTEGER NOT NULL,
+    expires_at_ms INTEGER NOT NULL
+);
+
+CREATE INDEX device_pairing_expiry ON device_pairing(expires_at_ms);
+
+-- account ---------------------------------------------------------------------------------------------------------------
+
+insertAccount:
+INSERT INTO account(id, email, auth_salt, auth_hash, recovery_salt, recovery_hash, created_at_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+accountByEmail:
+SELECT * FROM account WHERE email = ?;
+
+accountById:
+SELECT * FROM account WHERE id = ?;
+
+updateAccountKeys:
+UPDATE account SET auth_salt = ?, auth_hash = ?, recovery_salt = ?, recovery_hash = ? WHERE id = ?;
+
+-- vault -----------------------------------------------------------------------------------------------------------------
+
+insertVault:
+INSERT INTO vault(account_id, revision, encrypted_vault, password_wrapped_key, recovery_wrapped_key, updated_at_ms)
+VALUES (?, 1, ?, ?, ?, ?);
+
+vaultByAccount:
+SELECT * FROM vault WHERE account_id = ?;
+
+updateVaultIfRevision:
+UPDATE vault
+SET revision = revision + 1, encrypted_vault = ?, password_wrapped_key = ?, recovery_wrapped_key = ?, updated_at_ms = ?
+WHERE account_id = ? AND revision = ?;
+
+-- session ---------------------------------------------------------------------------------------------------------------
+
+insertSession:
+INSERT INTO session(token_hash, account_id, device_name, created_at_ms, last_used_at_ms) VALUES (?, ?, ?, ?, ?);
+
+sessionByHash:
+SELECT * FROM session WHERE token_hash = ?;
+
+touchSession:
+UPDATE session SET last_used_at_ms = ? WHERE token_hash = ?;
+
+deleteSession:
+DELETE FROM session WHERE token_hash = ?;
+
+deleteSessionsForAccount:
+DELETE FROM session WHERE account_id = ?;
+
+-- message ---------------------------------------------------------------------------------------------------------------
+
+insertMessage:
+INSERT INTO message(id, topic_id, version, ciphertext, priority, created_at_ms, expires_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+messagesAfter:
+SELECT * FROM message WHERE topic_id = ? AND seq > ? AND expires_at_ms > ? ORDER BY seq;
+
+seqOfMessage:
+SELECT seq FROM message WHERE topic_id = ? AND id = ?;
+
+trimTopic:
+DELETE FROM message
+WHERE topic_id = :topicId
+  AND seq <= (SELECT seq FROM message WHERE topic_id = :topicId ORDER BY seq DESC LIMIT 1 OFFSET :keep);
+
+deleteMessage:
+DELETE FROM message WHERE topic_id = ? AND id = ?;
+
+deleteExpiredMessages:
+DELETE FROM message WHERE expires_at_ms <= ?;
+
+-- device_pairing --------------------------------------------------------------------------------------------------------
+
+insertPairing:
+INSERT INTO device_pairing(id, user_code, cli_public_key, device_name, status, created_at_ms, expires_at_ms)
+VALUES (?, ?, ?, ?, 'pending', ?, ?);
+
+livePairingByCode:
+SELECT * FROM device_pairing WHERE user_code = ? AND expires_at_ms > ?;
+
+livePairingById:
+SELECT * FROM device_pairing WHERE id = ? AND expires_at_ms > ?;
+
+markPairingApproving:
+UPDATE device_pairing SET status = 'approving', account_id = ?, session_token_hash = ? WHERE id = ? AND status = 'pending';
+
+markPairingApproved:
+UPDATE device_pairing SET status = 'approved', sealed_bundle = ? WHERE id = ? AND status = 'approving' AND account_id = ?;
+
+deletePairing:
+DELETE FROM device_pairing WHERE id = ?;
+
+countLivePairings:
+SELECT count(*) FROM device_pairing WHERE expires_at_ms > ?;
+
+expiredPairingTokens:
+SELECT session_token_hash FROM device_pairing WHERE expires_at_ms <= ? AND session_token_hash IS NOT NULL;
+
+deleteExpiredPairings:
+DELETE FROM device_pairing WHERE expires_at_ms <= ?;
