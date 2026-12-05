@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 @Serializable
@@ -17,11 +18,7 @@ data class WhspTestVectors(
 )
 
 @Serializable
-data class TopicVector(
-    val keypair: TopicKeyPair,
-    val payload: NotificationPayload,
-    val ciphertext: String,
-)
+data class TopicVector(val keypair: TopicKeyPair, val payload: NotificationPayload, val ciphertext: String)
 
 @Serializable
 data class AccountVector(
@@ -48,14 +45,63 @@ data class PairingVector(
     @SerialName("sealed_bundle") val sealedBundle: String,
 )
 
+/**
+ * `protocol/test-vectors.json` is the contract every client (Kotlin, WebCrypto, later Swift) is checked against. It holds random keys,
+ * so it is written only when asked (`WHSP_UPDATE_VECTORS=1`), never as a side effect of a test run; otherwise Kotlin checks the
+ * committed file still opens and derives exactly as written.
+ */
 class GenerateTestVectorsTest {
     private val prettyJson = Json {
         encodeDefaults = true
         prettyPrint = true
     }
 
+    private val vectorFile: File by lazy {
+        val root = generateSequence(File(".").absoluteFile) { it.parentFile }
+            .firstOrNull { File(it, "settings.gradle.kts").exists() }
+            ?: error("Could not find project root")
+        File(root, "protocol/test-vectors.json")
+    }
+
     @Test
-    fun writeAndVerifyCrossPlatformTestVectors() = runTest {
+    fun `the committed test vectors open and derive in kotlin`() = runTest {
+        if (System.getenv("WHSP_UPDATE_VECTORS") == "1") {
+            vectorFile.parentFile.mkdirs()
+            vectorFile.writeText(prettyJson.encodeToString(newVectors()) + "\n")
+        }
+        verify(prettyJson.decodeFromString<WhspTestVectors>(vectorFile.readText()))
+    }
+
+    private suspend fun verify(vectors: WhspTestVectors) {
+        assertEquals(WhspProtocol.VERSION, vectors.version)
+
+        val topic = vectors.topicVector
+        assertEquals(topic.keypair.topicId, WhspCrypto.deriveTopicIdFromPublic(topic.keypair.publicKey))
+        assertEquals(topic.payload, WhspCrypto.open(topic.keypair.privateKey, topic.keypair.topicId, topic.ciphertext))
+
+        val acct = vectors.accountVector
+        val master = WhspAccountCrypto.deriveMasterKeys(acct.email, acct.password, acct.iterations)
+        assertEquals(acct.authKey, master.authKey)
+        assertEquals(acct.passwordUnlockKey, WhspAccountCrypto.encodeKeyBase64Url(master.passwordUnlockKey))
+        val rec = WhspAccountCrypto.deriveRecoveryKeys(acct.recoveryKey)
+        assertEquals(acct.recoveryAuthKey, rec.recoveryAuthKey)
+        assertEquals(acct.recoveryUnlockKey, WhspAccountCrypto.encodeKeyBase64Url(rec.recoveryUnlockKey))
+        val vaultDataKey = WhspAccountCrypto.decodeKeyBase64Url(acct.vaultDataKey)
+        assertContentEquals(vaultDataKey, WhspAccountCrypto.unwrapVaultDataKey(master.passwordUnlockKey, acct.passwordWrappedKey, "password"))
+        assertContentEquals(vaultDataKey, WhspAccountCrypto.unwrapVaultDataKey(rec.recoveryUnlockKey, acct.recoveryWrappedKey, "recovery"))
+        assertEquals(acct.vault, WhspAccountCrypto.decryptVault(vaultDataKey, acct.encryptedVault))
+
+        val pairing = vectors.pairingVector
+        assertEquals(pairing.bundle, WhspAccountCrypto.openDeviceBundle(pairing.keypair.privateKey, pairing.userCode, pairing.sealedBundle))
+    }
+
+    private suspend fun newVectors(): WhspTestVectors {
+        val topic = newTopicVector()
+        val account = newAccountVector(topic.keypair)
+        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey))
+    }
+
+    private suspend fun newTopicVector(): TopicVector {
         val kp = WhspCrypto.generateTopicKeyPair()
         val payload = NotificationPayload(
             title = "Deploy Complete",
@@ -69,72 +115,45 @@ class GenerateTestVectorsTest {
             ),
             sentAtMs = 1_796_472_000_000L,
         )
-        val sealedMsg = WhspCrypto.seal(kp.publicKey, payload)
-        assertEquals(payload, WhspCrypto.open(kp.privateKey, kp.topicId, sealedMsg))
+        return TopicVector(kp, payload, WhspCrypto.seal(kp.publicKey, payload))
+    }
 
+    private suspend fun newAccountVector(kp: TopicKeyPair): AccountVector {
         val email = "  Alice@Whsp.Dev  "
         val password = "correct-horse-battery-staple"
         val master = WhspAccountCrypto.deriveMasterKeys(email, password, WhspProtocol.PBKDF2_ITERATIONS)
         val recoveryKey = WhspAccountCrypto.generateRecoveryKey()
-        val recKeys = WhspAccountCrypto.deriveRecoveryKeys(recoveryKey)
+        val rec = WhspAccountCrypto.deriveRecoveryKeys(recoveryKey)
         val vaultDataKey = WhspAccountCrypto.generateVaultDataKey()
-        val pwWrapped = WhspAccountCrypto.wrapVaultDataKey(master.passwordUnlockKey, vaultDataKey, "password")
-        val recWrapped = WhspAccountCrypto.wrapVaultDataKey(recKeys.recoveryUnlockKey, vaultDataKey, "recovery")
         val vault = TopicVault(
             updatedAtMs = 1_796_472_111_000L,
-            topics = listOf(
-                VaultTopic(
-                    topicId = kp.topicId,
-                    name = "prod-deploys",
-                    icon = "rocket",
-                    publicKey = kp.publicKey,
-                    privateKey = kp.privateKey,
-                    createdAtMs = 1_796_472_000_000L,
-                ),
-            ),
+            topics = listOf(VaultTopic(kp.topicId, "prod-deploys", "rocket", kp.publicKey, kp.privateKey, 1_796_472_000_000L)),
         )
-        val encryptedVault = WhspAccountCrypto.encryptVault(vaultDataKey, vault)
+        return AccountVector(
+            email = email,
+            password = password,
+            iterations = WhspProtocol.PBKDF2_ITERATIONS,
+            authKey = master.authKey,
+            passwordUnlockKey = WhspAccountCrypto.encodeKeyBase64Url(master.passwordUnlockKey),
+            recoveryKey = recoveryKey,
+            recoveryAuthKey = rec.recoveryAuthKey,
+            recoveryUnlockKey = WhspAccountCrypto.encodeKeyBase64Url(rec.recoveryUnlockKey),
+            vaultDataKey = WhspAccountCrypto.encodeKeyBase64Url(vaultDataKey),
+            passwordWrappedKey = WhspAccountCrypto.wrapVaultDataKey(master.passwordUnlockKey, vaultDataKey, "password"),
+            recoveryWrappedKey = WhspAccountCrypto.wrapVaultDataKey(rec.recoveryUnlockKey, vaultDataKey, "recovery"),
+            vault = vault,
+            encryptedVault = WhspAccountCrypto.encryptVault(vaultDataKey, vault),
+        )
+    }
 
+    private suspend fun newPairingVector(vaultDataKey: String): PairingVector {
         val pairKp = WhspAccountCrypto.generatePairingKeyPair()
         val bundle = DeviceBundlePayload(
             accountId = "acct_vector_01",
             email = "alice@whsp.dev",
             token = "whsp_tok_vector_01",
-            vaultDataKey = WhspAccountCrypto.encodeKeyBase64Url(vaultDataKey),
+            vaultDataKey = vaultDataKey,
         )
-        val sealedBundle = WhspAccountCrypto.sealDeviceBundle(pairKp.publicKey, "WHSP-2026", bundle)
-
-        val vectors = WhspTestVectors(
-            version = WhspProtocol.VERSION,
-            topicVector = TopicVector(kp, payload, sealedMsg),
-            accountVector = AccountVector(
-                email = email,
-                password = password,
-                iterations = WhspProtocol.PBKDF2_ITERATIONS,
-                authKey = master.authKey,
-                passwordUnlockKey = WhspAccountCrypto.encodeKeyBase64Url(master.passwordUnlockKey),
-                recoveryKey = recoveryKey,
-                recoveryAuthKey = recKeys.recoveryAuthKey,
-                recoveryUnlockKey = WhspAccountCrypto.encodeKeyBase64Url(recKeys.recoveryUnlockKey),
-                vaultDataKey = WhspAccountCrypto.encodeKeyBase64Url(vaultDataKey),
-                passwordWrappedKey = pwWrapped,
-                recoveryWrappedKey = recWrapped,
-                vault = vault,
-                encryptedVault = encryptedVault,
-            ),
-            pairingVector = PairingVector(
-                userCode = "WHSP-2026",
-                keypair = pairKp,
-                bundle = bundle,
-                sealedBundle = sealedBundle,
-            ),
-        )
-
-        val rootDir = generateSequence(File(".").absoluteFile) { it.parentFile }
-            .firstOrNull { File(it, "settings.gradle.kts").exists() }
-            ?: error("Could not find project root")
-        val vectorFile = File(rootDir, "protocol/test-vectors.json")
-        vectorFile.parentFile.mkdirs()
-        vectorFile.writeText(prettyJson.encodeToString(vectors) + "\n")
+        return PairingVector("WHSP-2026", pairKp, bundle, WhspAccountCrypto.sealDeviceBundle(pairKp.publicKey, "WHSP-2026", bundle))
     }
 }
