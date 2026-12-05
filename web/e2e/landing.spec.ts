@@ -37,8 +37,10 @@ test.describe('the hero demo', () => {
 		await expect(relay).not.toContainText('the cat is on the keyboard');
 		await expect(relay).not.toContainText('backups');
 		await expect(page.getByTestId('relay-topic')).toHaveText(/^[A-Za-z0-9_-]{22}$/);
-		// Version 1, then a 65-byte ephemeral key.
-		await expect(page.getByTestId('envelope-hex')).toHaveText(/^010041[0-9a-f]+$/);
+		// Version 1 and a 65-byte one-time key, of which 10 bytes show; the nonce and 20 bytes of ciphertext; then the 16-byte tag.
+		await expect(page.getByTestId('envelope-hex')).toHaveText(
+			/^010041[0-9a-f]{20} ?\[\+55\sB\] ?[0-9a-f]{64} ?\[\+\d+\sB\] ?[0-9a-f]{32}$/
+		);
 		await expect(page.getByRole('status').filter({ hasText: 'your device opened' })).toContainText(
 			'the cat is on the keyboard'
 		);

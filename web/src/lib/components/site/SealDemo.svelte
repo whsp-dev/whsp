@@ -6,7 +6,7 @@
 	import { generateTopicKeyPair, open, seal, type TopicKeyPair } from '$lib/crypto';
 	import { decodeBase64Url } from '$lib/crypto/base64url';
 	import { encodePayload } from '$lib/crypto/models';
-	import { envelopeParts, revealParts, type EnvelopePart, type EnvelopePartKind } from '$lib/site/envelope';
+	import { cropParts, envelopeParts, revealParts, type EnvelopePart, type EnvelopePartKind } from '$lib/site/envelope';
 	import { cn } from '$lib/utils';
 	import Tag from './Tag.svelte';
 
@@ -37,10 +37,18 @@
 
 	const partTone: Record<EnvelopePartKind, string> = {
 		header: 'text-warning',
-		key: 'text-phosphor',
+		key: 'bg-phosphor/10 text-phosphor',
 		nonce: 'text-fg underline decoration-dotted underline-offset-3',
 		ciphertext: 'text-fg-muted',
 		tag: 'font-bold text-fg'
+	};
+	// The [+N B] marker after a cut part: that part's colour, without its tint, underline or weight.
+	const markTone: Record<EnvelopePartKind, string> = {
+		header: 'text-warning',
+		key: 'text-phosphor',
+		nonce: 'text-fg',
+		ciphertext: 'text-fg-muted',
+		tag: 'text-fg'
 	};
 	const legend: { kind: EnvelopePartKind; label: string }[] = [
 		{ kind: 'header', label: 'version, key length' },
@@ -49,6 +57,9 @@
 		{ kind: 'ciphertext', label: 'ciphertext' },
 		{ kind: 'tag', label: 'tag' }
 	];
+	// The relay pane shows the start of the one-time key and the ciphertext, so the hex keeps one size (about four lines) whatever
+	// the message; the envelope row above gives the whole size.
+	const CROP: Partial<Record<EnvelopePartKind, number>> = { key: 10, ciphertext: 20 };
 	// Six lines and the idle prompt: the terminal's height stays put.
 	const MAX_LINES = 6;
 	const MAX_NOTES = 3;
@@ -114,7 +125,7 @@
 	}
 
 	async function reveal(envelope: Uint8Array<ArrayBuffer>) {
-		const whole = envelopeParts(envelope);
+		const whole = cropParts(envelopeParts(envelope), CROP);
 		const total = whole.reduce((n, p) => n + p.hex.length, 0);
 		if (still()) {
 			parts = whole;
@@ -314,17 +325,21 @@
 				<dd class="wrap-anywhere">{relay?.size ?? '—'}</dd>
 			</dl>
 			<div
-				class="mt-3 min-h-[calc(5lh+1rem)] border border-hairline bg-canvas px-3 py-2 wrap-anywhere"
+				class="mt-3 min-h-[calc(4lh+1rem+2px)] border border-hairline bg-canvas px-3 py-2 wrap-anywhere"
 				aria-hidden="true"
 				data-testid="envelope-hex"
 			>
 				{#if parts.length === 0}<span class="text-fg-muted">
 						waiting for a message…
-					</span>{:else}{#each parts as part, i (i)}<span class={partTone[part.kind]}>{part.hex}</span>{/each}{/if}
+					</span>{:else}{#each parts as part, i (i)}<span class={partTone[part.kind]}>
+							{part.hex}
+						</span>{#if part.elided}<span class={cn(markTone[part.kind], 'whitespace-nowrap')}>
+								[+{part.elided}&nbsp;B]
+							</span>{/if}{/each}{/if}
 			</div>
 			<ul class="mt-2 flex flex-wrap gap-x-3 text-fg-muted" aria-hidden="true">
 				{#each legend as item (item.kind)}
-					<li class={cn(partTone[item.kind], 'font-normal no-underline')}>■ {item.label}</li>
+					<li><span class={partTone[item.kind]}>3f</span> {item.label}</li>
 				{/each}
 			</ul>
 			<p class="mt-3 border-t border-dashed border-hairline pt-3 text-fg-muted">
@@ -335,7 +350,14 @@
 
 		{@render wire(pulses.toDevice)}
 
-		<Panel label="your devices" meta="with your key" active={live.device} labelled bodyClass="flex-1">
+		<!-- Side by side, the notes take the row's height rather than set it, and fade out at the bottom when they overflow. -->
+		<Panel
+			label="your devices"
+			meta="with your key"
+			active={live.device}
+			labelled
+			bodyClass="flex-1 lg:overflow-hidden lg:[contain:size] lg:[mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
+		>
 			<ul class="grid gap-3" aria-label="Notifications on your device" data-testid="device-notes">
 				{#each notes as note, i (note.id)}
 					<li
@@ -362,7 +384,7 @@
 
 	<p class="sr-only" role="status">{announcement}</p>
 
-	<div class="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+	<div class="mt-4 grid gap-3">
 		<div class="flex flex-wrap items-center gap-2 text-xs text-fg-muted" role="group" aria-label="Example messages">
 			<span aria-hidden="true">Try:</span>
 			{#each examples as example (example.topic)}
@@ -378,7 +400,7 @@
 				</Button>
 			{/each}
 		</div>
-		<p class="max-w-prose text-xs text-fg-muted">
+		<p class="text-xs leading-relaxed text-fg-muted">
 			Real encryption, simulated network: this page makes a P-256 topic key and seals each message with WebCrypto the
 			way whsp does. Nothing leaves your browser.
 		</p>

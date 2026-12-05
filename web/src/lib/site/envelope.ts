@@ -8,6 +8,8 @@ export type EnvelopePartKind = 'header' | 'key' | 'nonce' | 'ciphertext' | 'tag'
 export interface EnvelopePart {
 	kind: EnvelopePartKind;
 	hex: string;
+	/** Bytes left out after [hex] by {@link cropParts}. */
+	elided?: number;
 }
 
 const IV_BYTES = 12;
@@ -32,17 +34,33 @@ export function envelopeParts(envelope: Bytes): EnvelopePart[] {
 }
 
 /**
+ * The parts with each kind in [keep] cut to its first [keep] bytes, the rest counted in `elided`, so the relay pane stays the
+ * same size whatever the message.
+ */
+export function cropParts(
+	parts: readonly EnvelopePart[],
+	keep: Partial<Record<EnvelopePartKind, number>>
+): EnvelopePart[] {
+	return parts.map((part) => {
+		const bytes = keep[part.kind];
+		const length = part.hex.length / 2;
+		if (bytes === undefined || length <= bytes) return part;
+		return { ...part, hex: part.hex.slice(0, bytes * 2), elided: length - bytes };
+	});
+}
+
+/**
  * The parts with only the first [shown] hex digits real and the rest noise, for the reveal animation. [random] gives a number in
  * [0, 1), like `Math.random`.
  */
 export function revealParts(parts: readonly EnvelopePart[], shown: number, random: () => number): EnvelopePart[] {
 	let at = 0;
-	return parts.map(({ kind, hex }) => {
+	return parts.map((part) => {
 		let out = '';
-		for (const digit of hex) {
+		for (const digit of part.hex) {
 			out += at < shown ? digit : HEX.charAt(Math.floor(random() * HEX.length));
 			at++;
 		}
-		return { kind, hex: out };
+		return { ...part, hex: out };
 	});
 }

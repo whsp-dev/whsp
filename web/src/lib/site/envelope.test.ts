@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateTopicKeyPair, seal } from '$lib/crypto';
 import { decodeBase64Url } from '$lib/crypto/base64url';
-import { envelopeParts, revealParts } from './envelope';
+import { cropParts, envelopeParts, revealParts } from './envelope';
 
 describe('envelopeParts', () => {
 	it('splits a real sealed message into its five parts', async () => {
@@ -21,6 +21,22 @@ describe('envelopeParts', () => {
 	});
 });
 
+describe('cropParts', () => {
+	const parts = [
+		{ kind: 'key', hex: '0011223344' },
+		{ kind: 'nonce', hex: 'aabb' },
+		{ kind: 'ciphertext', hex: 'cc' }
+	] as const;
+
+	it('cuts the named kinds to their first bytes and counts the rest', () => {
+		expect(cropParts(parts, { key: 2, ciphertext: 4 })).toEqual([
+			{ kind: 'key', hex: '0011', elided: 3 },
+			{ kind: 'nonce', hex: 'aabb' },
+			{ kind: 'ciphertext', hex: 'cc' }
+		]);
+	});
+});
+
 describe('revealParts', () => {
 	const parts = [
 		{ kind: 'header', hex: '010041' },
@@ -31,6 +47,12 @@ describe('revealParts', () => {
 		expect(revealParts(parts, 4, () => 0)).toEqual([
 			{ kind: 'header', hex: '010000' },
 			{ kind: 'tag', hex: '0000' }
+		]);
+	});
+
+	it('keeps the count of left-out bytes', () => {
+		expect(revealParts([{ kind: 'key', hex: 'ab', elided: 9 }], 2, () => 0)).toEqual([
+			{ kind: 'key', hex: 'ab', elided: 9 }
 		]);
 	});
 

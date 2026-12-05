@@ -203,7 +203,7 @@ whsp login --server https://whsp.example.com`;
 				</div>
 			</div>
 
-			<div class="mt-10">
+			<div class="mt-12 sm:mt-16">
 				<SealDemo />
 			</div>
 		</div>
