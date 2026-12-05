@@ -20,8 +20,11 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 ### Web
 
 - [ ] **W5** `/docs`: running the CLI and a relay, the security model in plain words, linked from the landing.
-- [ ] **W6** The inbox opens every stored message (up to `200` per topic, `100` topics) on each load and reconnect: measure it on
-  a slow phone and, if it drags, open what's on screen first.
+- [ ] **W6** The inbox opens every stored message (up to `200` per topic, `100` topics) on each load and reconnect. Page it
+  instead, never decrypting everything at once: the newest page (about 50) first, older pages as the reader scrolls (a **Load
+  older messages** button that presses itself when it scrolls into view), topic and priority filters paged by the server,
+  search carrying on through older pages with progress shown. The same rule as the app's; the server side and the cache are
+  `docs/MOBILE.md` decision 10, S1, S1b and S4.
 - [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
   placeholders on the page.
 - [ ] **W9** One component per look across the landing and the app: the app's header takes `Logo`, `TopicCard`'s send tabs
