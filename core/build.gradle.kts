@@ -1,7 +1,14 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
 }
+
+// The Android target is built only where an Android SDK is found, which settings.gradle.kts says by including the mobile modules;
+// elsewhere the server's and the CLI's targets build without one.
+val androidSdkFound = rootProject.findProject(":mobile:shared") != null
+if (androidSdkFound) apply(plugin = "com.android.kotlin.multiplatform.library")
 
 kotlin {
     jvm()
@@ -10,6 +17,18 @@ kotlin {
     linuxArm64()
     iosArm64()
     iosSimulatorArm64()
+
+    if (androidSdkFound) {
+        extensions.configure<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>("android") {
+            namespace = "dev.whsp.core"
+            compileSdk = 37
+            minSdk = 26
+            compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+            // The test vectors on the JVM, as the app's host tests run, and on a device or emulator, on Android's own crypto.
+            withHostTestBuilder {}
+            withDeviceTestBuilder {}.configure { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+        }
+    }
 
     applyDefaultHierarchyTemplate()
 
@@ -20,9 +39,28 @@ kotlin {
             implementation(libs.cryptography.core)
             implementation(libs.cryptography.provider.optimal)
         }
-        commonTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.kotlinx.coroutines.test)
+        // The vectors' shape and checks (src/testVectors), which every target's tests and the device tests share.
+        commonTest {
+            kotlin.srcDir("src/testVectors/kotlin")
+            dependencies {
+                implementation(kotlin("test"))
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
+        if (androidSdkFound) {
+            getByName("androidHostTest").dependencies {
+                implementation(kotlin("test"))
+            }
+            getByName("androidDeviceTest") {
+                // The committed vectors go into the test APK as a Java resource, read as the file itself is everywhere else.
+                resources.srcDir(rootProject.file("protocol"))
+                kotlin.srcDir("src/testVectors/kotlin")
+                dependencies {
+                    implementation(kotlin("test"))
+                    implementation(libs.androidx.test.runner)
+                    implementation(libs.kotlinx.coroutines.test)
+                }
+            }
         }
     }
 

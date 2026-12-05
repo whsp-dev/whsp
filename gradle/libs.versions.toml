@@ -18,6 +18,7 @@ androidxActivity = "1.13.0"
 # The androidx Compose that Compose Multiplatform 1.13.0 resolves to on Android, for the test-only artifacts it doesn't republish.
 androidxCompose = "1.13.0"
 junit = "4.13.2"
+androidxTestRunner = "1.7.0"
 robolectric = "4.18.1"
 roborazzi = "1.81.0"
 # Compose's own detekt rules; 0.6.9 is the last built against detekt 2.0.0-alpha.6 (0.6.10 needs alpha.7).
@@ -60,6 +61,7 @@ lifecycle-viewmodel-savedstate = { module = "org.jetbrains.androidx.lifecycle:li
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
 junit = { module = "junit:junit", version.ref = "junit" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "composeRules" }
