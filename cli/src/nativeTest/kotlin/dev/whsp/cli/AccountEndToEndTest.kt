@@ -14,6 +14,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
@@ -266,6 +267,26 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.REFUSED, run.code)
             assertTrue(run.err.single().contains("(invalid_token): run 'whsp logout', then 'whsp login'"), run.err.single())
             assertEquals(ExitCode.OK, runCli(http, "logout", env = env).code, "logout of a revoked token just deletes the file")
+        }
+    }
+
+    @Test
+    fun `the cli keeps vault fields it does not know when it writes`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            web.putVaultJson(
+                """{"version":1,"updated_at_ms":1,"theme":"paper","topics":[{"topic_id":"AAAAAAAAAAAAAAAAAAAAAA","name":"from-web",""" +
+                    """"public_key":"whsp_pub_x","private_key":"whsp_sec_x","created_at_ms":1,"color":"#ff0000"}]}""",
+            )
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "from-cli", env = env).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "rm", "from-cli", "--yes", env = env).code)
+
+            val vault = web.vaultJson()
+            assertEquals("paper", vault.getValue("theme").jsonPrimitive.content)
+            val topic = vault.getValue("topics").jsonArray.single().jsonObject
+            assertEquals("#ff0000", topic.getValue("color").jsonPrimitive.content)
         }
     }
 }

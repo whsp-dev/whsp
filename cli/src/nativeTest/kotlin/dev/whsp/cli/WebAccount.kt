@@ -27,6 +27,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -71,6 +74,21 @@ class WebAccount private constructor(
     suspend fun vault(): Pair<EncryptedVaultRecord, TopicVault> {
         val record = http.get("$server/v1/account/vault") { bearer() }.decode<EncryptedVaultRecord>()
         return record to WhspAccountCrypto.decryptVault(vaultDataKey, record.encryptedVault)
+    }
+
+    suspend fun vaultJson(): JsonObject {
+        val record = http.get("$server/v1/account/vault") { bearer() }.decode<EncryptedVaultRecord>()
+        return WhspAccountCrypto.decryptVaultJson(vaultDataKey, record.encryptedVault)
+    }
+
+    /** Writes [json] as the whole vault, the way a newer web app might, with fields the CLI doesn't know. */
+    suspend fun putVaultJson(json: String) {
+        val (record, _) = vault()
+        val encrypted = WhspAccountCrypto.encryptVaultJson(vaultDataKey, Json.parseToJsonElement(json).jsonObject)
+        http.put("$server/v1/account/vault") {
+            bearer()
+            json(cliJson.encodeToString(PutVaultRequest(expectedRevision = record.revision, encryptedVault = encrypted)))
+        }.decode<EncryptedVaultRecord>()
     }
 
     /** Adds a topic from the browser, as another device writing the vault would. */

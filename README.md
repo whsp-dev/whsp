@@ -112,7 +112,8 @@ whsp sub --sec <whsp_sec_...>                  Read with a secret key, no sign-i
   revokes it. A server that no longer accepts the token (`invalid_token`) means `whsp logout`, then `whsp login`.
 - **Topics** live in your encrypted vault, synced through the server, which can't read it. `whsp topics` shows names, topic ids and
   publish keys; secret keys only with `--keys` (with a warning on stderr). A change made on another device at the same time is
-  kept: the CLI re-reads the vault and applies its change again. `rm` asks first unless `--yes`.
+  kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app may add,
+  are written back as they were. `rm` asks first unless `--yes`.
 - **By name or by key:** `pub` and `sub` take a topic's name (or its topic id) from your vault, on the server you signed in to.
   `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). With a key
   (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) they work on any topic with no session at all. Prefer the variables: a

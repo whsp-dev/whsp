@@ -15,11 +15,6 @@ accounts, recovery and topics.
 - [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
   by the web app's type tests.
 
-### CLI
-
-- [ ] **C5** The CLI rewrites the vault through `core`'s `TopicVault`, so a field it doesn't know (one a newer web app adds) is
-  dropped when it writes. Keep unknown fields: decrypt to a JSON object in `core` and change only `topics`.
-
 ### Web
 
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.

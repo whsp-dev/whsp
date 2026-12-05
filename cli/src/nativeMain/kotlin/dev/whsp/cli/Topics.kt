@@ -52,7 +52,7 @@ class Topics(private val vault: Vault, private val console: Console, private val
             if (current.topics.any { it.name.equals(name, ignoreCase = true) }) {
                 throw CommandFailure("there's already a topic called '${printable(name)}': pick another name")
             }
-            current.copy(topics = current.topics + topic)
+            VaultChange.Add(topic)
         }
         console.out("Added '$name' (topic ${topic.topicId}). Its publish key, for whatever sends to it:")
         console.out(topic.publicKey)
@@ -70,7 +70,7 @@ class Topics(private val vault: Vault, private val console: Console, private val
             if (answer != "y" && answer != "yes") throw CommandFailure("nothing removed")
         }
         val changed = vault.update { current ->
-            current.copy(topics = current.topics.filter { it.topicId != topic.topicId }).takeIf { it.topics.size != current.topics.size }
+            VaultChange.Remove(topic.topicId).takeIf { current.topics.any { it.topicId == topic.topicId } }
         }
         console.out(if (changed == null) "'${printable(topic.name)}' was already removed" else "Removed '${printable(topic.name)}'")
         return ExitCode.OK
