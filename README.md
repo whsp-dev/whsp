@@ -15,10 +15,14 @@ whsp/
 ├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
 ├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
 ├── cli/         # Kotlin/Native CLI (`whsp keygen`, `whsp pub`, `whsp sub`)
-└── docs/        # Wire protocol & security specification (docs/PROTOCOL.md)
+├── web/         # SvelteKit site and WebCrypto app (in progress)
+├── protocol/    # test-vectors.json: the byte-level contract every client passes
+├── design/      # Design tokens shared by web and (later) mobile
+└── docs/        # ARCHITECTURE.md (security model, modules), PROTOCOL.md (wire format, routes, settings)
 ```
 
-See [docs/PROTOCOL.md](docs/PROTOCOL.md) for full cryptographic details.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the security model; [docs/PROTOCOL.md](docs/PROTOCOL.md) has the cryptographic
+and API details. What's next is in [PLAN.md](PLAN.md).
 
 ---
 
@@ -27,11 +31,12 @@ See [docs/PROTOCOL.md](docs/PROTOCOL.md) for full cryptographic details.
 ### Build & Test
 
 ```bash
-# Run shared crypto & relay server test suites
-gradle :core:jvmTest :core:macosArm64Test :server:macosArm64Test
+# Lint (ktlint, detekt, shellcheck) and run the core & server test suites
+scripts/lint.sh
+./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test
 
 # Link native Release binaries (macOS arm64)
-gradle :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
+./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
 ```
 
 ### Run Relay & CLI Locally

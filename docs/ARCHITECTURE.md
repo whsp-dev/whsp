@@ -1,0 +1,48 @@
+# whsp architecture
+
+Zero-knowledge, end-to-end encrypted push notifications: an E2EE alternative to ntfy.sh. Kotlin Multiplatform for the crypto,
+server and CLI; SvelteKit for the website and web app. The wire format, routes and settings are in [PROTOCOL.md](PROTOCOL.md).
+
+## Security model
+
+1. **The relay sees only ciphertext.** It routes envelopes by `topic_id` (a hash of the topic's public key) and never holds a
+   decryption key, a topic name, a password or anything inside a vault.
+2. **Write-only publish keys (`whsp_pub_...`).** Servers, NAS boxes, Home Assistant, CI and cron jobs get one per topic. A leaked
+   key can send to that topic and nothing else: no past or future messages, no account access.
+3. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
+   Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
+   never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a
+   new device signs in and has every topic, with no keys copied by hand.
+4. **Recovery key (`whsp_rec_...`).** Made on the device at sign-up and shown once. It wraps the same `vault_data_key`, so a
+   forgotten password loses nothing and the server still can't open the vault.
+5. **CLI sign-in by browser approval (`whsp login`).** The CLI prints `/app/pair?code=XXXX-XXXX#pub=<cliPub>`; the signed-in browser
+   checks the key, then seals `{ account_id, email, token, vault_data_key }` to it (ephemeral ECDH P-256). No password is typed in a
+   terminal, and the server relays only ciphertext.
+6. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
+   closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
+
+## Modules
+
+| Path | What | Targets |
+| :--- | :--- | :--- |
+| `core/` | The one implementation of the crypto (sealed boxes, KDF, vault, recovery, pairing) and the wire models | JVM, macOS, Linux, iOS |
+| `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving | macOS arm64, Linux x64/arm64 |
+| `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub`, `keygen` | macOS arm64, Linux x64/arm64 |
+| `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app`, `/app/pair`) | Browser |
+| `protocol/` | `test-vectors.json`: the byte-level contract every client is tested against | |
+| `design/` | `tokens.json`, the design tokens (`scripts/sync-tokens.mjs` writes `web/src/lib/styles/tokens.css`) | |
+| `mobile/` | Planned for v1.1: Compose Multiplatform with `compose-unstyled` on the same tokens, plus a Swift iOS Notification Service Extension linking `core` | |
+
+The web app re-implements the crypto with WebCrypto (`crypto.subtle`) rather than sharing Kotlin, so the test vectors are what keep
+the two byte-for-byte identical. Every primitive (P-256 ECDH, HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256) was picked because WebCrypto
+has it natively.
+
+## Design system: "Precision Terminal"
+
+Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
+
+- `0px` corners everywhere (`--radius: 0rem`), `1px solid` hairline borders, `1px dashed` inner dividers, a `2px` top accent on hover
+  and active, no `backdrop-filter` on anything that scrolls.
+- Dark by default: `#030604` canvas, `#09110c` surfaces, phosphor green `#22d045`. Paper light: `#f3f6f3` canvas, `#ffffff` surfaces,
+  `#0b5e26` ink (7:1 contrast, no glow).
+- JetBrains Mono for chrome, controls, keys, tags and snippets; Inter for notification titles and bodies; Lucide icons at 1.5 px.
