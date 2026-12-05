@@ -2,6 +2,7 @@ package dev.whsp.server
 
 import dev.whsp.core.AccountMeResponse
 import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceBundlePayload
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DeviceMintTokenResponse
@@ -60,7 +61,8 @@ import kotlin.test.assertTrue
 private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     NotificationAction.serializer(), NotificationPayload.serializer(), PublishEnvelope.serializer(), RelayMessage.serializer(),
     VaultTopic.serializer(), TopicVault.serializer(), EncryptedVaultRecord.serializer(), ServerPublicConfig.serializer(),
-    SignupRequest.serializer(), LoginRequest.serializer(), AuthSessionResponse.serializer(), AccountMeResponse.serializer(),
+    SignupRequest.serializer(), LoginRequest.serializer(), DeleteAccountRequest.serializer(), AuthSessionResponse.serializer(),
+    AccountMeResponse.serializer(),
     PutVaultRequest.serializer(), RecoveryChallengeRequest.serializer(), RecoveryChallengeResponse.serializer(),
     RecoveryCompleteRequest.serializer(), DeviceBundlePayload.serializer(), DevicePairStartRequest.serializer(),
     DevicePairStartResponse.serializer(), DevicePairLookupResponse.serializer(), DeviceMintTokenRequest.serializer(),

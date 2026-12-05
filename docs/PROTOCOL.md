@@ -212,7 +212,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h) or over the server's longest (`604800`, 7 d, unless `WHSP_MAX_TTL` raises it) |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
-| 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists) |
+| 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
 | 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
@@ -269,6 +269,7 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `POST /v1/auth/login` | Public | Verifies `auth_key`; returns `account_id`, `email`, `token`, and `vault` (`EncryptedVaultRecord`) |
 | `POST /v1/auth/logout` | Bearer | Revokes current session token and closes the account sockets it opened (`1008 invalid_token`) |
 | `GET /v1/auth/me` | Bearer | Returns `{ account_id, email, created_at_ms }` |
+| `DELETE /v1/account` | Bearer | `{ auth_key }`, derived from the password again: deletes the account and everything it holds (vault, sessions, topics and their messages, tombstones), closes every account socket of its sessions (`1008 invalid_token`) and tells connections following its topics they're gone. `204`, or `401 invalid_credentials` for a wrong `auth_key` |
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
 | `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account, no body: `201` when new, `204` when the account already holds it, `409 topic_taken`, `403 topic_limit` |
@@ -341,7 +342,7 @@ with `Retry-After`:
 
 | Routes | Requests per window |
 | :--- | :--- |
-| `POST /v1/auth/login` | `10` per minute |
+| `POST /v1/auth/login` and `DELETE /v1/account` (together) | `10` per minute |
 | `POST /v1/auth/recover/challenge` and `/complete` (together) | `10` per 10 minutes |
 | `POST /v1/auth/device/start` | `10` per minute |
 | `POST /v1/topics/{topicId}` | `120` per minute |

@@ -207,6 +207,10 @@ data class SignupRequest(
 @Serializable
 data class LoginRequest(val email: String, @SerialName("auth_key") val authKey: String)
 
+/** `DELETE /v1/account`: the password's `auth_key` again, so a token alone (a browser left signed in) can't delete the account. */
+@Serializable
+data class DeleteAccountRequest(@SerialName("auth_key") val authKey: String)
+
 @Serializable
 data class AuthSessionResponse(@SerialName("account_id") val accountId: String, val email: String, val token: String, val vault: EncryptedVaultRecord)
 

@@ -2,6 +2,7 @@ package dev.whsp.server
 
 import dev.whsp.core.AccountMeResponse
 import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.PutVaultRequest
@@ -76,6 +77,21 @@ class AuthService(
 
     suspend fun logout(session: AuthedSession) {
         revokeSession(session.tokenHash)
+    }
+
+    /**
+     * Deletes the account of [session] once [DeleteAccountRequest.authKey] proves the password again: [deleteData] removes the
+     * account and all it holds, then every session's live connections close. A wrong key is `401 invalid_credentials`, which leaves
+     * the session alone.
+     */
+    suspend fun deleteAccount(session: AuthedSession, req: DeleteAccountRequest, deleteData: suspend (accountId: String) -> Unit) {
+        val authKey = ServerCrypto.decodeKey(req.authKey)
+        val account = q.accountById(session.accountId).executeAsOneOrNull() ?: noSession()
+        val ok = verify(authKey ?: ByteArray(32), account.auth_salt, account.auth_hash)
+        if (authKey == null || !ok) unauthorized("invalid_credentials", "Wrong password")
+        val sessions = q.sessionTokensForAccount(account.id).executeAsList()
+        deleteData(account.id)
+        sockets.revoke(sessions)
     }
 
     fun me(session: AuthedSession): AccountMeResponse {

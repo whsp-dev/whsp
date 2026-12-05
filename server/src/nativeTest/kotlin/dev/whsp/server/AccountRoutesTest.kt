@@ -2,6 +2,7 @@ package dev.whsp.server
 
 import dev.whsp.core.AccountMeResponse
 import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.PutVaultRequest
@@ -13,6 +14,7 @@ import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
@@ -26,6 +28,58 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AccountRoutesTest {
+    @Test
+    fun `deleting an account with its password removes everything it held and nothing else`() = withServer { services, client ->
+        val account = testAccount("ada@example.com")
+        val session = client.post("/v1/auth/signup") {
+            json()
+            setBody(account.request)
+        }.body<AuthSessionResponse>()
+        val topic = client.registerAnother(session.token)
+        client.publish(topic, "sealed")
+        // A deleted message leaves a tombstone, which goes with the account too.
+        val gone = client.publish(topic, "gone")
+        assertEquals(HttpStatusCode.NoContent, client.delete("/v1/topics/${topic.topicId}/messages/${gone.id}") { bearer(session.token) }.status)
+        val other = client.ownedTopic("grace@example.com")
+        client.publish(other, "kept")
+        val keys = WhspAccountCrypto.deriveMasterKeys(account.request.email, account.password, TEST_ITERATIONS)
+        val wrong = WhspAccountCrypto.deriveMasterKeys(account.request.email, "not the password", TEST_ITERATIONS)
+
+        client.delete("/v1/account") {
+            json()
+            bearer(session.token)
+            setBody(DeleteAccountRequest(wrong.authKey))
+        }.assertError(HttpStatusCode.Unauthorized, "invalid_credentials")
+        assertEquals(HttpStatusCode.OK, client.get("/v1/auth/me") { bearer(session.token) }.status)
+
+        val deleted = client.delete("/v1/account") {
+            json()
+            bearer(session.token)
+            setBody(DeleteAccountRequest(keys.authKey))
+        }
+        assertEquals(HttpStatusCode.NoContent, deleted.status)
+        client.get("/v1/auth/me") { bearer(session.token) }.assertError(HttpStatusCode.Unauthorized, "invalid_token")
+        client.post("/v1/auth/login") {
+            json()
+            setBody(LoginRequest(account.request.email, keys.authKey))
+        }.assertError(HttpStatusCode.Unauthorized, "invalid_credentials")
+
+        val held = listOf("account" to "id", "vault" to "account_id", "session" to "account_id", "topic" to "account_id")
+            .plus(listOf("message" to "account_id", "tombstone" to "account_id"))
+        for ((table, column) in held) {
+            assertEquals("0", services.database.query("SELECT count(*) FROM $table WHERE $column = ?", session.accountId)[0][0], table)
+        }
+        assertEquals("1", services.database.query("SELECT count(*) FROM message WHERE topic_id = ?", other.topicId)[0][0])
+
+        // The email and the topic id are free again.
+        val again = client.post("/v1/auth/signup") {
+            json()
+            setBody(testAccount("ada@example.com").request)
+        }
+        assertEquals(HttpStatusCode.Created, again.status)
+        assertEquals(HttpStatusCode.Created, client.put("/v1/account/topics/${topic.topicId}") { bearer(again.body<AuthSessionResponse>().token) }.status)
+    }
+
     @Test
     fun `sign-up login vault sync and logout work end to end`() = withServer { services, client ->
         val account = testAccount()

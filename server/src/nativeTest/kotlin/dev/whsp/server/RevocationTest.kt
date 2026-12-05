@@ -1,6 +1,7 @@
 package dev.whsp.server
 
 import dev.whsp.core.AuthSessionResponse
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DeviceMintTokenResponse
 import dev.whsp.core.DevicePairStartRequest
@@ -16,6 +17,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocketSession
+import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.HttpStatusCode
@@ -124,6 +126,27 @@ class RevocationTest {
         second.assertSignedOut()
         otherAccount.assertLive(client, other)
         client.follow(ws, topic, recovered).assertLive(client, topic)
+    }
+
+    @Test
+    fun `deleting an account closes every socket of the account and no others`() = withLiveServer { _, client, ws ->
+        val account = testAccount("ada@example.com")
+        val topic = client.signUpWithTopic(account)
+        val other = client.ownedTopic("grace@example.com")
+        val first = client.follow(ws, topic)
+        val second = client.follow(ws, topic, client.logIn(account))
+        val otherAccount = client.follow(ws, other)
+
+        val keys = WhspAccountCrypto.deriveMasterKeys(account.request.email, account.password, TEST_ITERATIONS)
+        val deleted = client.delete("/v1/account") {
+            json()
+            bearer(topic.token)
+            setBody(DeleteAccountRequest(keys.authKey))
+        }
+        assertEquals(HttpStatusCode.NoContent, deleted.status)
+        first.assertSignedOut()
+        second.assertSignedOut()
+        otherAccount.assertLive(client, other)
     }
 
     @Test

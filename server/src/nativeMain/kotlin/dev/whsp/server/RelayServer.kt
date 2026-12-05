@@ -1,6 +1,7 @@
 package dev.whsp.server
 
 import co.touchlab.kermit.Logger
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DevicePairApproveRequest
 import dev.whsp.core.DevicePairStartRequest
@@ -461,6 +462,7 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
             call.respond(auth.recoveryComplete(call.receive<RecoveryCompleteRequest>()))
         }
     }
+    deleteAccountRoute(auth, relay, limits)
     route("/v1/account/topics/{topicId}") {
         put {
             val session = call.session(auth)
@@ -494,6 +496,16 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
             val session = call.session(auth)
             call.respond(auth.putVault(session, call.receive<PutVaultRequest>()))
         }
+    }
+}
+
+/** `DELETE /v1/account`: the password's `auth_key` again, then the account and everything it holds go. */
+private fun Route.deleteAccountRoute(auth: AuthService, relay: RelayStore, limits: RateLimits) {
+    delete("/v1/account") {
+        limits.check(call, RateLimit.LOGIN)
+        val session = call.session(auth)
+        auth.deleteAccount(session, call.receive<DeleteAccountRequest>()) { relay.deleteAccount(it) }
+        call.respond(HttpStatusCode.NoContent)
     }
 }
 

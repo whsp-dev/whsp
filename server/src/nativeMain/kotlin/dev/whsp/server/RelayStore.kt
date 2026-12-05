@@ -129,6 +129,21 @@ class RelayStore(
         }
     }
 
+    /**
+     * Deletes [accountId] and everything it holds (`ON DELETE CASCADE`): its vault, sessions, topics, their messages and its
+     * tombstones. Connections following its topics are told each one is gone; the account's own sockets close when its sessions
+     * are revoked ([AuthService.deleteAccount]).
+     */
+    suspend fun deleteAccount(accountId: String) {
+        mutex.withLock {
+            val topics = database.db.transactionWithResult {
+                q.topicsForAccount(accountId).executeAsList().also { q.deleteAccount(accountId) }
+            }
+            topics.forEach { topicId -> sinks.remove(topicId)?.forEach { it.offer(Delivery.TopicGone(topicId)) } }
+            accountSinks.remove(accountId)
+        }
+    }
+
     suspend fun publish(topicId: String, envelope: PublishEnvelope): RelayMessage = mutex.withLock {
         if (envelope.ttlSeconds !in WhspProtocol.MIN_TTL_SECONDS..maxTtlSeconds) {
             badRequest("bad_ttl", "ttl_seconds must be ${WhspProtocol.MIN_TTL_SECONDS} (1 h) to $maxTtlSeconds (${days(maxTtlSeconds)})")
