@@ -11,7 +11,8 @@ local.properties
 *.db-shm
 # The released schemas SQLDelight verifies migrations against.
 !server/src/commonMain/sqldelight/databases/*.db
-data/
+# The server's data folder when it runs from the repository root (./data, README); not the app's `data` packages.
+/data/
 web/node_modules/
 web/.svelte-kit/
 web/build/
