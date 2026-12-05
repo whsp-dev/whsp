@@ -81,6 +81,8 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  *
  * Each account numbers its changes (docs/PROTOCOL.md §3, Sync): a stored message takes the next number, and so does each removal,
  * which leaves a tombstone kept for [maxTtlSeconds]. A client that holds a number (its cursor) asks for what came after it.
+ *
+ * Each message stored is handed to [onStored] (the push fan-out, which only queues it), after its live connections have it.
  */
 class RelayStore(
     private val database: WhspDatabase,
@@ -88,6 +90,7 @@ class RelayStore(
     private val clock: Clock = Clock.System,
     private val maxTopicsPerAccount: Int = MAX_TOPICS_PER_ACCOUNT,
     private val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
+    private val onStored: (Published) -> Unit = {},
 ) {
     private val q get() = database.q
     private val mutex = Mutex()
@@ -158,6 +161,7 @@ class RelayStore(
             createdAtMs = now,
             priority = envelope.priority.coerceIn(1, 5),
         )
+        val expiresAtMs = now + envelope.ttlSeconds * 1000L
         val (seq, pushedOut) = database.db.transactionWithResult {
             val seq = nextSeq(accountId)
             q.insertMessage(
@@ -167,7 +171,7 @@ class RelayStore(
                 ciphertext = message.ciphertext,
                 priority = message.priority.toLong(),
                 created_at_ms = now,
-                expires_at_ms = now + envelope.ttlSeconds * 1000L,
+                expires_at_ms = expiresAtMs,
                 account_id = accountId,
                 account_seq = seq,
             )
@@ -179,6 +183,7 @@ class RelayStore(
         }
         deliver(topicId, accountId, message.copy(seq = seq))
         pushedOut.forEach { deliver(topicId, accountId, it) }
+        onStored(Published(accountId, topicId, message.priority, expiresAtMs))
         message
     }
 

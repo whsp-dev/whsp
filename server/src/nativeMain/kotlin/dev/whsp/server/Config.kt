@@ -2,6 +2,11 @@ package dev.whsp.server
 
 import dev.whsp.core.WhspProtocol
 import kotlinx.cinterop.toKString
+import kotlinx.io.IOException
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readString
 import platform.posix.getenv
 
 /** Wall clock in epoch milliseconds; tests pass a fixed or stepped one. */
@@ -25,6 +30,8 @@ fun interface Clock {
  * - `WHSP_TRUSTED_PROXIES`: comma-separated reverse-proxy addresses or IPv4 ranges whose `Forwarded` / `X-Forwarded-For` name the
  *   client (for rate limits); unset, the address that connected is the client
  * - `WHSP_MAX_TTL` (`7d`): the longest a message may be kept, in hours or days (`14d`), from `7d` up to `30d`
+ * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
+ * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
  */
 data class ServerConfig(
     val host: String = "127.0.0.1",
@@ -37,6 +44,7 @@ data class ServerConfig(
     val corsOrigins: List<String> = emptyList(),
     val trustedProxies: List<String> = emptyList(),
     val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
+    val fcm: FcmSettings? = null,
 ) {
     init {
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
@@ -77,7 +85,25 @@ data class ServerConfig(
                 corsOrigins = list(env("WHSP_CORS_ORIGINS")).map { it.trimEnd('/') },
                 trustedProxies = trustedProxies,
                 maxTtlSeconds = env("WHSP_MAX_TTL")?.let(::parseMaxTtl) ?: WhspProtocol.MAX_TTL_SECONDS,
+                fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
             )
+        }
+
+        /** Push through FCM when [credentialsPath] names a service-account file; null (push off) when it's unset. */
+        fun fcmSettings(credentialsPath: String?, project: String?): FcmSettings? {
+            if (credentialsPath == null) {
+                require(project == null) { "WHSP_FCM_PROJECT needs WHSP_FCM_CREDENTIALS" }
+                return null
+            }
+            val text = try {
+                SystemFileSystem.source(Path(credentialsPath)).buffered().use { it.readString() }
+            } catch (_: IOException) {
+                throw IllegalArgumentException("WHSP_FCM_CREDENTIALS: can't read $credentialsPath")
+            }
+            val account = ServiceAccount.parse(text)
+            // Read the key now, so a broken one stops the server at startup rather than at the first wake-up.
+            Rs256Signer(account.privateKey)
+            return FcmSettings(account, project ?: account.projectId)
         }
 
         /** `WHSP_MAX_TTL`: whole hours (`336h`) or days (`14d`), from 7 to 30 days. Clients send a lifetime up to it, never past. */

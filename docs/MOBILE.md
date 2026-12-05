@@ -134,10 +134,9 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 - **S2** devices is done: `docs/PROTOCOL.md` §4, Devices. A device row belongs to its session (signing out, a revoked session and
   a deleted account remove it), a push token to one row, and a row not registered again for 60 days is pruned. Tokens rotate
   (`onNewToken`) through the same `PUT`.
-- **S3** The FCM sender: on publish, every device of every account holding the topic, except where muted, gets the wake-up of
-  decision 2 through the FCM HTTP v1 API, with the priority of decision 3. Behind an interface, faked in tests. A token FCM reports
-  as gone is deleted. Settings `WHSP_FCM_CREDENTIALS` (the path to a service-account file, never in the repo) and
-  `WHSP_FCM_PROJECT`; without them the server runs with no push, as a self-hosted one does.
+- **S3** the FCM sender is done: `docs/PROTOCOL.md` §4, Push. A publish queues the wake-up and never waits on FCM; bursts coalesce
+  per account. `whsp-server --check-push` gets a real access token with `WHSP_FCM_CREDENTIALS`; sending to a phone waits for the
+  app's handler (A-phase).
 - **S4** is done: the web keeps a ciphertext cache and the cursor in IndexedDB (`docs/ARCHITECTURE.md`, Security model 8), pages
   its inbox as decision 10 says, and searches over opened pages (PLAN.md W6, done with it).
 - **Risk first** is settled: cryptography-kotlin 0.6.0 signs RS256 (`RSA.PKCS1` with SHA-256, the key from the service account's

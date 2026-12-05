@@ -80,11 +80,16 @@ class WhspServices(
     val database: WhspDatabase,
     val clock: Clock = Clock.System,
     captcha: CaptchaVerifier? = config.turnstileSecret?.let { TurnstileVerifier(it) },
+    pushSender: PushSender? = config.fcm?.let { FcmSender.create(it, clock) },
+    pushTiming: PushTiming = PushTiming(),
 ) {
-    val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds)
+    val devices = DeviceStore(database, clock)
+
+    /** The wake-ups' fan-out; null when push is off (no `WHSP_FCM_CREDENTIALS`), and devices still register. */
+    val push = pushSender?.let { PushDispatcher(devices, it, clock, pushTiming) }
+    val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds, onStored = { push?.notify(it) })
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
-    val devices = DeviceStore(database, clock)
     val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
     val staticFiles = config.webDir?.let { StaticFiles(it) }
 
@@ -142,6 +147,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         }
     }
     install(BodyLimit)
+    services.push?.start(this)
 
     if (runReaper) {
         launch {

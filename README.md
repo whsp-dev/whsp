@@ -111,6 +111,13 @@ adb reverse tcp:8080 tcp:8080                                              # the
 ./gradlew :core:connectedAndroidDeviceTest                                 # the test vectors on the attached device
 ```
 
+Push wake-ups need the Firebase service account the published app's project trusts (docs/MOBILE.md, decision 1), kept outside the
+repository; `--check-push` proves the key and the project before the server starts (docs/PROTOCOL.md §4, Push, and §6):
+
+```bash
+WHSP_FCM_CREDENTIALS=~/.config/whsp/firebase/sender.json ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --check-push
+```
+
 Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
 `10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
 

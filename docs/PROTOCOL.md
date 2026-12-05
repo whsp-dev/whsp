@@ -306,6 +306,27 @@ random id the app makes once per install, 8 to 64 of `A-Z a-z 0-9 _ -`; it names
   deleted, so a phone that changes account never gets the old account's wake-ups.
 - A device not registered again for `60` days is deleted (the sweep, §6).
 
+### Push
+
+With `WHSP_FCM_CREDENTIALS` set (§6), each message stored wakes its account's devices through the FCM HTTP v1 API. Without it the
+server sends nothing, and the device routes still work, so a self-hosted server runs unchanged.
+
+- **What FCM gets:** a data-only message, `{"t":"sync"}`: no topic, title, priority or ciphertext. The app wakes, syncs (§3) and
+  shows the notifications itself. `android.collapse_key` is `sync` for every wake-up: a collapse key applies per device and a
+  device belongs to one account, so the wake-ups a phone hasn't had yet collapse into one without Google learning which devices
+  share an account. `android.priority` is `HIGH` for a message of priority `3` and above, `NORMAL` for `1` and `2`;
+  `android.ttl` is the message's remaining lifetime, at most FCM's 28 days.
+- **Who gets one:** every device of the account holding the topic, except a device whose `muted_topic_ids` holds it.
+- **Bursts:** publishing only queues the wake-up and never waits on FCM, so a slow or failing FCM never fails a publish. The first
+  message for an account opens a `1 s` window; each device then gets one wake-up for everything the window gathered (high if any
+  of its unmuted messages was, living as long as the longest), or none if it muted every topic the burst touched.
+- **Errors:** `404`, `UNREGISTERED`, `INVALID_ARGUMENT` (the message never changes, so it's the token) and `SENDER_ID_MISMATCH`
+  delete the device. A `401` gets a new access token and one more try. `429` and `5xx` (and an FCM that can't be reached) are
+  retried up to `5` times, waiting `1 s` doubled each time or FCM's `Retry-After` if longer, at most `10 min`, and never past the
+  message's lifetime. Anything else drops that wake-up and keeps the device.
+- **Access token:** the service account's JWT, signed RS256 with its key, is exchanged at its `token_uri` and kept until `5 min`
+  before it expires.
+
 ### Server Storage
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
 - Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
@@ -360,6 +381,8 @@ connection it opened).
 | `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/topics`, `/app/pair`) |
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
 | `WHSP_MAX_TTL` | `7d` | The longest `ttl_seconds` a publisher may ask for, in hours or days (`336h`, `14d`), from `7d` to `30d`. Longer is `400 bad_ttl` |
+| `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token |
+| `WHSP_FCM_PROJECT` | the file's `project_id` | The Firebase project the app's push tokens belong to, when it isn't the service account's own |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
 
 Rate limits count requests per client address, in memory, in fixed windows; past one the server answers `429 rate_limited`

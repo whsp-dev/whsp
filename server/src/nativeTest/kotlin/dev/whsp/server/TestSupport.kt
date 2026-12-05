@@ -50,16 +50,18 @@ class MutableClock(var now: Long = 1_800_000_000_000L) : Clock {
     override fun nowMs(): Long = now
 }
 
-/** Runs [block] against a fresh server over its own in-memory database, closed afterwards. */
+/** Runs [block] against a fresh server over its own in-memory database, closed afterwards. Push is off unless [pushSender] is given. */
 fun withServer(
     config: ServerConfig = ServerConfig(),
     clock: Clock = Clock.System,
     captcha: CaptchaVerifier? = null,
+    pushSender: PushSender? = null,
+    pushTiming: PushTiming = PushTiming(),
     block: suspend ApplicationTestBuilder.(services: WhspServices, client: HttpClient) -> Unit,
 ) {
     val database = WhspDatabase.inMemory()
     try {
-        val services = WhspServices(config, database, clock, captcha)
+        val services = WhspServices(config, database, clock, captcha, pushSender, pushTiming)
         testApplication {
             application { whspModule(services) }
             val client = createClient { install(ContentNegotiation) { json(whspJson) } }

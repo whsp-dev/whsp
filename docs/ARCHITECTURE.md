@@ -24,7 +24,8 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    changes and are shown only to that account, never on a topic's own routes.
    For push to phones it keeps, per registered device: its push service's token, the name the person gave it, which session
    registered it and when, and which topic ids it muted (so the server knows which topics a phone ignores, never why). A device
-   goes with its session, and one not registered again for 60 days is deleted.
+   goes with its session, and one not registered again for 60 days is deleted. Each wake-up goes through Google's FCM, which so
+   learns that a phone got something and when, never what: the push says only `{"t":"sync"}`, and the app fetches and decrypts.
 5. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
    Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
    never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a
@@ -66,7 +67,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 | :--- | :--- | :--- |
 | `core/` | The one implementation of the crypto (sealed boxes, KDF, vault, recovery, pairing) and the wire models | JVM, macOS, Linux, iOS |
 | `client/` | The API client the CLI and the app share (docs/MOBILE.md, decision 11): every call to the server (sync and history pages included), the error codes, the topic and account WebSockets. Ktor on each platform's engine (OkHttp, Darwin, curl); it moves ciphertext and never decrypts | macOS arm64, Linux x64/arm64, Android where an Android SDK is found (iOS declared) |
-| `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving | macOS arm64, Linux x64/arm64 |
+| `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving, optional push wake-ups through FCM (its OAuth JWT signed RS256 by cryptography-kotlin, outgoing HTTPS on Ktor's client) | macOS arm64, Linux x64/arm64 |
 | `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub` | macOS arm64, Linux x64/arm64 |
 | `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app` inbox, `/app/topics`, `/app/pair`) | Browser |
 | `protocol/` | `test-vectors.json`: the byte-level contract every client is tested against | |
