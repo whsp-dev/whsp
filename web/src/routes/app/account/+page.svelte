@@ -54,7 +54,7 @@
 					signed out. Nobody can bring it back.
 				</p>
 				<p class="font-sans text-sm leading-relaxed text-fg-muted">
-					On whsp.dev, encrypted backups can hold it for up to about 12 months, until they’re pruned. <a
+					On whsp.dev, encrypted backups can hold it for up to 30 days, until they’re pruned. <a
 						class="link-quiet"
 						href={resolve('/delete-account')}
 					>

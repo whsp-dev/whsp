@@ -57,8 +57,8 @@
 		</li>
 		<li>
 			<strong>Encrypted backups</strong> of the relay’s database.
-			<strong> Deleted data can stay in a backup for up to about 12 months </strong>, until that backup is pruned. We
-			use backups only to restore the service after a failure.
+			<strong> Deleted data can stay in a backup for up to 30 days </strong>, until that backup is pruned. We use
+			backups only to restore the service after a failure.
 		</li>
 	</ul>
 	<p>

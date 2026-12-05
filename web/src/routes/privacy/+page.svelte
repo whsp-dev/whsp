@@ -182,9 +182,9 @@
 	<h2>Backups</h2>
 	<p>
 		The relay’s database is backed up every 5 minutes, encrypted, to backup storage we run ourselves. Backups hold what
-		the table above lists, so messages in them are still ciphertext. We keep the newest 72 backups and then one an hour
-		for 2 days, one a day for 30 days, one a week for 8 weeks and one a month for 12 months. <strong>
-			Deleted data can stay in a backup for up to about 12 months
+		the table above lists, so messages in them are still ciphertext. We keep the newest 72 backups, then one an hour for
+		2 days and one a day for 23 days, and prune them every week. <strong>
+			Deleted data can stay in a backup for up to 30 days
 		</strong>, until that backup is pruned. We use backups only to restore the service after a failure.
 	</p>
 
