@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
 import { WhspCryptoError } from '$lib/crypto';
-import { errorMessage } from './messages';
+import { errorMessage, PAIRING_MISMATCH, PAIRING_TAKEN } from './messages';
+import { PairingKeyMismatchError } from './pairing';
 import { VaultEditError } from './vault';
 
 test('the message comes from the code and never from the server text', () => {
@@ -36,4 +37,16 @@ test('a key that will not open means a bad recovery key only while recovering', 
 
 test('a refused topic name says what to change', () => {
 	expect(errorMessage(new VaultEditError('taken'), 'vault')).toBe('You already have a topic with that name.');
+});
+
+test('pairing refusals say what happened and that the terminal needs a new code', () => {
+	expect(errorMessage(new ApiError(404, 'not_found', 'x'), 'pair')).toBe(
+		'This code has expired or was already used: codes last 10 minutes and work once. Run whsp login again for a new code.'
+	);
+	expect(errorMessage(new ApiError(409, 'pairing_taken', 'x'), 'pair')).toBe(PAIRING_TAKEN);
+	expect(errorMessage(new PairingKeyMismatchError(), 'pair')).toBe(PAIRING_MISMATCH);
+});
+
+test('not found outside a pairing falls back to its status', () => {
+	expect(errorMessage(new ApiError(404, 'not_found', 'x'), 'vault')).toBe('The server refused this: not_found.');
 });

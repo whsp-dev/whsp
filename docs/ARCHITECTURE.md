@@ -21,7 +21,8 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    forgotten password loses nothing and the server still can't open the vault.
 6. **CLI sign-in by browser approval (`whsp login`).** The CLI prints `/app/pair?code=XXXX-XXXX#pub=<cliPub>`; the signed-in browser
    checks the key, then seals `{ account_id, email, token, vault_data_key }` to it (ephemeral ECDH P-256). No password is typed in a
-   terminal, and the server relays only ciphertext.
+   terminal, and the server relays only ciphertext. A signed-out or locked browser signs in first and is brought back with the code
+   and `#pub=` (still in the fragment); a key that differs from the server's copy is refused before anything is minted or sealed.
 7. **Keys at rest in the browser: none.** The web app keeps the session token and `vault_data_key` in the tab's memory only, never
    in `localStorage`, `sessionStorage`, IndexedDB or a cookie, so nothing on disk opens the vault or acts as the account. A reload
    or a new tab asks for the password again (a lock screen naming the account); the only things remembered are the email and the

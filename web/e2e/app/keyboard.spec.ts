@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, PASSWORD, test, uniqueEmail } from './fixtures';
+import { collectBundle, expect, PASSWORD, signUp, startCliLogin, test, uniqueEmail } from './fixtures';
 
 // The app from the keyboard alone: Tab to each control, Enter to submit or press, Escape to back out.
 
@@ -83,4 +83,21 @@ test('focus is visible on the controls', async ({ page }) => {
 		.getByRole('button', { name: 'Sign in' })
 		.evaluate((element) => getComputedStyle(element).boxShadow);
 	expect(ring).not.toBe('none');
+});
+
+test('a cli sign in is unlocked and approved from the keyboard', async ({ page, request }) => {
+	const { email } = await signUp(page);
+	const login = await startCliLogin(request);
+	await page.goto(login.link);
+	const password = page.getByLabel('Password', { exact: true });
+	await tabTo(page, password);
+	await page.keyboard.type(PASSWORD);
+	await page.keyboard.press('Enter');
+
+	const approve = page.getByRole('button', { name: 'Approve sign-in' });
+	await expect(approve).toBeVisible();
+	await tabTo(page, approve);
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign-in approved' })).toBeFocused();
+	expect((await collectBundle(request, login))?.email).toBe(email);
 });

@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
@@ -15,6 +16,7 @@
 	import type { ServerConfig } from '$lib/api/client';
 	import { api, session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
+	import { pairingReturn } from '$lib/app/pairingReturn';
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
 
@@ -31,10 +33,12 @@
 	let error = $state<string | null>(null);
 	let recoveryKey = $state<string | null>(null);
 	let heading = $state<HTMLHeadingElement | null>(null);
+	// A `whsp login` waiting for approval, which finishing here leads back to.
+	const back = pairingReturn(page.url);
 
 	onMount(() => {
 		if (session.status === 'unlocked') {
-			void goto(resolve('/app'), { replaceState: true });
+			void goto(back.next, { replaceState: true });
 			return;
 		}
 		api.config().then(
@@ -81,7 +85,7 @@
 				{recoveryKey}
 				onconfirmed={() => {
 					recoveryKey = null;
-					void goto(resolve('/app'));
+					void goto(back.next);
 				}}
 			/>
 		{:else if configError !== null}
@@ -90,8 +94,8 @@
 			<Busy message="Asking the server how it signs people up…" />
 		{:else if !config.allow_signup}
 			<p class="font-sans text-sm text-fg-muted">
-				Sign-up is closed on this server. <a class="link-quiet" href={resolve('/app/sign-in')}>Sign in</a> if you have an
-				account.
+				Sign-up is closed on this server. <a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>Sign in</a> if
+				you have an account.
 			</p>
 		{:else}
 			<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
@@ -141,7 +145,7 @@
 				</form>
 			</Panel>
 			<p class="text-sm text-fg-muted">
-				Have an account? <a class="link-quiet" href={resolve('/app/sign-in')}> Sign in </a>
+				Have an account? <a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}> Sign in </a>
 			</p>
 		{/if}
 	</div>

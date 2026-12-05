@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+import {
+	generatePairingKeyPair,
+	openDeviceBundle,
+	type DeviceBundlePayload,
+	type PairingKeyPair
+} from '../../src/lib/crypto';
 import { APP_URL } from '../ports';
 
 // What the app's tests share: the real whsp-server as the base URL, a made-up client address per test, and a few steps.
@@ -73,4 +79,40 @@ export function topic(page: Page, name: string) {
 export async function signOut(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+}
+
+/** A `whsp login` in progress: the CLI's own key pair, the pairing the server made for it, and the link it prints. */
+export interface CliLogin {
+	cli: PairingKeyPair;
+	pairingId: string;
+	code: string;
+	link: string;
+}
+
+/** What `whsp login` does before it prints the link, against the real server: a key pair of its own and a pairing for it. */
+export async function startCliLogin(request: APIRequestContext, deviceName = 'build-box'): Promise<CliLogin> {
+	const cli = await generatePairingKeyPair();
+	const response = await request.post('/v1/auth/device/start', {
+		data: { cli_public_key: cli.publicKey, device_name: deviceName }
+	});
+	expect(response.status()).toBe(201);
+	const started = (await response.json()) as { pairing_id: string; user_code: string };
+	return {
+		cli,
+		pairingId: started.pairing_id,
+		code: started.user_code,
+		link: `/app/pair?code=${started.user_code}#pub=${cli.publicKey}`
+	};
+}
+
+/** The CLI's poll: the bundle, opened with its private key, once the browser approved; null while still pending. */
+export async function collectBundle(request: APIRequestContext, login: CliLogin): Promise<DeviceBundlePayload | null> {
+	const response = await request.get('/v1/auth/device/poll', {
+		params: { pairing_id: login.pairingId, code: login.code }
+	});
+	expect(response.status()).toBe(200);
+	// The server writes `sealed_bundle: null` while the pairing is pending.
+	const body = (await response.json()) as { status: string; sealed_bundle?: string | null };
+	if (body.sealed_bundle == null) return null;
+	return openDeviceBundle(login.cli.privateKey, login.code, body.sealed_bundle);
 }

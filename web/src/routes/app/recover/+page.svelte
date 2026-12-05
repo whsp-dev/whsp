@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
@@ -13,6 +14,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
+	import { pairingReturn } from '$lib/app/pairingReturn';
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
 	import type { RecoveryTicket } from '$lib/app/session.svelte';
@@ -29,6 +31,8 @@
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
 	let heading = $state<HTMLHeadingElement | null>(null);
+	// A `whsp login` waiting for approval, which finishing here leads back to.
+	const back = pairingReturn(page.url);
 
 	const titles: Record<Step, string> = {
 		key: 'Recover your account',
@@ -131,7 +135,7 @@
 				</form>
 			</Panel>
 			<p class="text-sm text-fg-muted">
-				Remembered it? <a class="link-quiet" href={resolve('/app/sign-in')}> Sign in </a>
+				Remembered it? <a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}> Sign in </a>
 			</p>
 		{:else if step === 'password'}
 			<p class="max-w-prose font-sans text-sm text-fg-muted">
@@ -171,7 +175,7 @@
 				recoveryKey={newRecoveryKey}
 				onconfirmed={() => {
 					newRecoveryKey = '';
-					void goto(resolve('/app'));
+					void goto(back.next);
 				}}
 			/>
 		{/if}

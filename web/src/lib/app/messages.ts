@@ -1,12 +1,13 @@
 import { ApiError } from '$lib/api/client';
 import { WhspCryptoError } from '$lib/crypto';
+import { PairingKeyMismatchError } from './pairing';
 import { TOPIC_NAME_MAX, VaultEditError, type TopicNameProblem } from './vault';
 
 // What the app tells a person when something is refused. It goes by the server's `error` code (docs/PROTOCOL.md, Errors) and the
 // status, never by the server's `message`, which is for people reading logs and may change.
 
 /** What the person was doing, which decides what a key that won't open means. */
-export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault';
+export type Doing = 'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair';
 
 export function topicNameMessage(problem: TopicNameProblem): string {
 	switch (problem) {
@@ -19,8 +20,18 @@ export function topicNameMessage(problem: TopicNameProblem): string {
 	}
 }
 
+/** Every pairing problem ends the same way: the terminal needs a fresh code. */
+const NEW_CODE = 'Run whsp login again for a new code.';
+
+export const PAIRING_MISMATCH =
+	'The key in this link isn’t the one the server holds for this code, so nothing was sent. Check that the link is the one your terminal printed. ' +
+	NEW_CODE;
+
+export const PAIRING_TAKEN = `This sign-in was already approved, here or in another tab. ${NEW_CODE}`;
+
 export function errorMessage(error: unknown, doing: Doing): string {
 	if (error instanceof VaultEditError) return topicNameMessage(error.problem);
+	if (error instanceof PairingKeyMismatchError) return PAIRING_MISMATCH;
 	if (error instanceof WhspCryptoError) {
 		return doing === 'recover'
 			? 'That isn’t a whsp recovery key: it starts with whsp_rec_ and runs 52 characters.'
@@ -42,6 +53,13 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return 'The human check didn’t pass. Try it again.';
 		case 'captcha_unavailable':
 			return 'The human check can’t be reached right now. Try again in a minute.';
+		case 'not_found':
+			return doing === 'pair'
+				? `This code has expired or was already used: codes last 10 minutes and work once. ${NEW_CODE}`
+				: byStatus(error);
+		case 'pairing_taken':
+		case 'pairing_not_minted':
+			return PAIRING_TAKEN;
 		case 'invalid_token':
 			return 'Your session has ended. Sign in again.';
 		case 'vault_conflict':

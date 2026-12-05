@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { ApiClient, ApiError } from '$lib/api/client';
-import { WhspCryptoError } from '$lib/crypto';
+import { ApiClient, ApiError, type Fetch } from '$lib/api/client';
+import {
+	decodeKeyBase64Url,
+	decryptVault,
+	generatePairingKeyPair,
+	openDeviceBundle,
+	WhspCryptoError,
+	type PairingKeyPair
+} from '$lib/crypto';
 import { FakeWhspServer } from '$lib/testing/fakeWhspServer';
 import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './session.svelte';
 
@@ -234,5 +241,138 @@ describe('vault edits', () => {
 		// Each makes its keys first, so either can reach the save queue first.
 		expect(names(session).toSorted()).toEqual(['one', 'two']);
 		expect(server.calls).not.toContain('GET /v1/account/vault');
+	});
+});
+
+describe('cli pairing', () => {
+	/** What `whsp login` does before it prints the link: a key pair of its own, and a pairing for its public half. */
+	async function cliLogin(server: FakeWhspServer): Promise<{ cli: PairingKeyPair; pairingId: string; code: string }> {
+		const cli = await generatePairingKeyPair();
+		const started = server.startPairing(cli.publicKey, 'build-box');
+		return { cli, pairingId: started.pairing_id, code: started.user_code };
+	}
+
+	/** The CLI's next poll: the sealed bundle, once. */
+	async function collect(server: FakeWhspServer, pairingId: string, code: string): Promise<string | undefined> {
+		const query = new URLSearchParams({ pairing_id: pairingId, code }).toString();
+		const response = await server.fetch(`/v1/auth/device/poll?${query}`);
+		const body = (await response.json()) as { sealed_bundle?: string };
+		return body.sealed_bundle;
+	}
+
+	test('the lookup shows the device asking and the key it gave the server', async () => {
+		const { server, session } = await signedUp();
+		const { cli, code } = await cliLogin(server);
+		const lookup = await session.lookupPairing(code.toLowerCase());
+		expect(lookup).toMatchObject({ user_code: code, device_name: 'build-box', cli_public_key: cli.publicKey });
+		expect(lookup.status).toBe('pending');
+	});
+
+	test('an approval hands the cli this account and a vault key that opens it', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const { cli, pairingId, code } = await cliLogin(server);
+		await session.approvePairing(code, cli.publicKey);
+
+		const sealed = await collect(server, pairingId, code);
+		const bundle = await openDeviceBundle(cli.privateKey, code, sealed ?? '');
+		expect(bundle).toMatchObject({ account_id: 'acct_1', email: EMAIL });
+		const record = await new ApiClient(server.fetch).vault(bundle.token);
+		const vault = await decryptVault(decodeKeyBase64Url(bundle.vault_data_key), record.encrypted_vault);
+		expect(vault.topics.map((t) => t.name)).toEqual(['alerts']);
+		expect(await collect(server, pairingId, code)).toBeUndefined();
+	});
+
+	test('the cli gets a token of its own and the browser keeps its session', async () => {
+		const { server, session } = await signedUp();
+		const { cli, pairingId, code } = await cliLogin(server);
+		await session.approvePairing(code, cli.publicKey);
+		const bundle = await openDeviceBundle(cli.privateKey, code, (await collect(server, pairingId, code)) ?? '');
+		await session.addTopic('still here');
+		expect(names(session)).toEqual(['still here']);
+		expect(server.tokens.get(bundle.token)).toBe('acct_1');
+		expect(server.tokens.size).toBe(2);
+	});
+
+	test('a key the server does not hold seals nothing and sends nothing', async () => {
+		const { server, session } = await signedUp();
+		const { code } = await cliLogin(server);
+		const impostor = await generatePairingKeyPair();
+		const error = await refusal(session.approvePairing(code, impostor.publicKey));
+		expect(error).toMatchObject({ name: 'PairingKeyMismatchError' });
+		expect(server.calls).not.toContain('POST /v1/auth/device/approve');
+		expect(server.pairings.get(code)?.sealedBundle).toBeNull();
+	});
+
+	test('a pairing approved in another tab is refused with pairing_taken', async () => {
+		const { server, session } = await signedUp();
+		const { cli, code } = await cliLogin(server);
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.approvePairing(code, cli.publicKey);
+		const error = await refusal(session.approvePairing(code, cli.publicKey));
+		expect((error as ApiError).code).toBe('pairing_taken');
+		expect(session.status).toBe('unlocked');
+	});
+
+	test('an expired code is refused with not_found and its minted token is revoked', async () => {
+		const { server, session } = await signedUp();
+		const { cli, code } = await cliLogin(server);
+		server.expirePairing(code);
+		expect((await refusal(session.lookupPairing(code))) as ApiError).toMatchObject({ code: 'not_found' });
+		expect((await refusal(session.approvePairing(code, cli.publicKey))) as ApiError).toMatchObject({
+			code: 'not_found'
+		});
+	});
+
+	test('a pairing that expires after the mint takes the cli token with it', async () => {
+		const server = new FakeWhspServer();
+		const { cli, code } = await cliLogin(server);
+		const pairing = server.pairings.get(code);
+		const session = device(server);
+		await session.signUp(EMAIL, PASSWORD, null);
+		// Another browser of the same account minted and stopped there.
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		const api = new ApiClient(server.fetch);
+		const otherToken = [...server.tokens.keys()].at(-1) ?? '';
+		const minted = await api.mintCliToken(otherToken, code);
+		expect(pairing?.status).toBe('approving');
+		server.expirePairing(code);
+		expect(server.tokens.has(minted.cli_session_token)).toBe(false);
+		expect((await refusal(session.approvePairing(code, cli.publicKey))) as ApiError).toMatchObject({
+			code: 'not_found'
+		});
+	});
+
+	test('an approval that never reached the server is sent again without minting again', async () => {
+		const server = new FakeWhspServer();
+		let unreachable = true;
+		const flaky: Fetch = (input, init) => {
+			if (unreachable && input.endsWith('/v1/auth/device/approve')) {
+				unreachable = false;
+				return Promise.reject(new TypeError('Failed to fetch'));
+			}
+			return server.fetch(input, init);
+		};
+		const session = new Session({ api: new ApiClient(flaky), remembered: memoryEmailMemory(), iterations: 1000 });
+		await session.signUp(EMAIL, PASSWORD, null);
+		const { cli, pairingId, code } = await cliLogin(server);
+
+		expect(((await refusal(session.approvePairing(code, cli.publicKey))) as ApiError).code).toBe('unreachable');
+		await session.approvePairing(code, cli.publicKey);
+		expect(server.calls.filter((c) => c === 'POST /v1/auth/device/mint-token')).toHaveLength(1);
+		const bundle = await openDeviceBundle(cli.privateKey, code, (await collect(server, pairingId, code)) ?? '');
+		expect(bundle.email).toBe(EMAIL);
+	});
+
+	test('a revoked browser session locks instead of approving', async () => {
+		const { server, session } = await signedUp();
+		const { cli, code } = await cliLogin(server);
+		server.revokeSessions(EMAIL);
+		const error = await refusal(session.approvePairing(code, cli.publicKey));
+		expect((error as ApiError).code).toBe('invalid_token');
+		expect(session.status).toBe('locked');
+		expect(server.pairings.get(code)?.status).toBe('pending');
 	});
 });

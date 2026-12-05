@@ -1,6 +1,7 @@
 import type { EncryptedVaultRecord, Fetch } from '$lib/api/client';
+import { normalizeUserCode } from '$lib/crypto';
 
-// The account and vault routes of whsp-server, in memory, behind a `fetch`: enough of the real rules (revisions, conflicts, revoked
+// The account, vault and pairing routes of whsp-server, in memory, behind a `fetch`: enough of the real rules (revisions, conflicts, revoked
 // tokens, rotated keys) for the session's tests to run against it through the real ApiClient. It compares keys as sent; the real
 // server's hashing is its own business and has its own tests.
 
@@ -13,9 +14,22 @@ interface Account {
 	createdAtMs: number;
 }
 
+interface Pairing {
+	id: string;
+	code: string;
+	cliPublicKey: string;
+	deviceName: string;
+	status: 'pending' | 'approving' | 'approved';
+	accountId: string | null;
+	cliToken: string | null;
+	sealedBundle: string | null;
+}
+
 export class FakeWhspServer {
 	readonly accounts = new Map<string, Account>();
 	readonly tokens = new Map<string, string>();
+	/** Live pairings by user code. */
+	readonly pairings = new Map<string, Pairing>();
 	allowSignup = true;
 	turnstileSiteKey: string | null = null;
 	/** The next this many vault saves each lose a race: another device saves first. */
@@ -27,13 +41,40 @@ export class FakeWhspServer {
 
 	readonly fetch: Fetch = async (input, init) => {
 		const method = init?.method ?? 'GET';
-		const path = new URL(input, 'http://whsp.test').pathname;
+		const url = new URL(input, 'http://whsp.test');
+		const path = url.pathname;
 		this.calls.push(`${method} ${path}`);
 		const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {};
 		const headers = new Headers(init?.headers);
 		const token = headers.get('authorization')?.replace(/^Bearer /, '') ?? null;
-		return Promise.resolve(this.#route(`${method} ${path}`, body, token));
+		return Promise.resolve(this.#route(`${method} ${path}`, body, token, url.searchParams));
 	};
+
+	/** What `whsp login` does first: a pairing for [cliPublicKey], as `POST /v1/auth/device/start` makes it. */
+	startPairing(cliPublicKey: string, deviceName = 'whsp-cli'): { pairing_id: string; user_code: string } {
+		const n = this.#next++;
+		const code = `TEST-${String(n).padStart(4, '0')}`;
+		const pairing: Pairing = {
+			id: `pair_${n}`,
+			code,
+			cliPublicKey,
+			deviceName,
+			status: 'pending',
+			accountId: null,
+			cliToken: null,
+			sealedBundle: null
+		};
+		this.pairings.set(code, pairing);
+		return { pairing_id: pairing.id, user_code: code };
+	}
+
+	/** Ten minutes pass: the pairing goes, and a CLI token minted for it but never collected is revoked. */
+	expirePairing(code: string): void {
+		const pairing = this.pairings.get(code);
+		const token = pairing?.status === 'approved' ? null : pairing?.cliToken;
+		if (token != null) this.tokens.delete(token);
+		this.pairings.delete(code);
+	}
 
 	/** Ends every session of [email], as a recovery on another device does. */
 	revokeSessions(email: string): void {
@@ -41,8 +82,18 @@ export class FakeWhspServer {
 		for (const [token, id] of this.tokens) if (id === account?.id) this.tokens.delete(token);
 	}
 
-	#route(route: string, body: Record<string, unknown>, token: string | null): Response {
+	#route(route: string, body: Record<string, unknown>, token: string | null, query: URLSearchParams): Response {
 		switch (route) {
+			case 'POST /v1/auth/device/start':
+				return json(201, { ...this.startPairing(text(body.cli_public_key), text(body.device_name)), expires_at_ms: 0 });
+			case 'GET /v1/auth/device/lookup':
+				return this.#lookupPairing(query.get('code') ?? '', token);
+			case 'POST /v1/auth/device/mint-token':
+				return this.#mintCliToken(body, token);
+			case 'POST /v1/auth/device/approve':
+				return this.#approvePairing(body, token);
+			case 'GET /v1/auth/device/poll':
+				return this.#pollPairing(query);
 			case 'GET /v1/config':
 				return json(200, { version: 1, allow_signup: this.allowSignup, turnstile_site_key: this.turnstileSiteKey });
 			case 'POST /v1/auth/signup':
@@ -98,6 +149,52 @@ export class FakeWhspServer {
 		};
 		this.accounts.set(email, account);
 		return this.#session(account);
+	}
+
+	#lookupPairing(code: string, token: string | null): Response {
+		if (this.#authed(token) === undefined) return refuse(401, 'invalid_token', 'No session');
+		const pairing = this.pairings.get(normalizeUserCode(code));
+		if (pairing === undefined) return refuse(404, 'not_found', 'Pairing code not found or expired');
+		return json(200, {
+			pairing_id: pairing.id,
+			user_code: pairing.code,
+			device_name: pairing.deviceName,
+			cli_public_key: pairing.cliPublicKey,
+			expires_at_ms: this.#now + 600_000,
+			status: pairing.status
+		});
+	}
+
+	#mintCliToken(body: Record<string, unknown>, token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		const pairing = this.pairings.get(normalizeUserCode(text(body.user_code)));
+		if (pairing === undefined) return refuse(404, 'not_found', 'Pairing code not found or expired');
+		if (pairing.status !== 'pending') return refuse(409, 'pairing_taken', 'This pairing was already approved');
+		const cliToken = `whsp_tok_fakecli${this.#next++}`;
+		this.tokens.set(cliToken, account.id);
+		Object.assign(pairing, { status: 'approving', accountId: account.id, cliToken });
+		return json(200, { cli_session_token: cliToken, cli_public_key: pairing.cliPublicKey, pairing_id: pairing.id });
+	}
+
+	#approvePairing(body: Record<string, unknown>, token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		const pairing = this.pairings.get(normalizeUserCode(text(body.user_code)));
+		if (pairing === undefined) return refuse(404, 'not_found', 'Pairing code not found or expired');
+		if (pairing.status === 'pending') return refuse(409, 'pairing_not_minted', 'Mint the CLI token first');
+		if (pairing.status !== 'approving' || pairing.accountId !== account.id)
+			return refuse(409, 'pairing_taken', 'This pairing was already approved');
+		Object.assign(pairing, { status: 'approved', sealedBundle: text(body.sealed_bundle) });
+		return new Response(null, { status: 204 });
+	}
+
+	#pollPairing(query: URLSearchParams): Response {
+		const pairing = this.pairings.get(normalizeUserCode(query.get('code') ?? ''));
+		if (pairing?.id !== query.get('pairing_id')) return refuse(404, 'not_found', 'Pairing not found or expired');
+		if (pairing.status !== 'approved') return json(200, { status: 'pending' });
+		this.pairings.delete(pairing.code);
+		return json(200, { status: 'approved', sealed_bundle: pairing.sealedBundle });
 	}
 
 	#putVault(body: Record<string, unknown>, token: string | null): Response {

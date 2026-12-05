@@ -1,19 +1,23 @@
-import { ApiError, type ApiClient, type AuthSession } from '$lib/api/client';
+import { ApiError, type ApiClient, type AuthSession, type PairingLookup } from '$lib/api/client';
 import {
 	decryptVault,
 	deriveMasterKeys,
 	deriveRecoveryKeys,
+	encodeKeyBase64Url,
 	encryptVault,
 	generateRecoveryKey,
 	generateTopicKeyPair,
 	generateVaultDataKey,
 	normalizeEmail,
+	normalizeUserCode,
+	sealDeviceBundle,
 	unwrapVaultDataKey,
 	wrapVaultDataKey,
 	WhspProtocol,
 	type Bytes,
 	type TopicVault
 } from '$lib/crypto';
+import { PairingKeyMismatchError } from './pairing';
 import { addTopic, removeTopic, renameTopic } from './vault';
 
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
@@ -49,6 +53,8 @@ export interface RecoveryTicket {
 export const SAVE_ATTEMPTS = 5;
 
 interface Secrets {
+	accountId: string;
+	email: string;
 	token: string;
 	vaultDataKey: Bytes;
 	revision: number;
@@ -64,6 +70,11 @@ export class Session {
 	expired = $state(false);
 
 	#secrets: Secrets | null = null;
+	/**
+	 * A bundle sealed for a pairing whose approval hasn't been answered yet. A CLI token is minted only once per pairing, so a retry
+	 * after a lost answer sends this again instead of minting. It is ciphertext only the CLI's key opens.
+	 */
+	#sealedPairing: { code: string; cliPublicKey: string; sealed: string } | null = null;
 	#saves: Promise<unknown> = Promise.resolve();
 	readonly #api: ApiClient;
 	readonly #remembered: EmailMemory;
@@ -190,6 +201,48 @@ export class Session {
 		await this.#edit((vault) => removeTopic(vault, topicId));
 	}
 
+	/** The server's copy of the CLI pairing [userCode] names: which device asks, with which key. */
+	async lookupPairing(userCode: string): Promise<PairingLookup> {
+		const secrets = this.#requireOpen();
+		try {
+			return await this.#api.lookupPairing(secrets.token, normalizeUserCode(userCode));
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+	}
+
+	/**
+	 * Signs the CLI behind [userCode] in to this account (docs/PROTOCOL.md §5): mints the CLI its own token, then seals
+	 * `{ account_id, email, token, vault_data_key }` to [cliPublicKey], bound to the code, and sends only that. When the server's
+	 * copy of the key isn't [cliPublicKey] nothing is sealed and the minted token dies with the pairing.
+	 */
+	async approvePairing(userCode: string, cliPublicKey: string): Promise<void> {
+		const secrets = this.#requireOpen();
+		const code = normalizeUserCode(userCode);
+		// Read before the first await: a lock while the server answers overwrites the key bytes.
+		const bundle = {
+			account_id: secrets.accountId,
+			email: secrets.email,
+			vault_data_key: encodeKeyBase64Url(secrets.vaultDataKey)
+		};
+		try {
+			const kept = this.#sealedPairing;
+			let sealed = kept?.code === code && kept.cliPublicKey === cliPublicKey ? kept.sealed : null;
+			if (sealed === null) {
+				const minted = await this.#api.mintCliToken(secrets.token, code);
+				if (minted.cli_public_key !== cliPublicKey) throw new PairingKeyMismatchError();
+				sealed = await sealDeviceBundle(cliPublicKey, code, { ...bundle, token: minted.cli_session_token });
+				this.#sealedPairing = { code, cliPublicKey, sealed };
+			}
+			await this.#api.approvePairing(secrets.token, code, sealed);
+			this.#sealedPairing = null;
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+	}
+
 	/** Saves edits one at a time, so two quick ones don't race each other to the same revision. */
 	#edit(change: (vault: TopicVault) => TopicVault): Promise<void> {
 		const save = this.#saves.then(() => this.#save(change));
@@ -261,7 +314,13 @@ export class Session {
 
 	#open(response: AuthSession, vaultDataKey: Bytes, vault: TopicVault): void {
 		this.#close('unlocked');
-		this.#secrets = { token: response.token, vaultDataKey, revision: response.vault.revision };
+		this.#secrets = {
+			accountId: response.account_id,
+			email: response.email,
+			token: response.token,
+			vaultDataKey,
+			revision: response.vault.revision
+		};
 		this.email = response.email;
 		this.vault = vault;
 		this.expired = false;
@@ -272,6 +331,7 @@ export class Session {
 		// Overwrite the key bytes this object holds; WebCrypto keeps its own copies only for the length of a call.
 		this.#secrets?.vaultDataKey.fill(0);
 		this.#secrets = null;
+		this.#sealedPairing = null;
 		this.vault = null;
 		this.status = status;
 	}

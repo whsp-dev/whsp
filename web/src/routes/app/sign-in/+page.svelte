@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
@@ -11,17 +12,20 @@
 	import { Label } from '$lib/components/ui/label';
 	import { session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
+	import { pairingReturn } from '$lib/app/pairingReturn';
 
 	// Sign in, or, with the email remembered from an earlier load, unlock: the keys never outlive the tab, so a reload asks for the
 	// password again.
 	const locked = $derived(session.status === 'locked' && session.email !== null);
+	// A `whsp login` waiting for approval, which the vault opening leads back to.
+	const back = pairingReturn(page.url);
 	let email = $state('');
 	let password = $state('');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
 
 	$effect(() => {
-		if (session.status === 'unlocked') void goto(resolve('/app'), { replaceState: true });
+		if (session.status === 'unlocked') void goto(back.next, { replaceState: true });
 	});
 
 	async function submit(event: SubmitEvent) {
@@ -51,6 +55,13 @@
 				Your password turns into keys on this device. The server checks one of them and never sees the password.
 			{/if}
 		</PageHeading>
+
+		{#if back.pairing !== null}
+			<p class="border-l-2 border-phosphor pl-3 font-sans text-sm text-fg-muted" data-testid="pairing-waiting">
+				Then approve the terminal waiting for
+				<span class="font-mono text-fg">{back.pairing.code ?? 'whsp login'}</span>.
+			</p>
+		{/if}
 
 		{#if session.expired}
 			<FormAlert message="Your session ended on the server (a password reset, perhaps). Sign in again." />
@@ -90,9 +101,9 @@
 					</button>
 				</p>
 			{:else}
-				<p>No account? <a class="link-quiet" href={resolve('/app/sign-up')}>Create one</a></p>
+				<p>No account? <a class="link-quiet" href={resolve(`/app/sign-up${back.carry}`)}>Create one</a></p>
 			{/if}
-			<a class="link-quiet" href={resolve('/app/recover')}>Forgot password?</a>
+			<a class="link-quiet" href={resolve(`/app/recover${back.carry}`)}>Forgot password?</a>
 		</nav>
 	</div>
 </div>

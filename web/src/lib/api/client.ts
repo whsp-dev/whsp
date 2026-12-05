@@ -1,4 +1,4 @@
-// The account and vault routes of docs/PROTOCOL.md §3 and §4, as the browser calls them. Nothing here sees a password or a key
+// The account, vault and pairing routes of docs/PROTOCOL.md §3 to §5, as the browser calls them. Nothing here sees a password or a key
 // that opens anything: the requests carry only what the crypto in $lib/crypto already derived, wrapped or encrypted.
 
 /** `GET /v1/config`. */
@@ -49,6 +49,24 @@ export interface RecoveryCompleteRequest {
 	encrypted_vault: string;
 	new_password_wrapped_key: string;
 	new_recovery_wrapped_key: string;
+}
+
+/** `GET /v1/auth/device/lookup`: the server's copy of a CLI's pairing, for the browser to show and to check `#pub=` against. */
+export interface PairingLookup {
+	pairing_id: string;
+	user_code: string;
+	device_name: string;
+	cli_public_key: string;
+	expires_at_ms: number;
+	/** `pending` until a browser mints the CLI's token, `approving` until it sends the sealed bundle, then `approved`. */
+	status: string;
+}
+
+/** `POST /v1/auth/device/mint-token`: the CLI's own session token, which only the sealed bundle carries to it. */
+export interface MintedCliToken {
+	cli_session_token: string;
+	cli_public_key: string;
+	pairing_id: string;
 }
 
 /**
@@ -131,6 +149,32 @@ export class ApiClient {
 
 	async recoverComplete(request: RecoveryCompleteRequest): Promise<AuthSession> {
 		return this.call('POST', '/v1/auth/recover/complete', request, null, authSession);
+	}
+
+	async lookupPairing(token: string, userCode: string): Promise<PairingLookup> {
+		const path = `/v1/auth/device/lookup?code=${encodeURIComponent(userCode)}`;
+		return this.call('GET', path, null, token, (o) => ({
+			pairing_id: str(o, 'pairing_id'),
+			user_code: str(o, 'user_code'),
+			device_name: str(o, 'device_name'),
+			cli_public_key: str(o, 'cli_public_key'),
+			expires_at_ms: num(o, 'expires_at_ms'),
+			status: str(o, 'status')
+		}));
+	}
+
+	/** Once per pairing: `409 pairing_taken` after. */
+	async mintCliToken(token: string, userCode: string): Promise<MintedCliToken> {
+		return this.call('POST', '/v1/auth/device/mint-token', { user_code: userCode }, token, (o) => ({
+			cli_session_token: str(o, 'cli_session_token'),
+			cli_public_key: str(o, 'cli_public_key'),
+			pairing_id: str(o, 'pairing_id')
+		}));
+	}
+
+	async approvePairing(token: string, userCode: string, sealedBundle: string): Promise<void> {
+		const body = { user_code: userCode, sealed_bundle: sealedBundle };
+		await this.call('POST', '/v1/auth/device/approve', body, token, () => undefined);
 	}
 
 	private async call<T>(

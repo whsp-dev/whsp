@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { addTopic, axe, expect, signUp, test, topic } from './fixtures';
+import { generatePairingKeyPair } from '../../src/lib/crypto';
+import { addTopic, axe, expect, PASSWORD, signUp, startCliLogin, test, topic } from './fixtures';
 
 // axe (WCAG 2.2 AA) on every /app page and state, in the dark theme and paper light. Each page has one main and one h1.
 
@@ -70,4 +71,31 @@ test('topics with a revealed secret and the delete dialog have no axe violations
 	await page.reload();
 	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
 	await check(page, 'lock screen');
+});
+
+test('the pairing page has no axe violations in any state', async ({ page, request }) => {
+	await page.goto('/app/pair?code=ABCD-1234');
+	await expect(page.getByRole('heading', { level: 1, name: 'This link is incomplete' })).toBeVisible();
+	await check(page, 'pairing link incomplete');
+
+	await signUp(page);
+	const login = await startCliLogin(request);
+	await page.goto(login.link);
+	await expect(page.getByTestId('pairing-waiting')).toBeVisible();
+	await check(page, 'unlock for a pairing');
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Unlock' }).click();
+	await expect(page.getByRole('button', { name: 'Approve sign-in' })).toBeVisible();
+	await check(page, 'pairing ready');
+	await page.getByRole('button', { name: 'Approve sign-in' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign-in approved' })).toBeVisible();
+	await check(page, 'pairing approved');
+
+	const other = await startCliLogin(request);
+	const impostor = await generatePairingKeyPair();
+	await page.goto(`/app/pair?code=${other.code}#pub=${impostor.publicKey}`);
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: 'Unlock' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Don’t approve this sign-in' })).toBeVisible();
+	await check(page, 'pairing key mismatch');
 });
