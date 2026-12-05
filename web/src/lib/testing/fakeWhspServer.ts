@@ -1,9 +1,9 @@
 import type { EncryptedVaultRecord, Fetch } from '$lib/api/client';
 import { normalizeUserCode } from '$lib/crypto';
 
-// The account, vault and pairing routes of whsp-server, in memory, behind a `fetch`: enough of the real rules (revisions, conflicts, revoked
-// tokens, rotated keys) for the session's tests to run against it through the real ApiClient. It compares keys as sent; the real
-// server's hashing is its own business and has its own tests.
+// The account, vault, topic and pairing routes of whsp-server, and publishing, in memory, behind a `fetch`: enough of the real
+// rules (revisions, conflicts, revoked tokens, rotated keys, registered topics) for the session's tests to run against it through
+// the real ApiClient. It compares keys as sent; the real server's hashing is its own business and has its own tests.
 
 interface Account {
 	id: string;
@@ -28,6 +28,9 @@ interface Pairing {
 export class FakeWhspServer {
 	readonly accounts = new Map<string, Account>();
 	readonly tokens = new Map<string, string>();
+	/** Registered topic ids, each with the account that holds it. */
+	readonly topics = new Map<string, string>();
+	topicLimit = 100;
 	/** Live pairings by user code. */
 	readonly pairings = new Map<string, Pairing>();
 	allowSignup = true;
@@ -83,6 +86,14 @@ export class FakeWhspServer {
 	}
 
 	#route(route: string, body: Record<string, unknown>, token: string | null, query: URLSearchParams): Response {
+		const topic = /^(PUT|DELETE) \/v1\/account\/topics\/([^/]+)$/.exec(route);
+		if (topic !== null) return this.#topic(topic[1] === 'PUT', decodeURIComponent(topic[2] ?? ''), token);
+		const publish = /^POST \/v1\/topics\/([^/]+)$/.exec(route);
+		if (publish !== null) {
+			if (!this.topics.has(decodeURIComponent(publish[1] ?? '')))
+				return refuse(404, 'unknown_topic', 'No account holds this topic');
+			return json(202, { id: `msg_${this.#next++}` });
+		}
 		switch (route) {
 			case 'POST /v1/auth/device/start':
 				return json(201, { ...this.startPairing(text(body.cli_public_key), text(body.device_name)), expires_at_ms: 0 });
@@ -149,6 +160,23 @@ export class FakeWhspServer {
 		};
 		this.accounts.set(email, account);
 		return this.#session(account);
+	}
+
+	#topic(register: boolean, topicId: string, token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		const holder = this.topics.get(topicId);
+		if (!register) {
+			if (holder !== account.id) return refuse(404, 'unknown_topic', 'This account does not hold this topic');
+			this.topics.delete(topicId);
+			return new Response(null, { status: 204 });
+		}
+		if (holder === account.id) return new Response(null, { status: 204 });
+		if (holder !== undefined) return refuse(409, 'topic_taken', 'Another account holds this topic');
+		const held = [...this.topics.values()].filter((id) => id === account.id).length;
+		if (held >= this.topicLimit) return refuse(403, 'topic_limit', 'Too many topics');
+		this.topics.set(topicId, account.id);
+		return new Response(null, { status: 201 });
 	}
 
 	#lookupPairing(code: string, token: string | null): Response {

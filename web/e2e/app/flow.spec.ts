@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { deriveTopicIdFromPublic, open, seal } from '../../src/lib/crypto';
 import {
 	addTopic,
 	confirmRecoveryKey,
@@ -167,6 +168,33 @@ test('a topic is renamed shows its secret key on request and is deleted after co
 	await dialog.getByRole('button', { name: 'Delete topic' }).click();
 	await expect(pager).toHaveCount(0);
 	await expect(page.getByText('No topics yet.')).toBeVisible();
+});
+
+test('a topic made here takes messages sealed with its publish key until it is deleted', async ({ page, request }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const card = topic(page, 'alerts');
+	const publishKey = (await card.getByTestId('publish-key').innerText()).trim();
+	await card.getByRole('button', { name: 'Reveal secret key' }).click();
+	const secretKey = (await card.getByTestId('secret-key').innerText()).trim();
+	const topicId = await deriveTopicIdFromPublic(publishKey);
+
+	// What a script given only the publish key does: seal here, post to the relay, no session.
+	const publish = async () =>
+		request.post(`/v1/topics/${topicId}`, {
+			data: { version: 1, ciphertext: await seal(publishKey, { body: 'backup finished' }) }
+		});
+	expect((await publish()).status()).toBe(202);
+	const stored = (await (await request.get(`/v1/topics/${topicId}/messages`)).json()) as { ciphertext: string }[];
+	expect(stored).toHaveLength(1);
+	expect((await open(secretKey, topicId, stored[0]?.ciphertext ?? '')).body).toBe('backup finished');
+
+	await card.getByRole('button', { name: 'Delete alerts' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete topic' }).click();
+	await expect(card).toHaveCount(0);
+	const refused = await publish();
+	expect(refused.status()).toBe(404);
+	expect(((await refused.json()) as { error: string }).error).toBe('unknown_topic');
 });
 
 test('an edit saved on another device is kept when this one saves', async ({ browser, page }) => {

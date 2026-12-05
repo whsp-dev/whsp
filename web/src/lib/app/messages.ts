@@ -64,6 +64,10 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return 'Your session has ended. Sign in again.';
 		case 'vault_conflict':
 			return 'Your topics kept changing on another device. Try again.';
+		case 'topic_limit':
+			return 'Your account holds as many topics as it can. Delete one to make room.';
+		case 'topic_taken':
+			return 'That topic belongs to another account. Try adding it again.';
 		case 'payload_too_large':
 			return 'Your vault is too large to save.';
 		case 'rate_limited':

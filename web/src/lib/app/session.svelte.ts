@@ -18,7 +18,7 @@ import {
 	type TopicVault
 } from '$lib/crypto';
 import { PairingKeyMismatchError } from './pairing';
-import { addTopic, removeTopic, renameTopic } from './vault';
+import { addTopic, removeTopic, renameTopic, VaultEditError } from './vault';
 
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
 // IndexedDB or a cookie (docs/ARCHITECTURE.md, Security model). A reload forgets them, and the app asks for the password again; only
@@ -187,18 +187,49 @@ export class Session {
 		if (this.status === 'locked') this.status = 'signed-out';
 	}
 
+	/**
+	 * Makes a topic's keys here, registers its id to the account, then saves it into the vault (docs/PROTOCOL.md §4): registered
+	 * first, so every topic in a vault is one the relay carries.
+	 */
 	async addTopic(name: string): Promise<void> {
 		// The keys are made once, before the save, so a retry after a conflict adds the same topic.
 		const keys = await generateTopicKeyPair();
-		await this.#edit((vault) => addTopic(vault, name, keys, this.#now()));
+		const secrets = this.#requireOpen();
+		// A name the vault would refuse is refused before the server hears of the topic.
+		if (this.vault !== null) addTopic(this.vault, name, keys, this.#now());
+		try {
+			await this.#api.registerTopic(secrets.token, keys.topicId);
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+		try {
+			await this.#edit((vault) => addTopic(vault, name, keys, this.#now()));
+		} catch (error) {
+			// Refused outright (a name another device took meanwhile, a vault that kept changing): the topic never reached the vault,
+			// so its id goes back. Without an answer the save may have landed, and the id stays registered.
+			if (error instanceof VaultEditError || (error instanceof ApiError && error.status >= 400 && error.status < 500))
+				await this.#api.unregisterTopic(secrets.token, keys.topicId).catch(() => undefined);
+			throw error;
+		}
 	}
 
 	async renameTopic(topicId: string, name: string): Promise<void> {
 		await this.#edit((vault) => renameTopic(vault, topicId, name));
 	}
 
+	/** Removes the topic from the vault, then unregisters it, which deletes its stored messages; in that order (§4). */
 	async deleteTopic(topicId: string): Promise<void> {
 		await this.#edit((vault) => removeTopic(vault, topicId));
+		const secrets = this.#secrets;
+		if (secrets === null) return;
+		try {
+			await this.#api.unregisterTopic(secrets.token, topicId);
+		} catch (error) {
+			// The topic is out of the vault, which is what the person asked for. One already unregistered (by another device) is fine;
+			// one that couldn't be leaves only its id on the server, whose messages expire within 7 days.
+			this.#refused(error);
+		}
 	}
 
 	/** The server's copy of the CLI pairing [userCode] names: which device asks, with which key. */

@@ -5,6 +5,7 @@ import {
 	decryptVault,
 	generatePairingKeyPair,
 	openDeviceBundle,
+	seal,
 	WhspCryptoError,
 	type PairingKeyPair
 } from '$lib/crypto';
@@ -241,6 +242,84 @@ describe('vault edits', () => {
 		// Each makes its keys first, so either can reach the save queue first.
 		expect(names(session).toSorted()).toEqual(['one', 'two']);
 		expect(server.calls).not.toContain('GET /v1/account/vault');
+	});
+});
+
+describe('topic registration', () => {
+	/** What a script given the publish key does: seal a message to it and post it to the relay. */
+	async function publish(server: FakeWhspServer, publicKey: string, topicId: string): Promise<number> {
+		const ciphertext = await seal(publicKey, { body: 'backup finished' });
+		const response = await server.fetch(`/v1/topics/${topicId}`, {
+			method: 'POST',
+			body: JSON.stringify({ version: 1, ciphertext })
+		});
+		return response.status;
+	}
+
+	test('a topic is registered to the account before it goes in the vault', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		expect(server.topics.get(id)).toBe('acct_1');
+		const register = server.calls.indexOf(`PUT /v1/account/topics/${id}`);
+		expect(register).toBeGreaterThan(-1);
+		expect(register).toBeLessThan(server.calls.lastIndexOf('PUT /v1/account/vault'));
+	});
+
+	test('a topic made in the browser can be published to with its key', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const topic = session.vault?.topics[0];
+		expect(await publish(server, topic?.public_key ?? '', topic?.topic_id ?? '')).toBe(202);
+	});
+
+	test('a deleted topic leaves the vault before it is unregistered and takes no more messages', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const topic = session.vault?.topics[0];
+		const id = topic?.topic_id ?? '';
+		await session.deleteTopic(id);
+		expect(names(session)).toEqual([]);
+		expect(server.topics.has(id)).toBe(false);
+		expect(server.calls.indexOf(`DELETE /v1/account/topics/${id}`)).toBeGreaterThan(
+			server.calls.lastIndexOf('PUT /v1/account/vault')
+		);
+		expect(await publish(server, topic?.public_key ?? '', id)).toBe(404);
+	});
+
+	test('a name the vault refuses never reaches the server', async () => {
+		const { server, session } = await signedUp();
+		expect(await refusal(session.addTopic('  '))).toMatchObject({ name: 'VaultEditError', problem: 'blank' });
+		expect(server.calls.filter((c) => c.startsWith('PUT /v1/account/topics/'))).toEqual([]);
+	});
+
+	test('a topic whose name another device took meanwhile gives its id back', async () => {
+		const { server, session } = await signedUp();
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.addTopic('Alerts');
+		const error = await refusal(session.addTopic('alerts'));
+		expect(error).toMatchObject({ name: 'VaultEditError', problem: 'taken' });
+		expect([...server.topics.keys()]).toEqual([other.vault?.topics[0]?.topic_id]);
+	});
+
+	test('an account at its topic limit is refused with topic_limit and nothing is saved', async () => {
+		const { server, session } = await signedUp();
+		server.topicLimit = 0;
+		const revision = server.accounts.get(EMAIL)?.vault.revision;
+		expect(((await refusal(session.addTopic('alerts'))) as ApiError).code).toBe('topic_limit');
+		expect(names(session)).toEqual([]);
+		expect(server.accounts.get(EMAIL)?.vault.revision).toBe(revision);
+	});
+
+	test('a topic another device already unregistered still deletes', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		server.topics.delete(id);
+		await session.deleteTopic(id);
+		expect(names(session)).toEqual([]);
+		expect(session.status).toBe('unlocked');
 	});
 });
 

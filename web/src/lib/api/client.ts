@@ -174,7 +174,20 @@ export class ApiClient {
 
 	async approvePairing(token: string, userCode: string, sealedBundle: string): Promise<void> {
 		const body = { user_code: userCode, sealed_bundle: sealedBundle };
-		await this.call('POST', '/v1/auth/device/approve', body, token, () => undefined);
+		await this.request('POST', '/v1/auth/device/approve', body, token);
+	}
+
+	/**
+	 * Registers [topicId] to the account (docs/PROTOCOL.md §4): the relay carries nothing for a topic no account holds. Registering
+	 * one the account already holds succeeds too, so a retry is safe.
+	 */
+	async registerTopic(token: string, topicId: string): Promise<void> {
+		await this.request('PUT', `/v1/account/topics/${encodeURIComponent(topicId)}`, null, token);
+	}
+
+	/** Unregisters [topicId], deleting its stored messages; `404 unknown_topic` when the account doesn't hold it. */
+	async unregisterTopic(token: string, topicId: string): Promise<void> {
+		await this.request('DELETE', `/v1/account/topics/${encodeURIComponent(topicId)}`, null, token);
 	}
 
 	private async call<T>(
@@ -184,6 +197,20 @@ export class ApiClient {
 		token: string | null,
 		decode: (o: Json) => T
 	): Promise<T> {
+		const response = await this.request(method, path, body, token);
+		if (response.status === 204) return decode({});
+		try {
+			return decode(obj(await response.json()));
+		} catch (cause) {
+			const requestId = response.headers.get('x-request-id');
+			throw new ApiError(response.status, 'bad_response', 'The server sent an unexpected answer', null, requestId, {
+				cause
+			});
+		}
+	}
+
+	/** Sends a request and gives the answer when it is a success, whatever its body; a refusal becomes an [ApiError]. */
+	private async request(method: string, path: string, body: unknown, token: string | null): Promise<Response> {
 		const headers: Record<string, string> = { accept: 'application/json' };
 		if (body !== null) headers['content-type'] = 'application/json';
 		if (token !== null) headers.authorization = `Bearer ${token}`;
@@ -198,16 +225,8 @@ export class ApiClient {
 		} catch (cause) {
 			throw new ApiError(0, 'unreachable', 'The server could not be reached', null, null, { cause });
 		}
-		const requestId = response.headers.get('x-request-id');
-		if (!response.ok) throw await refusal(response, requestId);
-		if (response.status === 204) return decode({});
-		try {
-			return decode(obj(await response.json()));
-		} catch (cause) {
-			throw new ApiError(response.status, 'bad_response', 'The server sent an unexpected answer', null, requestId, {
-				cause
-			});
-		}
+		if (!response.ok) throw await refusal(response, response.headers.get('x-request-id'));
+		return response;
 	}
 }
 

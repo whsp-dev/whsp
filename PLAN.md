@@ -18,10 +18,8 @@ Chromium and WebKit), `/app`'s accounts, recovery and topics, and `/app/pair`, w
 ### Web
 
 - [ ] **W3** `/` landing (dark and paper-light, a live sealed-box inspector, no sign-up needed) and `/docs`.
-- [ ] **W4** `/app`, the rest: register each topic the app makes to the account (`PUT /v1/account/topics/{topicId}`) before it
-  goes in the vault, and remove it from the vault before unregistering (docs/PROTOCOL.md §4); until then the relay refuses the
-  app's topics with `unknown_topic`. Then the live stream of a vault's topics, desktop notifications, a test alert, key rotation
-  and `⌘K`.
+- [ ] **W4** `/app`, the rest: the live stream of a vault's topics, desktop notifications, a test alert, key rotation and `⌘K`
+  (accounts, recovery, and topics registered to the account are done).
 - [ ] **W6** End to end: `whsp-server` serving `web/build`, the CLI signing in through it (its tests play the browser with `core`
   today).
 
