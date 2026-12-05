@@ -21,3 +21,8 @@ web/playwright-report/
 .env
 .env.*
 !.env.example
+# Firebase: the app's config and the server's service-account keys live outside the repository (~/.config/whsp/firebase/) and
+# never in git, wherever a build or a person copies them.
+google-services.json
+*firebase-adminsdk*.json
+*fcm-sender*.json
