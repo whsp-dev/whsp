@@ -20,10 +20,12 @@ shellcheck -x -P SCRIPTDIR scripts/*.sh
 shell=$?
 
 # Names that must never be in a tracked file (people, employers, machines), one extended regex per line, in a file git never
-# shares: .git/info/private-names. New files are scanned before they're staged; ignored ones (HANDOFF.md) never are.
+# shares: .git/info/private-names. New files are scanned before they're staged; ignored ones (HANDOFF.md) never are. In a
+# worktree .git is a file, so the list is found through the common git directory every worktree shares.
 private=0
-if [ -s .git/info/private-names ]; then
-    if git grep --untracked -n -i -I -E -f .git/info/private-names -- . ':!gradlew' ':!gradlew.bat'; then
+names="$(git rev-parse --git-common-dir)/info/private-names"
+if [ -s "$names" ]; then
+    if git grep --untracked -n -i -I -E -f "$names" -- . ':!gradlew' ':!gradlew.bat'; then
         echo "private names above: replace them with stand-ins (example.com, acme)"
         private=1
     fi
