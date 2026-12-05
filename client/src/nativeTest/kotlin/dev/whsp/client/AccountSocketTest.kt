@@ -81,28 +81,46 @@ class AccountSocketTest {
         assertEquals(AccountEvent(SyncedEvent(seq = 1), cursor = 1), first)
     }
 
+    // The refusals run many times over: an engine can lose the close frame that carries one (Darwin did, about once in a hundred
+    // under the load of a full check), and the client must report the refusal each time, never a cancellation or a plain drop.
+
     @Test
-    fun `a cursor the server can't serve is refused as cursor_expired`() = withRelay { relay ->
+    fun `a cursor the server can't serve is refused as cursor_expired every time`() = withRelay { relay ->
         val token = relay.signUp()
         relay.publish(relay.topic(token), "m1")
-        val refused = assertFailsWith<ServerRefusal> { withTimeout(WAIT_MS) { relay.account.follow(token, since = 5).toList() } }
-        assertEquals(410 to ErrorCode.CURSOR_EXPIRED, refused.status to refused.code)
+        repeat(REPEATS) {
+            val refused = assertFailsWith<ServerRefusal> { withTimeout(WAIT_MS) { relay.account.follow(token, since = 5).toList() } }
+            assertEquals(410 to ErrorCode.CURSOR_EXPIRED, refused.status to refused.code, "try $it")
+        }
+    }
+
+    @Test
+    fun `a revoked token is refused as invalid_token every time`() = withRelay { relay ->
+        val token = relay.signUp()
+        relay.account.logout(token)
+        repeat(REPEATS) {
+            val refused = assertFailsWith<ServerRefusal> { withTimeout(WAIT_MS) { relay.account.follow(token, since = 0).toList() } }
+            assertEquals(401 to ErrorCode.INVALID_TOKEN, refused.status to refused.code, "try $it")
+        }
     }
 
     @Test
     fun `signing out closes the connection as invalid_token`() = withRelay { relay ->
-        val token = relay.signUp()
-        relay.publish(relay.topic(token), "m1")
-        val refused = assertFailsWith<ServerRefusal> {
-            withTimeout(WAIT_MS) {
-                relay.account.follow(token, since = 0).collect { event ->
-                    if (event.event is SyncedEvent) relay.account.logout(token)
+        repeat(REPEATS / 5) {
+            val token = relay.signUp()
+            relay.publish(relay.topic(token), "m1")
+            val refused = assertFailsWith<ServerRefusal> {
+                withTimeout(WAIT_MS) {
+                    relay.account.follow(token, since = 0).collect { event ->
+                        if (event.event is SyncedEvent) relay.account.logout(token)
+                    }
                 }
             }
+            assertEquals(401 to ErrorCode.INVALID_TOKEN, refused.status to refused.code, "try $it")
         }
-        assertEquals(401 to ErrorCode.INVALID_TOKEN, refused.status to refused.code)
-        // A revoked token is refused at once on a new connection too.
-        val again = assertFailsWith<ServerRefusal> { withTimeout(WAIT_MS) { relay.account.follow(token, since = 0).toList() } }
-        assertEquals(ErrorCode.INVALID_TOKEN, again.code)
+    }
+
+    private companion object {
+        const val REPEATS = 50
     }
 }

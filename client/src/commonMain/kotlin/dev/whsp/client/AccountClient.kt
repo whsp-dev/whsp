@@ -25,6 +25,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 
 /**
@@ -126,22 +127,48 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
      * account registers later included. Each [AccountEvent] carries its cursor; between the replay and the live changes nothing is
      * missed or sent twice. One frame is read for each one collected, and the connection closes when the collector stops.
      *
-     * It ends when the server drops the connection (`1013 server_busy` included): reconnect from the cursor of the last change
-     * applied. A refusal throws: [ErrorCode.INVALID_TOKEN] (signed out: drop what's held, don't reconnect), [ErrorCode.CURSOR_EXPIRED]
-     * (start over from `0`).
+     * It ends when the server closes the connection (`1013 server_busy` included), and throws [Unreachable] when it drops: either
+     * way, reconnect from the cursor of the last change applied. A refusal throws [ServerRefusal]: [ErrorCode.INVALID_TOKEN] (signed
+     * out: drop what's held, don't reconnect), [ErrorCode.CURSOR_EXPIRED] (start over from `0`).
+     *
+     * The server refuses by closing the socket with the code as its reason, and an engine can lose that close frame: Darwin, when
+     * the connection goes before it has read it. So whenever the connection ends without a refusal, the server is asked over HTTP
+     * (one change of [sync], from the last cursor), which states a refusal reliably: a refusal never comes out as a mere drop.
      */
     fun follow(token: String, since: Long): Flow<AccountEvent> = channelFlow {
         val events = this
-        var refused: CloseReason? = null
-        api.call {
-            http.webSocket(server.ws + "/v1/account/ws") {
-                send(Frame.Text(whspJson.encodeToString(LiveSubscribeFrame(token = token, since = since))))
-                for (frame in incoming) {
-                    if (frame is Frame.Text) AccountEvent.of(frame.readText())?.let { events.send(it) }
+        var cursor = since
+        var ending: CloseReason? = null
+        try {
+            api.call {
+                http.webSocket(server.ws + "/v1/account/ws") {
+                    send(Frame.Text(whspJson.encodeToString(LiveSubscribeFrame(token = token, since = since))))
+                    for (frame in incoming) {
+                        val event = (frame as? Frame.Text)?.let { AccountEvent.of(it.readText()) } ?: continue
+                        events.send(event)
+                        cursor = event.cursor
+                    }
+                    ending = closeReason.await()
                 }
-                refused = closeReason.await()?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
             }
+        } catch (e: Unreachable) {
+            checkStillServed(token, cursor)
+            throw e
         }
-        refused?.let { throw socketRefusal(it.message) }
+        val refusal = ending?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
+        if (refusal != null) throw socketRefusal(refusal.message)
+        // Closed without a refusal: server_busy, going away, or a close frame the engine lost.
+        checkStillServed(token, cursor)
+        if (ending == null || ending?.code == NO_CLOSE_FRAME) throw Unreachable(server.http, CLOSED_WITHOUT_REASON)
     }.buffer(Channel.RENDEZVOUS)
+
+    /** Throws the refusal the server gives [token] and [cursor] over HTTP, if it gives one: why a connection may have ended. */
+    private suspend fun checkStillServed(token: String, cursor: Long) {
+        sync(token, cursor, limit = 1).first()
+    }
+
+    private companion object {
+        /** `1006`, never sent on the wire: what Ktor reports for a connection that ended without a close frame. */
+        const val NO_CLOSE_FRAME: Short = 1006
+    }
 }

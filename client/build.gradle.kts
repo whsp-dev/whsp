@@ -66,6 +66,7 @@ kotlin {
         nativeTest.dependencies {
             implementation(project(":server"))
             implementation(libs.ktor.server.cio)
+            implementation(libs.ktor.server.websockets)
         }
     }
 

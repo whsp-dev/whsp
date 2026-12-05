@@ -16,6 +16,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -33,6 +35,9 @@ internal val whspJson = Json {
 private const val PING_INTERVAL_MS = 30_000L
 
 internal const val REQUEST_TIMEOUT_MS = 30_000L
+
+/** Why a connection ended when it ended without a close frame: if the server sent one, it never arrived. */
+internal const val CLOSED_WITHOUT_REASON = "the connection closed without saying why"
 
 /** What a whsp HTTP client needs: WebSockets with keep-alive pings, timeouts set per request, and refusals read, not thrown. */
 fun HttpClientConfig<*>.configureWhsp() {
@@ -59,13 +64,16 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
     suspend fun <T> call(block: suspend () -> T): T = try {
         block()
     } catch (e: CancellationException) {
-        throw e
+        // Cancelled here, it's the caller's, and goes on. Otherwise the engine cancelled its own connection: Darwin does when a
+        // socket drops before its close frame is read, and to the caller that's a dropped connection, not a cancellation.
+        currentCoroutineContext().ensureActive()
+        throw Unreachable(server.http, CLOSED_WITHOUT_REASON, e)
     } catch (
         // Each engine (Darwin, curl, OkHttp, the test engine) throws its own types for a refused connection, a timeout or a broken
         // TLS handshake; to the person using the client they are all one thing.
         @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
-        throw Unreachable(server.http, networkReason(e)?.lines()?.first() ?: e::class.simpleName ?: "unknown error")
+        throw Unreachable(server.http, networkReason(e)?.lines()?.first() ?: e::class.simpleName ?: "unknown error", e)
     }
 
     /** Throws the refusal when [answer] is one. */

@@ -10,7 +10,7 @@ import io.ktor.http.HttpStatusCode
 class ServerRefusal(val status: Int, val code: String?, message: String, val retryAfterSeconds: Long? = null) : Exception(message)
 
 /** The server couldn't be reached, or the connection failed before it answered, or what answered isn't a whsp server. */
-class Unreachable(server: String, reason: String) : Exception("can't reach $server: $reason")
+class Unreachable(server: String, reason: String, cause: Throwable? = null) : Exception("can't reach $server: $reason", cause)
 
 /** Why a request failed, in a sentence: each HTTP engine words its errors its own way. */
 internal expect fun networkReason(e: Throwable): String?
