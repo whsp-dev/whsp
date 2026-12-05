@@ -9,6 +9,7 @@ import dev.whsp.core.PutVaultRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -17,6 +18,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 
 /** The account, vault and pairing routes the CLI uses (docs/PROTOCOL.md §4 and §5). Refusals and failures as [RelayClient]'s. */
@@ -54,6 +56,17 @@ class AccountClient(http: HttpClient, private val server: ServerUrl) {
             }
         },
     )
+
+    /** Registers a new topic id to the account, so the relay carries it; registering one the account holds again is fine. */
+    suspend fun registerTopic(token: String, topicId: String) = api.check(api.send { put(url("/v1/account/topics/$topicId")) { bearer(token) } })
+
+    /** Unregisters a topic, deleting its stored messages; false when the account didn't hold it. */
+    suspend fun unregisterTopic(token: String, topicId: String): Boolean {
+        val answer = api.send { delete(url("/v1/account/topics/$topicId")) { bearer(token) } }
+        if (answer.status == HttpStatusCode.NotFound) return false
+        api.check(answer)
+        return true
+    }
 
     private fun url(path: String) = server.http + path
 

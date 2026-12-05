@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.core.TopicKeyPair
 import dev.whsp.server.Clock
 import dev.whsp.server.ServerConfig
 import dev.whsp.server.WhspDatabase
@@ -81,6 +82,7 @@ suspend fun runCli(
 class LocalRelay(private val database: WhspDatabase, private val clock: Clock = Clock.System) {
     private var engine: EmbeddedServer<*, *>? = null
     private var port = 0
+    private var accounts = 0
 
     val url: String get() = "http://127.0.0.1:$port"
 
@@ -101,6 +103,9 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
         port = server.engine.resolvedConnectors().first().port
         engine = server
     }
+
+    /** Keys to a topic a new account registered here: what a machine gets from 'whsp topics key', minus the account's device. */
+    suspend fun ownedTopic(http: HttpClient): TopicKeyPair = WebAccount.signUp(http, url, email = "owner${++accounts}@example.com").registeredKeys()
 
     suspend fun stop() {
         engine?.stopSuspend(gracePeriodMillis = 0, timeoutMillis = 1000)

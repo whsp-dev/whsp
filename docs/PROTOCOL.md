@@ -14,7 +14,10 @@ A recipient creates an asymmetric topic keypair on-device (`ECDH` over NIST `P-2
 | **Secret key** | `whsp_sec_<base64url(v1 \|\| u16(65) \|\| rawPub \|\| u16(32) \|\| rawPriv)>` (`102 B`) | Decrypts notifications + derives `topic_id` | Subscribers (CLI, Web Vault, Mobile) |
 | **Topic ID** | `base64url(SHA-256("whsp-topic-v1:" \|\| rawPub)[0..15])` (`22` chars) | Blind routing key on the relay | Relay + Publishers + Subscribers |
 
-- Giving a server or GitHub Action `WHSP_PUB` lets it **publish** alerts without ever being able to **read** past or future messages on the channel.
+- Every topic belongs to an account: the client that makes the keypair registers its `topic_id` (§4, Topic Routes) before the
+  topic is used, and the relay carries nothing for a `topic_id` no account holds. The keys never reach the server.
+- Giving a server or GitHub Action the public key lets it **publish** alerts, with no account session, without ever being able to
+  **read** past or future messages on the channel. Giving a machine the secret key lets it read the one topic, likewise.
 - Deriving `topic_id` via domain-separated `SHA-256` ensures the server never observes human topic labels (like `prod-db-alerts`).
 
 ---
@@ -46,10 +49,13 @@ For every published `NotificationPayload`:
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null}` |
-| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` is clamped to `60..604800` (1 min to 7 days); each topic keeps its newest `200` messages |
+| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` is clamped to `60..604800` (1 min to 7 days); each topic keeps its newest `200` messages |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
-| `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | `204`, or `404` if unknown |
-| `WS /v1/topics/{topicId}/ws?since=<id>` | Subscribe to live stream | Replays buffered opaque messages after `since`, then streams live `RelayMessage` JSON text frames |
+| `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
+| `WS /v1/topics/{topicId}/ws?since=<id>` | Subscribe to live stream | Replays buffered opaque messages after `since`, then streams live `RelayMessage` JSON text frames. A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`) |
+
+Publishing, reading and subscribing need no session: holding a topic's public or secret key is what lets a machine use it. They do
+need the topic to be registered to an account; anything else is `404 unknown_topic`.
 
 ### Errors
 
@@ -76,10 +82,13 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
+| 403 | `topic_limit` | Registering past `100` topics on one account |
 | 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault or path |
+| 404 | `unknown_topic` | No account holds this topic id, or (deleting) the caller's account doesn't |
 | 405 | `method_not_allowed` | The path exists but not with this method; `Allow` lists the ones it takes |
 | 409 | `email_taken` | Sign-up with an email that already has an account |
 | 409 | `vault_conflict` | `expected_revision` is stale: fetch the vault, merge, retry |
+| 409 | `topic_taken` | Registering a topic id another account holds |
 | 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
 | 413 | `payload_too_large` | A body over `2 MB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
@@ -125,14 +134,21 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `GET /v1/auth/me` | Bearer | Returns `{ account_id, email, created_at_ms }` |
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
+| `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account, no body: `201` when new, `204` when the account already holds it, `409 topic_taken`, `403 topic_limit` |
+| `DELETE /v1/account/topics/{topicId}` | Bearer | Unregisters a topic the account holds and deletes its stored messages: `204`, or `404 unknown_topic` |
 | `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
 | `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions; returns `AuthSessionResponse` with a fresh token |
+
+A client registers a new topic before writing it into the vault, and removes it from the vault before unregistering it, so every
+topic in a vault is registered. Registering an id the account already holds succeeds, so a retry is safe. The server learns which
+topic ids are whose (never their names or keys).
 
 Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.
 
 ### Server Storage
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
 - Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
+- Registered topics are stored as `(topic_id, account_id, created_at_ms)`.
 
 ---
 

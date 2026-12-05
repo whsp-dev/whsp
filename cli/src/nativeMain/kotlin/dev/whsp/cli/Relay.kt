@@ -11,12 +11,14 @@ import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
@@ -96,10 +98,13 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
         },
     )
 
-    /** Deletes a stored message; false when the relay no longer has it. */
-    suspend fun delete(topicId: String, messageId: String): Boolean {
+    /** Deletes a stored message with the [token] of the account holding the topic; false when the relay no longer has it. */
+    suspend fun delete(topicId: String, messageId: String, token: String): Boolean {
         val answer = api.send {
-            delete("${server.http}/v1/topics/$topicId/messages/$messageId") { timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS } }
+            delete("${server.http}/v1/topics/$topicId/messages/$messageId") {
+                timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS }
+                header(HttpHeaders.Authorization, "Bearer $token")
+            }
         }
         if (answer.status == HttpStatusCode.NotFound) return false
         api.check(answer)
@@ -108,10 +113,12 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
 
     /**
      * Streams the topic: stored messages after [since], then live ones, each frame's text passed to [onFrame] until it returns false.
-     * [onOpen] runs once the server accepts the connection. True when [onFrame] ended it, false when the server closed it.
+     * [onOpen] runs once the server accepts the connection. True when [onFrame] ended it, false when the server closed it. A topic
+     * the relay refuses (closed with `1008` and an error code) throws that refusal: retrying it would never help.
      */
     suspend fun stream(topicId: String, since: String?, onOpen: () -> Unit, onFrame: suspend (String) -> Boolean): Boolean {
         var stopped = false
+        var refused: CloseReason? = null
         api.call {
             http.webSocket("${server.ws}/v1/topics/$topicId/ws", request = { since?.let { parameter("since", it) } }) {
                 onOpen()
@@ -122,9 +129,16 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
                         break
                     }
                 }
+                if (!stopped) refused = closeReason.await()?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
             }
         }
+        refused?.let { throw topicRefusal(it.message) }
         return stopped
+    }
+
+    private fun topicRefusal(code: String) = when (code) {
+        "unknown_topic" -> ServerRefusal(HttpStatusCode.NotFound.value, code, "No account holds this topic: topics are made while signed in")
+        else -> ServerRefusal(HttpStatusCode.BadRequest.value, code, "the relay refused this topic")
     }
 }
 

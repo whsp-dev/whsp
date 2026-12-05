@@ -9,6 +9,7 @@ import dev.whsp.core.DevicePairLookupResponse
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.SignupRequest
+import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
@@ -91,10 +92,20 @@ class WebAccount private constructor(
         }.decode<EncryptedVaultRecord>()
     }
 
+    /** Registers [topicId] to the account, as the web app does for each topic it makes. */
+    suspend fun registerTopic(topicId: String) {
+        val answer = http.put("$server/v1/account/topics/$topicId") { bearer() }
+        assertTrue(answer.status.isSuccess(), answer.bodyAsText())
+    }
+
+    /** A topic registered to the account but kept in no vault: its keys, as 'whsp topics key' would hand them out. */
+    suspend fun registeredKeys(): TopicKeyPair = WhspCrypto.generateTopicKeyPair().also { registerTopic(it.topicId) }
+
     /** Adds a topic from the browser, as another device writing the vault would. */
     suspend fun addTopic(name: String) {
         val (record, vault) = vault()
         val keys = WhspCrypto.generateTopicKeyPair()
+        registerTopic(keys.topicId)
         val topic = VaultTopic(keys.topicId, name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = 1)
         val encrypted = WhspAccountCrypto.encryptVault(vaultDataKey, vault.copy(topics = vault.topics + topic))
         http.put("$server/v1/account/vault") {

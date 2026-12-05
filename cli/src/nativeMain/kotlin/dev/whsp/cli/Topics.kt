@@ -2,11 +2,15 @@ package dev.whsp.cli
 
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * `whsp topics`: lists, adds and removes the topics in the signed-in account's vault, and hands one topic's key to a machine that
  * should only send to it or only read it (`key`). A change is written with `expected_revision`, so one made on another device at
  * the same time is kept, not overwritten ([Vault]).
+ *
+ * A new topic is registered to the account before it goes into the vault, and leaves the vault before it's unregistered, so every
+ * topic in the vault is one the relay carries.
  */
 class Topics(private val vault: Vault, private val server: String, private val console: Console, private val input: Input, private val nowMs: () -> Long) {
     suspend fun run(args: Args): Int {
@@ -59,13 +63,24 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     private suspend fun add(name: String): Int {
+        checkNameFree(vault.read(), name)
         val keys = WhspCrypto.generateTopicKeyPair()
         val topic = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
-        vault.update { current ->
-            if (current.topics.any { it.name.equals(name, ignoreCase = true) }) {
-                throw CommandFailure("there's already a topic called '${printable(name)}': pick another name")
+        vault.registerTopic(topic.topicId)
+        try {
+            vault.update { current ->
+                checkNameFree(current, name)
+                VaultChange.Add(topic)
             }
-            VaultChange.Add(topic)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // Whatever kept the topic out of the vault (a name taken meanwhile, the server gone), its registration goes too, or it
+            // would hold a place on the account no device can see.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            unregisterQuietly(topic.topicId)
+            throw e
         }
         console.out("Added '$name' (topic ${topic.topicId})")
         console.err("For whatever sends to it: whsp topics key ${shellQuoted(name)} > $ENV_FILE_HINT")
@@ -85,8 +100,26 @@ class Topics(private val vault: Vault, private val server: String, private val c
         val changed = vault.update { current ->
             VaultChange.Remove(topic.topicId).takeIf { current.topics.any { it.topicId == topic.topicId } }
         }
+        // Even when another device removed it first: one that stopped before unregistering leaves this to do.
+        vault.unregisterTopic(topic.topicId)
         console.out(if (changed == null) "'${printable(topic.name)}' was already removed" else "Removed '${printable(topic.name)}'")
         return ExitCode.OK
+    }
+
+    private fun checkNameFree(current: VaultSnapshot, name: String) {
+        if (current.topics.any { it.name.equals(name, ignoreCase = true) }) {
+            throw CommandFailure("there's already a topic called '${printable(name)}': pick another name")
+        }
+    }
+
+    private suspend fun unregisterQuietly(topicId: String) {
+        try {
+            vault.unregisterTopic(topicId)
+        } catch (_: Unreachable) {
+            // The failure that brought us here is what gets reported; an orphan registration only counts against the account's cap.
+        } catch (_: ServerRefusal) {
+            // Likewise.
+        }
     }
 
     private fun nameArgument(rest: List<String>, action: String): String {

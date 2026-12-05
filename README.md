@@ -42,21 +42,24 @@ scripts/lint.sh
 ### Run Relay & CLI Locally
 
 ```bash
-# Terminal 1 — start local relay (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
-./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
+# Terminal 1 — start the server with the web app (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
+(cd web && npm ci && npm run build)
+WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
 
-# Terminal 2 — make a topic outside any account (until the web app's /app/pair lets `whsp login` sign in: then `whsp topics add`)
+# Sign up at http://127.0.0.1:8080/app, then in Terminal 2 sign the CLI in, approving it in that browser
 alias whsp=./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe
-whsp keygen > alerts.env
-set -a; . ./alerts.env; set +a
-export WHSP_SERVER=http://127.0.0.1:8080
+whsp login --server http://127.0.0.1:8080
+whsp topics add alerts
 
 # Subscribe: replays what's stored, then waits for more (Ctrl-C to stop)
-whsp sub
+whsp sub alerts
 
-# Terminal 3 (same variables) — publish
-whsp pub --title "Deploy" --tag ci "Release v1.0 is live"
+# Terminal 3 — publish
+whsp pub alerts --title "Deploy" --tag ci "Release v1.0 is live"
 ```
+
+Every topic belongs to an account, so the CLI needs a sign-in first, which the web app's `/app` and `/app/pair` give (PLAN W4,
+W5: until they land, only the CLI's tests sign in, playing the browser).
 
 ### Web App
 
@@ -102,13 +105,16 @@ whsp sub [<topic>]                                       Print stored messages, 
 
 whsp pub --pub <whsp_pub_...> [msg]                      Send with one topic's publish key, no sign-in
 whsp sub --sec <whsp_sec_...>                            Read with one topic's secret key, no sign-in
-whsp keygen                                              A topic outside any account (an env file on stdout)
 ```
 
+- **Every topic belongs to an account.** `topics add` registers the new topic's id to your account (never its name or keys), and
+  the server carries messages only for registered topics: anything else is refused with `unknown_topic`. `topics rm` unregisters
+  it, so the server deletes its stored messages and its keys stop working everywhere.
 - **Who holds what.** Your own devices sign in, and a session opens every topic. A machine that only sends to one topic (cron,
   CI, a NAS) gets that topic's publish key, which can send but not read: `whsp topics key alerts > publisher.env`. One that only
   reads a topic (a box showing alerts) gets its secret key: `whsp topics key alerts --secret > reader.env`. Neither needs a
-  session, which would open everything. `pub` and `sub` read these files' variables (`set -a; . ./publisher.env`).
+  session, which would open everything; the topic is still your account's. Use the file as a systemd `EnvironmentFile`, a Docker
+  `--env-file` or a CI secret, or in a shell: `set -a; . ./publisher.env; set +a`.
 - **Signing in:** `whsp login` prints `<server>/app/pair?code=XXXX-XXXX#pub=...` and tries to open it (`--no-browser` doesn't).
   Approve it where you're signed in to the web app, after checking the code matches: the browser seals this device's session and
   your vault key to a key made for this sign-in (docs/PROTOCOL.md §5), so no password is typed in a terminal. The session goes to
@@ -130,17 +136,16 @@ whsp keygen                                              A topic outside any acc
   `1m` to `7d`, default `24h`).
 - **`sub` options:** `--once` (stored messages only, then exit), `--limit <n>` (exit after n messages across every topic, stored
   ones included), `--json` (one object per line, with `id`, `topic_id`, `created_at_ms`, `title`, `body`, `priority`, `tags`,
-  `click_url`, `actions`, `sent_at_ms`, and `topic` for a topic by name), `--delete` (delete each message from the relay once
-  shown, for a topic only this machine reads: other devices won't get it). Each message is opened on this machine; one the key
+  `click_url`, `actions`, `sent_at_ms`, and `topic` for a topic by name), `--delete` (signed in: delete each message from the
+  relay once shown, for a topic only this machine reads: other devices won't get it; only the account holding a topic deletes). Each message is opened on this machine; one the key
   can't open is skipped with a note on stderr. A dropped connection is retried.
 - **Messages are kept for a while, not forever:** the relay holds each one until its `--ttl` runs out (and a topic's newest `200`),
   whether or not it was delivered, so a device that was offline catches up when it reconnects.
-- **`keygen`** makes a topic no account holds: only the file it writes has its keys. Prefer `whsp topics add`.
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 
 ```bash
-whsp topics add backups                                    # prints the publish key for the backup job
+whsp topics add backups && whsp topics key backups > backup.env   # the backup job's publish key
 df -h / | whsp pub alerts --priority high --title "Disk"   # the message from stdin
 whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topic's stored messages
 ```

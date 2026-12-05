@@ -16,8 +16,9 @@ class SubscribeTopic(val name: String?, val topicId: String, val secretKey: Stri
 
 /**
  * A checked `whsp sub` command line. [labelled] when it follows several topics, so each message says which. [limit] is null for no
- * limit, and counts across every topic; [once] reads what's stored and doesn't wait for more. [delete] removes each message from the
- * relay once it's shown, for a topic only this machine reads.
+ * limit, and counts across every topic; [once] reads what's stored and doesn't wait for more. [deleteToken], the session's token,
+ * deletes each message from the relay once it's shown, for a topic only this machine reads: only the account holding a topic
+ * deletes its messages.
  */
 class SubscribeRequest(
     val server: ServerUrl,
@@ -26,7 +27,7 @@ class SubscribeRequest(
     val once: Boolean,
     val limit: Int?,
     val json: Boolean,
-    val delete: Boolean = false,
+    val deleteToken: String? = null,
 )
 
 /**
@@ -138,14 +139,14 @@ class Subscribe(
             val opened = OpenedMessage.of(message, payload, topic.name)
             if (request.json) console.out(opened.toJsonLine()) else opened.toPlainLines(request.labelled, formatTime).forEach(console::out)
             shown++
-            if (request.delete) delete(topic, message)
+            request.deleteToken?.let { delete(topic, message, it) }
             return !full
         }
 
         /** Deletes a shown message from the relay; a failure is noted once and doesn't stop the run. */
-        private suspend fun delete(topic: SubscribeTopic, message: RelayMessage) {
+        private suspend fun delete(topic: SubscribeTopic, message: RelayMessage, token: String) {
             val problem = try {
-                client.delete(topic.topicId, message.id)
+                client.delete(topic.topicId, message.id, token)
                 null
             } catch (e: Unreachable) {
                 e.message
@@ -178,9 +179,14 @@ class Subscribe(
             }
             val key = (args.single("sec") ?: env(ENV_SEC_KEY)?.takeIf { it.isNotBlank() })?.trim()
             if (key != null) {
-                if (args.positionals.isNotEmpty()) throw UsageException("give a secret key or a topic name, not both")
+                val conflict = when {
+                    args.positionals.isNotEmpty() -> "give a secret key or a topic name, not both"
+                    args.has("delete") -> "--delete works on your topics by name: only the account holding a topic deletes its messages"
+                    else -> null
+                }
+                if (conflict != null) throw UsageException(conflict)
                 val topic = SubscribeTopic(null, topicIdOfSecretKey(key), key)
-                return SubscribeRequest(serverUrl(args, env), listOf(topic), labelled = false, args.has("once"), limit, args.has("json"), args.has("delete"))
+                return SubscribeRequest(serverUrl(args, env), listOf(topic), labelled = false, args.has("once"), limit, args.has("json"))
             }
 
             val session = topics.session(KEY_HINT)
@@ -202,7 +208,7 @@ class Subscribe(
                 once = args.has("once"),
                 limit = limit,
                 json = args.has("json"),
-                delete = args.has("delete"),
+                deleteToken = session.token.takeIf { args.has("delete") },
             )
         }
 
@@ -211,7 +217,7 @@ class Subscribe(
             return try {
                 WhspCrypto.deriveTopicIdFromSecret(key)
             } catch (_: IllegalArgumentException) {
-                throw UsageException("--sec takes a whsp_sec_ key, as whsp keygen prints it")
+                throw UsageException("--sec takes a whsp_sec_ key, as 'whsp topics key --secret' prints it")
             }
         }
     }

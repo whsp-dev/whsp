@@ -80,10 +80,6 @@ class Cli(
     }
 
     private val commands: Map<String, suspend (List<String>) -> Int> = mapOf(
-        "keygen" to { rest ->
-            Args.parse(rest, options = emptySet(), flags = emptySet()).also { checkNoPositionals(it) }
-            Keygen(console).run()
-        },
         "pub" to { rest ->
             val request = Publish.parse(Args.parse(rest, Publish.OPTIONS, emptySet()), env, input, nowMs(), vaultTopics)
             Publish(relay, console).run(request)
@@ -116,10 +112,6 @@ class Cli(
     private fun login() = Login(account, sessionFile, console, browser, nowMs, sleep)
 
     private fun vault(session: Session) = Vault(account(session.serverUrl), session, nowMs)
-
-    private fun checkNoPositionals(args: Args) {
-        if (args.positionals.isNotEmpty()) throw UsageException("keygen takes no arguments")
-    }
 
     private fun checkNoArguments(command: String, rest: List<String>) {
         Args.parse(rest, options = emptySet(), flags = emptySet())

@@ -205,10 +205,12 @@ class CommandLineTest {
     }
 
     @Test
-    fun `sub takes delete only when asked`() = runTest {
+    fun `sub deletes only when asked and only with a sign-in`() = runTest {
+        val topics = FakeTopics(listOf(vaultTopic("alerts")))
+        assertEquals(null, sub("alerts", topics = topics).deleteToken)
+        assertEquals("whsp_tok_x", sub("alerts", "--delete", topics = topics).deleteToken)
         val keys = WhspCrypto.generateTopicKeyPair()
-        assertFalse(sub("--sec", keys.privateKey).delete)
-        assertTrue(sub("--sec", keys.privateKey, "--delete").delete)
+        assertTrue(usageError { sub("--sec", keys.privateKey, "--delete") }.startsWith("--delete works on your topics by name"))
     }
 
     @Test

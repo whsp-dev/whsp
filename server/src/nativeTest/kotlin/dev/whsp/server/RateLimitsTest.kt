@@ -58,7 +58,7 @@ class RateLimitsTest {
 
     @Test
     fun `publish has its own limit`() = withServer { _, client ->
-        val kp = WhspCrypto.generateTopicKeyPair()
+        val kp = client.ownedTopic().keys
         val envelope = PublishEnvelope(ciphertext = WhspCrypto.seal(kp.publicKey, dev.whsp.core.NotificationPayload(body = "hi")))
         repeat(RateLimit.LOGIN.requests) { client.login() }
         repeat(RateLimit.PUBLISH.requests) {

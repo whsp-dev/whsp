@@ -40,22 +40,4 @@ class CliTest {
         assertEquals(ExitCode.USAGE, option.code)
         assertEquals(listOf("whsp: unknown option --follow", "Run 'whsp sub --help' for its options."), option.err)
     }
-
-    @Test
-    fun `keygen prints an env file of a working key pair`() = runTest {
-        val run = runCli(offline, "keygen")
-        assertEquals(ExitCode.OK, run.code)
-        val vars = run.out.filter { !it.startsWith("#") }.associate { it.substringBefore('=') to it.substringAfter('=') }
-        val pub = vars.getValue(ENV_PUB_KEY)
-        val sec = vars.getValue(ENV_SEC_KEY)
-        val topicId = WhspCrypto.deriveTopicIdFromPublic(pub)
-        assertEquals(topicId, WhspCrypto.deriveTopicIdFromSecret(sec))
-        assertEquals("# whsp topic $topicId", run.out.first())
-        assertTrue(run.err.any { it.contains("secret") })
-    }
-
-    @Test
-    fun `keygen takes no arguments`() = runTest {
-        assertEquals(ExitCode.USAGE, runCli(offline, "keygen", "alerts").code)
-    }
 }

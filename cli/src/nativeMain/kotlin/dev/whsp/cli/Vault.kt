@@ -63,6 +63,12 @@ sealed interface VaultChange {
 class Vault(private val account: AccountClient, private val session: Session, private val nowMs: () -> Long) {
     suspend fun read(): VaultSnapshot = open(account.vault(session.token))
 
+    /** Registers a new topic id to the account: the relay carries only registered topics (docs/PROTOCOL.md §4). */
+    suspend fun registerTopic(topicId: String) = account.registerTopic(session.token, topicId)
+
+    /** Unregisters a topic, deleting its stored messages; false when the account didn't hold it. */
+    suspend fun unregisterTopic(topicId: String): Boolean = account.unregisterTopic(session.token, topicId)
+
     /**
      * Makes the change [change] returns for the latest vault and writes it; [change] may run more than once, and returns null when
      * there's nothing to change. The change made, or null.

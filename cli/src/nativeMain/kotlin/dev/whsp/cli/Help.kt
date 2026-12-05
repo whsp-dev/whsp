@@ -3,7 +3,6 @@ package dev.whsp.cli
 /** The `--help` texts. */
 object Help {
     fun of(command: String?): String? = when (command) {
-        "keygen" -> KEYGEN
         "pub" -> PUB
         "sub" -> SUB
         "login" -> LOGIN
@@ -18,46 +17,41 @@ object Help {
     private const val EXIT_CODES = """Exit codes: 0 done, 1 refused (by the server, or not signed in) or unreachable, 2 a usage error."""
 
     val MAIN = """
-        whsp: end-to-end encrypted push notifications. The relay only ever sees ciphertext.
+        whsp: end-to-end encrypted push notifications. The server only ever sees ciphertext.
 
-        Your devices sign in and hold every topic:
-          whsp login                      Sign this device in, approving it in your browser
-          whsp topics [add|rm <name>]     List, add or remove your topics
-          whsp pub <topic> [message]      Seal and send a notification
-          whsp sub [<topic>]              Read notifications, then wait for more
-          whsp whoami                     Show who this device is signed in as
-          whsp logout                     Sign this device out
+        Every topic belongs to your account, and there are two ways to use one.
 
-        A machine that only sends to one topic, or only reads it, gets that topic's key instead of a sign-in:
-          whsp topics key <topic>         Print a topic's publish key (--secret: its secret key) as an env file
-          whsp pub --pub <key> [message]  Send with a publish key: it can't read the topic
-          whsp sub --sec <key>            Read with a secret key
+        Your own devices sign in. A signed-in device holds the keys to all your topics and finds them by name:
+          whsp login                    Sign this device in, approving it in your browser
+          whsp topics                   List your topics ('topics add <name>' makes one, 'topics rm <name>' removes one)
+          whsp pub <topic> [message]    Send a notification
+          whsp sub [<topic>]            Read notifications, then wait for more; with no topic, from all of them
+          whsp whoami                   Show who this device is signed in as ('whsp logout' signs it out)
+
+        A machine that only sends to one topic (a cron job, CI, a server) or only reads one doesn't sign in: it gets that topic's
+        key. It can't see your other topics or change your account.
+          whsp topics key <topic>             On your device: print the topic's publish key, which sends but can't read
+          whsp topics key <topic> --secret    On your device: print its secret key, which reads
+          whsp pub [message]                  On the machine, with WHSP_PUB_KEY set from what 'topics key' printed
+          whsp sub                            On the machine, with WHSP_SEC_KEY set likewise
 
         Run 'whsp <command> --help' for a command's options.
 
         Environment:
-          WHSP_SERVER    The server for login and keys (default https://whsp.dev); --server overrides it
-          WHSP_PUB_KEY   A publish key, for pub without a topic name
-          WHSP_SEC_KEY   A secret key, for sub without a topic name
+          WHSP_SERVER    The server to sign in to, and the one a key is used on (default https://whsp.dev); --server overrides it
+          WHSP_PUB_KEY   A topic's publish key: pub sends to that topic, with no sign-in
+          WHSP_SEC_KEY   A topic's secret key: sub reads that topic, with no sign-in
 
         $EXIT_CODES
     """.trimIndent()
 
-    val KEYGEN = """
-        Usage: whsp keygen
-
-        Makes a topic outside any account: its publish key (whsp_pub_...), its secret key (whsp_sec_...) and its topic id, as an
-        env file of WHSP_PUB_KEY and WHSP_SEC_KEY ('whsp keygen > alerts.env'). Nothing keeps these keys but that file: no other
-        device has them, and nothing recovers them. Prefer 'whsp topics add', which keeps a topic in your vault.
-    """.trimIndent()
-
     val PUB = """
-        Usage: whsp pub <topic> [options] [message]
-               whsp pub --pub <whsp_pub_...> [options] [message]
+        Usage: whsp pub <topic> [options] [message]           On a signed-in device: a topic of yours by name
+               whsp pub [options] [message]                   With WHSP_PUB_KEY set (or --pub <key>): that key's topic
 
-        Seals a notification with the topic's publish key and sends the ciphertext to the relay. The topic is one of yours by name
-        (see 'whsp topics'), or one topic by its publish key, with no sign-in. With no message argument, the message is read from
-        standard input.
+        Seals a notification with the topic's publish key on this machine and sends only the ciphertext to the server. With no
+        message argument, the message is read from standard input. A key comes from 'whsp topics key <topic>' on a signed-in
+        device; with one, this machine needs no sign-in.
 
         Options:
           --pub <key>           The topic's publish key (or WHSP_PUB_KEY), instead of a name
@@ -79,12 +73,12 @@ object Help {
     """.trimIndent()
 
     val SUB = """
-        Usage: whsp sub [<topic>] [options]
-               whsp sub --sec <whsp_sec_...> [options]
+        Usage: whsp sub [<topic>] [options]    On a signed-in device: a topic of yours by name, or every one that isn't muted
+               whsp sub [options]              With WHSP_SEC_KEY set (or --sec <key>): that key's topic
 
-        Prints a topic's stored messages, then waits for new ones, opening each with the secret key on this machine. Name one of
-        your topics, or none to follow every topic that isn't muted, each message saying which topic it's from; or give one
-        topic's secret key, with no sign-in. A dropped connection is retried. Stop it with Ctrl-C.
+        Prints a topic's stored messages, then waits for new ones, opening each with the secret key on this machine. Following
+        several topics, each message says which it's from. A key comes from 'whsp topics key <topic> --secret' on a signed-in
+        device; with one, this machine needs no sign-in. A dropped connection is retried. Stop it with Ctrl-C.
 
         Options:
           --sec <key>       The topic's secret key (or WHSP_SEC_KEY), instead of a name
@@ -92,8 +86,8 @@ object Help {
           --once            Print the stored messages and exit, without waiting for more
           --limit <n>       Exit after n messages in all, across every topic and stored ones included
           --json            One JSON object per message and line, for scripts; a topic by name adds its "topic"
-          --delete          Delete each message from the relay once it's shown, for a topic only this machine reads:
-                            your other devices won't get it
+          --delete          Signed in: delete each message from the server once it's shown, for a topic only this machine
+                            reads (your other devices won't get it)
 
         $KEYS_IN_ENV
 
@@ -145,12 +139,15 @@ object Help {
                whsp topics rm <name> [--yes]
 
         Your topics, kept in your encrypted vault and synced to your other devices. 'list' (the default) shows each one's name,
-        topic id and publish key; 'add' makes a topic and its keys; 'rm' removes one, asking first.
+        topic id and publish key. 'add' makes a topic: its keys on this device, and its id registered to your account so the
+        server carries it. 'rm' removes one, asking first: the server forgets it and deletes its stored messages, and its keys stop
+        working everywhere.
 
-        'key' prints one topic's key as an env file, for a machine that should only send to that topic or only read it, so it
-        needs no sign-in (which would open every topic):
+        'key' prints one topic's key as an env file, for a machine that should only send to that topic or only read it. That
+        machine needs no sign-in, which would give it every topic:
           whsp topics key alerts > publisher.env           Its publish key: sends, can't read
           whsp topics key alerts --secret > reader.env     Its secret key: reads every message
+        Use the file as a systemd EnvironmentFile, a Docker --env-file or a CI secret, or in a shell: set -a; . ./publisher.env
 
         Options:
           --secret  With key: the secret key instead of the publish key

@@ -1,14 +1,20 @@
 package dev.whsp.server
 
+import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.RelayError
 import dev.whsp.core.SignupRequest
+import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicVault
 import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspCrypto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -73,4 +79,29 @@ suspend fun testAccount(email: String = "Alice@Example.com", password: String = 
         recoveryWrappedKey = WhspAccountCrypto.wrapVaultDataKey(rec.recoveryUnlockKey, vaultDataKey, "recovery"),
     )
     return TestAccount(request, password, recoveryKey, vaultDataKey)
+}
+
+/** A topic an account registered, as the relay carries only those: the account's token and the topic's keys. */
+class OwnedTopic(val token: String, val keys: TopicKeyPair) {
+    val topicId: String get() = keys.topicId
+}
+
+/** Signs up an account (with [email]) and registers a new topic to it. */
+suspend fun HttpClient.ownedTopic(email: String = "owner@example.com"): OwnedTopic {
+    val session = post("/v1/auth/signup") {
+        json()
+        setBody(testAccount(email).request)
+    }.body<AuthSessionResponse>()
+    val keys = WhspCrypto.generateTopicKeyPair()
+    val registered = put("/v1/account/topics/${keys.topicId}") { bearer(session.token) }
+    assertEquals(HttpStatusCode.Created, registered.status, registered.bodyAsText())
+    return OwnedTopic(session.token, keys)
+}
+
+/** Registers [topicId] to an account made here, for tests that drive the store without HTTP. */
+suspend fun RelayStore.registerForTest(database: WhspDatabase, topicId: String, accountId: String = "acct-test") {
+    if (database.q.accountById(accountId).executeAsOneOrNull() == null) {
+        database.q.insertAccount(accountId, "$accountId@example.com", ByteArray(16), ByteArray(32), ByteArray(16), ByteArray(32), 0)
+    }
+    register(accountId, topicId)
 }

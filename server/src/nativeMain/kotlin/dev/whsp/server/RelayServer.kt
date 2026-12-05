@@ -142,8 +142,8 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
                 ),
             )
         }
-        topicRoutes(services.relay, services.limits)
-        accountRoutes(services.auth, services.limits)
+        topicRoutes(services.relay, services.auth, services.limits)
+        accountRoutes(services.auth, services.relay, services.limits)
         pairingRoutes(services.auth, services.pairing, services.limits)
         services.staticFiles?.let { staticRoutes(it) }
     }
@@ -196,7 +196,7 @@ private fun ApplicationCall.topicId(): String {
     return topicId
 }
 
-private fun Route.topicRoutes(relay: RelayStore, limits: RateLimits) {
+private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: RateLimits) {
     post("/v1/topics/{topicId}") {
         limits.check(call, RateLimit.PUBLISH)
         val topicId = call.topicId()
@@ -214,15 +214,20 @@ private fun Route.topicRoutes(relay: RelayStore, limits: RateLimits) {
     }
 
     delete("/v1/topics/{topicId}/messages/{id}") {
+        val session = call.session(auth)
         val topicId = call.topicId()
-        if (!relay.delete(topicId, call.parameters["id"].orEmpty())) notFound("not_found", "Message not found")
+        if (!relay.delete(session.accountId, topicId, call.parameters["id"].orEmpty())) notFound("not_found", "Message not found")
         call.respond(HttpStatusCode.NoContent)
     }
 
     webSocket("/v1/topics/{topicId}/ws") {
         val topicId = call.parameters["topicId"].orEmpty()
         if (!WhspCrypto.isValidTopicId(topicId)) {
-            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Invalid topic_id"))
+            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "bad_topic_id"))
+            return@webSocket
+        }
+        if (!relay.isRegistered(topicId)) {
+            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "unknown_topic"))
             return@webSocket
         }
         val (replay, feed) = relay.subscribe(topicId, call.request.queryParameters["since"])
@@ -245,7 +250,7 @@ private fun Route.topicRoutes(relay: RelayStore, limits: RateLimits) {
 
 private fun ApplicationCall.session(auth: AuthService): AuthedSession = auth.authenticate(request.headers[HttpHeaders.Authorization])
 
-private fun Route.accountRoutes(auth: AuthService, limits: RateLimits) {
+private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: RateLimits) {
     route("/v1/auth") {
         post("/signup") { call.respond(HttpStatusCode.Created, auth.signup(call.receive<SignupRequest>())) }
         post("/login") {
@@ -264,6 +269,18 @@ private fun Route.accountRoutes(auth: AuthService, limits: RateLimits) {
         post("/recover/complete") {
             limits.check(call, RateLimit.RECOVERY)
             call.respond(auth.recoveryComplete(call.receive<RecoveryCompleteRequest>()))
+        }
+    }
+    route("/v1/account/topics/{topicId}") {
+        put {
+            val session = call.session(auth)
+            val created = relay.register(session.accountId, call.parameters["topicId"].orEmpty())
+            call.respond(if (created) HttpStatusCode.Created else HttpStatusCode.NoContent)
+        }
+        delete {
+            val session = call.session(auth)
+            relay.unregister(session.accountId, call.topicId())
+            call.respond(HttpStatusCode.NoContent)
         }
     }
     route("/v1/account/vault") {

@@ -366,4 +366,21 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, runCli(http, "whoami", env = env).code, "without --check it reads only the file")
         }
     }
+
+    @Test
+    fun `removing a topic stops its keys working everywhere`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            val publishKey = runCli(http, "topics", "key", "alerts", env = env).out.last().substringAfter('=')
+            assertEquals(ExitCode.OK, runCli(http, "pub", "--server", relay.url, "--pub", publishKey, "before", env = env).code)
+
+            assertEquals(ExitCode.OK, runCli(http, "topics", "rm", "alerts", "--yes", env = env).code)
+            val after = runCli(http, "pub", "--server", relay.url, "--pub", publishKey, "after", env = env)
+            assertEquals(ExitCode.REFUSED, after.code)
+            assertTrue(after.err.single().endsWith("(unknown_topic)"), after.err.single())
+        }
+    }
 }

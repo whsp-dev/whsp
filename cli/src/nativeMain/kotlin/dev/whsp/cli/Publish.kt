@@ -97,7 +97,7 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
             return try {
                 WhspCrypto.deriveTopicIdFromPublic(key)
             } catch (_: IllegalArgumentException) {
-                throw UsageException("--pub takes a whsp_pub_ key, as whsp keygen prints it")
+                throw UsageException("--pub takes a whsp_pub_ key, as 'whsp topics key' prints it")
             }
         }
 

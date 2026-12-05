@@ -23,7 +23,7 @@ class EndToEndTest {
     @Test
     fun `a message published with the publish key opens with the secret key`() = withRelay { http, relay ->
         val server = relay.url
-        val keys = WhspCrypto.generateTopicKeyPair()
+        val keys = relay.ownedTopic(http)
         val pub = runCli(
             http, "pub", "--server", server, "--title", "Deploy", "--priority", "high", "--tag", "ci",
             "--action", "Logs=https://ci.example.com/1", "Release v1.0 is live",
@@ -43,7 +43,7 @@ class EndToEndTest {
     @Test
     fun `sub replays what is stored then streams new messages until its limit`() = withRelay { http, relay ->
         val server = relay.url
-        val keys = WhspCrypto.generateTopicKeyPair()
+        val keys = relay.ownedTopic(http)
         val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to server)
         assertEquals(ExitCode.OK, runCli(http, "pub", "stored", env = env).code)
 
@@ -63,7 +63,7 @@ class EndToEndTest {
 
     @Test
     fun `sub reconnects after the server restarts and picks up where it left off`() = withRelay { http, relay ->
-        val keys = WhspCrypto.generateTopicKeyPair()
+        val keys = relay.ownedTopic(http)
         val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to relay.url)
         assertEquals(ExitCode.OK, runCli(http, "pub", "before", env = env).code)
 
@@ -88,7 +88,7 @@ class EndToEndTest {
     @Test
     fun `a message the key cannot open is skipped with a note`() = withRelay { http, relay ->
         val server = relay.url
-        val keys = WhspCrypto.generateTopicKeyPair()
+        val keys = relay.ownedTopic(http)
         val stranger = WhspCrypto.generateTopicKeyPair()
         val forged = WhspCrypto.seal(stranger.publicKey, NotificationPayload(body = "forged"))
         http.post("$server/v1/topics/${keys.topicId}") {
@@ -106,7 +106,7 @@ class EndToEndTest {
     @Test
     fun `stdin is the message when none is given`() = withRelay { http, relay ->
         val server = relay.url
-        val keys = WhspCrypto.generateTopicKeyPair()
+        val keys = relay.ownedTopic(http)
         val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to server)
         assertEquals(ExitCode.OK, runCli(http, "pub", env = env, stdin = "disk 91% full\n").code)
         val sub = runCli(http, "sub", "--once", env = env)
@@ -116,7 +116,7 @@ class EndToEndTest {
     @Test
     fun `a server refusal prints its message and code and exits one`() = withRelay { http, relay ->
         val server = relay.url
-        val keys = WhspCrypto.generateTopicKeyPair()
+        val keys = relay.ownedTopic(http)
         val run = runCli(http, "pub", "--server", server, "--pub", keys.publicKey, stdin = "x".repeat(60_000))
         assertEquals(ExitCode.REFUSED, run.code)
         assertEquals(listOf("whsp: Ciphertext exceeds 64 KB limit (payload_too_large)"), run.err)
@@ -133,5 +133,17 @@ class EndToEndTest {
         val sub = runCli(http, "sub", "--server", "http://relay.invalid", "--sec", keys.privateKey)
         assertEquals(ExitCode.REFUSED, sub.code)
         assertTrue(sub.err.single().startsWith("whsp: can't reach http://relay.invalid: "), sub.err.single())
+    }
+
+    @Test
+    fun `a topic no account holds is refused and sub does not retry it`() = withRelay { http, relay ->
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val pub = runCli(http, "pub", "--server", relay.url, "--pub", keys.publicKey, "hi")
+        assertEquals(ExitCode.REFUSED, pub.code)
+        assertTrue(pub.err.single().endsWith("(unknown_topic)"), pub.err.single())
+
+        val sub = withTimeout(10_000) { runCli(http, "sub", "--server", relay.url, "--sec", keys.privateKey) }
+        assertEquals(ExitCode.REFUSED, sub.code)
+        assertTrue(sub.err.single().endsWith("(unknown_topic)"), sub.err.single())
     }
 }
