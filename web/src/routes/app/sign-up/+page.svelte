@@ -33,6 +33,8 @@
 	let error = $state<string | null>(null);
 	let recoveryKey = $state<string | null>(null);
 	let heading = $state<HTMLHeadingElement | null>(null);
+	// With a human check on this server, the form can't be sent until it has passed (and again after a pass expires).
+	const awaitingCheck = $derived(config?.turnstile_site_key != null && captchaToken === null);
 	// A `whsp login` waiting for approval, which finishing here leads back to.
 	const back = pairingReturn(page.url);
 
@@ -54,10 +56,7 @@
 			error = `Use at least ${PASSWORD_MIN} characters for your password.`;
 			return;
 		}
-		if (config?.turnstile_site_key != null && captchaToken === null) {
-			error = 'Finish the human check first.';
-			return;
-		}
+		if (awaitingCheck) return;
 		busy = 'Making your keys on this device…';
 		try {
 			recoveryKey = await session.signUp(email, password, captchaToken);
@@ -139,8 +138,17 @@
 					{/if}
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">
-						<Button type="submit" disabled={busy !== null}>Create account</Button>
+						<Button
+							type="submit"
+							disabled={busy !== null || awaitingCheck}
+							aria-describedby={awaitingCheck && !captchaFailed ? 'check-hint' : undefined}
+						>
+							Create account
+						</Button>
 						<Busy message={busy} />
+						{#if awaitingCheck && !captchaFailed && busy === null}
+							<p id="check-hint" class="font-sans text-sm text-fg-muted">Finish the human check to continue.</p>
+						{/if}
 					</div>
 				</form>
 			</Panel>

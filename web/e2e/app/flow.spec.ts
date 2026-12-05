@@ -269,3 +269,43 @@ test('a recovery key that is not one is refused before the server is asked', asy
 	await expect(page.getByRole('alert')).toContainText('That isn’t a whsp recovery key');
 	expect(requests.filter((path) => path.startsWith('/v1/'))).toEqual([]);
 });
+
+test('create account waits for the human check and again after its pass expires', async ({ page }) => {
+	// The test server has no Turnstile: the config names a site key, and a stand-in for Cloudflare's script passes or expires on
+	// request, so nothing leaves the machine.
+	await page.route('**/v1/config', (route) =>
+		route.fulfill({ json: { version: 1, allow_signup: true, turnstile_site_key: '1x00000000000000000000AA' } })
+	);
+	await page.route('https://challenges.cloudflare.com/**', (route) =>
+		route.fulfill({
+			contentType: 'text/javascript',
+			body: `window.turnstile = {
+				render(element, options) {
+					for (const [name, act] of [['Pass the check', () => options.callback('passed')], ['Expire the pass', () => options['expired-callback']()]]) {
+						const button = document.createElement('button');
+						button.type = 'button';
+						button.textContent = name;
+						button.onclick = act;
+						element.append(button);
+					}
+					return 'widget';
+				},
+				reset() {},
+				remove() {}
+			};`
+		})
+	);
+	await page.goto('/app/sign-up');
+	await page.getByLabel('Email').fill(uniqueEmail());
+	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+	const create = page.getByRole('button', { name: 'Create account' });
+	await expect(create).toBeDisabled();
+	await expect(create).toHaveAccessibleDescription('Finish the human check to continue.');
+
+	await page.getByRole('button', { name: 'Pass the check' }).click();
+	await expect(create).toBeEnabled();
+	await expect(page.getByText('Finish the human check to continue.')).toBeHidden();
+
+	await page.getByRole('button', { name: 'Expire the pass' }).click();
+	await expect(create).toBeDisabled();
+});
