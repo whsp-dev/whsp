@@ -6,7 +6,8 @@ commit as the work; `git log` is the record of what's finished.
 ## v1: website, web app, server and CLI
 
 Done so far: `core` crypto (sealed boxes, accounts, vault, recovery, pairing), `server` (SQLite, accounts, vault sync, recovery,
-pairing, static serving), lint and test tooling, the `web` scaffold and its WebCrypto port of the crypto.
+pairing, static serving), the CLI's `keygen`, `pub` and `sub` on raw keys, lint and test tooling, the `web` scaffold
+and its WebCrypto port of the crypto.
 
 ### API: settle what clients read, before they're written
 
@@ -18,8 +19,9 @@ pairing, static serving), lint and test tooling, the `web` scaffold and its WebC
 - [ ] **C1** `whsp login [--server <url>] [--name <device>]`: prints the pairing URL, polls, opens the bundle, writes
   `~/.config/whsp/session.json` (`0600`). `logout`, `whoami`.
 - [ ] **C2** `whsp topics [list | add <name> | rm <name>] [--keys]` on the synced vault (re-read and retry on `409`).
-- [ ] **C3** `whsp pub [<topic> | --pub <key>]` with `--title`, `--priority`, `--tag`, `--click`, `--action "Label=URL"`, stdin.
-- [ ] **C4** `whsp sub [<topic> | --sec <key>]`: all unmuted vault topics when none is named; `--once`, `--limit`, `--json`.
+- [ ] **C3** `whsp pub <topic>`: publish to a vault topic by name (needs C1, C2). Raw keys (`--pub`) work already.
+- [ ] **C4** `whsp sub [<topic>]`: a vault topic by name, or all unmuted ones when none is named, each line saying which topic
+  (needs C1, C2). Raw keys (`--sec`) work already.
 
 ### Web
 
@@ -31,7 +33,8 @@ pairing, static serving), lint and test tooling, the `web` scaffold and its WebC
 
 ### Release readiness
 
-- [ ] **R1** Link and run the Linux binaries (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host.
+- [ ] **R1** Link and run the Linux binaries (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host,
+  `whsp sub` included (the curl engine's WebSockets have never run).
 - [ ] **R2** `SchemaTest` pinning the tables line for line; migrations from the first release on.
 - [ ] **R3** `scripts/check.sh`: every check in order, stopping at the first failure.
 - [ ] **R4** Who may delete a message: today anyone with the topic id, which a publish key also gives.

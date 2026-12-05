@@ -31,9 +31,9 @@ and API details. What's next is in [PLAN.md](PLAN.md).
 ### Build & Test
 
 ```bash
-# Lint (ktlint, detekt, the web checks, shellcheck) and run the core & server test suites
+# Lint (ktlint, detekt, the web checks, shellcheck) and run the core, server and CLI test suites
 scripts/lint.sh
-./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test
+./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test :cli:macosArm64Test
 
 # Link native Release binaries (macOS arm64)
 ./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
@@ -45,20 +45,17 @@ scripts/lint.sh
 # Terminal 1 — start local relay (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
 ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
 
-# Terminal 2 — generate a topic keypair
-./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe keygen
+# Terminal 2 — make a topic: an env file of its publish and secret keys
+alias whsp=./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe
+whsp keygen > alerts.env
+set -a; . ./alerts.env; set +a
+export WHSP_SERVER=http://127.0.0.1:8080
 
-# Subscribe (holds secret key)
-./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe sub \
-  --server http://127.0.0.1:8080 \
-  --sec "whsp_sec_..."
+# Subscribe: replays what's stored, then waits for more (Ctrl-C to stop)
+whsp sub
 
-# Publish (holds write-only public key)
-./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe pub \
-  --server http://127.0.0.1:8080 \
-  --pub "whsp_pub_..." \
-  --title "Deploy" \
-  "Release v1.0 is live"
+# Terminal 3 (same variables) — publish
+whsp pub --title "Deploy" --tag ci "Release v1.0 is live"
 ```
 
 ### Web App
@@ -79,3 +76,32 @@ npm run build   # static site in web/build
 
 `whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app` and `/app/pair` with
 `200.html`, which boots the app in the browser.
+
+---
+
+## CLI
+
+```text
+whsp keygen                          Make a new topic's keys (an env file on stdout)
+whsp pub --pub <whsp_pub_...> [msg]  Seal and send a notification; no msg reads stdin
+whsp sub --sec <whsp_sec_...>        Print stored messages, then stream new ones
+```
+
+- **Keys:** `--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`. Prefer the variables: a key typed on the command line stays in
+  your shell history. Publishers (CI, cron, servers) need only the publish key, which can send but not read.
+- **Server:** `--server <url>`, else `WHSP_SERVER`, else `https://whsp.dev`.
+- **`pub` options:** `--title`, `--priority` (`1`–`5` or `min` `low` `default` `high` `max`), `--tag` (repeat it or separate with
+  commas), `--click <url>`, `--action "Label=URL"` (up to 3).
+- **`sub` options:** `--once` (stored messages only, then exit), `--limit <n>` (exit after n messages, stored ones included),
+  `--json` (one object per line, with `id`, `topic_id`, `created_at_ms`, `title`, `body`, `priority`, `tags`, `click_url`,
+  `actions`, `sent_at_ms`). Each message is opened on this machine; one the key can't open is skipped with a note on stderr. A
+  dropped connection is retried.
+- **Exit codes:** `0` done, `1` the server refused (its message and error code go to stderr) or couldn't be reached, `2` a usage
+  error.
+
+```bash
+df -h / | whsp pub --priority high --title "Disk"           # the message from stdin
+whsp sub --once --json | jq -r .body                       # the stored messages' bodies
+```
+
+Topic names (`whsp pub alerts`, `whsp sub` across a synced vault) come with `whsp login`; see [PLAN.md](PLAN.md).

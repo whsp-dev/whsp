@@ -1,0 +1,137 @@
+package dev.whsp.cli
+
+import dev.whsp.core.NotificationPayload
+import dev.whsp.core.PublishEnvelope
+import dev.whsp.core.WhspCrypto
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.content.TextContent
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** `pub` then `sub` against a real whsp server, in process. */
+class EndToEndTest {
+    @Test
+    fun `a message published with the publish key opens with the secret key`() = withRelay { http, relay ->
+        val server = relay.url
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val pub = runCli(
+            http, "pub", "--server", server, "--title", "Deploy", "--priority", "high", "--tag", "ci",
+            "--action", "Logs=https://ci.example.com/1", "Release v1.0 is live",
+            env = mapOf(ENV_PUB_KEY to keys.publicKey),
+        )
+        assertEquals(ExitCode.OK, pub.code, pub.err.joinToString("\n"))
+        assertTrue(pub.out.single().startsWith("published "))
+
+        val sub = runCli(http, "sub", "--server", server, "--sec", keys.privateKey, "--once")
+        assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
+        assertEquals(2, sub.out.size)
+        // The time is the relay's (formatted "t<epoch ms>" here), so only its place is checked.
+        assertTrue(Regex("t\\d+  \\[high] Deploy: Release v1\\.0 is live #ci").matches(sub.out[0]), sub.out[0])
+        assertEquals("  [Logs] https://ci.example.com/1", sub.out[1])
+    }
+
+    @Test
+    fun `sub replays what is stored then streams new messages until its limit`() = withRelay { http, relay ->
+        val server = relay.url
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to server)
+        assertEquals(ExitCode.OK, runCli(http, "pub", "stored", env = env).code)
+
+        val console = RecordingConsole()
+        val run = coroutineScope {
+            val sub = async { runCli(http, "sub", "--json", "--limit", "2", env = env, console = console) }
+            // Once the stored message is out, the stream is open: the next one can only arrive live.
+            withTimeout(10_000) { while (console.out.isEmpty()) delay(10) }
+            assertEquals(ExitCode.OK, runCli(http, "pub", "live", env = env).code)
+            withTimeout(10_000) { sub.await() }
+        }
+
+        assertEquals(ExitCode.OK, run.code, run.err.joinToString("\n"))
+        val bodies = run.out.map { Json.parseToJsonElement(it).jsonObject.getValue("body").jsonPrimitive.content }
+        assertEquals(listOf("stored", "live"), bodies)
+    }
+
+    @Test
+    fun `sub reconnects after the server restarts and picks up where it left off`() = withRelay { http, relay ->
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to relay.url)
+        assertEquals(ExitCode.OK, runCli(http, "pub", "before", env = env).code)
+
+        val console = RecordingConsole()
+        val run = coroutineScope {
+            val sub = async { runCli(http, "sub", "--json", "--limit", "2", env = env, console = console, sleep = { delay(20) }) }
+            withTimeout(10_000) { while (console.out.isEmpty()) delay(10) }
+            relay.stop()
+            withTimeout(10_000) { while (console.err.isEmpty()) delay(10) }
+            relay.start()
+            assertEquals(ExitCode.OK, runCli(http, "pub", "after", env = env).code)
+            withTimeout(10_000) { sub.await() }
+        }
+
+        assertEquals(ExitCode.OK, run.code)
+        // The stored message isn't shown twice: the reconnect asks only for what came after it.
+        val bodies = run.out.map { Json.parseToJsonElement(it).jsonObject.getValue("body").jsonPrimitive.content }
+        assertEquals(listOf("before", "after"), bodies)
+        assertTrue(run.err.first().endsWith("; retrying in 1 s"), run.err.first())
+    }
+
+    @Test
+    fun `a message the key cannot open is skipped with a note`() = withRelay { http, relay ->
+        val server = relay.url
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val stranger = WhspCrypto.generateTopicKeyPair()
+        val forged = WhspCrypto.seal(stranger.publicKey, NotificationPayload(body = "forged"))
+        http.post("$server/v1/topics/${keys.topicId}") {
+            setBody(TextContent(cliJson.encodeToString(PublishEnvelope(ciphertext = forged)), ContentType.Application.Json))
+        }
+        runCli(http, "pub", "--server", server, "--pub", keys.publicKey, "real")
+
+        val sub = runCli(http, "sub", "--server", server, "--sec", keys.privateKey, "--once", "--json")
+        assertEquals(ExitCode.OK, sub.code)
+        assertEquals(1, sub.out.size)
+        assertTrue(sub.out.single().contains("\"body\":\"real\""))
+        assertTrue(sub.err.single().contains("doesn't open with this key"), sub.err.joinToString("\n"))
+    }
+
+    @Test
+    fun `stdin is the message when none is given`() = withRelay { http, relay ->
+        val server = relay.url
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to server)
+        assertEquals(ExitCode.OK, runCli(http, "pub", env = env, stdin = "disk 91% full\n").code)
+        val sub = runCli(http, "sub", "--once", env = env)
+        assertTrue(sub.out.single().endsWith("  disk 91% full"), sub.out.single())
+    }
+
+    @Test
+    fun `a server refusal prints its message and code and exits one`() = withRelay { http, relay ->
+        val server = relay.url
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val run = runCli(http, "pub", "--server", server, "--pub", keys.publicKey, stdin = "x".repeat(60_000))
+        assertEquals(ExitCode.REFUSED, run.code)
+        assertEquals(listOf("whsp: Ciphertext exceeds 64 KB limit (payload_too_large)"), run.err)
+    }
+
+    @Test
+    fun `a server that cannot be reached exits one`() = withRelay { http, relay ->
+        val server = relay.url
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val pub = runCli(http, "pub", "--server", "http://relay.invalid", "--pub", keys.publicKey, "hi")
+        assertEquals(ExitCode.REFUSED, pub.code)
+        assertTrue(pub.err.single().startsWith("whsp: can't reach http://relay.invalid: "), pub.err.single())
+
+        val sub = runCli(http, "sub", "--server", "http://relay.invalid", "--sec", keys.privateKey)
+        assertEquals(ExitCode.REFUSED, sub.code)
+        assertTrue(sub.err.single().startsWith("whsp: can't reach http://relay.invalid: "), sub.err.single())
+    }
+}

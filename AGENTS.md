@@ -22,9 +22,10 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 - `scripts/lint.sh` (`--fix` rewrites formatting first): ktlint, detekt, `web` (`npm run check`), shellcheck, and a scan for the
   names in `.git/info/private-names` (local only). The compiler treats warnings as errors.
-- `./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test`. Always `./gradlew`, never a system Gradle.
+- `./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test :cli:macosArm64Test`. Always `./gradlew`, never a system
+  Gradle.
 - Platform code (`expect`/`actual`, `platform.posix`, cinterop) also compiles Linux:
-  `./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64`.
+  `./gradlew :server:compileKotlinLinuxX64 :server:compileKotlinLinuxArm64 :cli:compileKotlinLinuxX64 :cli:compileKotlinLinuxArm64`.
 - Docs-only changes: a diff review, no builds.
 - Review the staged diff: nothing the change doesn't need, regenerated files above all.
 
@@ -63,7 +64,9 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 ## Tests
 
 - `kotlin.test` and Ktor `testApplication`; no mocking library. Pass fakes through constructors (`Clock`, `CaptchaVerifier`).
-  Helpers in `server/src/nativeTest/.../TestSupport.kt` (`withServer`, `testAccount`).
+  Helpers in `server/src/nativeTest/.../TestSupport.kt` (`withServer`, `testAccount`). The CLI's end-to-end tests run the real
+  server on a local port (`withRelay`, `runCli` in `cli/src/nativeTest/.../TestSupport.kt`): the test engine has no WebSockets on
+  Kotlin/Native.
 - Backticked lower-case sentences, no commas (`` `an expired pairing revokes the cli token it never delivered` ``). Kotlin/Native
   rejects `.` `:` `/` `[` `]` `<` `>` in names.
 - Tests leave nothing behind: unique in-memory database names, temp folders deleted in `finally`.
