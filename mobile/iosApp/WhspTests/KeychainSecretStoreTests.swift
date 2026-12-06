@@ -6,6 +6,7 @@ import XCTest
 @MainActor
 final class KeychainSecretStoreTests: XCTestCase {
     private let service = "dev.whsp.test.\(UUID().uuidString)"
+    private let pushService = "dev.whsp.test.push.\(UUID().uuidString)"
     private lazy var store = KeychainSecretStore(service: service)
 
     override func tearDown() async throws {
@@ -48,26 +49,33 @@ final class KeychainSecretStoreTests: XCTestCase {
         let suite = "dev.whsp.test.defaults.\(service)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let pushKeys = KeychainItem(service: pushService, group: KeychainItem.companion.APP_GROUP)
+        defer { pushKeys.delete() }
         try await store.write(secret: bytes([7]))
-        KeychainSecretStore.companion.forgetAfterInstall(defaults: defaults, service: service)
+        pushKeys.write(secret: bytes([6]))
+        KeychainSecretStore.companion.prepare(defaults: defaults, service: service, pushKeys: pushService)
         let forgotten = try await store.read()
         XCTAssertNil(forgotten)
+        XCTAssertNil(pushKeys.read())
         try await store.write(secret: bytes([8]))
-        KeychainSecretStore.companion.forgetAfterInstall(defaults: defaults, service: service)
+        pushKeys.write(secret: bytes([5]))
+        KeychainSecretStore.companion.prepare(defaults: defaults, service: service, pushKeys: pushService)
         let stored = try await read()
         XCTAssertEqual(stored, [8])
+        XCTAssertNotNil(pushKeys.read())
     }
 
     private func read() async throws -> [Int8]? {
         guard let read = try await store.read() else { return nil }
         return (0..<read.size).map { read.get(index: $0) }
     }
+}
 
-    private func bytes(_ values: [Int8]) -> KotlinByteArray {
-        let array = KotlinByteArray(size: Int32(values.count))
-        for (index, value) in values.enumerated() {
-            array.set(index: Int32(index), value: value)
-        }
-        return array
+/// A Kotlin byte array of `values`, as the Kotlin stores take one.
+func bytes(_ values: [Int8]) -> KotlinByteArray {
+    let array = KotlinByteArray(size: Int32(values.count))
+    for (index, value) in values.enumerated() {
+        array.set(index: Int32(index), value: value)
     }
+    return array
 }

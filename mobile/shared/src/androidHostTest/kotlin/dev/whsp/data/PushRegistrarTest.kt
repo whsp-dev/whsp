@@ -1,6 +1,7 @@
 package dev.whsp.data
 
 import dev.whsp.client.ErrorCode
+import dev.whsp.core.WebPushKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -19,10 +21,16 @@ private const val EMAIL = "alice@example.com"
 private const val PASSWORD = "correct horse battery staple"
 
 /** A push service that gives [current] as this install's address and counts unregistrations. */
-private class FakePush(var current: String? = "fcm-1") : PushService {
-    override val platform = "android"
-    override val deviceName = "Pixel 9"
+private class FakePush(
+    var current: String? = "fcm-1",
+    override val platform: String = "android",
+    override val deviceName: String = "Pixel 9",
+    override val apnsEnvironment: String? = null,
+    private val keys: WebPushKeys? = null,
+) : PushService {
     val deletions = MutableStateFlow(0)
+
+    override suspend fun pushKeys(): WebPushKeys? = keys
 
     override suspend fun register(): String? = current
 
@@ -45,7 +53,7 @@ class PushRegistrarTest {
     private val wakeUps = WakeUps()
 
     /** The app starting: the session restored from the keystore (or signed out), and the registrar following it. */
-    private suspend fun CoroutineScope.start(): Pair<AccountSession, PushRegistrar> {
+    private suspend fun CoroutineScope.start(push: PushService = this@PushRegistrarTest.push): Pair<AccountSession, PushRegistrar> {
         val session = AccountSession(server.client, store, preferences, this, iterations = ROUNDS)
         val registrar = PushRegistrar(session, server.client, push, preferences, this, clock, wakeUps)
         session.state.first { it != SessionState.Starting }
@@ -63,6 +71,23 @@ class PushRegistrarTest {
         assertEquals("android", device.second.platform)
         assertEquals("Pixel 9", device.second.name)
         assertEquals(emptyList(), device.second.mutedTopicIds)
+        // An Android phone has no push keys and no APNs environment, and its registration carries neither.
+        assertNull(device.second.pushKeys)
+        assertNull(device.second.apnsEnvironment)
+    }
+
+    @Test
+    fun `an iphone registers with its push keys and its apns environment`() = runTest {
+        val keys = WebPushKeys("public-key", "auth-secret")
+        val iphone = FakePush("0a1b2c", platform = "ios", deviceName = "iPhone", apnsEnvironment = "development", keys = keys)
+        val (session) = backgroundScope.start(iphone)
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        val device = registeredWith("0a1b2c").values.single().second
+        assertEquals("ios", device.platform)
+        assertEquals("iPhone", device.name)
+        assertEquals(keys, device.pushKeys)
+        assertEquals("development", device.apnsEnvironment)
+        assertNull(device.webPushKeys)
     }
 
     @Test

@@ -2,7 +2,7 @@
 # The iPhone app (mobile/iosApp, docs/IOS.md): scripts/ios.sh generate | build | test | device | run
 #   generate  writes mobile/iosApp/Whsp.xcodeproj from project.yml (XcodeGen); the others do it first
 #   build     the Debug app for the simulator, unsigned: what scripts/check.sh runs, and needs no team
-#   test      the app's XCTests (the Keychain store) on a simulator: WHSP_SIMULATOR names one, else the first iPhone
+#   test      the app's XCTests (the Keychain store, and sharing it) on a simulator: WHSP_SIMULATOR names one, else the first iPhone
 #   device    a signed Debug build for a phone, with the team in mobile/iosApp/Local.xcconfig (automatic signing)
 #   run       build, then install and start the app on a booted simulator (or WHSP_SIMULATOR's, booted first)
 # Each build runs Gradle for the Kotlin framework (the project's first build phase). Products go to build/ios.

@@ -43,6 +43,8 @@ val androidSdk: String? =
         }
 if (androidSdk != null && file(androidSdk).isDirectory) {
     include(":mobile:shared")
+    // What the iPhone app's Notification Service Extension links (docs/IOS.md §2.4); mobile/shared's iOS side builds on it.
+    include(":mobile:push")
     include(":mobile:androidApp")
 } else {
     logger.lifecycle("No Android SDK found (ANDROID_HOME, ANDROID_SDK_ROOT or sdk.dir in local.properties): mobile/ is left out.")

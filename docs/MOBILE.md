@@ -36,6 +36,8 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 2. **A push carries no message.** FCM gets a data-only wake-up: no topic, no title, no ciphertext. The app wakes, fetches what's
    new from whsp.dev (S1), decrypts and shows the notifications itself. Google learns only that this phone got something, and when.
    Wake-ups for one account collapse into one (`collapse_key`), so a burst of 50 messages costs one wake-up and one sync.
+   On iOS this can't hold, since a silent push isn't reliable there: an iPhone's push is the web's (a placeholder, a priority and
+   a padded blob only that phone can open), which its Notification Service Extension opens (`docs/IOS.md` §2.4).
 3. **Push priority follows message priority.** Messages of priority 3 and above go as high-priority FCM (it can wake a phone in
    Doze); 1 and 2 as normal priority. Android deprioritises an app whose high-priority pushes don't end in a visible notification,
    so **a device tells the server which topics it has muted** and gets no wake-up for them. That's new metadata on the server (which
@@ -49,11 +51,12 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 6. **Delta sync for both clients (S1).** The server keeps a cursor per account; a client asks for "everything since my cursor" and
    gets new messages and removals, in pages. The web uses it too, with its own ciphertext cache (S4), so a reload or reconnect
    fetches only what changed instead of every stored message. Paging (decision 10) covers the rest of PLAN.md W6.
-7. **iOS runs, without push.** The shared module is also the static framework `WhspShared`, hosted by a SwiftUI app in
+7. **iOS runs, with its half of push.** The shared module is also the static framework `WhspShared`, hosted by a SwiftUI app in
    `mobile/iosApp` (an XcodeGen project; `docs/IOS.md` §1). It signs up and in, syncs live, and has Settings, About, Lock and
-   Delete account, with the Keychain behind `SecretStore`, and its sign-up passes the human check in a `WKWebView`; push and its
-   extension are still to come (`docs/IOS.md` §4, I3 and I4). The checks build it for the simulator and run its tests and
-   `core`'s vectors on one, on macOS.
+   Delete account, with the Keychain behind `SecretStore`, and its sign-up passes the human check in a `WKWebView`. It registers
+   for push with APNs, and its Notification Service Extension, on the slim framework `WhspPush` (`mobile/push`), opens a push on
+   the phone; a push from the server and a check on a phone are still to come (`docs/IOS.md` §4, I3 and I4). The checks build it
+   for the simulator and run its tests, `mobile/push`'s and `core`'s vectors on one, on macOS.
 8. **Minimum Android 8.0 (API 26)**, targeting the newest API installed. App id `dev.whsp.app`.
 9. **Same repository, `mobile/`.** The app builds against `core` directly, a wire change stays one commit across server, web and
    app, and `protocol/test-vectors.json` has one home. Satellite repositories stay for distribution only (the Homebrew tap, the
@@ -118,6 +121,11 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
   constructor; Koin builds them (`dev.whsp.di`) and a route gets its ViewModel with `koinViewModel()`. Platform code (the Android
   Keystore, the database driver, the human check's web view) sits behind a common interface or an `expect`, with its `actual` in
   each platform's source set and its binding in that platform's `platformModule`.
+- **`mobile/push`** is what the iPhone's Notification Service Extension links, as the framework `WhspPush`: `core` and `client`
+  only, never Compose, Koin or SQLDelight, because an extension has little memory. `mobile/shared` exports it too, so what both
+  processes do (the Keychain items, the push keys) is written once. Its logic is common code with fakes for the network
+  (`PushReader`, `PushFetch`); the words the extension shows are in the extension's `Localizable` files, the placeholder's in
+  the app's, and `HardcodedTextTest` reads this module as well.
 - **Navigation**: Navigation 3, one back stack of `AppKey`s (`dev.whsp.ui.app`), each entry with its own saved state and
   ViewModels. A key carries ids only, never a secret or a message's text.
 

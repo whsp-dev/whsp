@@ -1,3 +1,4 @@
 #include "Base.xcconfig"
 
 WHSP_SERVER = $(WHSP_DEBUG_SERVER)
+WHSP_APNS_ENVIRONMENT = development

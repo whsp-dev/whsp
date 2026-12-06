@@ -1,0 +1,2 @@
+/* A notification's text for a message that had expired by the time its push arrived, under its topic's name. */
+"push_expired" = "A message arrived after it had expired.";

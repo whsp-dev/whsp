@@ -70,11 +70,13 @@ ios_vectors() {
     ./gradlew :core:iosSimulatorArm64Test --console=plain
 }
 
-# The iPhone app (mobile/iosApp): mobile/shared compiled for a phone and linked as the simulator's framework, then the app built
-# for the simulator unsigned and its XCTests run there (scripts/ios.sh). No development team is needed. mobile/ is in the Gradle
+# The iPhone app (mobile/iosApp): mobile/shared compiled for a phone and linked as the simulator's framework, mobile/push (what
+# its Notification Service Extension runs) compiled for a phone and tested on a simulator, then the app and the extension built
+# for the simulator unsigned and the XCTests run there (scripts/ios.sh). No development team is needed. mobile/ is in the Gradle
 # build only where an Android SDK is found (settings.gradle.kts), so these need one too.
 ios_app() {
-    ./gradlew :mobile:shared:compileKotlinIosArm64 :mobile:shared:linkDebugFrameworkIosSimulatorArm64 --console=plain &&
+    ./gradlew :mobile:shared:compileKotlinIosArm64 :mobile:shared:linkDebugFrameworkIosSimulatorArm64 \
+        :mobile:push:compileKotlinIosArm64 :mobile:push:iosSimulatorArm64Test --console=plain &&
         scripts/ios.sh build && scripts/ios.sh test
 }
 

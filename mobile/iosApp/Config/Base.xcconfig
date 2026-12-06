@@ -5,5 +5,10 @@
 WHSP_RELEASE_SERVER = https:/$()/whsp.dev
 WHSP_DEBUG_SERVER = $(WHSP_RELEASE_SERVER)
 
+// Which of Apple's two push services a build's device token belongs to (docs/PROTOCOL.md §4, Devices): each configuration sets
+// WHSP_APNS_ENVIRONMENT, which becomes both the app's aps-environment entitlement (Whsp/Whsp.entitlements) and what the app tells
+// the server (WhspApnsEnvironment in Info.plist), so the two can't disagree. A Release build signed for development (run on a
+// phone from Xcode, not TestFlight) gets a development token: build it with WHSP_APNS_ENVIRONMENT=development.
+
 // This machine's own settings, never in git: the development team (Local.xcconfig.example).
 #include? "../Local.xcconfig"

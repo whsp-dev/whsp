@@ -1,3 +1,4 @@
 #include "Base.xcconfig"
 
 WHSP_SERVER = $(WHSP_RELEASE_SERVER)
+WHSP_APNS_ENVIRONMENT = production

@@ -33,6 +33,9 @@ kotlin {
         target.binaries.framework {
             baseName = "WhspShared"
             isStatic = true
+            // The keychain items and notification text the app shares with its extension (mobile/push), under their own names in
+            // Swift: the app's XCTests read them as the extension does.
+            export(project(":mobile:push"))
         }
     }
 
@@ -78,6 +81,7 @@ kotlin {
             implementation(libs.sqldelight.sqlite.driver)
         }
         iosMain.dependencies {
+            api(project(":mobile:push"))
             implementation(libs.sqldelight.native.driver)
         }
         getByName("androidDeviceTest").dependencies {

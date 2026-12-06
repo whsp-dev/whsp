@@ -39,6 +39,8 @@
 	<true/>
 	<key>WhspServer</key>
 	<string>$(WHSP_SERVER)</string>
+	<key>WhspApnsEnvironment</key>
+	<string>$(WHSP_APNS_ENVIRONMENT)</string>
 	<key>WhspBuildId</key>
 	<string>unknown</string>
 </dict>

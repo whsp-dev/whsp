@@ -74,7 +74,15 @@ class PushRegistrar(
         }
         val deviceId = preferences.deviceId ?: AccountClient.newDeviceId().also { preferences.deviceId = it }
         try {
-            api.registerDevice(account.token, deviceId, DeviceRegistration(push.platform, address, push.deviceName.take(NAME_MAX), muted))
+            val registration = DeviceRegistration(
+                push.platform,
+                address,
+                push.deviceName.take(NAME_MAX),
+                muted,
+                pushKeys = push.pushKeys(),
+                apnsEnvironment = push.apnsEnvironment,
+            )
+            api.registerDevice(account.token, deviceId, registration)
             preferences.pushRegisteredFor = purpose
             preferences.pushAddress = address
             preferences.pushRegisteredAtMs = now

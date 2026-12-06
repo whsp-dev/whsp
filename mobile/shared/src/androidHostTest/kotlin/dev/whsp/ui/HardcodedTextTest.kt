@@ -22,7 +22,7 @@ class HardcodedTextTest {
     private companion object {
         // The app's source sets, tests apart, from the shared module's folder (where Gradle runs its tests).
         val roots =
-            listOf(File("src"), File("../androidApp/src"))
+            listOf(File("src"), File("../androidApp/src"), File("../push/src"))
                 .flatMap { it.listFiles().orEmpty().toList() }
                 .filter { it.isDirectory && !it.name.contains("Test") }
 
