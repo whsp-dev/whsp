@@ -26,3 +26,7 @@ web/playwright-report/
 google-services.json
 *firebase-adminsdk*.json
 *fcm-sender*.json
+# Android release signing: the keystore and its passwords stay on the machine that signs, never in git.
+key.properties
+*.jks
+*.keystore
