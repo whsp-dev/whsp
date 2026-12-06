@@ -147,7 +147,8 @@ needed beyond the canvas-coloured launch screen, which covers the wait without a
 - **Configuration.** `AppConfig`'s server, version and build id come from an `.xcconfig` (the server overridable for debug, as
   `-Pwhsp.server` is on Android), read from `Info.plist` and passed to `startWhsp`. The development team id and signing stay out
   of the repository: automatic signing with the team in a git-ignored `Local.xcconfig`, and in CI an App Store Connect API key.
-- **Bundle id** `dev.whsp.app`, as on Android. App Group `group.dev.whsp.app`; keychain access group `$(AppIdentifierPrefix)dev.whsp.shared`.
+- **Bundle id** `dev.whsp.app`, as on Android; the Notification Service Extension's is `dev.whsp.app.notifications`. App Group
+  `group.dev.whsp.app`; keychain access group `$(AppIdentifierPrefix)dev.whsp.shared`.
 - **The debug catalogue**: a second scheme or a debug-only entry, as `CatalogueActivity` is on Android. Optional for v1.
 - **Minimum iOS.** The toolchain's floor is 15.0 (Kotlin 2.4; Compose Multiplatform asks for 14). Proposal: iOS 17, which keeps
   the test matrix small; iOS 16 brings `UIApplication.openNotificationSettingsURLString` and 15 brings interruption levels, both
@@ -254,8 +255,9 @@ needs the password. It does need the vault as last fetched, which the record alr
   returns empty content and nothing shows
   ([Apple: filtering entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering)).
   Without it, every alert push shows *something*. Muted topics are already filtered on the server (`muted_topic_ids`), so the
-  cases left are a message already read on another device and a message deleted before delivery; both would show. Worth asking
-  Apple for the entitlement; plan without it.
+  cases left are what only the phone can see: a message expired or already synced into the app, a topic removed or muted here
+  since, and (on the fetch path) a message deleted before delivery; all would show. Read state stays on each device (MOBILE.md
+  decision 5), so "read elsewhere" isn't one of them. Worth asking Apple for the entitlement; plan without it.
 - **Memory.** Apple's documentation gives no figure, but an Apple engineer puts the NSE's limit at 24 MB, counting code, libraries
   and allocations, and going over is a silent kill, not a crash log
   ([Apple Developer Forums](https://developer.apple.com/forums/thread/807554)). A Kotlin/Native framework with Compose in it has no
@@ -501,8 +503,10 @@ enrolment add calendar time on top.
 the results are in §2.4 (Memory, HTTP/2) and the Risks below.
 
 - Enrolling in the Apple Developer Program isn't needed: the owner's existing paid team signs whsp (§1, The Xcode project), and
-  automatic signing registers `dev.whsp.app` on the first device build. Still to make, for push: an App Group and an APNs key
-  (`.p8`), kept outside the repository like the App Store Connect key.
+  automatic signing registers `dev.whsp.app` on the first device build. For push, the owner has made the APNs key (`.p8`, kept
+  outside the repository like the App Store Connect key) and registered both App IDs by hand: `dev.whsp.app` with Push
+  Notifications and App Groups, and `dev.whsp.app.notifications` with App Groups only, both in the App Group
+  `group.dev.whsp.app`. The filtering entitlement, once Apple grants it, goes on the extension's.
 - **Spike 1, APNs from `whsp-server` on Linux:** a throwaway sender, HTTP/2 through the curl engine, an ES256 provider token, one
   alert push to the sandbox reaching a development build on a phone. Settles the server's biggest unknown.
 - **Spike 2, the extension's memory:** a Notification Service Extension linking a framework built from `core` and `client`,
@@ -546,8 +550,8 @@ the sizes: the spikes first, because either of the first two failing changes the
   phone, and iOS 17 or 18, where the limit may be the 24 MB once reported; check once on the oldest supported phone.
 - **HTTP/2 to APNs from Linux** (spike 1): settled, it works. Not reached in the spike: `ExpiredProviderToken`,
   `TooManyProviderTokenUpdates`, `410 Unregistered` and production APNs, which I3's tests and first release cover.
-- **Every push shows something.** Without the filtering entitlement a message read or deleted elsewhere before delivery still
-  shows on the iPhone.
+- **Every push shows something.** Without the filtering entitlement a message expired, already synced, deleted before delivery,
+  or in a topic removed or muted on the phone since, still shows on the iPhone.
 - **Notification tests need a device.** Push and the extension can't be tested in the simulator end to end with real APNs; a
   manual check per release, as A8 has for FCM.
 - **One more platform's look to keep.** Compose draws the same components, but text metrics and scroll physics differ on iOS,
