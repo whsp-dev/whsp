@@ -15,6 +15,7 @@
 	import { errorMessage } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
 	import { WhspProtocol, type VaultTopic } from '$lib/crypto';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import FormAlert from './FormAlert.svelte';
 
@@ -37,8 +38,6 @@
 	let bodyField = $state<HTMLTextAreaElement | null>(null);
 	let settle: ReturnType<typeof setTimeout> | undefined;
 
-	/** A send usually takes a few milliseconds: "Sending…" stays at least this long, so it reads as a step and not a flicker. */
-	const MIN_SENDING_MS = 450;
 	/** How long the button says "Sent" before it's ready again. */
 	const SENT_MS = 2000;
 
@@ -58,11 +57,12 @@
 		phase = 'sending';
 		error = null;
 		sent = false;
-		const started = performance.now();
 		try {
 			const text = body.trimEnd();
-			await session.publish(id, { title: title.trim() === '' ? null : title.trim(), body: text, priority }, ttl);
-			await new Promise((done) => setTimeout(done, Math.max(0, MIN_SENDING_MS - (performance.now() - started))));
+			// A send usually takes a few milliseconds: "Sending…" stays the app's minimum, so it reads as a step and not a flicker.
+			await atLeast(
+				session.publish(id, { title: title.trim() === '' ? null : title.trim(), body: text, priority }, ttl)
+			);
 			title = '';
 			body = '';
 			sent = true;

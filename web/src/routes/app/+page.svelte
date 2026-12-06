@@ -2,6 +2,7 @@
 	import type { Markup } from '$lib/i18n';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Eye from '@lucide/svelte/icons/eye';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
@@ -30,6 +31,7 @@
 	import { errorMessage } from '$lib/app/messages';
 	import { PageWindow } from '$lib/app/pageWindow';
 	import { dateLocale } from '$lib/i18n';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	// The inbox: messages from every unmuted topic, newest first, as the relay holds them. The layout keeps the connection and the
@@ -77,7 +79,7 @@
 		pushError = null;
 		pushBusy = true;
 		try {
-			await webPush.enable();
+			await atLeast(webPush.enable());
 			askContent = !webPush.content;
 		} catch (caught) {
 			pushError =
@@ -91,7 +93,7 @@
 		pushError = null;
 		pushBusy = true;
 		try {
-			await webPush.setContent(true);
+			await atLeast(webPush.setContent(true));
 			askContent = false;
 		} catch (caught) {
 			pushError =
@@ -240,7 +242,7 @@
 		deleteErrors = new Map([...deleteErrors].filter(([key]) => key !== id));
 		refocus = { id, index: shown.findIndex((m) => m.id === id) };
 		try {
-			await session.deleteMessage(topicId, id);
+			await atLeast(session.deleteMessage(topicId, id));
 		} catch (caught) {
 			if (caught instanceof ApiError && caught.code === 'not_found') {
 				inbox.gone(topicId, id);
@@ -298,7 +300,10 @@
 				{m.inbox_push_prompt()}
 				{#snippet action()}
 					<div class="flex flex-wrap items-center gap-2">
-						<Button size="sm" disabled={pushBusy} onclick={turnOnPush}>{m.account_push_enable()}</Button>
+						<Button size="sm" disabled={pushBusy} onclick={turnOnPush}>
+							{#if pushBusy}<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />{/if}
+							{m.account_push_enable()}
+						</Button>
 						<Button variant="ghost" size="sm" disabled={pushBusy} onclick={putOffPush}>{m.inbox_push_not_now()}</Button>
 					</div>
 				{/snippet}
@@ -309,7 +314,10 @@
 				{m.inbox_push_content_prompt()}
 				{#snippet action()}
 					<div class="flex flex-wrap items-center gap-2">
-						<Button size="sm" disabled={pushBusy} onclick={showContent}>{m.account_push_content_enable()}</Button>
+						<Button size="sm" disabled={pushBusy} onclick={showContent}>
+							{#if pushBusy}<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />{/if}
+							{m.account_push_content_enable()}
+						</Button>
 						<Button variant="ghost" size="sm" disabled={pushBusy} onclick={() => (askContent = false)}>
 							{m.inbox_push_content_keep_private()}
 						</Button>

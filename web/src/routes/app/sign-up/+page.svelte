@@ -21,6 +21,7 @@
 	import { pairingReturn } from '$lib/app/pairingReturn';
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	// Sign up: the keys are made here, the server gets the account's verifiers and the encrypted, empty vault, and the recovery key
@@ -62,7 +63,7 @@
 		if (awaitingCheck) return;
 		busy = m.signup_busy();
 		try {
-			recoveryKey = await session.signUp(email, password, captchaToken);
+			recoveryKey = await atLeast(session.signUp(email, password, captchaToken));
 			password = '';
 			await tick();
 			heading?.focus();

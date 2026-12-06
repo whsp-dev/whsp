@@ -16,6 +16,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { session } from '$lib/app/instance';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import { WhspProtocol } from '$lib/crypto';
 	import { errorMessage, newerVault } from '$lib/app/messages';
@@ -41,7 +42,7 @@
 		error = null;
 		busy = m.topics_adding();
 		try {
-			await session.addTopic(name);
+			await atLeast(session.addTopic(name));
 			name = '';
 		} catch (caught) {
 			error = errorMessage(caught, 'vault');

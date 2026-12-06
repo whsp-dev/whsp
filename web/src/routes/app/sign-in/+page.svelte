@@ -15,6 +15,7 @@
 	import { session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
 	import { pairingReturn } from '$lib/app/pairingReturn';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	// Sign in, or, with the email remembered from an earlier load, unlock: the keys never outlive the tab, so a reload asks for the
@@ -36,7 +37,7 @@
 		error = null;
 		busy = m.signin_busy();
 		try {
-			await session.signIn(locked ? (session.email ?? '') : email, password);
+			await atLeast(session.signIn(locked ? (session.email ?? '') : email, password));
 		} catch (caught) {
 			error = errorMessage(caught, 'sign-in');
 			password = '';

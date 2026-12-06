@@ -20,6 +20,7 @@
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
 	import type { RecoveryTicket } from '$lib/app/session.svelte';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	// Recovery in three steps: the recovery key opens the vault here; a new password and a new recovery key replace the old ones on
@@ -55,7 +56,7 @@
 		error = null;
 		busy = m.recover_busy_key();
 		try {
-			ticket = await session.startRecovery(email, recoveryKey);
+			ticket = await atLeast(session.startRecovery(email, recoveryKey));
 			recoveryKey = '';
 			await go('password');
 		} catch (caught) {
@@ -75,7 +76,7 @@
 		}
 		busy = m.recover_busy_password();
 		try {
-			newRecoveryKey = await session.finishRecovery(ticket, password);
+			newRecoveryKey = await atLeast(session.finishRecovery(ticket, password));
 			ticket.vaultDataKey.fill(0);
 			ticket = null;
 			password = '';

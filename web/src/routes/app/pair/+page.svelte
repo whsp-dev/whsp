@@ -22,6 +22,7 @@
 		pairLinkSuffix,
 		PairingKeyMismatchError
 	} from '$lib/app/pairing';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	/** The command that printed the link, as the page names it. */
@@ -107,7 +108,7 @@
 		error = null;
 		busy = m.pair_busy();
 		try {
-			await session.approvePairing(code, cliPublicKey);
+			await atLeast(session.approvePairing(code, cliPublicKey));
 			await show({ kind: 'approved', lookup });
 		} catch (caught) {
 			const next = settle(caught);

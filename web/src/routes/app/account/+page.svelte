@@ -17,6 +17,7 @@
 	import { session, webPush } from '$lib/app/instance';
 	import { PushUnavailableError } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	// The signed-in account: notifications in this browser, and deleting the account: the password again (its key proves it to the server, which never sees it), then
@@ -46,7 +47,7 @@
 		pushBusyAt = at;
 		pushBusy = busyMessage;
 		try {
-			await change();
+			await atLeast(change());
 		} catch (caught) {
 			pushError =
 				caught instanceof PushUnavailableError ? m.account_push_failed() : errorMessage(caught, 'notifications');
@@ -60,7 +61,7 @@
 		error = null;
 		busy = m.account_busy();
 		try {
-			await session.deleteAccount(password);
+			await atLeast(session.deleteAccount(password));
 		} catch (caught) {
 			error = errorMessage(caught, 'delete-account');
 			password = '';

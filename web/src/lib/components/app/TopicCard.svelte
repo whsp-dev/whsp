@@ -4,6 +4,7 @@
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Send from '@lucide/svelte/icons/send';
 	import Terminal from '@lucide/svelte/icons/terminal';
@@ -20,6 +21,7 @@
 	import type { Session } from '$lib/app/session.svelte';
 	import type { VaultTopic } from '$lib/crypto';
 	import { dateLocale } from '$lib/i18n';
+	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import CopyButton from './CopyButton.svelte';
 	import FormAlert from './FormAlert.svelte';
@@ -35,7 +37,9 @@
 	let revealed = $state(false);
 	let sendWay = $state<'terminal' | 'browser'>('terminal');
 	let confirming = $state(false);
-	let busy = $state(false);
+	/** The action saving now, if any: its button shows a spinner and the others wait. */
+	let working = $state<'rename' | 'mute' | 'delete' | null>(null);
+	const busy = $derived(working !== null);
 	let error = $state<string | null>(null);
 	let renameButton = $state<HTMLButtonElement | null>(null);
 	let renameInput = $state<HTMLInputElement | null>(null);
@@ -70,44 +74,46 @@
 
 	async function rename(event: SubmitEvent) {
 		event.preventDefault();
-		busy = true;
+		working = 'rename';
 		error = null;
 		try {
-			await session.renameTopic(topic.topic_id, newName);
+			await atLeast(session.renameTopic(topic.topic_id, newName));
 			await stopRename();
 		} catch (caught) {
 			error = errorMessage(caught, 'vault');
 		} finally {
-			busy = false;
+			working = null;
 		}
 	}
 
 	async function toggleMuted() {
 		// The button stays enabled while it saves, so a keyboard press keeps its focus; a press meanwhile does nothing.
 		if (busy) return;
-		busy = true;
+		working = 'mute';
 		error = null;
 		try {
+			// No minimum here: the bell itself flips as soon as it's saved, which is the feedback, and a quick second press
+			// (muting by mistake, then unmuting) must not be ignored while a spinner shows.
 			await session.setTopicMuted(topic.topic_id, !topic.muted);
 		} catch (caught) {
 			error = errorMessage(caught, 'vault');
 		} finally {
-			busy = false;
+			working = null;
 		}
 	}
 
 	async function remove() {
-		busy = true;
+		working = 'delete';
 		error = null;
 		try {
-			await session.deleteTopic(topic.topic_id);
+			await atLeast(session.deleteTopic(topic.topic_id));
 			confirming = false;
 			ondeleted();
 		} catch (caught) {
 			confirming = false;
 			error = errorMessage(caught, 'vault');
 		} finally {
-			busy = false;
+			working = null;
 		}
 	}
 </script>
@@ -129,7 +135,14 @@
 					class="max-w-xs flex-1"
 					onkeydown={cancelOnEscape}
 				/>
-				<Button type="submit" disabled={busy}>{m.topic_rename_save()}</Button>
+				<Button type="submit" disabled={busy}>
+					{#if working === 'rename'}<LoaderCircle
+							class="motion-safe:animate-spin"
+							strokeWidth={1.5}
+							aria-hidden="true"
+						/>{/if}
+					{m.topic_rename_save()}
+				</Button>
 				<Button variant="ghost" onclick={stopRename}>{m.topic_rename_cancel()}</Button>
 			</form>
 		{:else}
@@ -206,8 +219,13 @@
 						aria-label={m.topic_delete_button_label({ name: topic.name })}
 						title={m.topic_delete_hint()}
 						class="hover:text-danger"
+						aria-busy={working === 'delete'}
 					>
-						<Trash strokeWidth={1.5} aria-hidden="true" />
+						{#if working === 'delete'}
+							<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+						{:else}
+							<Trash strokeWidth={1.5} aria-hidden="true" />
+						{/if}
 					</Button>
 					<AlertDialog.Content>
 						<AlertDialog.Title class="text-sm font-semibold">
