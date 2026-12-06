@@ -15,6 +15,7 @@ import dev.whsp.ui.about.AboutUiState
 import dev.whsp.ui.account.DeleteAccountScreen
 import dev.whsp.ui.account.DeleteAccountUiState
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.inbox.NotificationAsk
 import dev.whsp.ui.recovery.CONFIRM_CHARS
 import dev.whsp.ui.recovery.RecoveryKeyScreen
 import dev.whsp.ui.recovery.RecoveryKeyUiState
@@ -61,6 +62,8 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     },
     "inbox" to { Inbox(inboxList) },
     "inbox-empty" to { Inbox(inboxEmpty) },
+    "inbox-notifications" to { Inbox(inboxList, NotificationAsk.Ask) },
+    "inbox-notifications-settings" to { Inbox(inboxEmpty, NotificationAsk.Settings) },
     "inbox-no-topics" to { Inbox(inboxNoTopics) },
     "inbox-search" to { Inbox(inboxSearch) },
     "message" to { Message(messageOpen) },

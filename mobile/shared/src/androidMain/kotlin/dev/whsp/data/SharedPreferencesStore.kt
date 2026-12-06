@@ -15,9 +15,19 @@ class SharedPreferencesStore(context: Context) : Preferences {
         get() = ThemeChoice.entries.firstOrNull { it.name == prefs.getString(THEME, null) } ?: ThemeChoice.System
         set(value) = prefs.edit().putString(THEME, value.name).apply()
 
+    override var notificationsAsked: Boolean
+        get() = prefs.getBoolean(NOTIFICATIONS_ASKED, false)
+        set(value) = prefs.edit().putBoolean(NOTIFICATIONS_ASKED, value).apply()
+
+    override var notificationsCardHidden: Boolean
+        get() = prefs.getBoolean(NOTIFICATIONS_CARD_HIDDEN, false)
+        set(value) = prefs.edit().putBoolean(NOTIFICATIONS_CARD_HIDDEN, value).apply()
+
     private companion object {
         const val FILE = "whsp"
         const val EMAIL = "email"
         const val THEME = "theme"
+        const val NOTIFICATIONS_ASKED = "notifications_asked"
+        const val NOTIFICATIONS_CARD_HIDDEN = "notifications_card_hidden"
     }
 }

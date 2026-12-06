@@ -3,10 +3,16 @@ package dev.whsp.data
 import dev.whsp.ui.theme.ThemeChoice
 
 /**
- * What the app remembers that isn't secret, in the platform's ordinary preferences: the email a locked account opens with, and the
- * theme picked on this phone. Never a key or a token: those go in the [SecretStore].
+ * What the app remembers that isn't secret, in the platform's ordinary preferences: the email a locked account opens with, the
+ * theme picked on this phone, and how far asking for notifications has gone. Never a key or a token: those go in the [SecretStore].
  */
 interface Preferences {
     var email: String?
     var theme: ThemeChoice
+
+    /** The system has been asked to let the app post notifications (it asks once by itself). */
+    var notificationsAsked: Boolean
+
+    /** "Not now" on the inbox's notifications card: it isn't shown again. */
+    var notificationsCardHidden: Boolean
 }

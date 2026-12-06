@@ -12,6 +12,8 @@ detekt = "2.0.0-alpha.6"
 agp = "9.5.3"
 composeMultiplatform = "1.13.0"
 composeUnstyled = "1.49.1"
+# Runtime permissions on Android and iOS, one module per permission (only notifications here).
+calf = "0.14.0"
 # JetBrains' multiplatform builds of androidx lifecycle: ViewModel, SavedStateHandle and collectAsStateWithLifecycle.
 lifecycle = "2.11.0"
 androidxActivity = "1.13.0"
@@ -68,6 +70,7 @@ compose-components-resources = { module = "org.jetbrains.compose.components:comp
 compose-ui-test-junit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "composeMultiplatform" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidxCompose" }
 compose-unstyled = { module = "com.composables:compose-unstyled", version.ref = "composeUnstyled" }
+calf-permissions-notifications = { module = "com.mohamedrejeb.calf:calf-permissions-notifications", version.ref = "calf" }
 lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-savedstate = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

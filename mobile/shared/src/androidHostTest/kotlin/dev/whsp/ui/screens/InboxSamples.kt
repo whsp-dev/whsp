@@ -12,6 +12,7 @@ import dev.whsp.ui.inbox.InboxRow
 import dev.whsp.ui.inbox.InboxScreen
 import dev.whsp.ui.inbox.InboxTopic
 import dev.whsp.ui.inbox.InboxUiState
+import dev.whsp.ui.inbox.NotificationAsk
 import dev.whsp.ui.inbox.SearchProgress
 import dev.whsp.ui.inbox.SearchState
 import dev.whsp.ui.message.MessageScreen
@@ -67,7 +68,7 @@ internal val messageOpen = MessageUiState(message = deploy.copy(read = true), to
 internal val messageGone = MessageUiState(gone = true)
 
 @Composable
-internal fun Inbox(state: InboxUiState) = InboxScreen(
+internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null) = InboxScreen(
     uiState = state,
     search = rememberTextFieldState(state.query),
     nowMs = NOW,
@@ -81,6 +82,7 @@ internal fun Inbox(state: InboxUiState) = InboxScreen(
     onStopSearch = {},
     onResumeSearch = {},
     onOpenTopics = {},
+    notificationAsk = notificationAsk,
 )
 
 @Composable

@@ -38,6 +38,7 @@ kotlin {
             api(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.unstyled)
+            implementation(libs.calf.permissions.notifications)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.viewmodel.savedstate)
             implementation(libs.lifecycle.runtime.compose)

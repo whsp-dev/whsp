@@ -175,8 +175,12 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   states open it. No pull to refresh: the socket replays everything missed each time the app comes back.
 - **A5** Send and topics: the send screen, topics with add, rename, mute (which also updates S2's `muted_topic_ids`), delete and the
   publish-key snippet.
-- **A6** Push: FCM registration (S2), the wake-up handler running S1 and posting notifications by priority channel, the
-  notification permission asked for after sign-in (Android 13 and later), a tap opening the message.
+- **A6** Push: FCM registration (S2), the wake-up handler running S1 and posting notifications by priority channel, a tap
+  opening the message. The permission part is done: the inbox asks the system the first time it opens after sign-in (Android 13
+  and later; iOS too), through Calf's permissions (`ui/inbox/NotificationPrompt.kt`, chosen over moko-permissions, which has had
+  no release since 2025). After a refusal a card on the inbox says what notifications are for and that the server never reads
+  them, asking again while the system still will and then opening the system's settings for the app; "Not now" hides it for
+  good, and Settings' notifications row stays the way back.
 - **A7** is done: Settings as ordinary rows (`navigation/SettingRow.kt`): the Server row (the server's host, opening a "coming
   soon" sheet), notifications (on or off, opening the system's settings for the app until A6 adds the channels), the theme
   (System, Light, Dark, kept in the app's preferences), Lock, Sign out and **Delete account** (the password again, then

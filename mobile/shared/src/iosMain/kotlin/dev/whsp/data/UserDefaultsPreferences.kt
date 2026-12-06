@@ -15,8 +15,18 @@ class UserDefaultsPreferences : Preferences {
         get() = ThemeChoice.entries.firstOrNull { it.name == defaults.stringForKey(THEME) } ?: ThemeChoice.System
         set(value) = defaults.setObject(value.name, THEME)
 
+    override var notificationsAsked: Boolean
+        get() = defaults.boolForKey(NOTIFICATIONS_ASKED)
+        set(value) = defaults.setBool(value, NOTIFICATIONS_ASKED)
+
+    override var notificationsCardHidden: Boolean
+        get() = defaults.boolForKey(NOTIFICATIONS_CARD_HIDDEN)
+        set(value) = defaults.setBool(value, NOTIFICATIONS_CARD_HIDDEN)
+
     private companion object {
         const val EMAIL = "whsp.email"
         const val THEME = "whsp.theme"
+        const val NOTIFICATIONS_ASKED = "whsp.notifications_asked"
+        const val NOTIFICATIONS_CARD_HIDDEN = "whsp.notifications_card_hidden"
     }
 }

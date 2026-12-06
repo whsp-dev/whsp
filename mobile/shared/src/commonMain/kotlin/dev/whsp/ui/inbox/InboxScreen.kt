@@ -92,6 +92,9 @@ fun InboxScreen(
     onResumeSearch: () -> Unit,
     onOpenTopics: () -> Unit,
     modifier: Modifier = Modifier,
+    notificationAsk: NotificationAsk? = null,
+    onTurnOnNotifications: () -> Unit = {},
+    onNotNow: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
 ) {
     val rowIndex = uiState.rows.withIndex().associate { (index, row) -> row.id to index }
@@ -122,6 +125,7 @@ fun InboxScreen(
             }
         }
         item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title)) }
+        notificationAsk?.let { ask -> item(key = NOTIFICATIONS) { NotificationCard(ask, onTurnOnNotifications, onNotNow) } }
         when (uiState.empty) {
             InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
             else -> messages(uiState, search, nowMs, onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics)
@@ -252,6 +256,7 @@ private fun ListFooter(uiState: InboxUiState, onLoadOlder: () -> Unit) {
 
 private const val TOP = "top"
 private const val HEADING = "heading"
+private const val NOTIFICATIONS = "notifications"
 private const val SEARCH = "search"
 private const val FILTERS = "filters"
 private const val COUNT = "count"

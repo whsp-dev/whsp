@@ -142,4 +142,9 @@ class MemorySecretStore(var bytes: ByteArray? = null) : SecretStore {
     }
 }
 
-class MemoryPreferences(override var email: String? = null, override var theme: ThemeChoice = ThemeChoice.System) : Preferences
+class MemoryPreferences(
+    override var email: String? = null,
+    override var theme: ThemeChoice = ThemeChoice.System,
+    override var notificationsAsked: Boolean = false,
+    override var notificationsCardHidden: Boolean = false,
+) : Preferences

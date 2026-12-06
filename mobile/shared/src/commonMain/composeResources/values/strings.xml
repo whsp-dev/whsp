@@ -282,6 +282,12 @@
     <string name="message_mark_read">Mark read</string>
     <string name="message_gone_title">This message is gone.</string>
     <string name="message_gone_body">Its sender’s time for it ran out, or it was deleted, here or on another device.</string>
+    <string name="notifications_card_label">notifications</string>
+    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this phone: the server never sees what they say.</string>
+    <string name="notifications_card_settings">Notifications are off for whsp. Turn them on in your phone’s settings to hear about messages while the app is closed.</string>
+    <string name="notifications_turn_on">Turn on notifications</string>
+    <string name="notifications_open_settings">Open settings</string>
+    <string name="notifications_not_now">Not now</string>
     <string name="inbox_title">Inbox</string>
     <string name="inbox_search_label">Search messages</string>
     <string name="inbox_search_hint">Words, or %1$s. Searched here on your phone: the server can’t read them.</string>

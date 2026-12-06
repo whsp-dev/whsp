@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.whsp.data.AppConfig
+import dev.whsp.data.AppSettings
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
@@ -22,12 +23,14 @@ fun InboxRoute(
     modifier: Modifier = Modifier,
     viewModel: InboxViewModel = koinViewModel(),
     config: AppConfig = koinInject(),
+    settings: AppSettings = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val search = rememberTextFieldState(uiState.query)
     LaunchedEffect(search) { snapshotFlow { search.text.toString() }.collect(viewModel::onQuery) }
     val uri = LocalUriHandler.current
     val now = remember { Clock.System.now().toEpochMilliseconds() }
+    val notifications = rememberNotificationPrompt(settings)
     InboxScreen(
         uiState = uiState,
         search = search,
@@ -43,6 +46,9 @@ fun InboxRoute(
         onResumeSearch = viewModel::onResumeSearch,
         onOpenTopics = { uri.openUri(config.server.http + TOPICS_PATH) },
         modifier = modifier,
+        notificationAsk = notifications.ask,
+        onTurnOnNotifications = notifications::turnOn,
+        onNotNow = settings::hideNotificationsCard,
     )
 }
 
