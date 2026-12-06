@@ -34,12 +34,21 @@
 	const login = $derived(loginCommand(page.url.origin));
 </script>
 
-{#snippet line(command: string, label: string)}
+<!-- Every line is the box's full width, so they line up; a topic's count sits inside its line, before the copy button. -->
+{#snippet line(command: string, label: string, count?: string)}
 	<div class="flex min-w-0 flex-1 items-stretch border border-hairline bg-subtle">
 		<code class="min-w-0 flex-1 px-3 py-1.5 break-all text-fg">
 			<span class="text-phosphor" aria-hidden="true">$</span>
 			{command}
 		</code>
+		{#if count !== undefined}
+			<span
+				class="shrink-0 self-center px-3 whitespace-nowrap text-fg-muted tabular-nums"
+				data-testid="cli-topic-count"
+			>
+				{count}
+			</span>
+		{/if}
 		<CopyButton value={command} {label} attached />
 	</div>
 {/snippet}
@@ -64,14 +73,15 @@
 				{#each topics as topic (topic.topic_id)}
 					{@const command = `whsp sub ${shellWord(topic.name)}`}
 					<li
-						class="flex flex-wrap items-center gap-x-3 gap-y-1 transition-opacity data-[dim=true]:opacity-60"
+						class="flex transition-opacity data-[dim=true]:opacity-60"
 						data-dim={chosen !== 'all' && chosen !== topic.topic_id}
 						data-testid="cli-topic"
 					>
-						{@render line(command, m.cli_copy_topic({ command: 'whsp sub', name: topic.name }))}
-						<span class="w-24 shrink-0 text-fg-muted tabular-nums" data-testid="cli-topic-count">
-							{loadedCount(counts.get(topic.topic_id) ?? 0, partial)}
-						</span>
+						{@render line(
+							command,
+							m.cli_copy_topic({ command: 'whsp sub', name: topic.name }),
+							loadedCount(counts.get(topic.topic_id) ?? 0, partial)
+						)}
 					</li>
 				{/each}
 			</ul>
