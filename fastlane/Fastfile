@@ -14,6 +14,8 @@ FRAMED = File.join(ROOT, "mobile/store/framed/play")
 # Closed testing (Play's default closed track is called alpha). supply also ties a listing upload to a release on it, though Play
 # doesn't: until play_closed has put a build there, play_check and play_listing stop at "Could not find release for version code".
 TRACK = "alpha"
+# The release's name in the Play Console: the app's version name, or Play keeps the name an earlier draft had.
+VERSION_NAME = File.read(File.join(ROOT, "mobile/androidApp/build.gradle.kts"))[/versionName = "([^"]+)"/, 1]
 
 # One more than the highest version code Play has ever been given: it refuses a used one, even a discarded draft's.
 def next_version_code
@@ -69,6 +71,7 @@ platform :android do
     upload_to_play_store(
       aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
       track: TRACK,
+      version_name: VERSION_NAME,
       # A draft goes nowhere until it's reviewed and sent from the Play Console; an app that was never published takes only drafts.
       release_status: "draft",
       skip_upload_apk: true,
