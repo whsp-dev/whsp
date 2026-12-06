@@ -25,6 +25,7 @@
   <a href="https://whsp.dev/app">Web app</a> ·
   <a href="#get-whsp">Get whsp</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#hosted-at-whspdev">Free hosted service</a> ·
   <a href="#cli">CLI</a> ·
   <a href="#self-hosting-on-linux-systemd">Self-hosting</a> ·
   <a href="https://whsp.dev">whsp.dev</a>
@@ -123,8 +124,29 @@ Two minutes: an account, then the CLI on the machines that send. You read on you
 
 There's no Windows CLI: use the web app in your browser, or run the Linux CLI inside WSL.
 
+## Hosted at whsp.dev
+
+You don't need to run anything. [whsp.dev](https://whsp.dev) is the hosted whsp, it's what the apps and the CLI use unless you
+point them elsewhere, and it's free: no card needed.
+
+| Free on whsp.dev | |
+| --- | --- |
+| Price | €0 |
+| Topics | 5 |
+| Messages a day | 250 |
+| Messages kept for up to | 24 hours |
+| Devices with notifications | 3 |
+
+Every feature is included, and that's enough for a home lab or a handful of servers. The hosted service can't read your
+messages any more than a server of your own could: they are sealed on the machine that sends them, stored only as ciphertext
+and opened only on your devices. We run the server, keep it updated and back it up, so there's nothing for you to look after.
+
+[Make an account](https://whsp.dev/app) and follow the [quick start](#quick-start). Prefer to run it yourself? See
+[Self-hosting](#self-hosting-on-linux-systemd): the same binary, with your own limits, for personal and other noncommercial use.
+
 ## Contents
 
+- [Hosted at whsp.dev](#hosted-at-whspdev): the free hosted service and its limits
 - [CLI](#cli): install, commands, keys, options, the bridge
 - [Self-hosting on Linux (systemd)](#self-hosting-on-linux-systemd)
 - [Development](#development): [repository layout](#repository-layout), [build and test](#build-and-test),
@@ -241,7 +263,9 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
 
 ## Self-hosting on Linux (systemd)
 
-Run your own relay with the same binary that serves whsp.dev, for personal and other noncommercial use (see [Licence](#licence)).
+Most people don't need this: [whsp.dev](#hosted-at-whspdev) is free and can't read your messages either. If you like running
+your own, run a relay with the same binary that serves whsp.dev, for personal and other noncommercial use (see
+[Licence](#licence)).
 
 `deploy/` installs `whsp-server` and the web app as a hardened systemd service on a Linux machine (Debian 13 / Raspberry Pi OS,
 glibc, `libsqlite3` 3.40 or newer). From a clean `main` on a Mac:
