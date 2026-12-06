@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: message detail</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-subtle: #5c7062;
+  --border-hairline: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --danger: #ef4444; --prio-1: #5c7062; --prio-2: #8ca192; --prio-3: #22d045; --prio-4: #f59e0b; --prio-5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-subtle: #637869;
+  --border-hairline: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --danger: #b91c1c; --prio-1: #637869; --prio-2: #3f5245; --prio-3: #0b5e26; --prio-4: #b45309; --prio-5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro { max-width: 1560px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.intro b { font-family: var(--mono); }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+
+/* A 360 x 800 dp phone. */
+.phone { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); }
+.current { width: 360px; height: 800px; display: block; }
+
+/* ScreenColumn: 16 dp gutter, 24 dp between parts. */
+.screen { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; margin: -6px -10px -6px -10px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+
+.head { display: flex; flex-direction: column; gap: 12px; }
+.meta { display: flex; align-items: center; gap: 12px; font-size: 12px; line-height: 16px; }
+.meta .time { margin-left: auto; color: var(--fg-muted); }
+.tag { border: 1px solid var(--border-hairline); padding: 2px 6px; font-size: 12px; line-height: 16px; color: var(--fg-primary); }
+.tag.label { background: var(--bg-elevated); color: var(--fg-muted); }
+.prio { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); }
+.prio svg { width: 14px; height: 14px; }
+.prio.p4 svg { color: var(--prio-4); } .prio.p5 svg { color: var(--prio-5); }
+
+/* PageHeading: mono text-2xl semibold tracking-tight, the block cursor after the last word. */
+h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+h1 .cursor { display: inline-block; width: .5em; height: 1.1em; background: var(--accent); vertical-align: -0.2em; margin-left: .15em; }
+
+/* The body: prose (Inter text-sm leading-relaxed), in the primary colour since it's the content. */
+.body { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-primary); white-space: pre-line; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.links { display: grid; gap: 12px; }
+.link { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; line-height: 20px; }
+.link span { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 4px; }
+.btn { height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500; letter-spacing: .025em; }
+.btn.outline { border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); }
+
+/* The footer: a dashed hairline, then where this was opened, in caption. */
+.foot { border-top: 1px dashed var(--border-hairline); padding-top: 16px; display: grid; gap: 8px; font-size: 12px; line-height: 16px; color: var(--fg-subtle); }
+.foot div { display: flex; gap: 8px; align-items: flex-start; }
+.foot svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.foot dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
+.foot dt { color: var(--fg-subtle); } .foot dd { color: var(--fg-muted); }
+
+/* Cursor by priority: the heading's block takes the priority's colour (default stays phosphor). */
+h2 { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 40px 0 6px; }
+.note { font-family: var(--sans); font-size: 14px; line-height: 1.6; max-width: 1200px; margin-bottom: 14px; }
+.crop { width: 360px; padding: 16px 16px 20px; background: var(--bg-canvas); color: var(--fg-primary); }
+.crop .head { min-height: 92px; }
+.prio.p1 svg, .prio.p1.word { color: var(--prio-1); } .prio.p2 svg, .prio.p2.word { color: var(--prio-2); }
+.prio.word.p4 { color: var(--prio-4); } .prio.word.p5 { color: var(--prio-5); }
+.c1 .cursor { background: var(--prio-1); } .c2 .cursor { background: var(--prio-2); } .c3 .cursor { background: var(--prio-3); }
+.c4 .cursor { background: var(--prio-4); } .c5 .cursor { background: var(--prio-5); }
+</style>
+</head>
+<body>
+
+<p class="intro">
+  <b>Mock: the message detail screen.</b> Left: today's screen (the Roborazzi screenshot). Right: the proposal, built only from
+  existing pieces: <b>BackBar</b> with Delete moved up as an icon button, the <b>Tag</b> and <b>PriorityLabel</b> as a meta line,
+  <b>PageHeading</b> with the message's title, the body as prose on the page instead of in a card, the label <b>Tag</b>s,
+  <b>MessageLinks</b> with the action as a full-width outline <b>Button</b>, and the full date in the meta line, and a dashed-hairline footer saying where it was opened.
+  The last phone shows a message with no title: its body becomes the heading when it's short.
+</p>
+
+<div class="row">
+  <figure>
+    <figcaption>Now (dark)</figcaption>
+    <img class="current" src="../../mobile/shared/src/androidHostTest/screenshots/screens/message-dark.png" alt="">
+  </figure>
+
+  <figure>
+    <figcaption>Proposed (dark)</figcaption>
+    <div class="phone" data-theme="dark"><div class="screen">
+      <div class="topbar">
+        <span class="icon-btn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span>
+        <span class="icon-btn" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>
+      </div>
+      <div class="head">
+        <div class="meta">
+          <span class="tag">ci</span>
+          <span class="prio p4"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>high</span>
+          <span class="time">Dec 6, 2026, 11:40 AM</span>
+        </div>
+        <h1>Deploy failed<span class="cursor"></span></h1>
+      </div>
+      <p class="body">main: 3 tests failed in auth/session. The previous release is still serving.</p>
+      <div class="tags"><span class="tag label">#deploy</span><span class="tag label">#ci</span></div>
+      <div class="links">
+        <span class="link"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>https://example.com/ci/runs/812</span></span>
+        <span class="btn outline"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Open run</span>
+      </div>
+      <div class="foot">
+        
+        <div><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Opened on this device. The server holds only the sealed copy.</div>
+      </div>
+    </div></div>
+  </figure>
+
+  <figure>
+    <figcaption>Proposed (light)</figcaption>
+    <div class="phone" data-theme="light"><div class="screen">
+      <div class="topbar">
+        <span class="icon-btn"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span>
+        <span class="icon-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>
+      </div>
+      <div class="head">
+        <div class="meta">
+          <span class="tag">ci</span>
+          <span class="prio p4"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>high</span>
+          <span class="time">Dec 6, 2026, 11:40 AM</span>
+        </div>
+        <h1>Deploy failed<span class="cursor"></span></h1>
+      </div>
+      <p class="body">main: 3 tests failed in auth/session. The previous release is still serving.</p>
+      <div class="tags"><span class="tag label">#deploy</span><span class="tag label">#ci</span></div>
+      <div class="links">
+        <span class="link"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>https://example.com/ci/runs/812</span></span>
+        <span class="btn outline"><svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Open run</span>
+      </div>
+      <div class="foot">
+        
+        <div><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Opened on this device. The server holds only the sealed copy.</div>
+      </div>
+    </div></div>
+  </figure>
+
+  <figure>
+    <figcaption>Proposed: no title, max</figcaption>
+    <div class="phone" data-theme="dark"><div class="screen">
+      <div class="topbar">
+        <span class="icon-btn"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span>
+        <span class="icon-btn"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>
+      </div>
+      <div class="head">
+        <div class="meta">
+          <span class="tag">nas</span>
+          <span class="prio p5"><svg viewBox="0 0 24 24"><path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/></svg>max</span>
+          <span class="time">Dec 5, 2026, 11:00 PM</span>
+        </div>
+        <h1>Disk /dev/sda1 is 97% full<span class="cursor"></span></h1>
+      </div>
+      <div class="foot">
+        
+        <div><svg viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Opened on this device. The server holds only the sealed copy.</div>
+      </div>
+    </div></div>
+  </figure>
+</div>
+
+<h2>Cursor by priority</h2>
+<p class="note">The heading's block takes the message's priority colour, from the same tokens as the inbox's priority rule: grey for
+min and low, phosphor for the default (the brand, unchanged), amber for high, red for max. The words still say the priority, so
+colour is never the only signal. A: only the cursor and the chevrons are coloured. B: the priority's word too.</p>
+<div id="strips"></div>
+<script>
+const icons = {1:'<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>', 2:'<path d="m6 9 6 6 6-6"/>', 4:'<path d="m18 15-6-6-6 6"/>', 5:'<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>'};
+const names = {1:'min',2:'low',4:'high',5:'max'};
+const msgs = [[1,'cache','Cache warmed','4:00 AM'],[2,'reports','Nightly report ready','6:15 AM'],[3,'backups','Backup finished','9:40 AM'],[4,'ci','Deploy failed','11:40 AM'],[5,'nas','Disk /dev/sda1 is 97% full','11:00 PM']];
+const strips = [['A: cursor, dark','dark',false],['A: cursor, light','light',false],['B: cursor and word, dark','dark',true],['B: cursor and word, light','light',true]];
+const root = document.getElementById('strips');
+for (const [label, theme, word] of strips) {
+  const fig = document.createElement('figure'); fig.style.marginBottom = '20px';
+  const cap = document.createElement('figcaption'); cap.textContent = label; fig.append(cap);
+  const row = document.createElement('div'); row.className = 'row'; row.style.gap = '12px';
+  for (const [p, topic, title, time] of msgs) {
+    const prio = p === 3 ? '' : `<span class="prio p${p}${word ? ' word' : ''}"><svg viewBox="0 0 24 24">${icons[p]}</svg>${names[p]}</span>`;
+    const crop = document.createElement('div'); crop.className = `crop c${p}`; crop.dataset.theme = theme;
+    crop.innerHTML = `<div class="head"><div class="meta"><span class="tag">${topic}</span>${prio}<span class="time">Dec 6, 2026, ${time}</span></div><h1>${title}<span class="cursor"></span></h1></div>`;
+    row.append(crop);
+  }
+  fig.append(row); root.append(fig);
+}
+</script>
+</body>
+</html>

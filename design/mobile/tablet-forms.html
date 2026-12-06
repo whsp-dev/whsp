@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: sign-in, settings and sheets on a tablet</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --danger: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --danger: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro { max-width: 1280px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.intro b { font-family: var(--mono); }
+figure { display: grid; gap: 8px; margin-bottom: 32px; justify-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* A Pixel Tablet, 1280 x 800 dp. */
+.tablet { width: 1280px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); display: flex; flex-direction: column; position: relative; }
+.status { height: 24px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-family: var(--sans); font-size: 12px; }
+.status i { display: inline-block; width: 18px; height: 9px; border-radius: 2px; background: currentColor; }
+
+/* The column: the phone's ScreenColumn, bar included, 512 dp wide (the web's max-w-lg) and centred. */
+.column { width: 512px; margin: 0 auto; padding: 16px 0; display: flex; flex-direction: column; gap: 24px; }
+.bar { display: flex; justify-content: space-between; align-items: center; height: 24px; margin-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.brand svg { color: var(--accent); width: 18px; height: 18px; stroke-width: 2.5; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; margin: -8px -10px; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+
+.heading { display: grid; gap: 12px; }
+h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); animation: blink 1.1s linear infinite; }
+@keyframes blink { 0%, 49.99% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.lede { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); }
+
+/* Card: hairline frame, 2 dp accent top, a caption header over a dashed rule. */
+.card { border: 1px solid var(--border); border-top: 2px solid var(--accent); background: var(--bg-surface); }
+.card-head { display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.card-body { padding: 16px; display: grid; gap: 16px; }
+.field { display: grid; gap: 8px; font-size: 12px; }
+.field .label { display: flex; justify-content: space-between; align-items: center; }
+.field .label span { display: inline-flex; gap: 6px; align-items: center; color: var(--fg-muted); }
+.field .label svg { width: 14px; height: 14px; }
+.input { height: 36px; border: 1px solid var(--border-strong); background: var(--bg-elevated); padding: 0 10px; display: flex; align-items: center; font-size: 14px; }
+.btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; font-size: 14px; font-weight: 500; letter-spacing: .025em; justify-self: start; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.secondary { border: 1px solid var(--border-strong); background: var(--bg-surface); }
+.links { display: flex; justify-content: space-between; font-size: 14px; color: var(--fg-muted); }
+.links u { color: var(--fg-primary); text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 4px; }
+
+/* Settings: SettingRow groups. */
+.group .card-head b { font-weight: 400; color: var(--fg-muted); }
+.srow { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 16px; font-size: 14px; }
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .value { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--fg-muted); }
+.srow .value svg { width: 14px; height: 14px; }
+.srow.danger { color: var(--danger); }
+.toggle { display: flex; border: 1px solid var(--border); }
+.toggle span { width: 28px; height: 26px; display: grid; place-items: center; color: var(--fg-muted); }
+.toggle span.on { background: var(--bg-elevated); color: var(--fg-primary); }
+.toggle svg { width: 14px; height: 14px; }
+
+/* B: a split sign-in. The left half says what happens to the password; the form sits in the right half. */
+.split { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+.why { background: var(--bg-surface); border-right: 1px solid var(--border); padding: 16px 56px; display: flex; flex-direction: column; }
+.why .bar { margin: 0; }
+.why .middle { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; max-width: 440px; }
+.why h2 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+.why ol { list-style: none; display: grid; gap: 16px; }
+.why li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--fg-muted); }
+.why li b { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--accent); border: 1px solid var(--border-strong); height: 24px; display: grid; place-items: center; }
+.split .form { padding: 16px 0; display: flex; flex-direction: column; justify-content: center; }
+.split .form .column { width: 440px; padding: 0; }
+
+/* D: a sheet on a tablet: the phone's bottom sheet, held to the column's 512 dp and centred, over a scrim. */
+.scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .55); }
+.sheet { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 512px; }
+.sheet .card-body p { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); }
+.sheet .card-body { padding-bottom: 32px; }
+</style>
+</head>
+<body>
+
+<p class="intro">
+  <b>Mock: the screens that are one column on a phone, on a tablet.</b> Sign-in, account creation, the recovery key, unlock,
+  settings, about and delete account keep their phone layout, bar included, in a <b>512 dp column</b> centred on the screen: the
+  web app's <b>max-w-lg</b>, so the app and the site look the same on a wide screen. Sheets are held to the same 512 dp and
+  centred. <b>A</b> sign-in as a column; <b>B</b> an alternative, split: what happens to the password on the left, the form on the
+  right (new copy, for both clients); <b>C</b> settings; <b>D</b> the server sheet over settings. The inbox and a message are the
+  two-pane mock. <b>Chosen: A</b>, the centred column; B stays here for the record.
+</p>
+
+<div id="frames"></div>
+
+<script>
+const I = {
+  logo: '<path d="M2 12h3l3-8 4 16 3-8h7"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+};
+const svg = (k) => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+const brandBar = `<div class="bar"><span class="brand">${svg('logo')}whsp</span></div>`;
+
+const signInForm = (cursor) => `
+  <div class="heading"><h1>Sign in${cursor ? '<span class="cursor"></span>' : ''}</h1>
+    <p class="lede">Your password turns into keys on this device. The server checks one of them and never sees the password.</p></div>
+  <div class="card"><div class="card-head"><span>sign in</span><span>pbkdf2 · 600k</span></div><div class="card-body">
+    <div class="field"><div class="label">Email</div><div class="input">alice@example.com</div></div>
+    <div class="field"><div class="label">Password<span>${svg('eye')}Show</span></div><div class="input">••••••••••••••••••••</div></div>
+    <span class="btn primary">Sign in</span>
+  </div></div>
+  <div class="links"><span>No account? <u>Create one</u></span><u>Forgot password?</u></div>`;
+
+const row = (label, value, opts = {}) =>
+  `<div class="srow${opts.danger ? ' danger' : ''}"><span>${label}</span><span class="value">${value ?? ''}${opts.chevron === false ? '' : svg('chev')}</span></div>`;
+const settings = `
+  <div class="bar"><span class="icon-btn">${svg('back')}</span></div>
+  <div class="heading"><h1>Settings<span class="cursor"></span></h1></div>
+  <div class="card group"><div class="card-head"><span>this device</span></div>
+    ${row('Server', 'whsp.dev')}${row('Notifications', 'On')}
+    <div class="srow"><span>Theme</span><span class="toggle"><span>${svg('monitor')}</span><span>${svg('sun')}</span><span class="on">${svg('moon')}</span></span></div></div>
+  <div class="card group"><div class="card-head"><span>account</span><b>alice@example.com</b></div>
+    ${row('Lock', '', { chevron: false })}${row('Sign out', '', { chevron: false })}${row('Delete account', '', { danger: true })}</div>
+  <div class="card group"><div class="card-head"><span>about</span></div>${row('About', '0.1.0')}</div>`;
+
+const frames = [
+  ['A: sign-in, a centred 512 dp column (the web twin)', 'dark', `<div class="column">${brandBar}${signInForm(true)}</div>`],
+  ['B: sign-in, split (not chosen)','dark', `<div class="split">
+    <div class="why">${brandBar}<div class="middle">
+      <h2>Notifications only you can read.</h2>
+      <ol>
+        <li><b>1</b>Your password turns into keys here, on this device. It never leaves it.</li>
+        <li><b>2</b>Messages are sealed before they reach the server, which keeps only what it can’t open.</li>
+        <li><b>3</b>Your recovery key brings the keys back if you forget the password. Nobody else can.</li>
+      </ol></div></div>
+    <div class="form"><div class="column">${signInForm(true)}</div></div></div>`],
+  ['C: settings, the same column', 'dark', `<div class="column">${settings}</div>`],
+  ['D: the server sheet, held to the column and centred', 'dark', `<div class="column">${settings}</div>
+    <div class="scrim"></div>
+    <div class="sheet card"><div class="card-head"><span>server</span></div><div class="card-body">
+      <p>Choosing your own server is coming soon. For now the app uses whsp.dev, the only server that can wake it when a message arrives.</p>
+      <span class="btn secondary">Close</span></div></div>`],
+];
+const root = document.getElementById('frames');
+for (const [label, theme, content] of frames) {
+  const fig = document.createElement('figure');
+  fig.innerHTML = `<figcaption>${label}</figcaption><div class="tablet" data-theme="${theme}"><div class="status"><span>11:40</span><i></i></div>${content}</div>`;
+  root.append(fig);
+}
+</script>
+</body>
+</html>
