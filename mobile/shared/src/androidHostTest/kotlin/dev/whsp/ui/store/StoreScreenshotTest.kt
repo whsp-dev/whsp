@@ -50,31 +50,29 @@ private fun screen(name: String, theme: ThemeChoice, content: @Composable () -> 
     Shot(name, theme) { compose, frame -> compose.setContent { frame(content) } }
 
 // The sign-in fields hold their own text: typed in first, then the screen moves on to deriving the keys.
-private fun signIn(name: String) =
-    Shot(name, ThemeChoice.Dark) { compose, frame ->
-        var state by mutableStateOf(SignInUiState())
-        compose.setContent {
-            frame { SignInScreen(state, onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {}) }
-        }
-        val fields = compose.onAllNodes(hasSetTextAction())
-        fields[0].performTextInput("alice@example.com")
-        fields[1].performTextInput("correct horse battery")
-        state = SignInUiState(step = SignInStep.DerivingKeys)
+private fun signIn(name: String) = Shot(name, ThemeChoice.Dark) { compose, frame ->
+    var state by mutableStateOf(SignInUiState())
+    compose.setContent {
+        frame { SignInScreen(state, onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {}) }
     }
+    val fields = compose.onAllNodes(hasSetTextAction())
+    fields[0].performTextInput("alice@example.com")
+    fields[1].performTextInput("correct horse battery")
+    state = SignInUiState(step = SignInStep.DerivingKeys)
+}
 
 /** The inbox and [message] side by side, split as the app splits a window this wide. */
-private fun twoPane(name: String, theme: ThemeChoice, inbox: InboxUiState, message: MessageUiState) =
-    screen(name, theme) {
-        BoxWithConstraints {
-            val (list, selected) = reading(inbox, message)
-            ListDetail(
-                panes = checkNotNull(panes(maxWidth, null)),
-                list = { Inbox(list, selected = selected) },
-                detail = { Message(message, besideList = true) },
-                empty = {},
-            )
-        }
+private fun twoPane(name: String, theme: ThemeChoice, inbox: InboxUiState, message: MessageUiState) = screen(name, theme) {
+    BoxWithConstraints {
+        val (list, selected) = reading(inbox, message)
+        ListDetail(
+            panes = checkNotNull(panes(maxWidth, null)),
+            list = { Inbox(list, selected = selected) },
+            detail = { Message(message, besideList = true) },
+            empty = {},
+        )
     }
+}
 
 private val phoneShots =
     listOf(
