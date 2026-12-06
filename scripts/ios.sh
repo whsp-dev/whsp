@@ -91,7 +91,7 @@ release() {
 plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist" 2> /dev/null; }
 
 # What App Store Connect would refuse, or a release must never carry, read from a built Release app ($1) and its extension:
-# whsp's version, one build number, the bundle ids, the deployment target, iPhone only, production push, no debug-only keys, and
+# whsp's version, one build number, the bundle ids, the deployment target, iPhone and iPad, production push, no debug-only keys, and
 # a privacy manifest in each bundle.
 check_release() {
     app=$1
@@ -114,9 +114,9 @@ check_release() {
     expect "the extension's server" "$(plist "$appex" WhspServer)" https://whsp.dev
     expect "the app's push environment" "$(plist "$app" WhspApnsEnvironment)" production
     for bundle in "$app" "$appex"; do
-        # iPhone is device family 1; a second entry would be iPad's.
+        # Device family 1 is iPhone and 2 is iPad: both, in the app and in its extension.
         expect "$(basename "$bundle")'s first device family" "$(plist "$bundle" UIDeviceFamily:0)" 1
-        expect "$(basename "$bundle")'s second device family" "$(plist "$bundle" UIDeviceFamily:1)" ""
+        expect "$(basename "$bundle")'s second device family" "$(plist "$bundle" UIDeviceFamily:1)" 2
         for key in NSAppTransportSecurity NSLocalNetworkUsageDescription; do
             if plist "$bundle" "$key" > /dev/null; then
                 echo "ios: release check: $(basename "$bundle") has the debug-only $key"

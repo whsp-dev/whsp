@@ -95,8 +95,9 @@ changes and merges stay readable.
   commit, as on Android. **The build number** (`CURRENT_PROJECT_VERSION`, `CFBundleVersion`) is 1 in `Base.xcconfig` and is
   given on xcodebuild's command line for an upload (`WHSP_BUILD_NUMBER`, below), so the app and the extension always carry the
   same one, as Apple requires. Neither is in `project.yml`: a project setting would win over the xcconfig.
-- **iPhone only.** `TARGETED_DEVICE_FAMILY` is `1` on each target (XcodeGen's default for a target, iPhone and iPad, wins over a
-  project setting): an app that says iPad too must take all four orientations there and show iPad screenshots.
+- **iPhone and iPad.** `TARGETED_DEVICE_FAMILY` is `1,2` on each target. An app for iPads must take all four orientations
+  there (`UISupportedInterfaceOrientations~ipad` in the app's Info.plist; an iPhone keeps its three) and show iPad
+  screenshots. On an iPad's wide window the shared screens put the inbox and a message side by side.
 - **Privacy manifests.** `Whsp/PrivacyInfo.xcprivacy` and `WhspNotifications/PrivacyInfo.xcprivacy`, each copied into its
   bundle (§2.8 has what they declare and why).
 - **Signing.** Automatic (`CODE_SIGN_STYLE: Automatic`) with the team from `mobile/iosApp/Local.xcconfig`, which is git-ignored:
@@ -124,7 +125,7 @@ changes and merges stay readable.
   (below). Products go to `build/ios`.
 - **The release check** reads a built Release app and its extension and stops on anything App Store Connect would refuse or a
   release must not carry: both versions are `whsp.version`, the two build numbers are equal, the bundle ids are `dev.whsp.app`
-  and `dev.whsp.app.notifications`, the extension's minimum iOS is the app's, both are iPhone only, the server is
+  and `dev.whsp.app.notifications`, the extension's minimum iOS is the app's, both are for iPhones and iPads, the server is
   `https://whsp.dev`, the app reports `production` for APNs, neither has `NSAppTransportSecurity` or
   `NSLocalNetworkUsageDescription`, and each has a privacy manifest that parses.
 - **The App Store archive.** `WHSP_BUILD_NUMBER=<n> scripts/ios.sh archive` makes the signed Release archive
@@ -689,7 +690,7 @@ sounds per priority, once Time Sensitive is on the App ID and in `Whsp.entitleme
 
 **Phase I5: release (the repository's part is built; the owner's is left, plus review).** Built (§1, The Xcode project, and
 §2.8): whsp's one version in the app and the extension (`docs/MOBILE.md`, R-A3) with a build number given per upload, the two
-privacy manifests, iPhone only, `scripts/ios.sh release` with its release check, `scripts/ios.sh archive`, and the fastlane
+privacy manifests, iPhone and iPad, `scripts/ios.sh release` with its release check, `scripts/ios.sh archive`, and the fastlane
 lanes `ios appstore_archive` and `ios appstore_testflight`. Nothing has been signed for distribution or uploaded.
 
 What is left is the owner's, in this order on release day. The declarations are made in the owner's name, and this is general
@@ -727,7 +728,7 @@ Waiting on Apple, and one line each once it answers:
   `unwanted(_:)` returning an empty content (§2.4, As built).
 
 **Later:** Face ID unlock (§2.5, after Android's and after the extension's question), passkeys with PRF (after P1), universal
-links (with M3), the push relay for self-hosted servers (M4), iPad layouts.
+links (with M3), the push relay for self-hosted servers (M4).
 
 **In all:** about five to seven weeks of work to a first App Store release, of which push is half. The order matters more than
 the sizes: the spikes first, because either of the first two failing changes the design.

@@ -23,9 +23,9 @@ settings:
     # only. The capabilities are each target's entitlements file: push and the App Group for the app, the App Group for the
     # extension. Both App IDs are registered with them, so automatic signing finds or makes their profiles.
     CODE_SIGN_STYLE: Automatic
-    # iPhone only until there are iPad layouts: TARGETED_DEVICE_FAMILY, set on each target, since XcodeGen's own default for a
-    # target (iPhone and iPad) would win over one set here. An app that says iPad too must take every orientation there and
-    # show iPad screenshots in the App Store.
+    # For iPhones and iPads (the shared screens put the inbox and a message side by side on a wide window):
+    # TARGETED_DEVICE_FAMILY is said on each target, so it is one decision and not XcodeGen's default. An app for iPads takes
+    # every orientation there (Info.plist) and shows iPad screenshots in the App Store.
     # The Kotlin framework is built for Apple silicon simulators only (iosSimulatorArm64).
     EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
 targets:
@@ -40,7 +40,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.whsp.app
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         PRODUCT_NAME: whsp
         INFOPLIST_FILE: Whsp/Info.plist
         # Push (aps-environment, by configuration: Config/Base.xcconfig) and the App Group the keychain items are shared through.
@@ -94,7 +94,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.whsp.app.notifications
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: WhspNotifications/Info.plist
         CODE_SIGN_ENTITLEMENTS: WhspNotifications/WhspNotifications.entitlements
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../push/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
@@ -131,7 +131,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.whsp.app.tests
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/whsp.app/whsp
         BUNDLE_LOADER: $(TEST_HOST)
