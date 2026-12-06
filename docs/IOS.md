@@ -6,18 +6,21 @@ is everything around it: an Xcode project to host it, the Keychain behind `Secre
 and above all **push**, which on iOS cannot work the way the Android app's data-only FCM wake-up does. Push is the one part that
 changes the server and the protocol, and the one part with real risk.
 
-This is research written in December 2026. Phases I1 and I2 (§4) are built: the app runs on the simulator and signs for a phone,
-and signs up past the human check, without push. Everything from I3 on is still a proposal: routes, fields and names for push are
-not built. It follows `docs/MOBILE.md` (decision 7) and the `PLAN.md` items it would close: **M1** (an iOS Notification Service
-Extension linking `core`) and the iOS half of **M2** (push carrying only ciphertext).
+This is research written in December 2026. Phases I1 to I4 (§4) are built: the app runs on the simulator and signs for a phone,
+signs up past the human check, and has push on the server and in the app, which a phone has yet to check. Of I5, the release,
+what the repository can hold is built, and the rest is the owner's (§4). It follows `docs/MOBILE.md` (decision 7) and the
+`PLAN.md` items it would close: **M1** (an iOS Notification Service Extension linking `core`) and the iOS half of **M2** (push
+carrying only ciphertext).
 
 ## 1. Today's state
 
 Phases I1 and I2 (§4) are done: the app builds for the simulator and, signed, for a phone, and on a simulator it signs up (past
 the human check, with Turnstile's test keys), signs in, keeps the live inbox over the account socket, and runs Settings, About,
 Lock and Delete account against a local `whsp-server`. The app's half of push (I4) is built too: it registers with APNs and the
-server, and its Notification Service Extension opens each push on the phone (§2.4, As built). No push has reached it from a
-server yet: that needs I3's sender and a signed build on a phone (§4, I4).
+server, and its Notification Service Extension opens each push on the phone (§2.4, As built). The server's half (I3) is built
+as well: `whsp-server` sends through APNs. No push has reached the app from a server yet: that needs a signed build on a phone
+(§4, I4). For the release (I5) the project carries whsp's version, the privacy manifests, a Release check and the upload lanes
+(The Xcode project, below); the declarations and the App Store Connect record are the owner's (§4, I5).
 
 ### What declares iOS
 
@@ -654,9 +657,10 @@ Lock and Delete account work on a simulator against a local `whsp-server` (§1).
 **Phase I2: sign-up (done).** `HumanCheckFrame` on `WKWebView` with the origin-checked handler; security model 9 gains its
 iOS sentences.
 
-**Phase I3: push on the server (5 to 8 days).** `ApnsSender`, the `apns_environment` and push keys in the device registration,
+**Phase I3: push on the server (done).** `ApnsSender`, the `apns_environment` and push keys in the device registration,
 the migration, the settings, `--check-push` for APNs, `docs/PROTOCOL.md` §4 and the security model's wording of decision 2 for
-iOS. Can run beside I1 and I2.
+iOS. Its tests run against a stand-in for APNs; Apple's own answers to a real provider token and a real device token are
+part of I4's phone check.
 
 **Phase I4: push in the app (built; a phone check is left).** `PushService` on APNs (the token from the app delegate, the push
 keys made and kept in the keychain), `Notifier` on `UNUserNotificationCenter` with taps feeding `OpenRequests`, the extension and
@@ -670,10 +674,44 @@ poor connection inside the time limit; the extension's memory with `client` and 
 made opening its message; the `development` and `production` tokens each reaching the right APNs host; and the levels and
 sounds per priority, once Time Sensitive is on the App ID and in `Whsp.entitlements`.
 
-**Phase I5: release (3 to 5 days, plus review).** App Store Connect record, privacy labels and manifest, export compliance, the
-DSA trader status, review notes with a demo account, screenshots, TestFlight for a few weeks, then submission. Uploads through the
-Fastlane `release` lane with the team's existing App Store Connect API key (§1, The Xcode project). The release carries whsp's
-version current then (`docs/MOBILE.md`, R-A3), not a number of its own.
+**Phase I5: release (the repository's part is built; the owner's is left, plus review).** Built (§1, The Xcode project, and
+§2.8): whsp's one version in the app and the extension (`docs/MOBILE.md`, R-A3) with a build number given per upload, the two
+privacy manifests, iPhone only, `scripts/ios.sh release` with its release check, `scripts/ios.sh archive`, and the fastlane
+lanes `ios appstore_archive` and `ios appstore_testflight`. Nothing has been signed for distribution or uploaded.
+
+What is left is the owner's, in this order on release day. The declarations are made in the owner's name, and this is general
+information, not legal advice (§5, question 7):
+
+1. **Export compliance** (§2.8). Decide, with someone qualified, whether whsp's encryption is exempt. Then either answer App
+   Store Connect's question for each build (a build waits as "Missing Compliance" until it is answered), or answer once by
+   adding `ITSAppUsesNonExemptEncryption` to `mobile/iosApp/Whsp/Info.plist`: `<false/>` if exempt; `<true/>` if not, with the
+   documents Apple then asks for uploaded in App Store Connect and the code it gives back as
+   `ITSEncryptionExportComplianceCode`. The key is deliberately not in the repository: it is the declaration.
+2. **The DSA trader status**, in App Store Connect, before the app can be offered in the EU.
+3. **The App Store Connect record:** a new app with the bundle id `dev.whsp.app` (the lanes stop without it), its name,
+   primary language, category, age rating, price and the privacy policy's address (`https://whsp.dev/privacy`).
+4. **Privacy labels** (App Privacy): data collected, the email address and a device ID, both linked to the person, for app
+   functionality, neither used for tracking; nothing else. The same as the manifests (§2.8) and as Play's data-safety form.
+5. **Signing.** `DEVELOPMENT_TEAM` in `mobile/iosApp/Local.xcconfig`, and Xcode signed in to that team (Settings, Accounts)
+   with a role that may make a distribution certificate.
+6. **Upload:** `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_FILEPATH` in the environment, then
+   `LC_ALL=en_GB.UTF-8 bundle exec fastlane ios appstore_testflight`. Read what App Store Connect emails after the first upload:
+   it is where a missing purpose string would be reported (§2.8, the `AVCaptureDevice` reference).
+7. **The phone check** I4 left, on the TestFlight build: it is the first build with a `production` token.
+8. **TestFlight:** testers (an external group needs Apple's beta review and the test information filled in), for a few weeks.
+9. **For review:** screenshots (the iPhone sizes App Store Connect asks for; none for iPad, the app is iPhone only), the
+   description and keywords, and the review notes with a demo account on `whsp.dev` that has a topic with messages and a way
+   to send one (§2.8). Then submit.
+
+Waiting on Apple, and one line each once it answers:
+
+- **Time Sensitive Notifications.** Turn the capability on for the App ID `dev.whsp.app` (Certificates, Identifiers &
+  Profiles), then add `<key>com.apple.developer.usernotifications.time-sensitive</key><true/>` to
+  `mobile/iosApp/Whsp/Whsp.entitlements`. Until then a `time-sensitive` push shows as `active` (§2.4, Known edges).
+- **The filtering entitlement.** Once Apple grants it and it is on the App ID `dev.whsp.app.notifications`:
+  `<key>com.apple.developer.usernotifications.filtering</key><true/>` in
+  `mobile/iosApp/WhspNotifications/WhspNotifications.entitlements`, and
+  `unwanted(_:)` returning an empty content (§2.4, As built).
 
 **Later:** Face ID unlock (§2.5, after Android's and after the extension's question), passkeys with PRF (after P1), universal
 links (with M3), the push relay for self-hosted servers (M4), iPad layouts.
