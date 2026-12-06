@@ -1,7 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.aboutLibraries)
+}
+
+// Release signing from mobile/key.properties (storeFile, storePassword, keyAlias, keyPassword), local only and never in git.
+// Without it release builds come out unsigned.
+val keystorePropertiesFile: File = file("../key.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.isFile) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
 android {
@@ -24,7 +33,21 @@ android {
         firebaseResources().forEach { (name, value) -> resValue("string", name, value) }
     }
 
+    signingConfigs {
+        if (keystorePropertiesFile.isFile) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release")
+        }
         // Debug builds take any server, for development against a local whsp-server: `-Pwhsp.server=http://10.0.2.2:8080` (the
         // emulator's name for this machine). Plain HTTP is allowed in debug builds only (src/debug/res/xml).
         debug {
