@@ -43,7 +43,8 @@ type for everything the product says and a quiet sans for what people write.
 
 **Priority** (`priority`, CSS `--prio-1` to `--prio-5`, Compose `prio1` to `prio5`): min and low are the subtle and muted greys,
 default is the accent, high is warning and max is danger. A message's 2 px start rule takes its priority's colour, except the
-default, which takes the strong hairline so an ordinary inbox isn't a wall of green.
+default, which takes the strong hairline so an ordinary inbox isn't a wall of green. On a message's own page the heading's cursor
+takes the priority's colour instead, the default's being the accent, so most pages keep the brand's cursor.
 
 **Tints** are the token at a fixed alpha, never a new colour: a danger alert is `danger` at 60 % for its border on `danger` at
 10 %; a `now` tag's border is the accent at 60 %; a live topic badge's border is the accent at 40 %; the dialog scrim is black at
@@ -226,8 +227,8 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Human check | `app/Turnstile.svelte` | `platform/HumanCheckFrame.kt` | The app shows the server's `/human-check` page in a WebView |
 | Tag | `site/Tag.svelte`; the chips in `app/MessageCard.svelte` | `text/Tag.kt` with `TagTone` | One component for the three chip looks |
 | Card | `app/Panel.svelte` | `surface/Card.kt` | |
-| Message card | `app/MessageCard.svelte` | `message/MessageCard.kt` (with `PriorityLabel`, `MessageLinks`) | |
-| Message row | None | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread |
+| Message page | None: the web shows messages only in its list (`app/MessageCard.svelte`) | `message/MessageDetail.kt` (with `PriorityLabel`, `MessageLinks`) | A message as a page, not a card: the meta line, the title as the page heading with its cursor in the priority's colour, the body as selectable prose, tags, the link and full-width actions, and where it was opened. Delete sits at the end of the back bar |
+| Message row | `app/MessageCard.svelte`, in the list | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread |
 | Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5) |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |

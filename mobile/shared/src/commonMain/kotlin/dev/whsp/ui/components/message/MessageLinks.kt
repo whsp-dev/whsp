@@ -2,9 +2,9 @@ package dev.whsp.ui.components.message
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
 import dev.whsp.ui.components.button.Button
-import dev.whsp.ui.components.button.ButtonSize
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.modifier.dashedFrame
 import dev.whsp.ui.components.text.TextLink
@@ -27,17 +26,16 @@ import dev.whsp.ui.resources.message_open_link
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * A message's link and its sender's actions, on its page: the link first, underlined, then each action as a full-width outline
+ * button. Only http and https open; anything else is shown as text in a dashed box, never followed.
+ */
 @Composable
-internal fun MessageLinks(clickUrl: String?, actions: List<MessageAction>) {
+internal fun MessageLinks(clickUrl: String?, actions: List<MessageAction>, modifier: Modifier = Modifier) {
     val colors = WhspTheme.colors
     val type = WhspTheme.type
     val uri = LocalUriHandler.current
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
-        verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
         if (clickUrl != null) {
             if (isSafeLink(clickUrl)) {
                 Row(
@@ -58,8 +56,8 @@ internal fun MessageLinks(clickUrl: String?, actions: List<MessageAction>) {
                     text = action.label,
                     onClick = { uri.openUri(action.url) },
                     variant = ButtonVariant.Secondary,
-                    size = ButtonSize.Xs,
                     icon = Lucide.ExternalLink,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             } else {
                 Text(

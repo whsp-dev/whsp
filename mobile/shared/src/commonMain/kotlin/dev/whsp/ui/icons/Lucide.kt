@@ -144,6 +144,14 @@ object Lucide {
         )
     }
 
+    val Lock: ImageVector by lazy {
+        icon(
+            "lock",
+            "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z",
+            "M7 11V7a5 5 0 0 1 10 0v4",
+        )
+    }
+
     val Monitor: ImageVector by lazy {
         icon(
             "monitor",

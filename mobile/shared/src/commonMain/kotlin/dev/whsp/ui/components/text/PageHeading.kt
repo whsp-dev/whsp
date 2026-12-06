@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.text
@@ -19,10 +20,17 @@ private val Prose = 600.dp
 
 /**
  * A screen's heading with a blinking block cursor after it (`PageHeading.svelte`), [step] above it for a screen in parts, and
- * [description] under it in Inter. The cursor stays with the last word, so it never wraps onto a line of its own.
+ * [description] under it in Inter. The cursor stays with the last word, so it never wraps onto a line of its own; it's phosphor
+ * unless [cursorColor] says otherwise.
  */
 @Composable
-fun PageHeading(title: String, modifier: Modifier = Modifier, step: String? = null, description: String? = null) {
+fun PageHeading(
+    title: String,
+    modifier: Modifier = Modifier,
+    step: String? = null,
+    description: String? = null,
+    cursorColor: Color = WhspTheme.colors.accent,
+) {
     val colors = WhspTheme.colors
     val type = WhspTheme.type
     Column(modifier, verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
@@ -31,6 +39,7 @@ fun PageHeading(title: String, modifier: Modifier = Modifier, step: String? = nu
             text = title,
             style = type.heading,
             color = colors.fgPrimary,
+            cursorColor = cursorColor,
             modifier =
             Modifier.clearAndSetSemantics {
                 heading()

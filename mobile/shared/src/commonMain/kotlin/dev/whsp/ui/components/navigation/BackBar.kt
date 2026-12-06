@@ -1,8 +1,11 @@
 package dev.whsp.ui.components.navigation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.whsp.ui.components.button.IconButton
 import dev.whsp.ui.icons.Lucide
@@ -10,10 +13,14 @@ import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.back
 import org.jetbrains.compose.resources.stringResource
 
-/** The top of a screen opened from another: a ghost back arrow, named "Back" for screen readers, above the screen's heading. */
+/**
+ * The top of a screen opened from another: a ghost back arrow, named "Back" for screen readers, above the screen's heading, and at
+ * its end the screen's own [actions] (a message's Delete), if it has any.
+ */
 @Composable
-fun BackBar(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth()) {
+fun BackBar(onBack: () -> Unit, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         IconButton(Lucide.ArrowLeft, label = stringResource(Res.string.back), onClick = onBack)
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
     }
 }

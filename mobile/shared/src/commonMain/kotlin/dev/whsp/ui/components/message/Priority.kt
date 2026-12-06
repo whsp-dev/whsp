@@ -26,3 +26,12 @@ internal fun priorityRule(priority: Int, colors: WhspColors): Color = when (prio
     5 -> colors.prio5
     else -> colors.borderStrong
 }
+
+/** A priority's own colour (prio1 to prio5; the default's is phosphor): a message page's cursor. */
+internal fun priorityColor(priority: Int, colors: WhspColors): Color = when (priority) {
+    1 -> colors.prio1
+    2 -> colors.prio2
+    4 -> colors.prio4
+    5 -> colors.prio5
+    else -> colors.prio3
+}

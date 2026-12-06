@@ -28,7 +28,10 @@
     <string name="priority_max">max</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Delete</string>
+    <string name="message_deleting">Deleting…</string>
     <string name="message_open_link">Open link</string>
+    <!-- At the foot of a message's page: it was decrypted here, and what the server keeps instead. -->
+    <string name="message_opened_here">Opened on this phone. The server holds only the sealed copy.</string>
     <!-- An action whose link isn't http or https, shown as text: its label, then the link. -->
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
@@ -139,7 +142,7 @@
     <string name="catalogue_fields">Fields</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Card</string>
-    <string name="catalogue_message_card">Message card</string>
+    <string name="catalogue_message_detail">Message page</string>
     <string name="catalogue_inbox">Inbox: live dot, filters, search, rows</string>
     <string name="catalogue_topic_row">Topic row</string>
     <string name="catalogue_settings">Setting rows and back</string>
@@ -223,7 +226,6 @@
     <string name="sample_message_home">home</string>
     <string name="sample_message_home_body">Door closed</string>
     <string name="sample_message_home_time">07:15</string>
-    <string name="sample_message_home_error">Couldn’t delete it: the server didn’t answer. Try again.</string>
 
     <string name="sample_topic_digest">weekly-digest</string>
     <string name="sample_topic_added">4 Dec 2026</string>

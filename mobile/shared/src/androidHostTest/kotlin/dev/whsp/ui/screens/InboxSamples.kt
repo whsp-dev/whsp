@@ -6,6 +6,7 @@ import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.RelayMessage
 import dev.whsp.data.OpenedMessage
+import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.components.feedback.LiveState
 import dev.whsp.ui.inbox.InboxEmpty
 import dev.whsp.ui.inbox.InboxRow
@@ -17,6 +18,8 @@ import dev.whsp.ui.inbox.SearchProgress
 import dev.whsp.ui.inbox.SearchState
 import dev.whsp.ui.message.MessageScreen
 import dev.whsp.ui.message.MessageUiState
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_unreachable
 
 // 2026-12-06 12:00 UTC: the screenshots run in UTC, so today and yesterday fall where they should.
 internal const val NOW = 1_796_558_400_000L
@@ -66,6 +69,9 @@ internal val inboxSearch =
     )
 internal val messageOpen = MessageUiState(message = deploy.copy(read = true), topicName = "ci")
 internal val messageGone = MessageUiState(gone = true)
+internal val messageUntitled = MessageUiState(message = disk, topicName = "nas")
+internal val messageDeleting = messageOpen.copy(deleting = true)
+internal val messageRefused = messageOpen.copy(error = UiMessage(Res.string.error_unreachable))
 
 @Composable
 internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null) = InboxScreen(

@@ -34,7 +34,7 @@ private val RowTopicMaxWidth = 160.dp
 private const val BODY_LINES = 2
 
 /**
- * One message in a list, to open on its own ([MessageCard] whole): [MessageCard]'s hairline card and priority rule, the topic,
+ * One message in a list, to open on its own ([MessageDetail]): `MessageCard.svelte`'s hairline card and priority rule, the topic,
  * priority and [time] on one line, then the title on one line and the body on two. [unread] puts a phosphor square before the
  * topic and the title in full colour.
  */

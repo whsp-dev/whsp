@@ -195,8 +195,8 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 - **A4** is done: home is the inbox (`ui/inbox`): the live dot, the search (words and `#tags`, on the phone over opened messages,
   then on through older pages with its progress and Stop), filter chips (unread, high and up, each unmuted topic), and the
   messages newest first, grouped by day, in a lazy list that opens a page as it comes near and lets far-off pages' plaintext go
-  (decision 10). A row opens the message on its own (`ui/message`, marking it read: the read flag stays on the phone); swiped, it's
-  deleted or marked read, both also accessibility actions. Empty states teach: no topics, all muted, nothing unread, no match, and
+  (decision 10). A row opens the message on its own (`ui/message`, marking it read: the read flag stays on the phone), as a
+  page headed by its title, its text selectable to copy; swiped, it's deleted or marked read, both also accessibility actions. Empty states teach: no topics, all muted, nothing unread, no match, and
   an empty list with its `whsp pub` line. Topics are made in the web app until the send and topics screens (A5), so the empty
   states open it. No pull to refresh: the socket replays everything missed each time the app comes back. Nothing shows half-made:
   a filter's rows replace the old ones in one step once the first of them are open, a live message joins once it's open, and only
@@ -242,7 +242,6 @@ Considered for the app and agreed, but not in v1.
   (A6).
 - **Share into whsp**: text shared from any app, sealed on the phone and published to a chosen topic.
 - **Offline state**: a quiet "offline" in place of the live dot, while the cache keeps showing what's saved.
-- **Long-press to copy** a message's text.
 - **Recovery in the app** instead of the web's, in a Custom Tab.
 - **iOS** (decision 7): researched in `docs/IOS.md`.
 
