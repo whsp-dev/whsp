@@ -23,7 +23,7 @@
 <ul>
 	<li>
 		<strong>Messages are encrypted on the machine that sends them</strong> and opened only on your devices. The relay stores
-		ciphertext it can’t read, and deletes it when it expires (7 days at most).
+		ciphertext it can’t read, and deletes it when it expires (24 hours at most).
 	</li>
 	<li>
 		<strong>Your password never leaves your device.</strong> Topic names and keys live in an encrypted vault that only you
@@ -91,7 +91,7 @@
 				<td>Topics</td>
 				<td>
 					Each topic’s ID (a hash of its public key, not its name), which account holds it and when it was added, to
-					route messages and to apply the 100-topic limit.
+					route messages and to apply the limit of 5 topics per account.
 				</td>
 				<td>Until you remove the topic</td>
 			</tr>
@@ -102,9 +102,17 @@
 					The sender sets priority and lifetime outside the encryption so the relay can act on them.
 				</td>
 				<td>
-					Until it expires (the sender picks 1 hour to 7 days, 3 days if not), 200 newer messages arrive on its topic,
-					or you delete it or its topic
+					Until it expires (24 hours at most; the sender can pick a shorter time, down to 1 hour), 200 newer messages
+					arrive on its topic, or you delete it or its topic
 				</td>
+			</tr>
+			<tr>
+				<td>Today’s message count</td>
+				<td>
+					How many messages your topics have taken today (UTC) and which day that is, a number and a date and nothing
+					about the messages, to apply the limit of 250 messages a day.
+				</td>
+				<td>Replaced on the first message of each day; until your account is deleted</td>
 			</tr>
 			<tr>
 				<td>Removed messages</td>

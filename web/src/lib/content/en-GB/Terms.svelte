@@ -53,8 +53,9 @@
 <h2>4. A free service, run on a best-effort basis</h2>
 <p>
 	The service is free. It is run by one person, on hardware we operate ourselves, with no guaranteed uptime, support or
-	response time. Limits apply and may change, including the number of topics per account (currently 100), message size
-	(currently 64 KB), the messages kept per topic (currently 200), message lifetime (currently 1 hour to 7 days) and rate
+	response time. Limits apply and may change, including the number of topics per account (currently 5), the messages an
+	account’s topics take a day (currently 250), the devices getting notifications per account (currently 3), message size
+	(currently 64 KB), the messages kept per topic (currently 200), message lifetime (currently 1 to 24 hours) and rate
 	limits. We may close sign-up, change or remove features, or limit the service at any time.
 </p>
 
