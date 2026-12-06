@@ -581,6 +581,9 @@ describe('locale name', () => {
 		expect(localeName('tr')).toBe('Türkçe');
 		expect(localeName('ru')).toBe('Русский');
 		expect(localeName('uk')).toBe('Українська');
+		expect(localeName('ja')).toBe('日本語');
+		expect(localeName('ko')).toBe('한국어');
+		expect(localeName('zh-Hans')).toBe('简体中文');
 	});
 });
 

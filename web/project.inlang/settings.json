@@ -14,7 +14,8 @@
 		"ru",
 		"uk",
 		"ja",
-		"ko"
+		"ko",
+		"zh-Hans"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"
