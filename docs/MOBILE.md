@@ -244,7 +244,7 @@ Considered for the app and agreed, but not in v1.
 - **Offline state**: a quiet "offline" in place of the live dot, while the cache keeps showing what's saved.
 - **Long-press to copy** a message's text.
 - **Recovery in the app** instead of the web's, in a Custom Tab.
-- **iOS** (decision 7).
+- **iOS** (decision 7): researched in `docs/IOS.md`.
 
 ## Phase R: release on Google Play
 

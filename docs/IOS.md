@@ -1,0 +1,518 @@
+# The iPhone app: research
+
+What would it take to ship whsp's app on iOS? Less than a new app, more than a build target. The shared code already compiles for
+iOS, and most of the app (screens, sync, cache, crypto, the API client) is common Kotlin that runs there unchanged. What is missing
+is everything around it: an Xcode project to host it, the Keychain behind `SecretStore`, the human check's web view, notifications,
+and above all **push**, which on iOS cannot work the way the Android app's data-only FCM wake-up does. Push is the one part that
+changes the server and the protocol, and the one part with real risk.
+
+This is research written in December 2026. Nothing here is built; routes, fields and names below are proposals. It follows
+`docs/MOBILE.md` (decision 7: iOS set up, not developed) and the `PLAN.md` items it would close: **M1** (an iOS Notification Service
+Extension linking `core`) and the iOS half of **M2** (push carrying only ciphertext).
+
+## 1. Today's state
+
+### What declares iOS
+
+| Module | iOS targets | iOS source sets | Notes |
+| :--- | :--- | :--- | :--- |
+| `core` | `iosArm64`, `iosSimulatorArm64` | none (all common) | cryptography-kotlin's `provider-optimal`; the same Apple providers the macOS CLI uses and tests |
+| `client` | `iosArm64`, `iosSimulatorArm64` | `appleMain` (shared with macOS) | `Platform.apple.kt`: Ktor's Darwin engine and its error text. Its tests are `nativeTest` and need `:server`, which has no iOS target, so they run on macOS only |
+| `mobile/shared` | `iosArm64`, `iosSimulatorArm64` | `iosMain`, 11 files | No framework binary declared, no `iosTest` |
+| `server`, `cli` | none | | not wanted on iOS |
+| `mobile/androidApp` | Android only | | the host app; iOS needs its own (§2.1) |
+
+`mobile/` is in the build only where an Android SDK is found (`settings.gradle.kts`), so even the iOS side of `mobile/shared`
+needs one today. An iOS-only build machine would need that condition split.
+
+### What `iosMain` holds
+
+Every `expect` in `mobile/shared` has an iOS `actual`, so the module compiles. What they do:
+
+| `expect` / interface | iOS today | Real? |
+| :--- | :--- | :--- |
+| `platformModule` (Koin) | binds `KeychainSecretStore`, `UserDefaultsPreferences`, `NativeSqliteDriver` | partly: the secret store is a stub |
+| `SecretStore` | `KeychainSecretStore`: every method is `TODO()` | **no**: crashes at sign-in |
+| `Preferences` | `UserDefaultsPreferences`, all eight fields | yes |
+| SQLDelight driver | `NativeSqliteDriver(CacheDb.Schema, "whsp-cache.db")` | yes, in the app's own container (an extension can't see it, §2.3) |
+| `decompose` (search) | `NSString.decomposedStringWithCanonicalMapping` | yes |
+| `localDay`, `formatTime`, `formatDay`, `formatDateTime` | `NSDateFormatter` | yes |
+| `plainTextClip` | `ClipEntry.withPlainText` | yes |
+| `rememberReducedMotion` | `UIAccessibilityIsReduceMotionEnabled()`, read once | yes, but doesn't follow a change while open |
+| `HumanCheckFrame`, `PrepareHumanCheck` | reports `Failed` at once | **no**: sign-up can never pass where the server requires the check |
+| `rememberNotificationSettings` | always "off", `open()` does nothing | **no** |
+| `rememberWebUriHandler` | Compose's `LocalUriHandler` (opens Safari) | works; the Android app uses a Custom Tab, iOS's twin is `SFSafariViewController` |
+| `SystemBars` | nothing | **no**: the status bar won't follow the app's theme choice |
+
+What has **no iOS side at all**, because Android provides it outside `mobile/shared`:
+
+- `PushService` and `Notifier` (bound in `androidApp`'s `pushModule`: `FirebasePushService`, `AndroidNotifier`), so
+  `PushRegistrar` and `PushWake`, which are common, have nothing to run on.
+- `LicenceSource`: Android reads the JSON the AboutLibraries Android plugin writes into `res/raw`; iOS has no such file.
+- `AppConfig` (server, version, build id): Android's `WhspApplication` builds it from `BuildConfig`.
+- The entry point: `MainActivity` calls `WhspApp()`; iOS needs a `MainViewController()` returning
+  `ComposeUIViewController { WhspApp() }` and a function that starts Koin.
+- A notification's tap: Android's intent extra feeds `OpenRequests`; iOS's twin is the
+  `UNUserNotificationCenterDelegate` response.
+
+### What builds today
+
+Run in this worktree with Xcode 27.2 and Kotlin 2.4.21 (`ANDROID_HOME` set for the run, so `mobile/` was in the build):
+
+| Task | Result |
+| :--- | :--- |
+| `:core:compileKotlinIosSimulatorArm64`, `:core:compileKotlinIosArm64` | pass |
+| `:client:compileKotlinIosSimulatorArm64`, `:client:compileKotlinIosArm64` | pass |
+| `:mobile:shared:compileKotlinIosSimulatorArm64`, `:mobile:shared:compileKotlinIosArm64` | pass |
+| `:core:linkDebugTestIosSimulatorArm64` | pass (a 9.9 MB test executable; not run), with 317 linker warnings "could not open …" about Kotlin/Native's own prebuilt caches under `~/.konan`, which look like the toolchain and this newer Xcode disagreeing. Harmless here; worth watching |
+| `:client:linkDebugTestIosSimulatorArm64` | **fails to resolve**: `nativeTest` depends on `:server`, which has no iOS variant. Expected; the client's tests are meant for macOS |
+| `:mobile:shared:linkDebugTestIosSimulatorArm64` | `NO-SOURCE`: there are no iOS tests |
+| `:mobile:shared:linkDebugFrameworkIosSimulatorArm64` | **doesn't exist**: no `binaries.framework` is declared |
+| `:mobile:shared:linkDebugFrameworkIosSimulatorArm64` and `:mobile:shared:linkReleaseFrameworkIosArm64`, with a static framework declared from a Gradle init script outside the repository (`allprojects { … t.binaries.framework { baseName = 'WhspShared'; setStatic(true) } }` for the iOS targets) | **pass**, no errors or warnings: the whole graph (Compose, compose-unstyled, Calf, Navigation 3, Koin, SQLDelight, Ktor Darwin, cryptography-kotlin) links for both. The release static archive is 119 MB, the debug one 243 MB; the app's own link strips most of that, so it says little about download size |
+
+So nothing in the repository proves today that the app as a whole links for iOS; the init-script run above is the first evidence,
+and it is good news: there's no library to replace before starting. No `iosMain` `TODO()` is reached at link time, so the
+stubs only fail when run.
+
+## 2. The gaps, one by one
+
+### 2.1 The host app and the project
+
+- **Export the shared module as a framework.** In `mobile/shared`: `binaries.framework { baseName = "WhspShared"; isStatic = true }`
+  for both iOS targets, plus an `iosMain` entry point, `fun MainViewController(): UIViewController = ComposeUIViewController {
+  WhspApp() }`, and `fun startWhsp(server: String, version: String, build: String)` that starts Koin with `whspModules(…)` and an
+  iOS `pushModule`. A static framework keeps launch time down and is what JetBrains' template uses.
+- **An Xcode project, `mobile/iosApp/`**, beside `androidApp`: a SwiftUI `App` whose one view wraps `MainViewController()` in a
+  `UIViewControllerRepresentable` (JetBrains' Compose Multiplatform template does exactly this), an `AppDelegate` adaptor for the
+  APNs token callbacks, the Notification Service Extension target (§2.4) and an App Group. The Kotlin framework goes in through
+  Gradle's `embedAndSignAppleFrameworkForXcode` task in a build phase; no CocoaPods (the Kotlin team treats it as legacy) and no
+  SPM package of our own needed, since the app and its framework live in one repository. Kotlin 2.4's Gradle plugin also brings
+  SwiftPM *import* (its tasks appeared in this build), which matters only if the Kotlin side ever needs a Swift package.
+- **Configuration.** `AppConfig`'s server, version and build id come from an `.xcconfig` (the server overridable for debug, as
+  `-Pwhsp.server` is on Android), read from `Info.plist` and passed to `startWhsp`. The development team id and signing stay out
+  of the repository: automatic signing with the team in a git-ignored `Local.xcconfig`, and in CI an App Store Connect API key.
+- **Bundle id** `dev.whsp.app`, as on Android. App Group `group.dev.whsp.app`; keychain access group `$(AppIdentifierPrefix)dev.whsp.shared`.
+- **The debug catalogue**: a second scheme or a debug-only entry, as `CatalogueActivity` is on Android. Optional for v1.
+- **Minimum iOS.** The toolchain's floor is 15.0 (Kotlin 2.4; Compose Multiplatform asks for 14). Proposal: iOS 17, which keeps
+  the test matrix small; iOS 16 brings `UIApplication.openNotificationSettingsURLString` and 15 brings interruption levels, both
+  used below. The owner decides (§5).
+- **Checks.** `scripts/check.sh` adds, on macOS only, `:mobile:shared:compileKotlinIosSimulatorArm64` and the framework link, and
+  `xcodebuild build` of the app for the simulator. Simulator UI tests can come later; Roborazzi doesn't cover iOS (§3).
+
+Rough size: 3 to 4 days, most of it the Xcode project, the build phase and the check.
+
+### 2.2 Secure storage: the Keychain behind `SecretStore`
+
+Android seals the session record with AES-256-GCM under an Android Keystore key and keeps the sealed bytes in a no-backup file
+(security model 9). iOS's twin is simpler, because the Keychain is already an encrypted store guarded by the Secure Enclave's
+keys:
+
+- **One generic-password item** (`kSecClassGenericPassword`, service `dev.whsp.session`) holding the record bytes, with
+  `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: readable after the phone's first unlock since boot (so the Notification
+  Service Extension can read it while the phone is locked), never in a backup or moved to another phone. `write` is
+  `SecItemUpdate`, or `SecItemAdd` when absent, which replaces the item whole, like Android's rename; `clear` is
+  `SecItemDelete`. A `ThisDeviceOnly` item comes back from a backup only onto the same phone, never another
+  ([kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly),
+  [Restricting keychain item accessibility](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility)).
+- **Shared with the extension** through a keychain access group (`kSecAttrAccessGroup`); a registered App Group can serve as
+  one. An item belongs to exactly one group
+  ([Sharing access to keychain items](https://developer.apple.com/documentation/security/sharing-access-to-keychain-items-among-a-collection-of-apps),
+  [App Groups entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.application-groups)).
+- **Keychain items may outlive the app.** In practice deleting an app has left its items behind, but Apple calls this an
+  implementation detail not to rely on either way ([Apple Developer Forums](https://developer.apple.com/forums/thread/36442)). So
+  the app clears its items on the first launch after an install, keyed on a flag in `UserDefaults` (which does go with the app),
+  and a reinstall never finds an old session. Android has no such case.
+- **Why not the Secure Enclave directly.** The Secure Enclave holds only asymmetric private keys (P-256 through the Security
+  framework; CryptoKit now adds ML-KEM and ML-DSA), never a symmetric key, and no key can be imported into it, so it can't be a
+  drop-in for the Android Keystore's AES-GCM key. It could wrap the record (ECIES with an enclave key,
+  `SecKeyCreateEncryptedData` with `.eciesEncryptionCofactorX963SHA256AESGCM`), which ties the record to this phone's hardware
+  even if the Keychain database were extracted
+  ([Protecting keys with the Secure Enclave](https://developer.apple.com/documentation/security/protecting-keys-with-the-secure-enclave),
+  [CryptoKit SecureEnclave](https://developer.apple.com/documentation/cryptokit/secureenclave)). The Keychain's own
+  `ThisDeviceOnly` class already gives most of that; the enclave wrap is worth it only together with biometrics (§2.5).
+- **Tests.** Keychain calls need a host app and its entitlements, so they run as an XCTest of the app on a simulator, the twin of
+  `KeystoreSecretStoreDeviceTest`; nothing in the common tests can cover them.
+
+Security model 9 gains an iOS paragraph; no wire change. Rough size: 1 to 2 days.
+
+### 2.3 Preferences and the database
+
+- **Preferences** are done (`UserDefaultsPreferences`). One change for the extension: if the NSE needs the device id or the
+  push address, they move to `UserDefaults(suiteName: "group.dev.whsp.app")`. It holds no secret, so that's safe.
+- **The SQLDelight cache** works as is with `NativeSqliteDriver`, in the app's own container. If the extension is to write what it
+  fetched into the cache (so the app opens to it), the database moves into the App Group container (`NativeSqliteDriver` takes a
+  `DatabaseConfiguration` with `extendedConfig.basePath`). That brings a known iOS hazard: a suspended app that holds a file lock
+  in a shared container is killed by the system (`0xdead10cc`); Apple's remedy is a background task (`beginBackgroundTask`, or
+  `ProcessInfo.beginActivity` in an extension) around every write
+  ([Apple: SIGKILL and 0xdead10cc](https://developer.apple.com/documentation/xcode/sigkill)). The simpler path is that **the
+  extension never writes the cache** and the app syncs from its cursor when it opens, as it already does. Proposal: the simpler
+  path.
+- **Backups.** Android keeps the cache out of backups (`backup_rules.xml`). On iOS the cache file gets
+  `NSURLIsExcludedFromBackupKey`; it holds only ciphertext either way (decision 5).
+
+Rough size: half a day, plus the backup flag.
+
+### 2.4 Push: the part that changes the server
+
+**Why Android's design doesn't carry over.** The Android app gets a data-only FCM message, wakes, syncs and posts its own
+notifications (decision 2). iOS's equivalent, a background notification (`content-available: 1`, `apns-push-type: background`),
+is a hint the system may hold back or drop: Apple says not to send more than two or three an hour and doesn't guarantee delivery,
+the phone keeps only the newest one waiting, it is thrown away if the person force-quits the app, and the app then gets 30 seconds
+([Apple: Pushing background updates](https://developer.apple.com/documentation/usernotifications/pushing-background-updates-to-your-app)).
+For a notification service that is not good enough.
+
+**What end-to-end-encrypted iOS apps do instead:** a visible alert push with `mutable-content: 1` and a title or body, which the
+system hands to the app's **Notification Service Extension** (NSE) before showing it. The NSE has about 30 seconds to replace the
+content; if it doesn't finish, the push's own content is shown
+([Apple: Modifying content in newly delivered notifications](https://developer.apple.com/documentation/usernotifications/modifying-content-in-newly-delivered-notifications)).
+So the push carries a placeholder ("New message", localised through the payload's `loc-key`), and the extension opens the real
+message on the phone.
+
+**Two ways for the extension to get the message:**
+
+1. **Fetch it.** The push says only "sync"; the NSE reads the session from the shared keychain, calls `GET /v1/sync` from its
+   cursor, opens the newest message with the vault's keys and writes it into the notification. Close to Android's flow, no new
+   push payload, but a network round trip inside 30 seconds on a phone that may be on a poor connection, and the cursor must be
+   shared with the app.
+2. **Carry it, sealed, as the web push already does.** The server already sends browsers the newest message, still sealed to its
+   topic, inside a push encrypted for the subscription alone (RFC 8291, `aes128gcm`, padded to one size; `WebPushCrypto.kt`).
+   The same for APNs: the device registers a P-256 public key and an auth secret (as `web_push_keys`), the server encrypts the
+   same `{"message_count","topic_id","message"}` body for it with the code it has, and puts the result in the APNs payload as
+   one Base64 field. Apple sees a fixed-size blob, a placeholder and the priority; the NSE decrypts it with the device's push key,
+   opens the message with the topic's key and shows it, with no network at all. A message too long to fit (APNs takes at most
+   4 KB) goes without it, and the NSE falls back to fetching, or to the placeholder.
+
+**Proposal: 2, with 1 as its fallback.** It reuses server code and a security argument the project has already made (security
+model 8), keeps the extension's work small and offline, and still lets the NSE show something useful when the body is too big.
+The padding size drops from the web's 3072 bytes to fit APNs's 4 KB with the `aps` dictionary around it (about 2 KB of message,
+so 2.7 KB as Base64; to be measured).
+
+**What the extension needs on the phone.** The session record (shared keychain, §2.2) for the vault's topic keys, the device's
+push private key (a second keychain item, made at registration, same accessibility and access group), and nothing else. It never
+needs the password. It does need the vault as last fetched, which the record already carries (security model 9).
+
+**What the extension can't do, and its consequences:**
+
+- **It can't drop a notification** unless Apple grants the `com.apple.developer.usernotifications.filtering` entitlement (iOS
+  13.3+), asked for by [a request form](https://developer.apple.com/contact/request/notification-service); with it, the NSE
+  returns empty content and nothing shows
+  ([Apple: filtering entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.usernotifications.filtering)).
+  Without it, every alert push shows *something*. Muted topics are already filtered on the server (`muted_topic_ids`), so the
+  cases left are a message already read on another device and a message deleted before delivery; both would show. Worth asking
+  Apple for the entitlement; plan without it.
+- **Memory.** Apple's documentation gives no figure, but an Apple engineer puts the NSE's limit at 24 MB, counting code, libraries
+  and allocations, and going over is a silent kill, not a crash log
+  ([Apple Developer Forums](https://developer.apple.com/forums/thread/807554)). A Kotlin/Native framework with Compose in it has no
+  place there. The NSE should link a **separate, slim framework** built from `core` and `client` only (a small new Gradle module,
+  say `mobile/push`), with a few hundred lines to read the keychain, decrypt the push and open the message. Its memory must be
+  measured on a real phone early: this is the plan's biggest unknown.
+- **Several messages in one burst.** The server coalesces a burst into one wake-up per device (1 s window), and the web body
+  already carries `message_count`. The NSE replaces one notification: it shows the newest message and, when there were more,
+  "and 2 more" (the inbox has them all).
+- **Priorities.** whsp's five priorities map onto iOS 15's interruption levels: 1 → `passive`, 2 and 3 → `active`, 4 and 5 →
+  `timeSensitive` (Xcode's Time Sensitive Notifications capability; the person can turn it off per app). `critical` needs an
+  entitlement Apple approves on request, for health and safety uses; not for whsp
+  ([Apple: critical](https://developer.apple.com/documentation/usernotifications/unnotificationinterruptionlevel/critical)). The
+  payload's documented `interruption-level` key carries it
+  ([Apple: Generating a remote notification](https://developer.apple.com/documentation/usernotifications/generating-a-remote-notification));
+  `UNMutableNotificationContent` also has the property, but I found no statement that the system honours a level the NSE sets, so
+  the server sets it, and the spike checks the NSE route. Apple learns a coarse priority either way, as Google does from FCM's.
+  `apns-priority` is 10 for priority 3 and above, 5 below, mirroring FCM's `HIGH`/`NORMAL`.
+- **Taking notifications down.** Reading or deleting a message on another device can't touch a notification shown on the
+  iPhone until the app runs. When it does (opening, or a later push), `PushWake`'s cancel path becomes
+  `removeDeliveredNotifications(withIdentifiers:)`, with the message id kept in each notification's `userInfo` to find it.
+
+**On the server.**
+
+- A third sender beside `FcmSender` and `WebPushSender`, `ApnsSender`, behind the same `PushSender` interface
+  (`PushSenders` already maps platforms to senders, and `WakeUp` already carries `newest`).
+- **APNs provider API:** HTTP/2 and TLS 1.2+ to `api.push.apple.com` (or `api.sandbox.push.apple.com` for development builds),
+  token authentication with the team's `.p8` key as an ES256 JWT (`kid` the 10-character key id, `iss` the team id, `iat`;
+  the server already signs ES256 JWTs for VAPID), made again no more often than every 20 minutes and at least every 60. Headers
+  `apns-topic: dev.whsp.app`, `apns-push-type: alert`, `apns-priority`, `apns-expiration` (a UNIX time in seconds: the message's
+  expiry, as FCM's `ttl`; APNs keeps at most 30 days) and `apns-collapse-id` (at most 64 bytes). A payload is at most 4 KB
+  ([Sending notification requests to APNs](https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns),
+  [Establishing a token-based connection](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns)).
+- **HTTP/2 from Kotlin/Native is the server's risk.** APNs takes HTTP/2 only. On macOS the Darwin engine speaks it through
+  `URLSession`. On Linux, where `whsp.dev` runs, Ktor's curl engine (3.6.2) ships its own static libcurl with libnghttp2 inside
+  (seen in the `linuxArm64` cinterop klib) and doesn't pin an HTTP version, so libcurl's default, HTTP/2 over TLS, should apply.
+  "Should" isn't proof: a spike against the sandbox comes before anything else in the server work.
+- **Settings:** `WHSP_APNS_KEY` (path to the `.p8`), `WHSP_APNS_KEY_ID`, `WHSP_APNS_TEAM_ID`, `WHSP_APNS_TOPIC` (the bundle id),
+  read in `ServerConfig.fromEnvironment`. Without them iOS devices get nothing, as Android devices get nothing without
+  `WHSP_FCM_CREDENTIALS`.
+- **Errors:** APNs's `410 Unregistered` and `400 BadDeviceToken` delete the device (but `BadDeviceToken` is also what a token
+  sent to the wrong environment gets, so the environment must be right first); `403 ExpiredProviderToken` makes a new JWT and
+  tries once more; `429 TooManyProviderTokenUpdates` means the JWT is being remade too often, a bug; other `429` and `5xx` follow
+  the existing retry rules
+  ([Handling notification responses from APNs](https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns)).
+
+**In the protocol (`docs/PROTOCOL.md` §4, Devices and Push).** `platform: "ios"`, already reserved, becomes real. `push_token` is
+the APNs device token as hex (64 characters today; Apple says not to assume a length). The device also sends its push keys:
+the field `web_push_keys` would be renamed or joined by a general `push_keys` taken for `web` and `ios`. And the server must
+know which APNs host a token belongs to: a build signed with a development profile has `aps-environment: development` and its
+token works only against the sandbox; TestFlight and App Store builds are `production`
+([aps-environment](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment)). Proposal: `platform` stays
+`ios`, and an `apns_environment` of `production` or `development` is required with it. The devices table gains a column for it,
+so a numbered migration with `MigrationTest` data. A wire change, so `PROTOCOL.md` in the same commit; no crypto change, since
+the payload encryption is the web push's.
+
+**FCM's APNs bridge instead?** Firebase can deliver to iOS too: the app links Firebase's iOS SDK, the team's APNs key is
+uploaded to Firebase, and the server sends through the FCM HTTP v1 API it already speaks, with an `apns` block. It saves writing
+`ApnsSender`, but it puts Google's SDK into the app and Google's servers in the path of every iOS wake-up, alongside Apple's,
+with no gain in what the phone can do: the NSE work is identical. It does work: FCM HTTP v1 has an `apns` block, and Apple apps can
+opt into installation-id delivery (`FirebaseMessagingInstallationIdEnabled`), so the server's `fid` targeting would carry over
+([FCM v1 messages](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages),
+[FCM on Apple platforms](https://firebase.google.com/docs/cloud-messaging/ios/get-started)). But there is no Kotlin API for it on
+iOS (§3), so the app would drive the Firebase iOS SDK from Swift. Proposal: talk to APNs directly. The
+privacy argument (decision 2) is stronger with one push company in the path than two, and the server already has the pieces.
+
+**Self-hosted servers** (PLAN.md M4) are in the same place as on Android: only whoever holds the team's APNs key can wake the
+App Store app, so a self-hosted server wakes iPhones only through the push relay.
+
+**Decision 2 changes for iOS, and the docs must say so.** On iOS the push isn't empty: Apple sees a placeholder, a priority and
+an opaque, padded blob that only this phone can open. That is the web's model (security model 8), and the alternative (empty
+alert pushes and a fetch) leaks the same metadata to Apple with more moving parts.
+
+Rough size: server 5 to 8 days (the HTTP/2 spike, `ApnsSender` with its JWT and errors, the registration change, the migration,
+tests with a fake sender, `PROTOCOL.md`); app 6 to 10 days (registration and `PushService`, the slim NSE framework, the NSE in
+Swift around it, the shared keychain and App Group, notification categories and taps, interruption levels, memory measured on a
+phone).
+
+### 2.5 Face ID and Touch ID
+
+`docs/PASSKEYS.md` (§4, native C) proposes biometric unlock on Android first: a second Keystore key that needs a fingerprint per
+use, the record sealed under it, and "lock" keeping the sealed record instead of deleting it. The iOS twin:
+
+- **The record in a keychain item with an access control**, `SecAccessControlCreateWithFlags(…,
+  kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .biometryCurrentSet, …)`: Face ID or Touch ID on every read, and the item
+  becomes unreadable when a face or finger is added or removed, as `setInvalidatedByBiometricEnrollment(true)` does on Android.
+  `.biometryAny` survives re-enrolment and `.userPresence` is biometrics or the passcode; the same choice the owner has on Android
+  (`DEVICE_CREDENTIAL`). The prompt comes from `LocalAuthentication` (`LAContext`); without `NSFaceIDUsageDescription` in
+  `Info.plist` the system refuses Face ID
+  ([biometryCurrentSet](https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/biometrycurrentset),
+  [biometryAny](https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/biometryany),
+  [userPresence](https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/userpresence),
+  [Logging a user in with Face ID or Touch ID](https://developer.apple.com/documentation/localauthentication/logging-a-user-into-your-app-with-face-id-or-touch-id)).
+- **It collides with the extension.** An item that needs Face ID can't be read by the NSE in the background, so a phone with
+  biometric lock on would show only placeholders. The way out is the web's (security model 8, the second setting): keep a
+  separate, background-readable item holding only the **unmuted topics' keys** for the extension, and put the session token and
+  `vault_data_key` behind Face ID. Someone with the phone's storage could then read those topics, not sign in. This is a design
+  decision for the owner; Android will meet the same question if it ever moves to per-use biometrics with a push that decrypts.
+- **Passkeys (PASSKEYS.md, B).** iOS 18+ returns PRF to apps through `ASAuthorizationPlatformPublicKeyCredentialProvider` for
+  iCloud Keychain passkeys (PASSKEYS.md §3), and the app must be associated with the relying party through
+  `webcredentials:whsp.dev` in its associated domains (§2.7). Same self-hosting hazard as Android's `assetlinks.json`. After P1.
+
+Rough size: 2 to 4 days, after Android's, and the extension's question settled first.
+
+### 2.6 The human check at sign-up
+
+Android shows the server's `/human-check` page in a WebView and the page posts its result through `window.whspApp.postMessage`,
+a listener Android allows for the page's origin only (security model 9).
+
+- **iOS: a `WKWebView` in a `UIKitView`**, loading the same page. WebKit's channel is
+  `window.webkit.messageHandlers.whspApp.postMessage`, not `window.whspApp`, so either the page learns the second name or the app
+  injects a `WKUserScript` at document start that defines `window.whspApp` to forward to it. Proposal: the user script, main
+  frame only, so the page stays as it is. The handler checks `message.frameInfo.isMainFrame` and
+  `message.frameInfo.securityOrigin` against the server's origin before taking a token, the twin of Android's origin check
+  ([WKScriptMessageHandler](https://developer.apple.com/documentation/webkit/wkscriptmessagehandler),
+  [WKFrameInfo.securityOrigin](https://developer.apple.com/documentation/webkit/wkframeinfo/securityorigin)).
+- **Turnstile inside a web view** is Cloudflare's supported route on mobile ("Turnstile does not run natively"), provided
+  JavaScript and DOM storage are on, `challenges.cloudflare.com`, `about:blank` and `about:srcdoc` can load, cookies and storage
+  persist, and the user agent doesn't change mid-session
+  ([Cloudflare: Turnstile mobile implementation](https://developers.cloudflare.com/turnstile/get-started/mobile-implementation/)).
+  `WKWebView`'s default data store meets those. It already passes in Android's WebView with the test keys (MOBILE.md A2); iOS
+  needs the same test.
+- **App Attest as a fallback** (`DCAppAttestService`) proves a request comes from a genuine copy of the app on genuine Apple
+  hardware, not that a human is there. The server would verify a CBOR attestation (`fmt` `apple-appattest`), an `x5c` chain to
+  Apple's App Attest root, a nonce bound to its challenge, the app id and a counter, and keep each key's counter for later
+  assertions ([Validating apps that connect to your server](https://developer.apple.com/documentation/devicecheck/validating-apps-that-connect-to-your-server)).
+  Apple says to let unsupported devices through gracefully (it's off on Macs running iPhone apps, for one), so it can't be a hard
+  gate, and keys don't survive a reinstall
+  ([Establishing your app's integrity](https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity),
+  [isSupported](https://developer.apple.com/documentation/devicecheck/dcappattestservice/issupported)). Fair across platforms
+  would also mean Play Integrity on Android. Proposal: not for v1. If Turnstile in `WKWebView` works,
+  use it; if it doesn't, sign-up on iOS can fall back to the web (`whsp.dev/app/sign-up` in Safari), then sign in in the app.
+
+Rough size: 2 to 3 days with its test against Turnstile's test keys.
+
+### 2.7 Everything else
+
+- **Fonts and resources.** Compose Multiplatform resources (`composeResources/font`, `files`, `values/strings.xml`) are packed
+  into the framework's bundle and work on iOS as on Android; nothing to port. Inter and JetBrains Mono are under the SIL Open Font
+  Licence, which allows bundling in an app; Lucide's icons are ISC. Their licence texts are already in
+  `composeResources/files/licences`. Compose's iOS text rendering differs a little from Android's (font hinting and line
+  heights): the components should be measured on a simulator against the web, as `AGENTS.md` asks for Android.
+- **Licences in About.** The AboutLibraries Android plugin writes the JSON into Android resources only. For iOS, the
+  multiplatform plugin (or a Gradle task) writes the same JSON into `composeResources/files`, and `LicenceSource` reads it with
+  `Res.readBytes`: one source for both platforms (§3).
+- **The status bar** (`SystemBars`): Compose on iOS takes its style from the hosting view controller, so the host overrides
+  `preferredStatusBarStyle` from the theme the app reports.
+- **Notification permission.** Calf's notification permission already covers iOS (`UNUserNotificationCenter
+  requestAuthorization`); `rememberNotificationSettings` reads `getNotificationSettings` and opens
+  `UIApplication.openNotificationSettingsURLString`.
+- **The recovery page** opens in an `SFSafariViewController` (the Custom Tab's twin), so `rememberWebUriHandler` gets a real
+  `actual`.
+- **Deep links and universal links.** The app needs none for v1: a notification's tap is handled in process. Associated domains
+  matter for two later things: `webcredentials:whsp.dev` (password AutoFill offering whsp.dev's saved password in the app's
+  sign-in, and passkeys), and `applinks:whsp.dev` (QR sign-in, PLAN.md M3). Both need
+  `https://whsp.dev/.well-known/apple-app-site-association` (no file extension, a valid certificate, no redirect; since iOS 14
+  phones fetch it through Apple's CDN), which `whsp-server` can't serve today: `StaticFiles` refuses any path segment starting
+  with `.`, and would send an extensionless file as `application/octet-stream` (Apple's current page doesn't name a content
+  type; JSON is the safe choice). A small server route, shared with Android's `assetlinks.json`
+  ([Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains),
+  [Supporting passkeys](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys)).
+- **Debug builds against a local server.** iOS blocks plain `http://` (App Transport Security); a debug build allows local
+  networking with `NSAllowsLocalNetworking`, the twin of Android's debug `network_security_config.xml`, and asks for local network
+  access on a device.
+
+### 2.8 App Store review
+
+All from the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) unless linked otherwise.
+
+- **Account deletion inside the app** (5.1.1(v): an app that creates accounts must let them be deleted in the app): done in A7
+  (Settings, Delete account).
+- **A demo account for review** (2.1(a): sign-in details "and turn on your back-end service"). The app is useless without an
+  account, so the review notes carry one on `whsp.dev`, with a topic that has messages and a way to send one (`whsp pub`, or the
+  web app). 4.2 asks for more than a repackaged website; a native inbox with push clears that.
+- **Encryption export compliance.** `ITSAppUsesNonExemptEncryption` in `Info.plist` answers App Store Connect's question once
+  instead of on every upload. Apple's table of what to upload: nothing for encryption limited to what's in Apple's operating
+  system; a French encryption declaration (for distribution in France) for industry-standard algorithms the app brings itself;
+  a US CCATS as well for proprietary ones
+  ([Complying with encryption export regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations),
+  [Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+  whsp encrypts end to end with standard algorithms (AES-256-GCM, P-256 ECDH, HKDF, PBKDF2) and, on iOS, cryptography-kotlin
+  hands them to Apple's own frameworks (§3), which argues for the first row; an end-to-end messaging feature may still be
+  "non-exempt", and the US annual self-classification report to BIS may apply
+  ([BIS: annual self-classification](https://www.bis.gov/learn-support/encryption-controls/annual-self-classification)).
+  **This is a legal classification**: the owner should have it checked before answering (§5).
+- **Privacy labels and the privacy manifest.** A `PrivacyInfo.xcprivacy` in the app and the extension declaring no tracking, the
+  data collected (the email, linked to the account, for app functionality; nothing for advertising or analytics), and the
+  required-reason APIs: `UserDefaults` with reason `CA92.1`, or `1C8F.1` once the App Group's defaults are shared with the
+  extension; file timestamps if anything reads them. Apps missing reasons have been refused since May 2024
+  ([Privacy manifest files](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files),
+  [Required-reason APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api),
+  [NSPrivacyAccessedAPIType](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)).
+  The App Store's privacy label says the same as Android's data-safety form (R-A2).
+- **The EU's Digital Services Act.** Every developer declares a trader status in App Store Connect; apps without one have been
+  removed from EU storefronts since 17 February 2025, and a trader's phone number and email are shown on the product page
+  ([Apple: DSA trader requirements](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/),
+  [Apple news](https://developer.apple.com/news/?id=einwn76m)). Whether whsp's owner is a trader is a legal question (§5).
+- **SDK and Xcode floor.** Since 28 April 2026 uploads must be built with Xcode 26 and the iOS 26 SDK or later; this machine has
+  Xcode 27.2 ([Apple: upcoming requirements](https://developer.apple.com/news/upcoming-requirements/)). Apple raises it each
+  spring.
+
+## 3. Library check
+
+Every library in the app's graph publishes `iosArm64` and `iosSimulatorArm64` artefacts at the version in
+`gradle/libs.versions.toml` (checked on Maven Central), and the init-script link in §1 proves they link together. Nothing needs
+replacing. The ones that need care are marked.
+
+| Library | Version | iOS | Notes | Source |
+| :--- | :--- | :--- | :--- | :--- |
+| Compose Multiplatform | 1.13.0 | Yes, stable since 1.8.0 (May 2025) | iOS 14+; `ComposeUIViewController` and `ComposeUIViewConfiguration` are stable API. Text input, the caret, the context menu and VoiceOver are still fixed release by release (1.13.0 alone fixes about ten). `CADisableMinimumFrameDurationOnPhone` must be in `Info.plist`. `UIKitView` hosts a `WKWebView` | [1.8.0 release](https://blog.jetbrains.com/kotlin/2025/05/compose-multiplatform-1-8-0-released-compose-multiplatform-for-ios-is-stable-and-production-ready/), [1.13.0 notes](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0), [UIKit integration](https://kotlinlang.org/docs/multiplatform/compose-uikit-integration.html), [iOS accessibility](https://kotlinlang.org/docs/multiplatform/compose-ios-accessibility.html) |
+| compose-unstyled | 1.49.1 | Yes | | [Maven Central](https://repo1.maven.org/maven2/com/composables/compose-unstyled-iosarm64/maven-metadata.xml) |
+| Calf permissions (notifications) | 0.14.0 | Yes | `UNUserNotificationCenter`; no `Info.plist` key needed | [Calf docs](https://mohamedrejeb.github.io/Calf/permissions/) |
+| Navigation 3 (JetBrains) / lifecycle | 1.2.0 / 2.11.0 | Yes | The versions Compose 1.13.0 pins | [1.13.0 notes](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0), [Maven Central](https://repo1.maven.org/maven2/org/jetbrains/androidx/lifecycle/) |
+| Koin | 4.2.2 | Yes | Swift can't call the reified `get<T>()`: the `startWhsp` entry point and any lookup Swift needs live in `iosMain` | [Koin KMP](https://insert-koin.io/docs/reference/koin-mp/kmp) |
+| cryptography-kotlin (`provider-optimal`) | 0.6.0 | Yes, **with care** | On iOS "optimal" is CryptoKit, with CommonCrypto behind it: AES-GCM and ECDH come from CryptoKit (128-bit tags only, which is what whsp uses), PBKDF2 from CommonCrypto, HKDF from either. The same providers as the macOS CLI, whose tests pass the vectors, but the vectors have never run on iOS: `:core:iosSimulatorArm64Test` should join the checks. CryptoKit pulls Swift libraries from a path under `/Applications/Xcode.app`; the library's Gradle plugin (`configureSwiftLinkerOpts`) fixes builds where Xcode lives elsewhere | [Providers](https://github.com/whyoleg/cryptography-kotlin/blob/0.6.0/docs/getting-started/providers/index.md), [operations](https://whyoleg.github.io/cryptography-kotlin/primitives/operations/) |
+| SQLDelight `native-driver` | 2.4.1 | Yes | Database in Application Support by default; an App Group path through SQLiter's `extendedConfig.basePath` (read in the source; extensions aren't documented) | [Native SQLite](https://sqldelight.github.io/sqldelight/2.1.0/native_sqlite/), [SQLiter configuration](https://github.com/touchlab/SQLiter/blob/main/website/docs/usage/configuration.mdx) |
+| Ktor client, Darwin engine | 3.6.2 | Yes | `NSURLSession`: HTTP/2 and WebSockets, which the account socket needs | [Ktor engines](https://ktor.io/docs/client-engines.html) |
+| Kermit | 2.2.0 | Yes | iOS default `XcodeSeverityWriter` over `os_log`, which trims long strings | [Kermit iOS logging](https://kermit.touchlab.co/docs/IOS_LOGGING) |
+| Roborazzi | 1.81.0 | **Experimental** | `roborazzi-compose-ios` in `appleTest`, `runComposeUiTest` with `captureRoboImage(filePath = …)` for each shot, `recordRoborazziIosSimulatorArm64` / `verify…`; drawn through CoreGraphics. No Robolectric, no automatic names. Proposal: keep Android's screenshots as the pin for shared components and add iOS shots only for what differs (text metrics, the status bar) | [Roborazzi README](https://github.com/takahirom/roborazzi#experimental-feature-ios-support) |
+| AboutLibraries | 15.3.0 | Yes, by hand | The multiplatform plugin's `exportLibraryDefinitions` writes the JSON (`export { outputFile = … }` into `composeResources/files`); not automatic, unlike the Android plugin | [AboutLibraries](https://github.com/mikepenz/AboutLibraries) |
+| Firebase Messaging | (BOM 35.2.0, Android) | **Android only** | No Kotlin artefact for iOS: only the Firebase iOS SDK through SPM (Firebase stopped publishing CocoaPods in October 2026), or GitLive's wrapper with little coverage. Not needed if the server talks to APNs (§2.4) | [Firebase install methods](https://firebase.google.com/docs/ios/installation-methods), [GitLive SDK](https://github.com/GitLiveApp/firebase-kotlin-sdk) |
+| `androidx.webkit`, `androidx.browser`, `androidx.activity`, `koin-android`, `sqldelight android-driver` | | Android only, by design | Already in `androidMain`; their iOS twins are `WKWebView`, `SFSafariViewController`, the host app, plain Koin and the native driver | |
+| Kotlin/Native | 2.4.21 | Yes | Kotlin 2.4.0 raised the iOS floor to 15.0 and made the concurrent mark-sweep collector the default; `kotlin.native.binary.pagedAllocator=false` is the documented setting for tight memory limits (the NSE). Swift export is Beta in Kotlin 2.5.0 (iOS 18+); the Objective-C framework stays the default, and the two must not be linked into one target | [What's new in 2.4](https://kotlinlang.org/docs/whatsnew24.html), [Memory manager](https://kotlinlang.org/docs/native-memory-manager.html), [Swift export](https://kotlinlang.org/docs/native-swift-export.html), [Direct integration](https://kotlinlang.org/docs/multiplatform/multiplatform-direct-integration.html) |
+
+The curl engine's HTTP/2 (for APNs from Linux): Ktor lists HTTP/2 for curl and bundles libcurl 8.20.0 with nghttp2 and OpenSSL
+([libcurl.def](https://github.com/ktorio/ktor/blob/main/ktor-client/ktor-client-curl/desktop/interop/libcurl.def)), never sets
+`CURLOPT_HTTP_VERSION`, and libcurl's default negotiates HTTP/2 over TLS
+([CURLOPT_HTTP_VERSION](https://curl.se/libcurl/c/CURLOPT_HTTP_VERSION.html)). Reading, not proof: spike 1 (§4).
+
+## 4. A phased plan
+
+Sizes are working days for one person who knows this code, and are rough. Apple's review and the developer account's
+enrolment add calendar time on top.
+
+**Phase I0: accounts and spikes (owner, then 3 to 4 days).** Before any app work, settle the two things that could change the
+plan.
+
+- The owner enrols in the Apple Developer Program (§5, Costs), registers `dev.whsp.app`, an App Group and an APNs key (`.p8`).
+- **Spike 1, APNs from `whsp-server` on Linux:** a throwaway sender, HTTP/2 through the curl engine, an ES256 provider token, one
+  alert push to the sandbox reaching a development build on a phone. Settles the server's biggest unknown.
+- **Spike 2, the extension's memory:** a Notification Service Extension linking a framework built from `core` and `client`,
+  decrypting a sealed test message, measured in Instruments on the oldest phone the app will support. Settles the app's biggest
+  unknown; if it doesn't fit, the extension's work moves to Swift with CryptoKit (AES-GCM, P-256 ECDH and HKDF are all there),
+  pinned by `protocol/test-vectors.json` like the web's.
+- **Spike 3, Turnstile in `WKWebView`** with the test keys, as A2 did on Android.
+
+**Phase I1: the app runs on a simulator (4 to 6 days).** The framework export and entry point, `mobile/iosApp` with SwiftUI, the
+build phase, `AppConfig` from the xcconfig, `KeychainSecretStore` with its XCTest, `SystemBars`, `rememberNotificationSettings`,
+`rememberWebUriHandler` (Safari view), `LicenceSource` from compose resources, and the iOS compile, link and `xcodebuild` steps in
+`scripts/check.sh` on macOS. Done when sign-in, the live inbox over the account socket, Settings, About and Delete account work
+on a simulator against a local `whsp-server`.
+
+**Phase I2: sign-up (2 to 3 days).** `HumanCheckFrame` on `WKWebView` with the origin-checked handler; security model 9 gains its
+iOS sentences.
+
+**Phase I3: push on the server (5 to 8 days).** `ApnsSender`, the `apns_environment` and push keys in the device registration,
+the migration, the settings, `--check-push` for APNs, `docs/PROTOCOL.md` §4 and the security model's wording of decision 2 for
+iOS. Can run beside I1 and I2.
+
+**Phase I4: push in the app (6 to 10 days).** `PushService` on APNs (the token from the app delegate, the push keys made and kept
+in the keychain), `Notifier` on `UNUserNotificationCenter` with taps feeding `OpenRequests`, the extension and its slim
+framework, interruption levels, the placeholder strings, taking notifications down. Ask Apple for the filtering entitlement at the
+start of the phase; it can take weeks.
+
+**Phase I5: release (3 to 5 days, plus review).** App Store Connect record, privacy labels and manifest, export compliance, the
+DSA trader status, review notes with a demo account, screenshots, TestFlight for a few weeks, then submission. Release tagged
+`ios-v1.0.0` (decision 9's scheme).
+
+**Later:** Face ID unlock (§2.5, after Android's and after the extension's question), passkeys with PRF (after P1), universal
+links (with M3), the push relay for self-hosted servers (M4), iPad layouts.
+
+**In all:** about five to seven weeks of work to a first App Store release, of which push is half. The order matters more than
+the sizes: the spikes first, because either of the first two failing changes the design.
+
+**Risks**
+
+- **The extension's memory** (spike 2). A Kotlin/Native runtime plus Ktor and cryptography-kotlin in a process with a budget in
+  the tens of megabytes is untested here. Fallback: the extension in Swift with CryptoKit, at the cost of a fourth implementation
+  of the message format to keep in step with the vectors.
+- **HTTP/2 to APNs from Linux** (spike 1). The curl engine bundles libcurl with nghttp2 and doesn't pin an HTTP version, so it
+  should negotiate HTTP/2 over TLS, but it has never done so here.
+- **Every push shows something.** Without the filtering entitlement a message read or deleted elsewhere before delivery still
+  shows on the iPhone.
+- **Notification tests need a device.** Push and the extension can't be tested in the simulator end to end with real APNs; a
+  manual check per release, as A8 has for FCM.
+- **One more platform's look to keep.** Compose draws the same components, but text metrics and scroll physics differ on iOS,
+  and Roborazzi's screenshots pin Android only. People on iPhones expect the swipe-back gesture and the system's text editing
+  menus, which Compose's iOS layer provides with its own quirks.
+- **Toolchain drift.** The 317 linker warnings about Kotlin/Native's caches with Xcode 27.2 are harmless today, but iOS builds
+  tie the project to Xcode releases: a new Xcode can break a Kotlin version, and Apple raises the minimum SDK for submissions
+  every spring.
+
+## 5. Open questions for the owner
+
+1. **Is iOS for v1.x, or after the Android release settles?** Nothing above blocks Android; the plan can wait.
+2. **Push payload:** carry the sealed newest message in the push (§2.4, option 2, the web's model, needs a protocol change) or
+   push an empty alert and fetch (option 1)? The proposal is 2 with 1 as fallback.
+3. **APNs directly, or through FCM's bridge?** The proposal is directly: one push company in the path, no Firebase SDK in the
+   iOS app.
+4. **Face ID and the extension (§2.5):** when biometric lock is on, may the extension keep the unmuted topics' keys readable in
+   the background (notifications keep their text), or should notifications fall back to the placeholder?
+5. **Minimum iOS version.** iOS 17 is proposed.
+6. **Sign-up on iOS if Turnstile in a web view fails:** send people to the web to sign up, or build App Attest (and Play Integrity
+   for Android) on the server?
+7. **Trader status under the EU Digital Services Act**, and the export-compliance answers: these are legal declarations made in
+   App Store Connect in the owner's name, and should be checked with someone qualified before they're made. This document gives
+   general information, not legal advice.
+8. **Costs:** the Apple Developer Program fee each year; a Mac to build on (the owner's own Mac does today; a CI Mac
+   is extra); CI for iOS (GitHub's macOS runners bill per minute at a higher rate than Linux; Xcode Cloud includes some hours with
+   the membership). Published prices, December 2026: the Apple Developer Program is USD 99 a year or the local equivalent shown
+   at enrolment (Apple publishes no euro figure), with 25 Xcode Cloud hours a month included
+   ([Apple: What's included](https://developer.apple.com/programs/whats-included/)); more Xcode Cloud is USD 49.99 a month for
+   100 hours ([Xcode Cloud](https://developer.apple.com/xcode-cloud/)); GitHub's standard macOS runner is USD 0.062 a minute
+   against 0.006 for Linux, so a 15-minute iOS build costs about USD 0.93
+   ([GitHub: runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing)). For a project this size the
+   included Xcode Cloud hours, or the owner's Mac, likely cover it; a release build per week is far inside 25 hours.

@@ -70,6 +70,7 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 ## Later
 
 - **M1** Mobile (v1.1): Compose Multiplatform + `compose-unstyled`, iOS Notification Service Extension linking `core`.
+  `docs/IOS.md` has the research: the gaps, push through APNs with the sealed message in the push, and a phased plan.
 - **M2** Push wake-ups through APNs and FCM carrying only ciphertext.
 - **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic. That socket closes
   with `1008 invalid_token` when the CLI's session is revoked: `whsp sub` says it was signed out and stops instead of reconnecting.
