@@ -47,7 +47,7 @@ the error's type and the server's `error` code, never its `message`).
 
 ### 2. Keys say where and what, not the words
 
-snake_case, starting with the area: `site_` (landing), `legal_`, `app_` (the app's shell and shared components), `signin_`,
+snake_case, starting with the area: `head_` (a site page's link previews), `site_` (landing), `legal_`, `app_` (the app's shell and shared components), `signin_`,
 `signup_`, `recover_`, `pair_`, `account_`, `inbox_`, `topics_`, `topic_` (a topic card), `message_`, `send_`, `cli_`, `error_`.
 Then the place and the role: `signin_email_label`, `topic_delete_confirm`, `inbox_search_hint`. Never the English
 (`sign_in_to_your_account`): the words change, the key doesn't. A key in use keeps its name; a new meaning gets a new key, so

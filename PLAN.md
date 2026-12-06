@@ -46,6 +46,12 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   `ui/tabs` (the same classes), and the landing's demo notifications `MessageCard`'s look. Settle the `$` prompt's colour:
   phosphor on the landing and the topics empty state, muted in `TopicCard`.
 
+- [ ] **W16** Search engines (the sitemap, `robots.txt` and each page's head are done, `web/src/lib/site/pages.ts`): the app's
+  `noindex` is set by its script, since `200.html` is one file for every page; `whsp-server` could send `X-Robots-Tag: noindex`
+  with the fallback and `/human-check` instead. A link-preview image larger than the 180 px touch icon (1200 × 630 for
+  `summary_large_image`) waits on the landing's branding (W8). JSON-LD `SoftwareApplication` on the landing once the price and
+  platforms are settled.
+
 - [ ] **W15** A second language (`docs/LOCALISATION.md`, Adding a locale). The copy is in `web/messages/en-GB.json` and the legal
   pages in `src/lib/content/en-GB/`; a locale also needs: locale-prefixed URLs for the prerendered site (`/`, `/privacy`,
   `/terms`, Paraglide's `url` strategy with `urlPatterns` and a `reroute` hook), or it hydrates English pages in another language;

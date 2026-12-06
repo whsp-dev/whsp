@@ -7,6 +7,7 @@
 	import CodeBlock from '$lib/components/site/CodeBlock.svelte';
 	import GetStarted from '$lib/components/site/GetStarted.svelte';
 	import NavLink from '$lib/components/site/NavLink.svelte';
+	import PageHead from '$lib/components/site/PageHead.svelte';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
 	import SealDemo from '$lib/components/site/SealDemo.svelte';
 	import Section from '$lib/components/site/Section.svelte';
@@ -116,10 +117,7 @@ whsp login --server https://whsp.example.com`;
 	const cardText = 'font-sans text-sm leading-relaxed text-fg-muted';
 </script>
 
-<svelte:head>
-	<title>{m.site_title()}</title>
-	<meta name="description" content={m.site_description()} />
-</svelte:head>
+<PageHead title={m.site_title()} description={m.site_description()} />
 
 <!-- A command in running text. -->
 {#snippet code({ children }: Markup)}<code class="font-mono text-fg">

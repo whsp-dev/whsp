@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import NavLink from '$lib/components/site/NavLink.svelte';
+	import PageHead from '$lib/components/site/PageHead.svelte';
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
 	import { m } from '$lib/paraglide/messages';
@@ -24,10 +25,7 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{m.page_title({ page: title })}</title>
-	<meta name="description" content={description} />
-</svelte:head>
+<PageHead title={m.page_title({ page: title })} {description} />
 
 <div class="flex min-h-dvh flex-col">
 	<SiteHeader logoHref={resolve('/')}>

@@ -1,6 +1,8 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"page_title": "{page} · whsp",
+	"head_site_name": "whsp",
+	"head_image_alt": "The whsp logo, a green zigzag",
 	"site_header_nav_label": "Sections",
 	"site_header_web_app": "Web app",
 	"site_title": "whsp: push notifications the server can’t read",

@@ -86,6 +86,11 @@ npm run build   # static site in web/build
 `whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app`, `/app/topics` and `/app/pair` with
 `200.html`, which boots the app in the browser.
 
+The site's public origin is baked into the build: its canonical URLs, link previews, `sitemap.xml` and `robots.txt` name
+`WHSP_SITE_ORIGIN` (`https://whsp.dev` when unset). A site served anywhere else builds with its own,
+`WHSP_SITE_ORIGIN=https://whsp.example.com npm run build`. Search engines index `/`, `/privacy`, `/terms` and `/delete-account`
+(`web/src/lib/site/pages.ts`); the app and `/human-check` say `noindex`, and `robots.txt` keeps crawlers out of `/app` and `/v1`.
+
 `npm run dev` proxies `/v1` (WebSockets included) to a `whsp-server` on `http://127.0.0.1:8080`, so the app at
 `http://localhost:5173/app` talks to it as if from one origin; `WHSP_DEV_API=http://127.0.0.1:9090 npm run dev` points it
 elsewhere. Start the server in another terminal as in [Run Relay & CLI Locally](#run-relay--cli-locally), with `WHSP_DATA_DIR`
@@ -138,7 +143,8 @@ The first install only enables the service: fill in `/etc/whsp.env` first (made 
 in [docs/PROTOCOL.md](docs/PROTOCOL.md) §6). It runs as user `whsp` with its database in `/var/lib/whsp`, listening on
 `127.0.0.1` for a tunnel or reverse proxy on the same machine (`WHSP_TRUSTED_PROXIES=127.0.0.1` then gives each client its own
 rate limits). Each deploy is tagged `server/<UTC date>.<n>`. Running `deploy/push.sh` again updates the binary and the web app
-and keeps the settings and data.
+and keeps the settings and data. It builds the web app on the Mac, so a server on its own domain runs it with
+`WHSP_SITE_ORIGIN=https://whsp.example.com` ([Web App](#web-app)).
 
 Back up `/etc/whsp.env` and a copy of the database taken while it is open, never the live file (it is in WAL mode):
 `sqlite3 /var/lib/whsp/whsp.db "VACUUM INTO '/path/to/copy.db'"`, run as user `whsp`.

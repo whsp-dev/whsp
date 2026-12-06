@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { loadTurnstile } from '$lib/components/app/turnstile';
+	import PageHead from '$lib/components/site/PageHead.svelte';
 	import { m } from '$lib/paraglide/messages';
 
 	// The human check alone, for the phone app's sign-up (docs/MOBILE.md, A2): Turnstile has no native Android library, so the app
@@ -48,10 +49,7 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{m.page_title({ page: m.human_check_title() })}</title>
-	<meta name="robots" content="noindex" />
-</svelte:head>
+<PageHead title={m.page_title({ page: m.human_check_title() })} indexed={false} />
 
 <main class="min-h-dvh bg-surface">
 	<h1 class="sr-only">{m.human_check_title()}</h1>

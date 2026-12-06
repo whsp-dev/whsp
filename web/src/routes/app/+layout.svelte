@@ -47,6 +47,9 @@
 	}
 </script>
 
+<!-- No page of the app belongs in a search engine: each sets its own title, and robots.txt keeps crawlers out (lib/site/pages.ts). -->
+<svelte:head><meta name="robots" content="noindex" /></svelte:head>
+
 <!-- Back online: reconnect now rather than at the end of the wait. Visible again: check the connection still works. -->
 <svelte:window ononline={() => inbox.retryNow()} />
 <svelte:document

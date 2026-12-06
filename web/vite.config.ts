@@ -5,7 +5,13 @@ import { playwright } from '@vitest/browser-playwright';
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+// The public site's origin, for its canonical URLs, link previews, sitemap.xml and robots.txt (src/lib/site/pages.ts). The site is
+// static, so it is baked in at build time: WHSP_SITE_ORIGIN, else the hosted service's. `new URL` rejects a malformed one and
+// drops any path.
+const siteOrigin = new URL(process.env.WHSP_SITE_ORIGIN ?? 'https://whsp.dev').origin;
+
 export default defineConfig({
+	define: { __WHSP_SITE_ORIGIN__: JSON.stringify(siteOrigin) },
 	// Compiles messages/*.json into src/lib/paraglide (options in project.inlang/paraglide.config.js).
 	plugins: [paraglideVitePlugin({ project: './project.inlang' }), tailwindcss(), sveltekit()],
 	server: {
