@@ -236,6 +236,19 @@ class InboxViewModelTest {
     }
 
     @Test
+    fun `the message that reveals a topic made elsewhere opens once the vault names it`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        val session = FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups")))
+        val model = InboxViewModel(inbox, session, UnconfinedTestDispatcher(testScheduler)).also { runCurrent() }
+        inbox.arrive(ci, NotificationPayload(body = "two"))
+        runCurrent()
+        assertEquals(listOf("one"), model.bodies())
+        session.state.value = FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci"))
+        runCurrent()
+        assertEquals(listOf("two", "one"), model.bodies())
+    }
+
+    @Test
     fun `a live message slow to open takes its place after the delay`() = test {
         inbox.add(backups, NotificationPayload(body = "one"))
         val held = Held()

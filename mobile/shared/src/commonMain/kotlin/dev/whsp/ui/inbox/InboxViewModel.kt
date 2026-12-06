@@ -225,7 +225,7 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
                 olderError = null
                 opened.keys.retainAll(entries.map { it.message.id }.toSet())
             }
-            keep(results)
+            keep(results, keys)
             settle(fetched = page != null)
         }
     }
@@ -317,7 +317,7 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
             val results = withContext(opening) { fresh.map { it to openMessage(it, keys) } }
             placeholder.cancel()
             arriving -= ids
-            keep(results)
+            keep(results, keys)
             if (search != null) {
                 val news = results.mapNotNull { it.second }
                 matches = (matches + news.filter { matchesSearch(it.payload, terms) }).sortedByDescending { it.relay.seq ?: Long.MAX_VALUE }
@@ -327,9 +327,16 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
         }
     }
 
-    /** Keeps what opened, and leaves out for good what won't. */
-    private fun keep(results: List<Pair<CachedMessage, OpenedMessage?>>) =
-        results.forEach { (entry, message) -> if (message == null) unreadable += entry.message.id else opened[message.id] = message }
+    /**
+     * Keeps what opened, and leaves out for good what won't with its topic's key in [keys]. One of a topic [keys] didn't have yet
+     * (made elsewhere, its message ahead of the vault that names it) waits out of the list and opens once the vault has it.
+     */
+    private fun keep(results: List<Pair<CachedMessage, OpenedMessage?>>, keys: Map<String, VaultTopic>) = results.forEach { (entry, message) ->
+        when {
+            message != null -> opened[message.id] = message
+            entry.message.topicId in keys -> unreadable += entry.message.id
+        }
+    }
 
     private fun removed(gone: (RelayMessage) -> Boolean) {
         entries = entries.filterNot { gone(it.message) }
@@ -409,7 +416,7 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
             val near = list.slice(nearby(window, NEAR, list.size)).filter { it.message.id !in opened }
             if (near.isNotEmpty()) {
                 val keys = vaultKeys()
-                keep(withContext(opening) { near.map { it to openMessage(it, keys) } })
+                keep(withContext(opening) { near.map { it to openMessage(it, keys) } }, keys)
             }
             val kept = list.slice(nearby(window, FAR, list.size)).map { it.message.id }.toSet()
             // While a new list is being made ready, what it opened must stay.

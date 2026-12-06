@@ -191,7 +191,8 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   contract tests ported, plus a phone-only read flag) and `data/InboxSync.kt`: the account socket while the app is showing (its
   replay is S1, then live), reconnecting with backoff from one second to a minute, `cursor_expired` clearing the cache and
   starting again, `invalid_token` locking; history through S1b a page at a time below each filter's floor (decision 10), as the
-  web's `page()`. A topic made elsewhere fetches the vault apart from the socket. A push running S1 comes with A6. Messages expire
+  web's `page()`. A topic made elsewhere fetches the vault apart from the socket, and the message that revealed it opens once the
+  vault has its key. A push running S1 comes with A6. Messages expire
   here too, offline (docs/PROTOCOL.md §3, Sync, Expiry on the client): the cache stores `expires_at_ms` and the clock's offset from
   the server's `Date` (`data/ServerClock.kt`, measured on every answer), hides a message from pages, lookups and the unread count
   the moment it's due, and deletes it a day later unless the server removed it first (never by the clock while the socket is
