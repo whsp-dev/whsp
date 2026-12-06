@@ -34,6 +34,7 @@ import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberVerticalFold
 import dev.whsp.ui.components.platform.rememberWebUriHandler
 import dev.whsp.ui.inbox.InboxRoute
+import dev.whsp.ui.licence.LicenceRoute
 import dev.whsp.ui.message.MessageRoute
 import dev.whsp.ui.message.NoMessageOpen
 import dev.whsp.ui.recovery.RecoveryKeyRoute
@@ -130,7 +131,8 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                         )
                     }
                 }
-                entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }) } }
+                entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }, onLibrary = { backStack.add(AppKey.Licence(it)) }) } }
+                entry<AppKey.Licence> { key -> Opaque { LicenceRoute(key.id, onBack = { backStack.pop() }) } }
                 entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
             },
         )

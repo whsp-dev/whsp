@@ -11,6 +11,7 @@ import dev.whsp.data.ClientFeed
 import dev.whsp.data.InboxSource
 import dev.whsp.data.InboxSync
 import dev.whsp.data.LicenceSource
+import dev.whsp.data.Licences
 import dev.whsp.data.MessageCache
 import dev.whsp.data.ServerClock
 import dev.whsp.data.Session
@@ -21,6 +22,7 @@ import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.app.OpenRequests
 import dev.whsp.ui.inbox.InboxViewModel
+import dev.whsp.ui.licence.LicenceViewModel
 import dev.whsp.ui.message.MessageViewModel
 import dev.whsp.ui.recovery.RecoveryKeyViewModel
 import dev.whsp.ui.settings.SettingsViewModel
@@ -41,6 +43,7 @@ import org.koin.dsl.module
 fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { config }
     single { licences }
+    single { Licences(get()) }
     // Work that outlives a screen (restoring the session at launch), for as long as the process runs.
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     // The server's time, measured from every answer's Date: messages expire by it, offline too (docs/PROTOCOL.md §3, Sync).
@@ -65,6 +68,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
     viewModelOf(::SettingsViewModel)
     viewModel { AboutViewModel(get(), get()) }
+    viewModel { (id: String) -> LicenceViewModel(id, get()) }
     viewModelOf(::DeleteAccountViewModel)
 }
 

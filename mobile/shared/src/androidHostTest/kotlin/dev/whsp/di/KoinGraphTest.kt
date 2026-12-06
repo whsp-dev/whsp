@@ -5,6 +5,7 @@ import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
+import dev.whsp.data.Licences
 import dev.whsp.data.SecretStore
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,5 +28,6 @@ class KoinGraphTest {
         assertNotNull(koin.get<RelayClient>())
         assertNotNull(koin.get<SecretStore>())
         assertNotNull(koin.get<AppSettings>())
+        assertNotNull(koin.get<Licences>())
     }
 }

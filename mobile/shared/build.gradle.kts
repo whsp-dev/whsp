@@ -94,12 +94,13 @@ kotlin {
 
 // About's licences on iOS: every library the iOS app is built with, listed by the AboutLibraries plugin in the format Android's
 // About reads. Android keeps its own list (mobile/androidApp/build.gradle.kts, into res/raw): that app also carries Firebase, which
-// this module doesn't. Offline, as Android's.
+// this module doesn't. Offline, as Android's, and checked against the licence texts as Android's is (../licences.gradle.kts).
 aboutLibraries {
     offlineMode = true
     collect { fetchRemoteLicense = false }
     export { excludeFields.addAll("developers", "funding", "scm", "organization") }
 }
+apply(from = "../licences.gradle.kts")
 
 val iosLicences: TaskProvider<AboutLibrariesTask> = tasks.named<AboutLibrariesTask>("exportLibraryDefinitionsIosArm64") {
     // The plugin's variant for a target is its name, which matches no configuration here; iosMain's classpath holds the same

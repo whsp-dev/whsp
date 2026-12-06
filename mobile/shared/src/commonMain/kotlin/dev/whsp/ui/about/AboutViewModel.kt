@@ -5,8 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.whsp.client.LogTag
 import dev.whsp.client.WhspLog
 import dev.whsp.data.AppConfig
-import dev.whsp.data.LicenceSource
-import dev.whsp.data.parseLicences
+import dev.whsp.data.Licences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -18,17 +17,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * About (docs/MOBILE.md, A7): what the build says, and the licences the build listed from the app's dependencies, read once and
- * parsed off the main thread ([parsing]).
+ * About (docs/MOBILE.md, A7): what the build says, and the [licences] of what the app is built with, read once and parsed off the
+ * main thread ([parsing]).
  */
-class AboutViewModel(config: AppConfig, private val source: LicenceSource, private val parsing: CoroutineDispatcher = Dispatchers.Default) : ViewModel() {
+class AboutViewModel(config: AppConfig, private val licences: Licences, private val parsing: CoroutineDispatcher = Dispatchers.Default) : ViewModel() {
     private val state = MutableStateFlow(AboutUiState(config.version, config.buildId))
     val uiState: StateFlow<AboutUiState> = state.asStateFlow()
 
     init {
         viewModelScope.launch {
             try {
-                val libraries = withContext(parsing) { parseLicences(source.read()) }
+                val libraries = withContext(parsing) { licences.libraries() }
                 state.update { it.copy(libraries = libraries) }
             } catch (
                 // A list that won't read (a broken build) leaves About's other parts showing, with a sentence in its place.

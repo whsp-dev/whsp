@@ -16,6 +16,9 @@ import dev.whsp.ui.account.DeleteAccountScreen
 import dev.whsp.ui.account.DeleteAccountUiState
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.inbox.NotificationAsk
+import dev.whsp.ui.licence.LicenceScreen
+import dev.whsp.ui.licence.LicenceText
+import dev.whsp.ui.licence.LicenceUiState
 import dev.whsp.ui.recovery.CONFIRM_CHARS
 import dev.whsp.ui.recovery.RecoveryKeyScreen
 import dev.whsp.ui.recovery.RecoveryKeyUiState
@@ -74,6 +77,9 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "settings" to { Settings(SettingsUiState(EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", LIBRARIES)) },
     "about-reading" to { About(AboutUiState("0.1.0", "b1f5c85a0e")) },
+    "licence" to { LicencePage(LicenceUiState(unstyled, listOf(LicenceText("MIT", MIT_NOTICE)))) },
+    "licence-notice" to { LicencePage(LicenceUiState(stdlib, listOf(LicenceText(null, KOTLIN_NOTICE), LicenceText(apache.name, APACHE_START)))) },
+    "licence-linked" to { LicencePage(LicenceUiState(playServices, emptyList(), playServices.licences)) },
     "delete-account" to { DeleteAccount(DeleteAccountUiState(EMAIL)) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
 )
@@ -84,7 +90,31 @@ private val LIBRARIES = listOf(
     ThirdPartyLibrary("io.insert-koin:koin-core", "Koin", "4.2.2", listOf(apache)),
     ThirdPartyLibrary("io.ktor:ktor-client-core", "Ktor client", "3.6.2", listOf(apache)),
     ThirdPartyLibrary("com.composables:compose-unstyled", "Compose Unstyled", "1.49.1", listOf(Licence("MIT", "https://opensource.org/license/mit"))),
+    ThirdPartyLibrary("inter", "Inter", "", listOf(Licence("SIL Open Font License 1.1")), "inter-OFL.txt"),
 )
+
+private val unstyled =
+    ThirdPartyLibrary("com.composables:compose-unstyled", "Compose Unstyled", "1.49.1", listOf(Licence("MIT")), "compose-unstyled-LICENSE.txt")
+private val stdlib = ThirdPartyLibrary("org.jetbrains.kotlin:kotlin-stdlib", "Kotlin Stdlib", "2.3.0", listOf(apache), "kotlin-NOTICE.txt")
+private val playServices = ThirdPartyLibrary(
+    "com.google.android.gms:play-services-base",
+    "play-services-base",
+    "18.9.0",
+    listOf(Licence("Android Software Development Kit License", "https://developer.android.com/studio/terms.html")),
+)
+
+// The texts as the screen gets them, laid out for a phone (dev.whsp.data.reflowLicence).
+private const val MIT_NOTICE =
+    "MIT License\n\nCopyright (c) 2026 Composable Horizons\n\nPermission is hereby granted, free of charge, to any person obtaining a " +
+        "copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, " +
+        "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of " +
+        "the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\n" +
+        "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."
+private const val KOTLIN_NOTICE = "Kotlin Compiler\nCopyright 2010-2024 JetBrains s.r.o and respective authors and developers"
+private const val APACHE_START =
+    "Apache License Version 2.0, January 2004 https://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND " +
+        "DISTRIBUTION\n\n1. Definitions.\n\n\"License\" shall mean the terms and conditions for use, reproduction, and distribution as " +
+        "defined by Sections 1 through 9 of this document."
 
 @Composable
 private fun Settings(state: SettingsUiState) = SettingsScreen(
@@ -100,7 +130,10 @@ private fun Settings(state: SettingsUiState) = SettingsScreen(
 )
 
 @Composable
-private fun About(state: AboutUiState) = AboutScreen(state, onBack = {}, onLicence = {})
+private fun About(state: AboutUiState) = AboutScreen(state, onBack = {}, onLibrary = {})
+
+@Composable
+private fun LicencePage(state: LicenceUiState) = LicenceScreen(state, onBack = {}, onLink = {})
 
 @Composable
 private fun DeleteAccount(state: DeleteAccountUiState) = DeleteAccountScreen(state, onBack = {}, onDelete = {}, onReadMore = {})

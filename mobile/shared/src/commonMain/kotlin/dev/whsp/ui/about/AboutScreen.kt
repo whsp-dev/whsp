@@ -29,10 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * About (docs/MOBILE.md, A7): the app's name, version and build ID, then the licences scrolling underneath, whsp's own (to be
- * decided, PLAN.md W8) and every library the app is built with, each opening its licence's text. Nothing else.
+ * decided, PLAN.md W8) and everything the app is built with or carries, each opening its licence's text. Nothing else.
  */
 @Composable
-fun AboutScreen(uiState: AboutUiState, onBack: () -> Unit, onLicence: (String) -> Unit, modifier: Modifier = Modifier) {
+fun AboutScreen(uiState: AboutUiState, onBack: () -> Unit, onLibrary: (String) -> Unit, modifier: Modifier = Modifier) {
     ScreenColumn(modifier) {
         BackBar(onBack)
         PageHeading(stringResource(Res.string.about_title))
@@ -43,12 +43,12 @@ fun AboutScreen(uiState: AboutUiState, onBack: () -> Unit, onLicence: (String) -
         Card(label = stringResource(Res.string.about_licence)) {
             Text(stringResource(Res.string.about_licence_undecided), style = WhspTheme.type.prose, color = WhspTheme.colors.fgMuted)
         }
-        Libraries(uiState, onLicence)
+        Libraries(uiState, onLibrary)
     }
 }
 
 @Composable
-private fun Libraries(uiState: AboutUiState, onLicence: (String) -> Unit) {
+private fun Libraries(uiState: AboutUiState, onLibrary: (String) -> Unit) {
     val libraries = uiState.libraries
     when {
         uiState.failed -> FormAlert(stringResource(Res.string.about_libraries_failed))
@@ -59,14 +59,13 @@ private fun Libraries(uiState: AboutUiState, onLicence: (String) -> Unit) {
                 meta = pluralStringResource(Res.plurals.about_libraries_count, libraries.size, libraries.size),
                 padded = false,
             ) {
-                libraries.forEachIndexed { index, library -> LibraryRow(library, index > 0, onLicence) }
+                libraries.forEachIndexed { index, library -> LibraryRow(library, index > 0, onLibrary) }
             }
     }
 }
 
 @Composable
-private fun LibraryRow(library: ThirdPartyLibrary, divider: Boolean, onLicence: (String) -> Unit) {
-    val url = library.licences.firstNotNullOfOrNull { it.url }
+private fun LibraryRow(library: ThirdPartyLibrary, divider: Boolean, onLibrary: (String) -> Unit) {
     SettingRow(
         label =
         if (library.version.isEmpty()) {
@@ -76,6 +75,6 @@ private fun LibraryRow(library: ThirdPartyLibrary, divider: Boolean, onLicence: 
         },
         detail = library.licences.joinToString { it.name },
         divider = divider,
-        onClick = url?.let { { onLicence(it) } },
+        onClick = { onLibrary(library.id) },
     )
 }

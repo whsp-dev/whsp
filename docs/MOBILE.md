@@ -19,7 +19,7 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
   per-priority channels), the theme, lock, sign out, delete account, and About. The Server row looks like every other setting, a label with its value and a
   chevron; opening it says that choosing your own server is coming soon, rather than the row being greyed out.
 - **About**: the app's name, version and build ID, then the licences, scrollable underneath (whsp's own, then every third-party
-  library's). Nothing else.
+  library's, the fonts and the icons), each opening its full text in the app, offline. Nothing else.
 - **Empty states teach.** With no messages yet, home says where messages come from: the web app (`whsp.dev/app`), this app's send
   screen, and the CLI, with a copyable `whsp pub "backup finished"` and a **Send a test message** button.
 - **The website's design language**, as closely as Compose allows: the same tokens, type, borders and components (phase L).
@@ -234,7 +234,11 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   `DELETE /v1/account` as the web's Account page does, ending at sign-in saying so; Google Play and the App Store both require
   deletion started inside the app); About with name, version, build ID (the git commit; the build number with R-A3) and the
   scrollable licences: whsp's own ("to be decided", PLAN.md W8) and every library the app is built with, written by the
-  AboutLibraries plugin from the dependencies on each build (offline: names, versions and licence links, no licence texts).
+  AboutLibraries plugin from the dependencies on each build (offline: names, versions and licence links), with the fonts and the
+  icons. Each opens its licence's full text: the texts are checked into `composeResources/files/licences`, listed by its
+  `index.json` (Apache-2.0's text once, each MIT and BSD library's own LICENSE with its copyright, Kotlin's NOTICE, Google's SDK
+  licence as a link), and the build fails when a library's licence has none (`mobile/licences.gradle.kts` says how to add one).
+  The screen joins a paragraph's wrapped lines so it reads on a phone; only whitespace changes.
 - **A8** End to end on the emulator against a local `whsp-server`: sign in, see a message published with `whsp pub` arrive live,
   delete it on the web and see it vanish, filters, About. FCM itself can't run locally: S3 is tested with a fake sender, and one
   manual check with a development Firebase project proves the real path.

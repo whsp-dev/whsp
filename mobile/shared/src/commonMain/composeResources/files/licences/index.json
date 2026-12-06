@@ -1,0 +1,22 @@
+{
+  "texts": {
+    "Apache-2.0": "Apache-2.0.txt"
+  },
+  "linked": ["ASDKL"],
+  "notices": {
+    "androidx.datastore:datastore-preferences-external-protobuf": "protobuf-LICENSE.txt",
+    "com.composables:compose-unstyled": "compose-unstyled-LICENSE.txt",
+    "com.composables:compose-unstyled-internal-shared": "compose-unstyled-LICENSE.txt",
+    "com.composables:compose-unstyled-platformtheme": "compose-unstyled-LICENSE.txt",
+    "com.composables:compose-unstyled-primitives": "compose-unstyled-LICENSE.txt",
+    "com.composables:compose-unstyled-theming": "compose-unstyled-LICENSE.txt",
+    "com.composables:ripple-indication": "compose-ripple-indication-LICENSE.txt",
+    "org.jetbrains.kotlin:kotlin-stdlib": "kotlin-NOTICE.txt",
+    "org.slf4j:slf4j-api": "slf4j-LICENSE.txt"
+  },
+  "bundled": [
+    { "id": "inter", "name": "Inter", "licences": ["SIL Open Font License 1.1"], "notice": "inter-OFL.txt" },
+    { "id": "jetbrains-mono", "name": "JetBrains Mono", "licences": ["SIL Open Font License 1.1"], "notice": "jetbrains-mono-OFL.txt" },
+    { "id": "lucide", "name": "Lucide", "licences": ["ISC License", "MIT License"], "notice": "lucide-LICENSE.txt" }
+  ]
+}

@@ -38,6 +38,10 @@ sealed interface AppKey : NavKey {
     @Serializable
     data object About : AppKey
 
+    /** A third-party library's licence, by the library's id, opened from About. */
+    @Serializable
+    data class Licence(val id: String) : AppKey
+
     @Serializable
     data object DeleteAccount : AppKey
 }
@@ -52,6 +56,7 @@ internal val appKeys = SerializersModule {
         subclass(AppKey.Message::class)
         subclass(AppKey.Settings::class)
         subclass(AppKey.About::class)
+        subclass(AppKey.Licence::class)
         subclass(AppKey.DeleteAccount::class)
     }
 }

@@ -111,12 +111,14 @@ fun gitCommit(): String {
 }
 
 // About's licences (docs/MOBILE.md, A7): every library the app is built with, written to res/raw/aboutlibraries.json on each
-// build from the dependencies' own metadata. Offline, so a build never reaches the network for licence texts.
+// build from the dependencies' own metadata. Offline, so a build never reaches the network for licence texts: those are checked
+// into mobile/shared's Compose resources, and the build fails when a library's licence has no text there (../licences.gradle.kts).
 aboutLibraries {
     offlineMode = true
     collect { fetchRemoteLicense = false }
     export { excludeFields.addAll("developers", "funding", "scm", "organization") }
 }
+apply(from = "../licences.gradle.kts")
 
 kotlin {
     compilerOptions {
