@@ -38,7 +38,7 @@ sealed interface AppKey : NavKey {
     @Serializable
     data object About : AppKey
 
-    /** A third-party library's licence, by the library's id, opened from About. */
+    /** A licence opened from About: a third-party library's by the library's id, or whsp's own ([dev.whsp.data.OWN_LICENCE]). */
     @Serializable
     data class Licence(val id: String) : AppKey
 

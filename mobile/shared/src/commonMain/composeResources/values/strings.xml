@@ -367,7 +367,8 @@
     <string name="about_version">Version</string>
     <string name="about_build">Build</string>
     <string name="about_licence">licence</string>
-    <string name="about_licence_undecided">whsp’s own licence is still to be decided.</string>
+    <!-- Under whsp in About's licence card; the names are the licence's own, not translated. -->
+    <string name="about_licence_own">PolyForm Strict 1.0.0, with two additional permissions</string>
     <string name="about_libraries">third-party licences</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d library</item>

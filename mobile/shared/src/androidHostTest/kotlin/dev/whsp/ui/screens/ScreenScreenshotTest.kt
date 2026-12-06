@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.whsp.data.Licence
+import dev.whsp.data.OWN_LICENCE
 import dev.whsp.data.SignInStep
 import dev.whsp.data.ThirdPartyLibrary
 import dev.whsp.ui.about.AboutScreen
@@ -79,6 +80,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "about-reading" to { About(AboutUiState("0.1.0", "b1f5c85a0e")) },
     "licence" to { LicencePage(LicenceUiState(unstyled, listOf(LicenceText("MIT", MIT_NOTICE)))) },
     "licence-notice" to { LicencePage(LicenceUiState(stdlib, listOf(LicenceText(null, KOTLIN_NOTICE), LicenceText(apache.name, APACHE_START)))) },
+    "licence-own" to { LicencePage(LicenceUiState(whsp, listOf(LicenceText(POLYFORM, OWN_START)))) },
     "licence-linked" to { LicencePage(LicenceUiState(playServices, emptyList(), playServices.licences)) },
     "delete-account" to { DeleteAccount(DeleteAccountUiState(EMAIL)) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
@@ -96,6 +98,8 @@ private val LIBRARIES = listOf(
 private val unstyled =
     ThirdPartyLibrary("com.composables:compose-unstyled", "Compose Unstyled", "1.49.1", listOf(Licence("MIT")), "compose-unstyled-LICENSE.txt")
 private val stdlib = ThirdPartyLibrary("org.jetbrains.kotlin:kotlin-stdlib", "Kotlin Stdlib", "2.3.0", listOf(apache), "kotlin-NOTICE.txt")
+private const val POLYFORM = "PolyForm Strict License 1.0.0"
+private val whsp = ThirdPartyLibrary(OWN_LICENCE, "whsp", "", listOf(Licence(POLYFORM)), "whsp-LICENSE.txt")
 private val playServices = ThirdPartyLibrary(
     "com.google.android.gms:play-services-base",
     "play-services-base",
@@ -110,6 +114,13 @@ private const val MIT_NOTICE =
         "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of " +
         "the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\n" +
         "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."
+private const val OWN_START =
+    "whsp is licensed under the PolyForm Strict License 1.0.0, given in full below, with the additional permissions that come " +
+        "first. Third-party code in this repository keeps its own licence, credited with it: the web build's " +
+        "`third-party-licences.txt`, the CLI's `THIRD-PARTY-LICENCES.txt`, the apps' About screen and the files under `web/licences/` " +
+        "and `cli/licences/`.\n\n# Additional Permissions\n\nThe licensor grants you these permissions on top of the PolyForm Strict " +
+        "License 1.0.0 below. They narrow nothing that license allows. Everything they don't mention stays under its terms, including " +
+        "Acceptance, Violations and No Liability."
 private const val KOTLIN_NOTICE = "Kotlin Compiler\nCopyright 2010-2024 JetBrains s.r.o and respective authors and developers"
 private const val APACHE_START =
     "Apache License Version 2.0, January 2004 https://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND " +

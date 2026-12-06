@@ -33,6 +33,16 @@ class LicencesTest {
     }
 
     @Test
+    fun `whsp's own licence is the index's own entry and stays out of the third-party list`() = runTest {
+        val licences = Licences({ LIST }) { name -> mapOf("index.json" to INDEX).getValue(name) }
+        val own = ThirdPartyLibrary(OWN_LICENCE, "whsp", "", listOf(Licence("PolyForm Strict License 1.0.0")), "whsp-LICENSE.txt")
+        assertEquals(own, licences.own())
+        assertEquals(own, licences.library(OWN_LICENCE))
+        assertEquals("Inter", licences.library("inter").name)
+        assertTrue(licences.libraries().none { it.id == OWN_LICENCE })
+    }
+
+    @Test
     fun `a paragraph's lines are joined and blank lines still part paragraphs`() {
         val text = "Permission is hereby granted,  free of charge,\n  to any person\n\n\nThe above copyright notice\nshall be included.\n"
         assertEquals("Permission is hereby granted, free of charge, to any person\n\nThe above copyright notice shall be included.", reflowLicence(text))
@@ -106,6 +116,7 @@ class LicencesTest {
         val INDEX =
             """
             {
+              "own": {"name": "whsp", "licences": ["PolyForm Strict License 1.0.0"], "notice": "whsp-LICENSE.txt"},
               "texts": {"Apache-2.0": "Apache-2.0.txt"},
               "linked": ["ASDKL"],
               "notices": {

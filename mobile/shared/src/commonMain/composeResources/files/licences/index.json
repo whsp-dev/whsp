@@ -1,4 +1,5 @@
 {
+  "own": { "name": "whsp", "licences": ["PolyForm Strict License 1.0.0"], "notice": "whsp-LICENSE.txt" },
   "texts": {
     "Apache-2.0": "Apache-2.0.txt"
   },

@@ -2,6 +2,7 @@ package dev.whsp.ui.licence
 
 import dev.whsp.data.Licence
 import dev.whsp.data.Licences
+import dev.whsp.data.OWN_LICENCE
 import dev.whsp.ui.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
@@ -40,6 +41,14 @@ class LicenceViewModelTest {
     }
 
     @Test
+    fun `whsp's own licence shows its text under the licence's name`() {
+        val state = state(OWN_LICENCE)
+        assertEquals("whsp", state.library?.name)
+        assertEquals(listOf(LicenceText("PolyForm Strict License 1.0.0", "# Additional Permissions\n\nThe licensor grants you these.")), state.texts)
+        assertEquals(emptyList(), state.linked)
+    }
+
+    @Test
     fun `a library that is no longer listed says its licence could not be read`() {
         val state = state("com.example:gone")
         assertTrue(state.failed)
@@ -68,6 +77,7 @@ class LicenceViewModelTest {
                 "index.json" to
                     """
                     {
+                      "own": {"name": "whsp", "licences": ["PolyForm Strict License 1.0.0"], "notice": "whsp-LICENSE.txt"},
                       "texts": {"Apache-2.0": "Apache-2.0.txt"},
                       "linked": ["ASDKL"],
                       "notices": {"org.slf4j:slf4j-api": "slf4j-LICENSE.txt", "org.jetbrains.kotlin:kotlin-stdlib": "kotlin-NOTICE.txt"}
@@ -76,6 +86,7 @@ class LicenceViewModelTest {
                 "slf4j-LICENSE.txt" to "Copyright (c) 2004 QOS.ch\n\nPermission is hereby\ngranted.\n",
                 "kotlin-NOTICE.txt" to "Kotlin Compiler\n",
                 "Apache-2.0.txt" to "   Apache License\n   Version 2.0\n",
+                "whsp-LICENSE.txt" to "# Additional Permissions\n\nThe licensor grants\nyou these.\n",
             )
     }
 }

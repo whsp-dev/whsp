@@ -17,8 +17,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The licence of the library with [id] (About, docs/MOBILE.md): its own notice first, then the text of each licence it comes
- * under, read from the app's files off the main thread ([reading]); a licence with no text there is linked instead.
+ * The licence of the library with [id], or whsp's own ([dev.whsp.data.OWN_LICENCE]) (About, docs/MOBILE.md): its own notice
+ * first, then the text of each licence it comes under, read from the app's files off the main thread ([reading]); a licence with
+ * no text there is linked instead.
  */
 class LicenceViewModel(id: String, private val licences: Licences, private val reading: CoroutineDispatcher = Dispatchers.Default) : ViewModel() {
     private val state = MutableStateFlow(LicenceUiState())
@@ -27,7 +28,7 @@ class LicenceViewModel(id: String, private val licences: Licences, private val r
     init {
         viewModelScope.launch {
             try {
-                val library = withContext(reading) { licences.libraries() }.first { it.id == id }
+                val library = withContext(reading) { licences.library(id) }
                 state.update { it.copy(library = library, linked = library.licences.filter { library.notice == null && it.text == null }) }
                 val texts = withContext(reading) { texts(library) }
                 state.update { it.copy(texts = texts) }

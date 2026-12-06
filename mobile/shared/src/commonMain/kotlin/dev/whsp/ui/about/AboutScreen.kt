@@ -2,7 +2,7 @@ package dev.whsp.ui.about
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.composeunstyled.Text
+import dev.whsp.data.OWN_LICENCE
 import dev.whsp.data.ThirdPartyLibrary
 import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.components.feedback.Busy
@@ -19,17 +19,17 @@ import dev.whsp.ui.resources.about_libraries_failed
 import dev.whsp.ui.resources.about_libraries_reading
 import dev.whsp.ui.resources.about_library_version
 import dev.whsp.ui.resources.about_licence
-import dev.whsp.ui.resources.about_licence_undecided
+import dev.whsp.ui.resources.about_licence_own
 import dev.whsp.ui.resources.about_title
 import dev.whsp.ui.resources.about_version
 import dev.whsp.ui.resources.app_name
-import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * About (docs/MOBILE.md, A7): the app's name, version and build ID, then the licences scrolling underneath, whsp's own (to be
- * decided, PLAN.md W8) and everything the app is built with or carries, each opening its licence's text. Nothing else.
+ * About (docs/MOBILE.md, A7): the app's name, version and build ID, then the licences scrolling underneath, whsp's own (the
+ * repository's LICENSE) and everything the app is built with or carries, each opening its licence's text ([onLibrary], by the id
+ * the licence opens by: [OWN_LICENCE] for whsp's). Nothing else.
  */
 @Composable
 fun AboutScreen(uiState: AboutUiState, onBack: () -> Unit, onLibrary: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -40,8 +40,8 @@ fun AboutScreen(uiState: AboutUiState, onBack: () -> Unit, onLibrary: (String) -
             SettingRow(stringResource(Res.string.about_version), value = uiState.version)
             SettingRow(stringResource(Res.string.about_build), value = uiState.buildId, divider = true)
         }
-        Card(label = stringResource(Res.string.about_licence)) {
-            Text(stringResource(Res.string.about_licence_undecided), style = WhspTheme.type.prose, color = WhspTheme.colors.fgMuted)
+        Card(label = stringResource(Res.string.about_licence), padded = false) {
+            SettingRow(stringResource(Res.string.app_name), detail = stringResource(Res.string.about_licence_own), onClick = { onLibrary(OWN_LICENCE) })
         }
         Libraries(uiState, onLibrary)
     }

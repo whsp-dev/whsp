@@ -8,7 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The licence of the library with [id], with its [LicenceViewModel]; a licence the app has no text of opens its link in the browser. */
+/** The licence of the library with [id] (or whsp's own), with its [LicenceViewModel]; a licence the app has no text of opens its link in the browser. */
 @Composable
 fun LicenceRoute(id: String, onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: LicenceViewModel = koinViewModel(key = id) { parametersOf(id) }) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
