@@ -88,16 +88,15 @@
 			{/if}
 			<div class="flex min-w-0 items-center gap-2 sm:gap-3">
 				{#if session.status === 'unlocked'}
-					<!-- The account page (and deleting the account): the email on a wide screen, an icon on a phone, where the header is
-					narrow. Its name starts with "Account" either way. -->
+					<!-- The account page (and deleting the account), a tab like Inbox and Topics on a wide screen, an icon on a phone, where
+					the header is narrow. The email it was signed in with is on the page itself. -->
 					<a
 						href={accountHref}
 						aria-current={page.url.pathname === accountHref ? 'page' : undefined}
-						class="grid size-7 shrink-0 place-items-center text-xs text-fg-muted hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:text-fg sm:flex sm:size-auto sm:min-w-0 sm:shrink sm:py-1"
+						class="grid size-7 shrink-0 place-items-center border-b-2 border-transparent text-xs tracking-widest text-fg-muted uppercase hover:text-fg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none aria-[current=page]:border-phosphor aria-[current=page]:text-fg sm:flex sm:size-auto sm:px-3 sm:py-1"
 					>
 						<UserRound class="size-4 sm:hidden" strokeWidth={1.5} aria-hidden="true" />
-						<span class="sr-only">{m.app_account_link()}</span>
-						<span class="hidden truncate sm:inline" data-testid="account-email">{session.email}</span>
+						<span class="sr-only sm:not-sr-only">{m.app_account_link()}</span>
 					</a>
 				{:else if session.status === 'locked'}
 					<span class="hidden truncate text-xs text-fg-muted sm:inline" data-testid="account-email">
