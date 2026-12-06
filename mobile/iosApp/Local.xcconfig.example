@@ -1,0 +1,9 @@
+// Copy to Local.xcconfig (git-ignored) and fill in. Read by both configurations (Config/Base.xcconfig).
+
+// The Apple development team that signs device builds (automatic signing): its 10-character Team ID, from the Apple Developer
+// account's Membership page or Xcode's Settings, Accounts. Simulator builds need none.
+DEVELOPMENT_TEAM =
+
+// Debug builds' server, for a whsp-server run for development. The simulator reaches this Mac as localhost; a phone needs the
+// Mac's address on the local network. `//` starts a comment here, hence `$()`.
+// WHSP_DEBUG_SERVER = http:/$()/localhost:8080

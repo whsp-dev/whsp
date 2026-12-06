@@ -48,8 +48,10 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 6. **Delta sync for both clients (S1).** The server keeps a cursor per account; a client asks for "everything since my cursor" and
    gets new messages and removals, in pages. The web uses it too, with its own ciphertext cache (S4), so a reload or reconnect
    fetches only what changed instead of every stored message. Paging (decision 10) covers the rest of PLAN.md W6.
-7. **iOS is set up, not developed.** The shared module declares the iOS targets and keeps platform code behind interfaces, so iOS
-   stays possible; there's no Xcode project, no iOS build in the checks and no iOS behaviour to test.
+7. **iOS runs, without push.** The shared module is also the static framework `WhspShared`, hosted by a SwiftUI app in
+   `mobile/iosApp` (an XcodeGen project; `docs/IOS.md` §1). It signs up and in, syncs live, and has Settings, About, Lock and
+   Delete account, with the Keychain behind `SecretStore`; push, its extension and the human check at sign-up are still to come
+   (`docs/IOS.md` §4, I2 to I4). The checks build it for the simulator and run its tests and `core`'s vectors on one, on macOS.
 8. **Minimum Android 8.0 (API 26)**, targeting the newest API installed. App id `dev.whsp.app`.
 9. **Same repository, `mobile/`.** The app builds against `core` directly, a wire change stays one commit across server, web and
    app, and `protocol/test-vectors.json` has one home. Satellite repositories stay for distribution only (the Homebrew tap, the

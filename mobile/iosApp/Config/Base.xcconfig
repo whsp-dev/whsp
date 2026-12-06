@@ -1,0 +1,9 @@
+// Settings both configurations share. `//` starts a comment in an xcconfig, hence `$()` inside URLs.
+
+// The server the app talks to: whsp.dev only (docs/MOBILE.md, decision 1). Debug builds take WHSP_DEBUG_SERVER instead, set in
+// Local.xcconfig or on xcodebuild's command line (WHSP_DEBUG_SERVER=http://localhost:8080), as -Pwhsp.server is on Android.
+WHSP_RELEASE_SERVER = https:/$()/whsp.dev
+WHSP_DEBUG_SERVER = $(WHSP_RELEASE_SERVER)
+
+// This machine's own settings, never in git: the development team (Local.xcconfig.example).
+#include? "../Local.xcconfig"

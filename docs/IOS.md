@@ -6,73 +6,127 @@ is everything around it: an Xcode project to host it, the Keychain behind `Secre
 and above all **push**, which on iOS cannot work the way the Android app's data-only FCM wake-up does. Push is the one part that
 changes the server and the protocol, and the one part with real risk.
 
-This is research written in December 2026. Nothing here is built; routes, fields and names below are proposals. It follows
-`docs/MOBILE.md` (decision 7: iOS set up, not developed) and the `PLAN.md` items it would close: **M1** (an iOS Notification Service
-Extension linking `core`) and the iOS half of **M2** (push carrying only ciphertext).
+This is research written in December 2026. Phase I1 (§4) is built: the app runs on the simulator and signs for a phone, without
+push. Everything from I2 on is still a proposal: routes, fields and names for push are not built. It follows `docs/MOBILE.md`
+(decision 7) and the `PLAN.md` items it would close: **M1** (an iOS Notification Service Extension linking `core`) and the iOS
+half of **M2** (push carrying only ciphertext).
 
 ## 1. Today's state
+
+Phase I1 (§4) is done: the app builds for the simulator and, signed, for a phone, and on a simulator it signs up (on a server
+without the human check), signs in, keeps the live inbox over the account socket, and runs Settings, About, Lock and Delete
+account against a local `whsp-server`. There is no push and no human check yet (I2 to I4).
 
 ### What declares iOS
 
 | Module | iOS targets | iOS source sets | Notes |
 | :--- | :--- | :--- | :--- |
-| `core` | `iosArm64`, `iosSimulatorArm64` | none (all common) | cryptography-kotlin's `provider-optimal`; the same Apple providers the macOS CLI uses and tests |
+| `core` | `iosArm64`, `iosSimulatorArm64` | none (all common) | cryptography-kotlin's `provider-optimal`. `:core:iosSimulatorArm64Test` runs the test vectors on a simulator, in `scripts/check.sh` |
 | `client` | `iosArm64`, `iosSimulatorArm64` | `appleMain` (shared with macOS) | `Platform.apple.kt`: Ktor's Darwin engine and its error text. Its tests are `nativeTest` and need `:server`, which has no iOS target, so they run on macOS only |
-| `mobile/shared` | `iosArm64`, `iosSimulatorArm64` | `iosMain`, 11 files | No framework binary declared, no `iosTest` |
+| `mobile/shared` | `iosArm64`, `iosSimulatorArm64` | `iosMain` | Exported as the static framework `WhspShared`; `dev.whsp.ios` holds what Swift calls (`startWhsp`, `MainViewController`) |
+| `mobile/iosApp` | | | The host app: an XcodeGen project (§1, The Xcode project) with a SwiftUI `App` and an XCTest target |
 | `server`, `cli` | none | | not wanted on iOS |
-| `mobile/androidApp` | Android only | | the host app; iOS needs its own (§2.1) |
 
-`mobile/` is in the build only where an Android SDK is found (`settings.gradle.kts`), so even the iOS side of `mobile/shared`
-needs one today. An iOS-only build machine would need that condition split.
+`mobile/` is in the build only where an Android SDK is found (`settings.gradle.kts`), so the iOS side of `mobile/shared` needs one
+too. That stays: `mobile/shared` applies the Android multiplatform library plugin, which can't be configured without an SDK, and
+taking it out where none is found would mean a second build script for one module. An iOS-only build machine would need that
+split; this project's Mac has both.
 
 ### What `iosMain` holds
 
-Every `expect` in `mobile/shared` has an iOS `actual`, so the module compiles. What they do:
-
-| `expect` / interface | iOS today | Real? |
+| `expect` / interface | iOS | Real? |
 | :--- | :--- | :--- |
-| `platformModule` (Koin) | binds `KeychainSecretStore`, `UserDefaultsPreferences`, `NativeSqliteDriver` | partly: the secret store is a stub |
-| `SecretStore` | `KeychainSecretStore`: every method is `TODO()` | **no**: crashes at sign-in |
+| `platformModule` (Koin) | binds `KeychainSecretStore`, `UserDefaultsPreferences`, `NativeSqliteDriver` | yes |
+| `SecretStore` | `KeychainSecretStore`: one generic-password item (§2.2), tested by `mobile/iosApp/WhspTests` in the app | yes |
 | `Preferences` | `UserDefaultsPreferences`, all eight fields | yes |
-| SQLDelight driver | `NativeSqliteDriver(CacheDb.Schema, "whsp-cache.db")` | yes, in the app's own container (an extension can't see it, §2.3) |
+| SQLDelight driver | `NativeSqliteDriver(CacheDb.Schema, "whsp-cache.db")` | yes, in the app's own container (§2.3) |
 | `decompose` (search) | `NSString.decomposedStringWithCanonicalMapping` | yes |
 | `localDay`, `formatTime`, `formatDay`, `formatDateTime` | `NSDateFormatter` | yes |
 | `plainTextClip` | `ClipEntry.withPlainText` | yes |
-| `rememberReducedMotion` | `UIAccessibilityIsReduceMotionEnabled()`, read once | yes, but doesn't follow a change while open |
-| `HumanCheckFrame`, `PrepareHumanCheck` | reports `Failed` at once | **no**: sign-up can never pass where the server requires the check |
-| `rememberNotificationSettings` | always "off", `open()` does nothing | **no** |
-| `rememberWebUriHandler` | Compose's `LocalUriHandler` (opens Safari) | works; the Android app uses a Custom Tab, iOS's twin is `SFSafariViewController` |
-| `SystemBars` | nothing | **no**: the status bar won't follow the app's theme choice |
+| `rememberReducedMotion` | `UIAccessibilityIsReduceMotionEnabled()`, and follows the change notification while open | yes |
+| `HumanCheckFrame`, `PrepareHumanCheck` | reports `Failed` at once | **no** (I2): sign-up passes only where the server has no human check |
+| `rememberNotificationSettings` | `UNUserNotificationCenter`'s settings, read again on each resume; `open()` opens the app's notification settings | yes |
+| `rememberWebUriHandler` | `SFSafariViewController` for http and https, else Compose's handler | yes |
+| `SystemBars` | the hosting view controller's `preferredStatusBarStyle` follows the app's theme (`StatusBarHost` in `dev.whsp.ios`) | yes |
+| `LicenceSource` | `files/aboutlibraries.json` in compose resources, written on each build by the AboutLibraries plugin from `iosMain`'s libraries | yes |
+| `AppConfig` | server, version and build id from `Info.plist`, which the xcconfigs and a build phase fill (§1, The Xcode project) | yes |
 
-What has **no iOS side at all**, because Android provides it outside `mobile/shared`:
+Still with **no iOS side**: `PushService` and `Notifier` (Android binds them in `androidApp`'s `pushModule`), so `PushRegistrar` and
+`PushWake` have nothing to run on, and a notification's tap (`UNUserNotificationCenterDelegate` feeding `OpenRequests`). Both are
+I4.
 
-- `PushService` and `Notifier` (bound in `androidApp`'s `pushModule`: `FirebasePushService`, `AndroidNotifier`), so
-  `PushRegistrar` and `PushWake`, which are common, have nothing to run on.
-- `LicenceSource`: Android reads the JSON the AboutLibraries Android plugin writes into `res/raw`; iOS has no such file.
-- `AppConfig` (server, version, build id): Android's `WhspApplication` builds it from `BuildConfig`.
-- The entry point: `MainActivity` calls `WhspApp()`; iOS needs a `MainViewController()` returning
-  `ComposeUIViewController { WhspApp() }` and a function that starts Koin.
-- A notification's tap: Android's intent extra feeds `OpenRequests`; iOS's twin is the
-  `UNUserNotificationCenterDelegate` response.
+About lists the iOS app's own libraries (103 today), which differ from Android's: no Firebase or AndroidX-only artefacts, Ktor's
+Darwin engine instead of OkHttp. Android's list is unchanged (its app module's plugin, into `res/raw`). Some names appear twice
+(JetBrains' and Google's AndroidX artefacts share names, as do Koin's and Kermit's modules), as they do on Android.
 
-### What builds today
+### The Xcode project
 
-Run in this worktree with Xcode 27.2 and Kotlin 2.4.21 (`ANDROID_HOME` set for the run, so `mobile/` was in the build):
+`mobile/iosApp/project.yml` is the project, for [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+`Whsp.xcodeproj` is generated by `scripts/ios.sh` before each build and git-ignored, so the YAML is the only place the project
+changes and merges stay readable.
 
-| Task | Result |
+- **Targets.** `Whsp` (the app, bundle id `dev.whsp.app`, iPhone, iOS 17, product name `whsp`) and `WhspTests` (unit tests
+  hosted in the app: the Keychain needs a host app, and Kotlin/Native's iOS test binary gets `errSecNotAvailable` from it).
+- **The Kotlin framework** comes from a build phase before Compile Sources,
+  `./gradlew :mobile:shared:embedAndSignAppleFrameworkForXcode`; the phase finds a JDK (`/usr/libexec/java_home`, else Android
+  Studio's) and the Android SDK (`ANDROID_HOME`, else `~/Library/Android/sdk`), since Gradle needs both. The first build takes
+  minutes; later ones reuse Gradle's cache.
+- **Settings** come from `Config/{Base,Debug,Release}.xcconfig`. Release talks to `https://whsp.dev`; Debug to
+  `WHSP_DEBUG_SERVER`, the same by default, set in `Local.xcconfig` or on the command line
+  (`WHSP_DEBUG_SERVER=http://localhost:8080 scripts/ios.sh run`). A build phase after the build stamps the git commit into
+  `Info.plist` (`WhspBuildId`, shown in About) and, in Debug only, adds `NSAllowsLocalNetworking` and the local network prompt's
+  text, so only a debug build reaches plain `http://` on this machine or the network.
+- **Signing.** Automatic (`CODE_SIGN_STYLE: Automatic`) with the team from `mobile/iosApp/Local.xcconfig`, which is git-ignored:
+  copy `Local.xcconfig.example` and set `DEVELOPMENT_TEAM` to the team's 10-character id (the Apple Developer account's
+  Membership page, or Xcode's Settings, Accounts). Xcode then makes and renews the development certificate and profile itself
+  (`-allowProvisioningUpdates`); the phone must be registered to the team, which Xcode does when it's attached. Simulator builds
+  and the checks need no team. No capabilities yet: push and the App Group come with I4, and the Keychain item's access group
+  with them.
+- **The icon** is `design/logo/whsp-icon.svg` (the mark on the dark canvas, as Android's adaptive icon), drawn to the one 1024 px
+  PNG iOS needs by `scripts/ios-icon.mjs`; run it again after changing the SVG. **The launch screen** is the canvas colour of the
+  system's theme (`Canvas` in the asset catalog), the twin of Android's window background, so the first frame doesn't flash white
+  before Compose draws.
+- **`scripts/ios.sh`** `generate`, `build` (unsigned, for the simulator: what the checks run), `test` (the XCTests on a
+  simulator), `device` (a signed Debug build for a phone) and `run` (build, install and launch on a simulator). Products go to
+  `build/ios`.
+- **Uploads (I5)** will go through a Fastlane `release` lane that builds, signs for the App Store and uploads to TestFlight, with
+  an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_FILEPATH`). The team already has one
+  such key for its other apps, and it is reused as it is: the `.p8` file stays where the owner keeps it, outside this repository,
+  and nothing here copies it. Not built yet.
+
+### What builds and runs
+
+With Xcode 27.2, Kotlin 2.4.21 and an iPhone 17 simulator on iOS 27.2:
+
+| Step | Result |
 | :--- | :--- |
-| `:core:compileKotlinIosSimulatorArm64`, `:core:compileKotlinIosArm64` | pass |
-| `:client:compileKotlinIosSimulatorArm64`, `:client:compileKotlinIosArm64` | pass |
-| `:mobile:shared:compileKotlinIosSimulatorArm64`, `:mobile:shared:compileKotlinIosArm64` | pass |
-| `:core:linkDebugTestIosSimulatorArm64` | pass (a 9.9 MB test executable; not run), with 317 linker warnings "could not open …" about Kotlin/Native's own prebuilt caches under `~/.konan`, which look like the toolchain and this newer Xcode disagreeing. Harmless here; worth watching |
-| `:client:linkDebugTestIosSimulatorArm64` | **fails to resolve**: `nativeTest` depends on `:server`, which has no iOS variant. Expected; the client's tests are meant for macOS |
-| `:mobile:shared:linkDebugTestIosSimulatorArm64` | `NO-SOURCE`: there are no iOS tests |
-| `:mobile:shared:linkDebugFrameworkIosSimulatorArm64` | **doesn't exist**: no `binaries.framework` is declared |
-| `:mobile:shared:linkDebugFrameworkIosSimulatorArm64` and `:mobile:shared:linkReleaseFrameworkIosArm64`, with a static framework declared from a Gradle init script outside the repository (`allprojects { … t.binaries.framework { baseName = 'WhspShared'; setStatic(true) } }` for the iOS targets) | **pass**, no errors or warnings: the whole graph (Compose, compose-unstyled, Calf, Navigation 3, Koin, SQLDelight, Ktor Darwin, cryptography-kotlin) links for both. The release static archive is 119 MB, the debug one 243 MB; the app's own link strips most of that, so it says little about download size |
+| `:core:iosSimulatorArm64Test` (`IosTestVectorsTest`: the committed vectors with Apple's providers, and the common tests) | pass, 14 tests |
+| `:mobile:shared:compileKotlinIosArm64`, `:mobile:shared:linkDebugFrameworkIosSimulatorArm64` | pass |
+| `scripts/ios.sh build` (unsigned, generic simulator), with no `Local.xcconfig` | pass |
+| `scripts/ios.sh test` (`KeychainSecretStoreTests`, six tests) | pass |
+| `scripts/ios.sh device` (signed Debug, automatic signing) | pass |
+| Installed and launched on an iPhone 17 Pro, Debug and Release (`xcrun devicectl device install app`) | pass |
+| Release builds, simulator and phone (`xcodebuild -configuration Release`) | pass, once Gradle's heap went from 2 to 4 GB (`gradle.properties`): the release framework's link ran out of memory |
 
-So nothing in the repository proves today that the app as a whole links for iOS; the init-script run above is the first evidence,
-and it is good news: there's no library to replace before starting. No `iosMain` `TODO()` is reached at link time, so the
-stubs only fail when run.
+The app's link warns that Skiko's ICU data object was built for a newer iOS simulator than the deployment target (17.0); harmless,
+and not under our control. Swift sees every public Kotlin class through the framework header (about 25,000 lines); marking what
+Swift doesn't need `internal`, or exporting less, would shrink it and speed up Swift's compile, which isn't urgent.
+
+### On a simulator
+
+Checked against a local `whsp-server` without the human check, in both themes: sign-up with the recovery key, the notification
+prompt, the inbox filling live as `whsp pub` sends, a message's page, Settings (the server, notifications on, the theme switch
+moving the status bar's colour with it, including against the system's own choice), About with the licences opening in a Safari
+view, Lock and unlock, and Delete account back to sign-in. The swipe from the left edge goes back, as on Android's predictive back.
+
+What looks different from Android: very little, because Compose draws everything itself, and the fonts and spacing match. Long
+lists (About's licences) stop at the bottom safe area, so a band of background colour shows under the last row above the home
+indicator; worth comparing with Android's edge to edge. The keyboard is iOS's own.
+
+**Launch time.** Measured with Instruments' App Launch template on an iPhone 17 Pro, from the process starting to the first
+frame: 0.19 s for a Release build (Compose's first frame 0.10 s), 0.57 s for a Debug build (0.41 s), since Debug Kotlin/Native
+code is unoptimised. On the simulator both take about half a second. So a slow start is a Debug build's; no splash screen is
+needed beyond the canvas-coloured launch screen, which covers the wait without a white flash.
 
 ## 2. The gaps, one by one
 
@@ -419,7 +473,7 @@ replacing. The ones that need care are marked.
 | Ktor client, Darwin engine | 3.6.2 | Yes | `NSURLSession`: HTTP/2 and WebSockets, which the account socket needs | [Ktor engines](https://ktor.io/docs/client-engines.html) |
 | Kermit | 2.2.0 | Yes | iOS default `XcodeSeverityWriter` over `os_log`, which trims long strings | [Kermit iOS logging](https://kermit.touchlab.co/docs/IOS_LOGGING) |
 | Roborazzi | 1.81.0 | **Experimental** | `roborazzi-compose-ios` in `appleTest`, `runComposeUiTest` with `captureRoboImage(filePath = …)` for each shot, `recordRoborazziIosSimulatorArm64` / `verify…`; drawn through CoreGraphics. No Robolectric, no automatic names. Proposal: keep Android's screenshots as the pin for shared components and add iOS shots only for what differs (text metrics, the status bar) | [Roborazzi README](https://github.com/takahirom/roborazzi#experimental-feature-ios-support) |
-| AboutLibraries | 15.3.0 | Yes, by hand | The multiplatform plugin's `exportLibraryDefinitions` writes the JSON (`export { outputFile = … }` into `composeResources/files`); not automatic, unlike the Android plugin | [AboutLibraries](https://github.com/mikepenz/AboutLibraries) |
+| AboutLibraries | 15.3.0 | Yes, by hand | The multiplatform plugin's `exportLibraryDefinitionsIosArm64` writes the JSON into a generated compose resources directory for `iosMain`. Its task for a target collects nothing by default (the target's name matches no configuration), so `mobile/shared` points it at `metadataIosMain` | [AboutLibraries](https://github.com/mikepenz/AboutLibraries) |
 | Firebase Messaging | (BOM 35.2.0, Android) | **Android only** | No Kotlin artefact for iOS: only the Firebase iOS SDK through SPM (Firebase stopped publishing CocoaPods in October 2026), or GitLive's wrapper with little coverage. Not needed if the server talks to APNs (§2.4) | [Firebase install methods](https://firebase.google.com/docs/ios/installation-methods), [GitLive SDK](https://github.com/GitLiveApp/firebase-kotlin-sdk) |
 | `androidx.webkit`, `androidx.browser`, `androidx.activity`, `koin-android`, `sqldelight android-driver` | | Android only, by design | Already in `androidMain`; their iOS twins are `WKWebView`, `SFSafariViewController`, the host app, plain Koin and the native driver | |
 | Kotlin/Native | 2.4.21 | Yes | Kotlin 2.4.0 raised the iOS floor to 15.0 and made the concurrent mark-sweep collector the default; `kotlin.native.binary.pagedAllocator=false` is the documented setting for tight memory limits (the NSE). Swift export is Beta in Kotlin 2.5.0 (iOS 18+); the Objective-C framework stays the default, and the two must not be linked into one target | [What's new in 2.4](https://kotlinlang.org/docs/whatsnew24.html), [Memory manager](https://kotlinlang.org/docs/native-memory-manager.html), [Swift export](https://kotlinlang.org/docs/native-swift-export.html), [Direct integration](https://kotlinlang.org/docs/multiplatform/multiplatform-direct-integration.html) |
@@ -437,7 +491,9 @@ enrolment add calendar time on top.
 **Phase I0: accounts and spikes (owner, then 3 to 4 days).** Before any app work, settle the two things that could change the
 plan.
 
-- The owner enrols in the Apple Developer Program (§5, Costs), registers `dev.whsp.app`, an App Group and an APNs key (`.p8`).
+- Enrolling in the Apple Developer Program isn't needed: the owner's existing paid team signs whsp (§1, The Xcode project), and
+  automatic signing registers `dev.whsp.app` on the first device build. Still to make, for push: an App Group and an APNs key
+  (`.p8`), kept outside the repository like the App Store Connect key.
 - **Spike 1, APNs from `whsp-server` on Linux:** a throwaway sender, HTTP/2 through the curl engine, an ES256 provider token, one
   alert push to the sandbox reaching a development build on a phone. Settles the server's biggest unknown.
 - **Spike 2, the extension's memory:** a Notification Service Extension linking a framework built from `core` and `client`,
@@ -446,11 +502,11 @@ plan.
   pinned by `protocol/test-vectors.json` like the web's.
 - **Spike 3, Turnstile in `WKWebView`** with the test keys, as A2 did on Android.
 
-**Phase I1: the app runs on a simulator (4 to 6 days).** The framework export and entry point, `mobile/iosApp` with SwiftUI, the
+**Phase I1: the app runs on a simulator (done).** The framework export and entry point, `mobile/iosApp` with SwiftUI, the
 build phase, `AppConfig` from the xcconfig, `KeychainSecretStore` with its XCTest, `SystemBars`, `rememberNotificationSettings`,
-`rememberWebUriHandler` (Safari view), `LicenceSource` from compose resources, and the iOS compile, link and `xcodebuild` steps in
-`scripts/check.sh` on macOS. Done when sign-in, the live inbox over the account socket, Settings, About and Delete account work
-on a simulator against a local `whsp-server`.
+`rememberWebUriHandler` (Safari view), `LicenceSource` from compose resources, and the iOS vectors, compile, link and
+`xcodebuild` steps in `scripts/check.sh` on macOS. Sign-up, sign-in, the live inbox over the account socket, Settings, About,
+Lock and Delete account work on a simulator against a local `whsp-server` (§1).
 
 **Phase I2: sign-up (2 to 3 days).** `HumanCheckFrame` on `WKWebView` with the origin-checked handler; security model 9 gains its
 iOS sentences.
@@ -465,8 +521,9 @@ framework, interruption levels, the placeholder strings, taking notifications do
 start of the phase; it can take weeks.
 
 **Phase I5: release (3 to 5 days, plus review).** App Store Connect record, privacy labels and manifest, export compliance, the
-DSA trader status, review notes with a demo account, screenshots, TestFlight for a few weeks, then submission. Release tagged
-`ios-v1.0.0` (decision 9's scheme).
+DSA trader status, review notes with a demo account, screenshots, TestFlight for a few weeks, then submission. Uploads through the
+Fastlane `release` lane with the team's existing App Store Connect API key (§1, The Xcode project). Release tagged `ios-v1.0.0`
+(decision 9's scheme).
 
 **Later:** Face ID unlock (§2.5, after Android's and after the extension's question), passkeys with PRF (after P1), universal
 links (with M3), the push relay for self-hosted servers (M4), iPad layouts.

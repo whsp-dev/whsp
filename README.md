@@ -129,6 +129,27 @@ WHSP_FCM_CREDENTIALS=~/.config/whsp/firebase/sender.json ./server/build/bin/maco
 Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
 `10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
 
+### iPhone App
+
+Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and what the Android app
+needs (a JDK and the Android SDK), since Gradle builds the shared Kotlin framework in the project's first build phase.
+`mobile/iosApp/project.yml` is the project; `scripts/ios.sh` generates `Whsp.xcodeproj` from it (git-ignored) before each build.
+There is no push yet, and sign-up works only on a server without the human check (docs/IOS.md, §1 and §4). A release build talks
+to `whsp.dev`; a debug build to `WHSP_DEBUG_SERVER`:
+
+```bash
+WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe
+WHSP_DEBUG_SERVER=http://localhost:8080 scripts/ios.sh run   # build, install and start on a simulator (WHSP_SIMULATOR picks one)
+scripts/ios.sh test                                          # the app's XCTests (the Keychain) on a simulator
+./gradlew :core:iosSimulatorArm64Test                        # the test vectors on a simulator
+```
+
+For a phone, copy `mobile/iosApp/Local.xcconfig.example` to `mobile/iosApp/Local.xcconfig` (git-ignored) and set
+`DEVELOPMENT_TEAM` to your Apple team's id; signing is automatic. `scripts/ios.sh device` builds a signed debug app; run it on an
+attached phone from Xcode (`open mobile/iosApp/Whsp.xcodeproj`). A debug build on a phone needs the Mac's address on the local
+network in `WHSP_DEBUG_SERVER` (`http://192.168.1.20:8080`) and the server listening there (`WHSP_HOST=0.0.0.0`), and asks for
+local network access the first time.
+
 ### Self-hosting on Linux (systemd)
 
 `deploy/` installs `whsp-server` and the web app as a hardened systemd service on a Linux machine (Debian 13 / Raspberry Pi OS,

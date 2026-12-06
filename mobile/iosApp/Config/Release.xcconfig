@@ -1,0 +1,3 @@
+#include "Base.xcconfig"
+
+WHSP_SERVER = $(WHSP_RELEASE_SERVER)

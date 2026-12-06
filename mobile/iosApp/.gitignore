@@ -1,0 +1,6 @@
+# Generated from project.yml by XcodeGen (scripts/ios.sh generate).
+*.xcodeproj/
+# This machine's development team and debug server (Local.xcconfig.example).
+Local.xcconfig
+# Xcode's per-user state.
+xcuserdata/
