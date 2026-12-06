@@ -77,7 +77,7 @@ private fun fcmError(status: HttpStatusCode, statusName: String, errorCode: Stri
 )
 
 private fun send(google: FakeGoogle, high: Boolean = true): PushResult =
-    runBlocking { google.sender.send(PushTarget("install-0001", "push-1", emptySet()), WakeUp(high, 3_600)) }
+    runBlocking { google.sender.send(PushTarget("install-0001", "push-1", emptySet()), WakeUp(if (high) 3 else 2, 3_600)) }
 
 class FcmSenderTest {
     @Test

@@ -34,7 +34,9 @@ fun main(args: Array<String>) {
     log.i { "listening on http://${config.host}:${config.port}" }
     log.i { "data ${config.dataDir}/whsp.db, sign-up ${if (config.allowSignup) "open" else "closed"}" }
     config.webDir?.let { log.i { "web $it" } }
-    log.i { "push to browsers on; to phones ${config.fcm?.let { "through FCM, project ${it.projectId}" } ?: "off"}" }
+    val android = config.fcm?.let { "through FCM, project ${it.projectId}" } ?: "off"
+    val iphones = config.apns?.let { "through APNs, topic ${it.topic}" } ?: "off"
+    log.i { "push to browsers on; to Android phones $android; to iPhones $iphones" }
     try {
         whspServer(services, runReaper = true).start(wait = true)
     } finally {
@@ -56,33 +58,49 @@ fun whspServer(services: WhspServices, runReaper: Boolean = false): EmbeddedServ
     }) { whspModule(services, runReaper) }
 
 /**
- * `whsp-server --check-push`: gets an FCM access token with `WHSP_FCM_CREDENTIALS`, which proves the key signs and Google takes it,
- * and says whether it worked. It prints no key, JWT or token. Gives the exit status.
+ * `whsp-server --check-push`: checks each push service that is set up and says whether it worked. With `WHSP_FCM_CREDENTIALS` it
+ * gets an FCM access token, which proves the key signs and Google takes it. With the `WHSP_APNS_` settings it signs a provider
+ * token and asks APNs to push to a device token no phone has: Apple refusing only that token proves it takes the key, the key id
+ * and the team. It prints no key, JWT or token. Gives the exit status: 0 when every one set up worked.
  */
 private fun checkPush(config: ServerConfig, log: Logger): Int {
-    val fcm = config.fcm ?: run {
-        log.e { "push is off: set WHSP_FCM_CREDENTIALS to a service account's JSON file" }
+    val fcm = config.fcm
+    val apns = config.apns
+    if (fcm == null && apns == null) {
+        log.e { "push is off: set WHSP_FCM_CREDENTIALS to a service account's JSON file, or the four WHSP_APNS_ settings" }
         return 1
     }
     val http = httpClient { install(HttpTimeout) { requestTimeoutMillis = CHECK_TIMEOUT_MS } }
-    return try {
-        runBlocking { GoogleAuth(fcm.account, http).accessToken() }
-        log.i { "push: got an FCM access token for project ${fcm.projectId}" }
-        0
+    try {
+        val fcmWorks = fcm == null || check(log, "FCM", "got an access token for project ${fcm.projectId}") {
+            GoogleAuth(fcm.account, http).accessToken()
+            null
+        }
+        val apnsWorks = apns == null || check(log, "APNs", "Apple takes the provider token for topic ${apns.topic}") {
+            ApnsSender(apns.topic, ApnsProviderToken(apns), http).check()
+        }
+        return if (fcmWorks && apnsWorks) 0 else 1
+    } finally {
+        http.close()
+    }
+}
+
+/** Runs one push service's [probe], which gives what's wrong or null, and logs [worked] or why not: true when it worked. */
+private fun check(log: Logger, service: String, worked: String, probe: suspend () -> String?): Boolean {
+    val wrong = try {
+        runBlocking { probe() }
     } catch (e: GoogleAuthException) {
-        log.e { "push: no access token: ${e.message}" }
-        1
+        "no access token: ${e.message}"
     } catch (e: CancellationException) {
         throw e
     } catch (
         // Unreachable or timed out: each engine throws its own type, whose message may quote the request; the class says enough.
         @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
-        log.e { "push: no access token (${e::class.simpleName})" }
-        1
-    } finally {
-        http.close()
+        "no answer (${e::class.simpleName})"
     }
+    if (wrong == null) log.i { "push: $service: $worked" } else log.e { "push: $service: $wrong" }
+    return wrong == null
 }
 
 private const val CHECK_PUSH = "--check-push"

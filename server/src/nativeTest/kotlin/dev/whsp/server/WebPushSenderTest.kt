@@ -66,7 +66,7 @@ class WebPushSenderTest {
     fun `a push carries the burst's newest message sealed for the subscription alone`() {
         val service = FakePushService()
         val subscription = Subscription()
-        assertEquals(PushResult.Sent, push(service, subscription, WakeUp(true, 3_600, count = 3, newest = message())))
+        assertEquals(PushResult.Sent, push(service, subscription, WakeUp(3, 3_600, count = 3, newest = message())))
 
         val (request, body) = service.requests.single()
         assertEquals(subscription.endpoint, request.url.toString())
@@ -84,7 +84,7 @@ class WebPushSenderTest {
     fun `a message too long to fit goes without it and the push is as long`() {
         val service = FakePushService()
         val subscription = Subscription()
-        push(service, subscription, WakeUp(false, 60, count = 1, newest = message(ciphertext = "x".repeat(4_000))))
+        push(service, subscription, WakeUp(2, 60, count = 1, newest = message(ciphertext = "x".repeat(4_000))))
         val (request, body) = service.requests.single()
         assertEquals(WebPushSender.BODY_BYTES, body.size)
         val payload = subscription.open(body)
@@ -95,7 +95,7 @@ class WebPushSenderTest {
 
     @Test
     fun `a gone subscription is gone and a busy push service is retried`() {
-        val wakeUp = WakeUp(true, 60, newest = message())
+        val wakeUp = WakeUp(5, 60, newest = message())
         assertEquals(PushResult.Gone, push(FakePushService(HttpStatusCode.NotFound), Subscription(), wakeUp))
         assertEquals(PushResult.Gone, push(FakePushService(HttpStatusCode.Gone), Subscription(), wakeUp))
         assertEquals(PushResult.Retry(120_000), push(FakePushService(HttpStatusCode.TooManyRequests, "120"), Subscription(), wakeUp))

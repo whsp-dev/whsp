@@ -89,8 +89,9 @@ class WhspServices(
     val vapid = VapidKey.load(database, clock)
 
     /**
-     * The wake-ups' fan-out: browsers through web push always, phones through FCM with `WHSP_FCM_CREDENTIALS` (without it they still
-     * register and get nothing). Tests pass one [pushSender] for every platform.
+     * The wake-ups' fan-out: browsers through web push always, Android phones through FCM with `WHSP_FCM_CREDENTIALS` and iPhones
+     * through APNs with the `WHSP_APNS_` settings (without them they still register and get nothing). Tests pass one [pushSender]
+     * for every platform.
      */
     val push = PushDispatcher(
         devices,
@@ -98,6 +99,7 @@ class WhspServices(
             buildMap {
                 put(DeviceRegistration.PLATFORM_WEB, WebPushSender.create(vapid, config.pushContact, clock))
                 config.fcm?.let { put(DeviceRegistration.PLATFORM_ANDROID, FcmSender.create(it, clock)) }
+                config.apns?.let { put(DeviceRegistration.PLATFORM_IOS, ApnsSender.create(it, clock)) }
             },
         ),
         clock,

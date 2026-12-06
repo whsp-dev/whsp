@@ -25,10 +25,14 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    For push to phones and browsers it keeps, per registered device: its push service's token (a browser's subscription endpoint
    and its public keys), the name the person gave it, which session registered it and when, and which topic ids it muted (so the
    server knows which topics a device ignores, never why). A device goes with its session, and one not registered again for 60
-   days is deleted. A phone's wake-up goes through Google's FCM, which so learns that a phone got something and when, never what:
-   the push says only `{"t":"sync"}`, and the app fetches and decrypts. A browser's goes through its own push service (Google's,
-   Mozilla's, Apple's or Microsoft's), which learns the same and no more: the push is encrypted for that browser alone and padded to
-   one size, and inside it the message is still sealed to its topic.
+   days is deleted. An Android phone's wake-up goes through Google's FCM, which so learns that a phone got something and when,
+   never what: the push says only `{"t":"sync"}`, and the app fetches and decrypts. A browser's goes through its own push service
+   (Google's, Mozilla's, Apple's or Microsoft's), which learns the same and no more: the push is encrypted for that browser alone
+   and padded to one size, and inside it the message is still sealed to its topic. An iPhone's can't be empty, because iOS wakes
+   no app reliably for a push that shows nothing, so it follows the browser's model (8) through Apple's APNs: Apple sees a
+   placeholder alert that says only that something arrived, one of three interruption levels made from the priority, and an
+   opaque blob of one fixed size that only that phone can open, with the message inside still sealed to its topic. The phone
+   makes the blob's key pair itself and registers the public half; the private half stays in its keychain, never on the server.
 5. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
    Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
    never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a
@@ -90,7 +94,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 | :--- | :--- | :--- |
 | `core/` | The one implementation of the crypto (sealed boxes, KDF, vault, recovery, pairing) and the wire models | JVM, macOS, Linux, iOS |
 | `client/` | The API client the CLI and the app share (docs/MOBILE.md, decision 11): every call to the server (sync and history pages included), the error codes, the topic and account WebSockets. Ktor on each platform's engine (OkHttp, Darwin, curl); it moves ciphertext and never decrypts | macOS arm64, Linux x64/arm64, Android where an Android SDK is found (iOS declared) |
-| `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving, web push to browsers (RFC 8291 encryption, VAPID signed ES256) and optional push wake-ups through FCM (its OAuth JWT signed RS256), all by cryptography-kotlin, outgoing HTTPS on Ktor's client | macOS arm64, Linux x64/arm64 |
+| `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving, web push to browsers (RFC 8291 encryption, VAPID signed ES256) and optional push wake-ups through FCM (its OAuth JWT signed RS256) and to iPhones through APNs (the same RFC 8291 encryption, its provider token signed ES256), all by cryptography-kotlin, outgoing HTTPS on Ktor's client | macOS arm64, Linux x64/arm64 |
 | `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub`, and `bridge`, which seals ntfy-style requests from apps (docs/BRIDGE.md) on Ktor's CIO server | macOS arm64, Linux x64/arm64 |
 | `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app` inbox, `/app/topics`, `/app/pair`) | Browser |
 | `protocol/` | `test-vectors.json`: the byte-level contract every client is tested against | |

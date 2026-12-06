@@ -36,6 +36,9 @@ fun interface Clock {
  * - `WHSP_DAILY_MESSAGES` (unset, no cap): the most messages one account's topics take in a UTC day
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
+ * - `WHSP_APNS_KEY`, `WHSP_APNS_KEY_ID`, `WHSP_APNS_TEAM_ID`, `WHSP_APNS_TOPIC`: the team's APNs key (the `.p8` file's path), that
+ *   key's id, the Apple team's id and the app's bundle id, to push to iPhones through APNs; all four or none, and unset, iPhones
+ *   get nothing
  * - `WHSP_PUSH_CONTACT` (`https://whsp.dev`): a `mailto:` or `https:` URL browsers' push services may use to reach this server's owner
  */
 data class ServerConfig(
@@ -53,6 +56,7 @@ data class ServerConfig(
     val maxDevices: Int = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
     val dailyMessages: Int? = null,
     val fcm: FcmSettings? = null,
+    val apns: ApnsSettings? = null,
     val pushContact: String = DEFAULT_PUSH_CONTACT,
 ) {
     init {
@@ -107,6 +111,7 @@ data class ServerConfig(
                 maxDevices = count("WHSP_MAX_DEVICES", env("WHSP_MAX_DEVICES"), MAX_DEVICES_CEILING) ?: WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
                 dailyMessages = count("WHSP_DAILY_MESSAGES", env("WHSP_DAILY_MESSAGES"), MAX_DAILY_MESSAGES),
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
+                apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,
             )
         }
@@ -126,6 +131,27 @@ data class ServerConfig(
             // Read the key now, so a broken one stops the server at startup rather than at the first wake-up.
             Rs256Signer(account.privateKey)
             return FcmSettings(account, project ?: account.projectId)
+        }
+
+        /**
+         * Push through APNs when all four settings are there ([keyPath] names the team's `.p8` key); null (iPhones get nothing)
+         * when none is. Some but not all is a mistake, said at startup.
+         */
+        fun apnsSettings(keyPath: String?, keyId: String?, teamId: String?, topic: String?): ApnsSettings? {
+            val given = listOfNotNull(keyPath, keyId, teamId, topic)
+            if (given.isEmpty()) return null
+            require(given.size == APNS_SETTINGS) { "Set all of WHSP_APNS_KEY, WHSP_APNS_KEY_ID, WHSP_APNS_TEAM_ID and WHSP_APNS_TOPIC, or none" }
+            // All four are there, in the order they came.
+            val (path, key, team) = given
+            val pem = try {
+                SystemFileSystem.source(Path(path)).buffered().use { it.readString() }
+            } catch (_: IOException) {
+                throw IllegalArgumentException("WHSP_APNS_KEY: can't read $path")
+            }
+            val settings = ApnsSettings(pem, key, team, given.last())
+            // Read the key now, so a broken one stops the server at startup rather than at the first wake-up.
+            ApnsProviderToken(settings)
+            return settings
         }
 
         /**
@@ -158,6 +184,7 @@ data class ServerConfig(
         /** Who a push service may write to about this server's web pushes, unless `WHSP_PUSH_CONTACT` says. */
         const val DEFAULT_PUSH_CONTACT = "https://whsp.dev"
 
+        private const val APNS_SETTINGS = 4
         private const val SECONDS_PER_HOUR = 3_600L
         private const val SECONDS_PER_DAY = 86_400L
     }

@@ -348,9 +348,9 @@ app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within it
 
 ### Push
 
-Each message stored wakes its account's devices: browsers through Web Push (RFC 8030) always, phones through the FCM HTTP v1 API
-with `WHSP_FCM_CREDENTIALS` set (§6). Without it phones get nothing, and the device routes still work, so a self-hosted server runs
-unchanged.
+Each message stored wakes its account's devices: browsers through Web Push (RFC 8030) always, Android phones through the FCM HTTP
+v1 API with `WHSP_FCM_CREDENTIALS` set, iPhones through the APNs provider API with the four `WHSP_APNS_` settings (§6). Without
+its settings a platform's phones get nothing, and the device routes still work, so a self-hosted server runs unchanged.
 
 - **What FCM gets:** a data-only message, `{"t":"sync"}`, sent to the device's installation id (`message.fid`): no topic, title,
   priority or ciphertext. The app wakes, syncs (§3) and shows the notifications itself. `android.collapse_key` is `sync` for every
@@ -365,17 +365,45 @@ unchanged.
   with what it can open (docs/ARCHITECTURE.md, Security model 8). `Urgency` is `high` for priority `3` and above, `normal` below;
   `TTL` the remaining lifetime, at most 28 days; `Topic` is `whsp` for every push, so the ones a browser hasn't had yet replace each
   other.
+- **What APNs gets:** iOS wakes no app reliably for an empty push, so an iPhone's is a visible alert that the app's notification
+  extension rewrites on the phone before it shows. `POST /3/device/<push_token>` over HTTP/2 to `api.push.apple.com` for a
+  device registered with `apns_environment: production`, `api.sandbox.push.apple.com` for `development`, with the body
+
+  ```json
+  {"aps":{"alert":{"loc-key":"push_placeholder"},"mutable-content":1,"interruption-level":"active","sound":"default"},"whsp":"<blob>"}
+  ```
+
+  `loc-key` names the app's own placeholder string ("New message"), shown only if the extension can't open the push.
+  `interruption-level` is `passive` for a burst whose highest priority is `1`, `active` for `2` and `3`, `time-sensitive` for
+  `4` and `5`; `sound` is there from priority `3` up and left out below. `whsp` is Base64URL, without padding, of what a
+  browser gets: the same `{"message_count","topic_id","message"}` JSON, encrypted the same way (RFC 8291, `aes128gcm`, a fresh
+  key and salt each time) for the `push_keys` the phone registered, whose private half never leaves it. Every blob is `2971`
+  bytes, `3962` characters as Base64: the most for which the whole body stays within the `4096` bytes APNs takes, at its
+  longest. The JSON inside is at most `2868` bytes; a newest message that would make it longer goes without `message`, and
+  the app fetches it itself (§3). Apple learns that a phone got something, when, and a coarse priority, never what or how long.
+  Headers:
+  `apns-topic` is `WHSP_APNS_TOPIC`, `apns-push-type` `alert`, `apns-priority` `10` for priority `3` and above and `5` below,
+  `apns-expiration` the UNIX second the wake-up's lifetime ends (at most 28 days on, as every wake-up's). There is no
+  `apns-collapse-id`: it would replace a notification already showing on the phone.
+- **APNs's provider token:** every request carries `authorization: bearer <JWT>`, signed ES256 with the team's APNs key
+  (`WHSP_APNS_KEY`): header `{"alg":"ES256","kid":"<WHSP_APNS_KEY_ID>"}`, claims `{"iss":"<WHSP_APNS_TEAM_ID>","iat":<now>}`.
+  Apple takes one for an hour and refuses a server that makes them more often than every 20 minutes, so one is kept and made
+  again after `50 min`.
 - **The server's key (VAPID, RFC 8292):** each web push carries `Authorization: vapid t=<JWT>, k=<public key>`, the JWT signed
   ES256 for the endpoint's origin, valid for 12 hours, naming `WHSP_PUSH_CONTACT` (§6). The key is made on first start and kept in
   the database; browsers subscribe with its public half (`web_push_key` in `GET /v1/config`), so a server that loses it loses
   every browser's subscription until each one subscribes again.
 - **Who gets one:** every device of the account holding the topic, except a device whose `muted_topic_ids` holds it.
-- **Bursts:** publishing only queues the wake-up and never waits on FCM, so a slow or failing FCM never fails a publish. The first
-  message for an account opens a `1 s` window; each device then gets one wake-up for everything the window gathered (high if any
-  of its unmuted messages was, living as long as the longest), or none if it muted every topic the burst touched.
+- **Bursts:** publishing only queues the wake-up and never waits on a push service, so a slow or failing one never fails a
+  publish. The first message for an account opens a `1 s` window; each device then gets one wake-up for everything the window
+  gathered (with the highest priority among its unmuted messages, living as long as the longest), or none if it muted every topic
+  the burst touched.
 - **Errors:** `404`, `UNREGISTERED`, `INVALID_ARGUMENT` (the message never changes, so it's the id) and `SENDER_ID_MISMATCH`
-  delete the device, and so do a browser's push service's `404` and `410`. A `401` from FCM gets a new access token and one more
-  try. `429` and `5xx` (and a push service that can't be reached) are retried up to `5` times, waiting `1 s` doubled each time or
+  delete the device, and so do a browser's push service's `404` and `410`, and APNs's `410` (`Unregistered`) and its `400` with
+  reason `BadDeviceToken` or `DeviceTokenNotForTopic`. APNs answers `BadDeviceToken` to a token sent to the wrong one of its two
+  services too, which is why a registration must say its `apns_environment` truthfully. A `401` from FCM gets a new access token
+  and one more try; a `403` with reason `ExpiredProviderToken` from APNs gets a new provider token and one more try, unless the
+  refused one is under 20 minutes old (a wrong clock, which a new token wouldn't fix). `429` and `5xx` (and a push service that can't be reached) are retried up to `5` times, waiting `1 s` doubled each time or
   the push service's `Retry-After` if longer, at most `10 min`, and never past the message's lifetime. Anything else drops that
   wake-up and keeps the device.
 - **FCM's access token:** the service account's JWT, signed RS256 with its key, is exchanged at its `token_uri` and kept until `5 min`
@@ -443,8 +471,9 @@ connection it opened).
 | `WHSP_MAX_TOPICS` | `100` | The most topics one account registers, `1` to `100` (`max_topic_count`). An account already past a lowered cap keeps its topics and can't add more |
 | `WHSP_MAX_DEVICES` | `20` | The most phones and browsers one account registers for push, `1` to `100` (`max_device_count`). Likewise for an account already past it |
 | `WHSP_DAILY_MESSAGES` | unset | The most messages one account's topics take in a UTC day, `1` to `1000000` (`max_daily_message_count`); unset, no cap. Past it a publish is `403 daily_limit` until the next day (UTC) |
-| `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token |
+| `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token; it checks each push service that is set up and exits `0` when all of them worked |
 | `WHSP_FCM_PROJECT` | the file's `project_id` | The Firebase project the app's installations belong to, when it isn't the service account's own |
+| `WHSP_APNS_KEY` + `WHSP_APNS_KEY_ID` + `WHSP_APNS_TEAM_ID` + `WHSP_APNS_TOPIC` | unset | Push to the iPhone app through APNs (§4, Push): the path to the Apple team's APNs key (the `.p8` file, never in the repository), that key's id and the team's id (10 letters and digits each), and the app's bundle id (`dev.whsp.app`). Set all four or none: unset, iPhones get nothing; some but not all, a file that can't be read, a key that isn't P-256 in PKCS#8 PEM or an id that isn't one stops the server at startup. One key serves Apple's production and development services both. `whsp-server --check-push` signs a provider token and asks Apple to push to a device token no phone has: Apple refusing only that token proves it takes the key, printing no key or token |
 | `WHSP_PUSH_CONTACT` | `https://whsp.dev` | A `mailto:` or `https:` URL in every web push's VAPID JWT, where a push service may reach the server's owner (§4, Push) |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
 

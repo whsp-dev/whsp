@@ -77,10 +77,13 @@ class WebPushSender(private val vapid: VapidKey, private val contact: String, pr
             return WebPushSender(vapid, contact, http, clock)
         }
 
-        /** The JSON a browser gets: [count] and the [newest] message's topic, with the message itself when it fits in [BODY_BYTES]. */
-        fun payload(count: Int, newest: RelayMessage): ByteArray {
+        /**
+         * The JSON a browser gets (and an iPhone, in a smaller body): [count] and the [newest] message's topic, with the message
+         * itself when it fits in [bodyBytes].
+         */
+        fun payload(count: Int, newest: RelayMessage, bodyBytes: Int = BODY_BYTES): ByteArray {
             val full = encode(WebPushPayload(count, newest.topicId, newest.copy(seq = null)))
-            return if (full.size <= WebPushCrypto.maxPlaintext(BODY_BYTES)) full else encode(WebPushPayload(count, newest.topicId))
+            return if (full.size <= WebPushCrypto.maxPlaintext(bodyBytes)) full else encode(WebPushPayload(count, newest.topicId))
         }
 
         private fun encode(payload: WebPushPayload) = whspJson.encodeToString(WebPushPayload.serializer(), payload).encodeToByteArray()

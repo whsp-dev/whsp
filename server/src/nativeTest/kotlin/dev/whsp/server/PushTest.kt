@@ -128,6 +128,7 @@ class PushTest {
             repeat(10) { client.publish(if (it % 2 == 0) topic else second, priority = if (it == 7) 5 else 1) }
             services.idle()
             // The priority 5 went to the second topic, which push-2 muted: its wake-up is the first topic's, normal priority.
+            assertEquals(mapOf("push-1" to 5, "push-2" to 1), sender.sent().associate { (token, wakeUp) -> token to wakeUp.priority })
             assertEquals(mapOf("push-1" to true, "push-2" to false), sender.sent().associate { (token, wakeUp) -> token to wakeUp.high })
             assertEquals(2, sender.sent().size)
         }

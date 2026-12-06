@@ -9,6 +9,7 @@ import dev.whyoleg.cryptography.algorithms.ECDH
 import dev.whyoleg.cryptography.algorithms.ECDSA
 import dev.whyoleg.cryptography.algorithms.HKDF
 import dev.whyoleg.cryptography.algorithms.SHA256
+import dev.whyoleg.cryptography.operations.SignatureGenerator
 import dev.whyoleg.cryptography.random.CryptographyRandom
 import io.ktor.http.Url
 import kotlinx.serialization.json.buildJsonObject
@@ -19,9 +20,19 @@ import kotlin.io.encoding.Base64
 internal val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
 /**
+ * A JWT signed ES256: [header] and [claims] (each a JSON object) as Base64URL, and [signer]'s signature over both, which must be
+ * the raw `r || s` a JWT takes. The server signs two kinds: a web push's (VAPID) and APNs's provider token.
+ */
+internal fun es256Jwt(header: String, claims: String, signer: SignatureGenerator): String {
+    val signingInput = "${base64Url.encode(header.encodeToByteArray())}.${base64Url.encode(claims.encodeToByteArray())}"
+    return "$signingInput.${base64Url.encode(signer.generateSignatureBlocking(signingInput.encodeToByteArray()))}"
+}
+
+/**
  * The message encryption of web push (RFC 8291, `aes128gcm` from RFC 8188), which only the browser that subscribed can open: an
  * ephemeral P-256 key agrees a secret with the subscription's public key (`p256dh`), its `auth` secret goes into the key, and the
- * message is one AES-128-GCM record. The browser decrypts it itself, before the service worker sees it.
+ * message is one AES-128-GCM record. The browser decrypts it itself, before the service worker sees it. A push to an iPhone is
+ * encrypted the same way for the keys the app registered ([ApnsSender]), and its notification extension decrypts it.
  */
 object WebPushCrypto {
     const val SALT_BYTES = 16
@@ -128,19 +139,17 @@ class VapidKey(private val privateKeyRaw: ByteArray, val publicKey: ByteArray) {
         val url = Url(endpoint)
         val port = if (url.specifiedPort == 0 || url.specifiedPort == url.protocol.defaultPort) "" else ":${url.specifiedPort}"
         val audience = "${url.protocol.name}://${url.host}$port"
-        val header = base64Url.encode("""{"typ":"JWT","alg":"ES256"}""".encodeToByteArray())
         val claims = buildJsonObject {
             put("aud", audience)
             put("exp", nowMs / MS_PER_SECOND + LIFETIME_SECONDS)
             put("sub", contact)
         }
-        val signingInput = "$header.${base64Url.encode(claims.toString().encodeToByteArray())}"
-        val signature = signer.generateSignatureBlocking(signingInput.encodeToByteArray())
-        return "vapid t=$signingInput.${base64Url.encode(signature)}, k=$publicKeyBase64"
+        return "vapid t=${es256Jwt(VAPID_HEADER, claims.toString(), signer)}, k=$publicKeyBase64"
     }
 
     companion object {
         private const val NAME = "vapid"
+        private const val VAPID_HEADER = """{"typ":"JWT","alg":"ES256"}"""
         private const val MS_PER_SECOND = 1000L
         private const val LIFETIME_SECONDS = 12L * 60 * 60
 
