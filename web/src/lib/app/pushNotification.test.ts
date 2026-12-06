@@ -105,8 +105,12 @@ describe('push notifications', () => {
 
 	test('accepts an explicit locale for generic notifications', async () => {
 		const alerts = await generateTopicKeyPair();
-		const note = await notificationFor(await push(alerts, 2), null, 'en-GB');
-		expect(note.title).toBe('whsp');
-		expect(note.options.body).toBe('2 new messages arrived.');
+		const english = await notificationFor(await push(alerts, 2), null, 'en-GB');
+		expect(english.title).toBe('whsp');
+		expect(english.options.body).toBe('2 new messages arrived.');
+
+		const german = await notificationFor(await push(alerts, 2), null, 'de');
+		expect(german.title).toBe('whsp');
+		expect(german.options.body).toBe('2 neue Nachrichten sind eingetroffen.');
 	});
 });

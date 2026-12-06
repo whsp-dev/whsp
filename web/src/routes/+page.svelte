@@ -153,10 +153,10 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 
 	<main id="top" class="flex-1">
 		<div class={['py-10 sm:py-14', wrap]}>
-			<div class="grid items-end gap-6 lg:grid-cols-2 lg:gap-10">
+			<div class="grid items-end gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
 				<!-- The headline wording is still open (IDEAS.md, decision 3). -->
 				<h1
-					class="max-w-[14ch] text-[clamp(2.125rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-tight text-balance"
+					class="max-w-[19ch] min-w-0 text-[clamp(1.875rem,3.6vw,3.5rem)] leading-[1.05] font-semibold tracking-tight text-balance wrap-break-word hyphens-auto"
 				>
 					<!-- The last word keeps the cursor with it, so the cursor never wraps onto a line of its own. -->
 					<ParaglideMessage message={m.site_hero_heading} inputs={{}}>

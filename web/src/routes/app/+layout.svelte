@@ -76,10 +76,15 @@
 	></div>
 
 	<header class="border-b border-hairline bg-canvas/80">
-		<div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
+		<div
+			class="mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:py-0"
+		>
 			<Logo href={resolve('/app')} />
 			{#if session.status === 'unlocked'}
-				<nav aria-label={m.app_nav_label()} class="mr-auto ml-1 flex items-center sm:ml-6">
+				<nav
+					aria-label={m.app_nav_label()}
+					class="order-last flex w-full items-center gap-1 border-t border-dashed border-hairline pt-1.5 sm:order-none sm:mr-auto sm:ml-6 sm:w-auto sm:gap-0 sm:border-t-0 sm:pt-0"
+				>
 					{#each pages as link (link.href)}
 						<a
 							href={link.href}

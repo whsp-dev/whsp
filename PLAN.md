@@ -53,13 +53,8 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   `summary_large_image`) waits on the landing's branding (W8). JSON-LD `SoftwareApplication` on the landing once the price and
   platforms are settled.
 
-- [ ] **W15** A second language (`docs/LOCALISATION.md`, Adding a locale). The copy is in `web/messages/en-GB.json` and the legal
-  pages in `src/lib/content/en-GB/`; a locale also needs: locale-prefixed URLs for the prerendered site (`/`, `/privacy`,
-  `/terms`, Paraglide's `url` strategy with `urlPatterns` and a `reroute` hook), or it hydrates English pages in another language;
-  a language switcher (`setLocale`) and the `localStorage` strategy to remember it, which the privacy policy and
-  `e2e/app/flow.spec.ts`'s storage check then name; the translated messages, and the legal pages translated and legally reviewed,
-  saying which language binds; `<html lang>` set in the browser for the app, whose pages aren't prerendered. The CLI's copy is
-  English only.
+- [x] **W15** Multi-language infrastructure and German (`de`) across the site, web app, and mobile apps (`docs/LOCALISATION.md`, `docs/GLOSSARY.md`): locale-prefixed site URLs (`/de`, `/de/privacy`, …), `LanguageSwitcher` with `whsp.locale` persistence and `whsp-push` service worker hand-off, `negotiateLocale`, per-app language declarations (`locales_config.xml`, `CFBundleLocalizations`), parity tests (`i18n.test.ts`, `TranslationParityTest`), and German copy, e2e and screenshots. Remaining 12 locales (`fr`, `es`, `pt-BR`, `it`, `nl`, `pl`, `tr`, `ru`, `uk`, `ja`, `ko`, `zh-Hans`) are tracked next.
+- [ ] **W17** Translated legal documents (`/privacy`, `/terms`, `/delete-account` in `web/src/lib/content/<locale>/`), legally reviewed per shipped locale, with a "which language binds" line; until then non-English pages show `legal_english_only` above `<div lang="en-GB">`.
 
 ### Webhooks: publishing from services that can't seal
 
@@ -150,6 +145,7 @@ The target, decided 2026-12-06:
   keys, so a self-hosted server wakes a phone through a push relay on `whsp.dev` that carries only ciphertext, the way ntfy's
   `upstream-base-url` does; the relay decides who may use it (free and rate-limited at personal scale). Without it a self-hosted
   phone gets messages only while the app is open (iOS) or through a connection it holds open (Android).
+- **M5** Localised store listings (`mobile/store/listing.md`) and localised store screenshots from `StoreScreenshotTest` for Google Play and the App Store before shipping non-English store releases.
 - **P1** Passkeys with the WebAuthn PRF extension (`docs/PASSKEYS.md`): sign in and open the vault with a fingerprint, face or
   passkey, no password typed. The PRF output wraps the same `vault_data_key` as a third wrap beside the password's and the
   recovery key's, so the server still holds nothing that opens a vault, and a lost or flaky passkey costs a password prompt, never

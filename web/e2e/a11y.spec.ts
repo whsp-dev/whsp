@@ -1,5 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { m } from '../src/lib/paraglide/messages';
+import { baseLocale, type Locale } from '../src/lib/paraglide/runtime';
+
+function localizePath(route: string, locale: Locale): string {
+	if (locale === baseLocale) return route;
+	return route === '/' ? `/${locale}` : `/${locale}${route}`;
+}
 
 /** Runs axe on what the page shows now, against WCAG 2.2 A and AA, and lists each violation with where it is. */
 async function axe(page: Page) {
@@ -10,56 +17,111 @@ async function axe(page: Page) {
 }
 
 /** The landing page with its demo run through once (instantly, with reduced motion), so axe sees the envelope and the notification. */
-async function landing(page: Page, theme: 'Dark' | 'Light') {
+async function landing(page: Page, theme: 'dark' | 'light', locale: Locale = 'en-GB') {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/');
-	await page.getByRole('radio', { name: theme }).check();
-	await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
+	await page.goto(localizePath('/', locale));
+	const themeLabel = theme === 'dark' ? m.app_theme_dark({}, { locale }) : m.app_theme_light({}, { locale });
+	await page.getByRole('radio', { name: themeLabel }).check();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 	// Colours ease into the new theme; axe measures them once they have settled.
 	await page.waitForFunction(() => document.getAnimations().length === 0);
-	await expect(page.getByTestId('device-notes').getByText('backup finished')).toBeVisible();
+	await expect(page.getByTestId('device-notes').getByText(m.site_demo_default_message({}, { locale }))).toBeVisible();
 }
 
-for (const theme of ['Dark', 'Light'] as const) {
-	test(`the landing page has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
-		await landing(page, theme);
-		expect(await axe(page)).toEqual([]);
-	});
-
-	test(`every get started tab has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
-		await landing(page, theme);
-		for (const name of ['macOS', 'Linux', 'Windows', 'Mobile']) {
-			await page.getByRole('tab', { name }).click();
-			await expect(page.getByRole('tabpanel', { name })).toBeVisible();
-			await page.waitForFunction(() => document.getAnimations().length === 0);
-			expect(await axe(page), name).toEqual([]);
-		}
-	});
-}
-
-for (const path of ['/', '/privacy', '/terms', '/delete-account', '/human-check']) {
-	test(`${path} has one main landmark and one h1`, async ({ page }) => {
-		await page.goto(path);
-		await expect(page.getByRole('main')).toHaveCount(1);
-		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-	});
-}
-
-for (const theme of ['Dark', 'Light'] as const) {
-	for (const [name, path] of [
-		['privacy policy', '/privacy'],
-		['terms of service', '/terms'],
-		['delete account page', '/delete-account']
-	] as const) {
-		test(`the ${name} has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
-			await page.goto(path);
-			await page.getByRole('radio', { name: theme }).check();
-			await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
-			await page.waitForFunction(() => document.getAnimations().length === 0);
+for (const locale of ['en-GB', 'de'] as const) {
+	for (const theme of ['dark', 'light'] as const) {
+		test(`the ${locale} landing page has no axe violations in the ${theme} theme`, async ({ page }) => {
+			await landing(page, theme, locale);
 			expect(await axe(page)).toEqual([]);
 		});
+
+		test(`every ${locale} get started tab has no axe violations in the ${theme} theme`, async ({ page }) => {
+			await landing(page, theme, locale);
+			const tabs = [
+				m.site_start_tab_macos({}, { locale }),
+				m.site_start_tab_linux({}, { locale }),
+				m.site_start_tab_windows({}, { locale }),
+				m.site_start_tab_phone({}, { locale })
+			];
+			for (const name of tabs) {
+				await page.getByRole('tab', { name }).click();
+				await expect(page.getByRole('tabpanel', { name })).toBeVisible();
+				await page.waitForFunction(() => document.getAnimations().length === 0);
+				expect(await axe(page), name).toEqual([]);
+			}
+		});
+	}
+
+	for (const route of ['/', '/privacy', '/terms', '/delete-account'] as const) {
+		const path = localizePath(route, locale);
+		test(`${path} has one main landmark and one h1`, async ({ page }) => {
+			await page.goto(path);
+			await expect(page.getByRole('main')).toHaveCount(1);
+			await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+		});
+	}
+
+	for (const theme of ['dark', 'light'] as const) {
+		for (const [name, route] of [
+			['privacy policy', '/privacy'],
+			['terms of service', '/terms'],
+			['delete account page', '/delete-account']
+		] as const) {
+			test(`the ${locale} ${name} has no axe violations in the ${theme} theme`, async ({ page }) => {
+				await page.goto(localizePath(route, locale));
+				const themeLabel = theme === 'dark' ? m.app_theme_dark({}, { locale }) : m.app_theme_light({}, { locale });
+				await page.getByRole('radio', { name: themeLabel }).check();
+				await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+				await page.waitForFunction(() => document.getAnimations().length === 0);
+				expect(await axe(page)).toEqual([]);
+			});
+		}
 	}
 }
+
+test('/human-check has one main landmark and one h1', async ({ page }) => {
+	await page.goto('/human-check');
+	await expect(page.getByRole('main')).toHaveCount(1);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+});
+
+test('the german legal pages show the english-only notice and keep lang en-GB on the document', async ({ page }) => {
+	for (const [route, title] of [
+		['/privacy', m.legal_privacy_title({}, { locale: 'de' })],
+		['/terms', m.legal_terms_title({}, { locale: 'de' })],
+		['/delete-account', m.legal_delete_title({}, { locale: 'de' })]
+	] as const) {
+		await page.goto(localizePath(route, 'de'));
+		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+		await expect(page.getByTestId('legal-english-only')).toHaveText(m.legal_english_only({}, { locale: 'de' }));
+		await expect(page.locator('main .legal')).toHaveAttribute('lang', 'en-GB');
+	}
+});
+
+test('the german footer links the german legal pages', async ({ page }) => {
+	await page.goto('/de');
+	const footer = page.getByRole('contentinfo');
+	await footer.getByRole('link', { name: m.site_footer_privacy({}, { locale: 'de' }) }).click();
+	await expect(page).toHaveURL(/\/de\/privacy$/);
+	await expect(
+		page.getByRole('heading', { level: 1, name: m.legal_privacy_title({}, { locale: 'de' }) })
+	).toBeVisible();
+
+	await page
+		.getByRole('contentinfo')
+		.getByRole('link', { name: m.site_footer_terms({}, { locale: 'de' }) })
+		.click();
+	await expect(page).toHaveURL(/\/de\/terms$/);
+	await expect(page.getByRole('heading', { level: 1, name: m.legal_terms_title({}, { locale: 'de' }) })).toBeVisible();
+
+	await page
+		.getByRole('contentinfo')
+		.getByRole('link', { name: m.site_footer_delete_account({}, { locale: 'de' }) })
+		.click();
+	await expect(page).toHaveURL(/\/de\/delete-account$/);
+	await expect(page.getByRole('heading', { level: 1, name: m.legal_delete_title({}, { locale: 'de' }) })).toBeVisible();
+});
 
 test('the footer links the legal pages and each one links the other', async ({ page }) => {
 	await page.goto('/');

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 import { generatePairingKeyPair, seal } from '../../src/lib/crypto';
+import { m } from '../../src/lib/paraglide/messages';
+import { type Locale } from '../../src/lib/paraglide/runtime';
 import {
 	addTopic,
 	controlLiveSocket,
@@ -10,7 +12,9 @@ import {
 	openSendForm,
 	openTopics,
 	PASSWORD,
+	publish,
 	publishMany,
+	signOut,
 	scrollToEnd,
 	signUp,
 	startCliLogin,
@@ -34,15 +38,15 @@ async function settle(page: Page) {
 	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
 }
 
-async function check(page: Page, what: string) {
+async function check(page: Page, what: string, locale: Locale = 'en-GB') {
 	await settle(page);
 	await expect(page.getByRole('main'), what).toHaveCount(1);
 	await expect(page.getByRole('heading', { level: 1 }), what).toHaveCount(1);
-	await page.getByRole('radio', { name: 'Dark' }).check();
+	await page.getByRole('radio', { name: m.app_theme_dark({}, { locale }) }).check();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	await settle(page);
 	expect(await axe(page), `${what}, dark`).toEqual([]);
-	await page.getByRole('radio', { name: 'Light' }).check();
+	await page.getByRole('radio', { name: m.app_theme_light({}, { locale }) }).check();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 	await settle(page);
 	expect(await axe(page), `${what}, light`).toEqual([]);
@@ -241,4 +245,73 @@ test('the paged inbox with a failed page at its end and searching has no axe vio
 	} finally {
 		await device.close();
 	}
+});
+
+test('the account lock and auth pages switched to german have no axe violations', async ({ page }) => {
+	await signUp(page);
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: new RegExp(`^${m.app_account_link({}, { locale: 'en-GB' })}`) })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: m.account_title({}, { locale: 'en-GB' }) })).toBeVisible();
+	await Promise.all([
+		page.waitForEvent('load'),
+		page
+			.getByTestId('language-panel')
+			.getByLabel(m.app_language_label({}, { locale: 'en-GB' }))
+			.selectOption('de')
+	]);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+	await check(page, 'de lock screen', 'de');
+
+	await unlock(page, 'inbox', 'de');
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: new RegExp(`^${m.app_account_link({}, { locale: 'de' })}`) })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: m.account_title({}, { locale: 'de' }) })).toBeVisible();
+	await check(page, 'de account', 'de');
+
+	await signOut(page, 'de');
+	await check(page, 'de sign in', 'de');
+	await page.goto('/app/sign-up');
+	await expect(page.getByRole('heading', { level: 1, name: m.signup_heading({}, { locale: 'de' }) })).toBeVisible();
+	await check(page, 'de sign up', 'de');
+	await page.goto('/app/recover');
+	await expect(
+		page.getByRole('heading', { level: 1, name: m.recover_heading_key({}, { locale: 'de' }) })
+	).toBeVisible();
+	await check(page, 'de recover', 'de');
+});
+
+test('topics send form and inbox switched to german have no axe violations', async ({ page, request }) => {
+	await signUp(page);
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: new RegExp(`^${m.app_account_link({}, { locale: 'en-GB' })}`) })
+		.click();
+	await Promise.all([
+		page.waitForEvent('load'),
+		page
+			.getByTestId('language-panel')
+			.getByLabel(m.app_language_label({}, { locale: 'en-GB' }))
+			.selectOption('de')
+	]);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+	await unlock(page, 'inbox', 'de');
+	await check(page, 'de inbox without topics', 'de');
+
+	await addTopic(page, 'alerts', 'de');
+	const keys = await topicKeys(page, 'alerts', 'de');
+	await topic(page, 'alerts')
+		.getByRole('button', { name: m.topic_secret_reveal({}, { locale: 'de' }) })
+		.click();
+	const form = await openSendForm(page, 'alerts', 'de');
+	await form.getByLabel(m.send_body_label({}, { locale: 'de' }), { exact: true }).fill('hallo');
+	await check(page, 'de topics with secret and send form', 'de');
+
+	await publish(request, keys, { title: 'Disk full', body: 'nas-01', priority: 5, tags: ['nas'] });
+	await openInbox(page, 'de');
+	await expect(page.getByTestId('message')).toHaveCount(1);
+	await check(page, 'de inbox with message', 'de');
 });

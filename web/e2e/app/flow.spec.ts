@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { deriveTopicIdFromPublic, open, seal } from '../../src/lib/crypto';
+import { m } from '../../src/lib/paraglide/messages';
 import {
 	addTopic,
 	inboxMessage,
@@ -20,6 +21,17 @@ import {
 	unlock,
 	upgradeVault
 } from './fixtures';
+
+function markupText(parts: readonly { type: string; name?: string; value?: string }[], tag: string): string {
+	let inside = false;
+	let out = '';
+	for (const part of parts) {
+		if (part.type === 'markup-start' && part.name === tag) inside = true;
+		else if (part.type === 'markup-end' && part.name === tag) inside = false;
+		else if (inside && part.type === 'text' && part.value !== undefined) out += part.value;
+	}
+	return out;
+}
 
 const NEW_PASSWORD = 'a different long passphrase';
 
@@ -349,4 +361,69 @@ test('choosing a language stores whsp.locale without creating whsp push', async 
 	await page.getByLabel('Language').selectOption('en-GB');
 	await expect.poll(() => page.evaluate(() => localStorage.getItem('whsp.locale'))).toBe('en-GB');
 	expect((await storedCache(page)).databases).toEqual(['whsp-cache']);
+});
+
+test.describe('german app flow', () => {
+	test.use({ locale: 'de-DE' });
+
+	test('an account signs up adds a topic reads inbox opens account and signs out in german without horizontal overflow', async ({
+		page,
+		request
+	}) => {
+		const checkOverflow = async () => {
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+			).toBeLessThanOrEqual(0);
+		};
+
+		await page.goto('/app');
+		await expect(page).toHaveURL(/\/app\/sign-in$/);
+		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+		await expect(page.getByRole('heading', { level: 1, name: m.signin_heading({}, { locale: 'de' }) })).toBeVisible();
+		await checkOverflow();
+
+		const createLink = markupText(m.signin_no_account.parts({}, { locale: 'de' }), 'link');
+		await page.getByRole('link', { name: createLink }).click();
+		await expect(page.getByRole('heading', { level: 1, name: m.signup_heading({}, { locale: 'de' }) })).toBeVisible();
+		await page.getByLabel(m.signup_email_label({}, { locale: 'de' })).fill(uniqueEmail());
+		await page.getByLabel(m.signup_password_label({}, { locale: 'de' }), { exact: true }).fill(PASSWORD);
+		await page.getByRole('button', { name: m.signup_submit({}, { locale: 'de' }) }).click();
+
+		await expect(
+			page.getByRole('heading', { level: 1, name: m.signup_heading_saved({}, { locale: 'de' }) })
+		).toBeVisible();
+		await expect(page.getByRole('button', { name: m.app_recovery_key_copy({}, { locale: 'de' }) })).toBeVisible();
+		await expect(page.getByRole('button', { name: m.app_recovery_key_download({}, { locale: 'de' }) })).toBeVisible();
+		await checkOverflow();
+		await confirmRecoveryKey(page, 'de');
+
+		await addTopic(page, 'alerts', 'de');
+		const card = topic(page, 'alerts');
+		await card.getByRole('button', { name: m.topic_secret_reveal({}, { locale: 'de' }) }).click();
+		await expect(card.getByTestId('secret-key')).toHaveText(/^whsp_sec_/);
+		await checkOverflow();
+
+		const keys = await topicKeys(page, 'alerts', 'de');
+		await publish(request, keys, { title: 'Platte fast voll', body: 'nas-01 ist zu 91 % belegt' });
+		await openInbox(page, 'de');
+		await expect(inboxMessage(page, 'Platte fast voll')).toBeVisible();
+		await checkOverflow();
+
+		await page
+			.getByRole('banner')
+			.getByRole('link', { name: new RegExp(`^${m.app_account_link({}, { locale: 'de' })}`) })
+			.click();
+		await expect(page.getByRole('heading', { level: 1, name: m.account_title({}, { locale: 'de' }) })).toBeVisible();
+		await expect(
+			page.getByRole('heading', { level: 2, name: m.account_language_heading({}, { locale: 'de' }) })
+		).toBeVisible();
+		await expect(
+			page.getByRole('heading', { level: 2, name: m.account_delete_heading({}, { locale: 'de' }) })
+		).toBeVisible();
+		await checkOverflow();
+
+		await signOut(page, 'de');
+		await expect(page.getByRole('heading', { level: 1, name: m.signin_heading({}, { locale: 'de' }) })).toBeVisible();
+		await checkOverflow();
+	});
 });

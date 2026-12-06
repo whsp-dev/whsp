@@ -68,7 +68,7 @@
 
 	<form class="grid max-w-md gap-2" onsubmit={submit} novalidate>
 		<Label for="confirm-key">{m.app_recovery_key_confirm_label({ count: CONFIRM_CHARS })}</Label>
-		<div class="flex gap-2">
+		<div class="flex flex-wrap gap-2">
 			<Input
 				id="confirm-key"
 				bind:value={typed}
@@ -77,7 +77,7 @@
 				autocapitalize="off"
 				maxlength={CONFIRM_CHARS + 4}
 				aria-invalid={error !== null}
-				class="flex-1"
+				class="min-w-28 flex-1"
 			/>
 			<Button type="submit" class="shrink-0">{m.app_recovery_key_confirm_submit()}</Button>
 		</div>

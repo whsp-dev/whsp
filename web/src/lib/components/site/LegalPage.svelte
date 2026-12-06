@@ -40,7 +40,9 @@
 
 	<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:py-14">
 		<div class="max-w-3xl">
-			<h1 class="text-[clamp(2rem,5vw,3rem)] leading-[1.1] font-semibold tracking-tight">{title}</h1>
+			<h1 class="text-[clamp(1.5rem,5vw,3rem)] leading-[1.1] font-semibold tracking-tight wrap-break-word hyphens-auto">
+				{title}
+			</h1>
 			<p class="mt-3 text-xs tracking-widest text-fg-muted uppercase">{m.legal_updated({ date: updated })}</p>
 			{#if englishOnly}
 				<p

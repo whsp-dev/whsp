@@ -7,6 +7,7 @@ import { dateLocale, localeName, localized, negotiateLocale, registerClientLocal
 import {
 	customClientStrategies,
 	deLocalizeUrl,
+	extractLocaleFromUrl,
 	getLocaleForUrl,
 	getStrategyForUrl,
 	localizeHref
@@ -570,6 +571,7 @@ describe('message parity', () => {
 describe('locale name', () => {
 	it('returns native language names for supported locales', () => {
 		expect(localeName('en-GB')).toBe('English');
+		expect(localeName('de')).toBe('Deutsch');
 	});
 });
 
@@ -679,7 +681,10 @@ describe('site url routing', () => {
 			'baseLocale'
 		]);
 		expect(getLocaleForUrl('https://example.com/app')).toBe('en-GB');
+		expect(extractLocaleFromUrl('https://example.com/de/privacy')).toBe('de');
 		expect(localizeHref('/privacy', { locale: 'en-GB' })).toBe('/privacy');
+		expect(localizeHref('/privacy', { locale: 'de' })).toBe('/de/privacy');
 		expect(deLocalizeUrl('https://example.com/privacy').pathname).toBe('/privacy');
+		expect(deLocalizeUrl('https://example.com/de/privacy').pathname).toBe('/privacy');
 	});
 });

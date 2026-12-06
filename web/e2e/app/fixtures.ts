@@ -23,6 +23,8 @@ import {
 import { encodeBase64Url } from '../../src/lib/crypto/base64url';
 import { utf8 } from '../../src/lib/crypto/bytes';
 import { gcmSeal } from '../../src/lib/crypto/primitives';
+import { m } from '../../src/lib/paraglide/messages';
+import { type Locale } from '../../src/lib/paraglide/runtime';
 import { APP_URL } from '../ports';
 
 // What the app's tests share: the real whsp-server as the base URL, a made-up client address per test, and a few steps.
@@ -64,51 +66,61 @@ export async function axe(page: Page): Promise<string[]> {
 }
 
 /** Reads the recovery key off the page and types its end back, as a person who saved it does. */
-export async function confirmRecoveryKey(page: Page): Promise<string> {
+export async function confirmRecoveryKey(page: Page, locale: Locale = 'en-GB'): Promise<string> {
 	const key = (await page.getByTestId('recovery-key').innerText()).trim();
 	expect(key).toMatch(/^whsp_rec_[A-Za-z0-9_-]{43}$/);
-	await page.getByLabel('Type the last 6 characters of the key').fill(key.slice(-6));
-	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+	await page.getByLabel(m.app_recovery_key_confirm_label({ count: 6 }, { locale })).fill(key.slice(-6));
+	await page.getByRole('button', { name: m.app_recovery_key_confirm_submit({}, { locale }) }).click();
+	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
 	return key;
 }
 
 /** A new account, signed in and on its inbox, and its recovery key. */
-export async function signUp(page: Page, email = uniqueEmail()): Promise<{ email: string; recoveryKey: string }> {
+export async function signUp(
+	page: Page,
+	email = uniqueEmail(),
+	locale: Locale = 'en-GB'
+): Promise<{ email: string; recoveryKey: string }> {
 	await page.goto('/app/sign-up');
-	await page.getByLabel('Email').fill(email);
-	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-	await page.getByRole('button', { name: 'Create account' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Save your recovery key' })).toBeVisible();
-	return { email, recoveryKey: await confirmRecoveryKey(page) };
+	await page.getByLabel(m.signup_email_label({}, { locale })).fill(email);
+	await page.getByLabel(m.signup_password_label({}, { locale }), { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: m.signup_submit({}, { locale }) }).click();
+	await expect(page.getByRole('heading', { level: 1, name: m.signup_heading_saved({}, { locale }) })).toBeVisible();
+	return { email, recoveryKey: await confirmRecoveryKey(page, locale) };
 }
 
-export async function signIn(page: Page, email: string, password: string): Promise<void> {
-	await page.getByLabel('Email').fill(email);
-	await page.getByLabel('Password', { exact: true }).fill(password);
-	await page.getByRole('button', { name: 'Sign in' }).click();
+export async function signIn(page: Page, email: string, password: string, locale: Locale = 'en-GB'): Promise<void> {
+	await page.getByLabel(m.signin_email_label({}, { locale })).fill(email);
+	await page.getByLabel(m.signin_password_label({}, { locale }), { exact: true }).fill(password);
+	await page.getByRole('button', { name: m.signin_submit({}, { locale }) }).click();
 }
 
 /** Goes to the topics page through the app's own navigation: a page load would lock the vault. */
-export async function openTopics(page: Page): Promise<void> {
-	const heading = page.getByRole('heading', { level: 1, name: 'Topics' });
+export async function openTopics(page: Page, locale: Locale = 'en-GB'): Promise<void> {
+	const heading = page.getByRole('heading', { level: 1, name: m.topics_title({}, { locale }) });
 	if (await heading.isVisible()) return;
-	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Topics' }).click();
+	await page
+		.getByRole('navigation', { name: m.app_nav_label({}, { locale }) })
+		.getByRole('link', { name: m.app_nav_topics({}, { locale }) })
+		.click();
 	await expect(heading).toBeVisible();
 }
 
 /** Goes to the inbox the same way. */
-export async function openInbox(page: Page): Promise<void> {
-	const heading = page.getByRole('heading', { level: 1, name: 'Inbox' });
+export async function openInbox(page: Page, locale: Locale = 'en-GB'): Promise<void> {
+	const heading = page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) });
 	if (await heading.isVisible()) return;
-	await page.getByRole('navigation', { name: 'App' }).getByRole('link', { name: 'Inbox' }).click();
+	await page
+		.getByRole('navigation', { name: m.app_nav_label({}, { locale }) })
+		.getByRole('link', { name: m.app_nav_inbox({}, { locale }) })
+		.click();
 	await expect(heading).toBeVisible();
 }
 
-export async function addTopic(page: Page, name: string): Promise<void> {
-	await openTopics(page);
-	await page.getByLabel('New topic').fill(name);
-	await page.getByRole('button', { name: 'Add topic' }).click();
+export async function addTopic(page: Page, name: string, locale: Locale = 'en-GB'): Promise<void> {
+	await openTopics(page, locale);
+	await page.getByLabel(m.topics_new_label({}, { locale })).fill(name);
+	await page.getByRole('button', { name: m.topics_add({}, { locale }) }).click();
 	await expect(topic(page, name)).toBeVisible();
 }
 
@@ -116,9 +128,9 @@ export function topic(page: Page, name: string) {
 	return page.getByRole('article', { name });
 }
 
-export async function signOut(page: Page): Promise<void> {
-	await page.getByRole('button', { name: 'Sign out' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+export async function signOut(page: Page, locale: Locale = 'en-GB'): Promise<void> {
+	await page.getByRole('button', { name: m.app_sign_out({}, { locale }) }).click();
+	await expect(page.getByRole('heading', { level: 1, name: m.signin_heading({}, { locale }) })).toBeVisible();
 }
 
 /** A `whsp login` in progress: the CLI's own key pair, the pairing the server made for it, and the link it prints. */
@@ -193,19 +205,23 @@ export async function accountToken(request: APIRequestContext, email: string): P
 }
 
 /** A topic's publish key and id, read off its card on the topics page. */
-export async function topicKeys(page: Page, name: string): Promise<{ publishKey: string; topicId: string }> {
-	await openTopics(page);
+export async function topicKeys(
+	page: Page,
+	name: string,
+	locale: Locale = 'en-GB'
+): Promise<{ publishKey: string; topicId: string }> {
+	await openTopics(page, locale);
 	const publishKey = (await topic(page, name).getByTestId('publish-key').innerText()).trim();
 	return { publishKey, topicId: await deriveTopicIdFromPublic(publishKey) };
 }
 
 /** Opens the send form on [name]'s card on the topics page, and returns the form. */
-export async function openSendForm(page: Page, name: string) {
-	await openTopics(page);
+export async function openSendForm(page: Page, name: string, locale: Locale = 'en-GB') {
+	await openTopics(page, locale);
 	const card = topic(page, name);
-	await card.getByRole('tab', { name: 'Test from here' }).click();
-	const form = card.getByRole('form', { name: `Send a message to ${name}` });
-	await expect(form.getByLabel('Message', { exact: true })).toBeVisible();
+	await card.getByRole('tab', { name: m.topic_send_browser({}, { locale }) }).click();
+	const form = card.getByRole('form', { name: m.send_form_label({ name }, { locale }) });
+	await expect(form.getByLabel(m.send_body_label({}, { locale }), { exact: true })).toBeVisible();
 	return form;
 }
 
@@ -215,12 +231,12 @@ export function inboxMessage(page: Page, label: string) {
 }
 
 /** From the lock screen a reload leaves: types the password, waits for the inbox it lands on, then opens [then]. */
-export async function unlock(page: Page, then: 'topics' | 'inbox' = 'topics'): Promise<void> {
-	await expect(page.getByRole('heading', { level: 1, name: 'Unlock your vault' })).toBeVisible();
-	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-	await page.getByRole('button', { name: 'Unlock' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
-	if (then === 'topics') await openTopics(page);
+export async function unlock(page: Page, then: 'topics' | 'inbox' = 'topics', locale: Locale = 'en-GB'): Promise<void> {
+	await expect(page.getByRole('heading', { level: 1, name: m.signin_heading_unlock({}, { locale }) })).toBeVisible();
+	await page.getByLabel(m.signin_password_label({}, { locale }), { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: m.signin_submit_unlock({}, { locale }) }).click();
+	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
+	if (then === 'topics') await openTopics(page, locale);
 }
 
 /** The page's live socket, routed through Playwright so a test can drop it and keep it from coming back until [restore]. */
@@ -296,7 +312,11 @@ export async function publishMany(
 }
 
 /** The same account signed in on a new device: another browser, with an empty cache. Close it when done. */
-export async function newDevice(browser: Browser, email: string): Promise<{ page: Page; close: () => Promise<void> }> {
+export async function newDevice(
+	browser: Browser,
+	email: string,
+	locale: Locale = 'en-GB'
+): Promise<{ page: Page; close: () => Promise<void> }> {
 	const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = test.info().project.use;
 	const context = await browser.newContext({
 		viewport,
@@ -304,13 +324,14 @@ export async function newDevice(browser: Browser, email: string): Promise<{ page
 		deviceScaleFactor,
 		isMobile,
 		hasTouch,
+		locale: locale === 'en-GB' ? undefined : locale,
 		baseURL: APP_URL,
 		extraHTTPHeaders: { 'x-forwarded-for': madeUpAddress() }
 	});
 	const page = await context.newPage();
 	await page.goto('/app/sign-in');
-	await signIn(page, email, PASSWORD);
-	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
+	await signIn(page, email, PASSWORD, locale);
+	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
 	return { page, close: () => context.close() };
 }
 

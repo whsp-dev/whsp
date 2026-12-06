@@ -18,7 +18,11 @@
 
 <div class="grid gap-3">
 	{#if step}<p class="text-xs text-fg-muted">{step}</p>{/if}
-	<h1 bind:this={heading} tabindex="-1" class="text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
+	<h1
+		bind:this={heading}
+		tabindex="-1"
+		class="text-2xl font-semibold tracking-tight wrap-break-word hyphens-auto outline-none sm:text-3xl"
+	>
 		{lead}<span class="whitespace-nowrap">{lastWord}<Cursor gap /></span>
 	</h1>
 	{#if children}

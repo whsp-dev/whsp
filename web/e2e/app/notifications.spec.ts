@@ -1,6 +1,7 @@
 import type { Page, Worker } from '@playwright/test';
 import { seal } from '../../src/lib/crypto';
 import { encodeBase64Url } from '../../src/lib/crypto/base64url';
+import { m } from '../../src/lib/paraglide/messages';
 import { APP_URL } from '../ports';
 import { addTopic, expect, openInbox, signUp, test, topicKeys } from './fixtures';
 
@@ -232,4 +233,63 @@ test('a push shows what the message says only once that is turned on', async ({ 
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
 	await expect.poll(() => storedPush(page)).toEqual({ exists: false, hasState: false, locale: null });
+});
+
+test('a push in german shows the german notification text from the service worker', async ({ page }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'delivering a push takes Chromium’s DevTools protocol');
+	await allowPush(page);
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const { publishKey, topicId } = await topicKeys(page, 'alerts');
+	await openAccount(page);
+	const panel = page.getByTestId('push-panel');
+	await panel.getByRole('button', { name: m.account_push_enable({}, { locale: 'en-GB' }) }).click();
+	await expect(panel.getByTestId('push-status')).toHaveText(m.account_push_on({}, { locale: 'en-GB' }));
+
+	await Promise.all([
+		page.waitForEvent('load'),
+		page
+			.getByTestId('language-panel')
+			.getByLabel(m.app_language_label({}, { locale: 'en-GB' }))
+			.selectOption('de')
+	]);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+	await expect.poll(() => storedPush(page)).toEqual({ exists: true, hasState: false, locale: 'de' });
+
+	const worker = page.context().serviceWorkers()[0] ?? (await page.context().waitForEvent('serviceworker'));
+	await recordNotifications(worker);
+	const cdp = await page.context().newCDPSession(page);
+	const registrations = new Map<string, string>();
+	cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations: updated }) => {
+		for (const r of updated) registrations.set(r.scopeURL, r.registrationId);
+	});
+	await cdp.send('ServiceWorker.enable');
+	await expect.poll(() => registrations.has(`${APP_URL}/`)).toBe(true);
+
+	const push = async (count: number) => {
+		const ciphertext = await seal(publishKey, { title: 'nas-01', body: 'Disk 91% full' });
+		const message = {
+			id: `m${count}`,
+			topic_id: topicId,
+			version: 1,
+			ciphertext,
+			created_at_ms: Date.now(),
+			priority: 3
+		};
+		await cdp.send('ServiceWorker.deliverPushMessage', {
+			origin: APP_URL,
+			registrationId: registrations.get(`${APP_URL}/`) ?? '',
+			data: JSON.stringify({ message_count: count, topic_id: topicId, message })
+		});
+	};
+
+	await push(1);
+	await expect
+		.poll(() => shown(worker))
+		.toContainEqual([m.push_generic_title({}, { locale: 'de' }), m.push_new_messages({ count: 1 }, { locale: 'de' })]);
+
+	await push(2);
+	await expect
+		.poll(() => shown(worker))
+		.toContainEqual([m.push_generic_title({}, { locale: 'de' }), m.push_new_messages({ count: 2 }, { locale: 'de' })]);
 });
