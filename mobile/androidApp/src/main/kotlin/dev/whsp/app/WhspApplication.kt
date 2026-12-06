@@ -1,7 +1,9 @@
 package dev.whsp.app
 
 import android.app.Application
+import co.touchlab.kermit.Severity
 import dev.whsp.client.ServerUrl
+import dev.whsp.client.WhspLog
 import dev.whsp.data.AppConfig
 import dev.whsp.data.LicenceSource
 import dev.whsp.di.whspModules
@@ -14,6 +16,8 @@ import org.koin.core.context.startKoin
 class WhspApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // To Logcat, redacted (docs/MOBILE.md, Logging): debug builds from Debug, release builds only warnings and errors.
+        WhspLog.start(if (BuildConfig.DEBUG) Severity.Debug else Severity.Warn)
         val config = AppConfig(ServerUrl.parse(BuildConfig.WHSP_SERVER), BuildConfig.VERSION_NAME, BuildConfig.BUILD_ID)
         // Written by the AboutLibraries plugin on each build (build.gradle.kts).
         val licences = LicenceSource {

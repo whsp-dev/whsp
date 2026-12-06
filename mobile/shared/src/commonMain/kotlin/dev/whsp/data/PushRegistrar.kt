@@ -1,8 +1,10 @@
 package dev.whsp.data
 
 import dev.whsp.client.AccountClient
+import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.WhspLog
 import dev.whsp.core.DeviceRegistration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
@@ -63,18 +65,25 @@ class PushRegistrar(
         val due = purpose != preferences.pushRegisteredFor ||
             now - preferences.pushRegisteredAtMs >= REGISTER_EVERY.inWholeMilliseconds
         if (!due && (seen == null || seen == preferences.pushAddress)) return@withLock
-        val address = seen ?: push.register() ?: return@withLock
+        val address = seen ?: push.register()
+        if (address == null) {
+            log.i { "no push address: this phone gets no wake-ups for now" }
+            return@withLock
+        }
         val deviceId = preferences.deviceId ?: AccountClient.newDeviceId().also { preferences.deviceId = it }
         try {
             api.registerDevice(account.token, deviceId, DeviceRegistration(push.platform, address, push.deviceName.take(NAME_MAX), muted))
             preferences.pushRegisteredFor = purpose
             preferences.pushAddress = address
             preferences.pushRegisteredAtMs = now
+            log.d { "registered for wake-ups" }
         } catch (e: ServerRefusal) {
             // A revoked token locks; any other refusal (device_limit) leaves this phone without wake-ups until the next try.
+            log.w(e) { "registering for wake-ups was refused" }
             session.refused(e)
-        } catch (_: Unreachable) {
+        } catch (e: Unreachable) {
             // Offline: the next sign-in, new address or start tries again.
+            log.i(e) { "registering for wake-ups: no connection, tried again later" }
         }
     }
 
@@ -85,6 +94,7 @@ class PushRegistrar(
     }
 
     private companion object {
+        val log = WhspLog.logger(LogTag.PUSH)
         val REGISTER_EVERY = 1.days
         const val NAME_MAX = 100
         const val SEPARATOR = ","

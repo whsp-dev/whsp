@@ -97,6 +97,16 @@ class AccountSessionTest {
     }
 
     @Test
+    fun `a vault the server gives that does not open keeps the sealed one open`() = runTest {
+        backgroundScope.signedUp()
+        server.vaultGiven = "not a vault"
+        val again = backgroundScope.started()
+        again.refreshVault()
+        assertEquals(EMAIL, assertIs<SessionState.Unlocked>(again.state.value).email)
+        assertNotNull(store.bytes)
+    }
+
+    @Test
     fun `lock forgets the keys and revokes the token but keeps the email`() = runTest {
         val session = backgroundScope.signedUp()
         session.lock()

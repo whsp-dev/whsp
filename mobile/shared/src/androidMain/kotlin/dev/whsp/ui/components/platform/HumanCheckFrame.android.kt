@@ -19,6 +19,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.webkit.WebViewStartUpConfig
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.serialization.Serializable
@@ -77,7 +79,9 @@ private class PageClient(private val pageUrl: String, private val onFailed: () -
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = request.isForMainFrame && request.url.toString() != pageUrl
 
     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-        if (request.isForMainFrame) onFailed()
+        if (!request.isForMainFrame) return
+        log.w { "the human check's page didn't load: ${error.errorCode} ${error.description}" }
+        onFailed()
     }
 }
 
@@ -92,9 +96,12 @@ private fun originOf(url: String): String? {
 private fun eventOf(data: String?): HumanCheckEvent? {
     val message = try {
         pageJson.decodeFromString(PageMessage.serializer(), data ?: return null)
-    } catch (_: SerializationException) {
+    } catch (e: SerializationException) {
+        // Not the page's own message: ignored. The class alone, since the message would quote it (a Turnstile token, perhaps).
+        log.i { "a message from the human check's page that isn't one of its own was ignored (${e::class.simpleName})" }
         return null
-    } catch (_: IllegalArgumentException) {
+    } catch (e: IllegalArgumentException) {
+        log.i { "a message from the human check's page that isn't one of its own was ignored (${e::class.simpleName})" }
         return null
     }
     return when (message.type) {
@@ -121,3 +128,5 @@ actual fun PrepareHumanCheck() {
         WebViewCompat.startUpWebView(context, config) { }
     }
 }
+
+private val log = WhspLog.logger(LogTag.UI)

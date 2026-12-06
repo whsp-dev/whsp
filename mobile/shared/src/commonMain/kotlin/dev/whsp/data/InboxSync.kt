@@ -1,8 +1,10 @@
 package dev.whsp.data
 
 import dev.whsp.client.ErrorCode
+import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.WhspLog
 import dev.whsp.core.LiveEvent
 import dev.whsp.core.MessagePage
 import dev.whsp.core.RelayMessage
@@ -28,6 +30,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+
+private val log = WhspLog.logger(LogTag.SYNC)
 
 /** How many messages a page holds, from the cache or the server (docs/MOBILE.md, decision 10). */
 const val PAGE_SIZE = 50
@@ -93,6 +97,7 @@ class InboxSync(
         } catch (e: ServerRefusal) {
             if (!refused(e)) throw e
             if (e.code == ErrorCode.CURSOR_EXPIRED) return refresh()
+            // The token's gone, and the session locked: nothing more to fetch.
         }
         return added
     }
@@ -258,16 +263,24 @@ class InboxSync(
                 }
             } catch (e: ServerRefusal) {
                 if (refused(e) && e.code == ErrorCode.INVALID_TOKEN) {
+                    log.i { "following the account stopped: the token is no longer accepted" }
                     mutableStatus.value = LiveStatus.Offline
                     return
                 }
                 // An expired cursor starts over at once; any other refusal waits like a drop.
-                if (e.code == ErrorCode.CURSOR_EXPIRED) continue
-            } catch (_: Unreachable) {
+                if (e.code == ErrorCode.CURSOR_EXPIRED) {
+                    log.i { "the cursor expired: the cache starts over" }
+                    continue
+                }
+                log.w(e) { "following the account was refused" }
+            } catch (e: Unreachable) {
                 // Dropped or never connected: wait, then try again from the cursor.
+                log.i(e) { "following the account: dropped or never connected" }
             }
             mutableStatus.value = LiveStatus.Offline
-            delay(retry(attempt++))
+            val wait = retry(attempt++)
+            log.d { "reconnecting in $wait (attempt $attempt)" }
+            delay(wait)
         }
     }
 
@@ -278,6 +291,7 @@ class InboxSync(
             true
         }
         ErrorCode.CURSOR_EXPIRED -> {
+            log.i { "the cursor expired: dropping the cache" }
             writes.withLock {
                 cache.clear()
                 cursor = null

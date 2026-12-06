@@ -1,7 +1,9 @@
 package dev.whsp.data
 
+import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.WhspLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -29,10 +31,12 @@ class PushWake(private val session: Session, private val sync: InboxSource, priv
         if (session.state.first { it != SessionState.Starting } !is SessionState.Unlocked) return
         val added = try {
             sync.refresh()
-        } catch (_: ServerRefusal) {
+        } catch (e: ServerRefusal) {
             // A revoked token has locked the app already; the next wake-up or launch tries anything else again.
+            log.w(e) { "a wake-up's sync was refused" }
             return
-        } catch (_: Unreachable) {
+        } catch (e: Unreachable) {
+            log.i(e) { "a wake-up's sync: no connection" }
             return
         }
         if (added.isEmpty() || sync.foreground) return
@@ -44,6 +48,10 @@ class PushWake(private val session: Session, private val sync: InboxSource, priv
             val opened = openMessage(cached, topics) ?: return@forEach
             notifier.show(opened, topics.getValue(opened.topicId).name)
         }
+    }
+
+    private companion object {
+        val log = WhspLog.logger(LogTag.PUSH)
     }
 
     private fun topics() = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty().associateBy { it.topicId }

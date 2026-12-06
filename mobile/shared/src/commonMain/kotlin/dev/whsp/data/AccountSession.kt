@@ -2,8 +2,10 @@ package dev.whsp.data
 
 import dev.whsp.client.AccountClient
 import dev.whsp.client.ErrorCode
+import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.WhspLog
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
@@ -45,6 +47,8 @@ internal class OpenAccount(
 
 private val recordJson = Json { ignoreUnknownKeys = true }
 
+private val log = WhspLog.logger(LogTag.SESSION)
+
 /**
  * [Session] on the server through [api], with the session sealed in [store] so the app opens without the password (decision 4),
  * and the email in [preferences] for the lock screen. [forgetCache] deletes what the phone keeps for the account beyond that (the
@@ -77,7 +81,9 @@ class AccountSession(
         val record = store.read()?.let { bytes ->
             try {
                 recordJson.decodeFromString(SessionRecord.serializer(), bytes.decodeToString())
-            } catch (_: IllegalArgumentException) {
+            } catch (e: IllegalArgumentException) {
+                // Its message quotes the record, keys and all: the class alone, and redacted() drops the message anyway.
+                log.w { "the sealed session doesn't read (${e::class.simpleName}): signing in again" }
                 null
             }
         }
@@ -101,10 +107,14 @@ class AccountSession(
         @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
         if (e is CancellationException) throw e
+        log.w(e) { "the sealed session doesn't open: signing in again" }
         null
     }
 
-    /** Fetches the vault again; a revoked token locks the app. Without a connection the sealed copy stays. */
+    /**
+     * Fetches the vault again; a revoked token locks the app. Without a connection, or with a vault this app can't open (a newer
+     * one, or one written wrong), the sealed copy stays: it runs unattended (at launch, on a push), so it never throws.
+     */
     override suspend fun refreshVault() {
         val account = open ?: return
         try {
@@ -120,9 +130,17 @@ class AccountSession(
                 publish(account, current?.recoveryKey)
             }
         } catch (e: ServerRefusal) {
+            log.i(e) { "refreshing the vault was refused" }
             refused(e)
-        } catch (_: Unreachable) {
+        } catch (e: Unreachable) {
             // Offline: the topics as last sealed stay.
+            log.i(e) { "refreshing the vault: no connection, the sealed copy stays" }
+        } catch (
+            // A vault that won't open here (NewerVaultException, a broken one) or one that won't seal: what's sealed stays.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            if (e is CancellationException) throw e
+            log.e(e) { "refreshing the vault failed: the sealed copy stays" }
         }
     }
 
@@ -175,6 +193,7 @@ class AccountSession(
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             if (e is CancellationException) throw e
+            log.w(e) { "signed in, but the vault doesn't open: signing out again" }
             revoke(response.token)
             throw VaultUnreadable(e)
         }
@@ -216,6 +235,7 @@ class AccountSession(
     /** The server refused the token (on a request or the live connection): lock, saying the session ended. */
     internal suspend fun refused(refusal: ServerRefusal) {
         if (refusal.code != ErrorCode.INVALID_TOKEN) return
+        log.w { "the server no longer accepts the session: locking" }
         close { email -> SessionState.Locked(email, expired = true) }
     }
 
@@ -275,6 +295,7 @@ class AccountSession(
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             if (e is CancellationException) throw e
+            log.w(e) { "the message cache couldn't be deleted" }
         }
     }
 
@@ -282,10 +303,12 @@ class AccountSession(
     private suspend fun revoke(token: String) {
         try {
             api.logout(token)
-        } catch (_: ServerRefusal) {
+        } catch (e: ServerRefusal) {
             // Already gone.
-        } catch (_: Unreachable) {
+            log.d { "revoking the session: already gone (${e.code ?: e.status})" }
+        } catch (e: Unreachable) {
             // The token left this phone, the only place that had it.
+            log.i(e) { "revoking the session: no connection, the token is forgotten here" }
         }
     }
 

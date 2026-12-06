@@ -42,6 +42,9 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
 
     var unreachable = false
 
+    /** The vault `GET /v1/account/vault` gives, when set, in place of the account's: one the app can't open, say. */
+    var vaultGiven: String? = null
+
     /** Tokens logged out or revoked: what the session gave up. */
     val revoked = mutableListOf<String>()
 
@@ -77,7 +80,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
             }
             path.startsWith(DEVICES) && request.method == HttpMethod.Put -> register(request, path.removePrefix(DEVICES))
             path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
-                ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultOf(accounts.getValue(tokens.getValue(token)))))
+                val vault = vaultOf(accounts.getValue(tokens.getValue(token)))
+                ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultGiven?.let { vault.copy(encryptedVault = it) } ?: vault))
             }
             path == "/v1/account" && request.method == HttpMethod.Delete -> deleteAccount(request)
             else -> refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)

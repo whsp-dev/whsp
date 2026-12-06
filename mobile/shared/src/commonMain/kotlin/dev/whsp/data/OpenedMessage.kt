@@ -1,6 +1,8 @@
 package dev.whsp.data
 
 import androidx.compose.runtime.Immutable
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.VaultTopic
@@ -26,7 +28,11 @@ suspend fun openMessage(message: CachedMessage, topics: Map<String, VaultTopic>)
         @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
         if (e is CancellationException) throw e
-        // A sender with the publish key can write anything: what won't open is skipped, never shown or thrown.
+        // A sender with the publish key can write anything: what won't open is skipped, never shown or thrown. The class alone:
+        // the message of one that decrypted but didn't parse would quote what the sender wrote.
+        openLog.i { "a message that doesn't open was skipped (${e::class.simpleName})" }
         null
     }
 }
+
+private val openLog = WhspLog.logger(LogTag.SYNC)

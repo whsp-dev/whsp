@@ -2,6 +2,8 @@ package dev.whsp.ui.about
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 import dev.whsp.data.AppConfig
 import dev.whsp.data.LicenceSource
 import dev.whsp.data.parseLicences
@@ -33,8 +35,11 @@ class AboutViewModel(config: AppConfig, private val source: LicenceSource, priva
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
                 if (e is CancellationException) throw e
+                log.e(e) { "the licences don't read" }
                 state.update { it.copy(failed = true) }
             }
         }
     }
 }
+
+private val log = WhspLog.logger(LogTag.UI)

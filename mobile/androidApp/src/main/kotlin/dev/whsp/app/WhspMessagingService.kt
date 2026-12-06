@@ -3,6 +3,8 @@ package dev.whsp.app
 import android.annotation.SuppressLint
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 import dev.whsp.data.PushRegistrar
 import dev.whsp.data.PushWake
 import kotlinx.coroutines.runBlocking
@@ -22,16 +24,20 @@ class WhspMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         if (message.data[KIND] != SYNC) return
-        runBlocking { withTimeoutOrNull(LIMIT) { wake.wake() } }
+        // Out of time, FCM may stop the process: the next wake-up or launch syncs from the same cursor.
+        runBlocking { withTimeoutOrNull(LIMIT) { wake.wake() } } ?: log.w { "a wake-up didn't finish within $LIMIT" }
     }
 
     override fun onRegistered(installationId: String) {
+        // Out of time, the next start registers it: the address is kept by FCM.
         runBlocking { withTimeoutOrNull(LIMIT) { registrar.addressSeen(installationId) } }
+            ?: log.w { "registering a new push address didn't finish within $LIMIT" }
     }
 
     private companion object {
         const val KIND = "t"
         const val SYNC = "sync"
         val LIMIT = 9.seconds
+        val log = WhspLog.logger(LogTag.PUSH)
     }
 }

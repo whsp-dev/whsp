@@ -1,8 +1,11 @@
 package dev.whsp.ui.common
 
+import co.touchlab.kermit.Severity
 import dev.whsp.client.ErrorCode
+import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.WhspLog
 import dev.whsp.core.NewerVaultException
 import dev.whsp.core.WhspProtocol
 import dev.whsp.data.VaultUnreadable
@@ -41,14 +44,31 @@ import kotlin.math.max
 
 /**
  * What the app tells a person when [error] stopped what they were [doing], as the web says it (web/src/lib/app/messages.ts): by the
- * server's error code and status, never its message, which is for logs.
+ * server's error code and status, never its message, which is for logs. Every failure a screen shows comes through here, so here
+ * it's logged, with its causes ([logLevel]).
  */
-fun errorMessage(error: Throwable, doing: Doing): UiMessage = when (error) {
-    is NewerVaultException -> UiMessage(Res.string.error_newer_vault)
-    is VaultUnreadable -> UiMessage(Res.string.error_vault_unreadable)
-    is Unreachable -> UiMessage(Res.string.error_unreachable)
-    is ServerRefusal -> refusalMessage(error, doing)
-    else -> UiMessage(Res.string.error_something)
+fun errorMessage(error: Throwable, doing: Doing): UiMessage {
+    val level = logLevel(error)
+    uiLog.logBlock(level, uiLog.tag, error) { "$doing failed" }
+    return when (error) {
+        is NewerVaultException -> UiMessage(Res.string.error_newer_vault)
+        is VaultUnreadable -> UiMessage(Res.string.error_vault_unreadable)
+        is Unreachable -> UiMessage(Res.string.error_unreachable)
+        is ServerRefusal -> refusalMessage(error, doing)
+        else -> UiMessage(Res.string.error_something)
+    }
+}
+
+private val uiLog = WhspLog.logger(LogTag.UI)
+
+/**
+ * How loud a failure a screen shows is (docs/MOBILE.md, Logging): a refusal the person can act on (a wrong password, a name
+ * taken) is Info; no connection, a server's error and a vault that won't open are Warn; anything else is a bug, Error.
+ */
+internal fun logLevel(error: Throwable): Severity = when {
+    error is ServerRefusal && error.status < SERVER_ERRORS -> Severity.Info
+    error is ServerRefusal || error is Unreachable || error is NewerVaultException || error is VaultUnreadable -> Severity.Warn
+    else -> Severity.Error
 }
 
 private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when (error.code) {

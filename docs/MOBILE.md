@@ -102,7 +102,7 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
 - **No text in Kotlin.** Every word a person reads or hears is in `composeResources/values/strings.xml` and reached with
   `stringResource` (`pluralStringResource` for counts); a translation is `values-<language>/strings.xml`. `HardcodedTextTest`
   fails on a string literal with a letter in it outside its short list of exceptions; a `const val` is a name for a machine (a
-  wire field, a storage key) and is left out.
+  wire field, a storage key) and is left out, and so is a log line's text (`log.w(e) { "…" }`), which only Logcat shows.
 - **The catalogue stays.** Debug builds keep it (`CatalogueActivity` in `androidApp/src/debug`) in a task of its own beside the
   app (`MainActivity`), under the app icon's long-press menu as "whsp ui" or by `adb shell am start -n
   dev.whsp.app/.CatalogueActivity`; it has no launcher entry, so opening the package by its launcher intent always starts the
@@ -116,6 +116,30 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
   each platform's source set and its binding in that platform's `platformModule`.
 - **Navigation**: Navigation 3, one back stack of `AppKey`s (`dev.whsp.ui.app`), each entry with its own saved state and
   ViewModels. A key carries ids only, never a secret or a message's text.
+
+## Logging
+
+The app logs to Logcat with Kermit through `WhspLog` (`client/`, `Logs.kt`), which the CLI shares. `WhspApplication` starts it:
+debug builds log Debug and up, release builds Warn and up. Get one with `WhspLog.logger(LogTag.X)`, never Kermit's global `Logger`.
+
+- **Every failure is logged where it's caught**, with its exception, so its causes show: a screen's (`errorMessage` logs each one
+  it turns into words, under `Ui`), a retry or reconnect, and a silent fallback. A `catch` that drops an exception says why in a
+  comment. A `CancellationException` the caller should get is rethrown first, never logged.
+- **Levels.** Error: a bug, an exception nothing expected. Warn: a failure a person sees or that loses something (no connection
+  on a screen, a server error, a sealed session that won't open, push registration refused). Info: an expected failure the app
+  handles (a wrong password, offline reconnects, a request that failed on the wire). Debug: the routine (sockets opening and
+  closing, a reconnect's wait, a refused request's status).
+- **Tags**, one per area (`LogTag`): `Api` (each request that fails, by method and path, ids left out), `Socket` (the WebSockets),
+  `Session` (signing in and out, the sealed session, the vault), `Sync` (the inbox's cache and the account socket's reconnects),
+  `Push` (FCM and wake-ups), `Secrets` (the Keystore) and `Ui` (what a screen says went wrong).
+- **Never logged**: passwords, keys of any kind (`auth_key`, `vault_data_key`, topic, publish and secret keys), tokens, recovery
+  keys, push tokens and installation ids, a message's title or body, email addresses, and query strings. Lines are written
+  without them, and every line passes through one rule, `redact` in `client/` (`Redaction.kt`), on its way to Logcat: it keeps the
+  prefix of a `whsp_…` key or token and drops the rest, drops emails, bearer tokens, a URL's query string and user info, and long
+  random runs (ids and keys in base64 or hex), and keeps only the class of an `IllegalArgumentException` (a
+  `SerializationException` among them), whose message quotes what it couldn't read. `RedactionTest` pins it: a failed login
+  logs which request failed and why, and neither the email nor the auth key.
+- **The CLI** logs nothing unless `WHSP_LOG` is `debug`, `info`, `warn` or `error`, and then to standard error, redacted the same way.
 
 ## Phase L: design language and components (first)
 

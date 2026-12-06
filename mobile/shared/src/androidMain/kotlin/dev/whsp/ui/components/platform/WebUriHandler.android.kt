@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.UriHandler
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 
 @Composable
 actual fun rememberWebUriHandler(): UriHandler {
@@ -23,11 +25,15 @@ private class CustomTabsUriHandler(private val context: Context) : UriHandler {
         try {
             CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(context, parsed)
         } catch (_: ActivityNotFoundException) {
+            // No browser offers Custom Tabs: whatever opens the link, below.
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, parsed).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (_: ActivityNotFoundException) {
+            } catch (e: ActivityNotFoundException) {
                 // Nothing on the phone opens web pages: the tap does nothing.
+                log.w(e) { "nothing on this phone opens a web page" }
             }
         }
     }
 }
+
+private val log = WhspLog.logger(LogTag.UI)

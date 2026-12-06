@@ -61,6 +61,9 @@ class HardcodedTextTest {
 
         // A list in a constant's name (`val COMMON = listOf("password", …)`) is data the code matches against, for the same reason.
         val constantList = Regex("""val [A-Z][A-Z0-9_]* = listOf\((?:[^()]|\([^)]*\))*\)""")
+
+        // A log line's text is for whoever reads Logcat, never shown (docs/MOBILE.md, Logging): `log.w(e) { "…" }`.
+        val logLine = Regex("""\b\w*[lL]og\.(?:[vdiwea]|logBlock)\b(?:\([^()]*\))?\s*\{\s*"(?:[^"\\]|\\.)*"\s*}""")
         val template = Regex("""\$\{[^}]*}|\$[A-Za-z_]\w*""")
         val escape = Regex("""\\u[0-9A-Fa-f]{4}|\\.""")
 
@@ -68,7 +71,7 @@ class HardcodedTextTest {
 
         /** The string literals in [source], outside comments, with their escapes left as written. */
         fun literals(source: String): List<String> {
-            val code = source.replace(annotation, "").replace(constant, "").replace(constantList, "")
+            val code = source.replace(annotation, "").replace(constant, "").replace(constantList, "").replace(logLine, "")
             val found = mutableListOf<String>()
             var i = 0
             while (i < code.length) {
