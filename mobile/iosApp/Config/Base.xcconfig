@@ -10,5 +10,15 @@ WHSP_DEBUG_SERVER = $(WHSP_RELEASE_SERVER)
 // the server (WhspApnsEnvironment in Info.plist), so the two can't disagree. A Release build signed for development (run on a
 // phone from Xcode, not TestFlight) gets a development token: build it with WHSP_APNS_ENVIRONMENT=development.
 
+// whsp's one version (docs/MOBILE.md, R-A3), for the app and the extension alike: MARKETING_VERSION, copied from whsp.version in
+// gradle.properties by scripts/ios.sh generate into Version.xcconfig, which is not in git. The app's build stops when the two
+// differ (project.yml, Stamp the Info.plist).
+#include "Version.xcconfig"
+
+// The build number, which App Store Connect takes once per version: each upload passes the next on xcodebuild's command line
+// (WHSP_BUILD_NUMBER for scripts/ios.sh archive, which fastlane's appstore_testflight sets), so the app and the extension always
+// carry the same one.
+CURRENT_PROJECT_VERSION = 1
+
 // This machine's own settings, never in git: the development team (Local.xcconfig.example).
 #include? "../Local.xcconfig"

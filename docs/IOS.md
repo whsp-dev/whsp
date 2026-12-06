@@ -85,6 +85,13 @@ changes and merges stay readable.
   (`WHSP_DEBUG_SERVER=http://localhost:8080 scripts/ios.sh run`). A build phase after the build stamps the git commit into
   `Info.plist` (`WhspBuildId`, shown in About) and, in Debug only, adds `NSAllowsLocalNetworking` and the local network prompt's
   text, so only a debug build reaches plain `http://` on this machine or the network.
+- **The version** is whsp's one version (`docs/MOBILE.md`, R-A3): `scripts/ios.sh generate` copies `whsp.version` from
+  `gradle.properties` into `Config/Version.xcconfig` (git-ignored) as `MARKETING_VERSION`, which `Base.xcconfig` includes for the
+  app and the extension alike. A build from Xcode gets it too, and the app's build stops, saying to run `generate`, when the
+  project was generated before the version changed. About shows it (`CFBundleShortVersionString`) beside the build ID, the git
+  commit, as on Android. **The build number** (`CURRENT_PROJECT_VERSION`, `CFBundleVersion`) is 1 in `Base.xcconfig` and is
+  given on xcodebuild's command line for an upload (`WHSP_BUILD_NUMBER`, below), so the app and the extension always carry the
+  same one, as Apple requires. Neither is in `project.yml`: a project setting would win over the xcconfig.
 - **Signing.** Automatic (`CODE_SIGN_STYLE: Automatic`) with the team from `mobile/iosApp/Local.xcconfig`, which is git-ignored:
   copy `Local.xcconfig.example` and set `DEVELOPMENT_TEAM` to the team's 10-character id (the Apple Developer account's
   Membership page, or Xcode's Settings, Accounts). Xcode then makes and renews the development certificate and profile itself

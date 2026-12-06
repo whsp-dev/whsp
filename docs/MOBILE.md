@@ -292,8 +292,9 @@ Considered for the app and agreed, but not in v1.
 - **R-A3** One version for whsp, shared by the apps and the CLI: `major.minor.patch`, shown in the store and in About. The
   Android app's first release is **1.0.1**; the CLI's `whsp --version` and the iPhone app take the version current when they
   ship. Not dates: a date makes a quiet few months look abandoned. It lives in `gradle.properties` (`whsp.version`), read by the
-  Android build, fastlane and the CLI. Play's version code, a separate counter, goes up with every upload (R-A1). Still to do:
-  the iPhone app reading it (`MARKETING_VERSION` in `project.yml`), and a tag per release.
+  Android build, fastlane, the CLI and the iPhone app (`scripts/ios.sh generate` copies it into Xcode's `MARKETING_VERSION`:
+  `docs/IOS.md` §1, The Xcode project). Play's version code, a separate counter, goes up with every upload (R-A1), as the
+  iPhone app's build number does on App Store Connect. Still to do: a tag per release.
 - **R-A4** The listing's screenshots. The phone set is drawn by `StoreScreenshotTest` from the real screens and the sample account
   in `StoreSamples.kt`, in listing order, into `mobile/store/screenshots/phone` (1080 x 2400; local and git-ignored, drawn only
   with `-Proborazzi.test.record=true`, never verified). Still to do: a notification-shade shot captured on an emulator, the captions and backgrounds laid over the set (9:16 at

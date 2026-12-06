@@ -1,6 +1,7 @@
 #!/bin/sh
 # The iPhone app (mobile/iosApp, docs/IOS.md): scripts/ios.sh generate | build | test | device | run
-#   generate  writes mobile/iosApp/Whsp.xcodeproj from project.yml (XcodeGen); the others do it first
+#   generate  writes mobile/iosApp/Whsp.xcodeproj from project.yml (XcodeGen) and Config/Version.xcconfig from whsp.version in
+#             gradle.properties; the others do it first
 #   build     the Debug app for the simulator, unsigned: what scripts/check.sh runs, and needs no team
 #   test      the app's XCTests (the Keychain store, and sharing it) on a simulator: WHSP_SIMULATOR names one, else the first iPhone
 #   device    a signed Debug build for a phone, with the team in mobile/iosApp/Local.xcconfig (automatic signing)
@@ -16,6 +17,14 @@ generate() {
         echo "ios: XcodeGen is not installed (brew install xcodegen)"
         exit 1
     }
+    version=$(sed -n 's/^whsp\.version=//p' gradle.properties)
+    if [ -z "$version" ]; then
+        echo "ios: no whsp.version in gradle.properties"
+        exit 1
+    fi
+    # whsp's one version (docs/MOBILE.md, R-A3), where Xcode reads it (Config/Base.xcconfig). Not in git.
+    printf '// Written by scripts/ios.sh generate from whsp.version in gradle.properties. Not in git.\nMARKETING_VERSION = %s\n' \
+        "$version" > "$APP_DIR/Config/Version.xcconfig"
     (cd "$APP_DIR" && xcodegen generate --quiet)
 }
 

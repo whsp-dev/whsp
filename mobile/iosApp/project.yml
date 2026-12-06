@@ -17,8 +17,8 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    # The version and the build number are not here: a project setting would win over the xcconfig files, which give them to
+    # the app and the extension alike (Config/Base.xcconfig).
     # Automatic signing with the team in the git-ignored Local.xcconfig (Local.xcconfig.example); without one, simulator builds
     # only. The capabilities are each target's entitlements file: push and the App Group for the app, the App Group for the
     # extension. Both App IDs are registered with them, so automatic signing finds or makes their profiles.
@@ -65,6 +65,13 @@ targets:
           # network_security_config.xml; release builds never.
           set -e
           PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          # The version is whsp's one version (gradle.properties), which scripts/ios.sh generate copies into
+          # Config/Version.xcconfig: a project generated before the version changed must not ship the old one.
+          VERSION=$(sed -n 's/^whsp\.version=//p' "$SRCROOT/../../gradle.properties")
+          if [ "$MARKETING_VERSION" != "$VERSION" ]; then
+            echo "error: the project's version is '$MARKETING_VERSION' and gradle.properties says '$VERSION': run scripts/ios.sh generate"
+            exit 1
+          fi
           BUILD_ID=$(git -C "$SRCROOT" describe --always --dirty --abbrev=10 --exclude='*' 2>/dev/null || echo unknown)
           /usr/libexec/PlistBuddy -c "Set :WhspBuildId $BUILD_ID" "$PLIST"
           if [ "$CONFIGURATION" = Debug ]; then
