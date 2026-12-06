@@ -77,6 +77,10 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    (Turnstile has no native library), which hands its pass to the app through a message channel only that page's origin can use.
 10. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
+11. **Sealed where it's sent, never on a server.** No relay takes plain text to seal for the sender, on `whsp.dev` or a
+   self-hosted server, as an option or behind a setting: a server that saw a message for a moment could be made to keep it, and
+   the proxy in front of it would see it too. A service that can only call a URL goes through a bridge the person runs, on their
+   own host, network or Cloudflare account (PLAN.md, Webhooks), which holds only the publish key and so can send but never read.
 
 ## Modules
 

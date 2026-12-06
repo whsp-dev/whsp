@@ -54,6 +54,33 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   saying which language binds; `<html lang>` set in the browser for the app, whose pages aren't prerendered. The CLI's copy is
   English only.
 
+### Webhooks: publishing from services that can't seal
+
+Anything that only calls a URL (Home Assistant, Uptime Kuma, Grafana, Proxmox, GitHub, Stripe) can't seal a message, and the
+relay never takes plain text (docs/ARCHITECTURE.md, Security model 11). So it reaches whsp through a bridge the person runs: it
+seals with the topic's publish key and posts to the existing `POST /v1/topics/{topicId}`, so the relay and its wire don't change.
+
+- [ ] **B1** `whsp bridge`: a CLI command and a Docker image that take ntfy's publishing format and seal it on the spot, so an
+  app's existing ntfy settings work with only the URL changed. Stateless: the path is the publish key
+  (`http://bridge.lan:8090/whsp_pub_…`), so there's no config, no account and no secret key, and a leaked URL can only send, like
+  a leaked publish key. It takes a plain body to `/<key>` (POST or PUT) with `X-Title`, `X-Priority` (1–5 and ntfy's names),
+  `X-Tags`, `X-Click` and `X-Actions` (`view` actions only, as `actions[]` holds a label and a URL; others are dropped) and their
+  aliases; JSON to `/` with the key as `topic`; and GET `/<key>/publish` (`/send`, `/trigger`) with the same as query
+  parameters. whsp's own `X-TTL` / `ttl` sets `ttl_seconds`. A body over what fits the relay's `64 KB` is refused with the relay's
+  `413`, never cut. Listens on `127.0.0.1` unless told otherwise (the image on all addresses), since the hop to it is plain
+  text: it belongs on the sender's host or a trusted network. Its sends share its address's rate limit. The input format is
+  documented in `docs/BRIDGE.md`, and `protocol/bridge-cases.json` (a request in, the `NotificationPayload` out) is the cases the
+  bridge and B2 both pass, as the crypto passes the vectors.
+- [ ] **B2** The bridge as the person's own Cloudflare Worker, for services that need a public HTTPS URL (GitHub, Stripe): the
+  same input and the same key-in-the-path URL, sealed with `web/src/lib/crypto` (WebCrypto runs in Workers), deployed with a
+  Deploy to Cloudflare button from its own folder. Templates turn a service's JSON into a title and body
+  (`?template=github|grafana|alertmanager`, as ntfy names them); B1 takes them too, with their cases in
+  `protocol/bridge-cases.json`.
+- [ ] **B3** Say it where people look: a Publishing section in `/docs` (W5) covering `whsp pub`, the bridge, the Worker, and the
+  raw route with short seal-it-yourself examples (JS, Python, Go) checked against `protocol/test-vectors.json`; a Webhook tab on
+  `TopicCard` beside Terminal and Test, with the Docker line and the deploy button, the key filled in; and a row in the landing's
+  ntfy comparison saying that a service's webhook reaches whsp through a bridge the person runs, where ntfy takes it directly.
+
 ### Release readiness
 
 - [ ] **R1** Run the Linux CLI (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host, `whsp sub`
