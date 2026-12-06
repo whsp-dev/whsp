@@ -2,8 +2,10 @@
 # Every check, in order, stopping at the first that fails: lint (Kotlin, shell scripts, private names), the Kotlin tests (the
 # schema's migration check with them), the Linux compiles (the client, the server and the CLI), the Android app and the client's
 # Android build where an Android SDK is found (their builds, unit tests and screenshot tests; skipped with a line saying so
-# elsewhere), the web app's checks (npm run check) and its browser tests (npm run e2e; --quick skips them). One line per step; each
-# step's output is in build/logs/check-<step>.log, and a failed one's end is printed.
+# elsewhere), on a Mac with Xcode the iOS steps (the protocol vectors on an iOS simulator, the app's Kotlin framework and the
+# app itself with its tests; skipped with a line saying so elsewhere), the web app's checks (npm run check) and its browser tests
+# (npm run e2e; --quick skips them). One line per step; each step's output is in build/logs/check-<step>.log, and a failed one's
+# end is printed.
 cd "$(dirname "$0")/.." || exit 1
 LOGS="$PWD/build/logs"
 mkdir -p "$LOGS"
@@ -62,6 +64,20 @@ android() {
         :client:assembleAndroidMain :client:testAndroidHostTest --console=plain
 }
 
+# The protocol's test vectors on iOS: core's tests on a simulator (IosTestVectorsTest, docs/IOS.md). Needs Xcode and an iPhone
+# simulator; no Android SDK.
+ios_vectors() {
+    ./gradlew :core:iosSimulatorArm64Test --console=plain
+}
+
+# The iPhone app (mobile/iosApp): mobile/shared compiled for a phone and linked as the simulator's framework, then the app built
+# for the simulator unsigned and its XCTests run there (scripts/ios.sh). No development team is needed. mobile/ is in the Gradle
+# build only where an Android SDK is found (settings.gradle.kts), so these need one too.
+ios_app() {
+    ./gradlew :mobile:shared:compileKotlinIosArm64 :mobile:shared:linkDebugFrameworkIosSimulatorArm64 --console=plain &&
+        scripts/ios.sh build && scripts/ios.sh test
+}
+
 # Subshells, so the cd stays inside them.
 web_check() (cd web && npm run check)
 web_e2e() (cd web && npm run e2e)
@@ -73,6 +89,18 @@ if scripts/android-sdk.sh > /dev/null; then
     step android android
 else
     echo "skip  android (no Android SDK: ANDROID_HOME, ANDROID_SDK_ROOT or sdk.dir in local.properties)"
+fi
+if [ "$(uname -s)" = Darwin ] && xcrun --find xcodebuild > /dev/null 2>&1; then
+    step ios-vectors ios_vectors
+    if ! scripts/android-sdk.sh > /dev/null; then
+        echo "skip  ios-app (no Android SDK: mobile/ is left out of the Gradle build)"
+    elif ! command -v xcodegen > /dev/null; then
+        echo "skip  ios-app (no XcodeGen: brew install xcodegen)"
+    else
+        step ios-app ios_app
+    fi
+else
+    echo "skip  ios-vectors, ios-app (no Xcode)"
 fi
 step web-check web_check
 if [ $quick -eq 1 ]; then
