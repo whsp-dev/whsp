@@ -1,0 +1,2 @@
+/* Texte d’une notification pour un message déjà expiré à l’arrivée du push, sous le nom de son sujet. */
+"push_expired" = "Un message est arrivé après son expiration.";

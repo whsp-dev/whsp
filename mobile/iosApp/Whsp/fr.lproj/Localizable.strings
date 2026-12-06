@@ -1,0 +1,3 @@
+/* Ce que le système affiche pour une notification push lorsque la Notification Service Extension ne peut pas insérer le message : le
+   loc-key du push (docs/PROTOCOL.md §4, Push), que le système recherche dans le bundle de l’application. */
+"push_placeholder" = "Nouveau message";
