@@ -9,7 +9,8 @@
 		"pt-BR",
 		"it",
 		"nl",
-		"pl"
+		"pl",
+		"tr"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"
