@@ -115,9 +115,20 @@ changes and merges stay readable.
   PNG iOS needs by `scripts/ios-icon.mjs`; run it again after changing the SVG. **The launch screen** is the canvas colour of the
   system's theme (`Canvas` in the asset catalog), the twin of Android's window background, so the first frame doesn't flash white
   before Compose draws.
-- **`scripts/ios.sh`** `generate`, `build` (unsigned, for the simulator: what the checks run), `test` (the XCTests on a
-  simulator, signed to run locally), `device` (a signed Debug build for a phone) and `run` (build, install and launch on a simulator). Products go to
-  `build/ios`.
+- **`scripts/ios.sh`** `generate`, `build` (unsigned, for the simulator: what the checks run), `release` (the Release
+  configuration, unsigned, for the simulator, then the release check below; no team), `test` (the XCTests on a simulator, signed
+  to run locally), `device` (a signed Debug build for a phone), `run` (build, install and launch on a simulator) and `archive`
+  (below). Products go to `build/ios`.
+- **The release check** reads a built Release app and its extension and stops on anything App Store Connect would refuse or a
+  release must not carry: both versions are `whsp.version`, the two build numbers are equal, the bundle ids are `dev.whsp.app`
+  and `dev.whsp.app.notifications`, the extension's minimum iOS is the app's, both are iPhone only, the server is
+  `https://whsp.dev`, the app reports `production` for APNs, neither has `NSAppTransportSecurity` or
+  `NSLocalNetworkUsageDescription`, and each has a privacy manifest that parses.
+- **The App Store archive.** `WHSP_BUILD_NUMBER=<n> scripts/ios.sh archive` makes the signed Release archive
+  (`build/ios/whsp.xcarchive`), runs the release check on it, and exports the `.ipa` for App Store Connect
+  (`build/ios/export/whsp.ipa`, by `ExportOptions.plist`: automatic signing for distribution). It needs the team in
+  `Local.xcconfig` and Xcode signed in to an account of that team that may make a distribution certificate (Settings, Accounts);
+  it uploads nothing. Never run yet: no team is set on the machine it was written on.
 - **Uploads (I5)** will go through a Fastlane `release` lane that builds, signs for the App Store and uploads to TestFlight, with
   an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_FILEPATH`). The team already has one
   such key for its other apps, and it is reused as it is: the `.p8` file stays where the owner keeps it, outside this repository,
@@ -137,6 +148,8 @@ With Xcode 27.2, Kotlin 2.4.21 and an iPhone 17 simulator on iOS 27.2:
 | `scripts/ios.sh device` (signed Debug, automatic signing) | pass |
 | Installed and launched on an iPhone 17 Pro, Debug and Release (`xcrun devicectl device install app`) | pass |
 | Release builds, simulator and phone (`xcodebuild -configuration Release`) | pass, once Gradle's heap went from 2 to 4 GB (`gradle.properties`): the release framework's link ran out of memory |
+| `scripts/ios.sh release` (unsigned Release for the simulator, then the release check), with no `Local.xcconfig` | pass |
+| An unsigned Release build for a phone with `CURRENT_PROJECT_VERSION=42` on the command line | pass: 42 in the app and in the extension |
 
 The app's link warns that Skiko's ICU data object was built for a newer iOS simulator than the deployment target (17.0); harmless,
 and not under our control. Swift sees every public Kotlin class through the framework header (about 25,000 lines); marking what
