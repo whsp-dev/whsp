@@ -1,199 +1,127 @@
-# whsp (`whsp.dev`)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/logo/whsp-mark-dark.svg">
+    <img alt="" src="design/logo/whsp-mark-light.svg" width="72">
+  </picture>
+</p>
 
-Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in **Kotlin Multiplatform & Kotlin/Native**.
+<h1 align="center">whsp</h1>
 
-- **Blind relay:** The relay server routes opaque ciphertext envelopes by hashed `topic_id`s and never sees notification content, human topic names, or decryption keys.
-- **Write-only publish keys (`whsp_pub_...`):** Hand servers, cron jobs, and CI pipelines a public key that can seal and send alerts without granting read access to the topic.
-- **Single shared `:core`:** One pure Kotlin Multiplatform crypto & wire-protocol module powers the Kotlin/Native server, Kotlin/Native CLI, and the Android and iPhone/iPad apps.
+<p align="center">
+  <strong>Push notifications the server can’t read.</strong><br>
+  Send an alert from any script, server or CI job with one line. It’s sealed on your machine, the relay carries only
+  ciphertext, and only your devices can open it.
+</p>
+
+<!-- Google's and Apple's own badges, kept here so they never break. Both are PNGs 168 px high (Google's with its transparent
+     margin trimmed, Apple's drawn from app-store.svg at 503 x 168) and carry `height` alone: GitHub turns `height="48"` into
+     `height: auto; max-height: 48px`, so a file shorter than 48 px shows at its own height and one with a `width` is squeezed. -->
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=dev.whsp.app"><img alt="Get it on Google Play" src="docs/badges/google-play.png" height="48"></a>
+  <a href="https://apps.apple.com/app/id6843646378"><img alt="Download on the App Store" src="docs/badges/app-store.png" height="48"></a>
+</p>
+
+<p align="center">
+  <a href="https://whsp.dev/app">Web app</a> ·
+  <a href="#get-whsp">Get whsp</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#cli">CLI</a> ·
+  <a href="#self-hosting-on-linux-systemd">Self-hosting</a> ·
+  <a href="https://whsp.dev">whsp.dev</a>
+</p>
+
+```bash
+whsp pub alerts "backup finished"
+```
+
+## How it works
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.gif">
+    <img alt="Three panes. On your machine, whsp pub seals a message. The relay sees only a route, a topic id and the bytes of an envelope. Your devices open it and show the notification." src="docs/readme/how-it-works-light.gif" width="100%">
+  </picture>
+</p>
+
+The demo from [whsp.dev](https://whsp.dev), where the encryption is real and runs in your browser: a message is sealed on the
+machine that sends it, the relay stores and forwards an envelope it can't open, and your devices open it with a key only they hold.
+
+- **Blind relay:** The relay server routes opaque ciphertext envelopes by hashed `topic_id`s and never sees notification content,
+  human topic names, or decryption keys.
+- **Write-only publish keys (`whsp_pub_...`):** Hand servers, cron jobs, and CI pipelines a public key that can seal and send
+  alerts without granting read access to the topic.
+- **Accounts like a password manager's:** Keys are made on your device, and the server stores only what it can't open. A
+  recovery key, shown once at sign-up, means a forgotten password loses nothing.
+- **Single shared `:core`:** One pure Kotlin Multiplatform crypto & wire-protocol module powers the Kotlin/Native server,
+  Kotlin/Native CLI, and the Android and iPhone/iPad apps. The web app does the same crypto with WebCrypto, and every client
+  passes the same published test vectors.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the security model; [docs/PROTOCOL.md](docs/PROTOCOL.md) has the
+cryptographic and API details.
 
 ## Get whsp
 
-<!-- Google's and Apple's own badges, kept here so they never break: both PNGs 168 px high (Apple's drawn from app-store.svg),
-     since GitHub shows an image with `height` at its own height when that is under the 48 px asked for. -->
-<a href="https://play.google.com/store/apps/details?id=dev.whsp.app"><img alt="Get it on Google Play" src="docs/badges/google-play.png" height="48"></a>
-<a href="https://apps.apple.com/app/id6843646378"><img alt="Download on the App Store" src="docs/badges/app-store.png" height="48"></a>
+Send from the machines that do the work. Read on the devices you carry.
 
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.whsp.app), or the APK from
-  [the releases](https://github.com/whsp-dev/whsp/releases) (Play's own build, signed with the same key).
-- **iPhone and iPad:** [App Store](https://apps.apple.com/app/id6843646378).
-- **Web:** [whsp.dev/app](https://whsp.dev/app).
-- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64) from [the releases](https://github.com/whsp-dev/whsp/releases)
-  (see [CLI](#cli)).
+  [the releases](https://github.com/whsp-dev/whsp/releases) (Play's own build, signed with the same key). Notifications,
+  decrypted on the device.
+- **iPhone and iPad:** [App Store](https://apps.apple.com/app/id6843646378). Notifications, decrypted on the device.
+- **Web:** [whsp.dev/app](https://whsp.dev/app). Sign up, manage topics and read them in any modern browser, with notifications
+  even when its tab is closed.
+- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64), with `brew install whsp-dev/whsp/whsp` or from
+  [the releases](https://github.com/whsp-dev/whsp/releases) (see [CLI](#cli)). `whsp pub` sends, `whsp sub` reads, and
+  `whsp bridge` takes ntfy-style notifications from apps that only call a URL.
 
----
+<p align="center">
+  <img alt="The mobile app: the inbox in the dark theme, an urgent message opened on the device, and the inbox in the light theme." src="docs/readme/mobile.png" width="720">
+</p>
 
-## Architecture
+## Quick start
 
-```text
-whsp/
-├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
-├── client/      # Shared KMP API client: every call the CLI and the Android app make to the server (Ktor)
-├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
-├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`, `whsp bridge`)
-├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
-├── protocol/    # test-vectors.json: the byte-level contract every client passes
-├── mobile/      # Compose Multiplatform: the Android and iPhone/iPad apps and their design system
-├── design/      # Design tokens and the design language the web and the app share
-└── docs/        # ARCHITECTURE.md (security model, modules), PROTOCOL.md (wire format, routes, settings)
-```
+Two minutes: an account, then the CLI on the machines that send.
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the security model; [docs/PROTOCOL.md](docs/PROTOCOL.md) has the cryptographic
-and API details. What's next is in [PLAN.md](PLAN.md).
+1. **Make an account** in the [web app](https://whsp.dev/app) or the mobile app. Keep the recovery key it shows you: it's shown
+   once.
 
----
+2. **Install the CLI** on a Mac (Apple silicon) or Linux, with Homebrew or from [the release archive](#cli):
 
-## Quickstart
+   ```bash
+   brew install whsp-dev/whsp/whsp
+   ```
 
-### Build & Test
+3. **Sign this machine in.** It prints a link. Open it in the web app, check the code and approve.
 
-```bash
-# Lint (ktlint, detekt, the web checks, shellcheck) and run the core, server and CLI test suites
-scripts/lint.sh
-./gradlew :core:jvmTest :core:macosArm64Test :server:macosArm64Test :cli:macosArm64Test
+   ```bash
+   whsp login
+   ```
 
-# Link native Release binaries (macOS arm64)
-./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
+4. **Make a topic and send.**
 
-# The CLI's release archives (macOS arm64, Linux x64 and arm64: the binary, LICENSE and THIRD-PARTY-LICENCES.txt) in build/dist,
-# at whsp.version from gradle.properties, the macOS one signed and notarised (scripts/dist.sh says how), with SHA256SUMS;
-# `bundle exec fastlane android play_apk` adds Play's universal APK first
-scripts/dist.sh
-```
+   ```bash
+   whsp topics add alerts
+   whsp pub alerts "backup finished"
+   ```
 
-### Run Relay & CLI Locally
+5. **Give a server a send-only key.** On your machine, print the topic's publish key. On the server, set it and send: no
+   sign-in, no read access.
 
-```bash
-# Terminal 1 — start the server with the web app (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
-(cd web && npm ci && npm run build)
-WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
+   ```bash
+   whsp topics key alerts > publisher.env
+   # on the server, with WHSP_PUB_KEY from publisher.env
+   whsp pub "backup finished"
+   ```
 
-# Sign up at http://127.0.0.1:8080/app, then in Terminal 2 sign the CLI in, approving it in that browser
-alias whsp=./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe
-whsp login --server http://127.0.0.1:8080
-whsp topics add alerts
+There's no Windows CLI: use the web app in your browser, or run the Linux CLI inside WSL.
 
-# Subscribe: replays what's stored, then waits for more (Ctrl-C to stop)
-whsp sub alerts
+## Contents
 
-# Terminal 3 — publish
-whsp pub alerts --title "Deploy" --tag ci "Release v1.0 is live"
-```
-
-Every topic belongs to an account, so the CLI needs a sign-in first, which the web app approves at `/app/pair`. The web app's
-inbox at `/app` shows the same messages live as they arrive; `/app/topics` adds, mutes and removes topics, and sends a message
-to one from the browser, sealed there as `whsp pub` would.
-
-### Web App
-
-Needs Node 24 or later.
-
-```bash
-cd web
-npm ci                                  # exact versions from package-lock.json
-npx playwright install chromium webkit  # once per machine: check and e2e both run browsers
-
-npm run dev     # http://localhost:5173
-npm run check   # svelte-check, Prettier, ESLint, Vitest (the crypto against protocol/test-vectors.json, in Node, Chromium and WebKit)
-npm run e2e     # build, then Playwright on Chromium (desktop and phone) and WebKit, axe included
-npm run fix     # Prettier and ESLint rewrite what they can
-npm run build   # static site in web/build, with the bundle's third-party-licences.txt
-```
-
-`whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app`, `/app/topics` and `/app/pair` with
-`200.html`, which boots the app in the browser.
-
-The site's public origin is baked into the build: its canonical URLs, link previews, `sitemap.xml` and `robots.txt` name
-`WHSP_SITE_ORIGIN` (`https://whsp.dev` when unset). A site served anywhere else builds with its own,
-`WHSP_SITE_ORIGIN=https://whsp.example.com npm run build`. Search engines index `/`, `/privacy`, `/terms` and `/delete-account`
-(`web/src/lib/site/pages.ts`); the app and `/human-check` say `noindex`, and `robots.txt` keeps crawlers out of `/app` and `/v1`.
-
-`npm run dev` proxies `/v1` (WebSockets included) to a `whsp-server` on `http://127.0.0.1:8080`, so the app at
-`http://localhost:5173/app` talks to it as if from one origin; `WHSP_DEV_API=http://127.0.0.1:9090 npm run dev` points it
-elsewhere. Start the server in another terminal as in [Run Relay & CLI Locally](#run-relay--cli-locally), with `WHSP_DATA_DIR`
-on a scratch folder.
-
-`npm run e2e` runs the site's pages against `build/` and the app's (`e2e/app/`) against a real `whsp-server` it starts on
-`127.0.0.1:4174` with a temporary data directory, building the release binary first when the sources are newer. On macOS arm64
-it also links the release `whsp` CLI the same way and signs it in through `/app/pair` (`e2e/app/cli-login.spec.ts`). Two runs less
-than about 30 s apart can fail with `EADDRINUSE` until the server binds with `reuseAddress` (PLAN.md R5).
-
-### Android App
-
-Needs an Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`); without one Gradle leaves `mobile/` out. A release
-build talks to `whsp.dev`; a debug build takes any server, so it can run against a local `whsp-server` serving `web/build`
-(sign-up's human check is the server's `/human-check` page, shown in a web view):
-
-```bash
-WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build \
-  WHSP_TURNSTILE_SITE_KEY=1x00000000000000000000AA WHSP_TURNSTILE_SECRET=1x0000000000000000000000000000000AA \
-  ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe        # Turnstile's test keys: the check always passes
-adb reverse tcp:8080 tcp:8080                                              # the phone's localhost:8080 is this machine's
-./gradlew :mobile:androidApp:installDebug -Pwhsp.server=http://localhost:8080
-./gradlew :core:connectedAndroidDeviceTest                                 # the test vectors on the attached device
-```
-
-Notifications to browsers work on any server with nothing to set up: it makes its own web push key on first start. Push wake-ups
-to the phone need the Firebase service account the published app's project trusts (docs/MOBILE.md, decision 1), kept outside the
-repository; `--check-push` proves the key and the project before the server starts (docs/PROTOCOL.md §4, Push, and §6). The app
-reads its side, the project's `google-services.json`, from `~/.config/whsp/firebase/google-services.json` (or
-`-Pwhsp.firebase=<path>`) when it's built; without it the app builds and runs, with no wake-ups:
-
-```bash
-WHSP_FCM_CREDENTIALS=~/.config/whsp/firebase/sender.json ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --check-push
-```
-
-Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
-`10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
-
-### iPhone App
-
-Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and what the Android app
-needs (a JDK and the Android SDK), since Gradle builds the shared Kotlin framework in the project's first build phase.
-`mobile/iosApp/project.yml` is the project; `scripts/ios.sh` generates `Whsp.xcodeproj` from it (git-ignored) before each build.
-The app has no push yet (docs/IOS.md, §1 and §4); the server's side is there, and needs the Apple team's APNs key, kept outside
-the repository, with its key id, the team id and the app's bundle id (docs/PROTOCOL.md §4, Push, and §6). `--check-push` proves
-Apple takes them before the server starts:
-
-```bash
-WHSP_APNS_KEY=~/.config/whsp/apple/AuthKey_ABC123DEFG.p8 WHSP_APNS_KEY_ID=ABC123DEFG WHSP_APNS_TEAM_ID=TEAM123456 \
-  WHSP_APNS_TOPIC=dev.whsp.app ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --check-push
-```
-
-Sign-up's human check runs as on Android, so the server command in [Android App](#android-app), with Turnstile's test keys,
-serves it too. A release build talks to `whsp.dev`; a debug build to `WHSP_DEBUG_SERVER`:
-
-```bash
-WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe
-WHSP_DEBUG_SERVER=http://localhost:8080 scripts/ios.sh run   # build, install and start on a simulator (WHSP_SIMULATOR picks one)
-scripts/ios.sh test                                          # the app's XCTests (the Keychain) on a simulator
-./gradlew :core:iosSimulatorArm64Test                        # the test vectors on a simulator
-```
-
-For a phone, copy `mobile/iosApp/Local.xcconfig.example` to `mobile/iosApp/Local.xcconfig` (git-ignored) and set
-`DEVELOPMENT_TEAM` to your Apple team's id; signing is automatic. `scripts/ios.sh device` builds a signed debug app; run it on an
-attached phone from Xcode (`open mobile/iosApp/Whsp.xcodeproj`). A debug build on a phone needs the Mac's address on the local
-network in `WHSP_DEBUG_SERVER` (`http://192.168.1.20:8080`) and the server listening there (`WHSP_HOST=0.0.0.0`), and asks for
-local network access the first time.
-
-### Self-hosting on Linux (systemd)
-
-`deploy/` installs `whsp-server` and the web app as a hardened systemd service on a Linux machine (Debian 13 / Raspberry Pi OS,
-glibc, `libsqlite3` 3.40 or newer). From a clean `main` on a Mac:
-
-```bash
-deploy/push.sh user@host arm64        # or x64; builds the web app and the server, installs, asks for sudo on the machine
-ssh -t user@host 'sudoedit /etc/whsp.env && sudo systemctl start whsp'
-```
-
-The first install only enables the service: fill in `/etc/whsp.env` first (made from `deploy/whsp.env.example`; every setting is
-in [docs/PROTOCOL.md](docs/PROTOCOL.md) §6). It runs as user `whsp` with its database in `/var/lib/whsp`, listening on
-`127.0.0.1` for a tunnel or reverse proxy on the same machine (`WHSP_TRUSTED_PROXIES=127.0.0.1` then gives each client its own
-rate limits). Each deploy is tagged `server/<UTC date>.<n>`. Running `deploy/push.sh` again updates the binary and the web app
-and keeps the settings and data. It builds the web app on the Mac, so a server on its own domain runs it with
-`WHSP_SITE_ORIGIN=https://whsp.example.com` ([Web App](#web-app)).
-
-Back up `/etc/whsp.env` and a copy of the database taken while it is open, never the live file (it is in WAL mode):
-`sqlite3 /var/lib/whsp/whsp.db "VACUUM INTO '/path/to/copy.db'"`, run as user `whsp`.
+- [CLI](#cli): install, commands, keys, options, the bridge
+- [Self-hosting on Linux (systemd)](#self-hosting-on-linux-systemd)
+- [Development](#development): [repository layout](#repository-layout), [build and test](#build-and-test),
+  [run the relay and CLI locally](#run-the-relay-and-cli-locally), [web app](#web-app), [Android app](#android-app),
+  [iPhone and iPad app](#iphone-and-ipad-app)
+- [Licence](#licence)
 
 ---
 
@@ -225,6 +153,12 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
 whsp bridge [--listen <host:port>]                       Take ntfy-style notifications from apps and seal them here
 ```
 
+```bash
+whsp topics add backups && whsp topics key backups > backup.env   # the backup job's publish key
+df -h / | whsp pub alerts --priority high --title "Disk"   # the message from stdin
+whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topic's stored messages
+```
+
 - **Every topic belongs to an account.** `topics add` registers the new topic's id to your account (never its name or keys), and
   the server carries messages only for registered topics: anything else is refused with `unknown_topic`. `topics rm` unregisters
   it, so the server deletes its stored messages and its keys stop working everywhere.
@@ -233,6 +167,16 @@ whsp bridge [--listen <host:port>]                       Take ntfy-style notific
   reads a topic (a box showing alerts) gets its secret key: `whsp topics key alerts --secret > reader.env`. Neither needs a
   session, which would open everything; the topic is still your account's. Use the file as a systemd `EnvironmentFile`, a Docker
   `--env-file` or a CI secret, or in a shell: `set -a; . ./publisher.env; set +a`.
+- **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) send to
+  `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key in the request's
+  path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
+  unless `--listen 0.0.0.0:8090` opens it to the network, which then carries plain text to it: keep it on a network you trust.
+  In Docker: `scripts/bridge-image.sh`, then `docker run -d -p 8090:8090 whsp-bridge:dev`. [docs/BRIDGE.md](docs/BRIDGE.md) has
+  the headers, the JSON, the answers and the image.
+
+<details>
+<summary><strong>Signing in, topics and muting</strong></summary>
+
 - **Signing in:** `whsp login` prints `<server>/app/pair?code=XXXX-XXXX#pub=...` and tries to open it (`--no-browser` doesn't).
   Approve it where you're signed in to the web app, after checking the code matches: the browser seals this device's session and
   your vault key to a key made for this sign-in (docs/PROTOCOL.md §5), so no password is typed in a terminal. The session goes to
@@ -251,10 +195,12 @@ whsp bridge [--listen <host:port>]                       Take ntfy-style notific
   `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). A key
   (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) wins over a session. Prefer the variables: a key typed on the command
   line stays in your shell history.
-- **Server:** for `login` and keys, `--server <url>`, else `WHSP_SERVER`, else `https://whsp.dev`. Topics by name use the
-  session's server.
-- **Logs:** off by default. `WHSP_LOG=debug` (or `info`, `warn`, `error`) writes the client's log to stderr, one line each, to see
-  why a command failed: requests and their causes, redacted (no keys, tokens or emails).
+
+</details>
+
+<details>
+<summary><strong>Options for <code>pub</code> and <code>sub</code>, and how long messages are kept</strong></summary>
+
 - **`pub` options:** `--title`, `--priority` (`1`–`5` or `min` `low` `default` `high` `max`), `--tag` (repeat it or separate with
   commas), `--click <url>`, `--action "Label=URL"` (up to 3), `--ttl` (how long the relay keeps it: `1h`, `12h`, `1d`, `3d` or
   `7d`, or other hours or days from `1h`; default `3d`). A server keeps a message no longer than its `WHSP_MAX_TTL` (`7d` unless
@@ -262,26 +208,228 @@ whsp bridge [--listen <host:port>]                       Take ntfy-style notific
 - **`sub` options:** `--once` (stored messages only, then exit), `--limit <n>` (exit after n messages across every topic, stored
   ones included), `--json` (one object per line, with `id`, `topic_id`, `created_at_ms`, `title`, `body`, `priority`, `tags`,
   `click_url`, `actions`, `sent_at_ms`, and `topic` for a topic by name), `--delete` (signed in: delete each message from the
-  relay once shown, for a topic only this machine reads: other devices won't get it; only the account holding a topic deletes). Each message is opened on this machine; one the key
-  can't open is skipped with a note on stderr. A dropped connection is retried.
+  relay once shown, for a topic only this machine reads: other devices won't get it; only the account holding a topic deletes).
+  Each message is opened on this machine; one the key can't open is skipped with a note on stderr. A dropped connection is
+  retried.
 - **Messages are kept for a while, not forever:** the relay holds each one until its `--ttl` runs out (and a topic's newest `200`),
   whether or not it was delivered, so a device that was offline catches up when it reconnects. When it goes (expired, deleted,
   or pushed out by newer ones) the relay tells every device following the topic, and the web app's inbox drops it on every
   screen.
-- **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) send to
-  `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key in the request's
-  path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
-  unless `--listen 0.0.0.0:8090` opens it to the network, which then carries plain text to it: keep it on a network you trust.
-  In Docker: `scripts/bridge-image.sh`, then `docker run -d -p 8090:8090 whsp-bridge:dev`. [docs/BRIDGE.md](docs/BRIDGE.md) has
-  the headers, the JSON, the answers and the image.
+
+</details>
+
+<details>
+<summary><strong>Server, logs and exit codes</strong></summary>
+
+- **Server:** for `login` and keys, `--server <url>`, else `WHSP_SERVER`, else `https://whsp.dev`. Topics by name use the
+  session's server.
+- **Logs:** off by default. `WHSP_LOG=debug` (or `info`, `warn`, `error`) writes the client's log to stderr, one line each, to see
+  why a command failed: requests and their causes, redacted (no keys, tokens or emails).
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 
+</details>
+
+## Self-hosting on Linux (systemd)
+
+Run your own relay with the same binary that serves whsp.dev, for personal and other noncommercial use (see [Licence](#licence)).
+
+`deploy/` installs `whsp-server` and the web app as a hardened systemd service on a Linux machine (Debian 13 / Raspberry Pi OS,
+glibc, `libsqlite3` 3.40 or newer). From a clean `main` on a Mac:
+
 ```bash
-whsp topics add backups && whsp topics key backups > backup.env   # the backup job's publish key
-df -h / | whsp pub alerts --priority high --title "Disk"   # the message from stdin
-whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topic's stored messages
+deploy/push.sh user@host arm64        # or x64; builds the web app and the server, installs, asks for sudo on the machine
+ssh -t user@host 'sudoedit /etc/whsp.env && sudo systemctl start whsp'
 ```
+
+The first install only enables the service: fill in `/etc/whsp.env` first (made from `deploy/whsp.env.example`; every setting is
+in [docs/PROTOCOL.md](docs/PROTOCOL.md) §6). It runs as user `whsp` with its database in `/var/lib/whsp`, listening on
+`127.0.0.1` for a tunnel or reverse proxy on the same machine (`WHSP_TRUSTED_PROXIES=127.0.0.1` then gives each client its own
+rate limits). Each deploy is tagged `server/<UTC date>.<n>`. Running `deploy/push.sh` again updates the binary and the web app
+and keeps the settings and data. It builds the web app on the Mac, so a server on its own domain runs it with
+`WHSP_SITE_ORIGIN=https://whsp.example.com` ([Web app](#web-app)).
+
+Point the CLI at it with `whsp login --server https://whsp.example.com`.
+
+Back up `/etc/whsp.env` and a copy of the database taken while it is open, never the live file (it is in WAL mode):
+`sqlite3 /var/lib/whsp/whsp.db "VACUUM INTO '/path/to/copy.db'"`, run as user `whsp`.
+
+---
+
+## Development
+
+whsp is built end-to-end in **Kotlin Multiplatform & Kotlin/Native**, with a SvelteKit site and web app.
+
+### Repository layout
+
+```text
+whsp/
+├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
+├── client/      # Shared KMP API client: every call the CLI and the mobile apps make to the server (Ktor)
+├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
+├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`, `whsp bridge`)
+├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
+├── protocol/    # test-vectors.json: the byte-level contract every client passes
+├── mobile/      # Compose Multiplatform: the Android and iPhone/iPad apps and their design system
+├── design/      # Design tokens and the design language the web and the app share
+├── deploy/      # The systemd service and the scripts that install it
+└── docs/        # ARCHITECTURE.md (security model, modules), PROTOCOL.md (wire format, routes, settings)
+```
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the security model; [docs/PROTOCOL.md](docs/PROTOCOL.md) has the cryptographic
+and API details. What's next is in [PLAN.md](PLAN.md).
+
+### Build and test
+
+```bash
+# Lint (ktlint, detekt, the web checks, shellcheck) and run the core, client, server and CLI test suites
+scripts/lint.sh
+./gradlew :core:jvmTest :core:macosArm64Test :client:macosArm64Test :server:macosArm64Test :cli:macosArm64Test
+
+# Or every check in order, stopping at the first failure (--quick skips the browser tests)
+scripts/check.sh
+
+# Link native Release binaries (macOS arm64)
+./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
+
+# The CLI's release archives (macOS arm64, Linux x64 and arm64: the binary, LICENSE and THIRD-PARTY-LICENCES.txt) in build/dist,
+# at whsp.version from gradle.properties, the macOS one signed and notarised (scripts/dist.sh says how), with SHA256SUMS;
+# `bundle exec fastlane android play_apk` adds Play's universal APK first
+scripts/dist.sh
+```
+
+### Run the relay and CLI locally
+
+```bash
+# Terminal 1 — start the server with the web app (SQLite in ./data; see docs/PROTOCOL.md §6 for WHSP_* settings)
+(cd web && npm ci && npm run build)
+WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --host 127.0.0.1 --port 8080
+
+# Sign up at http://127.0.0.1:8080/app, then in Terminal 2 sign the CLI in, approving it in that browser
+alias whsp=./cli/build/bin/macosArm64/releaseExecutable/whsp.kexe
+whsp login --server http://127.0.0.1:8080
+whsp topics add alerts
+
+# Subscribe: replays what's stored, then waits for more (Ctrl-C to stop)
+whsp sub alerts
+
+# Terminal 3 — publish
+whsp pub alerts --title "Deploy" --tag ci "Release v1.0 is live"
+```
+
+Every topic belongs to an account, so the CLI needs a sign-in first, which the web app approves at `/app/pair`. The web app's
+inbox at `/app` shows the same messages live as they arrive; `/app/topics` adds, mutes and removes topics, and sends a message
+to one from the browser, sealed there as `whsp pub` would.
+
+### Web app
+
+Needs Node 24 or later.
+
+```bash
+cd web
+npm ci                                  # exact versions from package-lock.json
+npx playwright install chromium webkit  # once per machine: check and e2e both run browsers
+
+npm run dev     # http://localhost:5173
+npm run check   # svelte-check, Prettier, ESLint, Vitest (the crypto against protocol/test-vectors.json, in Node, Chromium and WebKit)
+npm run e2e     # build, then Playwright on Chromium (desktop and phone) and WebKit, axe included
+npm run fix     # Prettier and ESLint rewrite what they can
+npm run build   # static site in web/build, with the bundle's third-party-licences.txt
+```
+
+`whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app`, `/app/topics` and `/app/pair` with
+`200.html`, which boots the app in the browser.
+
+<details>
+<summary><strong>The site's origin, the dev proxy and the browser tests</strong></summary>
+
+The site's public origin is baked into the build: its canonical URLs, link previews, `sitemap.xml` and `robots.txt` name
+`WHSP_SITE_ORIGIN` (`https://whsp.dev` when unset). A site served anywhere else builds with its own,
+`WHSP_SITE_ORIGIN=https://whsp.example.com npm run build`. Search engines index `/`, `/privacy`, `/terms` and `/delete-account`
+(`web/src/lib/site/pages.ts`); the app and `/human-check` say `noindex`, and `robots.txt` keeps crawlers out of `/app` and `/v1`.
+
+`npm run dev` proxies `/v1` (WebSockets included) to a `whsp-server` on `http://127.0.0.1:8080`, so the app at
+`http://localhost:5173/app` talks to it as if from one origin; `WHSP_DEV_API=http://127.0.0.1:9090 npm run dev` points it
+elsewhere. Start the server in another terminal as in [Run the relay and CLI locally](#run-the-relay-and-cli-locally), with
+`WHSP_DATA_DIR` on a scratch folder.
+
+`npm run e2e` runs the site's pages against `build/` and the app's (`e2e/app/`) against a real `whsp-server` it starts on
+`127.0.0.1:4174` with a temporary data directory, building the release binary first when the sources are newer. On macOS arm64
+it also links the release `whsp` CLI the same way and signs it in through `/app/pair` (`e2e/app/cli-login.spec.ts`). Two runs less
+than about 30 s apart can fail with `EADDRINUSE` until the server binds with `reuseAddress` (PLAN.md R5).
+
+</details>
+
+### Android app
+
+Needs an Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`); without one Gradle leaves `mobile/` out. A release
+build talks to `whsp.dev`; a debug build takes any server, so it can run against a local `whsp-server` serving `web/build`
+(sign-up's human check is the server's `/human-check` page, shown in a web view):
+
+```bash
+WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build \
+  WHSP_TURNSTILE_SITE_KEY=1x00000000000000000000AA WHSP_TURNSTILE_SECRET=1x0000000000000000000000000000000AA \
+  ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe        # Turnstile's test keys: the check always passes
+adb reverse tcp:8080 tcp:8080                                              # the device's localhost:8080 is this machine's
+./gradlew :mobile:androidApp:installDebug -Pwhsp.server=http://localhost:8080
+./gradlew :core:connectedAndroidDeviceTest                                 # the test vectors on the attached device
+```
+
+Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
+`10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
+
+<details>
+<summary><strong>Push wake-ups (Firebase)</strong></summary>
+
+Notifications to browsers work on any server with nothing to set up: it makes its own web push key on first start. Push wake-ups
+to the Android app need the Firebase service account the published app's project trusts (docs/MOBILE.md, decision 1), kept
+outside the repository; `--check-push` proves the key and the project before the server starts (docs/PROTOCOL.md §4, Push, and
+§6). The app reads its side, the project's `google-services.json`, from `~/.config/whsp/firebase/google-services.json` (or
+`-Pwhsp.firebase=<path>`) when it's built; without it the app builds and runs, with no wake-ups:
+
+```bash
+WHSP_FCM_CREDENTIALS=~/.config/whsp/firebase/sender.json ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --check-push
+```
+
+</details>
+
+### iPhone and iPad app
+
+Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and what the Android app
+needs (a JDK and the Android SDK), since Gradle builds the shared Kotlin framework in the project's first build phase.
+`mobile/iosApp/project.yml` is the project; `scripts/ios.sh` generates `Whsp.xcodeproj` from it (git-ignored) before each build.
+
+Sign-up's human check runs as on Android, so the server command in [Android app](#android-app), with Turnstile's test keys,
+serves it too. A release build talks to `whsp.dev`; a debug build to `WHSP_DEBUG_SERVER`:
+
+```bash
+WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe
+WHSP_DEBUG_SERVER=http://localhost:8080 scripts/ios.sh run   # build, install and start on a simulator (WHSP_SIMULATOR picks one)
+scripts/ios.sh test                                          # the app's XCTests (the Keychain) on a simulator
+./gradlew :core:iosSimulatorArm64Test                        # the test vectors on a simulator
+```
+
+<details>
+<summary><strong>On a real device, and push (APNs)</strong></summary>
+
+For a real device, copy `mobile/iosApp/Local.xcconfig.example` to `mobile/iosApp/Local.xcconfig` (git-ignored) and set
+`DEVELOPMENT_TEAM` to your Apple team's id; signing is automatic. `scripts/ios.sh device` builds a signed debug app; run it on an
+attached iPhone or iPad from Xcode (`open mobile/iosApp/Whsp.xcodeproj`). A debug build on a device needs the Mac's address on the
+local network in `WHSP_DEBUG_SERVER` (`http://192.168.1.20:8080`) and the server listening there (`WHSP_HOST=0.0.0.0`), and asks
+for local network access the first time.
+
+The app registers with APNs, and its Notification Service Extension opens each push on the device ([docs/IOS.md](docs/IOS.md),
+§1 and §2.4). The server's side needs the Apple team's APNs key, kept outside the repository, with its key id, the team id and
+the app's bundle id (docs/PROTOCOL.md §4, Push, and §6). `--check-push` proves Apple takes them before the server starts:
+
+```bash
+WHSP_APNS_KEY=~/.config/whsp/apple/AuthKey_ABC123DEFG.p8 WHSP_APNS_KEY_ID=ABC123DEFG WHSP_APNS_TEAM_ID=TEAM123456 \
+  WHSP_APNS_TOPIC=dev.whsp.app ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --check-push
+```
+
+</details>
+
+---
 
 ## Licence
 
