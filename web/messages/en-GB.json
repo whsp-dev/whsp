@@ -93,6 +93,7 @@
 	"site_start_login_text": "It prints a link. Open it in the web app, check the code and approve.",
 	"site_start_login_copy": "Copy the sign-in command",
 	"site_start_topic_copy": "Copy the topic commands",
+	"site_start_topic_text": "It’s in your inbox in the web app and the mobile app, and arrives as a notification once you turn those on. In a terminal, {#code}{command}{/code} streams every topic.",
 	"site_start_key_text": "On your machine, print the topic’s publish key. On the server, set it and send: no sign-in, no read access.",
 	"site_start_key_copy": "Copy the publish key commands",
 	"site_start_step_login": "Sign this machine in",

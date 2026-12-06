@@ -79,7 +79,8 @@ Send from the machines that do the work. Read on the devices you carry.
 
 ## Quick start
 
-Two minutes: an account, then the CLI on the machines that send.
+Two minutes: an account, then the CLI on the machines that send. You read on your own devices: the web app, the mobile app or
+`whsp sub` in a terminal.
 
 1. **Make an account** in the [web app](https://whsp.dev/app) or the mobile app. Keep the recovery key it shows you: it's shown
    once.
@@ -103,7 +104,15 @@ Two minutes: an account, then the CLI on the machines that send.
    whsp pub alerts "backup finished"
    ```
 
-5. **Give a server a send-only key.** On your machine, print the topic's publish key. On the server, set it and send: no
+5. **See it arrive.** It's in your inbox in the [web app](https://whsp.dev/app) and in the mobile app, signed in to the same
+   account. Turn on notifications there and the next one reaches you with the app closed. In a terminal, `whsp sub` prints
+   what's stored, then streams new messages:
+
+   ```bash
+   whsp sub alerts
+   ```
+
+6. **Give a server a send-only key.** On your machine, print the topic's publish key. On the server, set it and send: no
    sign-in, no read access.
 
    ```bash

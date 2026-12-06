@@ -99,6 +99,12 @@ whsp pub "backup finished"`;
 	{/snippet}
 	{#snippet topic()}
 		<CodeBlock code={topicCommands} label={m.site_start_topic_copy()} />
+		<!-- Where the message shows up: the steps would otherwise only ever send. -->
+		<p class="mt-2 font-sans text-sm leading-relaxed text-fg-muted">
+			<ParaglideMessage message={m.site_start_topic_text} inputs={{ command: 'whsp sub' }}>
+				{#snippet code({ children }: Markup)}<code class="font-mono text-fg">{@render children?.()}</code>{/snippet}
+			</ParaglideMessage>
+		</p>
 	{/snippet}
 	{#snippet key()}
 		<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
