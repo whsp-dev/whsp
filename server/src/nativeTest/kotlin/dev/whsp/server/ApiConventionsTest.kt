@@ -37,6 +37,8 @@ import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.TopicRemovedEvent
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
+import dev.whsp.core.WebPushKeys
+import dev.whsp.core.WebPushPayload
 import io.ktor.http.HttpStatusCode
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -71,6 +73,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     RelayError.serializer(), HealthStatus.serializer(), RemovedEvent.serializer(), SyncedEvent.serializer(),
     TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
     TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(), DeviceRegistration.serializer(),
+    WebPushKeys.serializer(), WebPushPayload.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -95,8 +98,11 @@ private val OWN_IDS_BY_NAME = mapOf(
     "VaultTopic.topic_id" to "the topic id derived from its key, named topic_id everywhere it appears (paths, RelayMessage)",
 )
 
-/** Fields that end in s and are not lists. */
-private val NOT_PLURALS = setOf("status")
+/**
+ * Fields that end in s and are not lists. `web_push_keys` is one object holding a browser subscription's two keys, the `keys` of
+ * `PushSubscription.toJSON()`.
+ */
+private val NOT_PLURALS = setOf("status", "web_push_keys")
 
 /** Error codes outside the bad_ / invalid_ / _limit families, with the one status each has. */
 private val NAMED_CODES = mapOf(

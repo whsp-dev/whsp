@@ -3,6 +3,7 @@ package dev.whsp.server
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
+import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
 import io.ktor.client.HttpClient
@@ -37,11 +38,14 @@ private suspend fun HttpClient.registerDevice(
     pushToken: String,
     mutedTopicIds: List<String> = emptyList(),
     platform: String = "android",
+    webPushKeys: WebPushKeys? = null,
 ): HttpResponse = put("/v1/account/devices/$deviceId") {
     bearer(token)
     json()
-    setBody(DeviceRegistration(platform = platform, pushToken = pushToken, name = "Pixel", mutedTopicIds = mutedTopicIds))
+    setBody(DeviceRegistration(platform, pushToken, "Pixel", mutedTopicIds, webPushKeys))
 }
+
+private const val ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc123"
 
 private suspend fun HttpClient.assertRegistered(token: String, deviceId: String, pushToken: String, status: HttpStatusCode = HttpStatusCode.Created) {
     val response = registerDevice(token, deviceId, pushToken)
@@ -158,6 +162,68 @@ class DevicesTest {
         val tooMany = List(101) { WhspCrypto.generateTopicKeyPair().topicId }
         client.registerDevice(ada.token, "install-0001", "push-a", tooMany).assertError(HttpStatusCode.BadRequest, "bad_request")
         client.delete("/v1/account/devices/bad%20id") { bearer(ada.token) }.assertError(HttpStatusCode.BadRequest, "bad_device")
+    }
+
+    @Test
+    fun `a browser registers with its subscription's keys`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val keys = browserKeys()
+        val firefox = "https://updates.push.services.mozilla.com/wpush/v2/abc"
+        assertEquals(HttpStatusCode.Created, client.registerDevice(ada.token, "browser-0001", firefox, platform = "web", webPushKeys = keys).status)
+        assertEquals(HttpStatusCode.Created, client.registerDevice(ada.token, "browser-0002", ENDPOINT, platform = "web", webPushKeys = browserKeys()).status)
+        val target = services.devices.targets(ada.accountId).single { it.deviceId == "browser-0001" }
+        assertEquals(Triple("web", firefox, keys), Triple(target.platform, target.pushToken, target.webPushKeys))
+    }
+
+    @Test
+    fun `a browser's endpoint must be https on a known push service`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        val refused = listOf(
+            "http://fcm.googleapis.com/fcm/send/abc",
+            "https://192.168.1.20/push",
+            "https://localhost/push",
+            "https://push.example.com/fcm.googleapis.com",
+            "https://fcm.googleapis.com.example.com/x",
+            "https://user@fcm.googleapis.com/x",
+            "https://fcm.googleapis.com:8443/x",
+            "not a url",
+        )
+        refused.forEach { endpoint ->
+            client.registerDevice(ada.token, "browser-0001", endpoint, platform = "web", webPushKeys = browserKeys())
+                .assertError(HttpStatusCode.BadRequest, "bad_device")
+        }
+        assertEquals(
+            HttpStatusCode.Created,
+            client.registerDevice(
+                ada.token,
+                "browser-0001",
+                "https://wns2-db5p.notify.windows.com/w/?token=x",
+                platform = "web",
+                webPushKeys = browserKeys(),
+            ).status,
+        )
+    }
+
+    @Test
+    fun `a browser's keys must be usable and only a browser has them`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        val good = browserKeys()
+        val bad = listOf(
+            null,
+            good.copy(p256dh = base64Url.encode(ByteArray(65).also { it[0] = 4 })),
+            good.copy(p256dh = "not base64!"),
+            good.copy(auth = base64Url.encode(ByteArray(8))),
+        )
+        bad.forEach { keys ->
+            client.registerDevice(
+                ada.token,
+                "browser-0001",
+                ENDPOINT,
+                platform = "web",
+                webPushKeys = keys,
+            ).assertError(HttpStatusCode.BadRequest, "bad_device")
+        }
+        client.registerDevice(ada.token, "install-0001", "push-a", webPushKeys = good).assertError(HttpStatusCode.BadRequest, "bad_device")
     }
 
     @Test

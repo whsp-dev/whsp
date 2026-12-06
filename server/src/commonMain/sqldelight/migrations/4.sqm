@@ -1,0 +1,12 @@
+-- Version 4 to 5: browsers as devices (docs/PROTOCOL.md §4, Devices), with their push subscription's keys, and the server's own
+-- key that signs its web pushes.
+
+ALTER TABLE device ADD COLUMN web_p256dh TEXT;
+ALTER TABLE device ADD COLUMN web_auth TEXT;
+
+CREATE TABLE server_key (
+    name TEXT NOT NULL PRIMARY KEY,
+    private_key BLOB NOT NULL,
+    public_key BLOB NOT NULL,
+    created_at_ms INTEGER NOT NULL
+);

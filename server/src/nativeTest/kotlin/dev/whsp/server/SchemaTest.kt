@@ -37,7 +37,7 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 4 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
+// Version 5 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the next
 // numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest checks.
 private val PINNED = """
 table account
@@ -60,6 +60,8 @@ table device
   name TEXT NOT NULL
   created_at_ms INTEGER NOT NULL
   registered_at_ms INTEGER NOT NULL
+  web_p256dh TEXT
+  web_auth TEXT
   foreign key session_token_hash -> session(token_hash) on delete CASCADE
   foreign key account_id -> account(id) on delete CASCADE
   unique (push_token)
@@ -102,6 +104,11 @@ table message
   index message_expiry (expires_at_ms)
   index message_topic (topic_id, seq)
   index message_topic_account (topic_id, account_seq)
+table server_key
+  name TEXT NOT NULL PRIMARY KEY
+  private_key BLOB NOT NULL
+  public_key BLOB NOT NULL
+  created_at_ms INTEGER NOT NULL
 table session
   token_hash BLOB NOT NULL PRIMARY KEY
   account_id TEXT NOT NULL

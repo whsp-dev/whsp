@@ -80,14 +80,30 @@ class WhspServices(
     val database: WhspDatabase,
     val clock: Clock = Clock.System,
     captcha: CaptchaVerifier? = config.turnstileSecret?.let { TurnstileVerifier(it) },
-    pushSender: PushSender? = config.fcm?.let { FcmSender.create(it, clock) },
+    pushSender: PushSender? = null,
     pushTiming: PushTiming = PushTiming(),
 ) {
     val devices = DeviceStore(database, clock)
 
-    /** The wake-ups' fan-out; null when push is off (no `WHSP_FCM_CREDENTIALS`), and devices still register. */
-    val push = pushSender?.let { PushDispatcher(devices, it, clock, pushTiming) }
-    val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds, onStored = { push?.notify(it) })
+    /** The key that signs web pushes, made on first start; browsers subscribe with its public half (`GET /v1/config`). */
+    val vapid = VapidKey.load(database, clock)
+
+    /**
+     * The wake-ups' fan-out: browsers through web push always, phones through FCM with `WHSP_FCM_CREDENTIALS` (without it they still
+     * register and get nothing). Tests pass one [pushSender] for every platform.
+     */
+    val push = PushDispatcher(
+        devices,
+        pushSender ?: PushSenders(
+            buildMap {
+                put(DeviceRegistration.PLATFORM_WEB, WebPushSender.create(vapid, config.pushContact, clock))
+                config.fcm?.let { put(DeviceRegistration.PLATFORM_ANDROID, FcmSender.create(it, clock)) }
+            },
+        ),
+        clock,
+        pushTiming,
+    )
+    val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds, onStored = { push.notify(it) })
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
     val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
@@ -147,7 +163,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         }
     }
     install(BodyLimit)
-    services.push?.start(this)
+    services.push.start(this)
 
     if (runReaper) {
         launch {
@@ -174,6 +190,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
                 ServerPublicConfig(
                     allowSignup = services.config.allowSignup,
                     turnstileSiteKey = services.config.turnstileSiteKey,
+                    webPushKey = services.vapid.publicKeyBase64,
                 ),
             )
         }

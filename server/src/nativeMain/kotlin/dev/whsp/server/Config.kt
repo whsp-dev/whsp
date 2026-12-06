@@ -32,6 +32,7 @@ fun interface Clock {
  * - `WHSP_MAX_TTL` (`7d`): the longest a message may be kept, in hours or days (`14d`), from `7d` up to `30d`
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
+ * - `WHSP_PUSH_CONTACT` (`https://whsp.dev`): a `mailto:` or `https:` URL browsers' push services may use to reach this server's owner
  */
 data class ServerConfig(
     val host: String = "127.0.0.1",
@@ -45,6 +46,7 @@ data class ServerConfig(
     val trustedProxies: List<String> = emptyList(),
     val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
     val fcm: FcmSettings? = null,
+    val pushContact: String = DEFAULT_PUSH_CONTACT,
 ) {
     init {
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
@@ -52,6 +54,9 @@ data class ServerConfig(
         }
         require(maxTtlSeconds in WhspProtocol.MAX_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
             "WHSP_MAX_TTL must be from 7d to 30d"
+        }
+        require(pushContact.startsWith("mailto:") || pushContact.startsWith("https://")) {
+            "WHSP_PUSH_CONTACT must be a mailto: or https: URL"
         }
     }
 
@@ -86,6 +91,7 @@ data class ServerConfig(
                 trustedProxies = trustedProxies,
                 maxTtlSeconds = env("WHSP_MAX_TTL")?.let(::parseMaxTtl) ?: WhspProtocol.MAX_TTL_SECONDS,
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
+                pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,
             )
         }
 
@@ -119,6 +125,9 @@ data class ServerConfig(
             }
             return seconds.toInt()
         }
+
+        /** Who a push service may write to about this server's web pushes, unless `WHSP_PUSH_CONTACT` says. */
+        const val DEFAULT_PUSH_CONTACT = "https://whsp.dev"
 
         private const val SECONDS_PER_HOUR = 3_600L
         private const val SECONDS_PER_DAY = 86_400L

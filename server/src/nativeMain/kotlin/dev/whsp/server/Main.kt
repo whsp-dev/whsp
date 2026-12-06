@@ -34,7 +34,7 @@ fun main(args: Array<String>) {
     log.i { "listening on http://${config.host}:${config.port}" }
     log.i { "data ${config.dataDir}/whsp.db, sign-up ${if (config.allowSignup) "open" else "closed"}" }
     config.webDir?.let { log.i { "web $it" } }
-    log.i { "push ${config.fcm?.let { "through FCM, project ${it.projectId}" } ?: "off"}" }
+    log.i { "push to browsers on; to phones ${config.fcm?.let { "through FCM, project ${it.projectId}" } ?: "off"}" }
     try {
         whspServer(services, runReaper = true).start(wait = true)
     } finally {

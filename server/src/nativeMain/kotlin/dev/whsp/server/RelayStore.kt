@@ -183,7 +183,7 @@ class RelayStore(
         }
         deliver(topicId, accountId, message.copy(seq = seq))
         pushedOut.forEach { deliver(topicId, accountId, it) }
-        onStored(Published(accountId, topicId, message.priority, expiresAtMs))
+        onStored(Published(accountId, message, expiresAtMs))
         message
     }
 

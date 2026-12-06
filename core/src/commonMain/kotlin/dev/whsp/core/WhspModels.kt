@@ -191,6 +191,7 @@ data class ServerPublicConfig(
     val version: Int = WhspProtocol.VERSION,
     @SerialName("allow_signup") val allowSignup: Boolean = true,
     @SerialName("turnstile_site_key") val turnstileSiteKey: String? = null,
+    @SerialName("web_push_key") val webPushKey: String? = null,
 )
 
 @Serializable
@@ -212,21 +213,41 @@ data class LoginRequest(val email: String, @SerialName("auth_key") val authKey: 
 data class DeleteAccountRequest(@SerialName("auth_key") val authKey: String)
 
 /**
- * `PUT /v1/account/devices/{deviceId}`: a phone that wants wake-ups. [platform] is `android` ([PLATFORM_ANDROID]), [pushToken] its
- * push service's token, [name] what the person calls it, and [mutedTopicIds] the topics it gets no wake-up for. The account is the
+ * `PUT /v1/account/devices/{deviceId}`: a phone or a browser that wants wake-ups. [platform] is `android` ([PLATFORM_ANDROID]) or
+ * `web` ([PLATFORM_WEB]); [pushToken] is the push service's token (FCM's), or a browser's push subscription endpoint, with its
+ * [webPushKeys]. [name] is what the person calls it, and [mutedTopicIds] the topics it gets no wake-up for. The account is the
  * session's, never the body's.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DeviceRegistration(
     val platform: String,
     @SerialName("push_token") val pushToken: String,
     val name: String,
     @SerialName("muted_topic_ids") val mutedTopicIds: List<String> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("web_push_keys") val webPushKeys: WebPushKeys? = null,
 ) {
     companion object {
         const val PLATFORM_ANDROID = "android"
+        const val PLATFORM_WEB = "web"
     }
 }
+
+/** A browser push subscription's keys, as `PushSubscription.toJSON()` gives them: its P-256 public key and its 16-byte secret. */
+@Serializable
+data class WebPushKeys(val p256dh: String, val auth: String)
+
+/**
+ * What a web push carries to a browser, inside the push encryption (RFC 8291): how many messages the burst held ([messageCount]),
+ * the newest one's topic, and that message exactly as the relay stores it (still sealed to its topic) when it fits, else none.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class WebPushPayload(
+    @SerialName("message_count") val messageCount: Int,
+    @SerialName("topic_id") val topicId: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val message: RelayMessage? = null,
+)
 
 @Serializable
 data class AuthSessionResponse(@SerialName("account_id") val accountId: String, val email: String, val token: String, val vault: EncryptedVaultRecord)

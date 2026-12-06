@@ -14,8 +14,13 @@ import dev.whsp.core.RelayMessage
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicVault
+import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
+import dev.whyoleg.cryptography.CryptographyProvider
+import dev.whyoleg.cryptography.algorithms.EC
+import dev.whyoleg.cryptography.algorithms.ECDH
+import dev.whyoleg.cryptography.random.CryptographyRandom
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -50,7 +55,10 @@ class MutableClock(var now: Long = 1_800_000_000_000L) : Clock {
     override fun nowMs(): Long = now
 }
 
-/** Runs [block] against a fresh server over its own in-memory database, closed afterwards. Push is off unless [pushSender] is given. */
+/**
+ * Runs [block] against a fresh server over its own in-memory database, closed afterwards. Wake-ups go to [pushSender]; without one, to
+ * the real web push sender (no test registers a browser without one) and to no FCM.
+ */
 fun withServer(
     config: ServerConfig = ServerConfig(),
     clock: Clock = Clock.System,
@@ -254,4 +262,10 @@ suspend fun HttpClient.recover(account: TestAccount): String {
     }
     assertEquals(HttpStatusCode.OK, complete.status)
     return complete.body<AuthSessionResponse>().token
+}
+
+/** The keys of a browser's push subscription, as a browser makes them: a fresh P-256 public key and a 16-byte secret. */
+fun browserKeys(): WebPushKeys {
+    val pair = CryptographyProvider.Default.get(ECDH).keyPairGenerator(EC.Curve.P256).generateKeyBlocking()
+    return WebPushKeys(base64Url.encode(pair.publicKey.encodeToByteArrayBlocking(EC.PublicKey.Format.RAW)), base64Url.encode(CryptographyRandom.nextBytes(16)))
 }

@@ -111,7 +111,8 @@ adb reverse tcp:8080 tcp:8080                                              # the
 ./gradlew :core:connectedAndroidDeviceTest                                 # the test vectors on the attached device
 ```
 
-Push wake-ups need the Firebase service account the published app's project trusts (docs/MOBILE.md, decision 1), kept outside the
+Notifications to browsers work on any server with nothing to set up: it makes its own web push key on first start. Push wake-ups
+to the phone need the Firebase service account the published app's project trusts (docs/MOBILE.md, decision 1), kept outside the
 repository; `--check-push` proves the key and the project before the server starts (docs/PROTOCOL.md §4, Push, and §6). The app
 reads its side, the project's `google-services.json`, from `~/.config/whsp/firebase/google-services.json` (or
 `-Pwhsp.firebase=<path>`) when it's built; without it the app builds and runs, with no wake-ups:

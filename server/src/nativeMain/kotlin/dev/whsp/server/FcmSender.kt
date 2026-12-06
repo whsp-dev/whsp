@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import dev.whsp.core.DeviceRegistration
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
@@ -36,8 +37,8 @@ class FcmSettings(val account: ServiceAccount, val projectId: String = account.p
  * and `5xx` are retried with the `Retry-After` FCM gives.
  */
 class FcmSender(private val projectId: String, private val auth: GoogleAuth, private val http: HttpClient) : PushSender {
-    override suspend fun send(pushToken: String, wakeUp: WakeUp): PushResult {
-        val body = message(pushToken, wakeUp)
+    override suspend fun send(target: PushTarget, wakeUp: WakeUp): PushResult {
+        val body = message(target.pushToken, wakeUp)
         val accessToken = auth.accessToken()
         var response = post(body, accessToken)
         if (response.status == HttpStatusCode.Unauthorized) {
@@ -46,6 +47,8 @@ class FcmSender(private val projectId: String, private val auth: GoogleAuth, pri
         }
         return resultOf(response)
     }
+
+    override fun sends(platform: String): Boolean = platform == DeviceRegistration.PLATFORM_ANDROID
 
     private suspend fun post(body: String, accessToken: String): HttpResponse = http.post(sendUrl(projectId)) {
         header(HttpHeaders.Authorization, "Bearer $accessToken")

@@ -49,7 +49,7 @@ For every published `NotificationPayload`:
 | Method / Route | Purpose | Notes |
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
-| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null}` |
+| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with |
 | `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` (absent: `259200`, 3 d) runs from `3600` (1 h) to the server's longest, `604800` (7 d) unless `WHSP_MAX_TTL` changes it; outside that is `400 bad_ttl`, never clamped. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
@@ -210,7 +210,7 @@ server makes. A `500` quotes it in `message`, and the server's log line for the 
 | 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
-| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `push_token` is empty, over 4096 characters or has spaces, or `name` is empty or over 100 characters |
+| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android` or `web`, `push_token` is empty, over 4096 characters or has spaces, `name` is empty or over 100 characters; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `android`, `web_push_keys` is given |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h) or over the server's longest (`604800`, 7 d, unless `WHSP_MAX_TTL` raises it) |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
@@ -287,18 +287,24 @@ Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly
 
 ### Devices
 
-A phone that wants wake-ups while its app is closed registers itself (docs/MOBILE.md, decisions 2 and 3). `{deviceId}` is a
-random id the app makes once per install, 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within its account only.
+A phone that wants wake-ups while its app is closed registers itself (docs/MOBILE.md, decisions 2 and 3), and so does a browser
+that wants notifications while no tab of the web app is open. `{deviceId}` is a random id the app makes once per install (the web
+app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within its account only.
 
 | Method / Route | Auth | Purpose |
 | :--- | :--- | :--- |
-| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `20` |
+| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids, web_push_keys }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `20` |
 | `DELETE /v1/account/devices/{deviceId}` | Bearer | Removes a device of the session's account: `204`, or `404 not_found` (another account's device id is as unknown as a made-up one) |
 
-- `platform` is `android` (`ios` is reserved), `push_token` the push service's address for this install (FCM's Firebase installation
-  id, the `onRegistered` value; FCM's registration tokens are deprecated and no longer taken), `name` what the person calls the
-  device (1 to 100 characters) and `muted_topic_ids` the topics it gets no wake-up for (at most `100`; absent is
-  none). The account is the session's, never the body's.
+- `platform` is `android` or `web` (`ios` is reserved), `push_token` the push service's address for this install (FCM's Firebase
+  installation id, the `onRegistered` value; FCM's registration tokens are deprecated and no longer taken) or, for a browser, its
+  push subscription's `endpoint`, `name` what the person calls the device (1 to 100 characters) and `muted_topic_ids` the topics it
+  gets no wake-up for (at most `100`; absent is none). The account is the session's, never the body's.
+- A browser also sends `web_push_keys`, `{ p256dh, auth }` as `PushSubscription.toJSON()` gives them: its P-256 public key (65 bytes,
+  uncompressed) and its 16-byte secret, Base64URL. A phone sends none. The endpoint must be `https`, on the default port, with no
+  user, on a push service browsers use: `fcm.googleapis.com` (Chrome and the other Chromium browsers), `push.services.mozilla.com`
+  (Firefox), `push.apple.com` (Safari) or `notify.windows.com` (Edge), or a subdomain of one. So a registration can't make the
+  server post anywhere else, its own network least of all.
 - `PUT` is idempotent: it replaces what the device said before, its muted topics included. The app sends it after signing in, on
   every new push token (each `onRegistered` that brings a new id), and on starting at most once a day.
 - A device is tied to the session that last registered it: signing out, the session being revoked (recovery, an expired
@@ -309,23 +315,37 @@ random id the app makes once per install, 8 to 64 of `A-Z a-z 0-9 _ -`; it names
 
 ### Push
 
-With `WHSP_FCM_CREDENTIALS` set (§6), each message stored wakes its account's devices through the FCM HTTP v1 API. Without it the
-server sends nothing, and the device routes still work, so a self-hosted server runs unchanged.
+Each message stored wakes its account's devices: browsers through Web Push (RFC 8030) always, phones through the FCM HTTP v1 API
+with `WHSP_FCM_CREDENTIALS` set (§6). Without it phones get nothing, and the device routes still work, so a self-hosted server runs
+unchanged.
 
 - **What FCM gets:** a data-only message, `{"t":"sync"}`, sent to the device's installation id (`message.fid`): no topic, title,
   priority or ciphertext. The app wakes, syncs (§3) and shows the notifications itself. `android.collapse_key` is `sync` for every
   wake-up: a collapse key applies per device and a device belongs to one account, so the wake-ups a phone hasn't had yet collapse
   into one without Google learning which devices share an account. `android.priority` is `HIGH` for a message of priority `3` and
   above, `NORMAL` for `1` and `2`; `android.ttl` is the message's remaining lifetime, at most FCM's 28 days.
+- **What a browser gets:** a push its push service can't read, encrypted for the subscription alone (RFC 8291, `aes128gcm`, a fresh
+  key and salt each time) and padded so every body is `3072` bytes (4096 as Base64, the least a push service must take), whatever
+  it holds. Inside is `{"message_count":n,"topic_id":"...","message":{...}}`: how many messages the burst held for this device, the
+  newest one's topic, and that message as the relay stores it (`id`, `topic_id`, `version`, `ciphertext`, `created_at_ms`,
+  `priority`: still sealed to its topic). A newest message too long to fit goes without `message`. The web app shows a notification
+  with what it can open (docs/ARCHITECTURE.md, Security model 8). `Urgency` is `high` for priority `3` and above, `normal` below;
+  `TTL` the remaining lifetime, at most 28 days; `Topic` is `whsp` for every push, so the ones a browser hasn't had yet replace each
+  other.
+- **The server's key (VAPID, RFC 8292):** each web push carries `Authorization: vapid t=<JWT>, k=<public key>`, the JWT signed
+  ES256 for the endpoint's origin, valid for 12 hours, naming `WHSP_PUSH_CONTACT` (§6). The key is made on first start and kept in
+  the database; browsers subscribe with its public half (`web_push_key` in `GET /v1/config`), so a server that loses it loses
+  every browser's subscription until each one subscribes again.
 - **Who gets one:** every device of the account holding the topic, except a device whose `muted_topic_ids` holds it.
 - **Bursts:** publishing only queues the wake-up and never waits on FCM, so a slow or failing FCM never fails a publish. The first
   message for an account opens a `1 s` window; each device then gets one wake-up for everything the window gathered (high if any
   of its unmuted messages was, living as long as the longest), or none if it muted every topic the burst touched.
 - **Errors:** `404`, `UNREGISTERED`, `INVALID_ARGUMENT` (the message never changes, so it's the id) and `SENDER_ID_MISMATCH`
-  delete the device. A `401` gets a new access token and one more try. `429` and `5xx` (and an FCM that can't be reached) are
-  retried up to `5` times, waiting `1 s` doubled each time or FCM's `Retry-After` if longer, at most `10 min`, and never past the
-  message's lifetime. Anything else drops that wake-up and keeps the device.
-- **Access token:** the service account's JWT, signed RS256 with its key, is exchanged at its `token_uri` and kept until `5 min`
+  delete the device, and so do a browser's push service's `404` and `410`. A `401` from FCM gets a new access token and one more
+  try. `429` and `5xx` (and a push service that can't be reached) are retried up to `5` times, waiting `1 s` doubled each time or
+  the push service's `Retry-After` if longer, at most `10 min`, and never past the message's lifetime. Anything else drops that
+  wake-up and keeps the device.
+- **FCM's access token:** the service account's JWT, signed RS256 with its key, is exchanged at its `token_uri` and kept until `5 min`
   before it expires.
 
 ### Server Storage
@@ -335,8 +355,9 @@ server sends nothing, and the device routes still work, so a self-hosted server 
 - For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
   one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
   removed_at_ms)` for `WHSP_MAX_TTL`.
-- Devices are stored as `(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms)`, and
-  each one's muted topic ids beside it.
+- Devices are stored as `(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms,
+  web_p256dh, web_auth)`, the last two a browser's only, and each one's muted topic ids beside it.
+- The server's own keys as `(name, private_key, public_key, created_at_ms)`: `vapid`, which signs web pushes.
 
 ---
 
@@ -384,6 +405,7 @@ connection it opened).
 | `WHSP_MAX_TTL` | `7d` | The longest `ttl_seconds` a publisher may ask for, in hours or days (`336h`, `14d`), from `7d` to `30d`. Longer is `400 bad_ttl` |
 | `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token |
 | `WHSP_FCM_PROJECT` | the file's `project_id` | The Firebase project the app's installations belong to, when it isn't the service account's own |
+| `WHSP_PUSH_CONTACT` | `https://whsp.dev` | A `mailto:` or `https:` URL in every web push's VAPID JWT, where a push service may reach the server's owner (§4, Push) |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
 
 Rate limits count requests per client address, in memory, in fixed windows; past one the server answers `429 rate_limited`

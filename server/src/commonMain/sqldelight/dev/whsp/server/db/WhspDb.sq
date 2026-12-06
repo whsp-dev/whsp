@@ -93,9 +93,10 @@ CREATE TABLE device_pairing (
 
 CREATE INDEX device_pairing_expiry ON device_pairing(expires_at_ms);
 
--- A phone that wants wake-ups (docs/PROTOCOL.md §4, Devices): its push service's token, tied to the session that registered it, so
--- signing out, revoking that session or deleting the account removes it too. id is the device's own, random per install and
--- unique only within its account. registered_at_ms is the newest PUT: a device not registered again for 60 days is pruned.
+-- A phone or a browser that wants wake-ups (docs/PROTOCOL.md §4, Devices): its push service's token (a browser's: its subscription
+-- endpoint, with the subscription's keys in web_p256dh and web_auth), tied to the session that registered it, so signing out,
+-- revoking that session or deleting the account removes it too. id is the device's own, random per install and unique only within
+-- its account. registered_at_ms is the newest PUT: a device not registered again for 60 days is pruned.
 CREATE TABLE device (
     account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
     id TEXT NOT NULL,
@@ -105,6 +106,8 @@ CREATE TABLE device (
     name TEXT NOT NULL,
     created_at_ms INTEGER NOT NULL,
     registered_at_ms INTEGER NOT NULL,
+    web_p256dh TEXT,
+    web_auth TEXT,
     PRIMARY KEY (account_id, id)
 );
 
@@ -118,6 +121,15 @@ CREATE TABLE device_muted_topic (
     topic_id TEXT NOT NULL,
     PRIMARY KEY (account_id, device_id, topic_id),
     FOREIGN KEY (account_id, device_id) REFERENCES device(account_id, id) ON DELETE CASCADE
+);
+
+-- The server's own keys, made on first start and kept: 'vapid' signs its web pushes (RFC 8292), raw P-256 private and public key.
+-- Browsers subscribed with its public key, so losing it ends every web subscription.
+CREATE TABLE server_key (
+    name TEXT NOT NULL PRIMARY KEY,
+    private_key BLOB NOT NULL,
+    public_key BLOB NOT NULL,
+    created_at_ms INTEGER NOT NULL
 );
 
 -- account ---------------------------------------------------------------------------------------------------------------
@@ -307,11 +319,12 @@ countOtherDevices:
 SELECT count(*) FROM device WHERE account_id = :accountId AND id != :deviceId;
 
 insertDevice:
-INSERT INTO device(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO device(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms, web_p256dh, web_auth)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateDevice:
-UPDATE device SET session_token_hash = ?, platform = ?, push_token = ?, name = ?, registered_at_ms = ? WHERE account_id = ? AND id = ?;
+UPDATE device SET session_token_hash = ?, platform = ?, push_token = ?, name = ?, registered_at_ms = ?, web_p256dh = ?, web_auth = ?
+WHERE account_id = ? AND id = ?;
 
 deleteMutedTopics:
 DELETE FROM device_muted_topic WHERE account_id = ? AND device_id = ?;
@@ -326,7 +339,7 @@ deleteDeviceByToken:
 DELETE FROM device WHERE push_token = ?;
 
 devicesForAccount:
-SELECT id, push_token FROM device WHERE account_id = ?;
+SELECT id, platform, push_token, web_p256dh, web_auth FROM device WHERE account_id = ?;
 
 mutedTopicsForAccount:
 SELECT device_id, topic_id FROM device_muted_topic WHERE account_id = ?;
@@ -334,3 +347,12 @@ SELECT device_id, topic_id FROM device_muted_topic WHERE account_id = ?;
 -- Through device_registered.
 deleteStaleDevices:
 DELETE FROM device WHERE registered_at_ms < ?;
+
+-- server_key ------------------------------------------------------------------------------------------------------------
+
+serverKey:
+SELECT private_key, public_key FROM server_key WHERE name = ?;
+
+-- Two servers starting on one new database at once both make a key: the first kept wins, and both read it back.
+insertServerKey:
+INSERT OR IGNORE INTO server_key(name, private_key, public_key, created_at_ms) VALUES (?, ?, ?, ?);

@@ -3,8 +3,11 @@ package dev.whsp.server
 import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PublishEnvelope
+import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.WhspCrypto
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -26,9 +29,9 @@ private class FakeSender(private val answer: suspend (pushToken: String, wakeUp:
     private val mutex = Mutex()
     private val sent = mutableListOf<Pair<String, WakeUp>>()
 
-    override suspend fun send(pushToken: String, wakeUp: WakeUp): PushResult {
-        mutex.withLock { sent += pushToken to wakeUp }
-        return answer(pushToken, wakeUp)
+    override suspend fun send(target: PushTarget, wakeUp: WakeUp): PushResult {
+        mutex.withLock { sent += target.pushToken to wakeUp }
+        return answer(target.pushToken, wakeUp)
     }
 
     suspend fun sent(): List<Pair<String, WakeUp>> = mutex.withLock { sent.toList() }
@@ -58,7 +61,7 @@ private suspend fun HttpClient.publish(owned: OwnedTopic, priority: Int = 3, ttl
     assertEquals(HttpStatusCode.Accepted, response.status, response.bodyAsText())
 }
 
-private suspend fun WhspServices.idle() = checkNotNull(push).awaitIdle()
+private suspend fun WhspServices.idle() = push.awaitIdle()
 
 class PushTest {
     @Test
@@ -141,8 +144,8 @@ class PushTest {
                 services.idle()
             }
             assertEquals(
-                listOf(WakeUp(false, 3_600), WakeUp(false, 7_200), WakeUp(true, 10_800), WakeUp(true, 14_400), WakeUp(true, 18_000)),
-                sender.sent().map { it.second },
+                listOf(false to 3_600L, false to 7_200L, true to 10_800L, true to 14_400L, true to 18_000L),
+                sender.sent().map { it.second.high to it.second.ttlSeconds },
             )
         }
     }
@@ -211,6 +214,39 @@ class PushTest {
             assertEquals(FAST.attempts, sender.sent().size)
             assertEquals(1, services.devices.targets(services.accountOf(topic)).size)
         }
+    }
+}
+
+class PushPlatformsTest {
+    @Test
+    fun `each platform's wake-ups go to its own sender and a platform without one gets none`() {
+        val web = FakeSender()
+        withServer(pushSender = PushSenders(mapOf("web" to web)), pushTiming = FAST.copy(coalesceMs = 300)) { services, client ->
+            val topic = client.ownedTopic("ada@example.com")
+            val second = client.registerAnother(topic.token)
+            client.device(topic.token, "install-0001", "push-phone")
+            val response = client.put("/v1/account/devices/browser-0001") {
+                bearer(topic.token)
+                json()
+                setBody(DeviceRegistration("web", "https://fcm.googleapis.com/fcm/send/abc", "Firefox", webPushKeys = browserKeys()))
+            }
+            assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
+
+            client.publish(topic, priority = 1)
+            client.publish(second, priority = 2)
+            services.idle()
+            val (token, wakeUp) = web.sent().single()
+            assertEquals("https://fcm.googleapis.com/fcm/send/abc", token)
+            assertEquals(2 to second.topicId, wakeUp.count to wakeUp.newest?.topicId)
+            assertEquals(false, wakeUp.high)
+        }
+    }
+
+    @Test
+    fun `the config gives the key browsers subscribe with`() = withServer { services, client ->
+        val config = client.get("/v1/config").body<ServerPublicConfig>()
+        assertEquals(services.vapid.publicKeyBase64, config.webPushKey)
+        assertEquals(87, config.webPushKey?.length)
     }
 }
 

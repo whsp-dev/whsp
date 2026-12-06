@@ -1,6 +1,7 @@
 package dev.whsp.server
 
 import co.touchlab.kermit.Logger
+import dev.whsp.core.RelayMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,9 +19,10 @@ import kotlin.concurrent.atomics.incrementAndFetch
 
 /**
  * What a wake-up asks of the push service (docs/MOBILE.md, decisions 2 and 3): [high] priority may wake a phone in Doze, and
- * [ttlSeconds] is how long it's worth delivering. It carries no message: the phone fetches what's new itself.
+ * [ttlSeconds] is how long it's worth delivering. A phone's carries no message: it fetches what's new itself. A browser's carries
+ * how many messages its burst held ([count]) and the newest of them ([newest]), still sealed to its topic.
  */
-data class WakeUp(val high: Boolean, val ttlSeconds: Long)
+data class WakeUp(val high: Boolean, val ttlSeconds: Long, val count: Int = 1, val newest: RelayMessage? = null)
 
 /** How one wake-up went. */
 sealed interface PushResult {
@@ -36,13 +38,24 @@ sealed interface PushResult {
     data class Failed(val reason: String) : PushResult
 }
 
-/** Sends one wake-up to one device's push token. The real one is [FcmSender]; tests pass a fake. */
+/** Sends one wake-up to one device. The real ones are [FcmSender] and [WebPushSender], through [PushSenders]; tests pass a fake. */
 fun interface PushSender {
-    suspend fun send(pushToken: String, wakeUp: WakeUp): PushResult
+    suspend fun send(target: PushTarget, wakeUp: WakeUp): PushResult
+
+    /** Whether this sends to the devices of [platform]: a device no sender takes gets no wake-up (an Android phone without FCM). */
+    fun sends(platform: String): Boolean = true
 }
 
-/** One message stored, as the fan-out needs it: whose, in which topic, how urgent, and until when it's worth a wake-up. */
-class Published(val accountId: String, val topicId: String, val priority: Int, val expiresAtMs: Long)
+/** Each platform's sender: [byPlatform] maps `android` and `web` to theirs, and a platform it lacks gets nothing. */
+class PushSenders(private val byPlatform: Map<String, PushSender>) : PushSender {
+    override suspend fun send(target: PushTarget, wakeUp: WakeUp): PushResult =
+        byPlatform[target.platform]?.send(target, wakeUp) ?: PushResult.Failed("no sender for ${target.platform}")
+
+    override fun sends(platform: String): Boolean = platform in byPlatform
+}
+
+/** One message stored, as the fan-out needs it: whose, the message itself, and until when it's worth a wake-up. */
+class Published(val accountId: String, val message: RelayMessage, val expiresAtMs: Long)
 
 /**
  * How long the fan-out waits to gather a burst ([coalesceMs]), and how it retries a busy or failing push service: at most [attempts]
@@ -65,7 +78,8 @@ data class PushTiming(
  * the push service, and a slow or failing one never fails it. The queue is drained in the background ([start]): the first message for
  * an account opens a window of [PushTiming.coalesceMs], every message for that account in it joins, and then each of the account's
  * devices gets one wake-up, unless it muted every topic the burst touched. Its priority is high when any of those messages was
- * priority 3 or above, and it lives as long as the longest of them, at most FCM's 28 days. A token the push service says is gone
+ * priority 3 or above, and it lives as long as the longest of them, at most FCM's 28 days; a browser's also carries how many messages
+ * it wanted and the newest of them. A device no sender takes ([PushSender.sends]) gets none. A token the push service says is gone
  * deletes its device. Logs carry counts and exception classes only.
  */
 @OptIn(ExperimentalAtomicApi::class)
@@ -83,14 +97,24 @@ class PushDispatcher(
     /** Messages queued or in a burst whose wake-ups haven't all gone (or been given up on). */
     private val busy = AtomicInt(0)
 
-    /** One account's messages gathered in one window: each topic's highest priority and latest expiry. */
+    /** One topic's share of a burst: its highest priority, latest expiry, how many messages, and the newest ([order] in the burst). */
+    private class TopicBurst(val priority: Int, val expiresAtMs: Long, val count: Int, val newest: RelayMessage, val order: Int)
+
+    /** One account's messages gathered in one window, by topic. */
     private class Burst {
-        val topics = HashMap<String, Pair<Int, Long>>()
+        val topics = HashMap<String, TopicBurst>()
         var messages = 0
 
         fun add(published: Published) {
-            val (priority, expiresAtMs) = topics[published.topicId] ?: (0 to 0L)
-            topics[published.topicId] = maxOf(priority, published.priority) to maxOf(expiresAtMs, published.expiresAtMs)
+            val message = published.message
+            val before = topics[message.topicId]
+            topics[message.topicId] = TopicBurst(
+                priority = maxOf(before?.priority ?: 0, message.priority),
+                expiresAtMs = maxOf(before?.expiresAtMs ?: 0L, published.expiresAtMs),
+                count = (before?.count ?: 0) + 1,
+                newest = message,
+                order = messages,
+            )
             messages++
         }
     }
@@ -141,22 +165,23 @@ class PushDispatcher(
     }
 
     private suspend fun fanOut(accountId: String, burst: Burst) = coroutineScope {
-        for (target in devices.targets(accountId)) {
+        for (target in devices.targets(accountId).filter { sender.sends(it.platform) }) {
             val wanted = burst.topics.filterKeys { it !in target.mutedTopicIds }.values
             if (wanted.isEmpty()) continue
-            val high = wanted.any { (priority, _) -> priority >= HIGH_PRIORITY }
-            val expiresAtMs = wanted.maxOf { (_, expiresAtMs) -> expiresAtMs }
-            launch { deliver(target.pushToken, high, expiresAtMs) }
+            val high = wanted.any { it.priority >= HIGH_PRIORITY }
+            val expiresAtMs = wanted.maxOf { it.expiresAtMs }
+            val newest = wanted.maxBy { it.order }.newest
+            launch { deliver(target, high, expiresAtMs, wanted.sumOf { it.count }, newest) }
         }
     }
 
     /** Sends one device its wake-up, retrying a busy or failing push service until it goes, is refused, or isn't worth sending. */
-    private suspend fun deliver(pushToken: String, high: Boolean, expiresAtMs: Long) {
+    private suspend fun deliver(target: PushTarget, high: Boolean, expiresAtMs: Long, count: Int, newest: RelayMessage) {
         var attempt = 0
         while (true) {
             val ttlSeconds = ((expiresAtMs - clock.nowMs()) / MS_PER_SECOND).coerceAtMost(FCM_MAX_TTL_SECONDS)
             if (ttlSeconds <= 0) return
-            val retry = handle(pushToken, sendOnce(pushToken, WakeUp(high, ttlSeconds))) ?: return
+            val retry = handle(target.pushToken, sendOnce(target, WakeUp(high, ttlSeconds, count, newest))) ?: return
             attempt++
             if (attempt >= timing.attempts) {
                 log.w { "wake-up given up after $attempt tries" }
@@ -167,8 +192,8 @@ class PushDispatcher(
         }
     }
 
-    private suspend fun sendOnce(pushToken: String, wakeUp: WakeUp): PushResult = try {
-        sender.send(pushToken, wakeUp)
+    private suspend fun sendOnce(target: PushTarget, wakeUp: WakeUp): PushResult = try {
+        sender.send(target, wakeUp)
     } catch (e: CancellationException) {
         throw e
     } catch (
