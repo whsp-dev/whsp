@@ -66,11 +66,12 @@ whsp pub "backup finished"`;
 	});
 
 	const appHref = resolve('/app');
+	const stepList = 'grid grid-cols-[minmax(0,1fr)] list-none gap-5 [counter-reset:step]';
 </script>
 
 {#snippet step(title: string, body: Snippet, tag?: Snippet)}
 	<li
-		class="relative pl-8 [counter-increment:step] before:absolute before:top-0 before:left-0 before:text-base before:font-semibold before:text-phosphor before:content-[counter(step)'.']"
+		class="relative min-w-0 pl-8 [counter-increment:step] before:absolute before:top-0 before:left-0 before:text-base before:font-semibold before:text-phosphor before:content-[counter(step)'.']"
 	>
 		<h3 class="mb-2 flex flex-wrap items-center gap-2 text-base font-semibold">
 			{title}{@render tag?.()}
@@ -154,7 +155,7 @@ whsp pub "backup finished"`;
 		</Tabs.List>
 
 		<Tabs.Content value="macos" class="p-4 sm:p-5">
-			<ol class="grid list-none gap-5 [counter-reset:step]">
+			<ol class={stepList}>
 				{@render account()}
 				{#snippet mac()}
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
@@ -172,7 +173,7 @@ whsp pub "backup finished"`;
 		</Tabs.Content>
 
 		<Tabs.Content value="linux" class="p-4 sm:p-5">
-			<ol class="grid list-none gap-5 [counter-reset:step]">
+			<ol class={stepList}>
 				{@render account()}
 				{#snippet linux()}
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
@@ -218,7 +219,7 @@ whsp pub "backup finished"`;
 
 		<Tabs.Content value="windows" class="p-4 sm:p-5">
 			{@render notice(noWindowsCli)}
-			<ol class="grid list-none gap-5 [counter-reset:step]">
+			<ol class={stepList}>
 				{@render account()}
 				{#snippet wsl()}
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
@@ -231,7 +232,7 @@ whsp pub "backup finished"`;
 		</Tabs.Content>
 
 		<Tabs.Content value="phone" class="p-4 sm:p-5">
-			<ol class="grid list-none gap-5 [counter-reset:step]">
+			<ol class={stepList}>
 				{#snippet app()}
 					<p class="font-sans text-sm leading-relaxed text-fg-muted">
 						{m.site_start_app_text()}
