@@ -5,6 +5,8 @@
 # in filename order), featureGraphic.png and icon.png. A locale is a folder; one without images keeps the graphics Play already
 # has for it.
 
+require "tmpdir"
+
 opt_out_usage
 
 # Lane code runs in fastlane/, actions in the repository root: absolute paths keep both right.
@@ -32,6 +34,9 @@ end
 # The iPhone app (docs/IOS.md §1, Uploads): its bundle id, and the .ipa scripts/ios.sh archive exports.
 IOS_APP = "dev.whsp.app"
 IOS_IPA = File.join(ROOT, "build/ios/export/whsp.ipa")
+# The framed App Store screenshots: phone/ (1320 x 2868, the 6.9 inch iPhone size) and tablet/ (2752 x 2064, the 13 inch iPad
+# size), the two sizes the App Store asks for.
+IOS_FRAMED = File.join(ROOT, "mobile/store/framed/appstore")
 
 # The team's App Store Connect API key, from the environment: the .p8 stays where the owner keeps it, outside the repository.
 def app_store_connect_key
@@ -80,6 +85,37 @@ platform :ios do
       skip_waiting_for_build_processing: true,
       skip_submission: true,
     )
+  end
+
+  desc "Replace the App Store listing's iPhone and iPad screenshots with the framed renders (mobile/store/framed/appstore): locale:en-GB by default"
+  lane :appstore_screenshots do |options|
+    key = app_store_connect_key
+    # deliver reads <locale>/*.png, tells iPhone from iPad by each image's size and keeps filename order within a device: one
+    # folder made for this run, each render named after its device so 01 of one doesn't replace 01 of the other.
+    Dir.mktmpdir("whsp-appstore") do |folder|
+      target = File.join(folder, options.fetch(:locale, "en-GB"))
+      FileUtils.mkdir_p(target)
+      %w[phone tablet].each do |device|
+        shots = Dir[File.join(IOS_FRAMED, device, "*.png")].sort
+        UI.user_error!("No screenshots in #{File.join(IOS_FRAMED, device)}") if shots.empty?
+        shots.each { |shot| FileUtils.cp(shot, File.join(target, "#{device}-#{File.basename(shot)}")) }
+      end
+      upload_to_app_store(
+        api_key: key,
+        app_identifier: IOS_APP,
+        # The version being prepared in App Store Connect: screenshots belong to a version, and it takes this one's number.
+        app_version: VERSION_NAME,
+        screenshots_path: folder,
+        overwrite_screenshots: true,
+        # The screenshots and no more: the texts, the build and sending it for review are decided in App Store Connect.
+        skip_metadata: true,
+        skip_binary_upload: true,
+        submit_for_review: false,
+        run_precheck_before_submit: false,
+        # No preview page to confirm in a browser.
+        force: true,
+      )
+    end
   end
 end
 

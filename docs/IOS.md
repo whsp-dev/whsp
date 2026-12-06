@@ -140,7 +140,10 @@ changes and merges stay readable.
   give it to testers. It takes an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
   `ASC_KEY_FILEPATH`). The team already has one such key for its other apps, and it is reused as it is: the `.p8` file stays
   where the owner keeps it, outside this repository, and nothing here copies it. The key is for the build number and the
-  upload; signing is Xcode's own. Neither lane has run against Apple yet.
+  upload; signing is Xcode's own. `bundle exec fastlane ios appstore_screenshots` replaces the listing's screenshots with
+  the framed renders in `mobile/store/framed/appstore` (`phone` and `tablet`; `locale:en-GB` unless another is given), for the version
+  in `gradle.properties`, and touches nothing else: the texts, the build and review stay in App Store Connect. No lane has
+  run against Apple yet.
 
 ### What builds and runs
 
@@ -713,7 +716,7 @@ information, not legal advice (§5, question 7):
    it is where a missing purpose string would be reported (§2.8, the `AVCaptureDevice` reference).
 7. **The phone check** I4 left, on the TestFlight build: it is the first build with a `production` token.
 8. **TestFlight:** testers (an external group needs Apple's beta review and the test information filled in), for a few weeks.
-9. **For review:** screenshots (the iPhone sizes App Store Connect asks for; none for iPad, the app is iPhone only), the
+9. **For review:** screenshots (the iPhone and iPad sizes App Store Connect asks for, uploaded by `fastlane ios appstore_screenshots`), the
    description and keywords, and the review notes with a demo account on `whsp.dev` that has a topic with messages and a way
    to send one (§2.8). Then submit.
 
