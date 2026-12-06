@@ -40,11 +40,26 @@ private suspend fun HttpClient.registerDevice(
     mutedTopicIds: List<String> = emptyList(),
     platform: String = "android",
     webPushKeys: WebPushKeys? = null,
+    pushKeys: WebPushKeys? = null,
+    apnsEnvironment: String? = null,
 ): HttpResponse = put("/v1/account/devices/$deviceId") {
     bearer(token)
     json()
-    setBody(DeviceRegistration(platform, pushToken, "Pixel", mutedTopicIds, webPushKeys))
+    setBody(DeviceRegistration(platform, pushToken, "Pixel", mutedTopicIds, webPushKeys, pushKeys, apnsEnvironment))
 }
+
+/** An iPhone's registration: its APNs token as hex, the keys it made and the service its build's token belongs to. */
+private suspend fun HttpClient.registerIphone(
+    token: String,
+    pushToken: String = APNS_TOKEN,
+    pushKeys: WebPushKeys? = browserKeys(),
+    apnsEnvironment: String? = "production",
+    webPushKeys: WebPushKeys? = null,
+): HttpResponse =
+    registerDevice(token, "iphone-0001", pushToken, platform = "ios", webPushKeys = webPushKeys, pushKeys = pushKeys, apnsEnvironment = apnsEnvironment)
+
+/** An APNs device token as a phone has it: 32 bytes, in lower-case hex. */
+private val APNS_TOKEN = "0123456789abcdef".repeat(4)
 
 private const val ENDPOINT = "https://fcm.googleapis.com/fcm/send/abc123"
 
@@ -156,7 +171,7 @@ class DevicesTest {
     fun `a registration that isn't usable is refused`() = withServer { _, client ->
         val ada = client.signUp("ada@example.com")
         client.registerDevice(ada.token, "short", "push-a").assertError(HttpStatusCode.BadRequest, "bad_device")
-        client.registerDevice(ada.token, "install-0001", "push-a", platform = "ios").assertError(HttpStatusCode.BadRequest, "bad_device")
+        client.registerDevice(ada.token, "install-0001", "push-a", platform = "windows").assertError(HttpStatusCode.BadRequest, "bad_device")
         client.registerDevice(ada.token, "install-0001", "").assertError(HttpStatusCode.BadRequest, "bad_device")
         client.registerDevice(ada.token, "install-0001", "push a").assertError(HttpStatusCode.BadRequest, "bad_device")
         client.registerDevice(ada.token, "install-0001", "push-a", listOf("not-a-topic")).assertError(HttpStatusCode.BadRequest, "bad_topic_id")
@@ -173,7 +188,7 @@ class DevicesTest {
         assertEquals(HttpStatusCode.Created, client.registerDevice(ada.token, "browser-0001", firefox, platform = "web", webPushKeys = keys).status)
         assertEquals(HttpStatusCode.Created, client.registerDevice(ada.token, "browser-0002", ENDPOINT, platform = "web", webPushKeys = browserKeys()).status)
         val target = services.devices.targets(ada.accountId).single { it.deviceId == "browser-0001" }
-        assertEquals(Triple("web", firefox, keys), Triple(target.platform, target.pushToken, target.webPushKeys))
+        assertEquals(Triple("web", firefox, keys), Triple(target.platform, target.pushToken, target.pushKeys))
     }
 
     @Test
@@ -225,6 +240,78 @@ class DevicesTest {
             ).assertError(HttpStatusCode.BadRequest, "bad_device")
         }
         client.registerDevice(ada.token, "install-0001", "push-a", webPushKeys = good).assertError(HttpStatusCode.BadRequest, "bad_device")
+    }
+
+    @Test
+    fun `an iphone registers with its push keys and its apns environment`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val keys = browserKeys()
+        assertEquals(HttpStatusCode.Created, client.registerIphone(ada.token, pushKeys = keys, apnsEnvironment = "development").status)
+        val target = services.devices.targets(ada.accountId).single()
+        assertEquals(listOf("ios", APNS_TOKEN, keys, "development"), listOf(target.platform, target.pushToken, target.pushKeys, target.apnsEnvironment))
+
+        // A token of any length Apple may give: a simulator's is 80 bytes; and the environment follows the build.
+        val simulator = "ab".repeat(80)
+        assertEquals(HttpStatusCode.NoContent, client.registerIphone(ada.token, simulator, keys).status)
+        val again = services.devices.targets(ada.accountId).single()
+        assertEquals(simulator to "production", again.pushToken to again.apnsEnvironment)
+        assertEquals(HttpStatusCode.NoContent, client.registerIphone(ada.token, "0a".repeat(16)).status)
+        assertEquals(HttpStatusCode.NoContent, client.registerIphone(ada.token, "0a".repeat(200)).status)
+    }
+
+    @Test
+    fun `an iphone's token must be lower-case hex of 16 to 200 bytes`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        val refused = listOf(
+            APNS_TOKEN.uppercase(),
+            APNS_TOKEN.dropLast(1),
+            "0a".repeat(15),
+            "0a".repeat(201),
+            "g".repeat(64),
+            "push-a",
+            "$APNS_TOKEN/../x",
+        )
+        refused.forEach { client.registerIphone(ada.token, it).assertError(HttpStatusCode.BadRequest, "bad_device") }
+    }
+
+    @Test
+    fun `an iphone's keys and environment are required and must be usable`() = withServer { _, client ->
+        val ada = client.signUp("ada@example.com")
+        val good = browserKeys()
+        val badKeys = listOf(
+            null,
+            good.copy(p256dh = base64Url.encode(ByteArray(65).also { it[0] = 4 })),
+            good.copy(p256dh = "not base64!"),
+            good.copy(auth = base64Url.encode(ByteArray(8))),
+        )
+        badKeys.forEach { client.registerIphone(ada.token, pushKeys = it).assertError(HttpStatusCode.BadRequest, "bad_device") }
+        listOf(null, "sandbox", "Production", "").forEach {
+            client.registerIphone(ada.token, apnsEnvironment = it).assertError(HttpStatusCode.BadRequest, "bad_device")
+        }
+    }
+
+    @Test
+    fun `each platform's fields are refused with another platform`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val keys = browserKeys()
+        client.registerIphone(ada.token, webPushKeys = keys).assertError(HttpStatusCode.BadRequest, "bad_request")
+        client.registerIphone(ada.token, pushKeys = null, webPushKeys = keys).assertError(HttpStatusCode.BadRequest, "bad_request")
+        client.registerDevice(ada.token, "install-0001", "push-a", pushKeys = keys).assertError(HttpStatusCode.BadRequest, "bad_request")
+        client.registerDevice(ada.token, "install-0001", "push-a", apnsEnvironment = "production").assertError(HttpStatusCode.BadRequest, "bad_request")
+        client.registerDevice(ada.token, "browser-0001", ENDPOINT, platform = "web", webPushKeys = keys, pushKeys = keys)
+            .assertError(HttpStatusCode.BadRequest, "bad_request")
+        client.registerDevice(ada.token, "browser-0001", ENDPOINT, platform = "web", webPushKeys = keys, apnsEnvironment = "development")
+            .assertError(HttpStatusCode.BadRequest, "bad_request")
+        assertEquals(emptyList(), services.devices.targets(ada.accountId))
+    }
+
+    @Test
+    fun `a device registered again as another platform keeps nothing of the iphone's`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        assertEquals(HttpStatusCode.Created, client.registerIphone(ada.token).status)
+        assertEquals(HttpStatusCode.NoContent, client.registerDevice(ada.token, "iphone-0001", "push-a").status)
+        val target = services.devices.targets(ada.accountId).single()
+        assertEquals(listOf("android", null, null), listOf(target.platform, target.pushKeys, target.apnsEnvironment))
     }
 
     @Test

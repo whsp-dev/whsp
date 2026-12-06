@@ -100,7 +100,9 @@ CREATE INDEX device_pairing_expiry ON device_pairing(expires_at_ms);
 -- A phone or a browser that wants wake-ups (docs/PROTOCOL.md §4, Devices): its push service's token (a browser's: its subscription
 -- endpoint, with the subscription's keys in web_p256dh and web_auth), tied to the session that registered it, so signing out,
 -- revoking that session or deleting the account removes it too. id is the device's own, random per install and unique only within
--- its account. registered_at_ms is the newest PUT: a device not registered again for 60 days is pruned.
+-- its account. registered_at_ms is the newest PUT: a device not registered again for 60 days is pruned. An iPhone's push keys are
+-- in web_p256dh and web_auth too (the same keys for the same encryption), and apns_environment says which of Apple's two services
+-- its token belongs to ('production' or 'development'); no other platform has one.
 CREATE TABLE device (
     account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
     id TEXT NOT NULL,
@@ -112,6 +114,7 @@ CREATE TABLE device (
     registered_at_ms INTEGER NOT NULL,
     web_p256dh TEXT,
     web_auth TEXT,
+    apns_environment TEXT,
     PRIMARY KEY (account_id, id)
 );
 
@@ -329,11 +332,13 @@ countOtherDevices:
 SELECT count(*) FROM device WHERE account_id = :accountId AND id != :deviceId;
 
 insertDevice:
-INSERT INTO device(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms, web_p256dh, web_auth)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO device(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms, web_p256dh, web_auth,
+    apns_environment)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateDevice:
-UPDATE device SET session_token_hash = ?, platform = ?, push_token = ?, name = ?, registered_at_ms = ?, web_p256dh = ?, web_auth = ?
+UPDATE device SET session_token_hash = ?, platform = ?, push_token = ?, name = ?, registered_at_ms = ?, web_p256dh = ?, web_auth = ?,
+    apns_environment = ?
 WHERE account_id = ? AND id = ?;
 
 deleteMutedTopics:
@@ -349,7 +354,7 @@ deleteDeviceByToken:
 DELETE FROM device WHERE push_token = ?;
 
 devicesForAccount:
-SELECT id, platform, push_token, web_p256dh, web_auth FROM device WHERE account_id = ?;
+SELECT id, platform, push_token, web_p256dh, web_auth, apns_environment FROM device WHERE account_id = ?;
 
 mutedTopicsForAccount:
 SELECT device_id, topic_id FROM device_muted_topic WHERE account_id = ?;

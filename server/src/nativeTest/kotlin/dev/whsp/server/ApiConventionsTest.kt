@@ -101,9 +101,9 @@ private val OWN_IDS_BY_NAME = mapOf(
 
 /**
  * Fields that end in s and are not lists. `web_push_keys` is one object holding a browser subscription's two keys, the `keys` of
- * `PushSubscription.toJSON()`.
+ * `PushSubscription.toJSON()`, and `push_keys` an iPhone's two in the same format.
  */
-private val NOT_PLURALS = setOf("status", "web_push_keys")
+private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys")
 
 /** Error codes outside the bad_ / invalid_ / _limit families, with the one status each has. */
 private val NAMED_CODES = mapOf(

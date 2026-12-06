@@ -29,7 +29,7 @@ class WebPushSender(private val vapid: VapidKey, private val contact: String, pr
     override fun sends(platform: String): Boolean = platform == DeviceRegistration.PLATFORM_WEB
 
     override suspend fun send(target: PushTarget, wakeUp: WakeUp): PushResult {
-        val keys = target.webPushKeys ?: return PushResult.Gone
+        val keys = target.pushKeys ?: return PushResult.Gone
         val newest = checkNotNull(wakeUp.newest) { "a web push needs the burst's newest message" }
         val body = WebPushCrypto.encrypt(
             plaintext = payload(wakeUp.count, newest),

@@ -1,0 +1,4 @@
+-- Version 6 to 7: iPhones as devices (docs/PROTOCOL.md §4, Devices). Their push keys go in web_p256dh and web_auth, as a browser's
+-- do; apns_environment is which of Apple's two services a token belongs to ('production' or 'development'), none for the rest.
+
+ALTER TABLE device ADD COLUMN apns_environment TEXT;

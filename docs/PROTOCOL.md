@@ -227,7 +227,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 
 | Status | Code | When |
 | :--- | :--- | :--- |
-| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), a query parameter isn't the whole number it should be (`since`, `before`, `limit`, `min_priority`), or `muted_topic_ids` holds over `100` ids |
+| 400 | `bad_request` | The body isn't the JSON the route takes (malformed, a missing field, a wrong type), a query parameter isn't the whole number it should be (`since`, `before`, `limit`, `min_priority`), `muted_topic_ids` holds over `100` ids, or a device registration carries another platform's fields (`push_keys` or `apns_environment` without `ios`, `web_push_keys` with `ios`) |
 | 400 | `bad_topic_id` | `{topicId}` isn't a topic id, or `muted_topic_ids` holds one that isn't |
 | 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
 | 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |
@@ -235,7 +235,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
-| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android` or `web`, `push_token` is empty, over 4096 characters or has spaces, `name` is empty or over 100 characters; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `android`, `web_push_keys` is given |
+| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `name` is empty or over 100 characters; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps is shortened, not refused |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
@@ -335,8 +335,9 @@ app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within it
   sends `push_keys`, `{ p256dh, auth }` in a browser's format: a P-256 key pair and a 16-byte secret the app makes once per
   install, the private half kept in its keychain, for the server to encrypt its pushes to ([Push](#push)); and
   `apns_environment`, `production` (App Store and TestFlight builds) or `development` (builds signed for development), since
-  Apple takes a token only at the service it came from. Both are required with `ios` and refused with any other platform, as
-  `web_push_keys` is with any but `web`: `400 bad_request`.
+  Apple takes a token only at the service it came from. Both are required with `ios`: `400 bad_device` without them, or with
+  keys or an environment that can't be used. With any other platform they are refused, as `web_push_keys` is with `ios`:
+  `400 bad_request`.
 - `PUT` is idempotent: it replaces what the device said before, its muted topics included. The app sends it after signing in, on
   every new push token (each `onRegistered` that brings a new id), and on starting at most once a day.
 - A device is tied to the session that last registered it: signing out, the session being revoked (recovery, an expired
@@ -390,7 +391,9 @@ unchanged.
   one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
   removed_at_ms)` for `WHSP_MAX_TTL`.
 - Devices are stored as `(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms,
-  web_p256dh, web_auth)`, the last two a browser's only, and each one's muted topic ids beside it.
+  web_p256dh, web_auth, apns_environment)`, and each one's muted topic ids beside it. `web_p256dh` and `web_auth` are a
+  browser's subscription keys or an iPhone's `push_keys`: the same two public values for the same encryption (RFC 8291), so
+  they share the columns. `apns_environment` is an iPhone's only.
 - The server's own keys as `(name, private_key, public_key, created_at_ms)`: `vapid`, which signs web pushes.
 
 ---
