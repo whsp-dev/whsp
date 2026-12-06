@@ -151,6 +151,21 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Error | The field's border in danger (`aria-invalid`); the sentence in a `FormAlert` under the form, read out at once | `TextField(isError = true)`; `FormAlert` is an assertive live region |
 | Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted` |
 
+**Busy, the rules.** Every action that waits on the server or the keys says so, the same way everywhere:
+
+- **Where.** A form's submit (sign in, sign up, recover, pair, add a topic, Account) gets the `Busy` line *beside* its button, in
+  the button's row: never as a row of its own under a form or panel, where its reserved height reads as an empty gap. A small
+  action on a card or list (Save a rename, delete a topic or a message, the inbox's notification offers) gets the spinner *inside*
+  the button that was pressed, in place of its icon or before its word, and the line stays out of the layout (`sr-only`).
+- **How long.** Once shown, a busy state stays at least `MIN_BUSY_MS`, 700 ms (`web/src/lib/app/busy.ts`: wrap the awaited work in
+  `atLeast(...)`), and its button stays disabled for the same time. Most answers take milliseconds; without it "Saving…" flashes
+  past and reads as a glitch. One value for the whole app: no screen sets its own.
+- **No silent actions.** A press that waits must show one of the two; disabling the button alone isn't feedback.
+- **Exceptions.** A toggle whose own look is the result (the mute bell) shows no spinner and has no minimum: a quick second press
+  must not be ignored. Paging ("Load older messages") has no minimum, as it runs itself while you scroll. Opening a page (`Busy`
+  while a screen loads) has none either: it's not a press.
+- **The app** keeps the same rules: `Button(busy = true)` for the in-button spinner, `Busy` beside the button, 700 ms.
+
 ## Motion
 
 Nothing moves unless it means something, and nothing moves at all for a reader who asked for less (the web's `motion-safe`, the
