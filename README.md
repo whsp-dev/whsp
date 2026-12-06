@@ -40,7 +40,7 @@ scripts/lint.sh
 # Link native Release binaries (macOS arm64)
 ./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
 
-# The release archive Homebrew installs (the CLI only), with its sha256 for the formula
+# The release archive Homebrew installs (the CLI and its THIRD-PARTY-LICENCES.txt), with its sha256 for the formula
 scripts/dist.sh 0.1.0
 ```
 
@@ -80,7 +80,7 @@ npm run dev     # http://localhost:5173
 npm run check   # svelte-check, Prettier, ESLint, Vitest (the crypto against protocol/test-vectors.json, in Node, Chromium and WebKit)
 npm run e2e     # build, then Playwright on Chromium (desktop and phone) and WebKit, axe included
 npm run fix     # Prettier and ESLint rewrite what they can
-npm run build   # static site in web/build
+npm run build   # static site in web/build, with the bundle's third-party-licences.txt
 ```
 
 `whsp-server` serves the built site from the same origin with `WHSP_WEB_DIR=web/build`; it answers `/app`, `/app/topics` and `/app/pair` with

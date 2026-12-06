@@ -44,3 +44,114 @@ kotlin {
         )
     }
 }
+
+// The third-party licences each target's whsp ships with (scripts/dist.sh, scripts/bridge-image.sh), written by
+// thirdPartyLicences<Target> to build/licences/<target>/THIRD-PARTY-LICENCES.txt: every library the binary links, from the target's
+// resolved dependencies, then the notices and licence texts in licences/.
+
+// The licence of each group of libraries the CLI links. A group that isn't here fails the task: check its licence (the POM, the
+// repository) and add it, with its text in licences/ if it is a new one.
+val libraryLicences =
+    mapOf(
+        "co.touchlab" to "Apache-2.0",
+        "dev.whyoleg.cryptography" to "Apache-2.0",
+        "io.ktor" to "Apache-2.0",
+        "org.jetbrains.kotlin" to "Apache-2.0",
+        "org.jetbrains.kotlinx" to "Apache-2.0",
+    )
+
+// C libraries a dependency links into the binary statically, with their notices in licences/. Ktor's curl engine (Linux) carries
+// libcurl, libnghttp2 (HTTP/2), libssl and libcrypto; the crypto provider's prebuilt OpenSSL (Linux) libcrypto. On macOS both use
+// the system's (NSURLSession, CryptoKit), which nothing needs to credit. The system's zlib and glibc are linked dynamically.
+val bundledLibraries =
+    mapOf(
+        "io.ktor:ktor-client-curl" to listOf("curl" to "curl", "nghttp2" to "MIT", "OpenSSL" to "Apache-2.0"),
+        "dev.whyoleg.cryptography:cryptography-provider-openssl3-prebuilt" to listOf("OpenSSL" to "Apache-2.0"),
+    )
+
+// The bundled libraries whose notice already holds their licence's text (curl's licence, nghttp2's MIT).
+val noticeHoldsLicence = setOf("curl", "nghttp2")
+
+val licenceTexts = layout.projectDirectory.dir("licences")
+
+listOf("macosArm64", "linuxX64", "linuxArm64").forEach { target ->
+    val klibs = configurations.named("${target}CompileKlibraries")
+    tasks.register("thirdPartyLicences${target.replaceFirstChar(Char::uppercase)}") {
+        group = "distribution"
+        description = "Writes the third-party licences of whsp for $target."
+        // group:name to version, each library once: the platform's own artifact (kermit-linuxx64) under its common name.
+        val modules =
+            klibs.flatMap { it.incoming.resolutionResult.rootComponent }.map { root ->
+                val found = sortedMapOf<String, String>()
+                val seen = mutableSetOf<ResolvedComponentResult>()
+
+                fun walk(component: ResolvedComponentResult) {
+                    if (!seen.add(component)) return
+                    val id = component.id
+                    if (id is ModuleComponentIdentifier) {
+                        val name = id.module.removeSuffix("-${target.lowercase()}")
+                        found["${id.group}:$name"] = id.version
+                    }
+                    component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { walk(it.selected) }
+                }
+                walk(root)
+                found
+            }
+        inputs.property("modules", modules)
+        inputs.dir(licenceTexts)
+        val output = layout.buildDirectory.file("licences/$target/THIRD-PARTY-LICENCES.txt")
+        outputs.file(output)
+        doLast {
+            val libraries = modules.get()
+            val unknown = libraries.keys.map { it.substringBefore(':') }.filterNot { it in libraryLicences }.toSortedSet()
+            check(unknown.isEmpty()) { "No licence for $unknown in cli/build.gradle.kts (libraryLicences): check it and add it" }
+            val bundled = bundledLibraries.filterKeys { it in libraries }.values.flatten().distinct().sortedBy { it.first.lowercase() }
+            val texts =
+                (libraries.keys.map { libraryLicences.getValue(it.substringBefore(':')) } + bundled.filterNot { it.first in noticeHoldsLicence }.map { it.second })
+                    .distinct()
+                    .sorted()
+            fun file(name: String) = licenceTexts.file(name).asFile.readText().trim()
+            val rule = "-".repeat(78)
+            val lines =
+                buildList {
+                    add("Third-party software in whsp ($target)")
+                    add("")
+                    add("whsp includes the following software, each under the licence named. The notices and licence texts")
+                    add("follow the list.")
+                    add("")
+                    add("Kotlin libraries")
+                    libraries.forEach { (module, version) ->
+                        add("  $module $version (${libraryLicences.getValue(module.substringBefore(':'))})")
+                    }
+                    if (bundled.isNotEmpty()) {
+                        add("")
+                        add("C libraries linked into the binary")
+                        bundled.forEach { (name, licence) -> add("  $name ($licence)") }
+                    }
+                    add("")
+                    add(rule)
+                    add("Kotlin")
+                    add(rule)
+                    add("")
+                    add(file("kotlin-NOTICE.txt"))
+                    bundled.forEach { (name, _) ->
+                        add("")
+                        add(rule)
+                        add(name)
+                        add(rule)
+                        add("")
+                        add(file("${name.lowercase()}.txt"))
+                    }
+                    texts.forEach { licence ->
+                        add("")
+                        add(rule)
+                        add(licence)
+                        add(rule)
+                        add("")
+                        add(file("$licence.txt"))
+                    }
+                }
+            output.get().asFile.writeText(lines.joinToString("\n", postfix = "\n"))
+        }
+    }
+}

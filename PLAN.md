@@ -113,11 +113,14 @@ The target, decided 2026-12-06:
   bridge's image (Debian 13): `whsp bridge` sealed and published to whsp.dev over curl's TLS. Not yet: `sub`, `login`, linuxX64.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
-  and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1.
+  and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`, and its
+  `doc.install "THIRD-PARTY-LICENCES.txt"` (the archive has it beside `bin/`). Linux joins after R1.
   A desktop app, if there is one, is the cask `whsp-app`, not `whsp`.
 - [ ] **R8** Linux packages of the CLI, after R1, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
-  `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`). Then the AUR's `whsp-bin` (drafted), the
-  AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf (Fedora) repos at `pkg.whsp.dev`.
+  `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp` and `THIRD-PARTY-LICENCES.txt` from
+  `:cli:thirdPartyLicencesLinuxX64`; packages install it in `/usr/share/doc/whsp/`, the AUR's in `/usr/share/licenses/whsp/`).
+  Then the AUR's `whsp-bin` (drafted), the AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf
+  (Fedora) repos at `pkg.whsp.dev`.
 
 ## Later
 

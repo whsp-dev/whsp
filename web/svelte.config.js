@@ -12,9 +12,10 @@ const config = {
 		// The service worker only shows web pushes: the app registers it when the person turns notifications on, never on its own.
 		serviceWorker: { register: false },
 		typescript: {
-			// Type-check the browser tests and their config with the app, so the linter's type-aware rules see them too.
+			// Type-check the browser tests, the build's own plugins (vite/) and their config with the app, so the linter's type-aware
+			// rules see them too.
 			config: (tsconfig) => {
-				tsconfig['include'] = [...tsconfig['include'], '../e2e/**/*.ts', '../playwright.config.ts'];
+				tsconfig['include'] = [...tsconfig['include'], '../e2e/**/*.ts', '../playwright.config.ts', '../vite/**/*.ts'];
 			}
 		}
 	}

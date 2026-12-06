@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the whsp bridge's Docker image (deploy/bridge/Dockerfile, docs/BRIDGE.md): links the CLI for Linux on this machine,
-# stages it in build/docker and builds the image there with docker buildx.
+# stages it and its third-party licences in build/docker and builds the image there with docker buildx.
 #
 #   scripts/bridge-image.sh                 This machine's architecture, loaded into Docker as whsp-bridge:dev
 #   scripts/bridge-image.sh --push <image>  linux/amd64 and linux/arm64, pushed as <image> (like ghcr.io/acme/whsp-bridge:0.1.0)
@@ -24,12 +24,15 @@ case "${1:-}" in
 esac
 command -v docker >/dev/null 2>&1 || { echo "bridge-image: docker isn't installed" >&2; exit 1; }
 
-./gradlew :cli:linkReleaseExecutableLinuxX64 :cli:linkReleaseExecutableLinuxArm64 --console=plain -q || exit 1
+./gradlew :cli:linkReleaseExecutableLinuxX64 :cli:linkReleaseExecutableLinuxArm64 :cli:thirdPartyLicencesLinuxX64 \
+    :cli:thirdPartyLicencesLinuxArm64 --console=plain -q || exit 1
 stage=build/docker
 rm -rf "$stage"
 mkdir -p "$stage" || exit 1
 cp cli/build/bin/linuxX64/releaseExecutable/whsp.kexe "$stage/whsp-amd64" || exit 1
 cp cli/build/bin/linuxArm64/releaseExecutable/whsp.kexe "$stage/whsp-arm64" || exit 1
+cp cli/build/licences/linuxX64/THIRD-PARTY-LICENCES.txt "$stage/licences-amd64.txt" || exit 1
+cp cli/build/licences/linuxArm64/THIRD-PARTY-LICENCES.txt "$stage/licences-arm64.txt" || exit 1
 
 revision=$(git rev-parse --short=7 HEAD) || exit 1
 if [ -n "$push" ]; then
