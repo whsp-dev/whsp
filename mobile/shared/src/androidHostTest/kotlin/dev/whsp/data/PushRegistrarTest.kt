@@ -1,0 +1,105 @@
+package dev.whsp.data
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
+
+private const val ROUNDS = 1000
+private const val EMAIL = "alice@example.com"
+private const val PASSWORD = "correct horse battery staple"
+
+/** A push service that hands out [current] and counts deletions. */
+private class FakePush(var current: String? = "fcm-1") : PushService {
+    override val platform = "android"
+    override val deviceName = "Pixel 9"
+    val deletions = MutableStateFlow(0)
+
+    override suspend fun token(): String? = current
+
+    override suspend fun deleteToken() {
+        deletions.value++
+        current = null
+    }
+}
+
+private class FakeClock(var nowMs: Long = 1_800_000_000_000) : Clock {
+    override fun now(): Instant = Instant.fromEpochMilliseconds(nowMs)
+}
+
+class PushRegistrarTest {
+    private val server = FakeServer()
+    private val store = MemorySecretStore()
+    private val preferences = MemoryPreferences()
+    private val push = FakePush()
+    private val clock = FakeClock()
+
+    /** The app starting: the session restored from the keystore (or signed out), and the registrar following it. */
+    private suspend fun CoroutineScope.start(): Pair<AccountSession, PushRegistrar> {
+        val session = AccountSession(server.client, store, preferences, this, iterations = ROUNDS)
+        val registrar = PushRegistrar(session, server.client, push, preferences, this, clock)
+        session.state.first { it != SessionState.Starting }
+        return session to registrar
+    }
+
+    private suspend fun registeredWith(token: String) = server.devices.first { held -> held.values.any { it.second.pushToken == token } }
+
+    @Test
+    fun `signing in registers this phone with its push token`() = runTest {
+        val (session) = backgroundScope.start()
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        val (id, device) = registeredWith("fcm-1").entries.single()
+        assertEquals(id, preferences.deviceId)
+        assertEquals("android", device.second.platform)
+        assertEquals("Pixel 9", device.second.name)
+        assertEquals(emptyList(), device.second.mutedTopicIds)
+    }
+
+    @Test
+    fun `starting again registers only once a day has passed`() = runTest {
+        val (session) = backgroundScope.start()
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        registeredWith("fcm-1")
+        clock.nowMs += 2.hours.inWholeMilliseconds
+        val (_, again) = backgroundScope.start()
+        // A new token always registers: a restart that registered too would make it three.
+        again.tokenChanged("fcm-2")
+        registeredWith("fcm-2")
+        assertEquals(2, server.registrations.size)
+        clock.nowMs += 1.days.inWholeMilliseconds
+        push.current = "fcm-3"
+        backgroundScope.start()
+        registeredWith("fcm-3")
+    }
+
+    @Test
+    fun `locking ends the registration and unlocking registers again`() = runTest {
+        val (session) = backgroundScope.start()
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        registeredWith("fcm-1")
+        session.lock()
+        assertTrue(server.devices.value.isEmpty())
+        session.signIn(EMAIL, PASSWORD)
+        registeredWith("fcm-1")
+        assertEquals(2, server.registrations.size)
+    }
+
+    @Test
+    fun `signing out deletes the push token and starting signed out does not`() = runTest {
+        val (session) = backgroundScope.start()
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        registeredWith("fcm-1")
+        // Started signed out, then registered: the registrar saw both, and deleted nothing.
+        assertEquals(0, push.deletions.value)
+        session.signOut()
+        server.devices.first { it.isEmpty() }
+        push.deletions.first { it == 1 }
+    }
+}

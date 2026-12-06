@@ -21,6 +21,7 @@ android {
         buildConfigField("String", "WHSP_SERVER", "\"https://whsp.dev\"")
         // The build ID About shows: the commit the app was built from, and the build number once releases have one (R-A3).
         buildConfigField("String", "BUILD_ID", "\"${gitCommit()}\"")
+        firebaseResources().forEach { (name, value) -> resValue("string", name, value) }
     }
 
     buildTypes {
@@ -32,7 +33,10 @@ android {
         }
     }
 
-    buildFeatures { buildConfig = true }
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -46,6 +50,32 @@ android {
         // Versions are pinned on purpose and moved by hand, together (gradle/libs.versions.toml); lint would flag every release.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
     }
+}
+
+/**
+ * Firebase's settings for the app (docs/MOBILE.md, A6), as the google-services plugin would write them, read from the project's
+ * `google-services.json`: kept outside the repository (`-Pwhsp.firebase=<path>`, by default
+ * `~/.config/whsp/firebase/google-services.json`). Without it the app builds and runs with no wake-ups.
+ */
+fun firebaseResources(): Map<String, String> {
+    val default = File(System.getProperty("user.home"), ".config/whsp/firebase/google-services.json").path
+    val file = File(providers.gradleProperty("whsp.firebase").orElse(default).get())
+    if (!file.isFile) return emptyMap()
+    @Suppress("UNCHECKED_CAST")
+    val json = groovy.json.JsonSlurper().parse(file) as Map<String, Any?>
+    val project = json["project_info"] as Map<String, Any?>
+    val clients = json["client"] as List<Map<String, Any?>>
+    val client = clients.first { client ->
+        val info = client["client_info"] as Map<String, Any?>
+        (info["android_client_info"] as Map<String, Any?>)["package_name"] == "dev.whsp.app"
+    }
+    val apiKey = (client["api_key"] as List<Map<String, Any?>>).first()["current_key"] as String
+    return mapOf(
+        "google_app_id" to ((client["client_info"] as Map<String, Any?>)["mobilesdk_app_id"] as String),
+        "google_api_key" to apiKey,
+        "gcm_defaultSenderId" to (project["project_number"] as String),
+        "project_id" to (project["project_id"] as String),
+    )
 }
 
 /** The commit being built, short, with `-dirty` when the tree has changes; `unknown` outside a git checkout. */
@@ -74,4 +104,6 @@ kotlin {
 dependencies {
     implementation(project(":mobile:shared"))
     implementation(libs.androidx.activity.compose)
+    implementation(project.dependencies.platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 }

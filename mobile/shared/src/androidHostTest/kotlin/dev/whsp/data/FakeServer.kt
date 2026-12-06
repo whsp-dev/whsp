@@ -5,6 +5,7 @@ import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerUrl
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
+import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.RelayError
@@ -23,6 +24,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import java.io.IOException
 
@@ -41,6 +44,12 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
 
     /** Tokens logged out or revoked: what the session gave up. */
     val revoked = mutableListOf<String>()
+
+    /** Registered devices by id, each with the session that registered it; that session ending removes it. */
+    val devices = MutableStateFlow<Map<String, Pair<String, DeviceRegistration>>>(emptyMap())
+
+    /** Every registration sent, in order. */
+    val registrations = mutableListOf<DeviceRegistration>()
 
     val client = AccountClient(
         HttpClient(MockEngine { request -> answer(request) }) { install(HttpTimeout) },
@@ -63,8 +72,10 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
             path == "/v1/auth/logout" -> withToken(request) { token ->
                 tokens.remove(token)
                 revoked += token
+                devices.update { held -> held.filterValues { it.first != token } }
                 respond("", HttpStatusCode.NoContent)
             }
+            path.startsWith(DEVICES) && request.method == HttpMethod.Put -> register(request, path.removePrefix(DEVICES))
             path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultOf(accounts.getValue(tokens.getValue(token)))))
             }
@@ -98,6 +109,16 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         }
     }
 
+    private suspend fun MockRequestHandleScope.register(request: HttpRequestData, id: String): HttpResponseData {
+        val body = json.decodeFromString(DeviceRegistration.serializer(), request.text())
+        return withToken(request) { token ->
+            val known = id in devices.value
+            registrations += body
+            devices.update { it + (id to (token to body)) }
+            respond("", if (known) HttpStatusCode.NoContent else HttpStatusCode.Created)
+        }
+    }
+
     /** Whether an account with [email] is on the server. */
     fun hasAccount(email: String) = email in accounts
 
@@ -125,6 +146,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private suspend fun HttpRequestData.text() = body.toByteArray().decodeToString()
 
     private companion object {
+        const val DEVICES = "/v1/account/devices/"
         const val UPDATED_AT_MS = 1_796_472_000_000L
     }
 }
@@ -147,4 +169,7 @@ class MemoryPreferences(
     override var theme: ThemeChoice = ThemeChoice.System,
     override var notificationsAsked: Boolean = false,
     override var notificationsCardHidden: Boolean = false,
+    override var deviceId: String? = null,
+    override var pushRegisteredFor: String? = null,
+    override var pushRegisteredAtMs: Long = 0,
 ) : Preferences

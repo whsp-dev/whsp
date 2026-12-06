@@ -282,6 +282,12 @@
     <string name="message_mark_read">Mark read</string>
     <string name="message_gone_title">This message is gone.</string>
     <string name="message_gone_body">Its sender’s time for it ran out, or it was deleted, here or on another device.</string>
+    <!-- The system's notification channels, one per message priority, named in its settings. -->
+    <string name="notification_channel_max">Max priority</string>
+    <string name="notification_channel_high">High priority</string>
+    <string name="notification_channel_default">Default priority</string>
+    <string name="notification_channel_low">Low priority</string>
+    <string name="notification_channel_min">Min priority</string>
     <string name="notifications_card_label">notifications</string>
     <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this phone: the server never sees what they say.</string>
     <string name="notifications_card_settings">Notifications are off for whsp. Turn them on in your phone’s settings to hear about messages while the app is closed.</string>

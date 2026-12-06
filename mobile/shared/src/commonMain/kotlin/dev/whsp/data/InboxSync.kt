@@ -72,22 +72,29 @@ class InboxSync(
     }
 
     /** Whether the app is showing: the socket follows the account only then. */
-    var foreground: Boolean
+    override var foreground: Boolean
         get() = foregroundState.value
         set(value) {
             foregroundState.value = value
         }
 
-    /** Fetches what changed since the cursor over HTTP, once. A refusal or no connection is thrown, for the caller to say. */
-    suspend fun refresh() {
-        val account = session.account ?: return
+    /**
+     * Fetches what changed since the cursor over HTTP, once, and gives the messages it added (none when the cache was filled
+     * afresh: that's history, not news). A refusal or no connection is thrown, for the caller to say.
+     */
+    override suspend fun refresh(): List<RelayMessage> {
+        val account = session.account ?: return emptyList()
+        val added = mutableListOf<RelayMessage>()
         try {
             val since = prepare(account)
-            feed.sync(account.token, since).collect { page -> apply(account.accountId, page.changes, page.cursor) }
+            feed.sync(account.token, since).collect { page ->
+                added += apply(account.accountId, page.changes, page.cursor).filterIsInstance<RelayMessage>()
+            }
         } catch (e: ServerRefusal) {
             if (!refused(e)) throw e
-            if (e.code == ErrorCode.CURSOR_EXPIRED) refresh()
+            if (e.code == ErrorCode.CURSOR_EXPIRED) return refresh()
         }
+        return added
     }
 
     /** From the cache as far as it's known to be complete, then from the server, whose answer is cached for next time. */
@@ -176,16 +183,15 @@ class InboxSync(
         return page.cursor
     }
 
-    /** Applies [changes] up to [next], skipping what the cursor has passed, and tells the lists. */
-    private suspend fun apply(account: String, changes: List<LiveEvent>, next: Long) {
-        writes.withLock {
-            val now = cursor ?: return@withLock
-            if (accountId != account || next <= now) return@withLock
-            val fresh = changes.filter { (seqOf(it) ?: Long.MAX_VALUE) > now }
-            cache.write(CacheWrite(changes = fresh, cursor = next))
-            cursor = next
-            tell(fresh)
-        }
+    /** Applies [changes] up to [next], skipping what the cursor has passed, and tells the lists. Gives what it applied. */
+    private suspend fun apply(account: String, changes: List<LiveEvent>, next: Long): List<LiveEvent> = writes.withLock {
+        val now = cursor ?: return@withLock emptyList()
+        if (accountId != account || next <= now) return@withLock emptyList()
+        val fresh = changes.filter { (seqOf(it) ?: Long.MAX_VALUE) > now }
+        cache.write(CacheWrite(changes = fresh, cursor = next))
+        cursor = next
+        tell(fresh)
+        fresh
     }
 
     private suspend fun tell(changes: List<LiveEvent>) {

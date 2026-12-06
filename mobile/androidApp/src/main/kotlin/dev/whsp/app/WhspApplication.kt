@@ -21,7 +21,7 @@ class WhspApplication : Application() {
         }
         startKoin {
             androidContext(this@WhspApplication)
-            modules(whspModules(config, licences))
+            modules(whspModules(config, licences) + pushModule)
         }
     }
 }

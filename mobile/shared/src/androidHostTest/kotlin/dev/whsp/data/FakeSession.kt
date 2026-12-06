@@ -20,7 +20,17 @@ class FakeSession(initial: SessionState = SessionState.SignedOut()) : Session {
     var deleteFails: Exception? = null
     val deletes = mutableListOf<String>()
 
+    var vaultRefreshes = 0
+
+    /** What the vault becomes when it's fetched again: a topic made elsewhere. */
+    var vaultOnRefresh: SessionState.Unlocked? = null
+
     override suspend fun config(): ServerPublicConfig = config.invoke()
+
+    override suspend fun refreshVault() {
+        vaultRefreshes++
+        vaultOnRefresh?.let { state.value = it }
+    }
 
     override suspend fun signUp(email: String, password: String, captchaToken: String?, onStep: (SignInStep) -> Unit) {
         signUps += Triple(email, password, captchaToken)

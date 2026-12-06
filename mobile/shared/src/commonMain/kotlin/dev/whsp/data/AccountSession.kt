@@ -105,7 +105,7 @@ class AccountSession(
     }
 
     /** Fetches the vault again; a revoked token locks the app. Without a connection the sealed copy stays. */
-    suspend fun refreshVault() {
+    override suspend fun refreshVault() {
         val account = open ?: return
         try {
             val record = api.vault(account.token)

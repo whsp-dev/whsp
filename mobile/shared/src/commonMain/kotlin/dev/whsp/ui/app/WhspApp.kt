@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -68,10 +69,20 @@ fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), sett
     }
 }
 
-/** One gate's screens: a back stack from [root], each entry with its own saved state and ViewModels. */
+/**
+ * One gate's screens: a back stack from [root], each entry with its own saved state and ViewModels. Signed in, a message a
+ * notification asked to open ([OpenRequests]) goes on top.
+ */
 @Composable
-private fun GateScreens(root: AppKey) {
+private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
     val backStack = rememberNavBackStack(backStackConfiguration, root)
+    val requested by requests.message.collectAsStateWithLifecycle()
+    LaunchedEffect(requested, root) {
+        val id = requested ?: return@LaunchedEffect
+        if (root != AppKey.Home) return@LaunchedEffect
+        if (backStack.lastOrNull() != AppKey.Message(id)) backStack.add(AppKey.Message(id))
+        requests.opened()
+    }
     val density = LocalDensity.current
     NavDisplay(
         backStack = backStack,

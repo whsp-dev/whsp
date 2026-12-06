@@ -20,6 +20,9 @@ interface Session {
     /** The person saved the recovery key: it's dropped, and the app goes on. */
     fun recoveryKeySaved()
 
+    /** Fetches the vault again (a topic made elsewhere); a revoked token locks. Without a connection the vault held stays. */
+    suspend fun refreshVault()
+
     /** Signs in, or unlocks a locked account with its remembered email. */
     suspend fun signIn(email: String, password: String, onStep: (SignInStep) -> Unit = {})
 

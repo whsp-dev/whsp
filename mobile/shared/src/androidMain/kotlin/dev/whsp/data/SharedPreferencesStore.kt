@@ -23,11 +23,26 @@ class SharedPreferencesStore(context: Context) : Preferences {
         get() = prefs.getBoolean(NOTIFICATIONS_CARD_HIDDEN, false)
         set(value) = prefs.edit().putBoolean(NOTIFICATIONS_CARD_HIDDEN, value).apply()
 
+    override var deviceId: String?
+        get() = prefs.getString(DEVICE_ID, null)
+        set(value) = prefs.edit().apply { if (value == null) remove(DEVICE_ID) else putString(DEVICE_ID, value) }.apply()
+
+    override var pushRegisteredFor: String?
+        get() = prefs.getString(PUSH_REGISTERED_FOR, null)
+        set(value) = prefs.edit().apply { if (value == null) remove(PUSH_REGISTERED_FOR) else putString(PUSH_REGISTERED_FOR, value) }.apply()
+
+    override var pushRegisteredAtMs: Long
+        get() = prefs.getLong(PUSH_REGISTERED_AT_MS, 0)
+        set(value) = prefs.edit().putLong(PUSH_REGISTERED_AT_MS, value).apply()
+
     private companion object {
         const val FILE = "whsp"
         const val EMAIL = "email"
         const val THEME = "theme"
         const val NOTIFICATIONS_ASKED = "notifications_asked"
         const val NOTIFICATIONS_CARD_HIDDEN = "notifications_card_hidden"
+        const val DEVICE_ID = "device_id"
+        const val PUSH_REGISTERED_FOR = "push_registered_for"
+        const val PUSH_REGISTERED_AT_MS = "push_registered_at_ms"
     }
 }

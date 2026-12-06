@@ -23,6 +23,11 @@ class FakeInbox(private val pageSize: Int = 3) : InboxSource {
     override val ready = MutableStateFlow(true)
     override val events = MutableSharedFlow<InboxEvent>(extraBufferCapacity = 64)
 
+    override var foreground = false
+
+    /** Messages on the server that a refresh (a push) brings. */
+    private val incoming = mutableListOf<RelayMessage>()
+
     /** Every message held, newest first. */
     val held = mutableListOf<CachedMessage>()
     val pages = mutableListOf<Pair<CacheFilter, Long?>>()
@@ -47,6 +52,17 @@ class FakeInbox(private val pageSize: Int = 3) : InboxSource {
         held.removeAll { it.message.id == messageId }
         events.emit(InboxEvent.Removed(setOf(messageId), emptyMap()))
     }
+
+    override suspend fun refresh(): List<RelayMessage> {
+        val added = incoming.toList()
+        incoming.clear()
+        added.forEach { held.add(0, CachedMessage(it, read = false)) }
+        if (added.isNotEmpty()) events.emit(InboxEvent.Added(added))
+        return added
+    }
+
+    /** A message published while the app is in the background: the next refresh brings it. */
+    suspend fun publish(topic: TopicKeyPair, payload: NotificationPayload): RelayMessage = seal(topic, payload).also { incoming += it }
 
     /** Seals [payload] for [topic] and holds it as the newest message, as the server would have it. */
     suspend fun add(topic: TopicKeyPair, payload: NotificationPayload, read: Boolean = false): RelayMessage {

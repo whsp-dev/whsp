@@ -16,6 +16,7 @@ import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
+import dev.whsp.ui.app.OpenRequests
 import dev.whsp.ui.inbox.InboxViewModel
 import dev.whsp.ui.message.MessageViewModel
 import dev.whsp.ui.recovery.RecoveryKeyViewModel
@@ -50,6 +51,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
+    single { OpenRequests() }
     viewModelOf(::SignInViewModel)
     viewModelOf(::SignUpViewModel)
     viewModelOf(::RecoveryKeyViewModel)

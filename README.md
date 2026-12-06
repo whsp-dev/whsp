@@ -112,7 +112,9 @@ adb reverse tcp:8080 tcp:8080                                              # the
 ```
 
 Push wake-ups need the Firebase service account the published app's project trusts (docs/MOBILE.md, decision 1), kept outside the
-repository; `--check-push` proves the key and the project before the server starts (docs/PROTOCOL.md §4, Push, and §6):
+repository; `--check-push` proves the key and the project before the server starts (docs/PROTOCOL.md §4, Push, and §6). The app
+reads its side, the project's `google-services.json`, from `~/.config/whsp/firebase/google-services.json` (or
+`-Pwhsp.firebase=<path>`) when it's built; without it the app builds and runs, with no wake-ups:
 
 ```bash
 WHSP_FCM_CREDENTIALS=~/.config/whsp/firebase/sender.json ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe --check-push

@@ -23,10 +23,25 @@ class UserDefaultsPreferences : Preferences {
         get() = defaults.boolForKey(NOTIFICATIONS_CARD_HIDDEN)
         set(value) = defaults.setBool(value, NOTIFICATIONS_CARD_HIDDEN)
 
+    override var deviceId: String?
+        get() = defaults.stringForKey(DEVICE_ID)
+        set(value) = if (value == null) defaults.removeObjectForKey(DEVICE_ID) else defaults.setObject(value, DEVICE_ID)
+
+    override var pushRegisteredFor: String?
+        get() = defaults.stringForKey(PUSH_REGISTERED_FOR)
+        set(value) = if (value == null) defaults.removeObjectForKey(PUSH_REGISTERED_FOR) else defaults.setObject(value, PUSH_REGISTERED_FOR)
+
+    override var pushRegisteredAtMs: Long
+        get() = defaults.integerForKey(PUSH_REGISTERED_AT_MS)
+        set(value) = defaults.setInteger(value, PUSH_REGISTERED_AT_MS)
+
     private companion object {
         const val EMAIL = "whsp.email"
         const val THEME = "whsp.theme"
         const val NOTIFICATIONS_ASKED = "whsp.notifications_asked"
         const val NOTIFICATIONS_CARD_HIDDEN = "whsp.notifications_card_hidden"
+        const val DEVICE_ID = "whsp.device_id"
+        const val PUSH_REGISTERED_FOR = "whsp.push_registered_for"
+        const val PUSH_REGISTERED_AT_MS = "whsp.push_registered_at_ms"
     }
 }

@@ -175,14 +175,23 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   states open it. No pull to refresh: the socket replays everything missed each time the app comes back.
 - **A5** Send and topics: the send screen, topics with add, rename, mute (which also updates S2's `muted_topic_ids`), delete and the
   publish-key snippet.
-- **A6** Push: FCM registration (S2), the wake-up handler running S1 and posting notifications by priority channel, a tap
-  opening the message. The permission part is done: the inbox asks the system the first time it opens after sign-in (Android 13
-  and later; iOS too), through Calf's permissions (`ui/inbox/NotificationPrompt.kt`, chosen over moko-permissions, which has had
-  no release since 2025). After a refusal a card on the inbox says what notifications are for and that the server never reads
-  them, asking again while the system still will and then opening the system's settings for the app; "Not now" hides it for
-  good, and Settings' notifications row stays the way back.
+- **A6** is done: push (decision 2) through FCM. The build reads Firebase's settings from the project's `google-services.json`
+  outside the repository (README), so the app builds without it, with no wake-ups. A token is made only once someone signs in
+  (auto-init is off), and `data/PushRegistrar.kt` registers the device (S2) after signing in, on each new token, when the vault's
+  muted topics change and on starting at most once a day, with the phone's model as its name; signing out deletes the token (the
+  server drops the device with the session). A wake-up (`WhspMessagingService`, `data/PushWake.kt`) runs S1 with the session the
+  keystore holds, opens what's new and posts a notification for each new unread message of an unmuted topic, unless the app is
+  showing; a topic made elsewhere fetches the vault first. One channel per priority, shared by the platforms
+  (`data/MessageChannel.kt`, named in the strings); Android maps each to a system channel (max and high may pop up, default sounds,
+  low is silent, min sits folded); reading or deleting a message takes its notification down, and a
+  tap opens it. The permission is asked for on the inbox the first time it opens after sign-in (Android 13 and later; iOS too),
+  through Calf's permissions (`ui/inbox/NotificationPrompt.kt`, chosen over moko-permissions, which has had no release since
+  2025). After a refusal a card on the inbox says what notifications are for and that the server never reads them, asking again
+  while the system still will and then opening the system's settings for the app; "Not now" hides it for good, and Settings'
+  notifications row stays the way back. The manifest removes `AD_ID`, whatever a library asks for. FCM's registration tokens are
+  deprecated for installation ids, which the server doesn't take yet (PLAN.md R9).
 - **A7** is done: Settings as ordinary rows (`navigation/SettingRow.kt`): the Server row (the server's host, opening a "coming
-  soon" sheet), notifications (on or off, opening the system's settings for the app until A6 adds the channels), the theme
+  soon" sheet), notifications (on or off, opening the system's settings for the app, where A6's channels are), the theme
   (System, Light, Dark, kept in the app's preferences), Lock, Sign out and **Delete account** (the password again, then
   `DELETE /v1/account` as the web's Account page does, ending at sign-in saying so; Google Play and the App Store both require
   deletion started inside the app); About with name, version, build ID (the git commit; the build number with R-A3) and the
