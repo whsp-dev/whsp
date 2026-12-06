@@ -49,6 +49,7 @@ private val localeCases: List<Pair<String, List<String>>> = listOf(
     "uk" to fullScreens,
     "ja" to fullScreens,
     "ko" to fullScreens,
+    "b+zh+Hans" to fullScreens,
 )
 
 /**

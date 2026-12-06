@@ -19,6 +19,7 @@
 		<string>uk</string>
 		<string>ja</string>
 		<string>ko</string>
+		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>whsp</string>

@@ -1,0 +1,3 @@
+/* What the system shows for a push when the Notification Service Extension can't put the message in its place: the push's
+   loc-key (docs/PROTOCOL.md §4, Push), which the system looks up in the app's bundle. */
+"push_placeholder" = "新消息";
