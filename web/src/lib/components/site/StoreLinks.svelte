@@ -1,24 +1,21 @@
 <script lang="ts">
 	import { m } from '$lib/paraglide/messages';
-	import { PLAY_STORE } from '$lib/site/project';
+	import { APP_STORE, PLAY_STORE } from '$lib/site/project';
 	import StoreMark from './StoreMark.svelte';
-	import Tag from './Tag.svelte';
 
-	// Where the phone apps are: the Android app's link to Google Play, and the App Store, marked coming soon until the iPhone app is
-	// out. Each with its store's mark. [class] adds to the row.
-	let { class: className }: { class?: string } = $props();
+	// Where the phone apps are: the Android app's link to Google Play and the iPhone and iPad app's to the App Store, each with its
+	// store's mark. [short] names the stores alone, for a narrow place. [class] adds to the row.
+	let { short = false, class: className }: { short?: boolean; class?: string } = $props();
 </script>
 
-<ul class={['flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-sm', className]}>
+{#snippet store(href: string, mark: 'play' | 'appstore', label: string)}
 	<li>
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- PLAY_STORE is an outside URL, which resolve() doesn't apply to. -->
-		<a class="inline-flex items-center gap-[0.5em] link-quiet" href={PLAY_STORE}>
-			<StoreMark store="play" />{m.site_store_play()}
-		</a>
-		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- A store is an outside URL, which resolve() doesn't apply to. -->
+		<a class="inline-flex items-center gap-[0.5em] link-quiet" {href}><StoreMark store={mark} />{label}</a>
 	</li>
-	<li class="inline-flex items-center gap-[0.5em] text-fg-muted">
-		<StoreMark store="appstore" />{m.site_store_appstore()}
-		<Tag tone="planned">{m.site_store_soon()}</Tag>
-	</li>
+{/snippet}
+
+<ul class={['flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-sm', className]}>
+	{@render store(PLAY_STORE, 'play', short ? m.site_store_play_short() : m.site_store_play())}
+	{@render store(APP_STORE, 'appstore', short ? m.site_store_appstore_short() : m.site_store_appstore())}
 </ul>

@@ -129,11 +129,6 @@ whsp pub "backup finished"`;
 	<ParaglideMessage message={m.site_start_windows_notice} inputs={{}} {lead} />
 {/snippet}
 
-{#snippet phoneApps()}
-	<ParaglideMessage message={m.site_start_phone_notice} inputs={{}} {lead} />
-	<StoreLinks class="mt-3" />
-{/snippet}
-
 <Section id="start" title={m.site_start_title()} intro={m.site_start_intro()}>
 	<p class="mb-3 text-xs text-fg-muted" data-testid="detected-platform">
 		{#if detected === null}
@@ -230,9 +225,20 @@ whsp pub "backup finished"`;
 		</Tabs.Content>
 
 		<Tabs.Content value="phone" class="p-4 sm:p-5">
-			{@render notice(phoneApps)}
 			<ol class="grid list-none gap-5 [counter-reset:step]">
-				{@render account()}
+				{#snippet app()}
+					<p class="font-sans text-sm leading-relaxed text-fg-muted">
+						{m.site_start_app_text()}
+					</p>
+					<StoreLinks class="mt-2" />
+				{/snippet}
+				{@render step(m.site_start_step_app(), app)}
+				{#snippet phoneAccount()}
+					<p class="font-sans text-sm leading-relaxed text-fg-muted">
+						{m.site_start_account_phone_text()}
+					</p>
+				{/snippet}
+				{@render step(m.site_start_step_account(), phoneAccount)}
 				{#snippet machines()}
 					<p class="font-sans text-sm leading-relaxed text-fg-muted">
 						{m.site_start_machines_text()}

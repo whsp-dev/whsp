@@ -10,7 +10,7 @@
 
 <p>
 	This policy covers the hosted whsp service: the website at whsp.dev, the web app at whsp.dev/app, the whsp apps for
-	Android and, once it’s out, iPhone, and the relay behind them. The controller of your personal data is {legal.operator}.
+	Android, iPhone and iPad, and the relay behind them. The controller of your personal data is {legal.operator}.
 	Contact:
 	<a class="link-quiet" href={mail}>{legal.contact}</a>.
 </p>
@@ -208,9 +208,9 @@
 		The app then fetches your messages from whsp.dev and decrypts them on the phone.
 	</li>
 	<li>
-		<strong>iPhone: Apple Push Notification service</strong>, once the iPhone app is out. Each push holds the newest
-		message, still encrypted for its topic, inside a layer encrypted for your phone alone and padded to one size, with
-		placeholder text the phone replaces. Apple can’t read the message.
+		<strong>iPhone and iPad: Apple Push Notification service.</strong> Each push holds the newest message, still encrypted
+		for its topic, inside a layer encrypted for your device alone and padded to one size, with placeholder text the device
+		replaces. Apple can’t read the message.
 	</li>
 	<li>
 		<strong>Browsers: the browser’s own push service</strong> (Google’s for Chrome, Mozilla’s for Firefox, Apple’s for Safari,

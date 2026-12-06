@@ -119,7 +119,7 @@ Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
   tall, 0.1em below the baseline, `gap` after a heading), `Logo` (the mark, a `w` drawn as a fading sound wave, and the name; master files in `design/logo/`), `PageHeading`, `ThemeToggle`,
   `CopyButton`, `KeyField`, `Panel` (a hairline frame with a dashed label strip; `active` lights the top rule, `footer` adds a
   strip below), the `ui/tabs` underline tabs, and the site's `Section` (a landing band: the app's width, a heading sized like
-  `PageHeading`), `Tag` (a status label sized like the app's chips: works today, coming soon, planned; never a date) and
+  `PageHeading`), `Tag` (a status label sized like the app's chips: available, coming soon, planned, or a kind such as CLI; never a date) and
   `CodeBlock` (commands after a `$` prompt in a `KeyField` box, copied without it); the inbox's `Notice` (an alert's frame and tone, under `FormAlert` too), `EmptyState`, `LiveStatus`,
   `FilterSelect` and `LoadOlder` (the end of a paged list).
 - The landing and the app share the header (logo, uppercase section links, outline buttons, the theme switch last), the

@@ -209,7 +209,7 @@ From the copy the web ships (`web/messages/en-GB.json`, ready for translation li
   "added 4 Dec 2026 · muted".
 - **Typography:** curly quotes and apostrophes (’ “ ”), a real ellipsis (…), and `whsp` always lower case.
 - **Empty states teach**: they say where things come from and give the command to try (`whsp pub alerts "backup finished"`).
-- **A tag is a status, never a date**: "works today", "coming soon", "planned".
+- **A tag is a status, never a date**: "available", "coming soon", "planned".
 
 ## Components
 

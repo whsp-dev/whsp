@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
 
-	// A status label, sized like the app's chips: `now` (works today) in phosphor, `planned` (not built yet) on a dashed border,
+	// A status label, sized like the app's chips: `now` (here now: available, or what kind of thing it is) in phosphor, `planned` (not built yet) on a dashed border,
 	// `plain` for the rest.
 	let {
 		tone = 'plain',

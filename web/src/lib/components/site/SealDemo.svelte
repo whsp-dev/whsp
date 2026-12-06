@@ -11,7 +11,6 @@
 	import { m } from '$lib/paraglide/messages';
 	import { cropParts, envelopeParts, revealParts, type EnvelopePart, type EnvelopePartKind } from '$lib/site/envelope';
 	import { cn } from '$lib/utils';
-	import Tag from './Tag.svelte';
 
 	// The hero: a message typed on "your machine" is sealed for real with $lib/crypto (a fresh topic key per topic per visit, the
 	// PROTOCOL.md §2 envelope), the relay pane shows only what the relay would get, and "your devices" opens it with the secret key.
@@ -400,14 +399,8 @@
 			</ul>
 			{#snippet footer()}
 				<p class="px-4 py-2 text-xs leading-relaxed text-fg-muted">
-					<ParaglideMessage message={m.site_demo_devices_today} inputs={{ command: 'whsp sub' }}>
-						{#snippet tag({ children }: Markup)}<Tag tone="now">{@render children?.()}</Tag>{/snippet}
+					<ParaglideMessage message={m.site_demo_devices_kinds} inputs={{ command: 'whsp sub' }}>
 						{#snippet code({ children }: Markup)}<code>{@render children?.()}</code>{/snippet}
-					</ParaglideMessage><br />
-					<ParaglideMessage message={m.site_demo_devices_soon} inputs={{}}>
-						{#snippet tag({ children }: Markup)}<Tag tone="planned">
-								{@render children?.()}
-							</Tag>{/snippet}
 					</ParaglideMessage>
 				</p>
 			{/snippet}

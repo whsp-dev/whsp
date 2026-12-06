@@ -28,7 +28,7 @@ for (const theme of ['Dark', 'Light'] as const) {
 
 	test(`every get started tab has no axe violations in the ${theme.toLowerCase()} theme`, async ({ page }) => {
 		await landing(page, theme);
-		for (const name of ['macOS', 'Linux', 'Windows', 'Phone']) {
+		for (const name of ['macOS', 'Linux', 'Windows', 'Mobile']) {
 			await page.getByRole('tab', { name }).click();
 			await expect(page.getByRole('tabpanel', { name })).toBeVisible();
 			await page.waitForFunction(() => document.getAnimations().length === 0);

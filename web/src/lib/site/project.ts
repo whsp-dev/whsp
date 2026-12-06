@@ -13,3 +13,5 @@ export const RELEASE_FILES = `${RELEASES}/download/v${VERSION}`;
 export const BREW_INSTALL = 'brew install whsp-dev/whsp/whsp';
 /** The Android app on Google Play. */
 export const PLAY_STORE = 'https://play.google.com/store/apps/details?id=dev.whsp.app';
+/** The iPhone and iPad app on the App Store. */
+export const APP_STORE = 'https://apps.apple.com/app/id6843646378';

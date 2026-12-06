@@ -15,12 +15,13 @@
 	import Section from '$lib/components/site/Section.svelte';
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
+	import StoreLinks from '$lib/components/site/StoreLinks.svelte';
 	import Tag from '$lib/components/site/Tag.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { m } from '$lib/paraglide/messages';
 	import type { Platform } from '$lib/site/platform';
 	import { FREE, PRO, formatCount, formatEuros, type Plan } from '$lib/site/plans';
-	import { LICENCE, LICENCE_URL, PLAY_STORE, REPO } from '$lib/site/project';
+	import { LICENCE, LICENCE_URL, REPO } from '$lib/site/project';
 
 	// whsp.dev (PLAN.md W3), after design/landing/IDEAS.md: what whsp does, proved by the hero sealing a real message, then where
 	// it runs, how to start on this machine, the keys, the plans, and the source. No comparison with other services (IDEAS.md, decision 6).
@@ -57,19 +58,17 @@ whsp login --server https://whsp.example.com`;
 		{@render children?.()}
 	</code>{/snippet}
 
-<!-- A card of Where it runs: a status tag, a title and a line of text (a message, or a snippet when it holds a command). -->
-{#snippet runCard(status: string, now: boolean, title: string, text: string | Snippet)}
+<!-- A card of Where it runs: a tag for what kind of thing it is, a title and a line of text (a message, or a snippet when it holds a command). -->
+{#snippet runCard(kind: string, title: string, text: string | Snippet, more?: Snippet)}
 	<li
-		class={[
-			'flex flex-col gap-2 border-hairline p-4 not-last:border-b sm:p-5 sm:not-last:border-b-0 sm:odd:border-r sm:nth-[-n+2]:border-b lg:not-last:border-r lg:nth-[-n+2]:border-b-0',
-			now ? 'bg-surface' : 'border-dashed'
-		]}
+		class="flex flex-col gap-2 border-hairline bg-surface p-4 not-last:border-b sm:p-5 sm:not-last:border-b-0 sm:odd:border-r sm:nth-[-n+2]:border-b lg:not-last:border-r lg:nth-[-n+2]:border-b-0"
 	>
-		<span><Tag tone={now ? 'now' : 'planned'}>{status}</Tag></span>
+		<span><Tag tone="now">{kind}</Tag></span>
 		<h3 class="text-base font-semibold">{title}</h3>
 		<p class={cardText}>
 			{#if typeof text === 'string'}{text}{:else}{@render text()}{/if}
 		</p>
+		{@render more?.()}
 	</li>
 {/snippet}
 
@@ -195,15 +194,9 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 
 		<Section id="runs" title={m.site_runs_title()} intro={m.site_runs_intro()}>
 			<ul class="grid border border-hairline sm:grid-cols-2 lg:grid-cols-4">
-				{@render runCard(m.site_runs_status_today(), true, m.site_runs_web_title(), m.site_runs_web_text())}
-				{#snippet serverText()}
-					<ParaglideMessage
-						message={m.site_runs_server_text}
-						inputs={{ command: 'whsp pub', bridge: 'whsp bridge' }}
-						{code}
-					/>
-				{/snippet}
-				{@render runCard(m.site_runs_status_cli(), true, m.site_runs_server_title(), serverText)}
+				{#snippet stores()}<StoreLinks short class="mt-1" />{/snippet}
+				{@render runCard(m.site_runs_kind_app(), m.site_runs_phone_title(), m.site_runs_phone_text(), stores)}
+				{@render runCard(m.site_runs_kind_browser(), m.site_runs_web_title(), m.site_runs_web_text())}
 				{#snippet desktopText()}
 					<ParaglideMessage
 						message={m.site_runs_desktop_text}
@@ -211,17 +204,15 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 						{code}
 					/>
 				{/snippet}
-				{@render runCard(m.site_runs_status_cli(), true, m.site_runs_desktop_title(), desktopText)}
-				{#snippet phoneText()}
-					<ParaglideMessage message={m.site_runs_phone_text} inputs={{}}>
-						<!-- eslint-disable svelte/no-navigation-without-resolve -- Google Play is an outside URL, which resolve() doesn't apply to. -->
-						{#snippet link({ children }: Markup)}<a class="link-quiet" href={PLAY_STORE}>
-								{@render children?.()}
-							</a>{/snippet}
-						<!-- eslint-enable svelte/no-navigation-without-resolve -->
-					</ParaglideMessage>
+				{@render runCard(m.site_runs_kind_cli(), m.site_runs_desktop_title(), desktopText)}
+				{#snippet serverText()}
+					<ParaglideMessage
+						message={m.site_runs_server_text}
+						inputs={{ command: 'whsp pub', bridge: 'whsp bridge' }}
+						{code}
+					/>
 				{/snippet}
-				{@render runCard(m.site_runs_status_today(), true, m.site_runs_phone_title(), phoneText)}
+				{@render runCard(m.site_runs_kind_cli(), m.site_runs_server_title(), serverText)}
 			</ul>
 		</Section>
 
@@ -246,7 +237,7 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 				{/snippet}
 				{#snippet freeText()}{m.site_plans_free_text({ domain: 'whsp.dev' })}{/snippet}
 				{@render planCard(
-					m.site_plans_status_today(),
+					m.site_plans_status_available(),
 					true,
 					m.site_plans_free_title(),
 					freePrice,
@@ -271,7 +262,7 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 				{/snippet}
 				{#snippet selfLink()}<a class="link-quiet" href="#source">{m.site_plans_self_link()}</a>{/snippet}
 				{@render planCard(
-					m.site_plans_status_today(),
+					m.site_plans_status_available(),
 					true,
 					m.site_plans_self_title(),
 					selfPrice,

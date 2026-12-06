@@ -93,10 +93,10 @@ test.describe('get started on windows', () => {
 test.describe('get started on a phone', () => {
 	test.use({ userAgent: ANDROID });
 
-	test('opens on the phone tab and points to the web app', async ({ page }) => {
+	test('opens on the phone tab and points to the apps', async ({ page }) => {
 		await page.goto('/');
-		await expect(page.getByRole('tab', { name: 'Phone' })).toHaveAttribute('aria-selected', 'true');
-		await expect(page.getByRole('tabpanel', { name: 'Phone' })).toContainText('The Android app is on Google Play.');
+		await expect(page.getByRole('tab', { name: 'Mobile' })).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByRole('tabpanel', { name: 'Mobile' })).toContainText('Install the app');
 		await expect(page.getByRole('link', { name: 'How to start' })).toBeVisible();
 	});
 });
@@ -108,7 +108,7 @@ test.describe('on a 375 px phone', () => {
 		await open(page);
 		const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 		expect(await overflow()).toBeLessThanOrEqual(0);
-		for (const name of ['macOS', 'Linux', 'Windows', 'Phone']) {
+		for (const name of ['macOS', 'Linux', 'Windows', 'Mobile']) {
 			await page.getByRole('tab', { name }).click();
 			expect(await overflow(), name).toBeLessThanOrEqual(0);
 		}
@@ -163,11 +163,11 @@ test.describe('from the keyboard', () => {
 		await expect(page.getByTestId('detected-platform')).toHaveText('Showing instructions for Windows.');
 
 		await page.keyboard.press('End');
-		await expect(page.getByRole('tab', { name: 'Phone' })).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByRole('tab', { name: 'Mobile' })).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('ArrowRight');
 		await expect(page.getByRole('tab', { name: 'macOS' })).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('ArrowLeft');
-		await expect(page.getByRole('tab', { name: 'Phone' })).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByRole('tab', { name: 'Mobile' })).toHaveAttribute('aria-selected', 'true');
 		await page.keyboard.press('Home');
 		const mac = page.getByRole('tab', { name: 'macOS' });
 		await expect(mac).toBeFocused();
