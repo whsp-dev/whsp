@@ -1,24 +1,86 @@
 import type { Snippet } from 'svelte';
-import { baseLocale, getLocale, type Locale } from '$lib/paraglide/runtime';
+import { baseLocale, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
 
-// What the messages in messages/<locale>.json don't cover: which locale formats dates, and which document a page shows.
+// What the messages in messages/<locale>.json don't cover: which locale formats dates, how browser languages map to
+// supported locales, and which document a page shows.
+
+interface ParsedLocale {
+	tag: string;
+	raw: Intl.Locale;
+	max: Intl.Locale;
+}
+
+function parseLocale(tag: string): ParsedLocale | null {
+	const trimmed = tag.trim();
+	if (!trimmed) return null;
+	try {
+		const raw = new Intl.Locale(trimmed);
+		if (raw.language === 'und') return null;
+		return { tag: trimmed, raw, max: raw.maximize() };
+	} catch {
+		return null;
+	}
+}
+
+function matchesLanguage(candidate: ParsedLocale, target: ParsedLocale): boolean {
+	if (candidate.max.language !== target.max.language) return false;
+	const scriptSensitive =
+		candidate.raw.script !== undefined || target.raw.script !== undefined || candidate.max.language === 'zh';
+	return !scriptSensitive || candidate.max.script === target.max.script;
+}
+
+/**
+ * Picks the best matching locale from [available] for a prioritised list of BCP 47 tags [requested], falling back to
+ * [fallback] when nothing matches. Compares maximized scripts when a candidate or requested tag specifies one, or for
+ * Chinese (`zh`), so `zh-CN`/`zh-SG` match `zh-Hans` while `zh-TW`/`zh-HK` fall through instead of getting Simplified.
+ */
+export function negotiateLocale(requested: readonly string[]): Locale;
+export function negotiateLocale<T extends string, F extends string = Locale>(
+	requested: readonly string[],
+	available: readonly T[],
+	fallback?: F
+): T | F;
+export function negotiateLocale(
+	requested: readonly string[],
+	available: readonly string[] = locales,
+	fallback: string = baseLocale
+): string {
+	const candidates: { original: string; parsed: ParsedLocale }[] = [];
+	for (const tag of available) {
+		const parsed = parseLocale(tag);
+		if (parsed) candidates.push({ original: tag, parsed });
+	}
+
+	for (const rawTag of requested) {
+		const parsed = parseLocale(rawTag);
+		if (!parsed) continue;
+		const lower = parsed.tag.toLowerCase();
+		const exact = candidates.find((candidate) => candidate.original.toLowerCase() === lower);
+		if (exact) return exact.original;
+		const match = candidates.find((candidate) => matchesLanguage(candidate.parsed, parsed));
+		if (match) return match.original;
+	}
+	return fallback;
+}
 
 /**
  * The locale dates and times are written in: the browser's own variant of the page's language when it has one (an en-US
- * browser reading the en-GB page gets "Dec 5"), else the page's. A date in another language than the words around it is
- * never right.
+ * browser reading the en-GB page gets "Dec 5"), else the page's. A date in another language (or another Chinese script)
+ * than the words around it is never right.
  */
-export function dateLocale(languages: readonly string[] = browserLanguages()): string {
-	const page = getLocale();
-	return languages.find((tag) => language(tag) === language(page)) ?? page;
+export function dateLocale(languages: readonly string[] = browserLanguages(), page: string = getLocale()): string {
+	const target = parseLocale(page);
+	if (!target) return page;
+	return (
+		languages.find((tag) => {
+			const parsed = parseLocale(tag);
+			return parsed !== null && matchesLanguage(target, parsed);
+		}) ?? page
+	);
 }
 
 function browserLanguages(): readonly string[] {
 	return typeof navigator === 'undefined' ? [] : navigator.languages;
-}
-
-function language(tag: string): string {
-	return (tag.split('-')[0] ?? tag).toLowerCase();
 }
 
 /** A long text kept whole per locale (a legal page), not as messages: one in the base locale, others as they're translated. */
