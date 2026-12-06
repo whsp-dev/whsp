@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import dev.whsp.core.PushCrypto
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WebPushPayload
@@ -134,6 +135,18 @@ class ApnsSenderTest {
         // A collapse id would replace a notification already showing on the phone.
         assertFalse("apns-collapse-id" in request.headers)
         assertTrue(request.headers.getValue(HttpHeaders.Authorization).startsWith("bearer "))
+    }
+
+    @Test
+    fun `the phone's own code opens what the sender sealed for the keys it registered`() = runBlocking {
+        // The app's side of the contract (core's PushCrypto, which the notification extension runs), not this file's stand-in.
+        val keys = PushCrypto.generateKeys()
+        val apple = FakeApple()
+        val target = PushTarget("iphone-0001", "0123456789abcdef".repeat(4), emptySet(), "ios", keys.registered, "development")
+        assertEquals(PushResult.Sent, apple.sender.send(target, WakeUp(5, 3_600, count = 2, newest = message())))
+
+        val opened = PushCrypto.decrypt(base64Url.decode(blobOf(apple.requests.single().body)), keys).decodeToString()
+        assertEquals(WebPushPayload(2, "topic-1", message().copy(seq = null)), whspJson.decodeFromString(WebPushPayload.serializer(), opened))
     }
 
     @Test
