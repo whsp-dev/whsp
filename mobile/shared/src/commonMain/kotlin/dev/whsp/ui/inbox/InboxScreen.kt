@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -186,10 +187,18 @@ private fun LazyListScope.messages(
     }
     item(key = FILTERS) { Filters(uiState, onFilter) }
     item(key = COUNT) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.one),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             val count = uiState.count.toString() + if (uiState.more && !uiState.searching) MORE else ""
-            ListHeading(stringResource(Res.string.inbox_list_heading), count = count)
-            Spacer(Modifier.weight(1f))
+            ListHeading(
+                stringResource(Res.string.inbox_list_heading),
+                Modifier.padding(end = WhspTheme.spacing.three),
+                count = count,
+            )
             LiveStatus(uiState.live)
         }
     }

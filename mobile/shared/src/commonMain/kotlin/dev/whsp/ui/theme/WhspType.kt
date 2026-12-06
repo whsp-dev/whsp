@@ -3,6 +3,7 @@ package dev.whsp.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 
@@ -52,7 +53,11 @@ class WhspType internal constructor(val fonts: WhspFonts) {
 
     /** A page's heading (`PageHeading`: `text-2xl font-semibold tracking-tight`, the phone's size). */
     val heading: TextStyle =
-        style(fonts.mono, WhspTextScale.xl2).copy(fontWeight = WhspFontWeight.semibold, letterSpacing = WhspTracking.tight)
+        style(fonts.mono, WhspTextScale.xl2).copy(
+            fontWeight = WhspFontWeight.semibold,
+            letterSpacing = WhspTracking.tight,
+            hyphens = Hyphens.Auto,
+        )
 
     /** A card's name (`text-base font-semibold`). */
     val title: TextStyle = style(fonts.mono, WhspTextScale.base).copy(fontWeight = WhspFontWeight.semibold)

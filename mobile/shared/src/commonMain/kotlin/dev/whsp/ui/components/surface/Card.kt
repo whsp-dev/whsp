@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.dashedBottom
 import dev.whsp.ui.components.modifier.dashedTop
@@ -48,19 +47,25 @@ fun Card(
                 topWidth = WhspGeometry.accentWidth,
             ).background(colors.bgSurface),
     ) {
-        Row(
+        FlowRow(
             modifier =
             Modifier
                 .fillMaxWidth()
                 .dashedBottom(colors.border)
                 .padding(horizontal = spacing.four, vertical = spacing.two)
                 .then(if (labelled) Modifier.semantics { heading() } else Modifier.clearAndSetSemantics { }),
-            horizontalArrangement = Arrangement.spacedBy(spacing.three),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(spacing.one),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, style = WhspTheme.type.caption, color = colors.fgMuted, singleLine = true)
+            Text(
+                label,
+                style = WhspTheme.type.caption,
+                color = colors.fgMuted,
+                modifier = if (meta != null) Modifier.padding(end = spacing.three) else Modifier,
+            )
             if (meta != null) {
-                Text(meta, style = WhspTheme.type.caption, color = colors.fgMuted, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+                Text(meta, style = WhspTheme.type.caption, color = colors.fgMuted)
             }
         }
         Column(Modifier.fillMaxWidth().then(if (padded) Modifier.padding(spacing.four) else Modifier), content = content)

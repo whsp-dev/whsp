@@ -83,7 +83,6 @@ fun LiveStatus(state: LiveState, modifier: Modifier = Modifier) {
             ),
             style = WhspTheme.type.caption,
             color = colors.fgMuted,
-            singleLine = true,
         )
     }
 }

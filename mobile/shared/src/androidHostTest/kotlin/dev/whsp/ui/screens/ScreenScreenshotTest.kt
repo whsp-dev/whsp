@@ -45,24 +45,24 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.TimeZone
 
-private const val EMAIL = "alice@example.com"
-private const val RECOVERY_KEY = "whsp_rec_Hs4mmCQkMVSrKLokmdetwfXz0_DUhw6SCwQPFeNm2k0"
+internal const val SAMPLE_EMAIL = "alice@example.com"
+internal const val SAMPLE_RECOVERY_KEY = "whsp_rec_Hs4mmCQkMVSrKLokmdetwfXz0_DUhw6SCwQPFeNm2k0"
 
 /** Each screen in each state worth seeing, by name: what [ScreenScreenshotTest] pins. */
 private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "sign-in" to { SignIn(SignInUiState()) },
     "sign-in-refused" to { SignIn(SignInUiState(error = UiMessage(Res.string.error_invalid_credentials))) },
     "sign-in-deriving" to { SignIn(SignInUiState(step = SignInStep.DerivingKeys)) },
-    "unlock-expired" to { SignIn(SignInUiState(lockedEmail = EMAIL, expired = true)) },
+    "unlock-expired" to { SignIn(SignInUiState(lockedEmail = SAMPLE_EMAIL, expired = true)) },
     "sign-in-deleted" to { SignIn(SignInUiState(deleted = true)) },
     "sign-up" to { SignUp(SignUpUiState.Ready()) },
     "sign-up-checking" to { SignUp(SignUpUiState.Ready(step = SignInStep.Checking)) },
     "sign-up-loading" to { SignUp(SignUpUiState.Loading) },
     "sign-up-unreachable" to { SignUp(SignUpUiState.Error(UiMessage(Res.string.error_unreachable))) },
     "sign-up-closed" to { SignUp(SignUpUiState.Closed) },
-    "recovery-key" to { Recovery(RecoveryKeyUiState(EMAIL, RECOVERY_KEY)) },
+    "recovery-key" to { Recovery(RecoveryKeyUiState(SAMPLE_EMAIL, SAMPLE_RECOVERY_KEY)) },
     "recovery-key-wrong" to {
-        Recovery(RecoveryKeyUiState(EMAIL, RECOVERY_KEY, UiMessage(Res.string.recovery_confirm_wrong, listOf(CONFIRM_CHARS.toString()))))
+        Recovery(RecoveryKeyUiState(SAMPLE_EMAIL, SAMPLE_RECOVERY_KEY, UiMessage(Res.string.recovery_confirm_wrong, listOf(CONFIRM_CHARS.toString()))))
     },
     "inbox" to { Inbox(inboxList) },
     "inbox-empty" to { Inbox(inboxEmpty) },
@@ -75,19 +75,19 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "message-untitled" to { Message(messageUntitled) },
     "message-deleting" to { Message(messageDeleting) },
     "message-refused" to { Message(messageRefused) },
-    "settings" to { Settings(SettingsUiState(EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
-    "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", LIBRARIES)) },
+    "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
+    "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
     "about-reading" to { About(AboutUiState("0.1.0", "b1f5c85a0e")) },
     "licence" to { LicencePage(LicenceUiState(unstyled, listOf(LicenceText("MIT", MIT_NOTICE)))) },
     "licence-notice" to { LicencePage(LicenceUiState(stdlib, listOf(LicenceText(null, KOTLIN_NOTICE), LicenceText(apache.name, APACHE_START)))) },
     "licence-own" to { LicencePage(LicenceUiState(whsp, listOf(LicenceText(POLYFORM, OWN_START)))) },
     "licence-linked" to { LicencePage(LicenceUiState(playServices, emptyList(), playServices.licences)) },
-    "delete-account" to { DeleteAccount(DeleteAccountUiState(EMAIL)) },
-    "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
+    "delete-account" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL)) },
+    "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
 )
 
 private val apache = Licence("The Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0.txt")
-private val LIBRARIES = listOf(
+internal val SAMPLE_LIBRARIES = listOf(
     ThirdPartyLibrary("androidx.activity:activity", "Activity", "1.13.0", listOf(apache)),
     ThirdPartyLibrary("io.insert-koin:koin-core", "Koin", "4.2.2", listOf(apache)),
     ThirdPartyLibrary("io.ktor:ktor-client-core", "Ktor client", "3.6.2", listOf(apache)),
@@ -128,7 +128,7 @@ private const val APACHE_START =
         "defined by Sections 1 through 9 of this document."
 
 @Composable
-private fun Settings(state: SettingsUiState) = SettingsScreen(
+internal fun Settings(state: SettingsUiState) = SettingsScreen(
     state,
     notificationsOn = true,
     onBack = {},
@@ -141,22 +141,22 @@ private fun Settings(state: SettingsUiState) = SettingsScreen(
 )
 
 @Composable
-private fun About(state: AboutUiState) = AboutScreen(state, onBack = {}, onLibrary = {})
+internal fun About(state: AboutUiState) = AboutScreen(state, onBack = {}, onLibrary = {})
 
 @Composable
-private fun LicencePage(state: LicenceUiState) = LicenceScreen(state, onBack = {}, onLink = {})
+internal fun LicencePage(state: LicenceUiState) = LicenceScreen(state, onBack = {}, onLink = {})
 
 @Composable
-private fun DeleteAccount(state: DeleteAccountUiState) = DeleteAccountScreen(state, onBack = {}, onDelete = {}, onReadMore = {})
+internal fun DeleteAccount(state: DeleteAccountUiState) = DeleteAccountScreen(state, onBack = {}, onDelete = {}, onReadMore = {})
 
 @Composable
-private fun SignIn(state: SignInUiState) = SignInScreen(state, onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {})
+internal fun SignIn(state: SignInUiState) = SignInScreen(state, onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {})
 
 @Composable
-private fun SignUp(state: SignUpUiState) = SignUpScreen(state, onSubmit = { _, _ -> }, onHumanCheck = {}, onRetry = {}, onSignIn = {})
+internal fun SignUp(state: SignUpUiState) = SignUpScreen(state, onSubmit = { _, _ -> }, onHumanCheck = {}, onRetry = {}, onSignIn = {})
 
 @Composable
-private fun Recovery(state: RecoveryKeyUiState) = RecoveryKeyScreen(state, onConfirm = {})
+internal fun Recovery(state: RecoveryKeyUiState) = RecoveryKeyScreen(state, onConfirm = {})
 
 /**
  * Pins every screen in both themes against src/androidHostTest/screenshots/screens (as CatalogueScreenshotTest pins the
