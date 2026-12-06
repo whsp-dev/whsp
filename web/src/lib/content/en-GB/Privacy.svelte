@@ -9,8 +9,9 @@
 </script>
 
 <p>
-	This policy covers the hosted whsp service: the website at whsp.dev, the web app at whsp.dev/app and the relay behind
-	them. The controller of your personal data is {legal.operator}. Contact:
+	This policy covers the hosted whsp service: the website at whsp.dev, the web app at whsp.dev/app, the whsp apps for
+	Android and, once it’s out, iPhone, and the relay behind them. The controller of your personal data is {legal.operator}.
+	Contact:
 	<a class="link-quiet" href={mail}>{legal.contact}</a>.
 </p>
 <p>
@@ -88,6 +89,15 @@
 				<td>Until you sign out, use your recovery key or your account is deleted</td>
 			</tr>
 			<tr>
+				<td>Devices that get notifications</td>
+				<td>
+					For each phone, and each browser you turn notifications on in: its push service’s token (for a browser, its
+					subscription address and public keys), its name, which session registered it and when, and which topics it
+					mutes, to wake it when a message arrives.
+				</td>
+				<td>Until that session ends, or 60 days after the device last registered</td>
+			</tr>
+			<tr>
 				<td>Topics</td>
 				<td>
 					Each topic’s ID (a hash of its public key, not its name), which account holds it and when it was added, to
@@ -163,6 +173,10 @@
 		theme. Neither is sent to us, and signing out forgets the email address.
 	</li>
 	<li>
+		<strong>The Android app</strong> keeps its sign-in token and vault key encrypted under a key in the phone’s Keystore,
+		and your messages as the relay sends them, still encrypted. It sends no analytics or crash reports.
+	</li>
+	<li>
 		<strong>The CLI</strong> keeps its sign-in and topic keys on your machine and talks only to the server you point it at.
 		It sends no analytics or crash reports.
 	</li>
@@ -180,6 +194,31 @@
 	Signing up on whsp.dev also runs Cloudflare Turnstile, a check that you are a person. It processes signals from your
 	browser under Cloudflare’s own privacy policy. Nothing else on whsp.dev loads from another site.
 </p>
+
+<h2>Push services</h2>
+<p>
+	To show a notification while whsp is closed, the relay sends a push through the service that reaches your device. That
+	service learns a token for your device, that it got something, when, and how urgent it was (which follows the
+	message’s priority). It never learns what a message says.
+</p>
+<ul>
+	<li>
+		<strong>Android: Google’s Firebase Cloud Messaging.</strong> The app registers with it once you sign in, which gives Google
+		an installation ID for the app, and unregisters when you sign out. Each push says only “sync”: no topic, title or message.
+		The app then fetches your messages from whsp.dev and decrypts them on the phone.
+	</li>
+	<li>
+		<strong>iPhone: Apple Push Notification service</strong>, once the iPhone app is out. Each push holds the newest
+		message, still encrypted for its topic, inside a layer encrypted for your phone alone and padded to one size, with
+		placeholder text the phone replaces. Apple can’t read the message.
+	</li>
+	<li>
+		<strong>Browsers: the browser’s own push service</strong> (Google’s for Chrome, Mozilla’s for Firefox, Apple’s for Safari,
+		Microsoft’s for Edge), only if you turn notifications on in that browser. The push is encrypted for that browser alone
+		and padded to one size, and inside it the message is still encrypted for its topic.
+	</li>
+</ul>
+<p>Each push service handles this under its own privacy policy.</p>
 
 <h2>Backups</h2>
 <p>
@@ -210,17 +249,18 @@
 <ul>
 	<li><strong>Cloudflare:</strong> network delivery, DNS, HTTPS and Turnstile, as above.</li>
 	<li>
+		<strong>Google, Apple, Mozilla and Microsoft:</strong> the push services that wake your phone or browser, as above, only
+		for the devices you use.
+	</li>
+	<li>
 		<strong>GitHub:</strong> if you use the source repository, download a release or open an issue, under GitHub’s own policy.
 		Issues are public.
 	</li>
 </ul>
 <p>
-	Cloudflare and GitHub are in the United States or process data there. Where data leaves the EU, it relies on
-	safeguards such as the EU-US Data Privacy Framework or the European Commission’s standard contractual clauses.
-</p>
-<p>
-	The phone apps, when they come, will wake your phone through Apple’s and Google’s push services, sending only
-	ciphertext. We’ll update this policy before they launch.
+	Cloudflare, GitHub and the push services are in the United States or process data there. Where data leaves the EU, it
+	relies on safeguards such as the EU-US Data Privacy Framework or the European Commission’s standard contractual
+	clauses.
 </p>
 <p>
 	We disclose data to authorities only when the law requires it, and we can only disclose what this page lists: never
