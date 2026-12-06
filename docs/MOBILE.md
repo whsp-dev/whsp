@@ -280,7 +280,10 @@ Considered for the app and agreed, but not in v1.
   `proguard-rules.pro` takes only what the app needs beyond them. A change that adds reflection, a `@Serializable` class looked up
   by name, or a WebView bridge is checked on a release build on a device. Still to do: testers, and sending it for review.
 - **R-A2** The Play data-safety form and a privacy policy page on whsp.dev that say exactly what decisions 2, 3 and 5 say.
-- **R-A3** Versioning shared with the CLI release (`whsp --version` and the app's About agree on the scheme).
+- **R-A3** One version for whsp, shared by the apps and the CLI: `major.minor.patch`, shown in the store and in About. The
+  Android app's first release is **1.0.1**; the CLI's `whsp --version` and the iPhone app take the version current when they
+  ship. Not dates: a date makes a quiet few months look abandoned. Play's version code, a separate counter, goes up with every
+  upload (R-A1). Still to do: the CLI reporting it, and a tag per release.
 - **R-A5** The listing goes up from the command line with fastlane's `supply` (`fastlane/Fastfile`, the same tool as iOS's I5).
   `bundle install` once (into `vendor/bundle`), then `bundle exec fastlane android <lane>` with a UTF-8 locale
   (`LC_ALL=en_GB.UTF-8`): `play_pull` downloads the live listing into `mobile/store/metadata/android/<locale>/` (local, never

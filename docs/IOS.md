@@ -522,8 +522,8 @@ start of the phase; it can take weeks.
 
 **Phase I5: release (3 to 5 days, plus review).** App Store Connect record, privacy labels and manifest, export compliance, the
 DSA trader status, review notes with a demo account, screenshots, TestFlight for a few weeks, then submission. Uploads through the
-Fastlane `release` lane with the team's existing App Store Connect API key (§1, The Xcode project). Release tagged `ios-v1.0.0`
-(decision 9's scheme).
+Fastlane `release` lane with the team's existing App Store Connect API key (§1, The Xcode project). The release carries whsp's
+version current then (`docs/MOBILE.md`, R-A3), not a number of its own.
 
 **Later:** Face ID unlock (§2.5, after Android's and after the extension's question), passkeys with PRF (after P1), universal
 links (with M3), the push relay for self-hosted servers (M4), iPad layouts.
