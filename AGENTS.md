@@ -47,7 +47,8 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
   `ci` `chore`; scopes `core` `client` `server` `cli` `web` `build` `docs`, none when a change spans several. Subject imperative, lower case,
   72 characters at most; a body says why.
 - One logical change per commit, with its tests and docs. Formatting apart from behaviour.
-- `TZ=UTC git commit`. No `Co-Authored-By`, tool trailers or AI attribution anywhere.
+- `TZ=UTC` on every git command that writes commits (`commit`, `rebase`, `cherry-pick`, `merge`, `revert`, `am`): a rebase
+  stamps a new committer date in the local zone. No `Co-Authored-By`, tool trailers or AI attribution anywhere.
 - No personal names, emails, paths, hosts or addresses in files: use stand-ins (`example.com`, `acme`, `192.168.1.20`).
 - Breaking a wire format: `!` after the scope and a `BREAKING CHANGE:` line.
 
