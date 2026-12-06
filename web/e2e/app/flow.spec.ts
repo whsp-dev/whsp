@@ -51,7 +51,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	await addTopic(page, 'alerts');
 	const publishKey = await topic(page, 'alerts').getByTestId('publish-key').innerText();
 	expect(publishKey).toMatch(/^whsp_pub_/);
-	await expect(topic(page, 'alerts')).toContainText(`export WHSP_PUB_KEY=${publishKey}`);
+	await expect(topic(page, 'alerts')).toContainText(`whsp pub --pub ${publishKey} "`);
 
 	await signOut(page);
 	await signIn(page, email, PASSWORD);

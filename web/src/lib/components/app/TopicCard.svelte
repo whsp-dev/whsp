@@ -41,7 +41,8 @@
 	let renameInput = $state<HTMLInputElement | null>(null);
 
 	const message = $derived(m.topic_example_message({ name: topic.name }));
-	const snippet = $derived(`export WHSP_PUB_KEY=${topic.public_key}\nwhsp pub "${message}"`);
+	// One line with the key in it, not an exported variable: a second topic's export would quietly replace the first's.
+	const snippet = $derived(`whsp pub --pub ${topic.public_key} "${message}"`);
 	const secretId = $derived(`secret-${topic.topic_id}`);
 	const tab =
 		'flex items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 text-fg-muted outline-none hover:text-fg focus-visible:ring-1 focus-visible:ring-phosphor focus-visible:ring-inset data-[state=active]:border-phosphor data-[state=active]:text-fg';
@@ -274,10 +275,9 @@
 				</div>
 				<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
 					<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
-							><span class="text-fg-muted" aria-hidden="true">$ </span>export WHSP_PUB_KEY=<span class="text-phosphor"
+							><span class="text-fg-muted" aria-hidden="true">$ </span>whsp pub --pub <span class="text-phosphor"
 								>{topic.public_key}</span
-							>
-<span class="text-fg-muted" aria-hidden="true">$ </span>whsp pub "{message}"</code
+							> "{message}"</code
 						></pre>
 				</Tabs.Content>
 				<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
