@@ -38,3 +38,5 @@ vendor/bundle/
 fastlane/report.xml
 fastlane/README.md
 mobile/store/metadata/
+mobile/store/screenshots/
+mobile/store/framed/
