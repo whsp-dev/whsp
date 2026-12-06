@@ -2,6 +2,7 @@
 	import type { Markup } from '$lib/i18n';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
+	import Eye from '@lucide/svelte/icons/eye';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
 	import Square from '@lucide/svelte/icons/square';
@@ -45,12 +46,14 @@
 
 	// A shortcut to notifications in this browser, which otherwise live on the Account page: an offer at the top while they're off
 	// (until turned on or put off with "Not now", which this browser remembers), and a quiet link beside the live status that
-	// always says where they stand. Nothing shows before the browser has said, so the offer never flashes past.
+	// always says where they stand. Nothing shows before the browser has said, so the offer never flashes past. Turned on here, the
+	// offer then asks the second question the Account page asks: whether notifications show what messages say (off by default).
 	const PUSH_PROMPT_KEY = 'whsp.pushPrompt';
 	let pushKnown = $state(false);
 	let pushBusy = $state(false);
 	let pushError = $state<string | null>(null);
 	let pushPutOff = $state(readPutOff());
+	let askContent = $state(false);
 
 	function readPutOff(): boolean {
 		try {
@@ -75,6 +78,21 @@
 		pushBusy = true;
 		try {
 			await webPush.enable();
+			askContent = !webPush.content;
+		} catch (caught) {
+			pushError =
+				caught instanceof PushUnavailableError ? m.account_push_failed() : errorMessage(caught, 'notifications');
+		} finally {
+			pushBusy = false;
+		}
+	}
+
+	async function showContent() {
+		pushError = null;
+		pushBusy = true;
+		try {
+			await webPush.setContent(true);
+			askContent = false;
 		} catch (caught) {
 			pushError =
 				caught instanceof PushUnavailableError ? m.account_push_failed() : errorMessage(caught, 'notifications');
@@ -91,6 +109,7 @@
 	});
 
 	const offerPush = $derived(pushKnown && webPush.status === 'off' && !pushPutOff);
+	const offerContent = $derived(askContent && webPush.status === 'on' && !webPush.content);
 
 	let filter = $state('all');
 	let priority = $state('1');
@@ -285,6 +304,19 @@
 				{/snippet}
 			</Notice>
 		{/if}
+		{#if offerContent}
+			<Notice tone="info" icon={Eye} data-testid="push-content-offer" aria-busy={pushBusy}>
+				{m.inbox_push_content_prompt()}
+				{#snippet action()}
+					<div class="flex flex-wrap items-center gap-2">
+						<Button size="sm" disabled={pushBusy} onclick={showContent}>{m.account_push_content_enable()}</Button>
+						<Button variant="ghost" size="sm" disabled={pushBusy} onclick={() => (askContent = false)}>
+							{m.inbox_push_content_keep_private()}
+						</Button>
+					</div>
+				{/snippet}
+			</Notice>
+		{/if}
 		{#if pushError !== null}
 			<Notice tone="danger" role="alert">{pushError}</Notice>
 		{/if}
@@ -331,7 +363,7 @@
 							>
 								{#if webPush.status === 'on'}
 									<Bell class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-									{m.inbox_push_link_on()}
+									{webPush.content ? m.inbox_push_link_on_content() : m.inbox_push_link_on()}
 								{:else}
 									<BellOff class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
 									{webPush.status === 'blocked' ? m.inbox_push_link_blocked() : m.inbox_push_link_off()}

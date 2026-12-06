@@ -120,12 +120,31 @@ test('the inbox offers notifications and turns them on in place', async ({ page,
 
 	await offer.getByRole('button', { name: 'Turn on notifications' }).click();
 	await expect(offer).toBeHidden();
-	await expect(page.getByTestId('push-link')).toHaveText('notifications on');
+	await expect(page.getByTestId('push-link')).toHaveText('notifications on, text hidden');
+
+	const contentOffer = page.getByTestId('push-content-offer');
+	await contentOffer.getByRole('button', { name: 'Show what messages say' }).click();
+	await expect(contentOffer).toBeHidden();
+	await expect(page.getByTestId('push-link')).toHaveText('notifications on, text shown');
 
 	await page.getByTestId('push-link').click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
 	await expect(page).toHaveURL(/#notifications$/);
 	await expect(page.getByTestId('push-status')).toHaveText('Notifications are on for this browser.');
+});
+
+test('keep them private leaves notifications without message text', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
+	await allowPush(page);
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await openInbox(page);
+
+	await page.getByTestId('push-offer').getByRole('button', { name: 'Turn on notifications' }).click();
+	const contentOffer = page.getByTestId('push-content-offer');
+	await contentOffer.getByRole('button', { name: 'Keep them private' }).click();
+	await expect(contentOffer).toBeHidden();
+	await expect(page.getByTestId('push-link')).toHaveText('notifications on, text hidden');
 });
 
 test('not now puts the inbox offer off in this browser', async ({ page, browserName }) => {
