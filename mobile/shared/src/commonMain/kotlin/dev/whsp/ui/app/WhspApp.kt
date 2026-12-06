@@ -3,11 +3,14 @@ package dev.whsp.ui.app
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -19,6 +22,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.whsp.data.AppSettings
@@ -27,9 +31,11 @@ import dev.whsp.data.Session
 import dev.whsp.ui.about.AboutRoute
 import dev.whsp.ui.account.DeleteAccountRoute
 import dev.whsp.ui.components.platform.SystemBars
+import dev.whsp.ui.components.platform.rememberVerticalFold
 import dev.whsp.ui.components.platform.rememberWebUriHandler
 import dev.whsp.ui.inbox.InboxRoute
 import dev.whsp.ui.message.MessageRoute
+import dev.whsp.ui.message.NoMessageOpen
 import dev.whsp.ui.recovery.RecoveryKeyRoute
 import dev.whsp.ui.settings.SettingsRoute
 import dev.whsp.ui.signin.SignInRoute
@@ -71,54 +77,83 @@ fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), sett
 
 /**
  * One gate's screens: a back stack from [root], each entry with its own saved state and ViewModels. Signed in, a message a
- * notification asked to open ([OpenRequests]) goes on top.
+ * notification asked to open ([OpenRequests]) goes on top. On a wide window the inbox and a message share the screen
+ * ([ListDetailStrategy]): the stack is the same, so turning or folding the device keeps the open message open.
  */
 @Composable
 private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
     val backStack = rememberNavBackStack(backStackConfiguration, root)
-    val requested by requests.message.collectAsStateWithLifecycle()
-    LaunchedEffect(requested, root) {
-        val id = requested ?: return@LaunchedEffect
-        if (root != AppKey.Home) return@LaunchedEffect
-        if (backStack.lastOrNull() != AppKey.Message(id)) backStack.add(AppKey.Message(id))
-        requests.opened()
-    }
-    val density = LocalDensity.current
-    NavDisplay(
-        backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-        transitionSpec = { density.openScreen() },
-        popTransitionSpec = { density.closeScreen() },
-        // The back gesture scrubs the same motion as Back.
-        predictivePopTransitionSpec = { density.closeScreen() },
-        entryProvider = entryProvider {
-            entry<AppKey.SignIn> { Opaque { SignInRoute(onCreateAccount = { backStack.add(AppKey.SignUp) }) } }
-            entry<AppKey.SignUp> { Opaque { SignUpRoute(onSignIn = { backStack.pop() }) } }
-            entry<AppKey.RecoveryKey> { Opaque { RecoveryKeyRoute() } }
-            entry<AppKey.Home> {
-                Opaque { InboxRoute(onSettings = { backStack.add(AppKey.Settings) }, onOpen = { backStack.add(AppKey.Message(it)) }) }
-            }
-            entry<AppKey.Message> { key -> Opaque { MessageRoute(key.id, onBack = { backStack.pop() }) } }
-            entry<AppKey.Settings> {
-                Opaque {
-                    SettingsRoute(
-                        onBack = { backStack.pop() },
-                        onAbout = { backStack.add(AppKey.About) },
-                        onDeleteAccount = { backStack.add(AppKey.DeleteAccount) },
-                    )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val fold = rememberVerticalFold()
+        val panes = remember(maxWidth, fold) { panes(maxWidth, fold) }
+        val besideList by rememberUpdatedState(panes != null)
+        val requested by requests.message.collectAsStateWithLifecycle()
+        LaunchedEffect(requested, root) {
+            val id = requested ?: return@LaunchedEffect
+            if (root != AppKey.Home) return@LaunchedEffect
+            backStack.openMessage(id, besideList)
+            requests.opened()
+        }
+        val strategy = remember(panes) { ListDetailStrategy<NavKey>(panes) { Opaque { NoMessageOpen() } } }
+        val density = LocalDensity.current
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            sceneStrategies = listOf(strategy, SinglePaneSceneStrategy()),
+            transitionSpec = { density.openScreen() },
+            popTransitionSpec = { density.closeScreen() },
+            // The back gesture scrubs the same motion as Back.
+            predictivePopTransitionSpec = { density.closeScreen() },
+            entryProvider = entryProvider {
+                entry<AppKey.SignIn> { Opaque { SignInRoute(onCreateAccount = { backStack.add(AppKey.SignUp) }) } }
+                entry<AppKey.SignUp> { Opaque { SignUpRoute(onSignIn = { backStack.pop() }) } }
+                entry<AppKey.RecoveryKey> { Opaque { RecoveryKeyRoute() } }
+                entry<AppKey.Home>(metadata = listPane) {
+                    Opaque {
+                        InboxRoute(
+                            onSettings = { backStack.add(AppKey.Settings) },
+                            onOpen = { backStack.openMessage(it, besideList) },
+                            selected = if (besideList) (backStack.lastOrNull() as? AppKey.Message)?.id else null,
+                        )
+                    }
                 }
-            }
-            entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }) } }
-            entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
-        },
-    )
+                entry<AppKey.Message>(metadata = detailPane) { key ->
+                    Opaque { MessageRoute(key.id, onBack = { backStack.pop() }, besideList = besideList) }
+                }
+                entry<AppKey.Settings> {
+                    Opaque {
+                        SettingsRoute(
+                            onBack = { backStack.pop() },
+                            onAbout = { backStack.add(AppKey.About) },
+                            onDeleteAccount = { backStack.add(AppKey.DeleteAccount) },
+                        )
+                    }
+                }
+                entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }) } }
+                entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
+            },
+        )
+    }
 }
 
 /** A screen on the canvas colour, so the one under it doesn't show through while they slide. */
 @Composable
 private fun Opaque(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas)) { content() }
+}
+
+/**
+ * Opens message [id] on top, unless it's already there. [besideList], it takes the place of a message open beside the inbox, so
+ * Back goes to the inbox rather than through every message read.
+ */
+private fun NavBackStack<NavKey>.openMessage(id: String, besideList: Boolean) {
+    val key = AppKey.Message(id)
+    when {
+        lastOrNull() == key -> Unit
+        besideList && lastOrNull() is AppKey.Message -> set(lastIndex, key)
+        else -> add(key)
+    }
 }
 
 private fun NavBackStack<NavKey>.pop() {

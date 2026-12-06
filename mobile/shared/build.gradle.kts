@@ -52,6 +52,7 @@ kotlin {
         androidMain.dependencies {
             api(libs.koin.android)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.window)
             implementation(libs.androidx.webkit)
             implementation(libs.androidx.browser)
             implementation(libs.sqldelight.android.driver)

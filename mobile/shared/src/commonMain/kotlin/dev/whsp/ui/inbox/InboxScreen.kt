@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,7 @@ import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.feedback.LiveStatus
 import dev.whsp.ui.components.field.SearchField
+import dev.whsp.ui.components.layout.columnGutter
 import dev.whsp.ui.components.message.MessageRow
 import dev.whsp.ui.components.message.SwipeActions
 import dev.whsp.ui.components.modifier.frame
@@ -84,7 +86,8 @@ private val SealedHeight = 96.dp
 /**
  * The inbox (docs/MOBILE.md, A4): the live dot, the search, the filters, then the messages grouped by day, newest first, loading
  * older pages as the end comes near. A row opens the message on its own; swiped, it's deleted or marked read. With nothing to show,
- * it says where messages come from ([InboxEmptyState]).
+ * it says where messages come from ([InboxEmptyState]). On its own on a wide window it keeps to the app's column, centred; beside
+ * an open message ([selected]) it marks that message's row and leaves the cursor to the message's heading.
  */
 @Composable
 fun InboxScreen(
@@ -106,6 +109,7 @@ fun InboxScreen(
     onTurnOnNotifications: () -> Unit = {},
     onNotNow: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
+    selected: String? = null,
 ) {
     // A filter's rows replacing another's show at once: moving every row would only draw them over each other.
     var shownList by remember { mutableIntStateOf(uiState.list) }
@@ -120,29 +124,35 @@ fun InboxScreen(
             .collect { shown -> if (shown.isNotEmpty()) visible(shown.min(), shown.max()) }
     }
     val insets = WindowInsets.safeDrawing.asPaddingValues()
-    LazyColumn(
-        modifier.fillMaxSize().imePadding(),
-        state = listState,
-        contentPadding = PaddingValues(
-            start = WhspTheme.spacing.four,
-            end = WhspTheme.spacing.four,
-            top = insets.calculateTopPadding() + WhspTheme.spacing.four,
-            bottom = insets.calculateBottomPadding() + WhspTheme.spacing.four,
-        ),
-        verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three),
-    ) {
-        item(key = TOP) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Logo()
-                Spacer(Modifier.weight(1f))
-                IconButton(Lucide.Settings, label = stringResource(Res.string.home_settings), onClick = onSettings)
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val gutter = columnGutter(maxWidth, WhspTheme.spacing.four)
+        LazyColumn(
+            Modifier.fillMaxSize().imePadding(),
+            state = listState,
+            contentPadding = PaddingValues(
+                start = gutter,
+                end = gutter,
+                top = insets.calculateTopPadding() + WhspTheme.spacing.four,
+                bottom = insets.calculateBottomPadding() + WhspTheme.spacing.four,
+            ),
+            verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three),
+        ) {
+            item(key = TOP) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Logo()
+                    Spacer(Modifier.weight(1f))
+                    IconButton(Lucide.Settings, label = stringResource(Res.string.home_settings), onClick = onSettings)
+                }
             }
-        }
-        item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title)) }
-        notificationAsk?.let { ask -> item(key = NOTIFICATIONS) { NotificationCard(ask, onTurnOnNotifications, onNotNow) } }
-        when (uiState.empty) {
-            InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
-            else -> messages(uiState, animate, search, nowMs, onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics)
+            item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title), cursor = selected == null) }
+            notificationAsk?.let { ask -> item(key = NOTIFICATIONS) { NotificationCard(ask, onTurnOnNotifications, onNotNow) } }
+            when (uiState.empty) {
+                InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
+                else -> messages(
+                    uiState, animate, search, nowMs, selected,
+                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics,
+                )
+            }
         }
     }
 }
@@ -153,6 +163,7 @@ private fun LazyListScope.messages(
     animate: Boolean,
     search: TextFieldState,
     nowMs: Long,
+    selected: String?,
     onOpen: (String) -> Unit,
     onFilter: (InboxFilter) -> Unit,
     onLoadOlder: () -> Unit,
@@ -184,7 +195,7 @@ private fun LazyListScope.messages(
     when {
         waiting -> item(key = OPENING) { Box(placement(animate)) { Busy(stringResource(Res.string.inbox_opening_messages)) } }
         uiState.empty != null -> item(key = EMPTY) { Box(placement(animate)) { InboxEmptyState(uiState, onOpenTopics) } }
-        else -> rows(uiState.rows, uiState.opening, animate, nowMs, onOpen, onDelete, onMarkRead)
+        else -> rows(uiState.rows, uiState.opening, animate, nowMs, selected, onOpen, onDelete, onMarkRead)
     }
     if (uiState.searching) {
         item(key = FOOTER) { Box(placement(animate)) { SearchFooter(uiState, onStopSearch, onResumeSearch) } }
@@ -200,6 +211,7 @@ private fun LazyListScope.rows(
     stale: Boolean,
     animate: Boolean,
     nowMs: Long,
+    selected: String?,
     onOpen: (String) -> Unit,
     onDelete: (String) -> Unit,
     onMarkRead: (String) -> Unit,
@@ -231,6 +243,7 @@ private fun LazyListScope.rows(
                             time = formatTime(message.relay.createdAtMs),
                             unread = !message.read,
                             onClick = { onOpen(row.id) },
+                            selected = row.id == selected,
                         )
                     }
                 }

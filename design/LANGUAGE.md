@@ -173,7 +173,9 @@ Nothing moves unless it means something, and nothing moves at all for a reader w
 app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Motion").
 
 - **The cursor** blinks: a block half an em wide and 0.9em tall, 0.1em below the baseline, on for 0.55 s and off for 0.55 s
-  (`steps(1)`, 1.1 s). After a heading it sits 4 px from the last word and wraps with it. With less motion it stays on.
+  (`steps(1)`, 1.1 s). After a heading it sits 4 px from the last word and wraps with it. With less motion it stays on. There's
+  one on screen: where two headings show at once (the app's inbox beside a message), it marks the one you're in, and the other
+  keeps its place without it.
 - **The live dot** (the inbox's connection status): an 8 px square. Live: a steady phosphor dot with a halo that grows and fades
   every 2 s (`animate-ping`). Connecting or reconnecting: the dot itself pulses in warning (`animate-pulse`). Failed: a still
   danger dot. With less motion, all three hold still. The app's (`LiveStatus.kt`) has live and waiting: a refused token locks it.
@@ -227,8 +229,8 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Human check | `app/Turnstile.svelte` | `platform/HumanCheckFrame.kt` | The app shows the server's `/human-check` page in a WebView |
 | Tag | `site/Tag.svelte`; the chips in `app/MessageCard.svelte` | `text/Tag.kt` with `TagTone` | One component for the three chip looks |
 | Card | `app/Panel.svelte` | `surface/Card.kt` | |
-| Message page | None: the web shows messages only in its list (`app/MessageCard.svelte`) | `message/MessageDetail.kt` (with `PriorityLabel`, `MessageLinks`) | A message as a page, not a card: the meta line, the title as the page heading with its cursor in the priority's colour, the body as selectable prose, tags, the link and full-width actions, and where it was opened. Delete sits at the end of the back bar |
-| Message row | `app/MessageCard.svelte`, in the list | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread |
+| Message page | None: the web shows messages only in its list (`app/MessageCard.svelte`) | `message/MessageDetail.kt` (with `PriorityLabel`, `MessageLinks`) | A message as a page, not a card: the meta line, the title as the page heading with its cursor in the priority's colour, the body as selectable prose, tags, the link and full-width actions, and where it was opened. Delete sits at the end of the back bar; beside the inbox on a wide window the page fills its pane and the bar has no back arrow |
+| Message row | `app/MessageCard.svelte`, in the list | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread. Selected (its message open beside the list): the elevated surface in a strong frame |
 | Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5) |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
@@ -276,7 +278,7 @@ The app matches each component's web twin as it is today.
 7. **Section labels vs field labels.** Capitalised labels use `tracking-widest` (12 places); field labels use `tracking-wide
    font-medium`. Fine as two styles, but neither is a component: `overline` in the app.
 8. **Spacing from the breakpoint.** `Panel` is `p-4 sm:p-5` and headings `text-2xl sm:text-3xl`; the app takes the phone's values.
-   Decide whether tablets get the larger ones.
+   Decide whether tablets get the larger ones: the app's tablet layouts (docs/MOBILE.md, A9) keep the phone's for now.
 9. **The 2 px accent isn't a token on the web.** It's `border-t-2` / `border-l-2` / `border-b-2` / an inset shadow by hand in
    each component. `tokens.json` now has `accentWidth` (`--accent-width`), which nothing on the web reads yet.
 10. **No switch.** The web has no on/off control; the app's `Toggle` is new. If the web gets one (notification settings), it

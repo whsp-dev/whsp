@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,10 +37,21 @@ private const val BODY_LINES = 2
 /**
  * One message in a list, to open on its own ([MessageDetail]): `MessageCard.svelte`'s hairline card and priority rule, the topic,
  * priority and [time] on one line, then the title on one line and the body on two. [unread] puts a phosphor square before the
- * topic and the title in full colour.
+ * topic and the title in full colour. [selected] marks the row whose message is open beside the list: the elevated surface in a
+ * strong frame, the title in full colour, the priority rule kept.
  */
 @Composable
-fun MessageRow(topic: String, priority: Int, title: String?, body: String, time: String, unread: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun MessageRow(
+    topic: String,
+    priority: Int,
+    title: String?,
+    body: String,
+    time: String,
+    unread: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+) {
     val colors = WhspTheme.colors
     val type = WhspTheme.type
     val spacing = WhspTheme.spacing
@@ -47,10 +59,13 @@ fun MessageRow(topic: String, priority: Int, title: String?, body: String, time:
     Column(
         modifier
             .fillMaxWidth()
-            .frame(colors.border, left = priorityRule(priority, colors), leftWidth = WhspGeometry.accentWidth)
-            .background(colors.bgSurface)
+            .frame(if (selected) colors.borderStrong else colors.border, left = priorityRule(priority, colors), leftWidth = WhspGeometry.accentWidth)
+            .background(if (selected) colors.bgElevated else colors.bgSurface)
             .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { if (unread) stateDescription = unreadText }
+            .semantics(mergeDescendants = true) {
+                if (unread) stateDescription = unreadText
+                this.selected = selected
+            }
             .padding(horizontal = spacing.four, vertical = spacing.three),
         verticalArrangement = Arrangement.spacedBy(spacing.two),
     ) {
@@ -62,7 +77,7 @@ fun MessageRow(topic: String, priority: Int, title: String?, body: String, time:
             Text(time, style = type.caption, color = colors.fgMuted, singleLine = true)
         }
         Column(verticalArrangement = Arrangement.spacedBy(spacing.one)) {
-            val lead = if (unread) colors.fgPrimary else colors.fgMuted
+            val lead = if (unread || selected) colors.fgPrimary else colors.fgMuted
             if (title != null) {
                 Text(title, style = type.messageTitle, color = lead, singleLine = true, overflow = TextOverflow.Ellipsis)
                 Text(body, style = type.messageBody, color = colors.fgMuted, maxLines = BODY_LINES, overflow = TextOverflow.Ellipsis)

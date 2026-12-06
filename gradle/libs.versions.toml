@@ -19,6 +19,8 @@ firebaseBom = "35.2.0"
 # JetBrains' multiplatform builds of androidx lifecycle: ViewModel, SavedStateHandle and collectAsStateWithLifecycle.
 lifecycle = "2.11.0"
 androidxActivity = "1.13.0"
+# Where a foldable's fold runs, so the inbox and a message meet on it rather than across it.
+androidxWindow = "1.5.1"
 # JetBrains' multiplatform Navigation 3: the app's back stack of typed keys, each entry with its own ViewModels.
 navigation3 = "1.2.0"
 # The human check's WebView (its origin-checked message listener) and Custom Tabs for the web's recovery page.
@@ -79,6 +81,7 @@ lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifec
 lifecycle-viewmodel-savedstate = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+androidx-window = { module = "androidx.window:window", version.ref = "androidxWindow" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "androidxWebkit" }

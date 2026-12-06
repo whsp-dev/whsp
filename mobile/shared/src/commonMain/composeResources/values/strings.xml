@@ -284,6 +284,8 @@
     <string name="message_mark_read">Mark read</string>
     <string name="message_gone_title">This message is gone.</string>
     <string name="message_gone_body">Its sender’s time for it ran out, or it was deleted, here or on another device.</string>
+    <string name="message_none_title">No message open</string>
+    <string name="message_none_body">Pick one from the list to read it here.</string>
     <!-- The system's notification channels, one per message priority, named in its settings. -->
     <string name="notification_channel_max">Max priority</string>
     <string name="notification_channel_high">High priority</string>

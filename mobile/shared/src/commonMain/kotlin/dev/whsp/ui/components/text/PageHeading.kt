@@ -21,7 +21,7 @@ private val Prose = 600.dp
 /**
  * A screen's heading with a blinking block cursor after it (`PageHeading.svelte`), [step] above it for a screen in parts, and
  * [description] under it in Inter. The cursor stays with the last word, so it never wraps onto a line of its own; it's phosphor
- * unless [cursorColor] says otherwise.
+ * unless [cursorColor] says otherwise. There's one cursor on screen: a heading beside the one that has it leaves it out ([cursor]).
  */
 @Composable
 fun PageHeading(
@@ -30,6 +30,7 @@ fun PageHeading(
     step: String? = null,
     description: String? = null,
     cursorColor: Color = WhspTheme.colors.accent,
+    cursor: Boolean = true,
 ) {
     val colors = WhspTheme.colors
     val type = WhspTheme.type
@@ -40,6 +41,7 @@ fun PageHeading(
             style = type.heading,
             color = colors.fgPrimary,
             cursorColor = cursorColor,
+            cursor = cursor,
             modifier =
             Modifier.clearAndSetSemantics {
                 heading()

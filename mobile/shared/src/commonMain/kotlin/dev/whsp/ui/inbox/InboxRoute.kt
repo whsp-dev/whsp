@@ -15,12 +15,16 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
-/** The inbox with its [InboxViewModel]; topics are made in the web app for now, opened in a Custom Tab. */
+/**
+ * The inbox with its [InboxViewModel]; topics are made in the web app for now, opened in a Custom Tab. [selected] is the message
+ * open beside it on a wide window, if any.
+ */
 @Composable
 fun InboxRoute(
     onSettings: () -> Unit,
     onOpen: (String) -> Unit,
     modifier: Modifier = Modifier,
+    selected: String? = null,
     viewModel: InboxViewModel = koinViewModel(),
     config: AppConfig = koinInject(),
     settings: AppSettings = koinInject(),
@@ -46,6 +50,7 @@ fun InboxRoute(
         onResumeSearch = viewModel::onResumeSearch,
         onOpenTopics = { uri.openUri(config.server.http + TOPICS_PATH) },
         modifier = modifier,
+        selected = selected,
         notificationAsk = notifications.ask,
         onTurnOnNotifications = notifications::turnOn,
         onNotNow = settings::hideNotificationsCard,

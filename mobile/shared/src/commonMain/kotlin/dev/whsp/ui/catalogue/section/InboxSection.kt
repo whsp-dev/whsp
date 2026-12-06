@@ -77,5 +77,16 @@ internal fun InboxParts() {
             unread = false,
             onClick = {},
         )
+        // Open beside the list on a wide window.
+        MessageRow(
+            topic = stringResource(Res.string.sample_message_nas),
+            priority = 5,
+            title = null,
+            body = stringResource(Res.string.sample_message_disk_body),
+            time = stringResource(Res.string.sample_message_disk_time),
+            unread = false,
+            onClick = {},
+            selected = true,
+        )
     }
 }

@@ -74,7 +74,7 @@ internal val messageDeleting = messageOpen.copy(deleting = true)
 internal val messageRefused = messageOpen.copy(error = UiMessage(Res.string.error_unreachable))
 
 @Composable
-internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null) = InboxScreen(
+internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null, selected: String? = null) = InboxScreen(
     uiState = state,
     search = rememberTextFieldState(state.query),
     nowMs = NOW,
@@ -89,7 +89,8 @@ internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null
     onResumeSearch = {},
     onOpenTopics = {},
     notificationAsk = notificationAsk,
+    selected = selected,
 )
 
 @Composable
-internal fun Message(state: MessageUiState) = MessageScreen(state, onBack = {}, onDelete = {})
+internal fun Message(state: MessageUiState, besideList: Boolean = false) = MessageScreen(state, onBack = {}, onDelete = {}, besideList = besideList)

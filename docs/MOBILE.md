@@ -235,6 +235,16 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 - **A8** End to end on the emulator against a local `whsp-server`: sign in, see a message published with `whsp pub` arrive live,
   delete it on the web and see it vanish, filters, About. FCM itself can't run locally: S3 is tested with a fake sender, and one
   manual check with a development Firebase project proves the real path.
+- **A9** is done: tablets and foldables, by the window's width, never the kind of device, so a folded phone, split screen and a
+  narrowed window get the phone's layout. From 800 dp (an upright tablet) the inbox and a message share the screen
+  (`app/ListDetail.kt`, a Navigation 3 scene over the same back stack): the list at 340 dp (400 dp from 960 dp), a hairline, then
+  the message across the rest, with no back arrow and Delete top right. The open message's row is selected (the elevated surface
+  in a strong frame, its priority rule kept); with nothing open the right side says so, so nothing is opened, and marked read,
+  before it's picked. One cursor at a time: on the open message's heading in its priority's colour, or on "Inbox". Opening
+  another message takes the open one's place, so Back goes to the inbox. On a foldable held open the split sits on the fold
+  (Jetpack WindowManager); the open message is on the back stack, so turning, folding and unfolding keep it open. Every other
+  screen keeps its one column, bar included, at most 512 dp wide and centred (the web's `max-w-lg`, so the app and the site match
+  on a wide screen), and so do the inbox on its own and sheets. Pinned at 1280 x 800 dp by `TabletScreenshotTest`.
 
 ## Later
 
@@ -242,7 +252,6 @@ Considered for the app and agreed, but not in v1.
 
 - **Fingerprint or face unlock**, on top of the Keystore-wrapped session (decision 4).
 - **A home-screen widget** with the newest messages.
-- **Tablet and foldable layouts**: the list and a message side by side.
 - **Lock-screen privacy**: notifications that say "New message in servers" on the lock screen and show the text only once
   unlocked.
 - **Do Not Disturb**: letting max-priority messages through when the user allows it. The channels per priority themselves are v1
@@ -268,5 +277,5 @@ Considered for the app and agreed, but not in v1.
 
 ## Order
 
-L1 → L2 → L3 (with L4 on the web) → S4 → the RS256 check → S2 → S3 → A0 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → R. Everything in
+L1 → L2 → L3 (with L4 on the web) → S4 → the RS256 check → S2 → S3 → A0 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → A9 → R. Everything in
 phase A waits for L3. A0 needs only S1 and S1b, so it can run beside S4 and the FCM work.
