@@ -6,16 +6,16 @@ is everything around it: an Xcode project to host it, the Keychain behind `Secre
 and above all **push**, which on iOS cannot work the way the Android app's data-only FCM wake-up does. Push is the one part that
 changes the server and the protocol, and the one part with real risk.
 
-This is research written in December 2026. Phase I1 (§4) is built: the app runs on the simulator and signs for a phone, without
-push. Everything from I2 on is still a proposal: routes, fields and names for push are not built. It follows `docs/MOBILE.md`
-(decision 7) and the `PLAN.md` items it would close: **M1** (an iOS Notification Service Extension linking `core`) and the iOS
-half of **M2** (push carrying only ciphertext).
+This is research written in December 2026. Phases I1 and I2 (§4) are built: the app runs on the simulator and signs for a phone,
+and signs up past the human check, without push. Everything from I3 on is still a proposal: routes, fields and names for push are
+not built. It follows `docs/MOBILE.md` (decision 7) and the `PLAN.md` items it would close: **M1** (an iOS Notification Service
+Extension linking `core`) and the iOS half of **M2** (push carrying only ciphertext).
 
 ## 1. Today's state
 
-Phase I1 (§4) is done: the app builds for the simulator and, signed, for a phone, and on a simulator it signs up (on a server
-without the human check), signs in, keeps the live inbox over the account socket, and runs Settings, About, Lock and Delete
-account against a local `whsp-server`. There is no push and no human check yet (I2 to I4).
+Phases I1 and I2 (§4) are done: the app builds for the simulator and, signed, for a phone, and on a simulator it signs up (past
+the human check, with Turnstile's test keys), signs in, keeps the live inbox over the account socket, and runs Settings, About,
+Lock and Delete account against a local `whsp-server`. There is no push yet (I3, I4).
 
 ### What declares iOS
 
@@ -44,7 +44,7 @@ split; this project's Mac has both.
 | `localDay`, `formatTime`, `formatDay`, `formatDateTime` | `NSDateFormatter` | yes |
 | `plainTextClip` | `ClipEntry.withPlainText` | yes |
 | `rememberReducedMotion` | `UIAccessibilityIsReduceMotionEnabled()`, and follows the change notification while open | yes |
-| `HumanCheckFrame`, `PrepareHumanCheck` | reports `Failed` at once | **no** (I2): sign-up passes only where the server has no human check |
+| `HumanCheckFrame`, `PrepareHumanCheck` | `WKWebView` in a `UIKitView` with the bridge script and an origin-checked handler (§2.6); nothing to prepare | yes |
 | `rememberNotificationSettings` | `UNUserNotificationCenter`'s settings, read again on each resume; `open()` opens the app's notification settings | yes |
 | `rememberWebUriHandler` | `SFSafariViewController` for http and https, else Compose's handler | yes |
 | `SystemBars` | the hosting view controller's `preferredStatusBarStyle` follows the app's theme (`StatusBarHost` in `dev.whsp.ios`) | yes |
@@ -114,10 +114,12 @@ Swift doesn't need `internal`, or exporting less, would shrink it and speed up S
 
 ### On a simulator
 
-Checked against a local `whsp-server` without the human check, in both themes: sign-up with the recovery key, the notification
-prompt, the inbox filling live as `whsp pub` sends, a message's page, Settings (the server, notifications on, the theme switch
-moving the status bar's colour with it, including against the system's own choice), About with the licences opening in a Safari
-view, Lock and unlock, and Delete account back to sign-in. The swipe from the left edge goes back, as on Android's predictive back.
+Checked against a local `whsp-server`, in both themes: sign-up with the recovery key, the notification prompt, the inbox filling
+live as `whsp pub` sends, a message's page, Settings (the server, notifications on, the theme switch moving the status bar's colour
+with it, including against the system's own choice), About with the licences opening in a Safari view, Lock and unlock, and Delete
+account back to sign-in. The swipe from the left edge goes back, as on Android's predictive back. Sign-up past the human check was
+checked later (I2), against a server with Turnstile's test keys, in both themes: the widget loads in the frame, passes, and the
+account is made.
 
 What looks different from Android: very little, because Compose draws everything itself, and the fonts and spacing match. Long
 lists (About's licences) stop at the bottom safe area, so a band of background colour shows under the last row above the home
@@ -360,6 +362,9 @@ Rough size: 2 to 4 days, after Android's, and the extension's question settled f
 
 ### 2.6 The human check at sign-up
 
+Built in I2 as proposed below: `HumanCheckFrame.ios.kt`, with the page's messages read by common code (`HumanCheckMessage.kt`)
+that Android shares. Turnstile passes inside `WKWebView` with the test keys, so App Attest and the web fallback aren't needed.
+
 Android shows the server's `/human-check` page in a WebView and the page posts its result through `window.whspApp.postMessage`,
 a listener Android allows for the page's origin only (security model 9).
 
@@ -500,7 +505,7 @@ plan.
   decrypting a sealed test message, measured in Instruments on the oldest phone the app will support. Settles the app's biggest
   unknown; if it doesn't fit, the extension's work moves to Swift with CryptoKit (AES-GCM, P-256 ECDH and HKDF are all there),
   pinned by `protocol/test-vectors.json` like the web's.
-- **Spike 3, Turnstile in `WKWebView`** with the test keys, as A2 did on Android.
+- **Spike 3, Turnstile in `WKWebView`** with the test keys, as A2 did on Android. Done with I2: it passes.
 
 **Phase I1: the app runs on a simulator (done).** The framework export and entry point, `mobile/iosApp` with SwiftUI, the
 build phase, `AppConfig` from the xcconfig, `KeychainSecretStore` with its XCTest, `SystemBars`, `rememberNotificationSettings`,
@@ -508,7 +513,7 @@ build phase, `AppConfig` from the xcconfig, `KeychainSecretStore` with its XCTes
 `xcodebuild` steps in `scripts/check.sh` on macOS. Sign-up, sign-in, the live inbox over the account socket, Settings, About,
 Lock and Delete account work on a simulator against a local `whsp-server` (§1).
 
-**Phase I2: sign-up (2 to 3 days).** `HumanCheckFrame` on `WKWebView` with the origin-checked handler; security model 9 gains its
+**Phase I2: sign-up (done).** `HumanCheckFrame` on `WKWebView` with the origin-checked handler; security model 9 gains its
 iOS sentences.
 
 **Phase I3: push on the server (5 to 8 days).** `ApnsSender`, the `apns_environment` and push keys in the device registration,

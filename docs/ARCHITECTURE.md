@@ -74,7 +74,9 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    record the Keystore can no longer open (the key lost with a restore to another phone, say) is dropped, and the person signs in
    again. So someone with the unlocked phone in hand has the account, as with any app that stays signed in; a copied backup or
    storage dump has nothing that opens it. The human check at sign-up is the server's own `/human-check` page in a web view
-   (Turnstile has no native library), which hands its pass to the app through a message channel only that page's origin can use.
+   (Turnstile has no native library), which hands its pass to the app through a message channel only that page's origin can use:
+   on Android a web message listener allowed for that origin alone, on iOS a WebKit message handler that drops any message whose
+   frame isn't the main one or whose security origin isn't the page's.
 10. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
 11. **Sealed where it's sent, never on a server.** No relay takes plain text to seal for the sender, on `whsp.dev` or a

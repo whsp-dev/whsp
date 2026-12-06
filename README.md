@@ -134,8 +134,8 @@ Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Andr
 Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), and what the Android app
 needs (a JDK and the Android SDK), since Gradle builds the shared Kotlin framework in the project's first build phase.
 `mobile/iosApp/project.yml` is the project; `scripts/ios.sh` generates `Whsp.xcodeproj` from it (git-ignored) before each build.
-There is no push yet, and sign-up works only on a server without the human check (docs/IOS.md, §1 and §4). A release build talks
-to `whsp.dev`; a debug build to `WHSP_DEBUG_SERVER`:
+There is no push yet (docs/IOS.md, §1 and §4). Sign-up's human check runs as on Android, so the server command above, with
+Turnstile's test keys, serves it too. A release build talks to `whsp.dev`; a debug build to `WHSP_DEBUG_SERVER`:
 
 ```bash
 WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe

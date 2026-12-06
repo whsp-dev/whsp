@@ -23,22 +23,7 @@ import dev.whsp.client.LogTag
 import dev.whsp.client.WhspLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
 import java.util.concurrent.atomic.AtomicBoolean
-
-/** A message from the page: `{"type":"token","token":"…"}`, `{"type":"expired"}` or `{"type":"error"}`. */
-@Serializable
-private class PageMessage(val type: String, val token: String? = null)
-
-private val pageJson = Json { ignoreUnknownKeys = true }
-
-// The name the page finds the app under (window.whspApp), and its messages' types, as web/src/routes/human-check/+page.svelte has them.
-private const val BRIDGE = "whspApp"
-private const val TOKEN = "token"
-private const val EXPIRED = "expired"
-private const val ERROR = "error"
 
 // JavaScript and DOM storage are what Turnstile needs in a web view (Cloudflare's mobile guide); the page is the server's own, and
 // it can reach the app only through the message listener, which answers only that origin's main frame.
@@ -63,8 +48,8 @@ actual fun HumanCheckFrame(pageUrl: String, onEvent: (HumanCheckEvent) -> Unit, 
                     latest(HumanCheckEvent.Failed)
                     return@apply
                 }
-                WebViewCompat.addWebMessageListener(this, BRIDGE, setOf(origin)) { _, message, _, isMainFrame, _ ->
-                    if (isMainFrame) eventOf(message.data)?.let { latest(it) }
+                WebViewCompat.addWebMessageListener(this, HUMAN_CHECK_BRIDGE, setOf(origin)) { _, message, _, isMainFrame, _ ->
+                    if (isMainFrame) humanCheckEventOf(message.data)?.let { latest(it) }
                 }
                 webViewClient = PageClient(pageUrl) { latest(HumanCheckEvent.Failed) }
                 loadUrl(pageUrl)
@@ -91,25 +76,6 @@ private fun originOf(url: String): String? {
     val scheme = uri.scheme ?: return null
     val host = uri.host ?: return null
     return if (uri.port == -1) "$scheme://$host" else "$scheme://$host:${uri.port}"
-}
-
-private fun eventOf(data: String?): HumanCheckEvent? {
-    val message = try {
-        pageJson.decodeFromString(PageMessage.serializer(), data ?: return null)
-    } catch (e: SerializationException) {
-        // Not the page's own message: ignored. The class alone, since the message would quote it (a Turnstile token, perhaps).
-        log.i { "a message from the human check's page that isn't one of its own was ignored (${e::class.simpleName})" }
-        return null
-    } catch (e: IllegalArgumentException) {
-        log.i { "a message from the human check's page that isn't one of its own was ignored (${e::class.simpleName})" }
-        return null
-    }
-    return when (message.type) {
-        TOKEN -> message.token?.takeIf { it.isNotEmpty() }?.let { HumanCheckEvent.Passed(it) }
-        EXPIRED -> HumanCheckEvent.Expired
-        ERROR -> HumanCheckEvent.Failed
-        else -> null
-    }
 }
 
 // Once per process: WebView's own start-up is once per process too.

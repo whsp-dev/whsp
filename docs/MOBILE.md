@@ -51,8 +51,9 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
    fetches only what changed instead of every stored message. Paging (decision 10) covers the rest of PLAN.md W6.
 7. **iOS runs, without push.** The shared module is also the static framework `WhspShared`, hosted by a SwiftUI app in
    `mobile/iosApp` (an XcodeGen project; `docs/IOS.md` §1). It signs up and in, syncs live, and has Settings, About, Lock and
-   Delete account, with the Keychain behind `SecretStore`; push, its extension and the human check at sign-up are still to come
-   (`docs/IOS.md` §4, I2 to I4). The checks build it for the simulator and run its tests and `core`'s vectors on one, on macOS.
+   Delete account, with the Keychain behind `SecretStore`, and its sign-up passes the human check in a `WKWebView`; push and its
+   extension are still to come (`docs/IOS.md` §4, I3 and I4). The checks build it for the simulator and run its tests and
+   `core`'s vectors on one, on macOS.
 8. **Minimum Android 8.0 (API 26)**, targeting the newest API installed. App id `dev.whsp.app`.
 9. **Same repository, `mobile/`.** The app builds against `core` directly, a wire change stays one commit across server, web and
    app, and `protocol/test-vectors.json` has one home. Satellite repositories stay for distribution only (the Homebrew tap, the
