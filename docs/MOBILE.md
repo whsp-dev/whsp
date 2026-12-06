@@ -103,9 +103,11 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
   `stringResource` (`pluralStringResource` for counts); a translation is `values-<language>/strings.xml`. `HardcodedTextTest`
   fails on a string literal with a letter in it outside its short list of exceptions; a `const val` is a name for a machine (a
   wire field, a storage key) and is left out.
-- **The catalogue stays.** Debug builds keep it under a second launcher icon, "whsp ui" (`CatalogueActivity` in
-  `androidApp/src/debug`), beside the app itself (`MainActivity`); release builds don't have it. A new component gets its
-  catalogue section, in both themes, in the same change, and so its screenshots.
+- **The catalogue stays.** Debug builds keep it (`CatalogueActivity` in `androidApp/src/debug`) in a task of its own beside the
+  app (`MainActivity`), under the app icon's long-press menu as "whsp ui" or by `adb shell am start -n
+  dev.whsp.app/.CatalogueActivity`; it has no launcher entry, so opening the package by its launcher intent always starts the
+  app. Release builds don't have it. A new component gets its catalogue section, in both themes, in the same change, and so
+  its screenshots.
 - **Tests**: a ViewModel is tested on its own with a real `SavedStateHandle` (no mocks); a screen or component by its Roborazzi
   screenshot.
 - **Data** (the API client, the cache, the keystore) lives in `dev.whsp.data` as repositories a ViewModel takes in its

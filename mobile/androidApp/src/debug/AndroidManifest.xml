@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds only: the component catalogue under a launcher icon of its own, in a task of its own beside the app, and plain
-     HTTP to a local whsp-server. -->
+<!-- Debug builds only: the component catalogue in a task of its own beside the app, reached from the app icon's long-press menu
+     (or `adb shell am start -n dev.whsp.app/.CatalogueActivity`), and plain HTTP to a local whsp-server. It has no launcher
+     entry: with two, anything that opens the package by its launcher intent (monkey, an IDE run) could start the catalogue. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application android:networkSecurityConfig="@xml/network_security_config">
@@ -8,11 +9,13 @@
             android:name=".CatalogueActivity"
             android:exported="true"
             android:label="@string/catalogue_name"
-            android:taskAffinity="dev.whsp.app.catalogue">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            android:taskAffinity="dev.whsp.app.catalogue" />
+
+        <!-- Merged into the app's own MainActivity: the long-press shortcut to the catalogue. -->
+        <activity android:name=".MainActivity">
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/debug_shortcuts" />
         </activity>
     </application>
 </manifest>

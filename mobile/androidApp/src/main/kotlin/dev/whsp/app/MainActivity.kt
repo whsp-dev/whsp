@@ -9,7 +9,7 @@ import dev.whsp.ui.app.OpenRequests
 import dev.whsp.ui.app.WhspApp
 import org.koin.android.ext.android.inject
 
-// The app. Debug builds also have CatalogueActivity (src/debug), a second launcher icon for the component catalogue.
+// The app. Debug builds also have CatalogueActivity (src/debug), the component catalogue, in the app icon's long-press menu.
 class MainActivity : ComponentActivity() {
     private val requests: OpenRequests by inject()
 

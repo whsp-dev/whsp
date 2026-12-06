@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The debug build's second launcher icon, for the component catalogue. -->
+    <!-- The debug build's component catalogue: the app icon's long-press shortcut. -->
     <string name="catalogue_name">whsp ui</string>
 </resources>
