@@ -15,6 +15,21 @@ whsp bridge                          # this machine only: 127.0.0.1:8090
 whsp bridge --listen 0.0.0.0:8090    # the whole network
 ```
 
+### In Docker
+
+`scripts/bridge-image.sh` builds the image (`deploy/bridge/Dockerfile`, Debian 13 slim, about 180 MB) from the CLI linked on a Mac:
+this machine's architecture loaded as `whsp-bridge:dev`, or `--push <image>` for linux/amd64 and linux/arm64. It listens on all
+of the container's addresses, so publish the port only where the senders are:
+
+```bash
+docker run -d --name whsp-bridge --restart unless-stopped -p 127.0.0.1:8090:8090 whsp-bridge:dev   # apps on this host
+docker run -d --name whsp-bridge --restart unless-stopped -p 8090:8090 whsp-bridge:dev             # the whole network
+```
+
+Arguments after the image go to `whsp bridge` (`--server https://whsp.example.com`), or set `WHSP_SERVER`. It runs as `nobody`
+under `tini`, so `docker stop` ends it at once, and has no `HEALTHCHECK` (the image has no HTTP client): point an orchestrator's
+check at `GET /health`.
+
 `--server` (or `WHSP_SERVER`) picks the relay, `https://whsp.dev` by default. It needs no sign-in and holds no secret key. It
 prints one line per message sent (`sent <message id>`) and per refusal (`refused <status> <code>`), never a key, a body or an
 address. It runs until stopped (Ctrl-C or SIGTERM), then exits `0`.

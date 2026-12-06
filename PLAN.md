@@ -60,9 +60,10 @@ Anything that only calls a URL (Home Assistant, Uptime Kuma, Grafana, Proxmox, G
 relay never takes plain text (docs/ARCHITECTURE.md, Security model 11). So it reaches whsp through a bridge the person runs: it
 seals with the topic's publish key and posts to the existing `POST /v1/topics/{topicId}`, so the relay and its wire don't change.
 
-- [ ] **B1** The rest of `whsp bridge` (docs/BRIDGE.md; the command is in): a Docker image of it, after R1 (the Linux CLI has
-  never run), listening on all addresses; and a check that the apps it's for take a publish key where they want an ntfy topic
-  (Uptime Kuma, Grafana, Home Assistant, Proxmox), which is longer than ntfy's 64 characters.
+- [ ] **B1** The rest of `whsp bridge` (docs/BRIDGE.md; the command and its image are in): run the image on a NAS next to the apps
+  it's for and send from each (Uptime Kuma, Grafana, Home Assistant, Proxmox), checking they take a publish key where they want
+  an ntfy topic, which is longer than ntfy's 64 characters; then push the image for both architectures once the repository and
+  its registry are settled (W8). The image ran on linux/arm64 under Colima, sealing to whsp.dev over TLS; linux/amd64 hasn't run.
 - [ ] **B2** The bridge as the person's own Cloudflare Worker, for services that need a public HTTPS URL (GitHub, Stripe): the
   same input and the same key-in-the-path URL, sealed with `web/src/lib/crypto` (WebCrypto runs in Workers), deployed with a
   Deploy to Cloudflare button from its own folder. Templates turn a service's JSON into a title and body
@@ -77,7 +78,8 @@ seals with the topic's publish key and posts to the existing `POST /v1/topics/{t
 
 - [ ] **R1** Run the Linux CLI (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host, `whsp sub`
   included (the curl engine's WebSockets have never run). `whsp-server` for linuxArm64 runs on Debian 13 behind a tunnel
-  (`deploy/`); its Turnstile check, which also goes through the curl engine, has passed there.
+  (`deploy/`); its Turnstile check, which also goes through the curl engine, has passed there. The linuxArm64 CLI has run in the
+  bridge's image (Debian 13): `whsp bridge` sealed and published to whsp.dev over curl's TLS. Not yet: `sub`, `login`, linuxX64.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
   and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. Linux joins after R1.

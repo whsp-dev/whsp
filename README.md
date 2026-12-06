@@ -210,7 +210,8 @@ whsp bridge [--listen <host:port>]                       Take ntfy-style notific
   `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key in the request's
   path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
   unless `--listen 0.0.0.0:8090` opens it to the network, which then carries plain text to it: keep it on a network you trust.
-  [docs/BRIDGE.md](docs/BRIDGE.md) has the headers, the JSON and the answers.
+  In Docker: `scripts/bridge-image.sh`, then `docker run -d -p 8090:8090 whsp-bridge:dev`. [docs/BRIDGE.md](docs/BRIDGE.md) has
+  the headers, the JSON, the answers and the image.
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 
