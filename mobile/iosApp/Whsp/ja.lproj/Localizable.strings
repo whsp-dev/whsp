@@ -1,0 +1,2 @@
+/* Notification Service Extension がメッセージを差し替えられない場合にシステムが表示するプッシュ通知テキスト: プッシュの loc-key (docs/PROTOCOL.md §4, Push) で、システムがアプリバンドルから参照します。 */
+"push_placeholder" = "新しいメッセージ";

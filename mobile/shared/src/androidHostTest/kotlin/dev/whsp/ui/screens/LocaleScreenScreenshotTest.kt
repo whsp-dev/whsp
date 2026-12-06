@@ -47,6 +47,7 @@ private val localeCases: List<Pair<String, List<String>>> = listOf(
     "tr" to commonScreens,
     "ru" to fullScreens,
     "uk" to fullScreens,
+    "ja" to fullScreens,
 )
 
 /**
@@ -88,7 +89,8 @@ class LocaleScreenScreenshotTest(
 
     @Test
     fun `each spot screen looks as pinned`() {
-        captureRoboImage("src/androidHostTest/screenshots/screens-$localeFolder/$screen-${theme.name.lowercase()}.png") {
+        val screenshotFolder = if (localeFolder == "b+zh+Hans") languageTag else localeFolder
+        captureRoboImage("src/androidHostTest/screenshots/screens-$screenshotFolder/$screen-${theme.name.lowercase()}.png") {
             WhspTheme(theme) {
                 Box(Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas)) { spotScreens.getValue(screen)() }
             }
@@ -99,7 +101,12 @@ class LocaleScreenScreenshotTest(
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {2} {3}")
         fun parameters(): List<Array<Any>> = localeCases.flatMap { (folder, screens) ->
-            val tag = if (folder == "pt") "pt-BR" else folder
+            val tag =
+                when (folder) {
+                    "pt" -> "pt-BR"
+                    "b+zh+Hans" -> "zh-Hans"
+                    else -> folder
+                }
             screens.flatMap { screen ->
                 listOf(ThemeChoice.Light, ThemeChoice.Dark).map { theme ->
                     arrayOf(folder, tag, screen, theme)
