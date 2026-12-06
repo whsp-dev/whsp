@@ -73,6 +73,10 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - **M2** Push wake-ups through APNs and FCM carrying only ciphertext.
 - **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic. That socket closes
   with `1008 invalid_token` when the CLI's session is revoked: `whsp sub` says it was signed out and stops instead of reconnecting.
+- **C2** Desktop notifications from the CLI: `whsp sub --notify` shows each new message as a system notification (title, body,
+  topic name), decrypted on the machine as now, so no push service sees anything. macOS through `osascript`, Linux through
+  `notify-send`; the text goes in as arguments, never spliced into a script or a shell line. Stored messages it replays on start
+  don't notify. Only while `sub` runs: a launchd or systemd user service example in the README keeps it running after login.
 - **N1** Notifications through web push, replacing in-tab desktop notifications; then key rotation for a topic and a `⌘K`
   command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
