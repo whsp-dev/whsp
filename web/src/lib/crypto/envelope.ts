@@ -2,7 +2,7 @@ import { decodeBase64Url, encodeBase64Url } from './base64url';
 import { concat, readU16, u16, type Bytes } from './bytes';
 import { check } from './errors';
 import type { RawKeyPair } from './keys';
-import { ecdh, gcmOpen, gcmSeal, generateP256, hkdf } from './primitives';
+import { ecdh, ecdhWithKey, gcmOpen, gcmSeal, generateP256, hkdf } from './primitives';
 import { WhspProtocol } from './protocol';
 
 // The envelope topic messages and pairing bundles share (docs/PROTOCOL.md §2 and §5): a fresh ephemeral P-256 key, ECDH with the
@@ -30,12 +30,18 @@ export async function sealEnvelope(
 	return encodeBase64Url(concat(version, u16(ephemeral.rawPub.length), ephemeral.rawPub, sealed));
 }
 
+/** A recipient whose private key is already imported (and may not be exportable): its public point and the key. */
+export interface ImportedKeyPair {
+	rawPub: Bytes;
+	privateKey: CryptoKey;
+}
+
 /**
  * Opens a [sealEnvelope] for [recipient]. [ephemeralLengthOk] is the caller's bound on the ephemeral key's stated length, which
  * Kotlin checks before decoding the key (32 to 256 for topic messages, exactly 65 for pairing bundles).
  */
 export async function openEnvelope(
-	recipient: RawKeyPair,
+	recipient: RawKeyPair | ImportedKeyPair,
 	binding: EnvelopeBinding,
 	envelope: string,
 	ephemeralLengthOk: (length: number) => boolean
@@ -49,7 +55,10 @@ export async function openEnvelope(
 		`Invalid ephemeral public key length: ${ephLength}`
 	);
 	const ephRawPub = raw.slice(3, 3 + ephLength);
-	const shared = await ecdh(recipient.rawPriv, recipient.rawPub, ephRawPub);
+	const shared =
+		'privateKey' in recipient
+			? await ecdhWithKey(recipient.privateKey, ephRawPub)
+			: await ecdh(recipient.rawPriv, recipient.rawPub, ephRawPub);
 	const key = await hkdf(shared, recipient.rawPub, concat(binding.infoPrefix, ephRawPub));
 	return gcmOpen(key, raw.slice(3 + ephLength), binding.aad);
 }

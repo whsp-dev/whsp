@@ -1,0 +1,149 @@
+import type { Page, Worker } from '@playwright/test';
+import { seal } from '../../src/lib/crypto';
+import { encodeBase64Url } from '../../src/lib/crypto/base64url';
+import { APP_URL } from '../ports';
+import { addTopic, expect, signUp, test, topicKeys } from './fixtures';
+
+// Notifications in this browser while the app is closed (docs/PROTOCOL.md §4, Devices and Push), against the real whsp-server. A
+// test browser has no push service to subscribe through, so the page's PushManager is a stand-in that hands out a subscription
+// whose endpoint and keys the server accepts; the service worker is the real one, and Chromium's DevTools protocol delivers a push
+// to it as a push service would, already decrypted. Headless Chromium says notifications are `denied` and won't show them even once
+// they are granted, so the page is told they were granted, and the test reads what the service worker asks to show.
+
+/** A subscription a browser could have made: a push service's endpoint, a real P-256 key and a 16-byte secret. */
+async function fakeSubscription(): Promise<{ endpoint: string; p256dh: string; auth: string }> {
+	const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+	const raw = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+	return {
+		endpoint: `https://fcm.googleapis.com/fcm/send/e2e-${crypto.randomUUID()}`,
+		p256dh: encodeBase64Url(raw),
+		auth: encodeBase64Url(crypto.getRandomValues(new Uint8Array(16)))
+	};
+}
+
+/** Grants notifications and puts the stand-in PushManager in the page before its scripts run. */
+async function allowPush(page: Page): Promise<void> {
+	await page.context().grantPermissions(['notifications'], { origin: APP_URL });
+	await page.addInitScript(
+		(subscription) => {
+			Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
+			Notification.requestPermission = () => Promise.resolve('granted');
+			let current: PushSubscription | null = null;
+			PushManager.prototype.subscribe = function (options?: PushSubscriptionOptionsInit) {
+				const key: unknown = options?.applicationServerKey;
+				const fake: unknown = {
+					endpoint: subscription.endpoint,
+					expirationTime: null,
+					options: {
+						userVisibleOnly: true,
+						applicationServerKey: key instanceof Uint8Array ? new Uint8Array(key).buffer : null
+					},
+					getKey: () => null,
+					toJSON: () => ({
+						endpoint: subscription.endpoint,
+						keys: { p256dh: subscription.p256dh, auth: subscription.auth }
+					}),
+					unsubscribe: () => {
+						current = null;
+						return Promise.resolve(true);
+					}
+				};
+				current = fake as PushSubscription;
+				return Promise.resolve(current);
+			};
+			PushManager.prototype.getSubscription = () => Promise.resolve(current);
+		},
+		await fakeSubscription()
+	);
+}
+
+async function openAccount(page: Page): Promise<void> {
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: /^Account/ })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
+}
+
+type Recorded = typeof globalThis & { shown?: string[][] };
+
+/** Has the service worker note each notification it shows, as title and text, rather than show it. */
+async function recordNotifications(worker: Worker): Promise<void> {
+	await worker.evaluate(() => {
+		const shown: string[][] = [];
+		(globalThis as Recorded).shown = shown;
+		ServiceWorkerRegistration.prototype.showNotification = (title: string, options?: NotificationOptions) => {
+			shown.push([title, options?.body ?? '']);
+			return Promise.resolve();
+		};
+	});
+}
+
+/** The notifications the service worker has shown, as title and text. */
+async function shown(worker: Worker): Promise<string[][]> {
+	return worker.evaluate(() => (globalThis as Recorded).shown ?? []);
+}
+
+test('notifications turn on and off for this browser', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
+	await allowPush(page);
+	await signUp(page);
+	await openAccount(page);
+	const panel = page.getByTestId('push-panel');
+
+	await panel.getByRole('button', { name: 'Turn on notifications' }).click();
+	await expect(panel.getByTestId('push-status')).toHaveText('Notifications are on for this browser.');
+	await expect(panel.getByTestId('push-content-status')).toHaveText(
+		'Notifications here only say that a message arrived.'
+	);
+
+	await panel.getByRole('button', { name: 'Show what messages say' }).click();
+	await expect(panel.getByTestId('push-content-status')).toHaveText('Notifications here show what messages say.');
+	await panel.getByRole('button', { name: 'Stop showing what messages say' }).click();
+	await expect(panel.getByTestId('push-content-status')).toHaveText(
+		'Notifications here only say that a message arrived.'
+	);
+
+	await panel.getByRole('button', { name: 'Turn off notifications' }).click();
+	await expect(panel.getByRole('button', { name: 'Turn on notifications' })).toBeVisible();
+	await expect(panel.getByTestId('push-content')).toBeHidden();
+});
+
+test('a push shows what the message says only once that is turned on', async ({ page }, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop', 'delivering a push takes Chromium’s DevTools protocol');
+	await allowPush(page);
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const { publishKey, topicId } = await topicKeys(page, 'alerts');
+	await openAccount(page);
+	const panel = page.getByTestId('push-panel');
+	await panel.getByRole('button', { name: 'Turn on notifications' }).click();
+	await expect(panel.getByTestId('push-status')).toHaveText('Notifications are on for this browser.');
+
+	const worker = page.context().serviceWorkers()[0] ?? (await page.context().waitForEvent('serviceworker'));
+	await recordNotifications(worker);
+	const cdp = await page.context().newCDPSession(page);
+	const registrations = new Map<string, string>();
+	cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations: updated }) => {
+		for (const r of updated) registrations.set(r.scopeURL, r.registrationId);
+	});
+	await cdp.send('ServiceWorker.enable');
+	await expect.poll(() => registrations.has(`${APP_URL}/`)).toBe(true);
+	const push = async (body: string) => {
+		const ciphertext = await seal(publishKey, { title: 'nas-01', body });
+		const message = { id: 'm1', topic_id: topicId, version: 1, ciphertext, created_at_ms: Date.now(), priority: 3 };
+		await cdp.send('ServiceWorker.deliverPushMessage', {
+			origin: APP_URL,
+			registrationId: registrations.get(`${APP_URL}/`) ?? '',
+			data: JSON.stringify({ message_count: 1, topic_id: topicId, message })
+		});
+	};
+
+	await push('Disk 91% full');
+	await expect.poll(() => shown(worker)).toContainEqual(['whsp', 'A new message arrived.']);
+
+	await panel.getByRole('button', { name: 'Show what messages say' }).click();
+	await expect(panel.getByTestId('push-content-status')).toHaveText('Notifications here show what messages say.');
+	await push('Disk 95% full');
+	await expect.poll(() => shown(worker)).toContainEqual(['nas-01', 'Disk 95% full']);
+});

@@ -42,7 +42,7 @@ export interface EmailMemory {
 export interface SessionOptions {
 	api: ApiClient;
 	remembered: EmailMemory;
-	/** Deletes what this browser keeps for the account beyond the email (the inbox's ciphertext cache): signing out. */
+	/** Deletes what this browser keeps for the account beyond the email (the inbox’s ciphertext cache, the push subscription and its kept keys): signing out. */
 	forget?: () => Promise<void>;
 	now?: () => number;
 	/** PBKDF2 rounds. Only a test changes it, to run faster; the server can't tell, the account just needs the same number. */
@@ -55,6 +55,13 @@ export interface RecoveryTicket {
 	readonly recoveryAuthKey: string;
 	readonly vaultDataKey: Bytes;
 	readonly encryptedVault: string;
+}
+
+/** A browser's push subscription, as `PushSubscription` gives it: where to push, and its two keys in Base64URL. */
+export interface BrowserSubscription {
+	endpoint: string;
+	p256dh: string;
+	auth: string;
 }
 
 /** How many times a save re-reads the vault after `409 vault_conflict` before it gives up. */
@@ -307,6 +314,38 @@ export class Session {
 	 */
 	get liveToken(): string | null {
 		return this.#secrets?.token ?? null;
+	}
+
+	/**
+	 * Registers this browser for web push to the account (docs/PROTOCOL.md §4, Devices), with its subscription and the topics the
+	 * vault mutes, which then get no push. Sent again on every unlock and vault change: the registration follows the newest session.
+	 */
+	async registerBrowser(deviceId: string, subscription: BrowserSubscription, name: string): Promise<void> {
+		const secrets = this.#requireOpen();
+		const muted = (this.vault?.topics ?? []).filter((t) => t.muted).map((t) => t.topic_id);
+		try {
+			await this.#api.registerDevice(secrets.token, deviceId, {
+				platform: 'web',
+				push_token: subscription.endpoint,
+				name,
+				muted_topic_ids: muted,
+				web_push_keys: { p256dh: subscription.p256dh, auth: subscription.auth }
+			});
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+	}
+
+	/** Removes this browser's registration, if the account still has it. */
+	async removeBrowser(deviceId: string): Promise<void> {
+		const secrets = this.#requireOpen();
+		try {
+			await this.#api.removeDevice(secrets.token, deviceId);
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
 	}
 
 	/** The relay refused the token on the live connection: lock, as a refusal of a request does. */

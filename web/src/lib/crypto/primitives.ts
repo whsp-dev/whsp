@@ -73,9 +73,21 @@ export async function generateP256(): Promise<{ rawPub: Bytes; rawPriv: Bytes }>
 
 /** The ECDH shared secret (the 32-byte X coordinate, as Kotlin's provider gives it) of a private and a public P-256 key. */
 export async function ecdh(rawPriv: Bytes, ownRawPub: Bytes, peerRawPub: Bytes): Promise<Bytes> {
-	const privateKey = await importPrivate(rawPriv, ownRawPub);
+	return ecdhWithKey(await importPrivate(rawPriv, ownRawPub), peerRawPub);
+}
+
+/** [ecdh] with a private key already imported, which may be one that can't be exported (a key kept in IndexedDB). */
+export async function ecdhWithKey(privateKey: CryptoKey, peerRawPub: Bytes): Promise<Bytes> {
 	const publicKey = await importPublic(peerRawPub);
 	return new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, KEY_BYTES * 8));
+}
+
+/**
+ * A P-256 private key WebCrypto will use for ECDH but never give back: `exportKey` refuses it, so script on the page can't read
+ * the scalar out of it, though the browser keeps it to use again.
+ */
+export async function importUnexportablePrivate(rawPriv: Bytes, rawPub: Bytes): Promise<CryptoKey> {
+	return importPrivate(rawPriv, rawPub);
 }
 
 async function importPublic(rawPub: Bytes): Promise<CryptoKey> {

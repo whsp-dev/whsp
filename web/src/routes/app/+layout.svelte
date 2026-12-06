@@ -8,7 +8,7 @@
 	import Logo from '$lib/components/app/Logo.svelte';
 	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { inbox, session } from '$lib/app/instance';
+	import { inbox, session, webPush } from '$lib/app/instance';
 	import { m } from '$lib/paraglide/messages';
 	import type { LayoutProps } from './$types';
 
@@ -32,6 +32,13 @@
 		const account = session.accountId;
 		const topics = (session.vault?.topics ?? []).map((t) => t.topic_id);
 		untrack(() => (token === null || account === null ? inbox.stop() : inbox.start(token, account, topics)));
+	});
+
+	// This browser's push registration follows the newest session and the topics the vault mutes, and its kept keys (if on) the
+	// vault's topics: sent again on every unlock and every change to the vault. Nothing when notifications are off here.
+	$effect(() => {
+		const vault = session.status === 'unlocked' ? session.vault : null;
+		if (vault !== null) untrack(() => void webPush.sync().catch(() => undefined));
 	});
 
 	async function signOut() {

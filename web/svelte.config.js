@@ -9,6 +9,8 @@ const config = {
 		// A static site: `whsp-server` serves it from WHSP_WEB_DIR and answers any page it doesn't have (`/app`, `/app/pair`)
 		// with the fallback, which boots the app in the browser.
 		adapter: adapter({ fallback: '200.html' }),
+		// The service worker only shows web pushes: the app registers it when the person turns notifications on, never on its own.
+		serviceWorker: { register: false },
 		typescript: {
 			// Type-check the browser tests and their config with the app, so the linter's type-aware rules see them too.
 			config: (tsconfig) => {

@@ -9,7 +9,19 @@ import { TOPIC_NAME_MAX, VaultEditError, type VaultEditProblem } from './vault';
 
 /** What the person was doing, which decides what a key that won't open means. */
 export type Doing =
-	'sign-in' | 'sign-up' | 'recover' | 'vault' | 'pair' | 'send' | 'delete' | 'delete-account' | 'load';
+	| 'sign-in'
+	| 'sign-up'
+	| 'recover'
+	| 'vault'
+	| 'pair'
+	| 'send'
+	| 'delete'
+	| 'delete-account'
+	| 'load'
+	| 'notifications';
+
+/** How many phones and browsers one account may register for push (docs/PROTOCOL.md §4, Devices). */
+const MAX_DEVICES = 20;
 
 /** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
 export function newerVault(): string {
@@ -83,6 +95,10 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return m.error_topic_limit({ max: WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
 		case 'topic_taken':
 			return m.error_topic_taken();
+		case 'device_limit':
+			return m.error_device_limit({ max: MAX_DEVICES });
+		case 'bad_device':
+			return m.error_push_refused();
 		case 'payload_too_large':
 			return doing === 'send' ? m.error_message_too_large() : m.error_vault_too_large();
 		case 'rate_limited':

@@ -1,8 +1,9 @@
 import { fromUtf8, utf8 } from './bytes';
-import { openEnvelope, sealEnvelope, type EnvelopeBinding } from './envelope';
+import { openEnvelope, sealEnvelope, type EnvelopeBinding, type ImportedKeyPair } from './envelope';
 import { check } from './errors';
 import { decodePublicKey, decodeSecretKey, topicIdOf } from './keys';
 import { decodePayload, encodePayload, type NotificationInput, type NotificationPayload } from './models';
+import { importUnexportablePrivate } from './primitives';
 
 // Topic messages (docs/PROTOCOL.md §2): sealed to a `whsp_pub_` key, bound to its topic id; only the `whsp_sec_` key opens them.
 
@@ -36,4 +37,36 @@ export async function openText(privateKey: string, topicId: string, ciphertext: 
 	check(topicId === expected, `Topic ID mismatch: expected ${expected}, got ${topicId}`);
 	const plain = await openEnvelope(recipient, bindingFor(topicId), ciphertext, (n) => n >= 32 && n <= 256);
 	return fromUtf8(plain);
+}
+
+/**
+ * A topic's secret key made into one WebCrypto will use but never export, with its topic id: what a browser that shows message
+ * content in its notifications keeps in IndexedDB (docs/ARCHITECTURE.md, Security model 8), so its service worker can open them.
+ */
+export interface StoredTopicKey extends ImportedKeyPair {
+	topicId: string;
+}
+
+export async function storedTopicKey(privateKey: string): Promise<StoredTopicKey> {
+	const pair = decodeSecretKey(privateKey);
+	try {
+		return {
+			topicId: await topicIdOf(pair.rawPub),
+			rawPub: pair.rawPub,
+			privateKey: await importUnexportablePrivate(pair.rawPriv, pair.rawPub)
+		};
+	} finally {
+		pair.rawPriv.fill(0);
+	}
+}
+
+/** [open] with a [StoredTopicKey]: the message must be its topic's. */
+export async function openWithStoredKey(
+	key: StoredTopicKey,
+	topicId: string,
+	ciphertext: string
+): Promise<NotificationPayload> {
+	check(topicId === key.topicId, `Topic ID mismatch: expected ${key.topicId}, got ${topicId}`);
+	const plain = await openEnvelope(key, bindingFor(topicId), ciphertext, (n) => n >= 32 && n <= 256);
+	return decodePayload(fromUtf8(plain));
 }

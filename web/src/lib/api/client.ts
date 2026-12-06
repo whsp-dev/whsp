@@ -6,6 +6,17 @@ export interface ServerConfig {
 	version: number;
 	allow_signup: boolean;
 	turnstile_site_key: string | null;
+	/** The server's VAPID public key, which a browser subscribes to web push with (docs/PROTOCOL.md §4, Push); null from an older one. */
+	web_push_key: string | null;
+}
+
+/** `PUT /v1/account/devices/{deviceId}` for a browser: its push subscription, and the topics it wants no push for. */
+export interface BrowserDevice {
+	platform: 'web';
+	push_token: string;
+	name: string;
+	muted_topic_ids: string[];
+	web_push_keys: { p256dh: string; auth: string };
 }
 
 /** The server's copy of a vault: ciphertext and both wrapped keys, with the revision a save must name. */
@@ -148,7 +159,8 @@ export class ApiClient {
 		return this.call('GET', '/v1/config', null, null, (o) => ({
 			version: num(o, 'version'),
 			allow_signup: bool(o, 'allow_signup'),
-			turnstile_site_key: nullableStr(o, 'turnstile_site_key')
+			turnstile_site_key: nullableStr(o, 'turnstile_site_key'),
+			web_push_key: nullableStr(o, 'web_push_key')
 		}));
 	}
 
@@ -237,6 +249,26 @@ export class ApiClient {
 	/** Unregisters [topicId], deleting its stored messages; `404 unknown_topic` when the account doesn't hold it. */
 	async unregisterTopic(token: string, topicId: string): Promise<void> {
 		await this.request('DELETE', `/v1/account/topics/${encodeURIComponent(topicId)}`, null, token);
+	}
+
+	/**
+	 * Registers this browser for web push to the session's account, or again with what it says now (docs/PROTOCOL.md §4, Devices):
+	 * true when it's new. The device goes when the session does.
+	 */
+	async registerDevice(token: string, deviceId: string, device: BrowserDevice): Promise<boolean> {
+		const response = await this.request('PUT', `/v1/account/devices/${encodeURIComponent(deviceId)}`, device, token);
+		return response.status === 201;
+	}
+
+	/** Removes this browser's registration; false when the account didn't have it (already gone, say with an earlier session). */
+	async removeDevice(token: string, deviceId: string): Promise<boolean> {
+		try {
+			await this.request('DELETE', `/v1/account/devices/${encodeURIComponent(deviceId)}`, null, token);
+			return true;
+		} catch (error) {
+			if (error instanceof ApiError && error.status === 404) return false;
+			throw error;
+		}
 	}
 
 	/** Publishes a sealed message; anyone with a topic's publish key may, so no token. The relay answers with what it stored. */

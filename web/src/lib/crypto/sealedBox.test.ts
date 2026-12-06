@@ -6,7 +6,9 @@ import {
 	generateTopicKeyPair,
 	isValidTopicId,
 	open,
+	openWithStoredKey,
 	seal,
+	storedTopicKey,
 	WhspCryptoError
 } from './index';
 import { decodeSecretKey } from './keys';
@@ -95,5 +97,25 @@ describe('sealed box', () => {
 			'Invalid ephemeral public key length'
 		);
 		await expect(open(pair.privateKey, pair.topicId, 'AQ')).rejects.toThrow('Envelope too short');
+	});
+});
+
+describe('stored topic keys', () => {
+	test('a stored key opens its topic’s messages and never exports', async () => {
+		const pair = await generateTopicKeyPair();
+		const key = await storedTopicKey(pair.privateKey);
+		expect(key.topicId).toBe(pair.topicId);
+		const sealed = await seal(pair.publicKey, { title: 'Disk', body: '91% full' });
+		expect(await openWithStoredKey(key, pair.topicId, sealed)).toMatchObject({ title: 'Disk', body: '91% full' });
+		expect(key.privateKey.extractable).toBe(false);
+		await expect(crypto.subtle.exportKey('jwk', key.privateKey)).rejects.toThrow();
+	});
+
+	test('a stored key refuses another topic’s message', async () => {
+		const [mine, theirs] = [await generateTopicKeyPair(), await generateTopicKeyPair()];
+		const key = await storedTopicKey(mine.privateKey);
+		const sealed = await seal(theirs.publicKey, { body: 'not yours' });
+		await expect(openWithStoredKey(key, theirs.topicId, sealed)).rejects.toThrow(WhspCryptoError);
+		await expect(openWithStoredKey(key, mine.topicId, sealed)).rejects.toThrow(WhspCryptoError);
 	});
 });

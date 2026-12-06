@@ -77,8 +77,9 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   topic name), decrypted on the machine as now, so no push service sees anything. macOS through `osascript`, Linux through
   `notify-send`; the text goes in as arguments, never spliced into a script or a shell line. Stored messages it replays on start
   don't notify. Only while `sub` runs: a launchd or systemd user service example in the README keeps it running after login.
-- **N1** Notifications through web push, replacing in-tab desktop notifications; then key rotation for a topic and a `⌘K`
-  command menu in the web app.
+- **N1** Web push: done for desktop browsers and Android (notifications while closed, content opt-in). Still to do: a web app
+  manifest so an iPhone or iPad can add whsp to its Home Screen and get them too, and a list of this account's phones and browsers
+  on the account page; then key rotation for a topic and a `⌘K` command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
   else's phone that should get only that topic.
 - **M4** The mobile apps take any server, `whsp.dev` by default, as the CLI does. Only the published apps hold the APNs and FCM

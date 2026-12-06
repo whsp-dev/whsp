@@ -39,8 +39,9 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    checks the key, then seals `{ account_id, email, token, vault_data_key }` to it (ephemeral ECDH P-256). No password is typed in a
    terminal, and the server relays only ciphertext. A signed-out or locked browser signs in first and is brought back with the code
    and `#pub=` (still in the fragment); a key that differs from the server's copy is refused before anything is minted or sealed.
-8. **Keys at rest in the browser: none.** The web app keeps the session token and `vault_data_key` in the tab's memory only, never
-   in `localStorage`, `sessionStorage`, IndexedDB or a cookie, so nothing on disk opens the vault or acts as the account. A reload
+8. **Keys at rest in the browser: none, unless notifications show content.** The web app keeps the session token and
+   `vault_data_key` in the tab's memory only, never in `localStorage`, `sessionStorage`, IndexedDB or a cookie, so nothing on disk
+   opens the vault or acts as the account. A reload
    or a new tab asks for the password again (a lock screen naming the account); the only things remembered are the email and the
    theme, which open nothing. Signing out forgets the email too and revokes the token on the server. The cost is a password prompt
    per tab and per reload; a token left behind by a closed tab is valid on the server but known to no one.
@@ -51,6 +52,16 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    opens. Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
    one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out. The phone app
    keeps the same in SQLite (`whsp-cache.db`, out of backups), plus a read flag per message that never leaves the phone.
+   **Notifications while the app is closed are off until turned on, per browser.** On, the browser holds a web push
+   subscription and its service worker shows a notification for each push; the push carries the newest message still sealed to
+   its topic (docs/PROTOCOL.md §4, Push), and without a key the notification says only that something arrived. A second setting,
+   also off until turned on and explained where it's turned on, keeps the unmuted topics' names and secret keys in one IndexedDB
+   database (`whsp-push`), so the notifications show each message's title and text. The keys are WebCrypto keys that can't be
+   exported: script on the page can't read them out, but the browser keeps them in its profile, so someone with this browser's
+   files could open those topics' messages, the ones in the cache and new ones, and publish to them. Nothing else is kept: no
+   session token, no `vault_data_key`, no password, so they still can't sign in, change the vault or open other topics. The keys
+   are rewritten on each unlock and change to the vault (a muted or deleted topic's goes), and deleted when the setting goes off,
+   on signing out and when another account signs in.
 9. **Keys at rest on the phone: sealed by the Android Keystore.** The app keeps one record, the account id, email, session token,
    `vault_data_key` and the encrypted vault as last fetched, sealed with AES-256-GCM under a Keystore key that never leaves the
    Keystore (in hardware where the phone has it), in a file in the app's no-backup folder, so the app opens without the password

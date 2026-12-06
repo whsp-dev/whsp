@@ -25,7 +25,7 @@ export {
 	isValidTopicId,
 	type TopicKeyPair
 } from './keys';
-export { open, openText, seal, sealText } from './sealedBox';
+export { open, openText, openWithStoredKey, seal, sealText, storedTopicKey, type StoredTopicKey } from './sealedBox';
 export {
 	decryptVault,
 	decryptVaultJson,

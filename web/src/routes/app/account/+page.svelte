@@ -1,6 +1,10 @@
 <script lang="ts">
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
+	import Bell from '@lucide/svelte/icons/bell';
+	import BellOff from '@lucide/svelte/icons/bell-off';
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -10,11 +14,12 @@
 	import Panel from '$lib/components/app/Panel.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { session } from '$lib/app/instance';
+	import { session, webPush } from '$lib/app/instance';
+	import { PushUnavailableError } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
 	import { m } from '$lib/paraglide/messages';
 
-	// The signed-in account, and deleting it: the password again (its key proves it to the server, which never sees it), then
+	// The signed-in account: notifications in this browser, and deleting the account: the password again (its key proves it to the server, which never sees it), then
 	// everything the server holds for the account goes and every device is signed out. What stays, and for how long, is on the
 	// site's /delete-account page, which the store listings link.
 	let password = $state('');
@@ -24,6 +29,28 @@
 	$effect(() => {
 		if (session.status !== 'unlocked') void goto(resolve('/app/sign-in'), { replaceState: true });
 	});
+
+	// Notifications in this browser while whsp is closed, and whether they show what messages say (docs/ARCHITECTURE.md, Security
+	// model 8): both off until turned on here, and both only for this browser.
+	let pushBusy = $state<string | null>(null);
+	let pushError = $state<string | null>(null);
+
+	$effect(() => {
+		void webPush.refresh().catch(() => undefined);
+	});
+
+	async function changePush(busyMessage: string, change: () => Promise<void>) {
+		pushError = null;
+		pushBusy = busyMessage;
+		try {
+			await change();
+		} catch (caught) {
+			pushError =
+				caught instanceof PushUnavailableError ? m.account_push_failed() : errorMessage(caught, 'notifications');
+		} finally {
+			pushBusy = null;
+		}
+	}
 
 	async function remove(event: SubmitEvent) {
 		event.preventDefault();
@@ -51,6 +78,76 @@
 					</span>{/snippet}
 			</ParaglideMessage>
 		</PageHeading>
+
+		<Panel
+			label={m.account_push_panel()}
+			meta={m.account_push_panel_meta()}
+			active={webPush.status === 'on'}
+			data-testid="push-panel"
+		>
+			<div class="grid gap-4" aria-busy={pushBusy !== null}>
+				<h2 class="text-sm font-semibold">{m.account_push_heading()}</h2>
+				<p class="font-sans text-sm leading-relaxed text-fg-muted">{m.account_push_explainer()}</p>
+				{#if webPush.status === 'unsupported'}
+					<p class="font-sans text-sm leading-relaxed text-fg" data-testid="push-status">
+						{m.account_push_unsupported()}
+					</p>
+				{:else if webPush.status === 'blocked'}
+					<p class="font-sans text-sm leading-relaxed text-fg" data-testid="push-status">{m.account_push_blocked()}</p>
+				{:else if webPush.status === 'on'}
+					<p class="font-sans text-sm leading-relaxed text-fg" data-testid="push-status">{m.account_push_on()}</p>
+				{/if}
+				{#if webPush.status === 'off' || webPush.status === 'on'}
+					<div class="flex flex-wrap items-center gap-4">
+						{#if webPush.status === 'off'}
+							<Button
+								disabled={pushBusy !== null}
+								onclick={() => changePush(m.account_push_busy_enable(), () => webPush.enable())}
+							>
+								<Bell strokeWidth={1.5} aria-hidden="true" />
+								{m.account_push_enable()}
+							</Button>
+						{:else}
+							<Button
+								variant="outline"
+								disabled={pushBusy !== null}
+								onclick={() => changePush(m.account_push_busy_disable(), () => webPush.disable())}
+							>
+								<BellOff strokeWidth={1.5} aria-hidden="true" />
+								{m.account_push_disable()}
+							</Button>
+						{/if}
+					</div>
+				{/if}
+				{#if webPush.status === 'on'}
+					<div class="grid gap-3 border-t border-dashed border-hairline pt-4" data-testid="push-content">
+						<h3 class="text-sm font-semibold">{m.account_push_content_heading()}</h3>
+						<p class="font-sans text-sm leading-relaxed text-fg-muted">{m.account_push_content_explainer()}</p>
+						<p class="font-sans text-sm leading-relaxed text-fg-muted">{m.account_push_content_risk()}</p>
+						<p class="font-sans text-sm leading-relaxed text-fg" data-testid="push-content-status">
+							{webPush.content ? m.account_push_content_on() : m.account_push_content_off()}
+						</p>
+						<div>
+							<Button
+								variant="outline"
+								disabled={pushBusy !== null}
+								onclick={() => changePush(m.account_push_busy_content(), () => webPush.setContent(!webPush.content))}
+							>
+								{#if webPush.content}
+									<EyeOff strokeWidth={1.5} aria-hidden="true" />
+									{m.account_push_content_disable()}
+								{:else}
+									<Eye strokeWidth={1.5} aria-hidden="true" />
+									{m.account_push_content_enable()}
+								{/if}
+							</Button>
+						</div>
+					</div>
+				{/if}
+				<FormAlert message={pushError} />
+				<Busy message={pushBusy} />
+			</div>
+		</Panel>
 
 		<Panel label={m.account_delete_panel()} meta={m.account_delete_panel_meta()} active={false}>
 			<form class="grid gap-4" onsubmit={remove} aria-busy={busy !== null}>

@@ -26,7 +26,35 @@ async function refusal(client: ApiClient): Promise<ApiError> {
 describe('api client', () => {
 	test('the config decodes with a missing site key as null', async () => {
 		const client = new ApiClient(answering(200, { version: 1, allow_signup: true }));
-		expect(await client.config()).toEqual({ version: 1, allow_signup: true, turnstile_site_key: null });
+		expect(await client.config()).toEqual({
+			version: 1,
+			allow_signup: true,
+			turnstile_site_key: null,
+			web_push_key: null
+		});
+	});
+
+	test('a browser device is new on 201 and removing one the account lacks is false', async () => {
+		const device = {
+			platform: 'web' as const,
+			push_token: 'https://fcm.googleapis.com/fcm/send/x',
+			name: 'Firefox',
+			muted_topic_ids: [],
+			web_push_keys: { p256dh: 'key', auth: 'auth' }
+		};
+		expect(await new ApiClient(answering(201, {})).registerDevice('t', 'browser-1', device)).toBe(true);
+		expect(
+			await new ApiClient(() => Promise.resolve(new Response(null, { status: 204 }))).registerDevice(
+				't',
+				'browser-1',
+				device
+			)
+		).toBe(false);
+		const missing = answering(404, { error: 'not_found', message: 'This account has no such device' });
+		expect(await new ApiClient(missing).removeDevice('t', 'browser-1')).toBe(false);
+		await expect(
+			new ApiClient(answering(401, { error: 'invalid_token', message: 'x' })).removeDevice('t', 'b-1')
+		).rejects.toThrow(ApiError);
 	});
 
 	test('a refusal carries its code status retry after and request id', async () => {
