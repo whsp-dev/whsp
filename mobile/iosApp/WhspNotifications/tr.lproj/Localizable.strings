@@ -1,0 +1,2 @@
+/* Anlık bildirimi ulaştığında süresi dolmuş olan bir ileti için konu adının altında gösterilen bildirim metni. */
+"push_expired" = "Bir ileti süresi dolduktan sonra ulaştı.";
