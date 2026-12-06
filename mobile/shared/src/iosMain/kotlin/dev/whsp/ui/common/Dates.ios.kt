@@ -1,5 +1,6 @@
 package dev.whsp.ui.common
 
+import androidx.compose.runtime.Composable
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSDateFormatterMediumStyle
@@ -14,6 +15,8 @@ actual fun localDay(ms: Long): Long {
     return (ms / MS_PER_SECOND + offset).floorDiv(SECONDS_PER_DAY)
 }
 
+// NSDateFormatter's styles follow the phone's own 24-Hour Time over the locale's habit.
+@Composable
 actual fun formatTime(ms: Long): String = NSDateFormatter().apply {
     dateStyle = NSDateFormatterNoStyle
     timeStyle = NSDateFormatterShortStyle
@@ -21,6 +24,7 @@ actual fun formatTime(ms: Long): String = NSDateFormatter().apply {
 
 actual fun formatDay(ms: Long): String = NSDateFormatter().apply { setLocalizedDateFormatFromTemplate(DAY_SKELETON) }.stringFromDate(date(ms))
 
+@Composable
 actual fun formatDateTime(ms: Long): String = NSDateFormatter().apply {
     dateStyle = NSDateFormatterMediumStyle
     timeStyle = NSDateFormatterShortStyle
