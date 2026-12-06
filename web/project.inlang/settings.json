@@ -4,7 +4,8 @@
 	"locales": [
 		"en-GB",
 		"de",
-		"fr"
+		"fr",
+		"es"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"
