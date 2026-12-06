@@ -1,6 +1,6 @@
 # whsp bridge (docs/BRIDGE.md) for linux/amd64 and linux/arm64. The CLI is linked on a Mac, not in here: scripts/bridge-image.sh
-# stages it in build/docker as whsp-amd64 and whsp-arm64, with its third-party licences in doc-amd64/ and doc-arm64/, and builds
-# this with that folder as its context.
+# stages it in build/docker as whsp-amd64 and whsp-arm64, with LICENSE and its third-party licences in doc-amd64/ and
+# doc-arm64/, and builds this with that folder as its context.
 #
 # Debian 13, as whsp-server runs on: the binary needs glibc 2.25 or newer, libcrypt, libz and libgcc_s (it bundles libcurl),
 # and its curl finds the CA certificates where Debian keeps them.

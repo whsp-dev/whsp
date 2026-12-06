@@ -32,8 +32,8 @@ mkdir -p "$stage" || exit 1
 cp cli/build/bin/linuxX64/releaseExecutable/whsp.kexe "$stage/whsp-amd64" || exit 1
 cp cli/build/bin/linuxArm64/releaseExecutable/whsp.kexe "$stage/whsp-arm64" || exit 1
 mkdir -p "$stage/doc-amd64" "$stage/doc-arm64" || exit 1
-cp cli/build/licences/linuxX64/THIRD-PARTY-LICENCES.txt "$stage/doc-amd64/" || exit 1
-cp cli/build/licences/linuxArm64/THIRD-PARTY-LICENCES.txt "$stage/doc-arm64/" || exit 1
+cp LICENSE cli/build/licences/linuxX64/THIRD-PARTY-LICENCES.txt "$stage/doc-amd64/" || exit 1
+cp LICENSE cli/build/licences/linuxArm64/THIRD-PARTY-LICENCES.txt "$stage/doc-arm64/" || exit 1
 
 revision=$(git rev-parse --short=7 HEAD) || exit 1
 if [ -n "$push" ]; then

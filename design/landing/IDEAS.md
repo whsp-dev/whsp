@@ -135,8 +135,9 @@ difference.
 
 ## Decisions for the owner
 
-1. **Licence.** None is chosen. The prototype shows `LICENCE-TBD` wherever it would be named. Candidates to consider (no advice
-   implied): AGPL-3.0 (keeps hosted forks open), Apache-2.0 or MIT (permissive). R7 needs one before the Homebrew release.
+1. **Licence.** Settled (2026-12-06): the PolyForm Strict License 1.0.0 with two additional permissions (`LICENSE`, and the
+   README's Licence section). It is source-available, not open source, so the page never says "open source": the prototype's
+   "Free and open source" and its `LICENCE-TBD` become "Source available" and "PolyForm Strict".
 2. **Repo URL.** The prototype links to `https://github.com/whsp-dev/whsp`, which doesn't exist yet. Every repo link is marked as a
    placeholder.
 3. **Headline.** The prototype uses *Push notifications the server can't read.* Alternatives: *Encrypted push for your scripts

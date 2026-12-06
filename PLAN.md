@@ -34,8 +34,8 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   test it, or let one tab own the socket (a `BroadcastChannel` or Web Locks).
 - [ ] **W14** A search keeps every match's plaintext for as long as it runs: one that matches nearly everything holds the whole
   history decrypted. Cap the matches it holds (release the oldest, as the list releases far pages) or stop at a limit and say so.
-- [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the licence, the repository URL and the headline, all
-  placeholders on the page.
+- [ ] **W8** The landing's open decisions (`design/landing/IDEAS.md`): the repository URL and the headline, placeholders on the
+  page. The licence is settled (PolyForm Strict, `LICENSE`): the page says source-available, never open source.
 - [ ] **W10** The legal pages (`/privacy`, `/terms`, details in `web/src/lib/site/legal.ts`): the operator is named on request only
   (as on Wireway's pages); the owner confirms the country, whose law applies, and that `support@whsp.dev` receives mail; then a legal review
   before sign-up asks anyone to agree. Sign-up then says that creating an account accepts both, with links, on the web and in
@@ -117,12 +117,12 @@ The target, decided 2026-12-06:
   (`deploy/`); its Turnstile check, which also goes through the curl engine, has passed there. The linuxArm64 CLI has run in the
   bridge's image (Debian 13): `whsp bridge` sealed and published to whsp.dev over curl's TLS. Not yet: `sub`, `login`, linuxX64.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
-  packaged anywhere: self-hosters build it). Needs a licence, a version the binary reports (`whsp --version`), the GitHub repo,
-  and `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`, and its
-  `doc.install "THIRD-PARTY-LICENCES.txt"` (the archive has it beside `bin/`). Linux joins after R1.
+  packaged anywhere: self-hosters build it). Needs a version the binary reports (`whsp --version`), the GitHub repo, and
+  `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. The formula already
+  installs `LICENSE` and `THIRD-PARTY-LICENCES.txt` (the archive has them beside `bin/`). Linux joins after R1.
   A desktop app, if there is one, is the cask `whsp-app`, not `whsp`.
 - [ ] **R8** Linux packages of the CLI, after R1, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
-  `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp` and `THIRD-PARTY-LICENCES.txt` from
+  `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`, `LICENSE` and `THIRD-PARTY-LICENCES.txt` from
   `:cli:thirdPartyLicencesLinuxX64`; packages install it in `/usr/share/doc/whsp/`, the AUR's in `/usr/share/licenses/whsp/`).
   Then the AUR's `whsp-bin` (drafted), the AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf
   (Fedora) repos at `pkg.whsp.dev`.

@@ -18,8 +18,8 @@ whsp bridge --listen 0.0.0.0:8090    # the whole network
 ### In Docker
 
 `scripts/bridge-image.sh` builds the image (`deploy/bridge/Dockerfile`, Debian 13 slim, about 180 MB) from the CLI linked on a Mac:
-this machine's architecture loaded as `whsp-bridge:dev`, or `--push <image>` for linux/amd64 and linux/arm64. The licences of what
-the binary includes are in the image at `/usr/share/doc/whsp/THIRD-PARTY-LICENCES.txt`. It listens on all of the container's
+this machine's architecture loaded as `whsp-bridge:dev`, or `--push <image>` for linux/amd64 and linux/arm64. whsp's `LICENSE`
+and the licences of what the binary includes are in the image at `/usr/share/doc/whsp/`. It listens on all of the container's
 addresses, so publish the port only where the senders are:
 
 ```bash

@@ -40,7 +40,7 @@ scripts/lint.sh
 # Link native Release binaries (macOS arm64)
 ./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
 
-# The release archive Homebrew installs (the CLI and its THIRD-PARTY-LICENCES.txt), with its sha256 for the formula
+# The release archive Homebrew installs (the CLI, LICENSE and THIRD-PARTY-LICENCES.txt), with its sha256 for the formula
 scripts/dist.sh 0.1.0
 ```
 
@@ -248,3 +248,18 @@ whsp topics add backups && whsp topics key backups > backup.env   # the backup j
 df -h / | whsp pub alerts --priority high --title "Disk"   # the message from stdin
 whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topic's stored messages
 ```
+
+## Licence
+
+whsp is source-available, not open source. [LICENSE](LICENSE) is the PolyForm Strict License 1.0.0 with two additional
+permissions. The aim: whsp stays free for people, and companies use the hosted service rather than running their own.
+
+- **For yourself:** use it and self-host it for personal, hobby and other noncommercial purposes, and change it for your own
+  use. Don't share copies or changed versions, and don't let anyone outside your household use a changed one.
+- **Charities, schools, public research and government** may use and self-host it as well (PolyForm's noncommercial
+  organisations).
+- **Companies** may use the official CLI (the bridge image included), web app and mobile apps with the hosted service at
+  whsp.dev, for any purpose. Running whsp's server in a company, or a changed client, needs a separate licence.
+- **Contributions:** whsp doesn't take pull requests. Bug reports and ideas are welcome as issues.
+- **Third-party code** keeps its own licence: the web build's `third-party-licences.txt`, the CLI's `THIRD-PARTY-LICENCES.txt`
+  and the apps' About screen list it with every licence's text.
