@@ -33,14 +33,17 @@
 	// Notifications in this browser while whsp is closed, and whether they show what messages say (docs/ARCHITECTURE.md, Security
 	// model 8): both off until turned on here, and both only for this browser.
 	let pushBusy = $state<string | null>(null);
+	// Which button the busy line sits beside: turning notifications on or off, or the message content.
+	let pushBusyAt = $state<'switch' | 'content'>('switch');
 	let pushError = $state<string | null>(null);
 
 	$effect(() => {
 		void webPush.refresh().catch(() => undefined);
 	});
 
-	async function changePush(busyMessage: string, change: () => Promise<void>) {
+	async function changePush(at: 'switch' | 'content', busyMessage: string, change: () => Promise<void>) {
 		pushError = null;
+		pushBusyAt = at;
 		pushBusy = busyMessage;
 		try {
 			await change();
@@ -103,7 +106,7 @@
 						{#if webPush.status === 'off'}
 							<Button
 								disabled={pushBusy !== null}
-								onclick={() => changePush(m.account_push_busy_enable(), () => webPush.enable())}
+								onclick={() => changePush('switch', m.account_push_busy_enable(), () => webPush.enable())}
 							>
 								<Bell strokeWidth={1.5} aria-hidden="true" />
 								{m.account_push_enable()}
@@ -112,12 +115,13 @@
 							<Button
 								variant="outline"
 								disabled={pushBusy !== null}
-								onclick={() => changePush(m.account_push_busy_disable(), () => webPush.disable())}
+								onclick={() => changePush('switch', m.account_push_busy_disable(), () => webPush.disable())}
 							>
 								<BellOff strokeWidth={1.5} aria-hidden="true" />
 								{m.account_push_disable()}
 							</Button>
 						{/if}
+						<Busy message={pushBusyAt === 'switch' ? pushBusy : null} />
 					</div>
 				{/if}
 				{#if webPush.status === 'on'}
@@ -128,11 +132,12 @@
 						<p class="font-sans text-sm leading-relaxed text-fg" data-testid="push-content-status">
 							{webPush.content ? m.account_push_content_on() : m.account_push_content_off()}
 						</p>
-						<div>
+						<div class="flex flex-wrap items-center gap-4">
 							<Button
 								variant="outline"
 								disabled={pushBusy !== null}
-								onclick={() => changePush(m.account_push_busy_content(), () => webPush.setContent(!webPush.content))}
+								onclick={() =>
+									changePush('content', m.account_push_busy_content(), () => webPush.setContent(!webPush.content))}
 							>
 								{#if webPush.content}
 									<EyeOff strokeWidth={1.5} aria-hidden="true" />
@@ -142,11 +147,11 @@
 									{m.account_push_content_enable()}
 								{/if}
 							</Button>
+							<Busy message={pushBusyAt === 'content' ? pushBusy : null} />
 						</div>
 					</div>
 				{/if}
 				<FormAlert message={pushError} />
-				<Busy message={pushBusy} />
 			</div>
 		</Panel>
 
