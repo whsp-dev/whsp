@@ -3,6 +3,7 @@
 	import { loadTurnstile } from '$lib/components/app/turnstile';
 	import PageHead from '$lib/components/site/PageHead.svelte';
 	import { m } from '$lib/paraglide/messages';
+	import { getLocale } from '$lib/paraglide/runtime';
 
 	// The human check alone, for the phone app's sign-up (docs/MOBILE.md, A2): Turnstile has no native Android library, so the app
 	// shows this page in a WebView and takes the pass from it. The app gives the site key it read from /v1/config (`sitekey`) and
@@ -22,6 +23,7 @@
 	}
 
 	onMount(() => {
+		document.documentElement.lang = getLocale();
 		const query = new URLSearchParams(location.search);
 		const theme = query.get('theme') === 'light' ? 'light' : 'dark';
 		document.documentElement.dataset.theme = theme;

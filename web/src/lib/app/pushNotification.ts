@@ -1,6 +1,7 @@
 import { obj, relayMessage, str } from '$lib/api/client';
 import { openWithStoredKey } from '$lib/crypto';
 import { m } from '$lib/paraglide/messages';
+import type { Locale } from '$lib/paraglide/runtime';
 import type { PushKeys } from './pushKeys';
 
 // The notification a web push becomes in the service worker (docs/PROTOCOL.md §4, Push). The push says how many messages came, the
@@ -70,10 +71,13 @@ export async function closeExpiredNotes(registration: ServiceWorkerRegistration,
 }
 
 /** The notification for a push's JSON [data], opened with [keys] when this browser keeps them. */
-export async function notificationFor(data: unknown, keys: PushKeys | null): Promise<PushNote> {
+export async function notificationFor(data: unknown, keys: PushKeys | null, locale?: Locale): Promise<PushNote> {
+	const options = locale === undefined ? undefined : { locale };
 	const { count, topicId, message } = readPayload(data);
 	const topic = topicId === null ? undefined : keys?.topics.find((t) => t.key.topicId === topicId);
-	if (topic === undefined || topicId === null) return note(m.push_generic_title(), m.push_new_messages({ count }), TAG);
+	if (topic === undefined || topicId === null) {
+		return note(m.push_generic_title({}, options), m.push_new_messages({ count }, options), TAG);
+	}
 	if (message !== null) {
 		try {
 			const payload = await openWithStoredKey(topic.key, topicId, message.ciphertext);
@@ -83,5 +87,5 @@ export async function notificationFor(data: unknown, keys: PushKeys | null): Pro
 			// A message that doesn't open with the kept key (the topic's key changed): say it came, in its topic.
 		}
 	}
-	return note(topic.name, m.push_new_messages({ count }), topicId, false, message?.expires_at_ms);
+	return note(topic.name, m.push_new_messages({ count }, options), topicId, false, message?.expires_at_ms);
 }

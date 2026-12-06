@@ -84,29 +84,57 @@ async function shown(worker: Worker): Promise<string[][]> {
 	return worker.evaluate(() => (globalThis as Recorded).shown ?? []);
 }
 
+async function storedPush(page: Page): Promise<{ exists: boolean; hasState: boolean; locale: unknown }> {
+	return page.evaluate(async () => {
+		const exists = (await indexedDB.databases()).some((d) => d.name === 'whsp-push');
+		if (!exists) return { exists: false, hasState: false, locale: null };
+		const db = await new Promise<IDBDatabase>((resolve, reject) => {
+			const request = indexedDB.open('whsp-push');
+			request.onsuccess = () => resolve(request.result);
+			request.onerror = () => reject(new Error('open failed'));
+		});
+		const read = (key: string) =>
+			new Promise<unknown>((resolve, reject) => {
+				const request = db.transaction('keys').objectStore('keys').get(key);
+				request.onsuccess = () => resolve(request.result);
+				request.onerror = () => reject(new Error('read failed'));
+			});
+		try {
+			return { exists: true, hasState: (await read('state')) !== undefined, locale: (await read('locale')) ?? null };
+		} finally {
+			db.close();
+		}
+	});
+}
+
 test('notifications turn on and off for this browser', async ({ page, browserName }) => {
 	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
 	await allowPush(page);
 	await signUp(page);
 	await openAccount(page);
 	const panel = page.getByTestId('push-panel');
+	expect(await storedPush(page)).toEqual({ exists: false, hasState: false, locale: null });
 
 	await panel.getByRole('button', { name: 'Turn on notifications' }).click();
 	await expect(panel.getByTestId('push-status')).toHaveText('Notifications are on for this browser.');
 	await expect(panel.getByTestId('push-content-status')).toHaveText(
 		'Notifications here only say that a message arrived.'
 	);
+	expect(await storedPush(page)).toEqual({ exists: true, hasState: false, locale: 'en-GB' });
 
 	await panel.getByRole('button', { name: 'Show what messages say' }).click();
 	await expect(panel.getByTestId('push-content-status')).toHaveText('Notifications here show what messages say.');
+	expect(await storedPush(page)).toEqual({ exists: true, hasState: true, locale: 'en-GB' });
 	await panel.getByRole('button', { name: 'Stop showing what messages say' }).click();
 	await expect(panel.getByTestId('push-content-status')).toHaveText(
 		'Notifications here only say that a message arrived.'
 	);
+	expect(await storedPush(page)).toEqual({ exists: true, hasState: false, locale: 'en-GB' });
 
 	await panel.getByRole('button', { name: 'Turn off notifications' }).click();
 	await expect(panel.getByRole('button', { name: 'Turn on notifications' })).toBeVisible();
 	await expect(panel.getByTestId('push-content')).toBeHidden();
+	expect(await storedPush(page)).toEqual({ exists: false, hasState: false, locale: null });
 });
 
 test('the inbox offers notifications and turns them on in place', async ({ page, browserName }) => {
@@ -200,4 +228,8 @@ test('a push shows what the message says only once that is turned on', async ({ 
 	await expect(panel.getByTestId('push-content-status')).toHaveText('Notifications here show what messages say.');
 	await push('Disk 95% full');
 	await expect.poll(() => shown(worker)).toContainEqual(['nas-01', 'Disk 95% full']);
+
+	await page.getByRole('button', { name: 'Sign out' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+	await expect.poll(() => storedPush(page)).toEqual({ exists: false, hasState: false, locale: null });
 });

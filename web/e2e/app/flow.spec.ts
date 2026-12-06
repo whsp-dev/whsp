@@ -336,3 +336,17 @@ test('create account waits for the human check and again after its pass expires'
 	await page.getByRole('button', { name: 'Expire the pass' }).click();
 	await expect(create).toBeDisabled();
 });
+
+test('choosing a language stores whsp.locale without creating whsp push', async ({ page }) => {
+	await signUp(page);
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: /^Account/ })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
+	expect(await page.evaluate(() => localStorage.getItem('whsp.locale'))).toBeNull();
+
+	await page.getByLabel('Language').selectOption('en-GB');
+	await expect.poll(() => page.evaluate(() => localStorage.getItem('whsp.locale'))).toBe('en-GB');
+	expect((await storedCache(page)).databases).toEqual(['whsp-cache']);
+});

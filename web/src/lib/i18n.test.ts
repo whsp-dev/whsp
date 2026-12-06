@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createParaglide } from '@inlang/paraglide-js';
 import { newProject } from '@inlang/sdk';
 import { describe, expect, it } from 'vitest';
-import { dateLocale, localized, negotiateLocale, registerClientLocaleStrategy } from './i18n';
+import { dateLocale, localeName, localized, negotiateLocale, registerClientLocaleStrategy } from './i18n';
 import {
 	customClientStrategies,
 	deLocalizeUrl,
@@ -567,6 +567,12 @@ describe('message parity', () => {
 	});
 });
 
+describe('locale name', () => {
+	it('returns native language names for supported locales', () => {
+		expect(localeName('en-GB')).toBe('English');
+	});
+});
+
 describe('site url routing', () => {
 	it('localizes and delocalizes site routes across locales while leaving app and human check unprefixed', async () => {
 		const locales = ['en-GB', 'de', 'pt-BR', 'zh-Hans'];
@@ -576,11 +582,17 @@ describe('site url routing', () => {
 
 		const runtime = await createParaglide({
 			blob: await newProject({ settings: { baseLocale, locales } }),
-			strategy: ['url', 'baseLocale'],
+			strategy: ['url', 'custom-storage', 'baseLocale'],
 			trailingSlash: 'never',
 			routeStrategies: [
-				{ match: ':protocol://:domain(.*)::port?/app/:path(.*)?', strategy: ['custom-navigator', 'baseLocale'] },
-				{ match: ':protocol://:domain(.*)::port?/human-check', strategy: ['custom-navigator', 'baseLocale'] }
+				{
+					match: ':protocol://:domain(.*)::port?/app/:path(.*)?',
+					strategy: ['custom-storage', 'custom-navigator', 'baseLocale']
+				},
+				{
+					match: ':protocol://:domain(.*)::port?/human-check',
+					strategy: ['custom-storage', 'custom-navigator', 'baseLocale']
+				}
 			],
 			urlPatterns: [
 				{
@@ -627,20 +639,45 @@ describe('site url routing', () => {
 		expect(runtime.extractLocaleFromUrl('https://example.com/app')).toBeUndefined();
 		expect(runtime.extractLocaleFromUrl('https://example.com/human-check')).toBeUndefined();
 
-		expect(runtime.getStrategyForUrl('https://example.com/')).toEqual(['url', 'baseLocale']);
-		expect(runtime.getStrategyForUrl('https://example.com/de/privacy')).toEqual(['url', 'baseLocale']);
-		expect(runtime.getStrategyForUrl('https://example.com/app')).toEqual(['custom-navigator', 'baseLocale']);
-		expect(runtime.getStrategyForUrl('https://example.com/app/topics')).toEqual(['custom-navigator', 'baseLocale']);
-		expect(runtime.getStrategyForUrl('https://example.com/human-check')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(runtime.getStrategyForUrl('https://example.com/')).toEqual(['url', 'custom-storage', 'baseLocale']);
+		expect(runtime.getStrategyForUrl('https://example.com/de/privacy')).toEqual([
+			'url',
+			'custom-storage',
+			'baseLocale'
+		]);
+		expect(runtime.getStrategyForUrl('https://example.com/app')).toEqual([
+			'custom-storage',
+			'custom-navigator',
+			'baseLocale'
+		]);
+		expect(runtime.getStrategyForUrl('https://example.com/app/topics')).toEqual([
+			'custom-storage',
+			'custom-navigator',
+			'baseLocale'
+		]);
+		expect(runtime.getStrategyForUrl('https://example.com/human-check')).toEqual([
+			'custom-storage',
+			'custom-navigator',
+			'baseLocale'
+		]);
 	});
 
-	it('wires the compiled runtime and client navigator strategy', () => {
+	it('wires the compiled runtime and client locale strategies', () => {
 		registerClientLocaleStrategy();
+		expect(customClientStrategies.has('custom-storage')).toBe(true);
 		expect(customClientStrategies.has('custom-navigator')).toBe(true);
-		expect(getStrategyForUrl('https://example.com/')).toEqual(['url', 'baseLocale']);
-		expect(getStrategyForUrl('https://example.com/app')).toEqual(['custom-navigator', 'baseLocale']);
-		expect(getStrategyForUrl('https://example.com/app/topics')).toEqual(['custom-navigator', 'baseLocale']);
-		expect(getStrategyForUrl('https://example.com/human-check')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(getStrategyForUrl('https://example.com/')).toEqual(['url', 'custom-storage', 'baseLocale']);
+		expect(getStrategyForUrl('https://example.com/app')).toEqual(['custom-storage', 'custom-navigator', 'baseLocale']);
+		expect(getStrategyForUrl('https://example.com/app/topics')).toEqual([
+			'custom-storage',
+			'custom-navigator',
+			'baseLocale'
+		]);
+		expect(getStrategyForUrl('https://example.com/human-check')).toEqual([
+			'custom-storage',
+			'custom-navigator',
+			'baseLocale'
+		]);
 		expect(getLocaleForUrl('https://example.com/app')).toBe('en-GB');
 		expect(localizeHref('/privacy', { locale: 'en-GB' })).toBe('/privacy');
 		expect(deLocalizeUrl('https://example.com/privacy').pathname).toBe('/privacy');

@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { generateTopicKeyPair, openWithStoredKey, seal, storedTopicKey } from '$lib/crypto';
-import { deleteKeys, loadKeys, PUSH_DATABASE, saveKeys } from './pushKeys';
+import {
+	clearKeys,
+	deleteKeys,
+	loadKeys,
+	loadPushLocale,
+	PUSH_DATABASE,
+	saveKeys,
+	savePushLocale,
+	updatePushLocaleIfPresent
+} from './pushKeys';
 
 // The kept keys in the real IndexedDB, in Chromium and WebKit: each test leaves no database behind.
 
@@ -30,6 +39,26 @@ describe('kept push keys', () => {
 		await saveKeys({ accountId: 'a1', topics: [{ name: 'alerts', key: await storedTopicKey(pair.privateKey) }] });
 		await deleteKeys();
 		expect(await loadKeys()).toBeNull();
+		expect(await loadPushLocale()).toBeNull();
 		expect((await indexedDB.databases()).map((d) => d.name)).not.toContain(PUSH_DATABASE);
+	});
+
+	test('push locale is kept separately from topic keys and survives clearKeys', async () => {
+		expect(await loadPushLocale()).toBeNull();
+		await updatePushLocaleIfPresent('en-GB');
+		expect((await indexedDB.databases()).map((d) => d.name)).not.toContain(PUSH_DATABASE);
+
+		await savePushLocale('en-GB');
+		expect(await loadPushLocale()).toBe('en-GB');
+		expect(await loadKeys()).toBeNull();
+
+		const pair = await generateTopicKeyPair();
+		await saveKeys({ accountId: 'a1', topics: [{ name: 'alerts', key: await storedTopicKey(pair.privateKey) }] });
+		expect(await loadPushLocale()).toBe('en-GB');
+		expect((await loadKeys())?.accountId).toBe('a1');
+
+		await clearKeys();
+		expect(await loadKeys()).toBeNull();
+		expect(await loadPushLocale()).toBe('en-GB');
 	});
 });

@@ -1,66 +1,84 @@
 import type { Snippet } from 'svelte';
-import { baseLocale, defineCustomClientStrategy, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
+import { updatePushLocaleIfPresent } from '$lib/app/pushKeys';
+import { matchesLanguage, negotiateLocale, parseLocale } from '$lib/locale';
+import {
+	baseLocale,
+	defineCustomClientStrategy,
+	getLocale,
+	setLocale,
+	toLocale,
+	type Locale
+} from '$lib/paraglide/runtime';
 
 // What the messages in messages/<locale>.json don't cover: which locale formats dates, how browser languages map to
-// supported locales, and which document a page shows.
+// supported locales, how an explicit choice is persisted, and which document a page shows.
 
-interface ParsedLocale {
-	tag: string;
-	raw: Intl.Locale;
-	max: Intl.Locale;
+export { negotiateLocale };
+
+export const LOCALE_KEY = 'whsp.locale';
+
+const NATIVE_NAMES: Record<string, string> = {
+	'en-GB': 'English',
+	de: 'Deutsch',
+	fr: 'Français',
+	es: 'Español',
+	'pt-BR': 'Português (Brasil)',
+	it: 'Italiano',
+	nl: 'Nederlands',
+	pl: 'Polski',
+	tr: 'Türkçe',
+	ru: 'Русский',
+	uk: 'Українська',
+	ja: '日本語',
+	ko: '한국어',
+	'zh-Hans': '简体中文'
+};
+
+/** Each supported language's name in that language, never translated. */
+export function localeName(locale: Locale): string {
+	return NATIVE_NAMES[locale] ?? locale;
 }
 
-function parseLocale(tag: string): ParsedLocale | null {
-	const trimmed = tag.trim();
-	if (!trimmed) return null;
+/** Reads the visitor's explicitly chosen locale from localStorage, or undefined when none is stored. */
+export function readStoredLocale(): Locale | undefined {
 	try {
-		const raw = new Intl.Locale(trimmed);
-		if (raw.language === 'und') return null;
-		return { tag: trimmed, raw, max: raw.maximize() };
+		return toLocale(localStorage.getItem(LOCALE_KEY));
 	} catch {
-		return null;
+		// Storage can be off (a private window, a strict setting): fall back to browser or base locale.
+		return undefined;
 	}
 }
 
-function matchesLanguage(candidate: ParsedLocale, target: ParsedLocale): boolean {
-	if (candidate.max.language !== target.max.language) return false;
-	const scriptSensitive =
-		candidate.raw.script !== undefined || target.raw.script !== undefined || candidate.max.language === 'zh';
-	return !scriptSensitive || candidate.max.script === target.max.script;
+/** Stores the visitor's explicit language pick in localStorage. */
+export function writeStoredLocale(locale: Locale): void {
+	try {
+		localStorage.setItem(LOCALE_KEY, locale);
+	} catch {
+		// Storage full or refused: the choice still routes on the site or applies until reload.
+	}
 }
+
+let persistExplicitLocale = false;
 
 /**
- * Picks the best matching locale from [available] for a prioritised list of BCP 47 tags [requested], falling back to
- * [fallback] when nothing matches. Compares maximized scripts when a candidate or requested tag specifies one, or for
- * Chinese (`zh`), so `zh-CN`/`zh-SG` match `zh-Hans` while `zh-TW`/`zh-HK` fall through instead of getting Simplified.
+ * Remembers the user's explicit language choice (updating `whsp-push` too when notifications are on in this browser)
+ * and applies it via Paraglide.
  */
-export function negotiateLocale(requested: readonly string[]): Locale;
-export function negotiateLocale<T extends string, F extends string = Locale>(
-	requested: readonly string[],
-	available: readonly T[],
-	fallback?: F
-): T | F;
-export function negotiateLocale(
-	requested: readonly string[],
-	available: readonly string[] = locales,
-	fallback: string = baseLocale
-): string {
-	const candidates: { original: string; parsed: ParsedLocale }[] = [];
-	for (const tag of available) {
-		const parsed = parseLocale(tag);
-		if (parsed) candidates.push({ original: tag, parsed });
+export async function chooseLocale(next: Locale): Promise<void> {
+	const current: string = getLocale();
+	await updatePushLocaleIfPresent(next).catch(() => undefined);
+	persistExplicitLocale = true;
+	try {
+		await setLocale(next);
+	} finally {
+		persistExplicitLocale = false;
 	}
+	if (current === next) writeStoredLocale(next);
+}
 
-	for (const rawTag of requested) {
-		const parsed = parseLocale(rawTag);
-		if (!parsed) continue;
-		const lower = parsed.tag.toLowerCase();
-		const exact = candidates.find((candidate) => candidate.original.toLowerCase() === lower);
-		if (exact) return exact.original;
-		const match = candidates.find((candidate) => matchesLanguage(candidate.parsed, parsed));
-		if (match) return match.original;
-	}
-	return fallback;
+/** Whether [locale] is the base locale (the language legal documents are written in). */
+export function isBaseLocale(locale: string = getLocale()): boolean {
+	return locale === baseLocale;
 }
 
 /**
@@ -97,10 +115,19 @@ export interface Markup {
 }
 
 /**
- * Registers the browser-language strategy used by client-only routes (`/app`, `/human-check`), whose URLs carry no locale.
- * Outside a browser it yields `undefined` so SSR and prerendering fall back to `baseLocale`.
+ * Registers the stored-choice and browser-language strategies. Outside a browser both yield `undefined` so SSR and
+ * prerendering fall back to the URL or `baseLocale`. `custom-storage` only writes `whsp.locale` during an explicit
+ * `chooseLocale()` call, never on Paraglide's initial `getLocale()` check.
  */
 export function registerClientLocaleStrategy(): void {
+	defineCustomClientStrategy('custom-storage', {
+		getLocale: () => (typeof window === 'undefined' ? undefined : readStoredLocale()),
+		setLocale: (locale) => {
+			if (!persistExplicitLocale) return;
+			const valid = toLocale(locale);
+			if (valid !== undefined) writeStoredLocale(valid);
+		}
+	});
 	defineCustomClientStrategy('custom-navigator', {
 		getLocale: () => (typeof window === 'undefined' ? undefined : negotiateLocale(browserLanguages())),
 		setLocale: () => undefined

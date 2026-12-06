@@ -102,4 +102,11 @@ describe('push notifications', () => {
 		expect(noteExpired(generic.options.data, Number.MAX_SAFE_INTEGER)).toBe(false);
 		expect(noteExpired(null, 1)).toBe(false);
 	});
+
+	test('accepts an explicit locale for generic notifications', async () => {
+		const alerts = await generateTopicKeyPair();
+		const note = await notificationFor(await push(alerts, 2), null, 'en-GB');
+		expect(note.title).toBe('whsp');
+		expect(note.options.body).toBe('2 new messages arrived.');
+	});
 });

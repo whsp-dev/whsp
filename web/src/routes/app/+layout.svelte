@@ -10,6 +10,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { inbox, limits, session, webPush } from '$lib/app/instance';
 	import { m } from '$lib/paraglide/messages';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -36,6 +37,10 @@
 
 	// This browser's push registration follows the newest session and the topics the vault mutes, and its kept keys (if on) the
 	// vault's topics: sent again on every unlock and every change to the vault. Nothing when notifications are off here.
+	$effect(() => {
+		document.documentElement.lang = getLocale();
+	});
+
 	$effect(() => {
 		const vault = session.status === 'unlocked' ? session.vault : null;
 		if (vault !== null) untrack(() => void webPush.sync().catch(() => undefined));

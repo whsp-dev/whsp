@@ -193,6 +193,7 @@
 	"legal_nav_terms": "Terms",
 	"legal_nav_github": "GitHub",
 	"legal_updated": "Last updated {date}",
+	"legal_english_only": "This legal document is in English only.",
 	"legal_privacy_title": "Privacy Policy",
 	"legal_privacy_description": "What whsp.dev can and can’t see, what it keeps and for how long, and who else is involved.",
 	"legal_terms_title": "Terms of Service",
@@ -219,6 +220,7 @@
 	"app_theme_light": "Light",
 	"app_theme_dark": "Dark",
 	"app_theme_label": "Theme",
+	"app_language_label": "Language",
 	"app_copy_done": "Copied",
 	"app_copy_failed": "Copy failed: select the text instead",
 	"app_password_level_too_short": "too short",
@@ -366,6 +368,10 @@
 	"account_push_content_enable": "Show what messages say",
 	"account_push_content_disable": "Stop showing what messages say",
 	"account_push_busy_content": "Saving…",
+	"account_language_panel": "language",
+	"account_language_panel_meta": "this browser",
+	"account_language_heading": "Display language",
+	"account_language_explainer": "Used for the web app and notifications in this browser. Stored here only, never sent to the server.",
 	"push_generic_title": "whsp",
 	"push_new_messages": [
 		{

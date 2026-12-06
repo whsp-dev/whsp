@@ -4,7 +4,8 @@ import type { ApiClient } from '$lib/api/client';
 import { decodeBase64Url } from '$lib/crypto/base64url';
 import { storedTopicKey } from '$lib/crypto';
 import { m } from '$lib/paraglide/messages';
-import { deleteKeys, loadKeys, saveKeys, type PushTopic } from './pushKeys';
+import { getLocale } from '$lib/paraglide/runtime';
+import { clearKeys, deleteKeys, loadKeys, saveKeys, savePushLocale, type PushTopic } from './pushKeys';
 import { closeExpiredNotes } from './pushNotification';
 import type { BrowserSubscription, Session } from './session.svelte';
 
@@ -116,6 +117,7 @@ export class WebPush {
 			throw new PushUnavailableError('The browser could not subscribe', { cause });
 		}
 		await this.#session.registerBrowser(deviceId(), subscriptionOf(subscription), browserName(navigator.userAgent));
+		await savePushLocale(getLocale()).catch(() => undefined);
 		this.status = 'on';
 	}
 
@@ -128,8 +130,12 @@ export class WebPush {
 
 	/** Keeps the unmuted topics' keys here, so notifications say what the messages say; or deletes them. */
 	async setContent(on: boolean): Promise<void> {
-		if (on) await this.#saveKeys();
-		else await deleteKeys();
+		if (on) {
+			await this.#saveKeys();
+			await savePushLocale(getLocale()).catch(() => undefined);
+		} else {
+			await clearKeys();
+		}
 		this.content = on;
 	}
 
@@ -143,6 +149,7 @@ export class WebPush {
 		const subscription = await this.#subscription();
 		if (subscription === null) return;
 		await this.#session.registerBrowser(deviceId(), subscriptionOf(subscription), browserName(navigator.userAgent));
+		await savePushLocale(getLocale()).catch(() => undefined);
 		if (this.content) await this.#saveKeys();
 	}
 

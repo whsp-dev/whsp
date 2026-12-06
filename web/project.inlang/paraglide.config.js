@@ -14,12 +14,18 @@ export default {
 	outputStructure: 'message-modules',
 	// StaticFiles.kt rejects empty path segments, so `/de/` would 404 while `/de` resolves to `de.html`.
 	trailingSlash: 'never',
-	// The prerendered site gets its locale from the URL (baseLocale stays unprefixed); client-only routes keep unprefixed URLs
-	// and fall back to the visitor's browser languages.
-	strategy: ['url', 'baseLocale'],
+	// The prerendered site gets its locale from the URL (baseLocale stays unprefixed), remembering an explicit pick for the
+	// client-only app; client-only routes keep unprefixed URLs and use the stored pick, then the visitor's browser languages.
+	strategy: ['url', 'custom-storage', 'baseLocale'],
 	routeStrategies: [
-		{ match: ':protocol://:domain(.*)::port?/app/:path(.*)?', strategy: ['custom-navigator', 'baseLocale'] },
-		{ match: ':protocol://:domain(.*)::port?/human-check', strategy: ['custom-navigator', 'baseLocale'] }
+		{
+			match: ':protocol://:domain(.*)::port?/app/:path(.*)?',
+			strategy: ['custom-storage', 'custom-navigator', 'baseLocale']
+		},
+		{
+			match: ':protocol://:domain(.*)::port?/human-check',
+			strategy: ['custom-storage', 'custom-navigator', 'baseLocale']
+		}
 	],
 	urlPatterns: [
 		{

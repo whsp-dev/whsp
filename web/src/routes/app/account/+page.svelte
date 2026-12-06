@@ -10,6 +10,7 @@
 	import { resolve } from '$app/paths';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import LanguageSwitcher from '$lib/components/app/LanguageSwitcher.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
@@ -154,6 +155,20 @@
 					</div>
 				{/if}
 				<FormAlert message={pushError} />
+			</div>
+		</Panel>
+
+		<Panel
+			label={m.account_language_panel()}
+			meta={m.account_language_panel_meta()}
+			active={false}
+			id="language"
+			data-testid="language-panel"
+		>
+			<div class="grid gap-4">
+				<h2 class="text-sm font-semibold">{m.account_language_heading()}</h2>
+				<p class="font-sans text-sm leading-relaxed text-fg-muted">{m.account_language_explainer()}</p>
+				<LanguageSwitcher id="account-language" />
 			</div>
 		</Panel>
 
