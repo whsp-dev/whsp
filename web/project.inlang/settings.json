@@ -5,7 +5,8 @@
 		"en-GB",
 		"de",
 		"fr",
-		"es"
+		"es",
+		"pt-BR"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"
