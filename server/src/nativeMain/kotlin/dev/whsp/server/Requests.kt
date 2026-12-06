@@ -1,5 +1,7 @@
 package dev.whsp.server
 
+import io.ktor.http.HttpHeaders
+import io.ktor.http.toHttpDate
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.plugin
@@ -13,6 +15,7 @@ import io.ktor.server.routing.RoutingNode
 import io.ktor.server.routing.RoutingRoot
 import io.ktor.server.routing.getAllRoutes
 import io.ktor.util.AttributeKey
+import io.ktor.util.date.GMTDate
 
 const val REQUEST_ID_HEADER = "X-Request-Id"
 private const val REQUEST_ID_BYTES = 9
@@ -30,6 +33,14 @@ internal val RequestIds = createApplicationPlugin("WhspRequestIds") {
         call.attributes.put(RequestIdKey, id)
         call.response.header(REQUEST_ID_HEADER, id)
     }
+}
+
+/**
+ * Every response says when it was made by the server's [clock] (`Date`, RFC 9110 §6.6.1): a client measures its own clock's
+ * offset from it, to judge when a message has expired (docs/PROTOCOL.md §3, Live events).
+ */
+internal fun serverDate(clock: Clock) = createApplicationPlugin("WhspDate") {
+    onCall { call -> call.response.header(HttpHeaders.Date, GMTDate(clock.nowMs()).toHttpDate()) }
 }
 
 val ApplicationCall.requestId: String get() = attributes.getOrNull(RequestIdKey) ?: "-"

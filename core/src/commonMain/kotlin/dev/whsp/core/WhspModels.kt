@@ -47,7 +47,11 @@ data class PublishEnvelope(
 @Serializable
 sealed interface LiveEvent
 
-/** Opaque message stored and broadcast by the blind relay server; on a WebSocket it is the `message` [LiveEvent]. */
+/**
+ * Opaque message stored and broadcast by the blind relay server; on a WebSocket it is the `message` [LiveEvent]. [expiresAtMs] is
+ * when its `ttl_seconds` runs out, by the server's clock: a client hides it from then on, offline too (§3, Live events). Null only
+ * from a server older than the field, whose messages go when it says so.
+ */
 @OptIn(ExperimentalSerializationApi::class)
 @SerialName("message")
 @Serializable
@@ -59,6 +63,7 @@ data class RelayMessage(
     @SerialName("created_at_ms") val createdAtMs: Long,
     val priority: Int = 3,
     @EncodeDefault(EncodeDefault.Mode.NEVER) val seq: Long? = null,
+    @SerialName("expires_at_ms") @EncodeDefault(EncodeDefault.Mode.NEVER) val expiresAtMs: Long? = null,
 ) : LiveEvent
 
 /** The relay no longer holds message [id] (it expired, was deleted or was pushed out by the topic's cap): drop it wherever it's shown. */

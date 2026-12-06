@@ -89,6 +89,20 @@ class SyncTest {
     }
 
     @Test
+    fun `every message says when it expires wherever it is read`() {
+        val clock = MutableClock()
+        withSyncStore(clock = clock) { store, _, topicId ->
+            val sent = store.send(topicId, "m1", ttlSeconds = WhspProtocol.MIN_TTL_SECONDS)
+            val expires = clock.now + HOUR_MS
+            assertEquals(expires, sent.expiresAtMs)
+            clock.now += 1_000
+            assertEquals(listOf(expires), store.sync(ACCOUNT, since = 0, limit = 50).changes.map { (it as RelayMessage).expiresAtMs })
+            assertEquals(listOf(expires), store.messages(ACCOUNT, before = null, limit = 50).messages.map { it.expiresAtMs })
+            assertEquals(listOf(expires), store.history(topicId).map { it.expiresAtMs })
+        }
+    }
+
+    @Test
     fun `a cursor older than the kept tombstones or newer than the account expires`() {
         val clock = MutableClock()
         withSyncStore(clock = clock) { store, database, topicId ->

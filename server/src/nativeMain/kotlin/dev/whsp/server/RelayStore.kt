@@ -153,6 +153,7 @@ class RelayStore(
         }
         val accountId = requireTopic(topicId)
         val now = clock.nowMs()
+        val expiresAtMs = now + envelope.ttlSeconds * 1000L
         val message = RelayMessage(
             id = ServerCrypto.randomId(12),
             topicId = topicId,
@@ -160,8 +161,8 @@ class RelayStore(
             ciphertext = envelope.ciphertext,
             createdAtMs = now,
             priority = envelope.priority.coerceIn(1, 5),
+            expiresAtMs = expiresAtMs,
         )
-        val expiresAtMs = now + envelope.ttlSeconds * 1000L
         val (seq, pushedOut) = database.db.transactionWithResult {
             val seq = nextSeq(accountId)
             q.insertMessage(
@@ -380,6 +381,7 @@ class RelayStore(
         ciphertext = ciphertext,
         createdAtMs = created_at_ms,
         priority = priority.toInt(),
+        expiresAtMs = expires_at_ms,
     )
 
     /** With its number, for the account's own routes ([readChanges], history pages). */

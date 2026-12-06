@@ -145,6 +145,7 @@ private val BodyLimit = createApplicationPlugin("WhspBodyLimit") {
 /** Configures the relay, account, vault, pairing and (optionally) static web routes. */
 fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     install(RequestIds)
+    install(serverDate(services.clock))
     install(ContentNegotiation) { json(whspJson) }
     // Pings find connections whose other end went away, and keep idle ones open through proxies.
     install(WebSockets) { pingPeriod = PING_INTERVAL_SECONDS.seconds }
@@ -159,6 +160,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
             allowHeader(HttpHeaders.ContentType)
             exposeHeader(REQUEST_ID_HEADER)
             exposeHeader(HttpHeaders.RetryAfter)
+            exposeHeader(HttpHeaders.Date)
             allowNonSimpleContentTypes = true
         }
     }

@@ -49,6 +49,13 @@ class RequestsTest {
     }
 
     @Test
+    fun `every response says the server's time by its own clock`() = withServer(clock = MutableClock(1_800_000_000_999L)) { _, client ->
+        // 2027-01-15T08:00:00.999Z, to the second as HTTP dates go.
+        assertEquals(listOf("Fri, 15 Jan 2027 08:00:00 GMT"), client.get("/health").headers.getAll(HttpHeaders.Date))
+        assertEquals("Fri, 15 Jan 2027 08:00:00 GMT", client.get("/v1/nothing-here").headers[HttpHeaders.Date])
+    }
+
+    @Test
     fun `a 500 quotes the request id and logs only its class and the id`() {
         val collector = Collector()
         Logger.setLogWriters(collector)

@@ -47,11 +47,13 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    per tab and per reload; a token left behind by a closed tab is valid on the server but known to no one.
    **The inbox's cache holds ciphertext only.** So a reload fetches only what changed, the web app keeps one IndexedDB database
    (`whsp-cache`): each message exactly as the server sent it (`id`, `topic_id`, `version`, `ciphertext`, `created_at_ms`,
-   `priority`, `seq`), the sync cursor, and how far down each list is known to be complete. That's what the server itself holds
-   and shows this account, so a copied profile learns nothing the server couldn't tell it; without the password nothing in it
-   opens. Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
+   `priority`, `seq`, `expires_at_ms`), the sync cursor, how far down each list is known to be complete, and how far this device's
+   clock is off the server's. That's what the server itself holds and shows this account, so a copied profile learns nothing the
+   server couldn't tell it; without the password nothing in it opens. A message leaves when its time to live runs out, offline
+   too: hidden at once, deleted once the server confirms it or, offline, a day later (docs/PROTOCOL.md §3, Sync). Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
    one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out. The phone app
-   keeps the same in SQLite (`whsp-cache.db`, out of backups), plus a read flag per message that never leaves the phone.
+   keeps the same in SQLite (`whsp-cache.db`, out of backups), expiry and clock offset included, plus a read flag per message that
+   never leaves the phone.
    **Notifications while the app is closed are off until turned on, per browser.** On, the browser holds a web push
    subscription and its service worker shows a notification for each push; the push carries the newest message still sealed to
    its topic (docs/PROTOCOL.md §4, Push), and without a key the notification says only that something arrived. A second setting,

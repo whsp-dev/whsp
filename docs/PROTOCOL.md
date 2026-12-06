@@ -50,7 +50,7 @@ For every published `NotificationPayload`:
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with |
-| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`. `ttl_seconds` (absent: `259200`, 3 d) runs from `3600` (1 h) to the server's longest, `604800` (7 d) unless `WHSP_MAX_TTL` changes it; outside that is `400 bad_ttl`, never clamped. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
+| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) runs from `3600` (1 h) to the server's longest, `604800` (7 d) unless `WHSP_MAX_TTL` changes it; outside that is `400 bad_ttl`, never clamped. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
@@ -63,9 +63,12 @@ need the topic to be registered to an account; anything else is `404 unknown_top
 
 ### Live events
 
-The server alone decides what exists. Whenever it removes a message (its `ttl_seconds` ran out, a client deleted it, or the
-topic's cap pushed it out) it tells every connection following that topic, so a client keeps no expiry timers of its own and
-shows only what the server still holds. Every frame either way is a JSON text frame whose `type` says what it is:
+The server decides what exists. Whenever it removes a message (its `ttl_seconds` ran out, a client deleted it, or the topic's cap
+pushed it out) it tells every connection following that topic. A message's time to live is how long it exists, everywhere: each
+one says when it runs out (`expires_at_ms`, by the server's clock), and a client that keeps messages stops showing one at that
+moment, connected or not, then deletes it from its storage ([Sync](#sync), Expiry on the client). Everything else comes only from
+the server: deletes, the cap, and topics leaving the account. Every frame either way is a JSON text frame whose `type` says what
+it is:
 
 | `type` | Fields | Meaning |
 | :--- | :--- | :--- |
@@ -77,7 +80,7 @@ shows only what the server still holds. Every frame either way is a JSON text fr
 | `pong` | none | (account socket) The answer to the client's `ping`, sent after whatever the connection already had waiting |
 
 ```json
-{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3}
+{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"expires_at_ms":1767484800000}
 {"type":"removed","id":"…","topic_id":"…"}
 ```
 
@@ -131,7 +134,8 @@ A client's **cursor** is the `seq` of the last change it applied (`0` on an acco
 `GET /v1/account/sync?since=<seq>&limit=<n>` (Bearer) answers one page:
 
 ```json
-{"changes":[{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"seq":42},
+{"changes":[{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"seq":42,
+              "expires_at_ms":1767484800000},
             {"type":"removed","id":"…","topic_id":"…","seq":43},{"type":"topic_removed","topic_id":"…","seq":44}],
  "cursor":44,"more":false}
 ```
@@ -166,13 +170,31 @@ serve closes the connection with `1008 cursor_expired`, and so does one that run
 `since` replays again from it; one naming topics closes with `1008 bad_request`, as their events would come twice. After a drop,
 `1013 server_busy` included, the client reconnects with the cursor of the last change it applied.
 
+**Expiry on the client.** A client that keeps messages enforces their `expires_at_ms` itself, so one disappears on time with no
+connection, as it would online:
+
+- **Now is the server's.** A device's clock can be wrong, so the client doesn't trust it alone: every response carries the
+  server's `Date` ([Errors](#errors)), and the client keeps the difference between that (the middle of the second it names) and
+  its own clock when the response came, kept with its messages so it holds offline and after a restart. Its now is its own clock
+  plus that offset (the device's own until a first response).
+- **Hidden when due.** A message whose `expires_at_ms` is at or before now is no longer shown: not in a list, a count, a search
+  or an unread badge. The client wakes for the next one due, not on a fixed poll, and again when it comes back to the
+  foreground.
+- **Deleted when sure.** It's deleted from storage when the server removes it (a `removed`, live or in a delta), or, while the
+  client isn't connected, once it has been due for `24 h`, whichever comes first. Connected, the clock deletes nothing: the
+  server's removal is on its way, and the offset, measured only on HTTP responses, may be stale if the device's clock jumped since.
+  A clock put forward after the last response hides messages early, but deletes none the server still holds unless it's more than
+  a day out while offline; a message hidden too early shows again on the next start once the offset is right.
+- A message without `expires_at_ms` (cached before the field, or from an older server) goes only when the server removes it.
+
 ### History
 
 A client never needs the whole history at once: it reads the newest page, and older ones as the reader scrolls.
 `GET /v1/account/messages?before=<seq>&limit=<n>&topic=<id>&min_priority=<p>` (Bearer) answers one page:
 
 ```json
-{"messages":[{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"seq":42}],
+{"messages":[{"type":"message","id":"…","topic_id":"…","version":1,"ciphertext":"…","created_at_ms":1767225600000,"priority":3,"seq":42,
+               "expires_at_ms":1767484800000}],
  "cursor":44,"more":true}
 ```
 
@@ -199,6 +221,8 @@ are named. A client that meets a code it doesn't know goes by the status.
 
 Every response carries an `X-Request-Id`: the one the request sent when it is 1 to 64 of `A-Z a-z 0-9 . _ -`, otherwise one the
 server makes. A `500` quotes it in `message`, and the server's log line for the failure carries it, so a report can be matched.
+Every response also carries `Date`, the server's time when it answered (to the second), which clients measure their clock's offset
+by ([Sync](#sync), Expiry on the client); a browser on another origin can read both.
 
 | Status | Code | When |
 | :--- | :--- | :--- |
@@ -328,7 +352,7 @@ unchanged.
   key and salt each time) and padded so every body is `3072` bytes (4096 as Base64, the least a push service must take), whatever
   it holds. Inside is `{"message_count":n,"topic_id":"...","message":{...}}`: how many messages the burst held for this device, the
   newest one's topic, and that message as the relay stores it (`id`, `topic_id`, `version`, `ciphertext`, `created_at_ms`,
-  `priority`: still sealed to its topic). A newest message too long to fit goes without `message`. The web app shows a notification
+  `priority`, `expires_at_ms`: still sealed to its topic). A newest message too long to fit goes without `message`. The web app shows a notification
   with what it can open (docs/ARCHITECTURE.md, Security model 8). `Urgency` is `high` for priority `3` and above, `normal` below;
   `TTL` the remaining lifetime, at most 28 days; `Topic` is `whsp` for every push, so the ones a browser hasn't had yet replace each
   other.
