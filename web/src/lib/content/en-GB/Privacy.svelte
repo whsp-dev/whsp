@@ -14,9 +14,9 @@
 	<a class="link-quiet" href={mail}>{legal.contact}</a>.
 </p>
 <p>
-	whsp is open source, so you don’t have to take this page’s word for it: <RepoLink>the code</RepoLink> shows what is sent
-	and stored. If you run your own whsp server, its operator is responsible for it and this policy doesn’t apply to it. A self-hosted
-	server sends us nothing.
+	whsp’s source is published, so you don’t have to take this page’s word for it: <RepoLink>the code</RepoLink> shows what
+	is sent and stored. If you run your own whsp server, its operator is responsible for it and this policy doesn’t apply to
+	it. A self-hosted server sends us nothing.
 </p>
 
 <h2>The short version</h2>

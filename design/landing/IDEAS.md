@@ -138,8 +138,8 @@ difference.
 1. **Licence.** Settled (2026-12-06): the PolyForm Strict License 1.0.0 with two additional permissions (`LICENSE`, and the
    README's Licence section). It is source-available, not open source, so the page never says "open source": the prototype's
    "Free and open source" and its `LICENCE-TBD` become "Source available" and "PolyForm Strict".
-2. **Repo URL.** The prototype links to `https://github.com/whsp-dev/whsp`, which doesn't exist yet. Every repo link is marked as a
-   placeholder.
+2. **Repo URL.** Settled (2026-12-06): `https://github.com/whsp-dev/whsp`, private until launch. The site links to it with GitHub's
+   mark, and no longer marks it as a placeholder.
 3. **Headline.** The prototype uses *Push notifications the server can't read.* Alternatives: *Encrypted push for your scripts
    and servers.* / *One line from any script. Only your devices can read it.*
 4. **Retention numbers.** `main` keeps messages 24 hours by default, with 1 minute to 7 days allowed. The `web-inbox` branch moves

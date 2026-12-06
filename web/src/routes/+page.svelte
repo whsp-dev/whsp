@@ -6,9 +6,11 @@
 	import Cursor from '$lib/components/app/Cursor.svelte';
 	import CodeBlock from '$lib/components/site/CodeBlock.svelte';
 	import GetStarted from '$lib/components/site/GetStarted.svelte';
+	import GithubMark from '$lib/components/site/GithubMark.svelte';
 	import NavLink from '$lib/components/site/NavLink.svelte';
 	import PageHead from '$lib/components/site/PageHead.svelte';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
+	import RepoNavLink from '$lib/components/site/RepoNavLink.svelte';
 	import SealDemo from '$lib/components/site/SealDemo.svelte';
 	import Section from '$lib/components/site/Section.svelte';
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
@@ -18,11 +20,11 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { Platform } from '$lib/site/platform';
 	import { FREE, PRO, formatCount, formatEuros, type Plan } from '$lib/site/plans';
-	import { LICENCE, REPO } from '$lib/site/project';
+	import { LICENCE, LICENCE_URL, REPO } from '$lib/site/project';
 
 	// whsp.dev (PLAN.md W3), after design/landing/IDEAS.md: what whsp does, proved by the hero sealing a real message, then where
 	// it runs, how to start on this machine, the keys, the plans, and the source. No comparison with other services (IDEAS.md, decision 6).
-	// Still open with the owner: the headline wording, the licence and the repository URL (placeholders, marked as such).
+	// Still open with the owner: the headline wording (IDEAS.md, decision 3).
 	const appHref = resolve('/app');
 
 	// The hero's second button: Install the CLI, or How to start where there is no CLI (Windows, phones).
@@ -43,6 +45,12 @@ whsp login --server https://whsp.example.com`;
 </script>
 
 <PageHead title={m.site_title()} description={m.site_description()} />
+
+<!-- The licence's name in running text, linking to LICENSE. -->
+<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- LICENCE_URL is an outside URL, which resolve() doesn't apply to. -->
+{#snippet licence({ children }: Markup)}<a class="link-quiet" href={LICENCE_URL} translate="no">
+		{@render children?.()}
+	</a>{/snippet}
 
 <!-- A command in running text. -->
 {#snippet code({ children }: Markup)}<code class="font-mono text-fg">
@@ -140,7 +148,7 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 			<NavLink class="hidden md:inline" href="#how">{m.site_nav_how()}</NavLink>
 			<NavLink class="hidden md:inline" href="#start">{m.site_nav_start()}</NavLink>
 			<NavLink class="hidden md:inline" href="#pricing">{m.site_nav_pricing()}</NavLink>
-			<NavLink href={REPO}>{m.site_nav_github()}</NavLink>
+			<RepoNavLink>{m.site_nav_github()}</RepoNavLink>
 		{/snippet}
 	</SiteHeader>
 
@@ -169,7 +177,11 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 						</Button>
 					</div>
 					<p class="text-xs text-fg-muted">
-						<ParaglideMessage message={m.site_hero_oss} inputs={{ repo: 'whsp-dev/whsp', licence: LICENCE }}>
+						<ParaglideMessage
+							message={m.site_hero_source}
+							inputs={{ repo: 'whsp-dev/whsp', licence: LICENCE }}
+							{licence}
+						>
 							{#snippet repo({ children }: Markup)}<RepoLink>{@render children?.()}</RepoLink>{/snippet}
 						</ParaglideMessage>
 					</p>
@@ -248,7 +260,7 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 						{code}
 					/>
 				{/snippet}
-				{#snippet selfLink()}<a class="link-quiet" href="#oss">{m.site_plans_self_link()}</a>{/snippet}
+				{#snippet selfLink()}<a class="link-quiet" href="#source">{m.site_plans_self_link()}</a>{/snippet}
 				{@render planCard(
 					m.site_plans_status_today(),
 					true,
@@ -261,21 +273,26 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 			</ul>
 		</Section>
 
-		<Section id="oss" title={m.site_oss_title()} class="grid items-start gap-6 lg:grid-cols-2 lg:gap-10">
+		<Section id="source" title={m.site_source_title()} class="grid items-start gap-6 lg:grid-cols-2 lg:gap-10">
 			<div class="grid gap-3">
 				<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
-					{m.site_oss_source_text()}
+					{m.site_source_text()}
 				</p>
 				<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
-					{m.site_oss_self_host_text({ domain: 'whsp.dev' })}
+					<ParaglideMessage
+						message={m.site_source_licence}
+						inputs={{ licence: LICENCE, domain: 'whsp.dev' }}
+						{licence}
+					/>
 				</p>
-				<div class="mt-3 flex flex-wrap items-center gap-3">
-					<Button href={REPO} variant="outline" translate="no">github.com/whsp-dev/whsp</Button>
-					<Tag tone="planned">{m.site_oss_placeholder()}</Tag>
-					<Tag>{LICENCE}</Tag>
+				<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
+					{m.site_source_self_host_text({ domain: 'whsp.dev' })}
+				</p>
+				<div class="mt-3">
+					<Button href={REPO} variant="outline" translate="no"><GithubMark />github.com/whsp-dev/whsp</Button>
 				</div>
 			</div>
-			<CodeBlock code={selfHost} label={m.site_oss_copy()} />
+			<CodeBlock code={selfHost} label={m.site_source_copy()} />
 		</Section>
 	</main>
 

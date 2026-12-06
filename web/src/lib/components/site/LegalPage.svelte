@@ -2,13 +2,13 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import NavLink from '$lib/components/site/NavLink.svelte';
+	import RepoNavLink from '$lib/components/site/RepoNavLink.svelte';
 	import PageHead from '$lib/components/site/PageHead.svelte';
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import { legal } from '$lib/site/legal';
-	import { REPO } from '$lib/site/project';
 
 	// A legal page of the site (the Privacy Policy, the Terms of Service, deleting an account): the site's header and footer
 	// around a column of prose, set as the landing sets its prose (Inter, muted, relaxed), with headings, lists (squares, or
@@ -32,7 +32,7 @@
 		{#snippet nav()}
 			<NavLink class="hidden sm:inline" href={resolve('/privacy')}>{m.legal_nav_privacy()}</NavLink>
 			<NavLink class="hidden sm:inline" href={resolve('/terms')}>{m.legal_nav_terms()}</NavLink>
-			<NavLink href={REPO}>{m.legal_nav_github()}</NavLink>
+			<RepoNavLink>{m.legal_nav_github()}</RepoNavLink>
 		{/snippet}
 	</SiteHeader>
 

@@ -4,7 +4,7 @@
 	import { legal } from '$lib/site/legal';
 	import { LICENCE } from '$lib/site/project';
 
-	// The terms for using whsp.dev. They cover the hosted service only: the software is under its open source licence, which these
+	// The terms for using whsp.dev. They cover the hosted service only: the software is under its licence, which these
 	// terms never narrow. The limits named here come from docs/PROTOCOL.md: change this page with them.
 	const mail = `mailto:${legal.contact}`;
 </script>
@@ -29,24 +29,28 @@
 	using the service.
 </p>
 
-<h2>3. The software is open source</h2>
+<h2>3. The software’s licence</h2>
 <ul>
 	<li>
-		<strong>The licence governs the software.</strong> whsp’s source code, the CLI and the server are published under
-		the licence in <RepoLink>the source repository</RepoLink> ({LICENCE}). Nothing in these terms limits what that
-		licence lets you do with the code. These terms only cover the service we run.
+		<strong>The licence governs the software.</strong> whsp’s source code, the CLI, the apps and the server are
+		published under the licence in <RepoLink>the source repository</RepoLink> ({LICENCE}, with two additional
+		permissions). whsp is source-available, not open source. Nothing in these terms limits what that licence lets you do
+		with the code. These terms only cover the service we run.
+	</li>
+	<li>
+		<strong>Companies may use the service.</strong> The licence lets anyone, companies included, use the official whsp clients,
+		unchanged, with the service, for any purpose. Running whsp’s server in a company needs a separate licence.
 	</li>
 	<li>
 		<strong>Running your own server</strong> is between you and the licence: these terms don’t apply to it, and we have no
 		part in or responsibility for a server we don’t run.
 	</li>
 	<li>
-		<strong>The name and the mark aren’t part of the licence.</strong> You may say that your project or service is based on
-		whsp, but you may not call it whsp or whsp.dev, use the whsp mark as its own, or suggest that we run, endorse or support
-		it.
+		<strong>The name and the mark aren’t part of the licence.</strong> You may not call anything we don’t run whsp or whsp.dev,
+		use the whsp mark for it, or suggest that we run, endorse or support it.
 	</li>
 	<li>
-		<strong>Contributions</strong> to the repository are made under its licence, unless the repository says otherwise.
+		<strong>Contributions:</strong> the repository doesn’t take pull requests. Bug reports and ideas are welcome as issues.
 	</li>
 </ul>
 
