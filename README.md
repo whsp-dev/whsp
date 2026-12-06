@@ -190,6 +190,8 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
   line stays in your shell history.
 - **Server:** for `login` and keys, `--server <url>`, else `WHSP_SERVER`, else `https://whsp.dev`. Topics by name use the
   session's server.
+- **Logs:** off by default. `WHSP_LOG=debug` (or `info`, `warn`, `error`) writes the client's log to stderr, one line each, to see
+  why a command failed: requests and their causes, redacted (no keys, tokens or emails).
 - **`pub` options:** `--title`, `--priority` (`1`–`5` or `min` `low` `default` `high` `max`), `--tag` (repeat it or separate with
   commas), `--click <url>`, `--action "Label=URL"` (up to 3), `--ttl` (how long the relay keeps it: `1h`, `12h`, `1d`, `3d` or
   `7d`, or other hours or days from `1h`; default `3d`; a server keeps `7d` at most unless its `WHSP_MAX_TTL` says longer).

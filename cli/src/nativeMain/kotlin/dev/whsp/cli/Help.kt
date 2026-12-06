@@ -42,6 +42,7 @@ object Help {
           WHSP_SERVER    The server to sign in to, and the one a key is used on (default https://whsp.dev); --server overrides it
           WHSP_PUB_KEY   A topic's publish key: pub sends to that topic, with no sign-in
           WHSP_SEC_KEY   A topic's secret key: sub reads that topic, with no sign-in
+          WHSP_LOG       Log what the client does to standard error, for finding out why a command failed: debug, info, warn or error
 
         $EXIT_CODES
     """.trimIndent()

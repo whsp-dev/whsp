@@ -22,11 +22,13 @@ import kotlin.system.exitProcess
 import kotlin.time.Clock
 
 fun main(args: Array<String>) {
+    val env = { name: String -> getenv(name)?.toKString() }
+    startLogging(env, StdConsole)
     val code = runBlocking {
         whspHttpClient().use { http ->
             Cli(
                 http = http,
-                env = { getenv(it)?.toKString() },
+                env = env,
                 input = StdInput,
                 console = StdConsole,
                 nowMs = { Clock.System.now().toEpochMilliseconds() },
