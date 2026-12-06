@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +41,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * again from the cache when the reader comes back. A live message is opened alone, never the rest of the list. The search runs
  * here over opened messages, then on through older pages a page at a time until it's done or stopped, keeping only its matches.
  *
+ * Nothing shows half-made: a new filter's rows replace the old ones once the first of them are open, and a live message joins once
+ * it's open. Only when that takes longer than [OPENING_DELAY] does the list say it's opening, so a quick change never flickers.
+ *
  * Messages are opened on [opening], off the main thread; everything else runs on it, so the state needs no locks.
  */
 @OptIn(FlowPreview::class)
@@ -49,13 +53,19 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
     val uiState: StateFlow<InboxUiState> = mutableState.asStateFlow()
 
     private var vault: List<VaultTopic> = vaultOf(session.state.value)
+
+    /** The filter the rows show, and the one picked: they differ while the picked one's rows are opening. */
     private var filter = InboxFilter()
+    private var chosen = InboxFilter()
 
     /** The list for the server's filters, newest first, as far down as it's been loaded. */
     private var entries: List<CachedMessage> = emptyList()
     private val opened = mutableMapOf<String, OpenedMessage>()
     private val unreadable = mutableSetOf<String>()
     private val deleting = mutableSetOf<String>()
+
+    /** Live messages being opened, kept out of the list until they are (or until [OPENING_DELAY] has passed). */
+    private val arriving = mutableSetOf<String>()
     private var more = false
     private var ready = false
     private var loadingOlder = false
@@ -66,6 +76,20 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
     private var window = 0..PAGE_SIZE
     private var loads: Job? = null
     private var openJob: Job? = null
+
+    /** The rows for [chosen] being made ready: a first page fetched (if [fetching]) and its first rows opened. */
+    private var switching: Job? = null
+    private var fetching = false
+
+    /** Events while [switching], applied again to the new list in case its page was read before they happened. */
+    private val missed = mutableListOf<InboxEvent>()
+
+    /** Whether making the list ready has taken long enough to say so ([OPENING_DELAY]). */
+    private var slow = false
+    private var waiting: Job? = null
+
+    /** How many times the rows were replaced by a new list ([InboxUiState.list]). */
+    private var lists = 0
 
     private val query = MutableStateFlow("")
     private var terms: List<String> = emptyList()
@@ -83,6 +107,7 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
             // The search starts once typing rests; a blank one ends it at once.
             query.debounce { if (it.isBlank()) 0.milliseconds else SEARCH_DELAY }.distinctUntilChanged().collect(::startSearch)
         }
+        waitForList()
         publish()
     }
 
@@ -148,40 +173,89 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
     }
 
     private fun setFilter(next: InboxFilter) {
-        if (next == filter) return
-        val reloads = next.cache != filter.cache
-        filter = next
-        if (reloads) reload() else afterChange()
+        if (next == chosen) return
+        chosen = next
+        // Unread only is this phone's own: the loaded list has what it needs. The server's filters need a page of their own.
+        switchList(fetch = !ready || next.cache != filter.cache)
     }
 
-    private fun reload() {
-        loads?.cancel()
-        ready = false
-        olderError = null
-        loadingOlder = false
+    private fun reload() = switchList(fetch = true)
+
+    /**
+     * Makes the list for [chosen] ready while the current rows stay on screen: fetches its first page if [fetch], opens the rows
+     * that will be in view, then shows them all at once.
+     */
+    private fun switchList(fetch: Boolean) {
+        switching?.cancel()
+        missed.clear()
+        if (fetch) {
+            // A page still coming for the old filter would land in the new list.
+            loads?.cancel()
+            loadingOlder = false
+            fetching = true
+        }
+        waitForList()
         publish()
-        loads = viewModelScope.launch {
-            try {
-                val page = source.page(filter.cache, null)
+        val next = chosen
+        switching = viewModelScope.launch {
+            val page =
+                try {
+                    if (fetch) source.page(next.cache, null) else null
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    // Offline with nothing cached, or refused: say so where the list would be, with a way to try again.
+                    filter = next
+                    ready = false
+                    olderError = errorMessage(e, Doing.Load)
+                    settle(fetched = true)
+                    return@launch
+                }
+            val shown = visible(page?.messages ?: entries, next)
+            val near = shown.slice(nearby(window, NEAR, shown.size)).filter { it.message.id !in opened }
+            val keys = vaultKeys()
+            val results = withContext(opening) { near.map { it to openMessage(it, keys) } }
+            filter = next
+            if (page != null) {
                 entries = page.messages
                 more = page.more
                 ready = true
+                olderError = null
                 opened.keys.retainAll(entries.map { it.message.id }.toSet())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (
-                @Suppress("TooGenericExceptionCaught") e: Exception,
-            ) {
-                // Offline with nothing cached, or refused: say so where the list would be, with a way to try again.
-                olderError = errorMessage(e, Doing.Load)
             }
-            afterChange()
-            if (search != null) startSearch(query.value)
+            keep(results)
+            settle(fetched = page != null)
+        }
+    }
+
+    /** The new list is ready, or failed: show it, with what happened while it was being made, and search it if a search is on. */
+    private fun settle(fetched: Boolean) {
+        switching = null
+        lists++
+        fetching = false
+        waiting?.cancel()
+        slow = false
+        val replay = missed.toList()
+        missed.clear()
+        replay.forEach(::onEvent)
+        afterChange()
+        if (fetched && search != null) startSearch(query.value)
+    }
+
+    /** Says the list is opening once [OPENING_DELAY] has passed without it being ready. */
+    private fun waitForList() {
+        if (slow || waiting?.isActive == true) return
+        waiting = viewModelScope.launch {
+            delay(OPENING_DELAY)
+            slow = true
+            publish()
         }
     }
 
     /** Whether the next page can be asked for: the first is in, there's more, and nothing's loading or waiting for a retry. */
-    private val canLoadOlder: Boolean get() = ready && more && !loadingOlder && olderError == null
+    private val canLoadOlder: Boolean get() = ready && !fetching && more && !loadingOlder && olderError == null
 
     private fun loadOlder() {
         if (!canLoadOlder) return
@@ -214,6 +288,7 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
     }
 
     private fun onEvent(event: InboxEvent) {
+        if (switching != null && event != InboxEvent.Reset) missed += event
         when (event) {
             is InboxEvent.Added -> added(event.messages)
             is InboxEvent.Removed -> removed { it.isGone(event) }
@@ -228,19 +303,33 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
         val fresh = messages.filter { filter.cache.matches(it) && it.id !in known }.map { CachedMessage(it, read = false) }
         if (fresh.isEmpty()) return
         entries = (fresh + entries).sortedByDescending { it.message.seq ?: Long.MAX_VALUE }
-        // A live message is opened on its own, and searched if a search is on.
+        // A live message is opened on its own, and searched if a search is on. It joins the list once it's open, or, if that's
+        // slow, as a placeholder after the delay.
+        val ids = fresh.map { it.message.id }.toSet()
+        arriving += ids
         viewModelScope.launch {
             val keys = vaultKeys()
-            val news = withContext(opening) { fresh.mapNotNull { openMessage(it, keys) } }
-            news.forEach { opened[it.id] = it }
+            val placeholder = launch {
+                delay(OPENING_DELAY)
+                arriving -= ids
+                afterChange()
+            }
+            val results = withContext(opening) { fresh.map { it to openMessage(it, keys) } }
+            placeholder.cancel()
+            arriving -= ids
+            keep(results)
             if (search != null) {
+                val news = results.mapNotNull { it.second }
                 matches = (matches + news.filter { matchesSearch(it.payload, terms) }).sortedByDescending { it.relay.seq ?: Long.MAX_VALUE }
                 searched += news.map { it.id }
             }
             afterChange()
         }
-        afterChange()
     }
+
+    /** Keeps what opened, and leaves out for good what won't. */
+    private fun keep(results: List<Pair<CachedMessage, OpenedMessage?>>) =
+        results.forEach { (entry, message) -> if (message == null) unreadable += entry.message.id else opened[message.id] = message }
 
     private fun removed(gone: (RelayMessage) -> Boolean) {
         entries = entries.filterNot { gone(it.message) }
@@ -269,9 +358,9 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
     private fun onVault(topics: List<VaultTopic>) {
         vault = topics
         // A filter on a topic since muted or removed shows everything again.
-        val chosen = filter.topic
-        if (chosen != null && topics.none { it.topicId == chosen && !it.muted }) {
-            setFilter(filter.copy(topic = null))
+        val topic = chosen.topic
+        if (topic != null && topics.none { it.topicId == topic && !it.muted }) {
+            setFilter(chosen.copy(topic = null))
         } else {
             afterChange()
         }
@@ -320,11 +409,11 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
             val near = list.slice(nearby(window, NEAR, list.size)).filter { it.message.id !in opened }
             if (near.isNotEmpty()) {
                 val keys = vaultKeys()
-                val results = withContext(opening) { near.map { it to openMessage(it, keys) } }
-                results.forEach { (entry, message) -> if (message == null) unreadable += entry.message.id else opened[message.id] = message }
+                keep(withContext(opening) { near.map { it to openMessage(it, keys) } })
             }
             val kept = list.slice(nearby(window, FAR, list.size)).map { it.message.id }.toSet()
-            if (search == null) opened.keys.retainAll(kept)
+            // While a new list is being made ready, what it opened must stay.
+            if (search == null && switching == null) opened.keys.retainAll(kept)
             publish()
         }
     }
@@ -356,11 +445,13 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
         mutableState.value =
             mutableState.value.copy(
                 topics = unmuted.map { InboxTopic(it.topicId, it.name) },
-                filter = filter,
+                filter = chosen,
                 rows = rows,
+                list = lists,
                 count = if (progress != null) rows.size else shown.size,
                 more = more,
-                opening = !ready && olderError == null,
+                loaded = ready || olderError != null,
+                opening = slow && (switching != null || (!ready && olderError == null)),
                 loadingOlder = loadingOlder,
                 olderError = olderError,
                 deleteError = deleteError,
@@ -381,19 +472,23 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
         else -> InboxEmpty.NoMessages
     }
 
-    /** The loaded messages the list shows: of an unmuted topic the vault has, that open, not being deleted, unread if asked. */
-    private fun visible(): List<CachedMessage> {
-        val followed = vault.filter { !it.muted || it.topicId == filter.topic }.map { it.topicId }.toSet()
-        return entries.filter {
-            val id = it.message.id
-            it.message.topicId in followed && id !in unreadable && id !in deleting && (!filter.unreadOnly || !it.read)
-        }
+    /**
+     * The messages of [list] the list shows for [shown]: of an unmuted topic the vault has, that open, not still arriving or being
+     * deleted, unread if asked.
+     */
+    private fun visible(list: List<CachedMessage> = entries, shown: InboxFilter = filter): List<CachedMessage> {
+        val followed = vault.filter { !it.muted || it.topicId == shown.topic }.map { it.topicId }.toSet()
+        val hidden = unreadable + arriving + deleting
+        return list.filter { it.message.topicId in followed && it.message.id !in hidden && (!shown.unreadOnly || !it.read) }
     }
 
     private fun vaultKeys(): Map<String, VaultTopic> = vault.associateBy { it.topicId }
 
     private companion object {
         val SEARCH_DELAY = 250.milliseconds
+
+        /** How long making the list ready can take before it says so: quicker than this, the change looks instant. */
+        val OPENING_DELAY = 250.milliseconds
 
         /** Rows either side of the screen to have open: a page. */
         const val NEAR = PAGE_SIZE

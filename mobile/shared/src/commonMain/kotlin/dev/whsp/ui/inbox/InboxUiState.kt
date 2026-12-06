@@ -53,9 +53,14 @@ data class InboxUiState(
     val filter: InboxFilter = InboxFilter(),
     val query: String = "",
     val rows: List<InboxRow> = emptyList(),
+    /** Which list [rows] is: a new number each time a filter's rows replace another's, which the screen shows without moving rows. */
+    val list: Int = 0,
     val count: Int = 0,
     val more: Boolean = false,
-    val opening: Boolean = true,
+    /** Whether the list for the filter has been loaded (or failed to), so it has an end to show. */
+    val loaded: Boolean = false,
+    /** Whether the list has taken a while to open: the rows on screen are the previous filter's, or there are none yet. */
+    val opening: Boolean = false,
     val loadingOlder: Boolean = false,
     val olderError: UiMessage? = null,
     val deleteError: UiMessage? = null,

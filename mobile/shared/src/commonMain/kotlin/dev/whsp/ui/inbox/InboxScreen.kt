@@ -1,5 +1,8 @@
 package dev.whsp.ui.inbox
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -23,11 +27,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.common.formatDay
@@ -46,6 +55,7 @@ import dev.whsp.ui.components.field.SearchField
 import dev.whsp.ui.components.message.MessageRow
 import dev.whsp.ui.components.message.SwipeActions
 import dev.whsp.ui.components.modifier.frame
+import dev.whsp.ui.components.platform.rememberReducedMotion
 import dev.whsp.ui.components.selection.FilterChip
 import dev.whsp.ui.components.text.ListHeading
 import dev.whsp.ui.components.text.PageHeading
@@ -97,6 +107,10 @@ fun InboxScreen(
     onNotNow: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
 ) {
+    // A filter's rows replacing another's show at once: moving every row would only draw them over each other.
+    var shownList by remember { mutableIntStateOf(uiState.list) }
+    val animate = shownList == uiState.list
+    SideEffect { shownList = uiState.list }
     val rowIndex = uiState.rows.withIndex().associate { (index, row) -> row.id to index }
     val latestIndex by rememberUpdatedState(rowIndex)
     val visible by rememberUpdatedState(onVisible)
@@ -128,7 +142,7 @@ fun InboxScreen(
         notificationAsk?.let { ask -> item(key = NOTIFICATIONS) { NotificationCard(ask, onTurnOnNotifications, onNotNow) } }
         when (uiState.empty) {
             InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
-            else -> messages(uiState, search, nowMs, onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics)
+            else -> messages(uiState, animate, search, nowMs, onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics)
         }
     }
 }
@@ -136,6 +150,7 @@ fun InboxScreen(
 @Suppress("LongParameterList")
 private fun LazyListScope.messages(
     uiState: InboxUiState,
+    animate: Boolean,
     search: TextFieldState,
     nowMs: Long,
     onOpen: (String) -> Unit,
@@ -164,34 +179,49 @@ private fun LazyListScope.messages(
         }
     }
     uiState.deleteError?.let { error -> item(key = DELETE_ERROR) { FormAlert(error.text()) } }
+    // Rows already on screen stay while the next filter's open; only a list with none yet says it's opening.
+    val waiting = uiState.opening && uiState.rows.isEmpty()
     when {
-        uiState.opening -> item(key = OPENING) { Busy(stringResource(Res.string.inbox_opening_messages)) }
-        uiState.empty != null -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
-        else -> rows(uiState.rows, nowMs, onOpen, onDelete, onMarkRead)
+        waiting -> item(key = OPENING) { Box(placement(animate)) { Busy(stringResource(Res.string.inbox_opening_messages)) } }
+        uiState.empty != null -> item(key = EMPTY) { Box(placement(animate)) { InboxEmptyState(uiState, onOpenTopics) } }
+        else -> rows(uiState.rows, uiState.opening, animate, nowMs, onOpen, onDelete, onMarkRead)
     }
     if (uiState.searching) {
-        item(key = FOOTER) { SearchFooter(uiState, onStopSearch, onResumeSearch) }
-    } else if (!uiState.opening && uiState.empty == null) {
-        item(key = FOOTER) { ListFooter(uiState, onLoadOlder) }
+        item(key = FOOTER) { Box(placement(animate)) { SearchFooter(uiState, onStopSearch, onResumeSearch) } }
+    } else if (uiState.loaded && !waiting && uiState.empty == null) {
+        item(key = FOOTER) { Box(placement(animate)) { ListFooter(uiState, onLoadOlder) } }
     }
 }
 
-private fun LazyListScope.rows(rows: List<InboxRow>, nowMs: Long, onOpen: (String) -> Unit, onDelete: (String) -> Unit, onMarkRead: (String) -> Unit) {
+/** The messages by day; [stale] dims them while the next filter's rows take a while to open. */
+@Suppress("LongParameterList")
+private fun LazyListScope.rows(
+    rows: List<InboxRow>,
+    stale: Boolean,
+    animate: Boolean,
+    nowMs: Long,
+    onOpen: (String) -> Unit,
+    onDelete: (String) -> Unit,
+    onMarkRead: (String) -> Unit,
+) {
     var day: Long? = null
     rows.forEach { row ->
         val rowDay = localDay(row.createdAtMs)
         if (rowDay != day) {
             day = rowDay
-            item(key = DAY + rowDay) { ListHeading(dayLabel(rowDay, row.createdAtMs, nowMs), Modifier.padding(top = WhspTheme.spacing.three)) }
+            item(key = DAY + rowDay) { ListHeading(dayLabel(rowDay, row.createdAtMs, nowMs), placement(animate).padding(top = WhspTheme.spacing.three)) }
         }
         item(key = row.id) {
+            val spec = if (rememberReducedMotion()) snap<Float>() else tween(DIM_MS)
+            val alpha by animateFloatAsState(if (stale) STALE_ALPHA else 1f, spec, label = DIM_LABEL)
+            val moving = placement(animate)
             when (row) {
                 is InboxRow.Opened -> {
                     val message = row.message
                     SwipeActions(
                         onDelete = { onDelete(row.id) },
                         onMarkRead = if (message.read) null else ({ onMarkRead(row.id) }),
-                        modifier = Modifier.animateItem(),
+                        modifier = moving.alpha(alpha),
                     ) {
                         MessageRow(
                             topic = row.topicName,
@@ -204,11 +234,19 @@ private fun LazyListScope.rows(rows: List<InboxRow>, nowMs: Long, onOpen: (Strin
                         )
                     }
                 }
-                is InboxRow.Sealed -> Box(Modifier.fillMaxWidth().height(SealedHeight).frame(WhspTheme.colors.border))
+                is InboxRow.Sealed -> Box(moving.alpha(alpha).fillMaxWidth().height(SealedHeight).frame(WhspTheme.colors.border))
             }
         }
     }
 }
+
+/**
+ * How an item moves when the list changes, if it should ([animate]): what stays slides to its place and what's new fades in, while
+ * what's gone goes at once, so nothing is drawn over a row fading out. With less motion, items take their places at once.
+ */
+@Composable
+private fun LazyItemScope.placement(animate: Boolean): Modifier =
+    if (!animate || rememberReducedMotion()) Modifier else Modifier.animateItem(fadeOutSpec = null)
 
 @Composable
 private fun dayLabel(day: Long, ms: Long, nowMs: Long): String {
@@ -255,6 +293,9 @@ private fun ListFooter(uiState: InboxUiState, onLoadOlder: () -> Unit) {
 }
 
 private const val TOP = "top"
+private const val STALE_ALPHA = 0.5f
+private const val DIM_MS = 150
+private const val DIM_LABEL = "stale"
 private const val HEADING = "heading"
 private const val NOTIFICATIONS = "notifications"
 private const val SEARCH = "search"

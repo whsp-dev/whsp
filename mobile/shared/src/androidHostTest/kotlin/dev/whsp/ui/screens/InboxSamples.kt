@@ -51,16 +51,16 @@ private val names = mapOf("t1" to "backups", "t2" to "nas", "t3" to "ci")
 private fun row(message: OpenedMessage) = InboxRow.Opened(message, names.getValue(message.topicId))
 
 internal val inboxList =
-    InboxUiState(topics = topics, rows = listOf(deploy, backup, disk, digest).map(::row), count = 4, opening = false, live = LiveState.Live)
-internal val inboxEmpty = InboxUiState(topics = topics, opening = false, live = LiveState.Live, empty = InboxEmpty.NoMessages, exampleTopic = "backups")
-internal val inboxNoTopics = InboxUiState(opening = false, empty = InboxEmpty.NoTopics)
+    InboxUiState(topics = topics, rows = listOf(deploy, backup, disk, digest).map(::row), count = 4, loaded = true, live = LiveState.Live)
+internal val inboxEmpty = InboxUiState(topics = topics, loaded = true, live = LiveState.Live, empty = InboxEmpty.NoMessages, exampleTopic = "backups")
+internal val inboxNoTopics = InboxUiState(loaded = true, empty = InboxEmpty.NoTopics)
 internal val inboxSearch =
     InboxUiState(
         topics = topics,
         query = "deploy",
         rows = listOf(row(deploy)),
         count = 1,
-        opening = false,
+        loaded = true,
         live = LiveState.Reconnecting,
         search = SearchProgress(SearchState.Done, 4, NOW - 74 * HOUR),
     )

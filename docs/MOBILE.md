@@ -172,7 +172,9 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   (decision 10). A row opens the message on its own (`ui/message`, marking it read: the read flag stays on the phone); swiped, it's
   deleted or marked read, both also accessibility actions. Empty states teach: no topics, all muted, nothing unread, no match, and
   an empty list with its `whsp pub` line. Topics are made in the web app until the send and topics screens (A5), so the empty
-  states open it. No pull to refresh: the socket replays everything missed each time the app comes back.
+  states open it. No pull to refresh: the socket replays everything missed each time the app comes back. Nothing shows half-made:
+  a filter's rows replace the old ones in one step once the first of them are open, a live message joins once it's open, and only
+  past 250 ms does the list say it's opening (dimming the old rows, or a spinner when there are none).
 - **A5** Send and topics: the send screen, topics with add, rename, mute (which also updates S2's `muted_topic_ids`), delete and the
   publish-key snippet.
 - **A6** is done: push (decision 2) through FCM. The build reads Firebase's settings from the project's `google-services.json`

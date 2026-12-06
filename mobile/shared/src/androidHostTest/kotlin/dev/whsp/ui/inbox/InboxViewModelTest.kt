@@ -10,6 +10,8 @@ import dev.whsp.data.LiveStatus
 import dev.whsp.ui.MainDispatcherRule
 import dev.whsp.ui.components.feedback.LiveState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -18,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -41,6 +44,23 @@ class InboxViewModelTest {
     private fun TestScope.model(muted: Set<String> = emptySet()): InboxViewModel {
         val session = FakeSession(FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci"), muted))
         return InboxViewModel(inbox, session, UnconfinedTestDispatcher(testScheduler)).also { runCurrent() }
+    }
+
+    /** Opening runs only when [scheduler] is told to, so a test can hold it while time passes. */
+    private class Held(val scheduler: TestCoroutineScheduler = TestCoroutineScheduler()) {
+        val dispatcher = StandardTestDispatcher(scheduler)
+    }
+
+    /** A model whose opening is held: its first page is opened, then each later opening waits for [Held.scheduler]. */
+    private fun TestScope.heldModel(held: Held): InboxViewModel {
+        val session = FakeSession(FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci")))
+        return InboxViewModel(inbox, session, held.dispatcher).also { opened(held) }
+    }
+
+    private fun TestScope.opened(held: Held) {
+        runCurrent()
+        held.scheduler.runCurrent()
+        runCurrent()
     }
 
     private fun InboxViewModel.bodies() = uiState.value.rows.map { (it as InboxRow.Opened).message.payload.body }
@@ -199,5 +219,97 @@ class InboxViewModelTest {
         inbox.status.value = LiveStatus.Offline
         runCurrent()
         assertEquals(LiveState.Reconnecting, model.uiState.value.live)
+    }
+
+    @Test
+    fun `a live message joins the list once it's open and never as a blank row`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        val held = Held()
+        val model = heldModel(held)
+        inbox.arrive(ci, NotificationPayload(body = "two"))
+        advanceTimeBy(200)
+        runCurrent()
+        assertEquals(listOf("one"), model.bodies())
+        assertEquals(1, model.uiState.value.count)
+        opened(held)
+        assertEquals(listOf("two", "one"), model.bodies())
+    }
+
+    @Test
+    fun `a live message slow to open takes its place after the delay`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        val held = Held()
+        val model = heldModel(held)
+        inbox.arrive(ci, NotificationPayload(body = "two"))
+        advanceTimeBy(300)
+        runCurrent()
+        assertIs<InboxRow.Sealed>(model.uiState.value.rows.first())
+        opened(held)
+        assertEquals(listOf("two", "one"), model.bodies())
+    }
+
+    @Test
+    fun `a filter change keeps the rows on screen until the new ones are open`() = test {
+        inbox.add(backups, NotificationPayload(body = "old backup"))
+        repeat(3) { inbox.add(ci, NotificationPayload(body = "build $it")) }
+        val held = Held()
+        val model = heldModel(held)
+        assertEquals(listOf("build 2", "build 1", "build 0"), model.bodies())
+        model.onFilter(InboxFilter(topic = backups.topicId))
+        advanceTimeBy(200)
+        runCurrent()
+        assertEquals(backups.topicId, model.uiState.value.filter.topic)
+        assertEquals(listOf("build 2", "build 1", "build 0"), model.bodies())
+        assertFalse(model.uiState.value.opening)
+        opened(held)
+        assertEquals(listOf("old backup"), model.bodies())
+        assertFalse(model.uiState.value.opening)
+    }
+
+    @Test
+    fun `a filter change slow to open says so after the delay and keeps the rows`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        inbox.add(ci, NotificationPayload(body = "two", priority = 5))
+        val held = Held()
+        val model = heldModel(held)
+        model.onFilter(InboxFilter(highOnly = true))
+        advanceTimeBy(300)
+        runCurrent()
+        assertTrue(model.uiState.value.opening)
+        assertEquals(listOf("two", "one"), model.bodies())
+        opened(held)
+        assertFalse(model.uiState.value.opening)
+        assertEquals(listOf("two"), model.bodies())
+    }
+
+    @Test
+    fun `the first page says it's opening only after the delay`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        val held = Held()
+        val model = InboxViewModel(inbox, FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups"))), held.dispatcher)
+        advanceTimeBy(200)
+        runCurrent()
+        assertFalse(model.uiState.value.opening)
+        assertFalse(model.uiState.value.loaded)
+        advanceTimeBy(100)
+        runCurrent()
+        assertTrue(model.uiState.value.opening)
+        opened(held)
+        assertFalse(model.uiState.value.opening)
+        assertTrue(model.uiState.value.loaded)
+        assertEquals(listOf("one"), model.bodies())
+    }
+
+    @Test
+    fun `a message arriving while the filter changes joins the new list`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        val held = Held()
+        val model = heldModel(held)
+        model.onFilter(InboxFilter(topic = backups.topicId))
+        runCurrent()
+        inbox.arrive(backups, NotificationPayload(body = "two"))
+        opened(held)
+        opened(held)
+        assertEquals(listOf("two", "one"), model.bodies())
     }
 }
