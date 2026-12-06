@@ -132,7 +132,8 @@ The target, decided 2026-12-06:
 ## Later
 
 - **M1** Mobile (v1.1): Compose Multiplatform + `compose-unstyled`, iOS Notification Service Extension linking `core`.
-  `docs/IOS.md` has the research: the gaps, push through APNs with the sealed message in the push, and a phased plan.
+  `docs/IOS.md` has the research and the phases. The iPhone app is built up to its release (I0 to I4, and I5's repository
+  work): left are a check of push on a real phone with a signed build, and the owner's release steps (`docs/IOS.md` §4, I5).
 - **M2** Push wake-ups through APNs and FCM carrying only ciphertext.
 - **C1** `whsp sub` with no topic on the one account socket (`WS /v1/account/ws`) rather than a socket per topic. That socket closes
   with `1008 invalid_token` when the CLI's session is revoked: `whsp sub` says it was signed out and stops instead of reconnecting.
