@@ -11,7 +11,8 @@
 		"nl",
 		"pl",
 		"tr",
-		"ru"
+		"ru",
+		"uk"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"

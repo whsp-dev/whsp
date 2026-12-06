@@ -577,6 +577,10 @@ describe('locale name', () => {
 		expect(localeName('pt-BR')).toBe('Português (Brasil)');
 		expect(localeName('it')).toBe('Italiano');
 		expect(localeName('nl')).toBe('Nederlands');
+		expect(localeName('pl')).toBe('Polski');
+		expect(localeName('tr')).toBe('Türkçe');
+		expect(localeName('ru')).toBe('Русский');
+		expect(localeName('uk')).toBe('Українська');
 	});
 });
 
