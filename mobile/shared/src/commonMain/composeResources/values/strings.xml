@@ -262,8 +262,8 @@
 
     <string name="sample_publish_key">BHk3f9Qa2xLwT0nN8yZr4cVd6uEo1pJm5sKg7hWi3bXq</string>
     <string name="sample_topic_id">t_8f2c41d09a7e</string>
-    <string name="sample_snippet"># Send from any machine with the publish key\nexport WHSP_PUB_KEY=%1$s\nwhsp pub "backup finished"</string>
-    <string name="sample_snippet_copy">Copy the whsp pub lines for alerts</string>
+    <string name="sample_snippet"># Send from any machine with the publish key\nwhsp pub --pub %1$s "backup finished"</string>
+    <string name="sample_snippet_copy">Copy the whsp pub line for alerts</string>
     <string name="sample_copy_publish_key">Copy publish key of alerts</string>
     <string name="sample_copy_topic_id">Copy topic id of alerts</string>
     <string name="recovery_title">Save your recovery key</string>
