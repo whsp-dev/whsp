@@ -677,9 +677,11 @@ its slim framework, interruption levels, the placeholder strings, taking notific
 Apple for the filtering entitlement; it can take weeks.
 
 Checked on a simulator with I3's server and Apple's sandbox (§1, On a simulator): a real push starting the extension, the
-extension's own process reading the shared Keychain items, and a notification it made opening its message. What only a signed
-build on a phone can show, and so is not checked yet: the same with a real team's profiles (the group needs the App IDs'); the
-push arriving with the phone locked, after a restart and first unlock, and with the app force-quit; the fetch fallback on a
+extension's own process reading the shared Keychain items, and a notification it made opening its message. Checked
+on an iPhone 17 Pro with a signed Debug build (automatic signing, the team's profiles) against a local server and Apple's
+sandbox: the phone registered with its push keys from the shared Keychain, pushes at priorities 1, 3 and 5 each showed their
+title and text with the app in the background, and with the app in front the messages arrived with no notification. Not
+checked yet: the push arriving with the phone locked, after a restart and first unlock, and with the app force-quit; the fetch fallback on a
 poor connection inside the time limit; the extension's memory with `client` and a vault fetch; a `production` token reaching
 the production APNs host; and the levels and
 sounds per priority, once Time Sensitive is on the App ID and in `Whsp.entitlements`.
