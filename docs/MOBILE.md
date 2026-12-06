@@ -110,6 +110,13 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
   `stringResource` (`pluralStringResource` for counts); a translation is `values-<language>/strings.xml`. `HardcodedTextTest`
   fails on a string literal with a letter in it outside its short list of exceptions; a `const val` is a name for a machine (a
   wire field, a storage key) and is left out, and so is a log line's text (`log.w(e) { "…" }`), which only Logcat shows.
+  `TranslationParityTest` checks every `values-*/strings.xml` against `values/strings.xml` (keys, numbered format arguments,
+  CLDR plural quantities, typography) and checks that Android's `locales_config.xml`
+  (`mobile/androidApp/src/main/res/xml/locales_config.xml`) and iOS's `CFBundleLocalizations` (`mobile/iosApp/Whsp/Info.plist`)
+  declare the exact same set of locales (`en-GB` plus every `values-*` folder) so per-app language settings list them. Android
+  notification channel labels (`AndroidNotifier.refreshChannels`) are refreshed at launch and on locale changes
+  (`LocaleChangedReceiver`), and Roborazzi language screenshot checks verify layouts do not clip or wrap badly in translated
+  locales.
 - **The catalogue stays.** Debug builds keep it (`CatalogueActivity` in `androidApp/src/debug`) in a task of its own beside the
   app (`MainActivity`), under the app icon's long-press menu as "whsp ui" or by `adb shell am start -n
   dev.whsp.app/.CatalogueActivity`; it has no launcher entry, so opening the package by its launcher intent always starts the

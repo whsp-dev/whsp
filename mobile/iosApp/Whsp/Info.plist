@@ -4,6 +4,10 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en-GB</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en-GB</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>whsp</string>
 	<key>CFBundleExecutable</key>

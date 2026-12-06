@@ -27,7 +27,7 @@ class AndroidNotifier(private val context: Context, private val smallIcon: Int, 
         val left = message.relay.expiresAtMs?.let { it - now() }
         if (left != null && left <= 0) return
         val channel = MessageChannel.of(message.relay.priority)
-        ensureChannels()
+        refreshChannels()
         val body = message.payload.body
         val title = message.payload.title
         val tap = PendingIntent.getActivity(
@@ -65,8 +65,8 @@ class AndroidNotifier(private val context: Context, private val smallIcon: Int, 
         return granted && manager.areNotificationsEnabled()
     }
 
-    /** Made, or renamed in the phone's language, each time: the system keeps the person's choices for a channel it has. */
-    private suspend fun ensureChannels() {
+    /** Creates or renames the notification channels in the current locale; the system keeps the person's choices for each channel. */
+    suspend fun refreshChannels() {
         val channels = MessageChannel.entries.map { NotificationChannel(it.name, getString(it.label), it.importance) }
         context.getSystemService(NotificationManager::class.java).createNotificationChannels(channels)
     }

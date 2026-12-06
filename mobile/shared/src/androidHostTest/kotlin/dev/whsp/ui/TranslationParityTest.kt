@@ -160,6 +160,13 @@ class TranslationParityTest {
     }
 
     @Test
+    fun `android and ios system language declarations match compose resources`() {
+        val expected = setOf(BASE_LOCALE_TAG) + translationFolders().map { it.locale.toLanguageTag() }
+        assertEquals(expected, parseAndroidLocalesConfig(androidLocalesConfigFile))
+        assertEquals(expected, parseIosBundleLocalizations(iosInfoPlistFile))
+    }
+
+    @Test
     @Config(qualifiers = "en-rGB")
     fun `english resolves sign in from the default string resources`() = runTest {
         val expected = loadBaseResources().strings.getValue("sign_in")
@@ -226,7 +233,10 @@ class TranslationParityTest {
 
     private companion object {
         const val SAMPLE_PREFIX = "sample_"
+        const val BASE_LOCALE_TAG = "en-GB"
         val resourcesDir = File("src/commonMain/composeResources")
+        val androidLocalesConfigFile = File("../androidApp/src/main/res/xml/locales_config.xml")
+        val iosInfoPlistFile = File("../iosApp/Whsp/Info.plist")
 
         val numberedFormatRegex = Regex("""%\d+\$[ds]""")
         val unnumberedOrInvalidFormatRegex = Regex("""(?<!%)%(?!\d+\$[ds])(?:\d+\$)?[a-zA-Z]""")
@@ -324,6 +334,68 @@ class TranslationParityTest {
                 }
             }
             return ParsedResources(strings, plurals)
+        }
+
+        fun parseAndroidLocalesConfig(file: File): Set<String> {
+            assertTrue(file.isFile, "Missing Android locale config: ${file.path}")
+            val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+            document.documentElement.normalize()
+            assertEquals("locale-config", document.documentElement.tagName, "${file.path} root must be <locale-config>")
+            val locales = mutableListOf<String>()
+            val children = document.documentElement.childNodes
+            for (index in 0 until children.length) {
+                val node = children.item(index)
+                if (node.nodeType != Node.ELEMENT_NODE) continue
+                val element = node as Element
+                assertEquals("locale", element.tagName, "${file.path} has unexpected <${element.tagName}>")
+                val name = element.getAttribute("android:name").trim()
+                assertTrue(name.isNotEmpty(), "${file.path} has <locale> without android:name")
+                locales += name
+            }
+            assertEquals(locales.size, locales.toSet().size, "${file.path} has duplicate <locale> entries: $locales")
+            return locales.toSet()
+        }
+
+        fun parseIosBundleLocalizations(file: File): Set<String> {
+            assertTrue(file.isFile, "Missing iOS Info.plist: ${file.path}")
+            val factory = DocumentBuilderFactory.newInstance().apply {
+                setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+            }
+            val document = factory.newDocumentBuilder().parse(file)
+            document.documentElement.normalize()
+            val dict =
+                (0 until document.documentElement.childNodes.length)
+                    .asSequence()
+                    .map { document.documentElement.childNodes.item(it) }
+                    .filter { it.nodeType == Node.ELEMENT_NODE }
+                    .map { it as Element }
+                    .firstOrNull { it.tagName == "dict" }
+                    ?: error("${file.path} is missing top-level <dict>")
+            val elements =
+                (0 until dict.childNodes.length)
+                    .asSequence()
+                    .map { dict.childNodes.item(it) }
+                    .filter { it.nodeType == Node.ELEMENT_NODE }
+                    .map { it as Element }
+                    .toList()
+            val keyIndex = elements.indexOfFirst { it.tagName == "key" && it.textContent.trim() == "CFBundleLocalizations" }
+            assertTrue(keyIndex >= 0 && keyIndex + 1 < elements.size, "${file.path} is missing CFBundleLocalizations")
+            val array = elements[keyIndex + 1]
+            assertEquals("array", array.tagName, "${file.path} CFBundleLocalizations must be an <array>")
+            val locales =
+                (0 until array.childNodes.length)
+                    .asSequence()
+                    .map { array.childNodes.item(it) }
+                    .filter { it.nodeType == Node.ELEMENT_NODE }
+                    .map { it as Element }
+                    .map { element ->
+                        assertEquals("string", element.tagName, "${file.path} CFBundleLocalizations has unexpected <${element.tagName}>")
+                        val value = element.textContent.trim()
+                        assertTrue(value.isNotEmpty(), "${file.path} CFBundleLocalizations has empty <string>")
+                        value
+                    }.toList()
+            assertEquals(locales.size, locales.toSet().size, "${file.path} CFBundleLocalizations has duplicate entries: $locales")
+            return locales.toSet()
         }
 
         fun numberedFormatArguments(text: String): Set<String> = numberedFormatRegex.findAll(text).map { it.value }.toSet()
