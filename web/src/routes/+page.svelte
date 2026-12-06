@@ -17,11 +17,12 @@
 	import { Button } from '$lib/components/ui/button';
 	import { m } from '$lib/paraglide/messages';
 	import type { Platform } from '$lib/site/platform';
+	import { FREE, PRO, formatCount, formatEuros, type Plan } from '$lib/site/plans';
 	import { LICENCE, REPO } from '$lib/site/project';
 
 	// whsp.dev (PLAN.md W3), after design/landing/IDEAS.md: what whsp does, proved by the hero sealing a real message, then where
-	// it runs, how to start on this machine, the keys, ntfy compared with sources, and the source. Still open with the owner: the
-	// headline wording, the licence and the repository URL (placeholders, marked as such on the page).
+	// it runs, how to start on this machine, the keys, the plans, and the source. No comparison with other services (IDEAS.md, decision 6).
+	// Still open with the owner: the headline wording, the licence and the repository URL (placeholders, marked as such).
 	const appHref = resolve('/app');
 
 	// The hero's second button: Install the CLI, or How to start where there is no CLI (Windows, phones).
@@ -29,82 +30,6 @@
 	function onPlatform(platform: Platform) {
 		hasCli = platform !== 'windows' && platform !== 'phone';
 	}
-
-	// Checked against docs.ntfy.sh on 2026-12-05 (design/landing/IDEAS.md). `source` numbers the list under the table.
-	interface Row {
-		id: string;
-		label: () => string;
-		whsp: () => string;
-		whspAhead: boolean;
-		ntfy: () => string;
-		ntfyAhead: boolean;
-		source?: number;
-		pending?: boolean;
-	}
-	const rows: Row[] = [
-		{
-			id: 'e2ee',
-			label: m.site_compare_e2ee_label,
-			whsp: m.site_compare_e2ee_whsp,
-			whspAhead: true,
-			ntfy: m.site_compare_e2ee_ntfy,
-			ntfyAhead: false,
-			source: 1
-		},
-		{
-			id: 'hosted',
-			label: m.site_compare_hosted_label,
-			whsp: m.site_compare_hosted_whsp,
-			whspAhead: true,
-			ntfy: () => m.site_compare_hosted_ntfy({ domain: 'ntfy.sh' }),
-			ntfyAhead: false,
-			source: 2
-		},
-		{
-			id: 'send-only',
-			label: m.site_compare_send_only_label,
-			whsp: m.site_compare_send_only_whsp,
-			whspAhead: true,
-			ntfy: m.site_compare_send_only_ntfy,
-			ntfyAhead: false,
-			source: 3
-		},
-		{
-			id: 'access',
-			label: m.site_compare_access_label,
-			whsp: m.site_compare_access_whsp,
-			whspAhead: true,
-			ntfy: m.site_compare_access_ntfy,
-			ntfyAhead: false,
-			source: 4
-		},
-		{
-			id: 'retention',
-			label: m.site_compare_retention_label,
-			whsp: m.site_compare_retention_whsp,
-			whspAhead: true,
-			ntfy: m.site_compare_retention_ntfy,
-			ntfyAhead: false,
-			source: 5
-		},
-		{
-			id: 'self-host',
-			label: m.site_compare_self_host_label,
-			whsp: () => m.site_compare_self_host_whsp({ domain: 'whsp.dev' }),
-			whspAhead: true,
-			ntfy: m.site_compare_self_host_ntfy,
-			ntfyAhead: true,
-			source: 6
-		},
-		{
-			id: 'phone',
-			label: m.site_compare_phone_label,
-			whsp: m.site_compare_phone_whsp,
-			whspAhead: false,
-			ntfy: m.site_compare_phone_ntfy,
-			ntfyAhead: true
-		}
-	];
 
 	const selfHost = `# build whsp-server from the repo, then
 WHSP_ALLOW_SIGNUP=false whsp-server --port 8080
@@ -155,6 +80,55 @@ whsp login --server https://whsp.example.com`;
 	</li>
 {/snippet}
 
+<!-- A plan's price: the amount large, the rest of the line as meta. -->
+{#snippet amount({ children }: Markup)}<span class="text-2xl font-semibold text-fg">
+		{@render children?.()}
+	</span>{/snippet}
+
+<!-- A card of Pricing: a status tag, a title, the price line, the limits when the plan has them, a line of text and an optional
+link. Coming soon is drawn dashed, as in Where it runs. -->
+{#snippet planCard(
+	status: string,
+	now: boolean,
+	title: string,
+	price: Snippet,
+	plan: Plan | null,
+	text: Snippet,
+	link: Snippet | null
+)}
+	<li
+		class={[
+			'flex flex-col gap-3 border-hairline p-4 not-last:border-b sm:p-5 lg:not-last:border-r lg:not-last:border-b-0',
+			now ? 'bg-surface' : 'border-dashed'
+		]}
+	>
+		<span><Tag tone={now ? 'now' : 'planned'}>{status}</Tag></span>
+		<h3 class="text-base font-semibold">{title}</h3>
+		<p class="font-mono text-xs text-fg-muted">{@render price()}</p>
+		{#if plan !== null}
+			<dl
+				aria-label={m.site_plans_limits_label()}
+				class="grid grid-cols-[1fr_auto] gap-x-4 border-y border-dashed border-hairline py-3 font-mono text-xs leading-6"
+			>
+				<dt class="text-fg-muted">{m.site_plans_topics()}</dt>
+				<dd class="text-right text-fg tabular-nums">{formatCount(plan.topics)}</dd>
+				<dt class="text-fg-muted">{m.site_plans_messages()}</dt>
+				<dd class="text-right text-fg tabular-nums">{formatCount(plan.messagesPerDay)}</dd>
+				<dt class="text-fg-muted">{m.site_plans_kept()}</dt>
+				<dd class="text-right text-fg tabular-nums">
+					{plan.keptHours % 24 === 0 && plan.keptHours > 24
+						? m.site_plans_days({ count: plan.keptHours / 24 })
+						: m.site_plans_hours({ count: plan.keptHours })}
+				</dd>
+				<dt class="text-fg-muted">{m.site_plans_devices()}</dt>
+				<dd class="text-right text-fg tabular-nums">{formatCount(plan.devices)}</dd>
+			</dl>
+		{/if}
+		<p class={cardText}>{@render text()}</p>
+		{#if link !== null}<p class="mt-auto font-mono text-sm">{@render link()}</p>{/if}
+	</li>
+{/snippet}
+
 <div class="relative flex min-h-dvh flex-col overflow-x-clip">
 	<!-- The app's faint dot grid behind the hero, fading out down the page. -->
 	<div
@@ -165,7 +139,7 @@ whsp login --server https://whsp.example.com`;
 		{#snippet nav()}
 			<NavLink class="hidden md:inline" href="#how">{m.site_nav_how()}</NavLink>
 			<NavLink class="hidden md:inline" href="#start">{m.site_nav_start()}</NavLink>
-			<NavLink class="hidden md:inline" href="#compare">{m.site_nav_compare()}</NavLink>
+			<NavLink class="hidden md:inline" href="#pricing">{m.site_nav_pricing()}</NavLink>
 			<NavLink href={REPO}>{m.site_nav_github()}</NavLink>
 		{/snippet}
 	</SiteHeader>
@@ -211,7 +185,11 @@ whsp login --server https://whsp.example.com`;
 			<ul class="grid border border-hairline sm:grid-cols-2 lg:grid-cols-4">
 				{@render runCard(m.site_runs_status_today(), true, m.site_runs_web_title(), m.site_runs_web_text())}
 				{#snippet serverText()}
-					<ParaglideMessage message={m.site_runs_server_text} inputs={{ command: 'whsp pub' }} {code} />
+					<ParaglideMessage
+						message={m.site_runs_server_text}
+						inputs={{ command: 'whsp pub', bridge: 'whsp bridge' }}
+						{code}
+					/>
 				{/snippet}
 				{@render runCard(m.site_runs_status_cli(), true, m.site_runs_server_title(), serverText)}
 				{#snippet desktopText()}
@@ -240,101 +218,47 @@ whsp login --server https://whsp.example.com`;
 			</ul>
 		</Section>
 
-		<Section id="compare" title={m.site_compare_title()} intro={m.site_compare_intro()}>
-			<table class="w-full border border-hairline bg-surface text-left font-sans text-sm leading-relaxed">
-				<thead class="hidden sm:table-header-group">
-					<tr class="border-b border-dashed border-hairline font-mono text-xs tracking-widest text-fg-muted uppercase">
-						<td class="px-4 py-2"></td>
-						<th scope="col" class="px-4 py-2 font-normal">whsp</th>
-						<th scope="col" class="px-4 py-2 font-normal">ntfy</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each rows as row (row.id)}
-						<tr class="grid gap-1 border-b border-dashed border-hairline p-4 last:border-b-0 sm:table-row sm:p-0">
-							<th scope="row" class="align-top font-mono text-sm font-medium sm:w-[24%] sm:px-4 sm:py-3">
-								{row.label()}
-							</th>
-							<td class={['align-top sm:px-4 sm:py-3', row.whspAhead ? 'text-fg' : 'text-fg-muted']}>
-								<span class="mr-2 inline-block w-[5ch] font-mono text-xs text-phosphor sm:hidden">
-									whsp
-								</span>{row.whsp()}
-								{#if row.pending === true}<Tag tone="planned" class="ml-1">{m.site_compare_pending()}</Tag>{/if}
-							</td>
-							<td class={['align-top sm:px-4 sm:py-3', row.ntfyAhead ? 'text-fg' : 'text-fg-muted']}>
-								<span class="mr-2 inline-block w-[5ch] font-mono text-xs text-phosphor sm:hidden">
-									ntfy
-								</span>{row.ntfy()}{#if row.source !== undefined}<sup>
-										<a
-											class="ml-0.5 font-mono text-phosphor no-underline hover:underline"
-											href="#source-{row.source}"
-											aria-label={m.site_compare_source_label({ number: row.source })}
-										>
-											{row.source}
-										</a>
-									</sup>{/if}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-			<ol class="mt-3 list-decimal pl-5 font-sans text-xs text-fg-muted">
-				<li id="source-1">
-					<a
-						class="inline-block py-1 link-quiet"
-						href="https://docs.ntfy.sh/faq/#will-you-know-what-topics-exist-can-you-spy-on-me"
-					>
-						{m.site_compare_source_1()}
-					</a>
-				</li>
-				<li id="source-2">
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/faq/#is-firebase-used">
-						{m.site_compare_source_2()}
-					</a>
-				</li>
-				<li id="source-3">
-					<ParaglideMessage message={m.site_compare_source_3} inputs={{}}>
-						{#snippet acl({ children }: Markup)}<a
-								class="inline-block py-1 link-quiet"
-								href="https://docs.ntfy.sh/config/#access-control-list-acl"
-							>
-								{@render children?.()}
-							</a>{/snippet}
-						{#snippet tokens({ children }: Markup)}<a
-								class="inline-block py-1 link-quiet"
-								href="https://docs.ntfy.sh/config/#access-tokens"
-							>
-								{@render children?.()}
-							</a>{/snippet}
-					</ParaglideMessage>
-				</li>
-				<li id="source-4">
-					<ParaglideMessage message={m.site_compare_source_4} inputs={{}}>
-						{#snippet access({ children }: Markup)}<a
-								class="inline-block py-1 link-quiet"
-								href="https://docs.ntfy.sh/config/#access-control"
-							>
-								{@render children?.()}
-							</a>{/snippet}
-						{#snippet topic({ children }: Markup)}<a
-								class="inline-block py-1 link-quiet"
-								href="https://docs.ntfy.sh/publish/#picking-a-topic"
-							>
-								{@render children?.()}
-							</a>{/snippet}
-					</ParaglideMessage>
-				</li>
-				<li id="source-5">
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/config/#message-cache">
-						{m.site_compare_source_5()}
-					</a>
-				</li>
-				<li id="source-6">
-					<a class="inline-block py-1 link-quiet" href="https://docs.ntfy.sh/faq/#can-i-self-host-it">
-						{m.site_compare_source_6()}
-					</a>
-				</li>
-			</ol>
+		<Section id="pricing" title={m.site_plans_title()} intro={m.site_plans_intro()}>
+			<ul class="grid border border-hairline lg:grid-cols-3">
+				{#snippet freePrice()}
+					<ParaglideMessage message={m.site_plans_free_price} inputs={{ price: formatEuros(FREE.price) }} {amount} />
+				{/snippet}
+				{#snippet freeText()}{m.site_plans_free_text({ domain: 'whsp.dev' })}{/snippet}
+				{@render planCard(
+					m.site_plans_status_today(),
+					true,
+					m.site_plans_free_title(),
+					freePrice,
+					FREE,
+					freeText,
+					null
+				)}
+				{#snippet proPrice()}
+					<ParaglideMessage message={m.site_plans_pro_price} inputs={{ price: formatEuros(PRO.price) }} {amount} />
+				{/snippet}
+				{#snippet proText()}{m.site_plans_pro_text()}{/snippet}
+				{@render planCard(m.site_plans_status_soon(), false, m.site_plans_pro_title(), proPrice, PRO, proText, null)}
+				{#snippet selfPrice()}
+					<ParaglideMessage message={m.site_plans_self_price} inputs={{}} {amount} />
+				{/snippet}
+				{#snippet selfText()}
+					<ParaglideMessage
+						message={m.site_plans_self_text}
+						inputs={{ server: 'whsp-server', domain: 'whsp.dev' }}
+						{code}
+					/>
+				{/snippet}
+				{#snippet selfLink()}<a class="link-quiet" href="#oss">{m.site_plans_self_link()}</a>{/snippet}
+				{@render planCard(
+					m.site_plans_status_today(),
+					true,
+					m.site_plans_self_title(),
+					selfPrice,
+					null,
+					selfText,
+					selfLink
+				)}
+			</ul>
 		</Section>
 
 		<Section id="oss" title={m.site_oss_title()} class="grid items-start gap-6 lg:grid-cols-2 lg:gap-10">

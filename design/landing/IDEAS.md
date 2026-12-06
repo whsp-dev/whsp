@@ -93,7 +93,8 @@ together, they read as one sentence: *type this, the server sees noise, your pho
   Assistant), *CLI on your desktop*, *Android and iOS: coming soon*.
 - **Keys with one job each**: write-only publish keys, browser-approved CLI sign-in, a recovery key shown once, nothing kept on
   disk in the browser.
-- **Compared with ntfy**: a short, fair table with sources (below).
+- **Pricing**: Free with its limits, Pro coming soon, and self-hosting at no cost; the intro says every plan has the same
+  encryption, so paying buys room, not privacy (PLAN.md, Limits).
 - **Free and open source**: a link to the repo, the licence named, and self-hosting with the same binary.
 
 ### Coming soon, without overpromising
@@ -144,7 +145,9 @@ difference.
    to 3 days by default, with 1 hour to 7 days. The prototype uses the new numbers; the real page waits for that merge.
 5. **Install command on macOS.** Show `brew install` labelled planned, as the prototype does, or show only the binary download
    until R7 ships?
-6. **Comparing with ntfy by name.** Fair and sourced, as drafted, or say "most push services" and leave the table out?
+6. **Comparing with ntfy by name.** Settled (2026-12-06): no comparison on the site. A table on our own page can't be fair to a
+   mature project, so the page says what whsp does and leaves the comparing to the reader. The checked claims below stay as a
+   record.
 7. **Real sealing on the page.** The prototype seals with the `PROTOCOL.md` §2 recipe but isn't checked against
    `protocol/test-vectors.json`. W3 should reuse `web/src/lib/crypto/`, which is.
 
