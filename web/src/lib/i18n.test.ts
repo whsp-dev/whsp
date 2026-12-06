@@ -572,6 +572,11 @@ describe('locale name', () => {
 	it('returns native language names for supported locales', () => {
 		expect(localeName('en-GB')).toBe('English');
 		expect(localeName('de')).toBe('Deutsch');
+		expect(localeName('fr')).toBe('Français');
+		expect(localeName('es')).toBe('Español');
+		expect(localeName('pt-BR')).toBe('Português (Brasil)');
+		expect(localeName('it')).toBe('Italiano');
+		expect(localeName('nl')).toBe('Nederlands');
 	});
 });
 
