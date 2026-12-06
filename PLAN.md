@@ -98,12 +98,17 @@ The target, decided 2026-12-06:
 - [ ] **L3** Say the limits where people meet them. In: the landing's Pricing section (numbers in `web/src/lib/site/plans.ts`,
   which the server's settings must match), the privacy policy and the terms, each refusal in the web app, the CLI and the phone
   app, and the web send form's lifetimes, which stop at the server's `max_ttl_seconds`. Still to do: the web app showing what's
-  left before a cap is hit (topics `{count}` of `{max}` is in; the day's messages aren't, as the server doesn't report them yet),
-  and a device list to remove a phone or browser from when `device_limit` is hit (N1): until then the error says to sign out
-  there. whsp.dev's own settings are on the host: `deploy/whsp.env.example` lists them.
+  left before a cap is hit (topics `{count}` of `{max}` is in; the day's messages aren't, as the server doesn't report them yet).
+  whsp.dev's own settings are on the host: `deploy/whsp.env.example` lists them.
 - [ ] **L4** The paid plan, Pro at €3 a month (a yearly price is open), billing through a payment
   provider that the server never hands card details to, and a plan per account the limits read. Its own design first: what
   happens to messages and topics over the free caps when a plan lapses, refunds, and what the privacy policy then adds.
+- [ ] **L5** A device list, in a later release (decided 2026-12-06: the caps went live without it). The account page in the web
+  app and the phone app's settings list the account's phones and browsers getting notifications (name, platform, when it last
+  registered), and removing one frees its slot under `max_device_count`: a route to delete a device of the account's own, in
+  `docs/PROTOCOL.md`. Until then a slot frees itself on signing out there, an uninstall or cleared browser data (the push service
+  says the address is gone), and the `device_limit` error says to sign out there; a lost device that never signed out holds its
+  slot until the recovery key ends every session.
 
 ### Release readiness
 
@@ -135,7 +140,7 @@ The target, decided 2026-12-06:
   don't notify. Only while `sub` runs: a launchd or systemd user service example in the README keeps it running after login.
 - **N1** Web push: done for desktop browsers and Android (notifications while closed, content opt-in). Still to do: a web app
   manifest so an iPhone or iPad can add whsp to its Home Screen and get them too, and a list of this account's phones and browsers
-  on the account page; then key rotation for a topic and a `⌘K` command menu in the web app.
+  on the account page (L5); then key rotation for a topic and a `⌘K` command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
   else's phone that should get only that topic.
 - **M4** The mobile apps take any server, `whsp.dev` by default, as the CLI does. Only the published apps hold the APNs and FCM
