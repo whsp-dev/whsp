@@ -4,18 +4,18 @@ Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in 
 
 - **Blind relay:** The relay server routes opaque ciphertext envelopes by hashed `topic_id`s and never sees notification content, human topic names, or decryption keys.
 - **Write-only publish keys (`whsp_pub_...`):** Hand servers, cron jobs, and CI pipelines a public key that can seal and send alerts without granting read access to the topic.
-- **Single shared `:core`:** One pure Kotlin Multiplatform crypto & wire-protocol module powers the Kotlin/Native server, Kotlin/Native CLI, and future Android + iOS/NSE clients.
+- **Single shared `:core`:** One pure Kotlin Multiplatform crypto & wire-protocol module powers the Kotlin/Native server, Kotlin/Native CLI, and the Android and iPhone/iPad apps.
 
 ## Get whsp
 
 <!-- Google's and Apple's own badges, kept here so they never break; Google's with its transparent margin trimmed, so both
      show at one height. -->
 <a href="https://play.google.com/store/apps/details?id=dev.whsp.app"><img alt="Get it on Google Play" src="docs/badges/google-play.png" height="48"></a>
-<img alt="Download on the App Store: coming soon" src="docs/badges/app-store.svg" height="48">
+<a href="https://apps.apple.com/app/id6843646378"><img alt="Download on the App Store" src="docs/badges/app-store.svg" height="48"></a>
 
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.whsp.app), or the APK from
   [the releases](https://github.com/whsp-dev/whsp/releases) (Play's own build, signed with the same key).
-- **iPhone:** coming soon to the App Store.
+- **iPhone and iPad:** [App Store](https://apps.apple.com/app/id6843646378).
 - **Web:** [whsp.dev/app](https://whsp.dev/app).
 - **CLI:** macOS (Apple Silicon) and Linux (x64, arm64) from [the releases](https://github.com/whsp-dev/whsp/releases)
   (see [CLI](#cli)).
@@ -32,7 +32,7 @@ whsp/
 ├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`, `whsp bridge`)
 ├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
 ├── protocol/    # test-vectors.json: the byte-level contract every client passes
-├── mobile/      # Compose Multiplatform: the Android app and its design system (iOS declared only)
+├── mobile/      # Compose Multiplatform: the Android and iPhone/iPad apps and their design system
 ├── design/      # Design tokens and the design language the web and the app share
 └── docs/        # ARCHITECTURE.md (security model, modules), PROTOCOL.md (wire format, routes, settings)
 ```
