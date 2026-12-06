@@ -260,8 +260,10 @@ needs the password. It does need the vault as last fetched, which the record alr
   and allocations, and going over is a silent kill, not a crash log
   ([Apple Developer Forums](https://developer.apple.com/forums/thread/807554)). A Kotlin/Native framework with Compose in it has no
   place there. The NSE should link a **separate, slim framework** built from `core` and `client` only (a small new Gradle module,
-  say `mobile/push`), with a few hundred lines to read the keychain, decrypt the push and open the message. Its memory must be
-  measured on a real phone early: this is the plan's biggest unknown.
+  say `mobile/push`), with a few hundred lines to read the keychain, decrypt the push and open the message. Measured in I0
+  (spike 2, iPhone 17 Pro, iOS 27, Release): an extension linking `core` peaks at 3.4 MB, one linking `client` and Ktor (and
+  making a request) at 5.6 MB, against 2.1 MB for an empty one; `os_proc_available_memory()` reported about 162 MB free there.
+  Both fit even a 24 MB limit, so the fetch fallback can use `client`, and no Swift copy of the crypto is needed.
 - **Several messages in one burst.** The server coalesces a burst into one wake-up per device (1 s window), and the web body
   already carries `message_count`. The NSE replaces one notification: it shows the newest message and, when there were more,
   "and 2 more" (the inbox has them all).
@@ -292,7 +294,8 @@ needs the password. It does need the vault as last fetched, which the record alr
 - **HTTP/2 from Kotlin/Native is the server's risk.** APNs takes HTTP/2 only. On macOS the Darwin engine speaks it through
   `URLSession`. On Linux, where `whsp.dev` runs, Ktor's curl engine (3.6.2) ships its own static libcurl with libnghttp2 inside
   (seen in the `linuxArm64` cinterop klib) and doesn't pin an HTTP version, so libcurl's default, HTTP/2 over TLS, should apply.
-  "Should" isn't proof: a spike against the sandbox comes before anything else in the server work.
+  Spike 1 (I0) proved it: the curl engine negotiated HTTP/2 with APNs on `linuxArm64` and `linuxX64` with no setting, and a
+  real alert push reached a phone (sandbox, `200`). The ES256 provider token came from cryptography-kotlin as it stands.
 - **Settings:** `WHSP_APNS_KEY` (path to the `.p8`), `WHSP_APNS_KEY_ID`, `WHSP_APNS_TEAM_ID`, `WHSP_APNS_TOPIC` (the bundle id),
   read in `ServerConfig.fromEnvironment`. Without them iOS devices get nothing, as Android devices get nothing without
   `WHSP_FCM_CREDENTIALS`.
@@ -303,7 +306,8 @@ needs the password. It does need the vault as last fetched, which the record alr
   ([Handling notification responses from APNs](https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns)).
 
 **In the protocol (`docs/PROTOCOL.md` §4, Devices and Push).** `platform: "ios"`, already reserved, becomes real. `push_token` is
-the APNs device token as hex (64 characters today; Apple says not to assume a length). The device also sends its push keys:
+the APNs device token as hex, of any length (32 bytes on a phone in I0, but 80 on an iOS 27.2 simulator; Apple says not to
+assume one). The device also sends its push keys:
 the field `web_push_keys` would be renamed or joined by a general `push_keys` taken for `web` and `ios`. And the server must
 know which APNs host a token belongs to: a build signed with a development profile has `aps-environment: development` and its
 token works only against the sandbox; TestFlight and App Store builds are `production`
@@ -493,8 +497,8 @@ The curl engine's HTTP/2 (for APNs from Linux): Ktor lists HTTP/2 for curl and b
 Sizes are working days for one person who knows this code, and are rough. Apple's review and the developer account's
 enrolment add calendar time on top.
 
-**Phase I0: accounts and spikes (owner, then 3 to 4 days).** Before any app work, settle the two things that could change the
-plan.
+**Phase I0: accounts and spikes (done).** Before any app work, settle the two things that could change the plan. Neither did:
+the results are in §2.4 (Memory, HTTP/2) and the Risks below.
 
 - Enrolling in the Apple Developer Program isn't needed: the owner's existing paid team signs whsp (§1, The Xcode project), and
   automatic signing registers `dev.whsp.app` on the first device build. Still to make, for push: an App Group and an APNs key
@@ -538,11 +542,10 @@ the sizes: the spikes first, because either of the first two failing changes the
 
 **Risks**
 
-- **The extension's memory** (spike 2). A Kotlin/Native runtime plus Ktor and cryptography-kotlin in a process with a budget in
-  the tens of megabytes is untested here. Fallback: the extension in Swift with CryptoKit, at the cost of a fourth implementation
-  of the message format to keep in step with the vectors.
-- **HTTP/2 to APNs from Linux** (spike 1). The curl engine bundles libcurl with nghttp2 and doesn't pin an HTTP version, so it
-  should negotiate HTTP/2 over TLS, but it has never done so here.
+- **The extension's memory** (spike 2): measured at 3.4 to 5.6 MB on an iPhone 17 Pro, so small now. Still unmeasured: an older
+  phone, and iOS 17 or 18, where the limit may be the 24 MB once reported; check once on the oldest supported phone.
+- **HTTP/2 to APNs from Linux** (spike 1): settled, it works. Not reached in the spike: `ExpiredProviderToken`,
+  `TooManyProviderTokenUpdates`, `410 Unregistered` and production APNs, which I3's tests and first release cover.
 - **Every push shows something.** Without the filtering entitlement a message read or deleted elsewhere before delivery still
   shows on the iPhone.
 - **Notification tests need a device.** Push and the extension can't be tested in the simulator end to end with real APNs; a
@@ -558,12 +561,14 @@ the sizes: the spikes first, because either of the first two failing changes the
 
 1. **Is iOS for v1.x, or after the Android release settles?** Nothing above blocks Android; the plan can wait.
 2. **Push payload:** carry the sealed newest message in the push (§2.4, option 2, the web's model, needs a protocol change) or
-   push an empty alert and fetch (option 1)? The proposal is 2 with 1 as fallback.
+   push an empty alert and fetch (option 1)? The proposal is 2 with 1 as fallback. *Decided (December 2026): 2, with 1 as
+   its fallback.*
 3. **APNs directly, or through FCM's bridge?** The proposal is directly: one push company in the path, no Firebase SDK in the
-   iOS app.
+   iOS app. *Decided (December 2026): APNs directly.*
 4. **Face ID and the extension (§2.5):** when biometric lock is on, may the extension keep the unmuted topics' keys readable in
-   the background (notifications keep their text), or should notifications fall back to the placeholder?
-5. **Minimum iOS version.** iOS 17 is proposed.
+   the background (notifications keep their text), or should notifications fall back to the placeholder? *Deferred by the owner
+   (December 2026): Face ID comes later, so this waits for it.*
+5. **Minimum iOS version.** *Decided (December 2026): iOS 17.*
 6. **Sign-up on iOS if Turnstile in a web view fails:** send people to the web to sign up, or build App Attest (and Play Integrity
    for Android) on the server?
 7. **Trader status under the EU Digital Services Act**, and the export-compliance answers: these are legal declarations made in
