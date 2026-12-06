@@ -1,9 +1,14 @@
 -- What the phone keeps between launches (docs/MOBILE.md, decision 5; docs/ARCHITECTURE.md, security model 9): the account's
 -- messages exactly as the server sent them (ciphertext, opened only in memory), the cursor of the last change applied
--- (docs/PROTOCOL.md §3, Sync), how far down each list is known to be complete, and which messages were read on this phone.
--- Nothing in it opens without the keys the Keystore seals.
+-- (docs/PROTOCOL.md §3, Sync), how far down each list is known to be complete, which messages were read on this phone, and how
+-- far the phone's clock is off the server's. Nothing in it opens without the keys the Keystore seals.
+--
+-- Version 1 is pinned as databases/1.db; each change since is a numbered migration (migrations/<n>.sqm takes version n to n + 1),
+-- run by the driver on the phone's own copy. ALTER TABLE appends, so a new column goes last here too.
 
--- A message as the server holds it, and whether it was read here. A message never changes once stored.
+-- A message as the server holds it, and whether it was read here. A message never changes once stored. [expires_at_ms] is when
+-- it runs out by the server's clock (docs/PROTOCOL.md §3, Sync, Expiry on the client): due, it's no longer read; a day later it's
+-- deleted. Null for a message cached before version 2, which goes only when the server removes it.
 CREATE TABLE cached_message (
     id TEXT NOT NULL PRIMARY KEY,
     topic_id TEXT NOT NULL,
@@ -12,16 +17,21 @@ CREATE TABLE cached_message (
     created_at_ms INTEGER NOT NULL,
     priority INTEGER NOT NULL,
     seq INTEGER NOT NULL,
-    read INTEGER NOT NULL DEFAULT 0
+    read INTEGER NOT NULL DEFAULT 0,
+    expires_at_ms INTEGER
 );
 
 CREATE INDEX cached_message_seq ON cached_message(seq);
 
--- The one account the cache belongs to, and its cursor (null until a first page or change is applied).
+CREATE INDEX cached_message_expiry ON cached_message(expires_at_ms);
+
+-- The one account the cache belongs to, its cursor (null until a first page or change is applied), and the server's clock less
+-- the phone's on the last answer (null until one), so expiry is judged by the server's time offline and after a restart.
 CREATE TABLE cache_state (
     only_row INTEGER NOT NULL PRIMARY KEY CHECK (only_row = 1),
     account_id TEXT NOT NULL,
-    cursor INTEGER
+    cursor INTEGER,
+    clock_offset_ms INTEGER
 );
 
 -- For each list (a topic or all, and the lowest priority shown), the lowest seq it's complete down to.
@@ -31,8 +41,8 @@ CREATE TABLE cache_floor (
 );
 
 insertMessage:
-INSERT OR IGNORE INTO cached_message (id, topic_id, version, ciphertext, created_at_ms, priority, seq)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT OR IGNORE INTO cached_message (id, topic_id, version, ciphertext, created_at_ms, priority, seq, expires_at_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 deleteMessage:
 DELETE FROM cached_message WHERE id = ?;
@@ -43,26 +53,40 @@ DELETE FROM cached_message WHERE topic_id = ? AND seq < ?;
 page:
 SELECT * FROM cached_message
 WHERE seq >= :floor AND seq < :before AND (:topic IS NULL OR topic_id = :topic) AND priority >= :minPriority
+  AND (expires_at_ms IS NULL OR expires_at_ms > :now)
 ORDER BY seq DESC
 LIMIT :limit;
 
 byIds:
-SELECT * FROM cached_message WHERE id IN ?;
+SELECT * FROM cached_message WHERE id IN :ids AND (expires_at_ms IS NULL OR expires_at_ms > :now);
+
+-- The messages due by [now], hidden but perhaps not yet deleted.
+dueIds:
+SELECT id FROM cached_message WHERE expires_at_ms <= :now;
+
+deleteDue:
+DELETE FROM cached_message WHERE expires_at_ms <= :before;
+
+nextExpiry:
+SELECT min(expires_at_ms) AS next FROM cached_message WHERE expires_at_ms > :now;
 
 markRead:
 UPDATE cached_message SET read = 1 WHERE id IN ?;
 
 unreadCount:
-SELECT count(*) FROM cached_message WHERE read = 0;
+SELECT count(*) FROM cached_message WHERE read = 0 AND (expires_at_ms IS NULL OR expires_at_ms > :now);
 
 state:
-SELECT account_id, cursor FROM cache_state WHERE only_row = 1;
+SELECT account_id, cursor, clock_offset_ms FROM cache_state WHERE only_row = 1;
 
 setAccount:
 INSERT OR REPLACE INTO cache_state (only_row, account_id, cursor) VALUES (1, ?, NULL);
 
 setCursor:
 UPDATE cache_state SET cursor = ? WHERE only_row = 1;
+
+setClockOffset:
+UPDATE cache_state SET clock_offset_ms = ? WHERE only_row = 1;
 
 floors:
 SELECT filter_key, seq FROM cache_floor;

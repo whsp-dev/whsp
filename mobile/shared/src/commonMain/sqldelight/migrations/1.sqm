@@ -1,0 +1,8 @@
+-- Version 2: messages say when they expire, and the cache keeps the phone's clock offset from the server's (docs/PROTOCOL.md §3,
+-- Sync, Expiry on the client). Messages already cached keep a null expiry, which never expires here: the server removes them in
+-- time, and dropping them instead would lose their read flags.
+ALTER TABLE cached_message ADD COLUMN expires_at_ms INTEGER;
+
+CREATE INDEX cached_message_expiry ON cached_message(expires_at_ms);
+
+ALTER TABLE cache_state ADD COLUMN clock_offset_ms INTEGER;

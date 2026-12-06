@@ -191,7 +191,14 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   contract tests ported, plus a phone-only read flag) and `data/InboxSync.kt`: the account socket while the app is showing (its
   replay is S1, then live), reconnecting with backoff from one second to a minute, `cursor_expired` clearing the cache and
   starting again, `invalid_token` locking; history through S1b a page at a time below each filter's floor (decision 10), as the
-  web's `page()`. A topic made elsewhere fetches the vault apart from the socket. A push running S1 comes with A6.
+  web's `page()`. A topic made elsewhere fetches the vault apart from the socket. A push running S1 comes with A6. Messages expire
+  here too, offline (docs/PROTOCOL.md §3, Sync, Expiry on the client): the cache stores `expires_at_ms` and the clock's offset from
+  the server's `Date` (`data/ServerClock.kt`, measured on every answer), hides a message from pages, lookups and the unread count
+  the moment it's due, and deletes it a day later unless the server removed it first (never by the clock while the socket is
+  live); a timer wakes for the next one due and the cache is checked again on each return to the foreground. A notification
+  comes down at its message's expiry on its own (`setTimeoutAfter`). The cache's schema is pinned (`databases/1.db`) and changed by numbered migrations the driver runs; version
+  2 added the expiry and the offset, leaving messages cached before it with no expiry (the server removes them in time, and
+  dropping them would lose their read flags).
 - **A4** is done: home is the inbox (`ui/inbox`): the live dot, the search (words and `#tags`, on the phone over opened messages,
   then on through older pages with its progress and Stop), filter chips (unread, high and up, each unmuted topic), and the
   messages newest first, grouped by day, in a lazy list that opens a page as it comes near and lets far-off pages' plaintext go

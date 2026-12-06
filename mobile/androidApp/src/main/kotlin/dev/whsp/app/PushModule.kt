@@ -7,6 +7,7 @@ import dev.whsp.data.Notifier
 import dev.whsp.data.PushRegistrar
 import dev.whsp.data.PushService
 import dev.whsp.data.PushWake
+import dev.whsp.data.ServerClock
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -14,7 +15,9 @@ import org.koin.dsl.module
 /** Push on Android (docs/MOBILE.md, A6): FCM, the notifications it leads to, and the registration, which starts with the app. */
 val pushModule: Module = module {
     single<PushService> { FirebasePushService(androidContext()) }
-    single<Notifier> { AndroidNotifier(androidContext(), R.drawable.ic_notification) { id -> openMessage(androidContext(), id) } }
+    single<Notifier> {
+        AndroidNotifier(androidContext(), R.drawable.ic_notification, get<ServerClock>()::now) { id -> openMessage(androidContext(), id) }
+    }
     single(createdAtStart = true) { PushRegistrar(get(), get(), get(), get(), get()) }
     single(createdAtStart = true) { PushWake(get(), get(), get(), get()) }
 }

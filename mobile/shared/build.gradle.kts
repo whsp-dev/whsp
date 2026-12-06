@@ -89,14 +89,23 @@ compose.resources {
     packageOfResClass = "dev.whsp.ui.resources"
 }
 
-// The ciphertext cache (docs/MOBILE.md, decision 5; A3). It's a cache: what it holds can always be fetched again, so until the
-// first release its schema changes in place; from then on a change ships with a numbered migration, as the server's does.
+// The ciphertext cache (docs/MOBILE.md, decision 5; A3). Its schema is pinned as the server's is:
+// src/commonMain/sqldelight/databases/1.db is version 1, written by generateCommonMainCacheDbSchema and never regenerated. A change
+// to Cache.sq ships with a numbered migration (1.sqm takes version 1 to 2), which the drivers run on the phone's own copy, so its
+// read flags survive; verification fails the build when the migrations applied to the newest .db don't give the schema Cache.sq
+// declares. The unit tests run it first, so nothing that runs them can miss it.
 sqldelight {
     databases {
         create("CacheDb") {
             packageName.set("dev.whsp.cache")
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+            verifyMigrations.set(true)
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn("verifySqlDelightMigration")
 }
 
 roborazzi {

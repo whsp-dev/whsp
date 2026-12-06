@@ -13,6 +13,7 @@ import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicRemovedEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -45,6 +47,12 @@ const val PAGE_SIZE = 50
  * Writes are applied one at a time and never move the cursor back, so a change is never applied twice or out of order. A removal
  * seen since the app started is remembered, so a history page read while it happened can't bring the message back. A refused
  * token locks the session; an expired cursor drops the cache and starts over.
+ *
+ * A message's time to live is kept here too, connected or not (docs/PROTOCOL.md §3, Sync, Expiry on the client): judged by the
+ * server's time ([clock], measured from its answers and kept with the cache), a message leaves the lists when it falls due, as a
+ * removal would, and the cache deletes it a day later unless the server removed it first, though never by the clock while the
+ * socket is live: the removal is on its way, and the offset, measured only on HTTP answers, may be stale after the phone's clock
+ * jumped. A timer wakes for the next one due, and the cache is checked again each time the app comes to the foreground.
  */
 class InboxSync(
     private val feed: AccountFeed,
@@ -52,6 +60,7 @@ class InboxSync(
     private val session: AccountSession,
     private val scope: CoroutineScope,
     private val retry: (attempt: Int) -> Duration = ::backoff,
+    private val clock: ServerClock = ServerClock(),
 ) : InboxSource {
     private val mutableStatus = MutableStateFlow(LiveStatus.Offline)
     override val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
@@ -70,6 +79,11 @@ class InboxSync(
     private val removedIds = mutableSetOf<String>()
     private val removedTopics = mutableMapOf<String, Long>()
     private val vaultAskedFor = mutableSetOf<String>()
+    private var expiryTimer: Job? = null
+    private var expiryAt: Long? = null
+
+    /** The clock offset last written to the cache; each answer's differs by a few milliseconds, which isn't worth a write. */
+    private var savedOffset: Long? = null
 
     init {
         scope.launch { followWhileShown() }
@@ -92,7 +106,7 @@ class InboxSync(
         try {
             val since = prepare(account)
             feed.sync(account.token, since).collect { page ->
-                added += apply(account.accountId, page.changes, page.cursor).filterIsInstance<RelayMessage>()
+                added += apply(account.accountId, page.changes, page.cursor).filterIsInstance<RelayMessage>().filter { !isDue(it) }
             }
         } catch (e: ServerRefusal) {
             if (!refused(e)) throw e
@@ -152,12 +166,13 @@ class InboxSync(
             refused(e)
             throw e
         }
-        val kept = page.messages.filter { !isGone(it) }
+        val kept = page.messages.filter { !isGone(it) && !isDue(it) }
         // The page joins what's complete only when it starts where that ends.
         val joins = floor != null && below == floor
         writes.withLock {
             if (accountId != account.accountId) return@withLock
-            cache.write(CacheWrite(page = kept, floor = if (joins) CacheFloor(filter, floorOf(page)) else null))
+            cache.write(CacheWrite(page = kept, floor = if (joins) CacheFloor(filter, floorOf(page)) else null, clockOffsetMs = offsetToSave()))
+            arm(kept)
         }
         val read = cache.get(kept.map { it.id }).associate { it.message.id to it.read }
         return InboxPage(cached.messages + kept.map { CachedMessage(it, read[it.id] ?: false) }, page.more)
@@ -171,12 +186,16 @@ class InboxSync(
             removedIds.clear()
             removedTopics.clear()
             vaultAskedFor.clear()
+            savedOffset = null
+            disarm()
             mutableReady.value = false
         }
         cursor?.let { return@withLock it }
         val stored = cache.open(account.accountId)
+        if (stored != null) clock.restore(cache.clockOffset())
         val start = stored ?: firstPage(account)
         cursor = start
+        expireDue()
         mutableReady.value = true
         mutableEvents.tryEmit(InboxEvent.Reset)
         start
@@ -184,7 +203,14 @@ class InboxSync(
 
     private suspend fun firstPage(account: OpenAccount): Long {
         val page = feed.history(account.token, null, PAGE_SIZE, CacheFilter.Everything)
-        cache.write(CacheWrite(page = page.messages, cursor = page.cursor, floor = CacheFloor(CacheFilter.Everything, floorOf(page))))
+        cache.write(
+            CacheWrite(
+                page = page.messages,
+                cursor = page.cursor,
+                floor = CacheFloor(CacheFilter.Everything, floorOf(page)),
+                clockOffsetMs = offsetToSave(),
+            ),
+        )
         return page.cursor
     }
 
@@ -193,14 +219,16 @@ class InboxSync(
         val now = cursor ?: return@withLock emptyList()
         if (accountId != account || next <= now) return@withLock emptyList()
         val fresh = changes.filter { (seqOf(it) ?: Long.MAX_VALUE) > now }
-        cache.write(CacheWrite(changes = fresh, cursor = next))
+        cache.write(CacheWrite(changes = fresh, cursor = next, clockOffsetMs = offsetToSave()))
         cursor = next
         tell(fresh)
+        arm(fresh.filterIsInstance<RelayMessage>())
         fresh
     }
 
     private suspend fun tell(changes: List<LiveEvent>) {
-        val added = changes.filterIsInstance<RelayMessage>()
+        // One already due (it ran out on its way, or the server's clock is ahead of the last answer's) is stored but never shown.
+        val added = changes.filterIsInstance<RelayMessage>().filter { !isDue(it) }
         val ids = changes.filterIsInstance<RemovedEvent>().map { it.id }.toSet()
         val topics = changes.filterIsInstance<TopicRemovedEvent>().associate { it.topicId to it.seq }
         removedIds += ids
@@ -219,6 +247,57 @@ class InboxSync(
         val unknown = added.map { it.topicId }.filter { it !in known && vaultAskedFor.add(it) }
         if (unknown.isNotEmpty()) scope.launch { session.refreshVault() }
     }
+
+    /**
+     * Tells the lists which messages fell due (deleting those past the grace) and wakes again for the next one. Runs under [writes],
+     * once the account's cache is open.
+     */
+    private suspend fun expireDue() {
+        if (cursor == null) return
+        val expiry = cache.expire(delete = mutableStatus.value != LiveStatus.Live)
+        val fresh = expiry.due - removedIds
+        removedIds += fresh
+        if (fresh.isNotEmpty()) mutableEvents.emit(InboxEvent.Removed(fresh, emptyMap()))
+        disarm()
+        expiry.next?.let(::schedule)
+    }
+
+    /** New messages may fall due before the timer wakes: wake for the soonest of them instead. Runs under [writes]. */
+    private fun arm(messages: List<RelayMessage>) {
+        val soonest = messages.mapNotNull { it.expiresAtMs }.filter { it > clock.now() }.minOrNull() ?: return
+        if (expiryAt.let { it == null || soonest < it }) schedule(soonest)
+    }
+
+    private fun schedule(at: Long) {
+        expiryTimer?.cancel()
+        expiryAt = at
+        val account = accountId
+        expiryTimer = scope.launch {
+            delay((at - clock.now()).coerceAtLeast(0))
+            writes.withLock {
+                if (accountId != account) return@withLock
+                // This timer has fired: expireDue arms the next one rather than cancelling the one running it.
+                expiryTimer = null
+                expireDue()
+            }
+        }
+    }
+
+    private fun disarm() {
+        expiryTimer?.cancel()
+        expiryTimer = null
+        expiryAt = null
+    }
+
+    /** The measured offset when it has moved a second or more from the one written, else null (nothing to write). Under [writes]. */
+    private fun offsetToSave(): Long? {
+        val offset = clock.offsetMs ?: return null
+        if (savedOffset.let { it != null && abs(offset - it) < OFFSET_SAVE_STEP_MS }) return null
+        savedOffset = offset
+        return offset
+    }
+
+    private fun isDue(message: RelayMessage): Boolean = message.expiresAtMs.let { it != null && it <= clock.now() }
 
     private fun isGone(message: RelayMessage): Boolean {
         if (message.id in removedIds) return true
@@ -241,6 +320,7 @@ class InboxSync(
     }
 
     private suspend fun forgetAccount() = writes.withLock {
+        disarm()
         accountId = null
         cursor = null
         mutableReady.value = false
@@ -248,6 +328,8 @@ class InboxSync(
 
     /** Follows the account until cancelled: reconnecting after each drop, waiting longer each time until it's live again. */
     private suspend fun follow() {
+        // Back in the foreground: what fell due while the phone slept (the timer may have slept too) goes now.
+        writes.withLock { expireDue() }
         var attempt = 0
         while (true) {
             val account = session.account ?: return
@@ -295,6 +377,8 @@ class InboxSync(
             writes.withLock {
                 cache.clear()
                 cursor = null
+                savedOffset = null
+                disarm()
                 mutableReady.value = false
             }
             true
@@ -304,6 +388,7 @@ class InboxSync(
 
     private companion object {
         const val EVENT_BUFFER = 64
+        const val OFFSET_SAVE_STEP_MS = 1_000L
         const val UNAUTHORIZED = 401
     }
 }

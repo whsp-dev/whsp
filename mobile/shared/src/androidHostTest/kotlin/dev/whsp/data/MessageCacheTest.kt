@@ -6,24 +6,34 @@ import dev.whsp.core.RelayMessage
 import dev.whsp.core.RemovedEvent
 import dev.whsp.core.TopicRemovedEvent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-fun message(seq: Long, topic: String = "ta", priority: Int = 3) = RelayMessage("m$seq", topic, 1, "sealed-$seq", 1_800_000_000_000 + seq, priority, seq)
+/** When the tests' messages are sent; their clocks start here. */
+const val SENT_MS = 1_800_000_000_000L
+const val HOUR_MS = 3_600_000L
 
-/** A cache in a database of its own in memory, gone when the driver closes. */
-fun memoryCache(): Pair<SqlMessageCache, JdbcSqliteDriver> {
+fun message(seq: Long, topic: String = "ta", priority: Int = 3, expiresAtMs: Long? = null) =
+    RelayMessage("m$seq", topic, 1, "sealed-$seq", SENT_MS + seq, priority, seq, expiresAtMs)
+
+/** A cache in a database of its own in memory, gone when the driver closes, judging expiry by [now]. */
+fun memoryCache(now: () -> Long = { SENT_MS }): Pair<SqlMessageCache, JdbcSqliteDriver> {
     val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
     CacheDb.Schema.create(driver)
-    return SqlMessageCache(driver, Dispatchers.Unconfined) to driver
+    return SqlMessageCache(driver, Dispatchers.Unconfined, now) to driver
 }
+
+/** What [driver] stores, due or not: a cache whose clock is long before any message runs out. */
+fun stored(driver: JdbcSqliteDriver, ids: List<String>) = runBlocking { SqlMessageCache(driver, Dispatchers.Unconfined) { 0L }.get(ids) }
 
 /** What every cache does (web/src/lib/app/cacheContract.ts), on the app's SQLite cache. */
 class MessageCacheTest {
-    private val made = memoryCache()
+    private var now = SENT_MS
+    private val made = memoryCache { now }
     private val cache = made.first
 
     @AfterTest
@@ -170,5 +180,54 @@ class MessageCacheTest {
         cache.destroy()
         assertNull(cache.open("a1"))
         assertEquals(emptyList(), cache.get(listOf("m1")))
+    }
+
+    @Test
+    fun `a message due by the cache's clock is left out of pages lookups and the unread count`() = runTest {
+        cache.open("a1")
+        val due = SENT_MS + HOUR_MS
+        cache.write(CacheWrite(page = listOf(message(3), message(2, expiresAtMs = due), message(1, expiresAtMs = due + HOUR_MS)), cursor = 3))
+        cache.write(CacheWrite(floor = CacheFloor(CacheFilter.Everything, 0)))
+        assertEquals(listOf<Long?>(3, 2, 1), cache.page(CacheFilter.Everything, null, 50).seqs())
+        assertEquals(3, cache.unreadCount())
+
+        now = due
+        assertEquals(listOf<Long?>(3, 1), cache.page(CacheFilter.Everything, null, 50).seqs())
+        // Left out before the limit, so a page is still whole.
+        assertEquals(listOf<Long?>(3, 1), cache.page(CacheFilter.Everything, null, 2).seqs())
+        assertEquals(listOf("m1"), cache.get(listOf("m1", "m2")).map { it.message.id })
+        assertEquals(2, cache.unreadCount())
+        // Hidden, not deleted: a clock put forward by mistake destroys nothing.
+        assertEquals(listOf("m2"), stored(made.second, listOf("m2")).map { it.message.id })
+    }
+
+    @Test
+    fun `expiring deletes only what has been due for a day and says when the next falls due`() = runTest {
+        cache.open("a1")
+        val due = SENT_MS + HOUR_MS
+        cache.write(CacheWrite(page = listOf(message(3), message(2, expiresAtMs = due + 2 * HOUR_MS), message(1, expiresAtMs = due)), cursor = 3))
+        assertEquals(Expiry(emptySet(), due), cache.expire())
+
+        now = due + EXPIRY_GRACE_MS - 1
+        assertEquals(Expiry(setOf("m1", "m2"), null), cache.expire())
+        assertEquals(listOf("m1", "m2"), stored(made.second, listOf("m1", "m2")).map { it.message.id }.sorted())
+
+        now = due + EXPIRY_GRACE_MS
+        // Connected, nothing is deleted: the server's removal is on its way.
+        assertEquals(Expiry(setOf("m1", "m2"), null), cache.expire(delete = false))
+        assertEquals(listOf("m1", "m2"), stored(made.second, listOf("m1", "m2")).map { it.message.id }.sorted())
+        assertEquals(Expiry(setOf("m1", "m2"), null), cache.expire())
+        assertEquals(listOf("m2", "m3"), stored(made.second, listOf("m1", "m2", "m3")).map { it.message.id }.sorted())
+    }
+
+    @Test
+    fun `the clock offset is kept with the account and goes with it`() = runTest {
+        cache.open("a1")
+        assertNull(cache.clockOffset())
+        cache.write(CacheWrite(cursor = 1, clockOffsetMs = -5_000))
+        cache.write(CacheWrite(cursor = 2))
+        assertEquals(-5_000, cache.clockOffset())
+        cache.open("a2")
+        assertNull(cache.clockOffset())
     }
 }

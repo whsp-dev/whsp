@@ -32,8 +32,8 @@ class FakeFeed : AccountFeed {
     val histories = mutableListOf<Pair<Long?, CacheFilter>>()
     var connections = 0
 
-    fun store(topic: String = "ta", priority: Int = 3): RelayMessage {
-        val message = RelayMessage("m${++seq}", topic, 1, "sealed-$seq", 1_800_000_000_000 + seq, priority, seq)
+    fun store(topic: String = "ta", priority: Int = 3, expiresAtMs: Long? = null): RelayMessage {
+        val message = RelayMessage("m${++seq}", topic, 1, "sealed-$seq", 1_800_000_000_000 + seq, priority, seq, expiresAtMs)
         held[message.id] = message
         log += message
         socket?.trySend(message)

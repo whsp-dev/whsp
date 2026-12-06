@@ -15,13 +15,17 @@ import org.jetbrains.compose.resources.getString
 
 /**
  * [Notifier] on Android: each [MessageChannel] as a notification channel, at the importance it's given here. One notification per message,
- * tagged with its id; a tap opens it through [open], the app's intent for a message id. [smallIcon] is the app's mark.
+ * tagged with its id; a tap opens it through [open], the app's intent for a message id. [smallIcon] is the app's mark. A notification
+ * comes down by itself when its message expires, by the server's time ([now]), even with the app's process gone (docs/PROTOCOL.md
+ * §3, Sync, Expiry on the client).
  */
-class AndroidNotifier(private val context: Context, private val smallIcon: Int, private val open: (String) -> Intent) : Notifier {
+class AndroidNotifier(private val context: Context, private val smallIcon: Int, private val now: () -> Long, private val open: (String) -> Intent) : Notifier {
     private val manager = NotificationManagerCompat.from(context)
 
     override suspend fun show(message: OpenedMessage, topicName: String) {
         if (!allowed()) return
+        val left = message.relay.expiresAtMs?.let { it - now() }
+        if (left != null && left <= 0) return
         val channel = MessageChannel.of(message.relay.priority)
         ensureChannels()
         val body = message.payload.body
@@ -44,6 +48,7 @@ class AndroidNotifier(private val context: Context, private val smallIcon: Int, 
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setContentIntent(tap)
             .setAutoCancel(true)
+            .apply { if (left != null) setTimeoutAfter(left) }
             .build()
         // Checked in allowed(); lint can't follow it there.
         @Suppress("MissingPermission")

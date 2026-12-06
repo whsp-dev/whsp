@@ -22,14 +22,19 @@ data class CacheFloor(val filter: CacheFilter, val seq: Long)
 
 /**
  * One write, applied whole or not at all: a history [page] kept as it came, the account's [changes] applied in order (`message`,
- * `removed`, `topic_removed`; others are skipped), the [cursor] once applied, and how far down a list is now complete ([floor]).
+ * `removed`, `topic_removed`; others are skipped), the [cursor] once applied, how far down a list is now complete ([floor]), and
+ * the clock offset an answer measured ([clockOffsetMs], [ServerClock]).
  */
 data class CacheWrite(
     val page: List<RelayMessage> = emptyList(),
     val changes: List<LiveEvent> = emptyList(),
     val cursor: Long? = null,
     val floor: CacheFloor? = null,
+    val clockOffsetMs: Long? = null,
 )
+
+/** What [MessageCache.expire] found: the ids of every message due (deleted or only hidden), and when the next one falls due. */
+data class Expiry(val due: Set<String>, val next: Long?)
 
 /** A message as the cache holds it, and whether it was read on this phone. */
 @Immutable
@@ -41,10 +46,17 @@ data class CachedPage(val messages: List<CachedMessage>, val floor: Long?)
 /**
  * What the phone keeps between launches, as the web's `MessageCache` (web/src/lib/app/cache.ts): the account's messages exactly as
  * the server sent them, the cursor, how far down each list is complete, and the read state, which never leaves the phone.
+ *
+ * A message whose `expires_at_ms` is due by the cache's clock (the server's time, [ServerClock]) is never read back: not in a page, a
+ * lookup or the unread count. It stays stored, hidden, until the server removes it or [expire] finds it a day past due
+ * (docs/PROTOCOL.md §3, Sync, Expiry on the client), so a phone clock set forward can't destroy what the server still holds.
  */
 interface MessageCache {
     /** Opens [accountId]'s cache and gives its cursor; null when nothing is cached. Another account's cache is dropped first. */
     suspend fun open(accountId: String): Long?
+
+    /** The clock offset kept from the last answer that measured one; null when none was. */
+    suspend fun clockOffset(): Long?
 
     suspend fun write(write: CacheWrite)
 
@@ -57,6 +69,9 @@ interface MessageCache {
     suspend fun markRead(ids: Collection<String>)
 
     suspend fun unreadCount(): Long
+
+    /** Says which messages are due and when the next one is, deleting those due for [EXPIRY_GRACE_MS] or more if [delete]. */
+    suspend fun expire(delete: Boolean = true): Expiry
 
     /** Drops everything cached and the cursor, keeping the account: a cursor the server can't serve. */
     suspend fun clear()

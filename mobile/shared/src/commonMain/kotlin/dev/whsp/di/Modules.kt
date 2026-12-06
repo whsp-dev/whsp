@@ -12,8 +12,10 @@ import dev.whsp.data.InboxSource
 import dev.whsp.data.InboxSync
 import dev.whsp.data.LicenceSource
 import dev.whsp.data.MessageCache
+import dev.whsp.data.ServerClock
 import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
+import dev.whsp.data.reportServerTime
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.app.OpenRequests
@@ -40,14 +42,16 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { licences }
     // Work that outlives a screen (restoring the session at launch), for as long as the process runs.
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
-    single { whspHttpClient() }
+    // The server's time, measured from every answer's Date: messages expire by it, offline too (docs/PROTOCOL.md §3, Sync).
+    single { ServerClock() }
+    single { whspHttpClient().reportServerTime(get()) }
     single { AccountClient(get(), config.server) }
     single { RelayClient(get(), config.server) }
-    single<MessageCache> { SqlMessageCache(get()) }
+    single<MessageCache> { SqlMessageCache(get(), now = get<ServerClock>()::now) }
     // Signing out (or deleting the account) deletes the cache with the keys.
     single { AccountSession(get(), get(), get(), get(), forgetCache = { get<MessageCache>().destroy() }) }
     single<AccountFeed> { ClientFeed(get(), get()) }
-    single { InboxSync(get(), get(), get(), get()) }
+    single { InboxSync(get(), get(), get(), get(), clock = get()) }
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }

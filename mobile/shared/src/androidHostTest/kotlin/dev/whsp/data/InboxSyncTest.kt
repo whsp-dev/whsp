@@ -1,6 +1,9 @@
 package dev.whsp.data
 
+import io.ktor.http.toHttpDate
+import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -22,7 +25,11 @@ private const val ROUNDS = 1000
 class InboxSyncTest {
     private val server = FakeServer()
     private val feed = FakeFeed()
-    private val made = memoryCache()
+
+    /** The phone's own clock, moved by [pass] along with the test's time. */
+    private var deviceMs = SENT_MS
+    private val clock = ServerClock { deviceMs }
+    private val made = memoryCache(clock::now)
     private val cache = made.first
 
     @AfterTest
@@ -38,7 +45,21 @@ class InboxSyncTest {
 
     private suspend fun TestScope.sync(): Pair<InboxSync, AccountSession> {
         val session = backgroundScope.signedIn()
-        return InboxSync(feed, cache, session, backgroundScope, retry = { 1.seconds }) to session
+        return InboxSync(feed, cache, session, backgroundScope, retry = { 1.seconds }, clock = clock) to session
+    }
+
+    /** Lets [ms] go by on the phone's clock and the test's timers alike. */
+    private fun TestScope.pass(ms: Long) {
+        deviceMs += ms
+        advanceTimeBy(ms)
+        runCurrent()
+    }
+
+    private fun TestScope.events(sync: InboxSync): List<InboxEvent> {
+        val events = mutableListOf<InboxEvent>()
+        backgroundScope.launch { sync.events.collect { events += it } }
+        runCurrent()
+        return events
     }
 
     private suspend fun InboxSync.seqs(filter: CacheFilter = CacheFilter.Everything, before: Long? = null) =
@@ -169,4 +190,140 @@ class InboxSyncTest {
         assertEquals(null, cache.open("anyone"))
         session.signOut()
     }
+
+    @Test
+    fun `a message leaves the lists when it falls due with no connection`() = runTest {
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        feed.store()
+        val (sync) = sync()
+        sync.refresh()
+        val events = events(sync)
+        feed.unreachable = true
+        assertEquals(listOf<Long?>(2, 1), sync.seqs())
+
+        pass(HOUR_MS - 1)
+        assertEquals(emptyList(), events)
+        pass(1)
+        assertEquals(listOf<InboxEvent>(InboxEvent.Removed(setOf("m1"), emptyMap())), events)
+        assertEquals(listOf<Long?>(2), sync.seqs())
+        assertEquals(emptyList(), sync.get(listOf("m1")))
+        assertEquals(1, cache.unreadCount())
+    }
+
+    @Test
+    fun `a due message stays stored for a day unless the server removes it first`() = runTest {
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        val (sync) = sync()
+        sync.refresh()
+        pass(HOUR_MS)
+        assertEquals(listOf("m1", "m2"), stored(made.second, listOf("m1", "m2")).map { it.message.id })
+
+        // The server's removal deletes it at once; the other waits out the grace.
+        feed.remove("m1")
+        sync.refresh()
+        assertEquals(listOf("m2"), stored(made.second, listOf("m1", "m2")).map { it.message.id })
+        pass(EXPIRY_GRACE_MS)
+        sync.foreground = true
+        runCurrent()
+        assertEquals(emptyList(), stored(made.second, listOf("m2")))
+    }
+
+    @Test
+    fun `the timer wakes for a new message due sooner than the next one cached`() = runTest {
+        feed.store(expiresAtMs = SENT_MS + 3 * HOUR_MS)
+        val (sync) = sync()
+        sync.refresh()
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        sync.refresh()
+        val events = events(sync)
+        pass(HOUR_MS)
+        assertEquals(listOf<InboxEvent>(InboxEvent.Removed(setOf("m2"), emptyMap())), events)
+        pass(2 * HOUR_MS)
+        assertEquals(InboxEvent.Removed(setOf("m1"), emptyMap()), events.last())
+    }
+
+    @Test
+    fun `a message already due when it arrives is never shown`() = runTest {
+        val (sync) = sync()
+        sync.foreground = true
+        runCurrent()
+        val events = events(sync)
+        feed.store(expiresAtMs = SENT_MS)
+        runCurrent()
+        assertEquals(emptyList(), events)
+        assertEquals(emptyList(), sync.seqs())
+    }
+
+    @Test
+    fun `expiry goes by the server's time when the phone's clock is slow`() = runTest {
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        // The phone is two hours behind the server, as an answer's Date says.
+        deviceMs = SENT_MS - 2 * HOUR_MS
+        clock.observe(httpDate(SENT_MS))
+        val (sync) = sync()
+        sync.refresh()
+        assertEquals(2 * HOUR_MS + 500, cache.clockOffset())
+        pass(HOUR_MS - 501)
+        assertEquals(listOf<Long?>(1), sync.seqs())
+        pass(1)
+        assertEquals(emptyList(), sync.seqs())
+    }
+
+    @Test
+    fun `while the socket is live the clock deletes nothing and the server's removal does`() = runTest {
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        val (sync) = sync()
+        sync.foreground = true
+        runCurrent()
+        assertEquals(LiveStatus.Live, sync.status.value)
+        pass(HOUR_MS + EXPIRY_GRACE_MS)
+        assertEquals(emptyList(), sync.seqs())
+        assertEquals(listOf("m1"), stored(made.second, listOf("m1")).map { it.message.id })
+        feed.remove("m1")
+        runCurrent()
+        assertEquals(emptyList(), stored(made.second, listOf("m1")))
+    }
+
+    @Test
+    fun `the clock offset is written again only when it moves by a second or more`() = runTest {
+        clock.observe(httpDate(SENT_MS))
+        val (sync) = sync()
+        sync.refresh()
+        assertEquals(500L, cache.clockOffset())
+        deviceMs += 5
+        clock.observe(httpDate(SENT_MS))
+        feed.store()
+        sync.refresh()
+        assertEquals(500L, cache.clockOffset())
+        deviceMs -= 2_005
+        clock.observe(httpDate(SENT_MS))
+        feed.store()
+        sync.refresh()
+        assertEquals(2_500L, cache.clockOffset())
+    }
+
+    @Test
+    fun `a phone clock set forward less than a day hides early but deletes nothing`() = runTest {
+        feed.store(expiresAtMs = SENT_MS + HOUR_MS)
+        clock.observe(httpDate(SENT_MS))
+        val (sync, session) = sync()
+        sync.refresh()
+        assertEquals(500L, cache.clockOffset())
+        // Offline, the clock jumps 20 hours ahead and the app starts again: it has only the offset kept with the cache.
+        feed.unreachable = true
+        deviceMs += 20 * HOUR_MS
+        val restarted = ServerClock { deviceMs }
+        val later = InboxSync(feed, SqlMessageCache(made.second, Dispatchers.Unconfined, restarted::now), session, backgroundScope, clock = restarted)
+        later.foreground = true
+        runCurrent()
+        assertEquals(emptyList(), later.seqs())
+        assertEquals(listOf("m1"), stored(made.second, listOf("m1")).map { it.message.id })
+        // An answer says what time it really is: the message the server still holds shows again on the next start.
+        restarted.observe(httpDate(SENT_MS + 30 * 60_000))
+        val again = InboxSync(feed, SqlMessageCache(made.second, Dispatchers.Unconfined, restarted::now), session, backgroundScope, clock = restarted)
+        assertEquals(listOf<Long?>(1), again.seqs())
+    }
 }
+
+private fun httpDate(ms: Long): String = GMTDate(ms).toHttpDate()

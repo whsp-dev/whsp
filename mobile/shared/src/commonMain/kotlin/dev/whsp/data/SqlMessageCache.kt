@@ -11,8 +11,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-/** [MessageCache] in SQLite through SQLDelight (`Cache.sq`), on [io] so the main thread never waits on the disk. */
-class SqlMessageCache(driver: SqlDriver, private val io: CoroutineDispatcher = Dispatchers.IO) : MessageCache {
+/**
+ * [MessageCache] in SQLite through SQLDelight (`Cache.sq`), on [io] so the main thread never waits on the disk. [now] is the
+ * server's time as the phone knows it ([ServerClock.now]), which expiry is judged by.
+ */
+class SqlMessageCache(driver: SqlDriver, private val io: CoroutineDispatcher = Dispatchers.IO, private val now: () -> Long = ServerClock()::now) :
+    MessageCache {
     private val db = CacheDb(driver)
     private val queries = db.cacheQueries
 
@@ -29,6 +33,8 @@ class SqlMessageCache(driver: SqlDriver, private val io: CoroutineDispatcher = D
         }
     }
 
+    override suspend fun clockOffset(): Long? = withContext(io) { queries.state().executeAsOneOrNull()?.clock_offset_ms }
+
     override suspend fun write(write: CacheWrite) = withContext(io) {
         db.transaction {
             write.page.forEach(::insert)
@@ -41,6 +47,7 @@ class SqlMessageCache(driver: SqlDriver, private val io: CoroutineDispatcher = D
                 }
             }
             write.cursor?.let { queries.setCursor(it) }
+            write.clockOffsetMs?.let { queries.setClockOffset(it) }
             write.floor?.let { floor ->
                 val now = queries.floors().executeAsList().firstOrNull { it.filter_key == floor.filter.key }?.seq
                 queries.setFloor(floor.filter.key, if (now == null) floor.seq else minOf(now, floor.seq))
@@ -51,19 +58,29 @@ class SqlMessageCache(driver: SqlDriver, private val io: CoroutineDispatcher = D
     override suspend fun page(filter: CacheFilter, before: Long?, limit: Int): CachedPage = withContext(io) {
         val floors = queries.floors().executeAsList().associate { it.filter_key to it.seq }
         val floor = floorFor(floors, filter) ?: return@withContext CachedPage(emptyList(), null)
-        val rows = queries.page(floor, before ?: Long.MAX_VALUE, filter.topic, filter.minPriority.toLong(), limit.toLong()).executeAsList()
+        val rows = queries.page(floor, before ?: Long.MAX_VALUE, filter.topic, filter.minPriority.toLong(), now(), limit.toLong()).executeAsList()
         CachedPage(rows.map { it.cached() }, floor)
     }
 
     override suspend fun get(ids: Collection<String>): List<CachedMessage> = withContext(io) {
-        ids.chunked(MAX_VARIABLES).flatMap { chunk -> queries.byIds(chunk).executeAsList().map { it.cached() } }
+        val now = now()
+        ids.chunked(MAX_VARIABLES).flatMap { chunk -> queries.byIds(chunk, now).executeAsList().map { it.cached() } }
     }
 
     override suspend fun markRead(ids: Collection<String>) = withContext(io) {
         db.transaction { ids.chunked(MAX_VARIABLES).forEach { queries.markRead(it) } }
     }
 
-    override suspend fun unreadCount(): Long = withContext(io) { queries.unreadCount().executeAsOne() }
+    override suspend fun unreadCount(): Long = withContext(io) { queries.unreadCount(now()).executeAsOne() }
+
+    override suspend fun expire(delete: Boolean): Expiry = withContext(io) {
+        val now = now()
+        db.transactionWithResult {
+            val due = queries.dueIds(now).executeAsList().toSet()
+            if (delete) queries.deleteDue(now - EXPIRY_GRACE_MS)
+            Expiry(due, queries.nextExpiry(now).executeAsOne().next)
+        }
+    }
 
     override suspend fun clear() = withContext(io) {
         db.transaction {
@@ -91,11 +108,12 @@ class SqlMessageCache(driver: SqlDriver, private val io: CoroutineDispatcher = D
             message.createdAtMs,
             message.priority.toLong(),
             seq,
+            message.expiresAtMs,
         )
     }
 
     private fun Cached_message.cached() =
-        CachedMessage(RelayMessage(id, topic_id, version.toInt(), ciphertext, created_at_ms, priority.toInt(), seq), read != 0L)
+        CachedMessage(RelayMessage(id, topic_id, version.toInt(), ciphertext, created_at_ms, priority.toInt(), seq, expires_at_ms), read != 0L)
 
     private companion object {
         // SQLite's oldest limit on bound variables (999 before 3.32, which Android 8 has).
