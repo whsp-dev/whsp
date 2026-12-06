@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { NotificationPayload } from '$lib/crypto';
+import { getLocale, overwriteGetLocale, type Locale } from '$lib/paraglide/runtime';
 import { matchesSearch, searchTerms } from './search';
 
 function payload(over: Partial<NotificationPayload>): NotificationPayload {
@@ -31,4 +32,19 @@ test('a word starting with a hash must be a whole tag', () => {
 test('accents and case are ignored on both sides', () => {
 	expect(matchesSearch(payload({ body: 'Résumé printed' }), searchTerms('resume'))).toBe(true);
 	expect(matchesSearch(payload({ body: 'resume printed' }), searchTerms('RÉSUMÉ'))).toBe(true);
+});
+
+test('turkish dotted and dotless i match across locales', () => {
+	const previous = getLocale;
+	try {
+		for (const locale of ['en-GB', 'tr' as Locale] as const) {
+			overwriteGetLocale(() => locale);
+			expect(matchesSearch(payload({ body: 'İstanbul' }), searchTerms('istanbul'))).toBe(true);
+			expect(matchesSearch(payload({ body: 'İSTANBUL' }), searchTerms('istanbul'))).toBe(true);
+			expect(matchesSearch(payload({ body: 'Işık' }), searchTerms('ışık'))).toBe(true);
+			expect(matchesSearch(payload({ body: 'İstanbul' }), searchTerms('ISTANBUL'))).toBe(true);
+		}
+	} finally {
+		overwriteGetLocale(previous);
+	}
 });

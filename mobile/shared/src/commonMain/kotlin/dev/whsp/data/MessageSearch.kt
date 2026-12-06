@@ -17,11 +17,16 @@ fun matchesSearch(payload: NotificationPayload, terms: List<String>): Boolean {
     return terms.all { term -> if (term.startsWith(TAG)) term.drop(1) in tags else term in text }
 }
 
-/** Lower case without accents: `Café` finds `cafe`. */
-internal fun fold(text: String): String = decompose(text).filter { it.category != CharCategory.NON_SPACING_MARK }.lowercase()
+/** Lower case without accents: `Café` finds `cafe`, and Turkish dotted or dotless `i` matches `i`. */
+internal fun fold(text: String): String = decompose(text)
+    .filter { it.category != CharCategory.NON_SPACING_MARK }
+    .lowercase()
+    .replace(DOTLESS_I, LATIN_I)
 
 /** [text] in Unicode's canonical decomposition (NFD), so an accent is a mark of its own. */
 internal expect fun decompose(text: String): String
 
+private const val DOTLESS_I = '\u0131'
+private const val LATIN_I = 'i'
 private const val TAG = "#"
 private const val WHITESPACE = "\\s+"

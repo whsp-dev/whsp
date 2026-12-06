@@ -20,10 +20,11 @@ export function matchesSearch(payload: NotificationPayload, terms: readonly stri
 	return terms.every((term) => (term.startsWith('#') ? tags.includes(term.slice(1)) : text.includes(term)));
 }
 
-/** Lower case without accents: `Café` finds `cafe`. */
+/** Lower case without accents: `Café` finds `cafe`, and Turkish dotted or dotless `i` matches `i`. */
 function fold(text: string): string {
 	return text
 		.normalize('NFD')
 		.replace(/\p{Mn}/gu, '')
-		.toLocaleLowerCase(getLocale());
+		.toLocaleLowerCase(getLocale())
+		.replace(/[\u0130\u0131]/gu, 'i');
 }
