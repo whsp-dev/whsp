@@ -48,6 +48,11 @@ android {
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
+            // R8 shrinks, optimises and renames the code, and drops resources nothing uses. The libraries bring their own keep
+            // rules (kotlinx.serialization keeps each @Serializable class's serializer); proguard-rules.pro holds the app's own.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         // Debug builds take any server, for development against a local whsp-server: `-Pwhsp.server=http://10.0.2.2:8080` (the
         // emulator's name for this machine). Plain HTTP is allowed in debug builds only (src/debug/res/xml).
