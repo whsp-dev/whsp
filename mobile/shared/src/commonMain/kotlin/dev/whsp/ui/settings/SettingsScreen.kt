@@ -22,11 +22,11 @@ import dev.whsp.ui.resources.settings_about
 import dev.whsp.ui.resources.settings_about_group
 import dev.whsp.ui.resources.settings_account_group
 import dev.whsp.ui.resources.settings_delete_account
+import dev.whsp.ui.resources.settings_device_group
 import dev.whsp.ui.resources.settings_lock
 import dev.whsp.ui.resources.settings_notifications
 import dev.whsp.ui.resources.settings_notifications_off
 import dev.whsp.ui.resources.settings_notifications_on
-import dev.whsp.ui.resources.settings_phone_group
 import dev.whsp.ui.resources.settings_server
 import dev.whsp.ui.resources.settings_server_sheet
 import dev.whsp.ui.resources.settings_server_soon
@@ -58,7 +58,7 @@ fun SettingsScreen(
     ScreenColumn(modifier) {
         BackBar(onBack)
         PageHeading(stringResource(Res.string.settings_title))
-        Card(label = stringResource(Res.string.settings_phone_group), padded = false) {
+        Card(label = stringResource(Res.string.settings_device_group), padded = false) {
             SettingRow(stringResource(Res.string.settings_server), value = uiState.server, onClick = { serverSheet = true })
             SettingRow(
                 stringResource(Res.string.settings_notifications),

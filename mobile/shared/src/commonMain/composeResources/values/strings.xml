@@ -31,7 +31,7 @@
     <string name="message_deleting">Deleting…</string>
     <string name="message_open_link">Open link</string>
     <!-- At the foot of a message's page: it was decrypted here, and what the server keeps instead. -->
-    <string name="message_opened_here">Opened on this phone. The server holds only the sealed copy.</string>
+    <string name="message_opened_here">Opened on this device. The server holds only the sealed copy.</string>
     <!-- An action whose link isn't http or https, shown as text: its label, then the link. -->
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
@@ -95,7 +95,7 @@
     <string name="unlock">Unlock</string>
     <string name="unlock_card">unlock</string>
     <string name="unlock_title">Unlock your vault</string>
-    <string name="unlock_description">Signed in as %1$s. This phone locked your vault, so the password opens it again.</string>
+    <string name="unlock_description">Signed in as %1$s. This device locked your vault, so the password opens it again.</string>
 
     <!-- Refusals, as the web words them (web/src/lib/app/messages.ts): what happened, then what to do. -->
     <string name="error_something">Something went wrong here. Try again.</string>
@@ -156,7 +156,7 @@
     <string name="sample_prompt">$ whsp sub </string>
     <string name="sample_heading_title">Recover your account</string>
     <string name="sample_heading_step">Step 2 of 3</string>
-    <string name="sample_heading_description">Enter the recovery key you saved when you signed up. It opens your vault on this phone.</string>
+    <string name="sample_heading_description">Enter the recovery key you saved when you signed up. It opens your vault on this device.</string>
 
     <string name="sample_button_primary">Primary</string>
     <string name="sample_button_secondary">Secondary</string>
@@ -192,7 +192,7 @@
         <item quantity="one">%1$d device</item>
         <item quantity="other">%1$d devices</item>
     </plurals>
-    <string name="sample_setting_group">this phone</string>
+    <string name="sample_setting_group">this device</string>
     <string name="sample_setting_opens">Server</string>
     <string name="sample_setting_value">whsp.dev</string>
     <string name="sample_setting_now">Lock</string>
@@ -236,7 +236,7 @@
     <string name="sample_busy">Opening your vault…</string>
 
     <string name="sample_empty_title">No messages yet.</string>
-    <string name="sample_empty_text">Messages arrive from the web app, from this phone’s send screen, or from any machine with a topic’s publish key:</string>
+    <string name="sample_empty_text">Messages arrive from the web app, from this device’s send screen, or from any machine with a topic’s publish key:</string>
     <string name="sample_empty_code">whsp pub alerts "backup finished"</string>
     <string name="sample_empty_copy">Copy the whsp pub line</string>
     <string name="sample_empty_send">Send a test message</string>
@@ -244,7 +244,7 @@
     <string name="sample_tab_terminal">Terminal</string>
     <string name="sample_tab_browser">Test from here</string>
     <string name="sample_tab_terminal_panel">The whsp pub lines for a script.</string>
-    <string name="sample_tab_browser_panel">A test message from this phone.</string>
+    <string name="sample_tab_browser_panel">A test message from this device.</string>
 
     <string name="sample_toggle_urgent">Urgent messages</string>
     <string name="sample_toggle_low">Low-priority messages</string>
@@ -291,14 +291,14 @@
     <string name="notification_channel_low">Low priority</string>
     <string name="notification_channel_min">Min priority</string>
     <string name="notifications_card_label">notifications</string>
-    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this phone: the server never sees what they say.</string>
-    <string name="notifications_card_settings">Notifications are off for whsp. Turn them on in your phone’s settings to hear about messages while the app is closed.</string>
+    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this device: the server never sees what they say.</string>
+    <string name="notifications_card_settings">Notifications are off for whsp. Turn them on in your device’s settings to hear about messages while the app is closed.</string>
     <string name="notifications_turn_on">Turn on notifications</string>
     <string name="notifications_open_settings">Open settings</string>
     <string name="notifications_not_now">Not now</string>
     <string name="inbox_title">Inbox</string>
     <string name="inbox_search_label">Search messages</string>
-    <string name="inbox_search_hint">Words, or %1$s. Searched here on your phone: the server can’t read them.</string>
+    <string name="inbox_search_hint">Words, or %1$s. Searched here on your device: the server can’t read them.</string>
     <string name="inbox_filters_label">Show</string>
     <string name="inbox_filter_unread">Unread</string>
     <string name="inbox_filter_high">High and up</string>
@@ -343,7 +343,7 @@
 
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>
-    <string name="settings_phone_group">this phone</string>
+    <string name="settings_device_group">this device</string>
     <string name="settings_server">Server</string>
     <string name="settings_server_sheet">server</string>
     <string name="settings_server_soon">Choosing your own server is coming soon. For now the app uses whsp.dev, the only server that can wake it when a message arrives.</string>
@@ -377,7 +377,7 @@
     <string name="delete_account_title">Delete your account</string>
     <string name="delete_account_panel">delete account</string>
     <string name="delete_account_panel_meta">can’t be undone</string>
-    <string name="delete_account_explainer">This deletes your account from this server at once: its email address, your vault with every topic and its keys, every message stored for you, and every session, so each browser, CLI and phone signed in to it is signed out. Nobody can bring it back.</string>
+    <string name="delete_account_explainer">This deletes your account from this server at once: its email address, your vault with every topic and its keys, every message stored for you, and every session, so each browser, CLI and device signed in to it is signed out. Nobody can bring it back.</string>
     <string name="delete_account_backups">On whsp.dev, encrypted backups can hold it for up to 30 days, until they’re pruned.</string>
     <string name="delete_account_whats_kept">What’s deleted and what’s kept</string>
     <string name="delete_account_password">Your password</string>
