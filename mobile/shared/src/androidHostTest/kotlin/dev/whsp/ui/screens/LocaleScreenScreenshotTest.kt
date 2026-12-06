@@ -38,6 +38,7 @@ private val commonScreens = listOf("recovery-key", "inbox-search", "settings", "
 private val dutchScreens = listOf("sign-in", "recovery-key", "inbox", "inbox-search", "settings", "about")
 
 private val localeCases: List<Pair<String, List<String>>> = listOf(
+    "nl" to dutchScreens,
     "fr" to commonScreens,
     "es" to commonScreens,
     "pt" to commonScreens,

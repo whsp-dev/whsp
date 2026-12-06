@@ -1,0 +1,2 @@
+/* Tekst van een melding voor een bericht dat al verlopen was toen het push-signaal aankwam, onder de naam van het topic. */
+"push_expired" = "Er is een bericht aangekomen nadat het was verlopen.";

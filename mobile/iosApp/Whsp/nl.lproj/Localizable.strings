@@ -1,0 +1,3 @@
+/* Wat het systeem toont voor een pushmelding wanneer de Notification Service Extension het bericht niet kan invullen: de
+   loc-key van de pushmelding (docs/PROTOCOL.md §4, Push), die het systeem opzoekt in de bundel van de app. */
+"push_placeholder" = "Nieuw bericht";
