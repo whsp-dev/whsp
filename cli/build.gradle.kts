@@ -27,9 +27,19 @@ kotlin {
         }
     }
 
-    // The tests run the server in process, and its SQLDelight driver needs the system SQLite, which the server's own build links.
-    macosArm64().binaries.configureEach {
-        if (this is org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable) linkerOpts("-lsqlite3")
+    // The tests run the server in process, and its SQLDelight driver needs the system SQLite, which the server's own build links:
+    // the Mac's, and for Linux Debian's copy from the server's linuxLibs task, linked as the server links it (server/build.gradle.kts).
+    // The Linux test binaries run on Linux, a container on a Mac included (R1).
+    listOf(macosArm64(), linuxX64(), linuxArm64()).forEach { target ->
+        target.binaries.configureEach {
+            if (this !is org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable) return@configureEach
+            linkerOpts("-lsqlite3")
+            if (target.konanTarget.family == org.jetbrains.kotlin.konan.target.Family.LINUX) {
+                linkerOpts("--allow-multiple-definition", "--allow-shlib-undefined")
+                linkerOpts("-L${rootProject.layout.buildDirectory.get().asFile}/linux-libs/${target.targetName}")
+                linkTaskProvider.configure { dependsOn(":server:linuxLibs") }
+            }
+        }
     }
 
     applyDefaultHierarchyTemplate()

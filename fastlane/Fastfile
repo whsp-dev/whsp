@@ -100,6 +100,17 @@ platform :android do
     )
   end
 
+  desc "Download the universal APK Play made from a build, signed with Play's key, into build/dist: version_code:<n> (default: the newest in production)"
+  lane :play_apk do |options|
+    code = options[:version_code] || google_play_track_version_codes(track: "production").map(&:to_i).max
+    destination = File.join(ROOT, "build/dist/whsp-#{VERSION_NAME}-android.apk")
+    FileUtils.mkdir_p(File.dirname(destination))
+    download_universal_apk_from_google_play(version_code: code, destination: destination)
+    sh("cd #{File.dirname(destination).shellescape} && shasum -a 256 #{File.basename(destination).shellescape} > " \
+       "#{File.basename(destination).shellescape}.sha256")
+    UI.success("Saved #{destination}")
+  end
+
   desc "Check the listing against Play without changing it"
   lane :play_check do
     upload_listing(validate_only: true)

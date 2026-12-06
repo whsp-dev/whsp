@@ -116,7 +116,10 @@ The target, decided 2026-12-06:
 - [ ] **R1** Run the Linux CLI (`scripts/linux-libs.sh` fetches Debian's SQLite); a smoke test on a Linux host, `whsp sub`
   included (the curl engine's WebSockets have never run). `whsp-server` for linuxArm64 runs on Debian 13 behind a tunnel
   (`deploy/`); its Turnstile check, which also goes through the curl engine, has passed there. The linuxArm64 CLI has run in the
-  bridge's image (Debian 13): `whsp bridge` sealed and published to whsp.dev over curl's TLS. Not yet: `sub`, `login`, linuxX64.
+  bridge's image (Debian 13): `whsp bridge` sealed and published to whsp.dev over curl's TLS. The CLI's whole test suite (`login`,
+  `sub` over WebSockets, `pub`, against the real server in process) passes on Debian 13 for linuxX64 and linuxArm64 (containers
+  on a Mac, run from `cli/`: `cli/build/bin/<target>/debugTest/test.kexe`, with `libsqlite3-0`). Not yet: `sub` and `login`
+  against whsp.dev over TLS on a Linux host.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
   packaged anywhere: self-hosters build it). The binary reports its version (`whsp --version`); needs the GitHub repo, and
   `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. The formula already
