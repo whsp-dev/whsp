@@ -94,6 +94,8 @@ changes and merges stay readable.
   same one, as Apple requires. Neither is in `project.yml`: a project setting would win over the xcconfig.
 - **iPhone only.** `TARGETED_DEVICE_FAMILY` is `1` on each target (XcodeGen's default for a target, iPhone and iPad, wins over a
   project setting): an app that says iPad too must take all four orientations there and show iPad screenshots.
+- **Privacy manifests.** `Whsp/PrivacyInfo.xcprivacy` and `WhspNotifications/PrivacyInfo.xcprivacy`, each copied into its
+  bundle (§2.8 has what they declare and why).
 - **Signing.** Automatic (`CODE_SIGN_STYLE: Automatic`) with the team from `mobile/iosApp/Local.xcconfig`, which is git-ignored:
   copy `Local.xcconfig.example` and set `DEVELOPMENT_TEAM` to the team's 10-character id (the Apple Developer account's
   Membership page, or Xcode's Settings, Accounts). Xcode then makes and renews the development certificate and profile itself
@@ -538,14 +540,36 @@ All from the [App Review Guidelines](https://developer.apple.com/app-store/revie
   "non-exempt", and the US annual self-classification report to BIS may apply
   ([BIS: annual self-classification](https://www.bis.gov/learn-support/encryption-controls/annual-self-classification)).
   **This is a legal classification**: the owner should have it checked before answering (§5).
-- **Privacy labels and the privacy manifest.** A `PrivacyInfo.xcprivacy` in the app and the extension declaring no tracking, the
-  data collected (the email, linked to the account, for app functionality; nothing for advertising or analytics), and the
-  required-reason APIs: `UserDefaults` with reason `CA92.1`, or `1C8F.1` once the App Group's defaults are shared with the
-  extension; file timestamps if anything reads them. Apps missing reasons have been refused since May 2024
+- **Privacy labels and the privacy manifest.** A `PrivacyInfo.xcprivacy` in the app and one in the extension. Apps missing
+  required reasons have been refused since May 2024
   ([Privacy manifest files](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files),
   [Required-reason APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api),
   [NSPrivacyAccessedAPIType](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype)).
-  The App Store's privacy label says the same as Android's data-safety form (R-A2).
+  As built:
+  - **Tracking:** none, and no tracking domains, in both.
+  - **Data collected** (the app's manifest; the extension's list is empty, since it sends nothing the app doesn't): the **email
+    address**, and a **device ID**, which is how the APNs device token is declared, the nearest of Apple's types to a token
+    the server keeps to reach one phone. Both linked to the account, for app functionality, not for tracking. Nothing for
+    analytics or advertising. Messages, topic names and the vault are not declared: Apple counts as collected what the
+    developer can read, and those leave the phone only as ciphertext. This is what the site's privacy policy says (`web/`,
+    Privacy), and the App Store's privacy label must say the same, as Android's data-safety form does (R-A2).
+  - **Required-reason APIs**, from the sources and from the symbols the Release binaries import (`nm -u`) and the selectors
+    they name (`strings`), for the simulator and for a phone. The app: **user defaults**, `CA92.1` (the app's own defaults:
+    `UserDefaultsPreferences` and `KeychainSecretStore`'s first-run mark use `NSUserDefaults.standardUserDefaults`; the App
+    Group shares Keychain items, not defaults, so `1C8F.1` doesn't apply), and **file timestamps**, `C617.1` (files in the
+    app's own container: no whsp code reads a timestamp, but the linked libraries import `stat` and `fstat`, and
+    `attributesOfItemAtPath:error:` is named). Not declared, because nothing imports or names them: system boot time
+    (`mach_absolute_time`, `systemUptime`; the clocks used are `clock_gettime` and `CACurrentMediaTime`, which aren't listed),
+    disk space (`statfs`, `statvfs`, the volume capacity keys) and the active keyboard (`activeInputModes`). The extension
+    imports and names none of them, so its list is empty. A library upgrade can change this: scan again when Compose, Ktor,
+    SQLDelight or Kotlin moves.
+  - **One thing the scan found that isn't a required-reason API:** the app's binary refers to `AVCaptureDevice`. It
+    comes with Kotlin/Native's bindings for AVFoundation, which are linked whole (every capture delegate protocol is there,
+    used or not); whsp never opens the camera or the microphone, and Calf's notifications module is the only permissions code
+    in the graph. App Store Connect looks for such references and can ask for an `NSCameraUsageDescription` after an upload
+    (ITMS-90683). Other Compose Multiplatform apps carry the same reference, so it is unlikely; it is known only after the
+    first upload. If it asks, find what pulls AVFoundation in before writing a purpose string for a camera the app never
+    opens.
 - **The EU's Digital Services Act.** Every developer declares a trader status in App Store Connect; apps without one have been
   removed from EU storefronts since 17 February 2025, and a trader's phone number and email are shown on the product page
   ([Apple: DSA trader requirements](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/),
