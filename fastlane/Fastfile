@@ -1,0 +1,104 @@
+# Store uploads (docs/MOBILE.md, Phase R). `bundle exec fastlane lanes` lists them.
+#
+# The Play listing lives in mobile/store/metadata/android/<locale>/ (local, never committed; en-US is the default language):
+# title.txt, short_description.txt, full_description.txt, and images/ with phoneScreenshots/ and tenInchScreenshots/ (uploaded
+# in filename order), featureGraphic.png and icon.png. A locale is a folder; one without images keeps the graphics Play already
+# has for it.
+
+opt_out_usage
+
+# Lane code runs in fastlane/, actions in the repository root: absolute paths keep both right.
+ROOT = File.expand_path("..", __dir__)
+METADATA = File.join(ROOT, "mobile/store/metadata/android")
+FRAMED = File.join(ROOT, "mobile/store/framed/play")
+# Closed testing (Play's default closed track is called alpha). supply also ties a listing upload to a release on it, though Play
+# doesn't: until play_closed has put a build there, play_check and play_listing stop at "Could not find release for version code".
+TRACK = "alpha"
+
+# One more than the highest version code Play has ever been given: it refuses a used one, even a discarded draft's.
+def next_version_code
+  require "supply"
+  require "supply/options"
+  Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, {})
+  client = Supply::Client.make_from_config
+  client.begin_edit(package_name: Supply.config[:package_name])
+  codes = client.aab_version_codes + client.apks_version_codes
+  client.abort_current_edit
+  (codes.map(&:to_i).max || 0) + 1
+end
+
+platform :android do
+  desc "Download the live Play listing (texts and images) into mobile/store/metadata/android"
+  lane :play_pull do
+    begin
+      download_from_play_store(metadata_path: METADATA, track: TRACK)
+    rescue FastlaneCore::Interface::FastlaneError => e
+      # supply reads the release notes last, from the newest build; before the first build there is none, and the texts and
+      # images it saved before that are the whole listing.
+      raise if Dir[File.join(METADATA, "*", "full_description.txt")].empty?
+      UI.important("Saved the listing; no release notes (#{e.message.lines.first.strip})")
+    end
+  end
+
+  desc "Copy the framed renders (mobile/store/framed/play) into a listing's images: locale:en-US by default"
+  lane :play_images do |options|
+    images = File.join(METADATA, options.fetch(:locale, "en-US"), "images")
+    { "phone" => "phoneScreenshots", "tablet" => "tenInchScreenshots" }.each do |from, to|
+      shots = Dir[File.join(FRAMED, from, "*.png")].sort
+      UI.user_error!("No screenshots in #{File.join(FRAMED, from)}") if shots.empty?
+      target = File.join(images, to)
+      FileUtils.rm_rf(target)
+      FileUtils.mkdir_p(target)
+      FileUtils.cp(shots, target)
+    end
+    FileUtils.cp(File.join(FRAMED, "feature-graphic.png"), File.join(images, "featureGraphic.png"))
+    FileUtils.cp(File.join(FRAMED, "icon-512.png"), File.join(images, "icon.png"))
+    UI.success("Copied the framed renders into #{images}")
+  end
+
+  desc "Build the signed release bundle and upload it to closed testing as a draft, to review and send in the Play Console"
+  lane :play_closed do
+    code = next_version_code
+    UI.message("Version code #{code}")
+    gradle(
+      task: ":mobile:androidApp:bundleRelease",
+      project_dir: ROOT,
+      gradle_path: File.join(ROOT, "gradlew"),
+      properties: { "whsp.versionCode" => code },
+    )
+    upload_to_play_store(
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      track: TRACK,
+      # A draft goes nowhere until it's reviewed and sent from the Play Console; an app that was never published takes only drafts.
+      release_status: "draft",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  desc "Check the listing against Play without changing it"
+  lane :play_check do
+    upload_listing(validate_only: true)
+  end
+
+  desc "Upload the listing: texts, and the images that changed"
+  lane :play_listing do
+    upload_listing(validate_only: false)
+  end
+
+  private_lane :upload_listing do |options|
+    upload_to_play_store(
+      metadata_path: METADATA,
+      track: TRACK,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      # Compares each image's hash with Play's and uploads only what changed, keeping the order of the files' names.
+      sync_image_upload: true,
+      validate_only: options[:validate_only],
+    )
+  end
+end

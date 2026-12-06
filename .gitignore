@@ -31,3 +31,10 @@ google-services.json
 key.properties
 *.jks
 *.keystore
+# Google Play: the service account's key lives outside the repository (~/.config/whsp/play/), never in git.
+*service-account*.json
+# Fastlane (docs/MOBILE.md, Phase R): its gems, what it writes on each run, and the store listings, kept local.
+vendor/bundle/
+fastlane/report.xml
+fastlane/README.md
+mobile/store/metadata/

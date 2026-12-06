@@ -270,9 +270,22 @@ Considered for the app and agreed, but not in v1.
 
 ## Phase R: release on Google Play
 
-- **R-A1** Signing (upload key outside the repo), Play App Signing, an internal-testing track.
+- **R-A1** Signing (upload key outside the repo, `mobile/key.properties`), Play App Signing, and closed testing (Play's `alpha`
+  track; no internal track). `bundle exec fastlane android play_closed` (with an Android SDK in `ANDROID_HOME`) builds the signed
+  bundle with the next version code Play hasn't seen (`-Pwhsp.versionCode`) and uploads it as a draft release, reviewed and sent
+  from the Play Console. Version code 1 went up this way on 2026-12-06. Still to do: testers, and sending it for review.
 - **R-A2** The Play data-safety form and a privacy policy page on whsp.dev that say exactly what decisions 2, 3 and 5 say.
 - **R-A3** Versioning shared with the CLI release (`whsp --version` and the app's About agree on the scheme).
+- **R-A5** The listing goes up from the command line with fastlane's `supply` (`fastlane/Fastfile`, the same tool as iOS's I5).
+  `bundle install` once (into `vendor/bundle`), then `bundle exec fastlane android <lane>` with a UTF-8 locale
+  (`LC_ALL=en_GB.UTF-8`): `play_pull` downloads the live listing into `mobile/store/metadata/android/<locale>/` (local, never
+  committed, like `listing.md`; it won't overwrite a folder that exists, and before the first build it saves no release notes),
+  `play_images` copies the framed renders from `mobile/store/framed/play` into a locale's images (`locale:en-US`, the listing's
+  default language, unless given), `play_check` validates without changing anything, and `play_listing` uploads the texts and
+  the images that changed, screenshots in filename order. Those two need a release on the closed track (R-A1): supply ties a
+  listing upload to one, though Play doesn't. A translated listing is another locale folder; one without images
+  keeps the graphics Play has for it. The service account (`play-publisher` in the Firebase project) has its key at
+  `~/.config/whsp/play/service-account.json`, or wherever `SUPPLY_JSON_KEY` says.
 
 ## What the owner provides
 
@@ -280,7 +293,9 @@ Considered for the app and agreed, but not in v1.
   `google-services.json` and the server's service-account file are never pasted into a chat or committed; they're placed on disk
   and pointed at by the build and by `WHSP_FCM_CREDENTIALS`.
 - The licence (PLAN.md W8): About shows it.
-- A Google Play developer account, for phase R.
+- A Google Play developer account, for phase R, and a service account in Google Cloud with the Google Play Android Developer API
+  on, invited in the Play Console (Users and permissions) with access to the app's store listing. Its JSON key stays on disk
+  outside the repository, never in a chat or in git.
 
 ## Order
 

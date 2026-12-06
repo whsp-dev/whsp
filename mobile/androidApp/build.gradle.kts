@@ -24,7 +24,8 @@ android {
         applicationId = "dev.whsp.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        // Each upload to Play needs a higher one: fastlane's play_closed passes the next (`-Pwhsp.versionCode`) until R-A3.
+        versionCode = providers.gradleProperty("whsp.versionCode").orElse("1").get().toInt()
         versionName = "0.1.0"
         // The server the app talks to: whsp.dev only (docs/MOBILE.md, decision 1).
         buildConfigField("String", "WHSP_SERVER", "\"https://whsp.dev\"")
