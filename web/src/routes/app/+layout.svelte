@@ -35,12 +35,12 @@
 		untrack(() => (token === null || account === null ? inbox.stop() : inbox.start(token, account, topics)));
 	});
 
-	// This browser's push registration follows the newest session and the topics the vault mutes, and its kept keys (if on) the
-	// vault's topics: sent again on every unlock and every change to the vault. Nothing when notifications are off here.
 	$effect(() => {
 		document.documentElement.lang = getLocale();
 	});
 
+	// This browser's push registration follows the newest session and the topics the vault mutes, and its kept keys (if on) the
+	// vault's topics: sent again on every unlock and every change to the vault. Nothing when notifications are off here.
 	$effect(() => {
 		const vault = session.status === 'unlocked' ? session.vault : null;
 		if (vault !== null) untrack(() => void webPush.sync().catch(() => undefined));

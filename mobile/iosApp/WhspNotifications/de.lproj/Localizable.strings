@@ -1,0 +1,2 @@
+/* Text einer Benachrichtigung für eine Nachricht, die bei Eintreffen der Push-Mitteilung bereits abgelaufen war, unter dem Namen ihres Topics. */
+"push_expired" = "Eine Nachricht kam erst nach ihrem Ablauf an.";

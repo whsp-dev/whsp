@@ -9,14 +9,13 @@
 	"site_description": "Ende-zu-Ende-verschlüsselte Push-Benachrichtigungen von deinen Skripten und Servern an deine Geräte. Das Relay sieht immer nur Geheimtext.",
 	"site_nav_how": "So funktioniert’s",
 	"site_nav_start": "Erste Schritte",
-	"site_nav_compare": "Vergleich",
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Push-Benachrichtigungen, die der Server nicht lesen {#last}kann.{/last}",
 	"site_hero_lead": "Sende einen Hinweis aus jedem Skript, von jedem Server oder CI-Job mit einer Zeile: {#code}{command}{/code}. Die Nachricht wird auf deinem Rechner versiegelt, das Relay überträgt nur Geheimtext, und nur deine Geräte können sie öffnen.",
 	"site_hero_open_app": "Web-App öffnen",
 	"site_hero_install": "CLI installieren",
 	"site_hero_how_to_start": "So startest du",
-	"site_hero_oss": "Frei und Open Source · {#repo}{repo}{/repo} · {licence}",
+	"site_hero_source": "Quellcode verfügbar · {#repo}{repo}{/repo} · {#licence}{licence}{/licence}",
 	"site_demo_example_backup_name": "backup",
 	"site_demo_example_backup_message": "Backup abgeschlossen: 4,2 GB in 3 Min. 12 Sek.",
 	"site_demo_example_deploy_name": "deploy",
@@ -63,8 +62,8 @@
 	"site_demo_note_now": "jetzt",
 	"site_demo_note_earlier": "früher",
 	"site_demo_notes_empty": "Noch nichts.",
-	"site_demo_devices_today": "{#tag}heute{/tag} Web-App, {#code}{command}{/code}",
-	"site_demo_devices_soon": "{#tag}demnächst{/tag} Android, iOS",
+	"site_demo_devices_today": "{#tag}heute{/tag} Web-App, Android, {#code}{command}{/code}",
+	"site_demo_devices_soon": "{#tag}demnächst{/tag} iOS",
 	"site_demo_examples_label": "Beispielnachrichten",
 	"site_demo_try": "Ausprobieren:",
 	"site_demo_note": "Echte Verschlüsselung, simuliertes Netzwerk: Diese Seite erzeugt einen P-256-Topic-Schlüssel und versiegelt jede Nachricht mit WebCrypto genau wie whsp. Nichts verlässt deinen Browser.",
@@ -72,15 +71,14 @@
 	"site_runs_intro": "Sende von den Rechnern, die die Arbeit machen. Lies auf den Geräten, die du dabeihast.",
 	"site_runs_status_today": "funktioniert heute",
 	"site_runs_status_cli": "CLI",
-	"site_runs_status_soon": "demnächst",
 	"site_runs_web_title": "Web-App",
 	"site_runs_web_text": "Registriere dich, bewahre deinen Wiederherstellungsschlüssel auf, verwalte Topics und lies sie in jedem modernen Browser. Sie bestätigt auch CLI-Anmeldungen.",
 	"site_runs_server_title": "Auf einem Server",
-	"site_runs_server_text": "Cron, CI, ein NAS, Home Assistant. Gib ihm den Sendeschlüssel eines Topics und {#code}{command}{/code}: Er kann senden, aber niemals lesen.",
+	"site_runs_server_text": "Cron, CI, ein NAS. Gib ihm den Sendeschlüssel eines Topics und {#code}{command}{/code}: Er kann senden, aber niemals lesen. Apps, die nur eine URL aufrufen, senden über {#code}{bridge}{/code} in deinem Netzwerk.",
 	"site_runs_desktop_title": "Auf dem Desktop",
 	"site_runs_desktop_text": "{#code}{login}{/code} meldet sich über deinen Browser an; {#code}{subscribe}{/code} streamt jedes Topic in dein Terminal.",
 	"site_runs_phone_title": "Auf dem Smartphone",
-	"site_runs_phone_text": "Apps für Android und iOS sind unterwegs. Bis dahin läuft die Web-App im Browser deines Smartphones.",
+	"site_runs_phone_text": "Die Android-App gibt es bei {#link}Google Play{/link}. Die iPhone-App kommt demnächst; bis dahin läuft die Web-App in Safari.",
 	"site_start_tab_macos": "macOS",
 	"site_start_tab_linux": "Linux",
 	"site_start_tab_windows": "Windows",
@@ -105,20 +103,26 @@
 	"site_start_detected": "{platform} erkannt. Nicht passend? Wähle eine andere.",
 	"site_start_showing": "Anleitung für {platform}.",
 	"site_start_tabs_label": "Deine Plattform",
-	"site_start_mac_text": "Apple Silicon, aus dem Release-Archiv. Intel-Macs: Nutze vorerst die Web-App.",
+	"site_start_mac_text": "Apple Silicon, mit Homebrew. Intel-Macs: Nutze vorerst die Web-App.",
 	"site_start_mac_copy": "macOS-Installationsbefehle kopieren",
-	"site_start_mac_planned": "Geplant: {#code}{command}{/code}, sobald das erste Release erscheint.",
-	"site_start_homebrew_planned": "Homebrew geplant",
+	"site_start_brew_copy": "Homebrew-Installationsbefehl kopieren",
+	"site_start_mac_archive": "Oder ohne Homebrew aus dem Release-Archiv:",
 	"site_start_step_install": "CLI installieren",
-	"site_start_linux_text": "Builds für x86-64 und arm64; die erste Zeile wählt den passenden. Pakete für apt, dnf und AUR sind geplant.",
+	"site_start_linux_text": "x86-64 und arm64, aus dem Release-Archiv: Die erste Zeile wählt das passende Archiv.",
 	"site_start_linux_copy": "Linux-Installationsbefehle kopieren",
+	"site_start_linux_downloads": "Oder lade das Archiv für {#x64}x86-64{/x64} oder {#arm64}arm64{/arm64} selbst herunter und prüfe es anhand von {#sums}SHA256SUMS{/sums}.",
+	"site_start_linux_brew": "Oder mit {#link}Homebrew unter Linux{/link}:",
+	"site_start_linux_packages": "Pakete für apt, dnf und AUR sind geplant.",
 	"site_start_packages_planned": "Pakete geplant",
 	"site_start_windows_notice": "{#lead}Es gibt keine Windows-CLI.{/lead} Nutze die Web-App im Browser oder führe die Linux-CLI in WSL aus.",
 	"site_start_wsl_text": "Installiere WSL über PowerShell, öffne Ubuntu und folge dann den Linux-Schritten.",
 	"site_start_wsl_copy": "WSL-Installationsbefehl kopieren",
 	"site_start_step_wsl": "Optional: die CLI in WSL",
-	"site_start_phone_notice": "{#lead}Apps für Android und iOS kommen demnächst.{/lead} Bis dahin öffne die Web-App im Browser deines Smartphones, um ein Konto zu erstellen und deine Topics zu lesen.",
+	"site_start_phone_notice": "{#lead}Die Android-App gibt es bei Google Play.{/lead} Die iPhone-App kommt demnächst: Öffne bis dahin die Web-App in Safari, um ein Konto zu erstellen und deine Topics zu lesen.",
 	"site_start_machines_text": "Installiere die CLI auf dem Server oder Laptop, der sendet: Siehe die Tabs für macOS und Linux.",
+	"site_store_play": "Jetzt bei Google Play",
+	"site_store_appstore": "App Store",
+	"site_store_soon": "demnächst",
 	"site_start_step_machines": "Von deinen Rechnern senden",
 	"site_keys_title": "Schlüssel mit je genau einer Aufgabe",
 	"site_keys_intro": "Konten funktionieren wie bei einem Passwortmanager: Schlüssel entstehen auf deinem Gerät, und der Server speichert nur, was er nicht öffnen kann.",
@@ -129,43 +133,52 @@
 	"site_keys_recovery_title": "Wiederherstellungsschlüssel",
 	"site_keys_recovery_text": "Wird einmal bei der Registrierung angezeigt. Vergisst du dein Passwort, verlierst du nichts; der Server kann deine Topics trotzdem nicht öffnen.",
 	"site_keys_memory_title": "Nichts bleibt im Browser",
-	"site_keys_memory_text": "Die Web-App hält ihre Schlüssel nur im Arbeitsspeicher des Tabs. Schließt du ihn, kann nichts auf der Festplatte deine Topics öffnen.",
-	"site_compare_e2ee_label": "Ende-zu-Ende-Verschlüsselung",
-	"site_compare_e2ee_whsp": "Jede Nachricht, beim Absender versiegelt",
-	"site_compare_e2ee_ntfy": "Nicht vorhanden; die Dokumentation empfiehlt einen eigenen Server, wenn du dem Betreiber nicht vertraust",
-	"site_compare_hosted_label": "Was ein gehosteter Server sieht",
-	"site_compare_hosted_whsp": "Topic-IDs, Größen und Zeitpunkte",
-	"site_compare_hosted_ntfy": "Nachrichten und Topic-Namen; auf {domain} laufen Nachrichten außerdem über Firebase",
-	"site_compare_send_only_label": "Nur-Senden-Zugriff",
-	"site_compare_send_only_whsp": "Ein Sendeschlüssel, der nicht entschlüsseln kann – selbst wenn der Server kompromittiert wird",
-	"site_compare_send_only_ntfy": "Reine Schreibregeln, die der Server durchsetzt; Zugriffstoken gelten für das gesamte Konto",
-	"site_compare_access_label": "Wer ein Topic nutzen kann",
-	"site_compare_access_whsp": "Jedes Topic gehört zu einem Konto",
-	"site_compare_access_ntfy": "Standardmäßig offen: Der Topic-Name dient als Passwort",
-	"site_compare_retention_label": "Aufbewahrung für Offline-Geräte",
-	"site_compare_retention_whsp": "Standardmäßig 3 Tage, 1 Stunde bis 7 Tage",
-	"site_compare_retention_ntfy": "Standardmäßig 12 Stunden",
-	"site_compare_self_host_label": "Self-Hosting",
-	"site_compare_self_host_whsp": "Ja, dasselbe Binary wie {domain}",
-	"site_compare_self_host_ntfy": "Ja",
-	"site_compare_phone_label": "Smartphone-Apps",
-	"site_compare_phone_whsp": "Demnächst",
-	"site_compare_phone_ntfy": "Android und iOS",
-	"site_compare_title": "Im Vergleich zu ntfy",
-	"site_compare_intro": "ntfy ist ausgereift und beliebt, und whsp folgt demselben Prinzip: Topics und eine Zeile zum Senden. Der Unterschied ist, wer deine Nachrichten lesen kann.",
-	"site_compare_pending": "ausstehend",
-	"site_compare_source_label": "Quelle {number}",
-	"site_compare_source_1": "ntfy-FAQ: Kannst du mich ausspionieren?",
-	"site_compare_source_2": "ntfy-FAQ: Wird Firebase verwendet?",
-	"site_compare_source_3": "{#acl}ntfy-Konfiguration: Zugriffskontrollliste{/acl}, {#tokens}Zugriffstoken{/tokens}",
-	"site_compare_source_4": "{#access}ntfy-Konfiguration: Zugriffskontrolle{/access}, {#topic}Topic-Auswahl{/topic}",
-	"site_compare_source_5": "ntfy-Konfiguration: Nachrichtencache",
-	"site_compare_source_6": "ntfy-FAQ: Kann ich es selbst hosten?",
-	"site_oss_title": "Frei und Open Source",
-	"site_oss_source_text": "Lies jede Zeile, die deine Nachrichten berührt: Die Kryptografie, das Relay, die CLI und diese Website liegen in einem Repository, und jeder Client besteht dieselben veröffentlichten Testvektoren.",
-	"site_oss_self_host_text": "Betreibe dein eigenes Relay mit demselben Binary, das {domain} bereitstellt, und schließe die Registrierung, sobald dein Konto existiert.",
-	"site_oss_placeholder": "Platzhalter",
-	"site_oss_copy": "Self-Hosting-Befehle kopieren",
+	"site_keys_memory_text": "Die Web-App hält ihre Schlüssel im Arbeitsspeicher des Tabs. Schließt du ihn, kann nichts auf der Festplatte deine Topics öffnen, es sei denn, du erlaubst Benachrichtigungen, den Inhalt von Nachrichten anzuzeigen.",
+	"site_source_title": "Quellcode verfügbar",
+	"site_source_text": "Lies jede Zeile, die deine Nachrichten berührt: Die Kryptografie, das Relay, die CLI und diese Website liegen in einem Repository, und jeder Client besteht dieselben veröffentlichten Testvektoren.",
+	"site_source_licence": "whsp ist für Privatpersonen und nichtkommerzielle Organisationen kostenlos, unter der {#licence}{licence}{/licence}-Lizenz mit zwei Zusätzen. Unternehmen dürfen die offiziellen Apps und die CLI mit {domain} nutzen. whsp nimmt keine Pull Requests an; Issues sind willkommen.",
+	"site_source_self_host_text": "Betreibe dein eigenes Relay mit demselben Binary, das {domain} bereitstellt, und schließe die Registrierung, sobald dein Konto existiert.",
+	"site_source_copy": "Self-Hosting-Befehle kopieren",
+	"site_nav_pricing": "Preise",
+	"site_plans_title": "Preise",
+	"site_plans_intro": "Jeder Tarif nutzt dasselbe whsp: Nachrichten werden auf dem sendenden Rechner versiegelt, nur als Geheimtext gespeichert und nur auf deinen Geräten geöffnet. Bezahlen bringt mehr Platz, nicht mehr Datenschutz.",
+	"site_plans_status_today": "funktioniert heute",
+	"site_plans_status_soon": "demnächst",
+	"site_plans_free_title": "Kostenlos",
+	"site_plans_free_price": "{#amount}{price}{/amount} · keine Karte nötig",
+	"site_plans_free_text": "Jede Funktion, gehostet auf {domain}. Genug für ein Homelab oder eine Handvoll Server.",
+	"site_plans_pro_title": "Pro",
+	"site_plans_pro_price": "{#amount}{price}{/amount} pro Monat",
+	"site_plans_pro_text": "Mehr Platz als Kostenlos, ganz ohne Wartung: Wir betreiben den Server, halten ihn aktuell und sichern ihn alle 5 Minuten.",
+	"site_plans_self_title": "Self-Hosted",
+	"site_plans_self_price": "{#amount}Deine Zeit{/amount} · plus die Hardware",
+	"site_plans_self_text": "Wenn du es selbst in die Hand nehmen willst: Baue {#code}{server}{/code} aus dem Quellcode und kümmere dich selbst um Betrieb, Updates und Backups. Du legst die Grenzen fest, und nichts läuft über {domain}. Für persönliche und andere nichtkommerzielle Zwecke.",
+	"site_plans_self_link": "So hostest du selbst",
+	"site_plans_limits_label": "Grenzen",
+	"site_plans_topics": "Topics",
+	"site_plans_messages": "Nachrichten pro Tag",
+	"site_plans_kept": "Aufbewahrung bis zu",
+	"site_plans_devices": "Geräte mit Benachrichtigungen",
+	"site_plans_hours": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Stunde",
+				"countPlural=*": "{count} Stunden"
+			}
+		}
+	],
+	"site_plans_days": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Tag",
+				"countPlural=*": "{count} Tage"
+			}
+		}
+	],
 	"site_footer_promise": "Ende-zu-Ende-verschlüsselt: Der Server sieht weder deine Nachrichten noch deine Schlüssel.",
 	"site_footer_nav_label": "Rechtliches und Quellcode",
 	"site_footer_privacy": "Datenschutz",
@@ -180,7 +193,7 @@
 	"legal_privacy_title": "Datenschutzerklärung",
 	"legal_privacy_description": "Was whsp.dev sehen kann und was nicht, was wie lange gespeichert wird und wer sonst beteiligt ist.",
 	"legal_terms_title": "Nutzungsbedingungen",
-	"legal_terms_description": "Die Bedingungen für die Nutzung von whsp.dev, dem gehosteten whsp-Dienst, und wie sie neben der Open-Source-Lizenz von whsp stehen.",
+	"legal_terms_description": "Die Bedingungen für die Nutzung von whsp.dev, dem gehosteten whsp-Dienst, und wie sie neben der Lizenz von whsp stehen.",
 	"legal_delete_title": "Konto löschen",
 	"legal_delete_description": "Wie du dein whsp-Konto löschen lässt und was whsp.dev löscht oder behält.",
 	"app_nav_label": "App",
@@ -367,7 +380,16 @@
 		}
 	],
 	"error_newer_vault": "Dein Tresor wurde mit einer neueren Version von whsp gespeichert. Du kannst deine Topics und Schlüssel hier lesen und kopieren, aber zum Ändern brauchst du diese neuere Version: Aktualisiere whsp und lade die Seite dann neu.",
-	"error_device_limit": "Dein Konto hat bereits {max} Smartphones und Browser mit Benachrichtigungen. Melde dich zuerst auf einem davon ab.",
+	"error_device_limit": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Dein Konto hat bereits {max} Smartphone oder Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich dort von whsp ab oder schalte die Benachrichtigungen aus und versuche es dann erneut.",
+				"maxPlural=*": "Dein Konto hat bereits {max} Smartphones und Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut."
+			}
+		}
+	],
 	"error_push_refused": "Der Server hat die Benachrichtigungen dieses Browsers abgelehnt. Schalte sie aus und wieder ein.",
 	"error_topic_name_blank": "Gib dem Topic einen Namen.",
 	"error_topic_name_too_long": "Kürze den Namen auf höchstens {max} Zeichen.",
@@ -388,10 +410,39 @@
 	"error_message_gone": "Diese Nachricht ist bereits vom Server verschwunden.",
 	"error_pairing_expired": "Dieser Code ist abgelaufen oder wurde bereits verwendet: Codes gelten 10 Minuten und nur einmal. Führe {command} erneut aus, um einen neuen Code zu erhalten.",
 	"error_unknown_topic": "Dieses Topic ist nicht mehr auf dem Server: Es wurde hier oder auf einem anderen Gerät entfernt.",
-	"error_bad_ttl": "Dieser Server speichert Nachrichten nicht so lange. Wähle eine kürzere Dauer.",
+	"error_bad_ttl": "Dieser Server speichert eine Nachricht mindestens eine Stunde lang. Wähle eine längere Dauer.",
 	"error_session_ended": "Deine Sitzung wurde beendet. Melde dich erneut an.",
 	"error_vault_conflict": "Deine Topics wurden gleichzeitig auf einem anderen Gerät geändert. Versuche es erneut.",
-	"error_topic_limit": "Dieses Konto hat {max} Topics, das Maximum ist erreicht. Lösche eines, um ein weiteres hinzuzufügen.",
+	"error_topic_limit": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Dieses Konto hat {max} Topic, das Maximum dieses Servers. Lösche es, um ein weiteres hinzuzufügen.",
+				"maxPlural=*": "Dieses Konto hat {max} Topics, das Maximum dieses Servers. Lösche eines, um ein weiteres hinzuzufügen."
+			}
+		}
+	],
+	"error_daily_limit": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Deine Topics haben ihre {max} Nachricht für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).",
+				"maxPlural=*": "Deine Topics haben ihre {max} Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC)."
+			}
+		}
+	],
+	"error_daily_limit_retry_in": [
+		{
+			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Deine Topics haben ihre {max} Nachricht für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder in {wait}, sobald der nächste Tag beginnt (UTC).",
+				"maxPlural=*": "Deine Topics haben ihre {max} Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder in {wait}, sobald der nächste Tag beginnt (UTC)."
+			}
+		}
+	],
 	"error_topic_taken": "Dieses Topic gehört zu einem anderen Konto. Versuche noch einmal, es hinzuzufügen.",
 	"error_message_too_large": "Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.",
 	"error_vault_too_large": "Dein Tresor ist zum Speichern zu groß.",
@@ -408,6 +459,8 @@
 	"error_refused_request": "Der Server hat das abgelehnt: {code} (Anfrage {requestId}).",
 	"error_wait_seconds": "{seconds} s",
 	"error_wait_minutes": "{minutes} min",
+	"error_wait_hours": "{hours} h",
+	"error_wait_hours_minutes": "{hours} h {minutes} min",
 	"inbox_filter_all": "Alle nicht stummgeschalteten",
 	"inbox_priority_any": "Alle",
 	"inbox_priority_and_up": "{priority} und höher",
@@ -512,7 +565,16 @@
 	"topics_intro": "Jedes Topic hat eigene Schlüssel. Gib einen Sendeschlüssel an alles, was Hinweise sendet: Er kann an dieses Topic senden und sonst nichts. Der Geheimschlüssel liest sie und bleibt in deinem Tresor.",
 	"topics_vault_sealed": "Tresor versiegelt",
 	"topics_vault_read_only": "Nur lesen",
-	"topics_count": "{count} von {max} Topics",
+	"topics_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{count} von {max} Topic",
+				"maxPlural=*": "{count} von {max} Topics"
+			}
+		}
+	],
 	"topics_new_label": "Neues Topic",
 	"topics_new_placeholder": "ein Name, z. B. nas-backups",
 	"topics_add": "Topic hinzufügen",

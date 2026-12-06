@@ -164,6 +164,36 @@ class TranslationParityTest {
         val expected = setOf(BASE_LOCALE_TAG) + translationFolders().map { it.locale.toLanguageTag() }
         assertEquals(expected, parseAndroidLocalesConfig(androidLocalesConfigFile))
         assertEquals(expected, parseIosBundleLocalizations(iosInfoPlistFile))
+        assertEquals(expected, parseIosBundleLocalizations(iosNotificationsInfoPlistFile))
+    }
+
+    @Test
+    fun `ios native push strings and stringsdict cover every declared locale`() {
+        val locales = parseIosBundleLocalizations(iosInfoPlistFile)
+        locales.forEach { iosLocale ->
+            val appStringsFile = File(iosAppDir, "$iosLocale.lproj/Localizable.strings")
+            val appStrings = parseAppleStrings(appStringsFile)
+            val placeholder = appStrings["push_placeholder"]
+            assertTrue(!placeholder.isNullOrBlank(), "${appStringsFile.path} must define non-blank push_placeholder")
+
+            val extStringsFile = File(iosNotificationsDir, "$iosLocale.lproj/Localizable.strings")
+            val extStrings = parseAppleStrings(extStringsFile)
+            val expired = extStrings["push_expired"]
+            assertTrue(!expired.isNullOrBlank(), "${extStringsFile.path} must define non-blank push_expired")
+
+            val stringsdictFile = File(iosNotificationsDir, "$iosLocale.lproj/Localizable.stringsdict")
+            val pluralItems = parseIosPushMoreStringsdict(stringsdictFile)
+            val requiredQuantities = PluralRules.forLocale(ULocale.forLanguageTag(iosLocale)).keywords
+            assertEquals(
+                requiredQuantities,
+                pluralItems.keys,
+                "${stringsdictFile.path} push_more must cover CLDR plural quantities for $iosLocale",
+            )
+            pluralItems.forEach { (quantity, template) ->
+                assertTrue(template.isNotBlank(), "${stringsdictFile.path} push_more[$quantity] must not be blank")
+                assertTrue("%d" in template || "%1\$d" in template, "${stringsdictFile.path} push_more[$quantity] must format %d")
+            }
+        }
     }
 
     @Test
@@ -236,7 +266,12 @@ class TranslationParityTest {
         const val BASE_LOCALE_TAG = "en-GB"
         val resourcesDir = File("src/commonMain/composeResources")
         val androidLocalesConfigFile = File("../androidApp/src/main/res/xml/locales_config.xml")
-        val iosInfoPlistFile = File("../iosApp/Whsp/Info.plist")
+        val iosAppDir = File("../iosApp/Whsp")
+        val iosNotificationsDir = File("../iosApp/WhspNotifications")
+        val iosInfoPlistFile = File(iosAppDir, "Info.plist")
+        val iosNotificationsInfoPlistFile = File(iosNotificationsDir, "Info.plist")
+        val appleStringEntryRegex = Regex(""""((?:\\.|[^"\\])+)"\s*=\s*"((?:\\.|[^"\\])+)"\s*;""")
+        val cldrPluralQuantities = setOf("zero", "one", "two", "few", "many", "other")
 
         val numberedFormatRegex = Regex("""%\d+\$[ds]""")
         val unnumberedOrInvalidFormatRegex = Regex("""(?<!%)%(?!\d+\$[ds])(?:\d+\$)?[a-zA-Z]""")
@@ -356,46 +391,94 @@ class TranslationParityTest {
             return locales.toSet()
         }
 
-        fun parseIosBundleLocalizations(file: File): Set<String> {
-            assertTrue(file.isFile, "Missing iOS Info.plist: ${file.path}")
+        fun parsePlistTopDict(file: File): List<Element> {
+            assertTrue(file.isFile, "Missing plist file: ${file.path}")
             val factory = DocumentBuilderFactory.newInstance().apply {
                 setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
             }
             val document = factory.newDocumentBuilder().parse(file)
             document.documentElement.normalize()
             val dict =
-                (0 until document.documentElement.childNodes.length)
-                    .asSequence()
-                    .map { document.documentElement.childNodes.item(it) }
-                    .filter { it.nodeType == Node.ELEMENT_NODE }
-                    .map { it as Element }
+                childElements(document.documentElement)
                     .firstOrNull { it.tagName == "dict" }
                     ?: error("${file.path} is missing top-level <dict>")
-            val elements =
-                (0 until dict.childNodes.length)
-                    .asSequence()
-                    .map { dict.childNodes.item(it) }
-                    .filter { it.nodeType == Node.ELEMENT_NODE }
-                    .map { it as Element }
-                    .toList()
-            val keyIndex = elements.indexOfFirst { it.tagName == "key" && it.textContent.trim() == "CFBundleLocalizations" }
-            assertTrue(keyIndex >= 0 && keyIndex + 1 < elements.size, "${file.path} is missing CFBundleLocalizations")
-            val array = elements[keyIndex + 1]
+            return childElements(dict)
+        }
+
+        fun childElements(parent: Element): List<Element> = (0 until parent.childNodes.length)
+            .asSequence()
+            .map { parent.childNodes.item(it) }
+            .filter { it.nodeType == Node.ELEMENT_NODE }
+            .map { it as Element }
+            .toList()
+
+        fun plistDictEntries(elements: List<Element>, filePath: String): Map<String, Element> {
+            assertEquals(0, elements.size % 2, "$filePath <dict> must have key/value pairs")
+            val entries = linkedMapOf<String, Element>()
+            var index = 0
+            while (index < elements.size) {
+                val keyElement = elements[index]
+                assertEquals("key", keyElement.tagName, "$filePath expected <key>, got <${keyElement.tagName}>")
+                entries[keyElement.textContent.trim()] = elements[index + 1]
+                index += 2
+            }
+            return entries
+        }
+
+        fun parseIosBundleLocalizations(file: File): Set<String> {
+            val entries = plistDictEntries(parsePlistTopDict(file), file.path)
+            val array = entries["CFBundleLocalizations"] ?: error("${file.path} is missing CFBundleLocalizations")
             assertEquals("array", array.tagName, "${file.path} CFBundleLocalizations must be an <array>")
             val locales =
-                (0 until array.childNodes.length)
-                    .asSequence()
-                    .map { array.childNodes.item(it) }
-                    .filter { it.nodeType == Node.ELEMENT_NODE }
-                    .map { it as Element }
-                    .map { element ->
-                        assertEquals("string", element.tagName, "${file.path} CFBundleLocalizations has unexpected <${element.tagName}>")
-                        val value = element.textContent.trim()
-                        assertTrue(value.isNotEmpty(), "${file.path} CFBundleLocalizations has empty <string>")
-                        value
-                    }.toList()
+                childElements(array).map { element ->
+                    assertEquals("string", element.tagName, "${file.path} CFBundleLocalizations has unexpected <${element.tagName}>")
+                    val value = element.textContent.trim()
+                    assertTrue(value.isNotEmpty(), "${file.path} CFBundleLocalizations has empty <string>")
+                    value
+                }
             assertEquals(locales.size, locales.toSet().size, "${file.path} CFBundleLocalizations has duplicate entries: $locales")
             return locales.toSet()
+        }
+
+        fun parseAppleStrings(file: File): Map<String, String> {
+            assertTrue(file.isFile, "Missing Apple strings file: ${file.path}")
+            val content = file.readText()
+            val result = linkedMapOf<String, String>()
+            appleStringEntryRegex.findAll(content).forEach { match ->
+                val key = match.groupValues[1]
+                val value = match.groupValues[2]
+                assertFalse(key in result, "${file.path} has duplicate key '$key'")
+                result[key] = value
+            }
+            return result
+        }
+
+        fun parseIosPushMoreStringsdict(file: File): Map<String, String> {
+            val topEntries = plistDictEntries(parsePlistTopDict(file), file.path)
+            val pushMore = topEntries["push_more"] ?: error("${file.path} is missing push_more")
+            assertEquals("dict", pushMore.tagName, "${file.path} push_more must be a <dict>")
+            val pushMoreEntries = plistDictEntries(childElements(pushMore), file.path)
+            val formatKey = pushMoreEntries["NSStringLocalizedFormatKey"] ?: error("${file.path} push_more missing NSStringLocalizedFormatKey")
+            assertEquals("%#@messages@", formatKey.textContent.trim(), "${file.path} push_more NSStringLocalizedFormatKey must be %#@messages@")
+            val messages = pushMoreEntries["messages"] ?: error("${file.path} push_more missing messages")
+            assertEquals("dict", messages.tagName, "${file.path} push_more.messages must be a <dict>")
+            val messageEntries = plistDictEntries(childElements(messages), file.path)
+            assertEquals(
+                "NSStringPluralRuleType",
+                messageEntries["NSStringFormatSpecTypeKey"]?.textContent?.trim(),
+                "${file.path} push_more.messages must have NSStringPluralRuleType",
+            )
+            assertEquals(
+                "d",
+                messageEntries["NSStringFormatValueTypeKey"]?.textContent?.trim(),
+                "${file.path} push_more.messages must format integer 'd'",
+            )
+            return messageEntries
+                .filterKeys { it in cldrPluralQuantities }
+                .mapValues { (_, element) ->
+                    assertEquals("string", element.tagName, "${file.path} plural value must be <string>")
+                    element.textContent
+                }
         }
 
         fun numberedFormatArguments(text: String): Set<String> = numberedFormatRegex.findAll(text).map { it.value }.toSet()

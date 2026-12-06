@@ -94,10 +94,13 @@
     <string name="error_captcha_unavailable">Die Sicherheitsprüfung ist gerade nicht erreichbar. Versuche es in einer Minute erneut.</string>
     <string name="error_message_gone">Diese Nachricht ist bereits vom Server verschwunden.</string>
     <string name="error_unknown_topic">Dieses Topic ist nicht mehr auf dem Server: Es wurde hier oder auf einem anderen Gerät entfernt.</string>
-    <string name="error_bad_ttl">Dieser Server speichert Nachrichten nicht so lange. Wähle eine kürzere Dauer.</string>
+    <string name="error_bad_ttl">Dieser Server speichert eine Nachricht mindestens eine Stunde lang. Wähle eine längere Dauer.</string>
     <string name="error_invalid_token">Deine Sitzung wurde beendet. Melde dich erneut an.</string>
     <string name="error_vault_conflict">Deine Topics wurden gleichzeitig auf einem anderen Gerät geändert. Versuche es erneut.</string>
-    <string name="error_topic_limit">Dieses Konto hat %1$s Topics, das Maximum ist erreicht. Lösche eines, um ein weiteres hinzuzufügen.</string>
+    <string name="error_topic_limit">Dieses Konto hat %1$s Topics, das Maximum dieses Servers. Lösche eines, um ein weiteres hinzuzufügen.</string>
+    <string name="error_device_limit">Dieses Smartphone erhält keine Benachrichtigungen: Dein Konto hat bereits %1$s Smartphones und Browser für sie angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
+    <string name="error_daily_limit">Deine Topics haben ihre %1$s Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
+    <string name="error_daily_limit_any">Deine Topics haben alle Nachrichten gesendet, die dieser Server an einem Tag annimmt. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_topic_taken">Dieses Topic gehört zu einem anderen Konto. Versuche noch einmal, es hinzuzufügen.</string>
     <string name="error_payload_too_large_send">Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.</string>
     <string name="error_payload_too_large_vault">Dein Tresor ist zum Speichern zu groß.</string>
@@ -227,7 +230,7 @@
     <string name="about_version">Version</string>
     <string name="about_build">Build</string>
     <string name="about_licence">Lizenz</string>
-    <string name="about_licence_undecided">Die eigene Lizenz von whsp steht noch nicht fest.</string>
+    <string name="about_licence_own">PolyForm Strict 1.0.0, mit zwei Zusätzen</string>
     <string name="about_libraries">Drittanbieter-Lizenzen</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d Bibliothek</item>
@@ -236,6 +239,13 @@
     <string name="about_library_version">%1$s %2$s</string>
     <string name="about_libraries_reading">Lizenzen werden gelesen…</string>
     <string name="about_libraries_failed">Die Liste der Lizenzen konnte nicht gelesen werden.</string>
+
+    <string name="licence_version">Version %1$s</string>
+    <string name="licence_notice">Hinweis</string>
+    <string name="licence_linked">Die App enthält den Text dieser Lizenz nicht: Der Herausgeber stellt ihn auf seiner Website bereit.</string>
+    <string name="licence_open">Lizenz lesen</string>
+    <string name="licence_reading">Lizenz wird gelesen…</string>
+    <string name="licence_failed">Diese Lizenz konnte nicht gelesen werden.</string>
 
     <string name="delete_account_title">Konto löschen</string>
     <string name="delete_account_panel">Konto löschen</string>

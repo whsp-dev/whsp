@@ -24,8 +24,6 @@ val pushModule: Module = module {
     single<PushService> { FirebasePushService(androidContext()) }
     single {
         AndroidNotifier(androidContext(), R.drawable.ic_notification, get<ServerClock>()::now) { id -> openMessage(androidContext(), id) }
-    single {
-        AndroidNotifier(androidContext(), R.drawable.ic_notification, get<ServerClock>()::now) { id -> openMessage(androidContext(), id) }
     } bind Notifier::class
     single(createdAtStart = true) { PushRegistrar(get(), get(), get(), get(), get(), wakeUps = get()) }
     single(createdAtStart = true) { PushWake(get(), get(), get(), get()) }
@@ -50,8 +48,7 @@ internal fun refreshChannelsIn(scope: CoroutineScope, notifier: AndroidNotifier)
         throw e
     } catch (
         // Keep the process and broadcast receiver alive if resource resolution fails unexpectedly.
-        @Suppress("TooGenericExceptionCaught")
-        e: Exception,
+        @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
         pushLog.w(e) { "refreshing notification channels failed" }
     }
