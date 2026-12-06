@@ -16,15 +16,15 @@ private const val ROUNDS = 1000
 private const val EMAIL = "alice@example.com"
 private const val PASSWORD = "correct horse battery staple"
 
-/** A push service that hands out [current] and counts deletions. */
+/** A push service that gives [current] as this install's address and counts unregistrations. */
 private class FakePush(var current: String? = "fcm-1") : PushService {
     override val platform = "android"
     override val deviceName = "Pixel 9"
     val deletions = MutableStateFlow(0)
 
-    override suspend fun token(): String? = current
+    override suspend fun register(): String? = current
 
-    override suspend fun deleteToken() {
+    override suspend fun unregister() {
         deletions.value++
         current = null
     }
@@ -52,7 +52,7 @@ class PushRegistrarTest {
     private suspend fun registeredWith(token: String) = server.devices.first { held -> held.values.any { it.second.pushToken == token } }
 
     @Test
-    fun `signing in registers this phone with its push token`() = runTest {
+    fun `signing in registers this phone with its push address`() = runTest {
         val (session) = backgroundScope.start()
         session.signUp(EMAIL, PASSWORD, captchaToken = null)
         val (id, device) = registeredWith("fcm-1").entries.single()
@@ -69,9 +69,11 @@ class PushRegistrarTest {
         registeredWith("fcm-1")
         clock.nowMs += 2.hours.inWholeMilliseconds
         val (_, again) = backgroundScope.start()
-        // A new token always registers: a restart that registered too would make it three.
-        again.tokenChanged("fcm-2")
+        // The address FCM gives again on its syncs registers nothing; a new one does at once.
+        again.addressSeen("fcm-1")
+        again.addressSeen("fcm-2")
         registeredWith("fcm-2")
+        // A restart or a repeated address that registered too would make it more than two.
         assertEquals(2, server.registrations.size)
         clock.nowMs += 1.days.inWholeMilliseconds
         push.current = "fcm-3"
@@ -92,7 +94,7 @@ class PushRegistrarTest {
     }
 
     @Test
-    fun `signing out deletes the push token and starting signed out does not`() = runTest {
+    fun `signing out unregisters from the push service and starting signed out does not`() = runTest {
         val (session) = backgroundScope.start()
         session.signUp(EMAIL, PASSWORD, captchaToken = null)
         registeredWith("fcm-1")

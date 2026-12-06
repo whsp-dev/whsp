@@ -171,5 +171,6 @@ class MemoryPreferences(
     override var notificationsCardHidden: Boolean = false,
     override var deviceId: String? = null,
     override var pushRegisteredFor: String? = null,
+    override var pushAddress: String? = null,
     override var pushRegisteredAtMs: Long = 0,
 ) : Preferences

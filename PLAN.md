@@ -66,10 +66,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [ ] **R8** Linux packages of the CLI, after R1, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
   `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`). Then the AUR's `whsp-bin` (drafted), the
   AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf (Fedora) repos at `pkg.whsp.dev`.
-- [ ] **R9** FCM installation ids: firebase-messaging 25.1 deprecated registration tokens (`getToken`, `onNewToken`) for
-  installation ids (`register()`, `onRegistered`, the manifest's `firebase_messaging_installation_id_enabled`). The app still
-  uses tokens because the server sends to `message.token` (docs/PROTOCOL.md §4, Push). Find how FCM's HTTP v1 API addresses an
-  installation id, then move the server, the protocol's `push_token` and the app together, before Google turns tokens off.
 
 ## Later
 

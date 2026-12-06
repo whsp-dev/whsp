@@ -31,6 +31,10 @@ class UserDefaultsPreferences : Preferences {
         get() = defaults.stringForKey(PUSH_REGISTERED_FOR)
         set(value) = if (value == null) defaults.removeObjectForKey(PUSH_REGISTERED_FOR) else defaults.setObject(value, PUSH_REGISTERED_FOR)
 
+    override var pushAddress: String?
+        get() = defaults.stringForKey(PUSH_ADDRESS)
+        set(value) = if (value == null) defaults.removeObjectForKey(PUSH_ADDRESS) else defaults.setObject(value, PUSH_ADDRESS)
+
     override var pushRegisteredAtMs: Long
         get() = defaults.integerForKey(PUSH_REGISTERED_AT_MS)
         set(value) = defaults.setInteger(value, PUSH_REGISTERED_AT_MS)
@@ -43,5 +47,6 @@ class UserDefaultsPreferences : Preferences {
         const val DEVICE_ID = "whsp.device_id"
         const val PUSH_REGISTERED_FOR = "whsp.push_registered_for"
         const val PUSH_REGISTERED_AT_MS = "whsp.push_registered_at_ms"
+        const val PUSH_ADDRESS = "whsp.push_address"
     }
 }

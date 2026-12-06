@@ -19,19 +19,20 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
-/** Push through Firebase Cloud Messaging: [account] signs, [projectId] is the Firebase project the app's tokens belong to. */
+/** Push through Firebase Cloud Messaging: [account] signs, [projectId] is the Firebase project the app's installations belong to. */
 class FcmSettings(val account: ServiceAccount, val projectId: String = account.projectId) {
     override fun toString(): String = "FcmSettings(project $projectId)"
 }
 
 /**
- * Wake-ups through the FCM HTTP v1 API (docs/PROTOCOL.md §4, Push). Each is data only, `{"t":"sync"}`: no topic, title or ciphertext.
+ * Wake-ups through the FCM HTTP v1 API (docs/PROTOCOL.md §4, Push), each to a device's Firebase installation id (`fid`; FCM's
+ * registration tokens are deprecated). Each is data only, `{"t":"sync"}`: no topic, title or ciphertext.
  * Its Android priority is `HIGH` or `NORMAL` ([WakeUp.high]), its `ttl` the message's remaining lifetime, and its `collapse_key` the
  * same for every wake-up, so the ones a phone hasn't had yet collapse into one. A collapse key is per device, and each device belongs
  * to one account, so that is one per account without telling Google which devices share an account.
  *
- * A `401` gets a new access token and one more try. `404` and `UNREGISTERED` mean the token is gone; so do `INVALID_ARGUMENT` (the
- * message is always the same, so it's the token that's wrong) and `SENDER_ID_MISMATCH` (a token of another Firebase project). `429`
+ * A `401` gets a new access token and one more try. `404` and `UNREGISTERED` mean the installation is gone; so do `INVALID_ARGUMENT`
+ * (the message is always the same, so it's the id that's wrong) and `SENDER_ID_MISMATCH` (an id of another Firebase project). `429`
  * and `5xx` are retried with the `Retry-After` FCM gives.
  */
 class FcmSender(private val projectId: String, private val auth: GoogleAuth, private val http: HttpClient) : PushSender {
@@ -97,7 +98,7 @@ class FcmSender(private val projectId: String, private val auth: GoogleAuth, pri
         /** The JSON body that sends [wakeUp] to [pushToken]. */
         fun message(pushToken: String, wakeUp: WakeUp): String = buildJsonObject {
             putJsonObject("message") {
-                put("token", pushToken)
+                put("fid", pushToken)
                 putJsonObject("data") { put(WAKE_DATA_KEY, WAKE_DATA_VALUE) }
                 putJsonObject("android") {
                     put("collapse_key", COLLAPSE_KEY)

@@ -87,7 +87,7 @@ class FcmSenderTest {
         val (first, second) = google.sends
         assertEquals("https://fcm.googleapis.com/v1/projects/acme-push/messages:send", first.url)
         assertEquals("Bearer token-1", first.authorization)
-        val expected = """{"message":{"token":"push-1","data":{"t":"sync"},"android":{"collapse_key":"sync","priority":"HIGH","ttl":"3600s"}}}"""
+        val expected = """{"message":{"fid":"push-1","data":{"t":"sync"},"android":{"collapse_key":"sync","priority":"HIGH","ttl":"3600s"}}}"""
         assertEquals(Json.parseToJsonElement(expected), Json.parseToJsonElement(first.body))
         assertEquals(Json.parseToJsonElement(expected.replace("HIGH", "NORMAL")), Json.parseToJsonElement(second.body))
         assertEquals(1, google.tokensIssued)

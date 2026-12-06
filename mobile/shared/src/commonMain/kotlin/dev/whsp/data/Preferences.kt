@@ -20,7 +20,11 @@ interface Preferences {
     /** This install's device id (docs/PROTOCOL.md §4, Devices), made once and kept. */
     var deviceId: String?
 
-    /** The account and muted topics this device was last registered for, and when; cleared when the session ends. */
+    /**
+     * The account and muted topics this device was last registered for, the push address it gave (FCM's installation id: an
+     * address, not a secret), and when; cleared when the session ends.
+     */
     var pushRegisteredFor: String?
+    var pushAddress: String?
     var pushRegisteredAtMs: Long
 }

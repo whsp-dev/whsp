@@ -31,6 +31,10 @@ class SharedPreferencesStore(context: Context) : Preferences {
         get() = prefs.getString(PUSH_REGISTERED_FOR, null)
         set(value) = prefs.edit().apply { if (value == null) remove(PUSH_REGISTERED_FOR) else putString(PUSH_REGISTERED_FOR, value) }.apply()
 
+    override var pushAddress: String?
+        get() = prefs.getString(PUSH_ADDRESS, null)
+        set(value) = prefs.edit().apply { if (value == null) remove(PUSH_ADDRESS) else putString(PUSH_ADDRESS, value) }.apply()
+
     override var pushRegisteredAtMs: Long
         get() = prefs.getLong(PUSH_REGISTERED_AT_MS, 0)
         set(value) = prefs.edit().putLong(PUSH_REGISTERED_AT_MS, value).apply()
@@ -44,5 +48,6 @@ class SharedPreferencesStore(context: Context) : Preferences {
         const val DEVICE_ID = "device_id"
         const val PUSH_REGISTERED_FOR = "push_registered_for"
         const val PUSH_REGISTERED_AT_MS = "push_registered_at_ms"
+        const val PUSH_ADDRESS = "push_address"
     }
 }
