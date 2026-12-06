@@ -71,6 +71,11 @@
 	* {
 		@apply border-border outline-ring/50;
 	}
+	/* Room for the scrollbar on every page, scrolling or not: where scrollbars take space, a short page would otherwise be wider and
+	the header would shift as you move between pages. */
+	html {
+		scrollbar-gutter: stable;
+	}
 	body {
 		@apply bg-background font-mono text-foreground antialiased;
 	}

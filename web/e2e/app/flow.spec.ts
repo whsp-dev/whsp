@@ -184,9 +184,10 @@ test('a topic is renamed shows its secret key on request and is deleted after co
 	await reveal.click();
 	await expect(pager.getByTestId('secret-key')).toHaveText(/^whsp_sec_/);
 	// The keys and the snippet wrap or scroll inside the card: the page itself never scrolls sideways, on a phone least of all.
-	expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-		0
-	);
+	// At most 0: the scrollbar's reserved gutter can make the page narrower than the window, never wider.
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+	).toBeLessThanOrEqual(0);
 	await pager.getByRole('button', { name: 'Hide secret key' }).click();
 	await expect(pager.getByTestId('secret-key')).toHaveCount(0);
 
