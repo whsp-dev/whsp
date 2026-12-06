@@ -1,0 +1,3 @@
+/* Komunikat wyświetlany przez system dla powiadomienia push, gdy Notification Service Extension nie może podstawić wiadomości:
+   loc-key powiadomienia push (docs/PROTOCOL.md §4, Push), którego system szuka w pakiecie aplikacji. */
+"push_placeholder" = "Nowa wiadomość";

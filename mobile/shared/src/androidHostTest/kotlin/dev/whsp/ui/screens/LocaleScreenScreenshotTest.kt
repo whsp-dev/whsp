@@ -35,18 +35,19 @@ private val spotScreens: Map<String, @Composable () -> Unit> = mapOf(
 )
 
 private val commonScreens = listOf("recovery-key", "inbox-search", "settings", "about")
-private val dutchScreens = listOf("sign-in", "recovery-key", "inbox", "inbox-search", "settings", "about")
+private val fullScreens = listOf("sign-in", "recovery-key", "inbox", "inbox-search", "settings", "about")
 
 private val localeCases: List<Pair<String, List<String>>> = listOf(
-    "nl" to dutchScreens,
+    "nl" to fullScreens,
     "fr" to commonScreens,
     "es" to commonScreens,
     "pt" to commonScreens,
     "it" to commonScreens,
+    "pl" to fullScreens,
 )
 
 /**
- * Pins spot screens across Wave 4A locales in both themes at 360 dp against src/androidHostTest/screenshots/screens-<loc>,
+ * Pins spot screens across Wave 4A/4B locales in both themes at 360 dp against src/androidHostTest/screenshots/screens-<loc>,
  * catching clipped labels and awkward wraps early.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)

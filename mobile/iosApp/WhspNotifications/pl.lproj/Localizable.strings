@@ -1,0 +1,2 @@
+/* Treść powiadomienia dla wiadomości, która wygasła przed dotarciem powiadomienia push, pod nazwą jej tematu. */
+"push_expired" = "Wiadomość dotarła już po wygaśnięciu.";
