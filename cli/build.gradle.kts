@@ -3,6 +3,20 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
 }
 
+// The version 'whsp --version' prints: whsp.version in gradle.properties, the Android app's too (docs/MOBILE.md, R-A3), written
+// to build/generated/version as the constant VERSION.
+val generateVersion by tasks.registering {
+    val version = providers.gradleProperty("whsp.version")
+    val out = layout.buildDirectory.dir("generated/version")
+    inputs.property("version", version)
+    outputs.dir(out)
+    doLast {
+        val file = out.get().file("dev/whsp/cli/Version.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText("package dev.whsp.cli\n\n/** whsp's version, from gradle.properties. */\nconst val VERSION = \"${version.get()}\"\n")
+    }
+}
+
 kotlin {
     listOf(macosArm64(), linuxX64(), linuxArm64()).forEach { target ->
         target.binaries {
@@ -23,6 +37,9 @@ kotlin {
     sourceSets {
         // Every call to the server is the shared client's (docs/MOBILE.md, decision 11), on each platform's engine. `whsp bridge`
         // listens with Ktor's CIO server, as whsp-server does.
+        nativeMain {
+            kotlin.srcDir(generateVersion)
+        }
         nativeMain.dependencies {
             implementation(project(":core"))
             implementation(project(":client"))

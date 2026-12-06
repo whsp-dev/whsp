@@ -31,6 +31,16 @@ class CliTest {
     }
 
     @Test
+    fun `version prints the version from gradle properties and exits zero`() = runTest {
+        for (args in listOf(arrayOf("--version"), arrayOf("version"))) {
+            val run = runCli(offline, *args)
+            assertEquals(ExitCode.OK, run.code, args.joinToString(" "))
+            assertEquals(listOf("whsp $VERSION"), run.out)
+        }
+        assertTrue(Regex("""\d+\.\d+\.\d+""").matches(VERSION), VERSION)
+    }
+
+    @Test
     fun `an unknown command or option exits two with a pointer to help`() = runTest {
         val command = runCli(offline, "publish")
         assertEquals(ExitCode.USAGE, command.code)

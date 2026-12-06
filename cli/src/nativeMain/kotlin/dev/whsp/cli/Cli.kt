@@ -115,6 +115,7 @@ class Cli(
             when {
                 command == null -> usage(Help.MAIN)
                 command in setOf("-h", "--help", "help") -> help(Help.of(rest.firstOrNull()) ?: Help.MAIN)
+                command in setOf("--version", "version") -> help("whsp $VERSION")
                 wantsHelp -> help(Help.of(command) ?: Help.MAIN)
                 else -> commands[command]?.invoke(rest) ?: throw UsageException("unknown command '$command'")
             }

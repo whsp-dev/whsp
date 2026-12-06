@@ -118,7 +118,7 @@ The target, decided 2026-12-06:
   (`deploy/`); its Turnstile check, which also goes through the curl engine, has passed there. The linuxArm64 CLI has run in the
   bridge's image (Debian 13): `whsp bridge` sealed and published to whsp.dev over curl's TLS. Not yet: `sub`, `login`, linuxX64.
 - [ ] **R7** First release through Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't
-  packaged anywhere: self-hosters build it). Needs a version the binary reports (`whsp --version`), the GitHub repo, and
+  packaged anywhere: self-hosters build it). The binary reports its version (`whsp --version`); needs the GitHub repo, and
   `scripts/dist.sh <version>` attached to release `v<version>`; then the formula's `url` and `sha256`. The formula already
   installs `LICENSE` and `THIRD-PARTY-LICENCES.txt` (the archive has them beside `bin/`). Linux joins after R1.
   A desktop app, if there is one, is the cask `whsp-app`, not `whsp`.

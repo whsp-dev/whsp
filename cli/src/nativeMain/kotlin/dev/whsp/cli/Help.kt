@@ -41,7 +41,7 @@ object Help {
         which seals for it:
           whsp bridge                         Take ntfy-style notifications on a local port and seal them here
 
-        Run 'whsp <command> --help' for a command's options.
+        Run 'whsp <command> --help' for a command's options, and 'whsp --version' for the version.
 
         Environment:
           WHSP_SERVER    The server to sign in to, and the one a key is used on (default https://whsp.dev); --server overrides it
