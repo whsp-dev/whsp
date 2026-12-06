@@ -1,29 +1,36 @@
 import type { NumberedMessage } from '$lib/api/client';
 import {
 	floorFor,
+	hasExpired,
 	lowerFloor,
 	MemoryCache,
 	type CachedPage,
 	type CacheFilter,
 	type CacheWrite,
+	type Expiry,
 	type MessageCache
 } from './cache';
 
 // The cache in IndexedDB, through the browser's own API: two stores, nothing that opens anything. `messages` holds each message as
-// the server sent it, by id, with an index on `seq` (the order the lists page in) and one on topic then `seq` (a topic's list);
-// `meta` holds one record: whose cache it is, the cursor, and how far down each list is complete. One account at a time: opening
-// another account's drops what was there, and signing out deletes the database.
+// the server sent it, by id, with an index on `seq` (the order the lists page in), one on topic then `seq` (a topic's list) and one
+// on `expires_at_ms` (what falls due next; a message without one isn't in it); `meta` holds one record: whose cache it is, the
+// cursor, how far down each list is complete, and the server clock's offset. One account at a time: opening another account's
+// drops what was there, and signing out deletes the database.
 
 export const CACHE_DATABASE = 'whsp-cache';
-const VERSION = 1;
+/** 1: messages and meta; 2: the expiry index. */
+const VERSION = 2;
 const MESSAGES = 'messages';
 const META = 'meta';
 const META_KEY = 'state';
+const EXPIRES = 'expires';
 
 interface Meta {
 	account_id: string;
 	cursor: number | null;
 	floors: Record<string, number>;
+	/** Absent until an answer from the server measured it. */
+	clock_offset_ms?: number;
 }
 
 function done<T>(request: IDBRequest<T>): Promise<T> {
@@ -43,12 +50,16 @@ function committed(tx: IDBTransaction): Promise<void> {
 
 function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
 	const request = factory.open(CACHE_DATABASE, VERSION);
-	request.onupgradeneeded = () => {
+	request.onupgradeneeded = (event) => {
 		const db = request.result;
-		const messages = db.createObjectStore(MESSAGES, { keyPath: 'id' });
-		messages.createIndex('seq', 'seq', { unique: true });
-		messages.createIndex('topic_seq', ['topic_id', 'seq'], { unique: true });
-		db.createObjectStore(META);
+		if (event.oldVersion < 1) {
+			const messages = db.createObjectStore(MESSAGES, { keyPath: 'id' });
+			messages.createIndex('seq', 'seq', { unique: true });
+			messages.createIndex('topic_seq', ['topic_id', 'seq'], { unique: true });
+			db.createObjectStore(META);
+		}
+		// Messages kept before it have no `expires_at_ms`: they stay out of the index and go when the server says so.
+		if (event.oldVersion < 2) request.transaction?.objectStore(MESSAGES).createIndex(EXPIRES, 'expires_at_ms');
 	};
 	return done(request).then((db) => {
 		// Another tab signing out deletes the database: let go of it rather than block that.
@@ -68,13 +79,14 @@ function isMessage(value: unknown): value is NumberedMessage {
 		typeof m.seq === 'number' &&
 		typeof m.priority === 'number' &&
 		typeof m.created_at_ms === 'number' &&
-		typeof m.version === 'number'
+		typeof m.version === 'number' &&
+		(m.expires_at_ms === undefined || typeof m.expires_at_ms === 'number')
 	);
 }
 
 /** Only the fields the server sent: nothing of this app's is written next to them. */
 function stored(m: NumberedMessage): NumberedMessage {
-	return {
+	const kept: NumberedMessage = {
 		id: m.id,
 		topic_id: m.topic_id,
 		version: m.version,
@@ -83,6 +95,8 @@ function stored(m: NumberedMessage): NumberedMessage {
 		priority: m.priority,
 		seq: m.seq
 	};
+	if (m.expires_at_ms !== undefined) kept.expires_at_ms = m.expires_at_ms;
+	return kept;
 }
 
 export class IdbCache implements MessageCache {
@@ -127,20 +141,21 @@ export class IdbCache implements MessageCache {
 				for (const key of keys) messages.delete(key);
 			}
 		}
-		if (write.cursor !== undefined || write.floor !== undefined) {
+		if (write.cursor !== undefined || write.floor !== undefined || write.clockOffsetMs !== undefined) {
 			const store = tx.objectStore(META);
 			const meta = ((await done(store.get(META_KEY))) as Meta | undefined) ?? this.#fresh();
 			const next: Meta = {
-				account_id: meta.account_id,
+				...meta,
 				cursor: write.cursor ?? meta.cursor,
 				floors: write.floor === undefined ? meta.floors : lowerFloor(meta.floors, write.floor.filter, write.floor.seq)
 			};
+			if (write.clockOffsetMs !== undefined) next.clock_offset_ms = write.clockOffsetMs;
 			store.put(next, META_KEY);
 		}
 		await committed(tx);
 	}
 
-	async page(filter: CacheFilter, before: number | null, limit: number): Promise<CachedPage> {
+	async page(filter: CacheFilter, before: number | null, limit: number, now = -Infinity): Promise<CachedPage> {
 		const db = await this.#db();
 		const tx = db.transaction([MESSAGES, META], 'readonly');
 		const meta = (await done(tx.objectStore(META).get(META_KEY))) as Meta | undefined;
@@ -165,7 +180,7 @@ export class IdbCache implements MessageCache {
 					return;
 				}
 				const value: unknown = cursor.value;
-				if (isMessage(value) && value.priority >= filter.minPriority) found.push(value);
+				if (isMessage(value) && value.priority >= filter.minPriority && !hasExpired(value, now)) found.push(value);
 				if (found.length >= limit) resolve();
 				else cursor.continue();
 			};
@@ -178,6 +193,28 @@ export class IdbCache implements MessageCache {
 		const store = db.transaction(MESSAGES, 'readonly').objectStore(MESSAGES);
 		const found = await Promise.all(ids.map((id) => done(store.get(id) as IDBRequest<unknown>)));
 		return found.filter(isMessage);
+	}
+
+	async expire(now: number, deleteBy: number | null): Promise<Expiry> {
+		const db = await this.#db();
+		const tx = db.transaction(MESSAGES, 'readwrite');
+		const messages = tx.objectStore(MESSAGES);
+		const index = messages.index(EXPIRES);
+		// Ids only: a message's ciphertext can be 64 KB, and a day's worth of hidden ones is read on every check.
+		const ids = (keys: IDBValidKey[]) => keys.filter((key) => typeof key === 'string');
+		const due = ids(await done(index.getAllKeys(IDBKeyRange.upperBound(now))));
+		if (deleteBy !== null)
+			for (const id of ids(await done(index.getAllKeys(IDBKeyRange.upperBound(deleteBy))))) messages.delete(id);
+		const after = await done(index.openKeyCursor(IDBKeyRange.lowerBound(now, true)));
+		const next = typeof after?.key === 'number' ? after.key : null;
+		await committed(tx);
+		return { due, next };
+	}
+
+	async clockOffset(): Promise<number | null> {
+		const db = await this.#db();
+		const meta = (await done(db.transaction(META, 'readonly').objectStore(META).get(META_KEY))) as Meta | undefined;
+		return meta?.clock_offset_ms ?? null;
 	}
 
 	async clear(): Promise<void> {
@@ -247,8 +284,16 @@ class FallbackCache implements MessageCache {
 		return this.#cache.write(write);
 	}
 
-	page(filter: CacheFilter, before: number | null, limit: number): Promise<CachedPage> {
-		return this.#cache.page(filter, before, limit);
+	page(filter: CacheFilter, before: number | null, limit: number, now?: number): Promise<CachedPage> {
+		return this.#cache.page(filter, before, limit, now);
+	}
+
+	expire(now: number, deleteBy: number | null): Promise<Expiry> {
+		return this.#cache.expire(now, deleteBy);
+	}
+
+	clockOffset(): Promise<number | null> {
+		return this.#cache.clockOffset();
 	}
 
 	get(ids: readonly string[]): Promise<NumberedMessage[]> {

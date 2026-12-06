@@ -5,6 +5,7 @@ import { decodeBase64Url } from '$lib/crypto/base64url';
 import { storedTopicKey } from '$lib/crypto';
 import { m } from '$lib/paraglide/messages';
 import { deleteKeys, loadKeys, saveKeys, type PushTopic } from './pushKeys';
+import { closeExpiredNotes } from './pushNotification';
 import type { BrowserSubscription, Session } from './session.svelte';
 
 // Notifications in this browser while no tab of the app is open (docs/PROTOCOL.md §4, Devices and Push). Turning them on asks the
@@ -150,6 +151,13 @@ export class WebPush {
 		if (!supported()) return;
 		await this.#forgetHere();
 		this.status = Notification.permission === 'denied' ? 'blocked' : 'off';
+	}
+
+	/** Closes this browser's notifications whose message expired by [now] (the server's time): the inbox has dropped them. */
+	async closeExpired(now: number): Promise<void> {
+		if (!supported()) return;
+		const registration = await navigator.serviceWorker.getRegistration(resolve('/'));
+		if (registration !== undefined) await closeExpiredNotes(registration, now);
 	}
 
 	async #forgetHere(): Promise<void> {

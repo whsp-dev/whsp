@@ -1,7 +1,16 @@
 /* eslint-disable svelte/prefer-svelte-reactivity -- The inbox works on plain maps and sets of its own and hands the page fresh
    immutable copies through $state.raw, once per change: reactive collections would track every one of thousands of entries. */
 import { ApiError, type HistoryPage, type HistoryQuery, type NumberedMessage } from '$lib/api/client';
-import { EVERYTHING, type CacheFilter, type CacheWrite, type Change, type MessageCache } from './cache';
+import { ServerClock } from '$lib/api/serverClock';
+import {
+	EVERYTHING,
+	hasExpired,
+	type CacheFilter,
+	type CacheWrite,
+	type Change,
+	type Expiry,
+	type MessageCache
+} from './cache';
 import { backoffMs, followFrame, Heartbeat, parseLiveEvent, pingFrame, type Connect, type LiveSocket } from './live';
 
 // The account's messages as ciphertext: what the relay holds, kept in the browser's cache and current over one account connection
@@ -12,7 +21,11 @@ import { backoffMs, followFrame, Heartbeat, parseLiveEvent, pingFrame, type Conn
 // to carry on from, so the whole history is never fetched up front. Then the connection subscribes with `since`: the relay replays
 // what changed since (new messages, removals, topics gone), each change is written to the cache with the cursor, and from `synced`
 // on it streams changes as they happen. A dropped connection resumes from the cursor; one the relay can no longer serve
-// (`cursor_expired`) drops the cache and starts over. The relay is the authority on what exists: a message goes when it says so.
+// (`cursor_expired`) drops the cache and starts over. The relay is the authority on what exists (a message goes when it says so),
+// with one exception that holds offline too: a message's time to live (docs/PROTOCOL.md §3, Sync, Expiry on the client). When its
+// `expires_at_ms` passes by the server's clock it leaves every list, count and badge, as if the relay had removed it; the cache
+// deletes it once the relay's `removed` comes or, while not connected, a day later, so a clock set wrong can't destroy what the
+// relay still holds. A timer wakes for the next one due, not on a fixed poll.
 
 /**
  * `idle` before [Inbox.start]; `connecting` on the way to the first connection; `live` while connected; `reconnecting` while waiting
@@ -38,6 +51,15 @@ export interface InboxPage {
 /** How many messages a page holds, from the cache or the server. */
 export const PAGE_SIZE = 50;
 
+/** How long an expired message stays in the cache, hidden, unless the relay's `removed` comes first. */
+export const EXPIRY_GRACE_MS = 24 * 60 * 60 * 1000;
+
+/** How far the measured clock offset moves before it's written again: each answer's differs by a few milliseconds. */
+const OFFSET_SAVE_STEP_MS = 1000;
+
+/** The longest a browser timer waits (about 24.8 days); a later expiry is checked again then. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
 export interface InboxOptions {
 	connect: Connect;
 	/** Reads a page of history from the server (`GET /v1/account/messages`). */
@@ -47,6 +69,8 @@ export interface InboxOptions {
 	schedule?: (run: () => void, ms: number) => () => void;
 	/** The time in milliseconds, for the heartbeat. */
 	now?: () => number;
+	/** The server's time, to judge expiry by; the device's own clock unless given. */
+	clock?: ServerClock;
 	random?: () => number;
 	/** The relay refused the token: the session has ended (revoked, or the account recovered elsewhere). */
 	onSessionEnded?: () => void;
@@ -86,6 +110,7 @@ export class Inbox {
 	readonly #cache: MessageCache;
 	readonly #schedule: (run: () => void, ms: number) => () => void;
 	readonly #now: () => number;
+	readonly #clock: ServerClock;
 	readonly #random: () => number;
 	readonly #onSessionEnded: () => void;
 
@@ -113,6 +138,12 @@ export class Inbox {
 	#draining = false;
 	/** Every cache write, one after another, so a history page and a removal never cross. */
 	#writes: Promise<void> = Promise.resolve();
+	/** Which start is current, for work that outlives a connection (the expiry timer); only [stop] moves it on. */
+	#started = 0;
+	/** When the expiry timer fires, and how to cancel it; null with no timer. */
+	#expiry: { at: number; cancel: () => void } | null = null;
+	/** The clock offset last written to the cache. */
+	#savedOffset: number | null = null;
 
 	constructor(options: InboxOptions) {
 		this.#connect = options.connect;
@@ -120,6 +151,7 @@ export class Inbox {
 		this.#cache = options.cache;
 		this.#schedule = options.schedule ?? defaultSchedule;
 		this.#now = options.now ?? Date.now;
+		this.#clock = options.clock ?? new ServerClock();
 		this.#random = options.random ?? Math.random;
 		this.#onSessionEnded = options.onSessionEnded ?? (() => undefined);
 	}
@@ -148,10 +180,12 @@ export class Inbox {
 	/** Disconnects and forgets what's on screen, keeping the cache: locking. */
 	stop(): void {
 		this.#generation++;
+		this.#started++;
 		this.#cancelRetry?.();
 		this.#cancelRetry = null;
 		this.#heartbeat?.stop();
 		this.#heartbeat = null;
+		this.#disarm();
 		this.#socket?.close();
 		this.#socket = null;
 		this.#token = null;
@@ -197,6 +231,8 @@ export class Inbox {
 	wake(): void {
 		if (this.status === 'live') this.#heartbeat?.wake();
 		else this.retryNow();
+		// A timer can sleep with the computer: what fell due meanwhile goes now.
+		if (this.ready) void this.#expireDue(this.#started);
 	}
 
 	/**
@@ -227,8 +263,9 @@ export class Inbox {
 		return this.#gone.has(id) || (left !== undefined && seq < left);
 	}
 
+	/** Gone from the relay, or expired by its clock. */
 	#isGone(m: NumberedMessage): boolean {
-		return this.isGone(m.id, m.topic_id, m.seq);
+		return this.isGone(m.id, m.topic_id, m.seq) || hasExpired(m, this.#clock.now());
 	}
 
 	/**
@@ -239,7 +276,7 @@ export class Inbox {
 		const token = this.#token;
 		if (token === null) throw new ApiError(401, 'invalid_token', 'Not signed in');
 		// One more than a page says whether there's anything after it.
-		const cached = await this.#cache.page(filter, before, PAGE_SIZE + 1);
+		const cached = await this.#cache.page(filter, before, PAGE_SIZE + 1, this.#clock.now());
 		if (cached.messages.length > PAGE_SIZE) return { messages: cached.messages.slice(0, PAGE_SIZE), more: true };
 		if (cached.floor === 0) return { messages: cached.messages, more: false };
 		// A whole page cached: the server is asked for what's below it only when the reader gets there.
@@ -268,6 +305,7 @@ export class Inbox {
 			floor: joins ? { filter, seq: page.more && last !== undefined ? last.seq : 0 } : undefined
 		}));
 		const messages = [...cached.messages, ...page.messages].filter((m) => !this.#isGone(m));
+		this.#arm(messages);
 		return { messages, more: page.more };
 	}
 
@@ -293,6 +331,8 @@ export class Inbox {
 		if (token === null || account === null) return;
 		try {
 			let cursor = await this.#cache.open(account);
+			this.#clock.restore(await this.#cache.clockOffset());
+			this.#savedOffset = null;
 			if (cursor === null) {
 				const page = await this.#history(token, { ...EVERYTHING, before: null, limit: PAGE_SIZE });
 				if (!current()) return;
@@ -304,6 +344,9 @@ export class Inbox {
 				}));
 				cursor = page.cursor;
 			}
+			if (!current()) return;
+			// What expired while the app was closed goes before anything is shown.
+			await this.#expireDue(this.#started);
 			if (!current()) return;
 			this.#cursor = cursor;
 			this.ready = true;
@@ -442,6 +485,7 @@ export class Inbox {
 			}
 		}
 		const kept = added.filter((m) => !this.#isGone(m));
+		this.#arm(kept);
 		const writing = cursor;
 		await this.#write(() => (writing === null ? { changes } : { changes, cursor: writing }));
 		if (!current()) return;
@@ -474,12 +518,82 @@ export class Inbox {
 	#write(build: () => CacheWrite | 'clear'): Promise<void> {
 		const next = this.#writes.then(async () => {
 			const write = build();
-			if (write === 'clear') await this.#cache.clear();
-			else await this.#cache.write(write);
+			if (write === 'clear') {
+				await this.#cache.clear();
+				this.#savedOffset = null;
+				return;
+			}
+			const offset = this.#clock.measured ? this.#clock.offsetMs : null;
+			const saved = this.#savedOffset;
+			if (offset === null || (saved !== null && Math.abs(offset - saved) < OFFSET_SAVE_STEP_MS)) {
+				await this.#cache.write(write);
+				return;
+			}
+			await this.#cache.write({ ...write, clockOffsetMs: offset });
+			this.#savedOffset = offset;
 		});
 		// One failed write (storage full, say) doesn't stop the ones after it; what it would have kept is fetched again.
 		this.#writes = next.catch(() => undefined);
 		return next;
+	}
+
+	/**
+	 * Hides what has expired by the server's clock (told as a removal, so every list, count and badge drops it), deletes what
+	 * expired over [EXPIRY_GRACE_MS] ago, and sets the timer for the next one due. Connected, it deletes nothing: the relay's
+	 * `removed` is on its way, and the clock's offset, measured only on HTTP answers, may be stale after the device's clock jumped.
+	 */
+	async #expireDue(started: number): Promise<void> {
+		this.#disarm();
+		const now = this.#clock.now();
+		const deleteBy = this.status === 'live' ? null : now - EXPIRY_GRACE_MS;
+		const run = this.#writes.then(() => this.#cache.expire(now, deleteBy));
+		this.#writes = run.then(
+			() => undefined,
+			() => undefined
+		);
+		let expiry: Expiry;
+		try {
+			expiry = await run;
+		} catch {
+			// The cache couldn't be read (storage gone): what expired still leaves the screen when the relay removes it.
+			return;
+		}
+		if (started !== this.#started) return;
+		const { due, next } = expiry;
+		const fresh = due.filter((id) => !this.#gone.has(id));
+		if (fresh.length > 0) {
+			const ids = new Set(fresh);
+			for (const id of ids) this.#gone.add(id);
+			this.#dropUnseen(ids, new Map());
+			this.#tell({ type: 'removed', ids, topics: new Map() });
+		}
+		if (next !== null) this.#armAt(next);
+	}
+
+	/** Makes sure the timer wakes by the earliest expiry of [messages]. */
+	#arm(messages: readonly NumberedMessage[]): void {
+		if (this.#token === null) return;
+		for (const m of messages) if (m.expires_at_ms !== undefined) this.#armAt(m.expires_at_ms);
+	}
+
+	#armAt(at: number): void {
+		if (this.#expiry !== null && this.#expiry.at <= at) return;
+		this.#expiry?.cancel();
+		const started = this.#started;
+		// A moment after it's due, so the message has expired by then whichever way the clock rounds.
+		const wait = Math.min(Math.max(0, at - this.#clock.now()) + 1, MAX_TIMER_MS);
+		this.#expiry = {
+			at,
+			cancel: this.#schedule(() => {
+				this.#expiry = null;
+				void this.#expireDue(started);
+			}, wait)
+		};
+	}
+
+	#disarm(): void {
+		this.#expiry?.cancel();
+		this.#expiry = null;
 	}
 
 	#tell(event: InboxEvent): void {

@@ -1,7 +1,9 @@
 import type { NumberedMessage } from '$lib/api/client';
 
 // What the browser keeps between visits: the account's messages exactly as the server sent them (ciphertext, never opened here),
-// the cursor of the last change applied (docs/PROTOCOL.md §3, Sync), and how far down each list is known to be complete. No key,
+// the cursor of the last change applied (docs/PROTOCOL.md §3, Sync), how far down each list is known to be complete, and how far
+// this device's clock is off the server's (`serverClock.ts`). A message whose `expires_at_ms` has passed is skipped by every read,
+// and deleted by [MessageCache.expire] once the inbox is sure the server no longer holds it. No key,
 // token or plaintext is ever written: without the password, what's stored opens nothing (docs/ARCHITECTURE.md, Security model).
 // The browser's copy is IndexedDB (`idbCache.ts`); this file has the shapes and an in-memory copy for tests and for a browser that
 // refuses storage.
@@ -30,6 +32,15 @@ export interface CacheWrite {
 	readonly cursor?: number;
 	/** Every message matching [filter] numbered [seq] and up is now held: a history page reached down to it. */
 	readonly floor?: { readonly filter: CacheFilter; readonly seq: number };
+	/** How far the server's clock is ahead of this device's, to judge expiry by after a reload. */
+	readonly clockOffsetMs?: number;
+}
+
+/** What [MessageCache.expire] found: the ids of every message due, deleted or kept for now, and when the next one falls due. */
+export interface Expiry {
+	readonly due: readonly string[];
+	/** The earliest `expires_at_ms` after the time asked about; null when no message held has one. */
+	readonly next: number | null;
 }
 
 /** Cached messages, newest first, and the lowest `seq` they're complete down to: below [floor], ask the server. */
@@ -43,10 +54,20 @@ export interface MessageCache {
 	/** Opens [accountId]'s cache and gives its cursor; null when nothing is cached. Another account's cache is dropped first. */
 	open(accountId: string): Promise<number | null>;
 	write(write: CacheWrite): Promise<void>;
-	/** Up to [limit] messages matching [filter] numbered below [before] (the newest when null), newest first. */
-	page(filter: CacheFilter, before: number | null, limit: number): Promise<CachedPage>;
+	/**
+	 * Up to [limit] messages matching [filter] numbered below [before] (the newest when null), newest first, leaving out any that
+	 * expired by [now] (the server's time; none are left out without it).
+	 */
+	page(filter: CacheFilter, before: number | null, limit: number, now?: number): Promise<CachedPage>;
 	/** The messages with these ids that are still held, in no particular order. */
 	get(ids: readonly string[]): Promise<NumberedMessage[]>;
+	/**
+	 * The messages that expired by [now], deleting those that expired by [deleteBy] too (none when null), and when the next one
+	 * expires. Reads only the expiry index's keys, never the messages themselves.
+	 */
+	expire(now: number, deleteBy: number | null): Promise<Expiry>;
+	/** The clock offset last written; null when none was. */
+	clockOffset(): Promise<number | null>;
 	/** Drops everything cached and the cursor: a cursor the server can't serve. */
 	clear(): Promise<void>;
 	/** Drops everything and the storage itself: signing out. */
@@ -56,6 +77,11 @@ export interface MessageCache {
 /** The key a filter's floor is kept under. */
 export function filterKey(filter: CacheFilter): string {
 	return `${filter.topic ?? '*'}:${String(filter.minPriority)}`;
+}
+
+/** Whether [message] expired by [now]; one without `expires_at_ms` goes only when the server says so. */
+export function hasExpired(message: { readonly expires_at_ms?: number }, now: number): boolean {
+	return message.expires_at_ms !== undefined && message.expires_at_ms <= now;
 }
 
 export function matchesFilter(message: NumberedMessage, filter: CacheFilter): boolean {
@@ -86,6 +112,7 @@ export class MemoryCache implements MessageCache {
 	#account: string | null = null;
 	#cursor: number | null = null;
 	#floors: Record<string, number> = {};
+	#clockOffset: number | null = null;
 	#messages = new Map<string, NumberedMessage>();
 
 	open(accountId: string): Promise<number | null> {
@@ -105,14 +132,17 @@ export class MemoryCache implements MessageCache {
 		}
 		if (write.cursor !== undefined) this.#cursor = write.cursor;
 		if (write.floor !== undefined) this.#floors = lowerFloor(this.#floors, write.floor.filter, write.floor.seq);
+		if (write.clockOffsetMs !== undefined) this.#clockOffset = write.clockOffsetMs;
 		return Promise.resolve();
 	}
 
-	page(filter: CacheFilter, before: number | null, limit: number): Promise<CachedPage> {
+	page(filter: CacheFilter, before: number | null, limit: number, now = -Infinity): Promise<CachedPage> {
 		const floor = floorFor(this.#floors, filter);
 		if (floor === null) return Promise.resolve({ messages: [], floor });
 		const messages = [...this.#messages.values()]
-			.filter((m) => m.seq >= floor && (before === null || m.seq < before) && matchesFilter(m, filter))
+			.filter(
+				(m) => m.seq >= floor && (before === null || m.seq < before) && matchesFilter(m, filter) && !hasExpired(m, now)
+			)
 			.sort((a, b) => b.seq - a.seq)
 			.slice(0, limit);
 		return Promise.resolve({ messages, floor });
@@ -120,6 +150,25 @@ export class MemoryCache implements MessageCache {
 
 	get(ids: readonly string[]): Promise<NumberedMessage[]> {
 		return Promise.resolve(ids.flatMap((id) => this.#messages.get(id) ?? []));
+	}
+
+	expire(now: number, deleteBy: number | null): Promise<Expiry> {
+		const due: string[] = [];
+		let next: number | null = null;
+		for (const [id, m] of this.#messages) {
+			if (m.expires_at_ms === undefined) continue;
+			if (m.expires_at_ms <= now) {
+				due.push(id);
+				if (deleteBy !== null && m.expires_at_ms <= deleteBy) this.#messages.delete(id);
+			} else if (next === null || m.expires_at_ms < next) {
+				next = m.expires_at_ms;
+			}
+		}
+		return Promise.resolve({ due, next });
+	}
+
+	clockOffset(): Promise<number | null> {
+		return Promise.resolve(this.#clockOffset);
 	}
 
 	clear(): Promise<void> {
@@ -138,6 +187,7 @@ export class MemoryCache implements MessageCache {
 		this.#account = null;
 		this.#cursor = null;
 		this.#floors = {};
+		this.#clockOffset = null;
 		this.#messages = new Map();
 	}
 }

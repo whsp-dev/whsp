@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { generateTopicKeyPair, seal, storedTopicKey, type TopicKeyPair } from '$lib/crypto';
-import { notificationFor } from './pushNotification';
+import { noteExpired, notificationFor } from './pushNotification';
 import type { PushKeys } from './pushKeys';
 
 // What a web push shows (docs/PROTOCOL.md §4, Push), with the real WebCrypto: the message itself with this browser's kept keys,
@@ -86,5 +86,20 @@ describe('push notifications', () => {
 		for (const junk of [null, 'text', { topic_id: 7 }, []]) {
 			expect((await notificationFor(junk, keys)).title).toBe('whsp');
 		}
+	});
+
+	test('a notification showing a message carries its expiry and comes down once it has passed', async () => {
+		const alerts = await generateTopicKeyPair();
+		const data = (await push(alerts, 1)) as { message: Record<string, unknown> };
+		data.message.expires_at_ms = 9_000;
+		const shown = await notificationFor(data, await keep('a1', ['alerts', alerts]));
+		expect(shown.options.data).toEqual({ url: '/app', expiresAtMs: 9_000 });
+		expect(noteExpired(shown.options.data, 8_999)).toBe(false);
+		expect(noteExpired(shown.options.data, 9_000)).toBe(true);
+		// One that shows no message, or from before the field, stays until dismissed.
+		const generic = await notificationFor(data, null);
+		expect(generic.options.data).toEqual({ url: '/app' });
+		expect(noteExpired(generic.options.data, Number.MAX_SAFE_INTEGER)).toBe(false);
+		expect(noteExpired(null, 1)).toBe(false);
 	});
 });

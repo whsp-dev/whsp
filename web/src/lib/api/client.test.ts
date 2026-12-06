@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { ApiClient, ApiError, type Fetch } from './client';
+import { ApiClient, ApiError, relayMessage, type Fetch } from './client';
+import { ServerClock } from './serverClock';
 
 function answering(status: number, body: unknown, headers: Record<string, string> = {}): Fetch {
 	return () =>
@@ -24,6 +25,24 @@ async function refusal(client: ApiClient): Promise<ApiError> {
 }
 
 describe('api client', () => {
+	test('a message keeps when it expires and one from an older server has no expiry', () => {
+		const sent = { id: 'm1', topic_id: 't', version: 1, ciphertext: 'c', created_at_ms: 5, priority: 3 };
+		expect(relayMessage({ ...sent, expires_at_ms: 9 })).toEqual({ ...sent, expires_at_ms: 9 });
+		expect(relayMessage(sent)).toStrictEqual(sent);
+		expect(() => relayMessage({ ...sent, expires_at_ms: 'soon' })).toThrow();
+	});
+
+	test('every answer tells the clock the server time and so does a refusal', async () => {
+		const device = { now: 1_800_000_000_000 };
+		const clock = new ServerClock(() => device.now);
+		const sent = 'Fri, 15 Jan 2027 10:00:00 GMT';
+		await new ApiClient(answering(200, { version: 1, allow_signup: true }, { date: sent }), '', clock).config();
+		expect(clock.now()).toBe(Date.parse(sent) + 500);
+		device.now += 60_000;
+		await refusal(new ApiClient(answering(503, { error: 'x', message: 'x' }, { date: sent }), '', clock));
+		expect(clock.now()).toBe(Date.parse(sent) + 500);
+	});
+
 	test('the config decodes with a missing site key as null', async () => {
 		const client = new ApiClient(answering(200, { version: 1, allow_signup: true }));
 		expect(await client.config()).toEqual({

@@ -17,6 +17,11 @@ function message(seq: number, topic = 'ta', priority = 3): NumberedMessage {
 	};
 }
 
+/** A message that expires at [expiresAtMs]. */
+function expiring(seq: number, expiresAtMs: number): NumberedMessage {
+	return { ...message(seq), expires_at_ms: expiresAtMs };
+}
+
 const seqs = (page: { messages: NumberedMessage[] }) => page.messages.map((m) => m.seq);
 
 export function cacheContract(make: () => Promise<MessageCache>): void {
@@ -131,6 +136,58 @@ export function cacheContract(make: () => Promise<MessageCache>): void {
 		await cache.write({ page: [message(1), message(2)], cursor: 2 });
 		const found = await cache.get(['m2', 'gone', 'm1']);
 		expect(found.map((m) => m.id).sort()).toEqual(['m1', 'm2']);
+	});
+
+	test('a page leaves out what expired by the time asked about and fills its limit from older ones', async () => {
+		const cache = await make();
+		await cache.open('a1');
+		await cache.write({
+			page: [expiring(5, 500), expiring(4, 100), message(3), expiring(2, 200), expiring(1, 900)],
+			cursor: 5,
+			floor: { filter: EVERYTHING, seq: 0 }
+		});
+		expect(seqs(await cache.page(EVERYTHING, null, 50))).toEqual([5, 4, 3, 2, 1]);
+		expect(seqs(await cache.page(EVERYTHING, null, 2, 200))).toEqual([5, 3]);
+		expect(seqs(await cache.page({ topic: 'ta', minPriority: 1 }, 5, 50, 500))).toEqual([3, 1]);
+		// Kept exactly as the server sent it, expiry and all.
+		expect(await cache.get(['m5'])).toEqual([expiring(5, 500)]);
+	});
+
+	test('expiring gives what is due and deletes only what expired by the margin', async () => {
+		const cache = await make();
+		await cache.open('a1');
+		await cache.write({
+			page: [expiring(4, 400), expiring(3, 300), message(2), expiring(1, 100)],
+			cursor: 4,
+			floor: { filter: EVERYTHING, seq: 0 }
+		});
+		const expiry = await cache.expire(300, 100);
+		expect([...expiry.due].sort()).toEqual(['m1', 'm3']);
+		expect(expiry.next).toBe(400);
+		// Due but not past the margin: still held, for a clock that turns out wrong.
+		expect((await cache.get(['m1', 'm2', 'm3', 'm4'])).map((m) => m.id).sort()).toEqual(['m2', 'm3', 'm4']);
+		// A message without an expiry never falls due.
+		// Without a margin (connected: the server's removal is on its way) nothing is deleted.
+		const connected = await cache.expire(10_000, null);
+		expect([...connected.due].sort()).toEqual(['m3', 'm4']);
+		expect(connected.next).toBeNull();
+		expect((await cache.get(['m2', 'm3', 'm4'])).map((m) => m.id).sort()).toEqual(['m2', 'm3', 'm4']);
+		const late = await cache.expire(10_000, 10_000);
+		expect([...late.due].sort()).toEqual(['m3', 'm4']);
+		expect(late.next).toBeNull();
+		expect((await cache.get(['m2', 'm3', 'm4'])).map((m) => m.id)).toEqual(['m2']);
+	});
+
+	test('the clock offset is kept with the cursor and goes with the account', async () => {
+		const cache = await make();
+		await cache.open('a1');
+		expect(await cache.clockOffset()).toBeNull();
+		await cache.write({ clockOffsetMs: -1_500 });
+		await cache.write({ cursor: 2 });
+		expect(await cache.open('a1')).toBe(2);
+		expect(await cache.clockOffset()).toBe(-1_500);
+		await cache.open('a2');
+		expect(await cache.clockOffset()).toBeNull();
 	});
 
 	test('clearing drops the messages and the cursor but keeps the account', async () => {

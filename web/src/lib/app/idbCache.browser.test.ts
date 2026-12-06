@@ -46,6 +46,48 @@ describe('indexeddb cache', () => {
 		}
 	});
 
+	test('a cache from before expiry keeps its messages and they go only when the server says so', async () => {
+		await new IdbCache(indexedDB).destroy();
+		// The first version's database, as an earlier visit left it.
+		const old = await new Promise<IDBDatabase>((resolve, reject) => {
+			const request = indexedDB.open(CACHE_DATABASE, 1);
+			request.onupgradeneeded = () => {
+				const messages = request.result.createObjectStore('messages', { keyPath: 'id' });
+				messages.createIndex('seq', 'seq', { unique: true });
+				messages.createIndex('topic_seq', ['topic_id', 'seq'], { unique: true });
+				const meta = request.result.createObjectStore('meta');
+				messages.put({ id: 'm1', topic_id: 't', version: 1, ciphertext: 'old', created_at_ms: 1, priority: 3, seq: 1 });
+				meta.put({ account_id: 'a1', cursor: 1, floors: { '*:1': 0 } }, 'state');
+			};
+			request.onsuccess = () => resolve(request.result);
+			request.onerror = () => reject(new Error('open failed'));
+		});
+		old.close();
+
+		const cache = new IdbCache(indexedDB);
+		expect(await cache.open('a1')).toBe(1);
+		await cache.write({
+			changes: [
+				{
+					type: 'message',
+					message: {
+						id: 'm2',
+						topic_id: 't',
+						version: 1,
+						ciphertext: 'new',
+						created_at_ms: 2,
+						priority: 3,
+						seq: 2,
+						expires_at_ms: 50
+					}
+				}
+			],
+			cursor: 2
+		});
+		expect(await cache.expire(100, 100)).toEqual({ due: ['m2'], next: null });
+		expect((await cache.page(EVERYTHING, null, 50, 100)).messages.map((m) => m.id)).toEqual(['m1']);
+	});
+
 	test('signing out in another tab deletes the database and this one carries on in a new one', async () => {
 		const cache = await fresh();
 		await cache.open('a1');

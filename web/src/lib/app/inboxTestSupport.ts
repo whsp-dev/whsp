@@ -1,4 +1,5 @@
 import { ApiError, type HistoryPage, type HistoryQuery, type NumberedMessage } from '$lib/api/client';
+import type { ServerClock } from '$lib/api/serverClock';
 import { seal, type NotificationInput, type TopicKeyPair } from '$lib/crypto';
 import { MemoryCache, type MessageCache } from './cache';
 import { Inbox } from './inbox.svelte';
@@ -52,7 +53,12 @@ export class FakeRelay {
 	}
 
 	/** Stores a message sealed for [keys], as a publish would: the next change. */
-	async publish(keys: TopicKeyPair, payload: NotificationInput, priority = 3): Promise<NumberedMessage> {
+	async publish(
+		keys: TopicKeyPair,
+		payload: NotificationInput,
+		priority = 3,
+		expiresAtMs?: number
+	): Promise<NumberedMessage> {
 		const seq = ++this.seq;
 		const message: NumberedMessage = {
 			id: `m${String(seq)}`,
@@ -63,6 +69,7 @@ export class FakeRelay {
 			priority,
 			seq
 		};
+		if (expiresAtMs !== undefined) message.expires_at_ms = expiresAtMs;
 		this.stored.set(message.id, message);
 		return message;
 	}
@@ -115,9 +122,10 @@ export async function idle(): Promise<void> {
 
 /**
  * An inbox on [relay] whose connections are fake and whose timers run when the test says: [waits] are the waits before
- * reconnecting, which start while it is `reconnecting`, and [beats] the heartbeat's, which start while it is `live`.
+ * reconnecting, which start while it is `reconnecting`, and [beats] every other (the heartbeat's, and expiry's), by how long each
+ * waits. [serverClock] judges expiry; the device's clock unless given.
  */
-export function harness(relay = new FakeRelay(), cache: MessageCache = new MemoryCache()) {
+export function harness(relay = new FakeRelay(), cache: MessageCache = new MemoryCache(), serverClock?: ServerClock) {
 	const sockets: FakeSocket[] = [];
 	const waits: Timer[] = [];
 	const beats: Timer[] = [];
@@ -145,6 +153,7 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 			return () => (timer.cancelled = true);
 		},
 		now: () => clock.now,
+		...(serverClock === undefined ? {} : { clock: serverClock }),
 		random: () => 0.5,
 		onSessionEnded: () => ended++
 	});

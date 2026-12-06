@@ -1,12 +1,16 @@
 import { ApiClient } from '$lib/api/client';
+import { ServerClock } from '$lib/api/serverClock';
 import { browserCache } from './idbCache';
 import { Inbox } from './inbox.svelte';
 import { browserConnect, liveUrl } from './live';
 import { localEmailMemory, Session } from './session.svelte';
 import { WebPush } from './webPush.svelte';
 
+/** The server's time as its answers tell it, which a message's expiry is judged by (docs/PROTOCOL.md §3, Sync). */
+const serverClock = new ServerClock();
+
 /** The client for the origin the app was served from. */
-export const api = new ApiClient();
+export const api = new ApiClient(undefined, '', serverClock);
 
 /**
  * The page's one session, made when /app first loads; a reload makes a new one, locked if an email is remembered. Signing out, or
@@ -32,5 +36,11 @@ export const inbox = new Inbox({
 	connect: (handlers) => browserConnect(liveUrl(new URL(location.href)))(handlers),
 	history: (token, query) => api.history(token, query),
 	cache: browserCache(),
+	clock: serverClock,
 	onSessionEnded: () => session.sessionEnded()
+});
+
+// When the inbox drops messages (expired, or removed by the relay), a notification still showing an expired one comes down too.
+inbox.listen((event) => {
+	if (event.type === 'removed') void webPush.closeExpired(serverClock.now()).catch(() => undefined);
 });

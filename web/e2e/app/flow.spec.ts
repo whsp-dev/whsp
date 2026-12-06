@@ -97,14 +97,17 @@ test('a reload locks the vault and nothing secret is left in storage', async ({ 
 	}));
 	expect(stored).toEqual({ local: JSON.stringify({ 'whsp.email': email }), session: '{}', cookies: '' });
 
-	// The one database is the inbox's cache: each message as the server sent it, and the cursor. Nothing in it opens anything.
+	// The one database is the inbox's cache: each message as the server sent it, the cursor, and how far this clock is off the
+	// server's. Nothing in it opens anything.
 	await expect.poll(async () => (await storedCache(page)).messages.length).toBe(1);
 	const cache = await storedCache(page);
 	expect(cache.databases).toEqual(['whsp-cache']);
 	expect(cache.messages.map((m) => Object.keys(m).sort())).toEqual([
-		['ciphertext', 'created_at_ms', 'id', 'priority', 'seq', 'topic_id', 'version']
+		['ciphertext', 'created_at_ms', 'expires_at_ms', 'id', 'priority', 'seq', 'topic_id', 'version']
 	]);
-	expect(cache.meta).toEqual([{ account_id: expect.any(String), cursor: 1, floors: { '*:1': 0 } }]);
+	expect(cache.meta).toEqual([
+		{ account_id: expect.any(String), cursor: 1, floors: { '*:1': 0 }, clock_offset_ms: expect.any(Number) }
+	]);
 	const written = JSON.stringify(cache);
 	for (const secret of ['whsp_tok_', 'whsp_sec_', 'whsp_pub_', PASSWORD, email, 'Release', 'secret plan'])
 		expect(written).not.toContain(secret);

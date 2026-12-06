@@ -6,12 +6,19 @@ import type { PushKeys } from './pushKeys';
 // The notification a web push becomes in the service worker (docs/PROTOCOL.md §4, Push). The push says how many messages came, the
 // newest one's topic, and that message still sealed to its topic when it fit. With this browser's kept keys (pushKeys.ts) it shows
 // the message's own title and text; without them, only that something came. A push it can't read at all still shows: a browser
-// requires every push to show a notification.
+// requires every push to show a notification. A notification showing a message is withdrawn once that message has expired
+// (docs/PROTOCOL.md §3, Sync, Expiry on the client): a service worker keeps no timers, so the next push and the open app close it.
 
 /** What `showNotification` is called with. */
 export interface PushNote {
 	title: string;
-	options: Omit<NotificationOptions, 'data'> & { data: { url: string } };
+	options: Omit<NotificationOptions, 'data'> & { data: NoteData };
+}
+
+/** What a notification carries: the page a click opens, and when the message it shows expires, if it shows one. */
+export interface NoteData {
+	url: string;
+	expiresAtMs?: number;
 }
 
 /** The app's inbox, which a click on a notification opens. */
@@ -44,8 +51,22 @@ function readPayload(data: unknown): Payload {
 	}
 }
 
-function note(title: string, body: string, tag: string, requireInteraction = false): PushNote {
-	return { title, options: { body, tag, icon: ICON, requireInteraction, data: { url: INBOX_PATH } } };
+function note(title: string, body: string, tag: string, requireInteraction = false, expiresAtMs?: number): PushNote {
+	const data: NoteData = { url: INBOX_PATH };
+	if (expiresAtMs !== undefined) data.expiresAtMs = expiresAtMs;
+	return { title, options: { body, tag, icon: ICON, requireInteraction, data } };
+}
+
+/** Whether a shown notification's message has expired by [now]: it's closed. One that shows no message stays. */
+export function noteExpired(data: unknown, now: number): boolean {
+	if (typeof data !== 'object' || data === null) return false;
+	const expires = (data as Record<string, unknown>).expiresAtMs;
+	return typeof expires === 'number' && expires <= now;
+}
+
+/** Closes [registration]'s notifications whose message expired by [now]. */
+export async function closeExpiredNotes(registration: ServiceWorkerRegistration, now: number): Promise<void> {
+	for (const shown of await registration.getNotifications()) if (noteExpired(shown.data, now)) shown.close();
 }
 
 /** The notification for a push's JSON [data], opened with [keys] when this browser keeps them. */
@@ -56,10 +77,11 @@ export async function notificationFor(data: unknown, keys: PushKeys | null): Pro
 	if (message !== null) {
 		try {
 			const payload = await openWithStoredKey(topic.key, topicId, message.ciphertext);
-			return note(payload.title ?? topic.name, payload.body, topicId, message.priority >= URGENT_PRIORITY);
+			const urgent = message.priority >= URGENT_PRIORITY;
+			return note(payload.title ?? topic.name, payload.body, topicId, urgent, message.expires_at_ms);
 		} catch {
 			// A message that doesn't open with the kept key (the topic's key changed): say it came, in its topic.
 		}
 	}
-	return note(topic.name, m.push_new_messages({ count }), topicId);
+	return note(topic.name, m.push_new_messages({ count }), topicId, false, message?.expires_at_ms);
 }

@@ -1,6 +1,8 @@
 // The account, vault and pairing routes of docs/PROTOCOL.md §3 to §5, as the browser calls them. Nothing here sees a password or a key
 // that opens anything: the requests carry only what the crypto in $lib/crypto already derived, wrapped or encrypted.
 
+import type { ServerClock } from './serverClock';
+
 /** `GET /v1/config`. */
 export interface ServerConfig {
 	version: number;
@@ -96,6 +98,8 @@ export interface RelayMessage {
 	ciphertext: string;
 	created_at_ms: number;
 	priority: number;
+	/** When its time to live runs out, by the server's clock; absent from a server older than the field. */
+	expires_at_ms?: number;
 }
 
 /** A message with its place among the account's changes (docs/PROTOCOL.md §3, Sync): what the sync and history routes send. */
@@ -148,11 +152,12 @@ export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 export class ApiClient {
 	/**
 	 * [fetcher] defaults to the browser's own (a test passes a fake server); [base] is empty for the origin the app was served from,
-	 * which is how whsp-server serves it and how the dev server proxies `/v1`.
+	 * which is how whsp-server serves it and how the dev server proxies `/v1`. Every answer's `Date` tells [clock] the server's time.
 	 */
 	constructor(
 		private readonly fetcher: Fetch = (input, init) => fetch(input, init),
-		private readonly base = ''
+		private readonly base = '',
+		private readonly clock: ServerClock | null = null
 	) {}
 
 	async config(): Promise<ServerConfig> {
@@ -336,6 +341,7 @@ export class ApiClient {
 		} catch (cause) {
 			throw new ApiError(0, 'unreachable', 'The server could not be reached', null, null, { cause });
 		}
+		this.clock?.heard(response.headers.get('date'));
 		if (!response.ok) throw await refusal(response, response.headers.get('x-request-id'));
 		return response;
 	}
@@ -399,7 +405,7 @@ function vaultRecord(o: Json): EncryptedVaultRecord {
 
 /** A relay message, from an HTTP answer or a `message` event (docs/PROTOCOL.md §3). */
 export function relayMessage(o: Json): RelayMessage {
-	return {
+	const message: RelayMessage = {
 		id: str(o, 'id'),
 		topic_id: str(o, 'topic_id'),
 		version: num(o, 'version'),
@@ -407,6 +413,8 @@ export function relayMessage(o: Json): RelayMessage {
 		created_at_ms: num(o, 'created_at_ms'),
 		priority: num(o, 'priority')
 	};
+	if (o.expires_at_ms !== undefined && o.expires_at_ms !== null) message.expires_at_ms = num(o, 'expires_at_ms');
+	return message;
 }
 
 /** A relay message with its `seq`, from a history page or an event on a connection following the account. */
