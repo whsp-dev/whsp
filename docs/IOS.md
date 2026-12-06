@@ -197,6 +197,15 @@ xcrun simctl push <udid> dev.whsp.app push.apns                                 
 
 A payload with `whsp_message_id` and `whsp_topic_id` beside `aps` stands in for what the extension delivers, to try a tap.
 
+**A real push, on a simulator.** A local server started with the team's APNs key (`WHSP_APNS_*`, the topic `dev.whsp.app`)
+passed `--check-push` against Apple and pushed to the simulator through Apple's sandbox, and that push does start the
+extension, in its own process: it read the shared Keychain items, opened the message and delivered the notification in about
+20 ms, with the message's title, the topic as subtitle and the text; tapped, it opened the message. Two things to know when
+repeating it. A newly installed app's push topic can be listed as ignored by the simulator, which then drops what Apple
+delivers (`Received message for ignored topic` in apsd's log): restarting the simulator cleared it. And one install, built
+with `DEVELOPMENT_TEAM` set in `Local.xcconfig`, was never given a device token (no answer in the app's 10 seconds, three
+launches); the build without it got one at once. Seen once, cause not established.
+
 **Launch time.** Measured with Instruments' App Launch template on an iPhone 17 Pro, from the process starting to the first
 frame: 0.19 s for a Release build (Compose's first frame 0.10 s), 0.57 s for a Debug build (0.41 s), since Debug Kotlin/Native
 code is unoptimised. On the simulator both take about half a second. So a slow start is a Debug build's; no splash screen is
@@ -667,11 +676,12 @@ keys made and kept in the keychain), `Notifier` on `UNUserNotificationCenter` wi
 its slim framework, interruption levels, the placeholder strings, taking notifications down (§1, §2.2 and §2.4, As built). Ask
 Apple for the filtering entitlement; it can take weeks.
 
-What only a signed build on a phone, with I3's server, can show, and so is not checked yet: a real push starting the extension
-and the extension's own process reading the shared Keychain items (with a real team the group needs the App IDs' profiles);
-the push arriving with the phone locked, after a restart and first unlock, and with the app force-quit; the fetch fallback on a
-poor connection inside the time limit; the extension's memory with `client` and a vault fetch; a notification the extension
-made opening its message; the `development` and `production` tokens each reaching the right APNs host; and the levels and
+Checked on a simulator with I3's server and Apple's sandbox (§1, On a simulator): a real push starting the extension, the
+extension's own process reading the shared Keychain items, and a notification it made opening its message. What only a signed
+build on a phone can show, and so is not checked yet: the same with a real team's profiles (the group needs the App IDs'); the
+push arriving with the phone locked, after a restart and first unlock, and with the app force-quit; the fetch fallback on a
+poor connection inside the time limit; the extension's memory with `client` and a vault fetch; a `production` token reaching
+the production APNs host; and the levels and
 sounds per priority, once Time Sensitive is on the App ID and in `Whsp.entitlements`.
 
 **Phase I5: release (the repository's part is built; the owner's is left, plus review).** Built (§1, The Xcode project, and
