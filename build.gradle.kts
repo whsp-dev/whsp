@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.composeCompiler) apply false
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.aboutLibraries) apply false
+    alias(libs.plugins.aboutLibrariesMultiplatform) apply false
 }
 
 // Every Kotlin module gets the same checks: ktlint (formatting, the official conventions as .editorconfig sets them) and detekt

@@ -1,3 +1,4 @@
+import com.mikepenz.aboutlibraries.plugin.AboutLibrariesTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -8,6 +9,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.aboutLibrariesMultiplatform)
 }
 
 kotlin {
@@ -25,9 +27,14 @@ kotlin {
         withDeviceTestBuilder {}.configure { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
 
-    // iOS is declared, not developed (docs/MOBILE.md, decision 7): nothing in the checks builds or tests it.
-    iosArm64()
-    iosSimulatorArm64()
+    // The iPhone app (docs/IOS.md): this module as the static framework WhspShared, which mobile/iosApp's build phase builds and
+    // embeds (embedAndSignAppleFrameworkForXcode). Swift calls MainViewController() and startWhsp(...) (iosMain, dev.whsp.ios).
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "WhspShared"
+            isStatic = true
+        }
+    }
 
     applyDefaultHierarchyTemplate()
 
@@ -85,9 +92,32 @@ kotlin {
     }
 }
 
+// About's licences on iOS: every library the iOS app is built with, listed by the AboutLibraries plugin in the format Android's
+// About reads. Android keeps its own list (mobile/androidApp/build.gradle.kts, into res/raw): that app also carries Firebase, which
+// this module doesn't. Offline, as Android's.
+aboutLibraries {
+    offlineMode = true
+    collect { fetchRemoteLicense = false }
+    export { excludeFields.addAll("developers", "funding", "scm", "organization") }
+}
+
+val iosLicences: TaskProvider<AboutLibrariesTask> = tasks.named<AboutLibrariesTask>("exportLibraryDefinitionsIosArm64") {
+    // The plugin's variant for a target is its name, which matches no configuration here; iosMain's classpath holds the same
+    // libraries (commonMain's and iOS's own), under their multiplatform names.
+    variant.set("metadataIosMain")
+    configureOutputFile(layout.buildDirectory.file("generated/licences/files/aboutlibraries.json"))
+    // Again with the variant above: the plugin's own call collected the configurations for the target's name, which are none.
+    configure()
+}
+
+// The plugin also offers this module's Android resources a list; Android's About reads the app's own, so this one is off.
+tasks.matching { it.name == "prepareLibraryDefinitionsAndroidMain" }.configureEach { enabled = false }
+
 compose.resources {
     publicResClass = false
     packageOfResClass = "dev.whsp.ui.resources"
+    // iOS's About reads files/aboutlibraries.json from here (LicenceSource in dev.whsp.ios), written on each build (above).
+    customDirectory("iosMain", iosLicences.map { layout.buildDirectory.dir("generated/licences").get() })
 }
 
 // The ciphertext cache (docs/MOBILE.md, decision 5; A3). Its schema is pinned as the server's is:

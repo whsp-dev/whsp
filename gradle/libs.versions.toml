@@ -110,3 +110,5 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMul
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 aboutLibraries = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }
+# The same plugin for a multiplatform module: one export task per Kotlin target (mobile/shared, iOS's licences).
+aboutLibrariesMultiplatform = { id = "com.mikepenz.aboutlibraries.plugin", version.ref = "aboutLibraries" }
