@@ -1,0 +1,2 @@
+/* Notification Service Extension이 메시지를 표시하지 못할 때 시스템이 표시하는 푸시 텍스트: 푸시의 loc-key(docs/PROTOCOL.md §4, Push)로, 시스템이 앱 번들에서 찾아요. */
+"push_placeholder" = "새 메시지";
