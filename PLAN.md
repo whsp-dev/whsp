@@ -86,3 +86,10 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   keys, so a self-hosted server wakes a phone through a push relay on `whsp.dev` that carries only ciphertext, the way ntfy's
   `upstream-base-url` does; the relay decides who may use it (free and rate-limited at personal scale). Without it a self-hosted
   phone gets messages only while the app is open (iOS) or through a connection it holds open (Android).
+- **P1** Passkeys with the WebAuthn PRF extension (`docs/PASSKEYS.md`): sign in and open the vault with a fingerprint, face or
+  passkey, no password typed. The PRF output wraps the same `vault_data_key` as a third wrap beside the password's and the
+  recovery key's, so the server still holds nothing that opens a vault, and a lost or flaky passkey costs a password prompt, never
+  data. Web and server first (WebAuthn verified by hand on Kotlin/Native, a migration, the routes and `docs/PROTOCOL.md`, vectors
+  for the wrap); recovery deletes every passkey and adding one asks for the password again. The phone app follows after a spike
+  showing Credential Manager passes PRF through with the same output as the browser. The doc's open questions need the owner's
+  answers first.
