@@ -298,7 +298,8 @@ Considered for the app and agreed, but not in v1.
   default language, unless given), `play_check` validates without changing anything, and `play_listing` uploads the texts and
   the images that changed, screenshots in filename order. Those two need a release on the closed track (R-A1): supply ties a
   listing upload to one, though Play doesn't. A translated listing is another locale folder; one without images
-  keeps the graphics Play has for it. The service account (`play-publisher` in the Firebase project) has its key at
+  keeps the graphics Play has for it. `play_production` releases a closed-testing build to everyone, the newest unless
+  `version_code:<n>` is given (`validate_only:true` to dry-run); it stays on closed testing too. 1.0.1 went out that way. The service account (`play-publisher` in the Firebase project) has its key at
   `~/.config/whsp/play/service-account.json`, or wherever `SUPPLY_JSON_KEY` says.
 
 ## What the owner provides

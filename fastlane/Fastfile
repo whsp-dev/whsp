@@ -82,6 +82,24 @@ platform :android do
     )
   end
 
+  desc "Release a closed-testing build to everyone: version_code:<n> (default: the newest on closed testing), validate_only:true to dry-run"
+  lane :play_production do |options|
+    upload_to_play_store(
+      track: TRACK,
+      track_promote_to: "production",
+      # The same build and release, rolled out to everyone; it stays on closed testing as well.
+      version_code: options[:version_code] || google_play_track_version_codes(track: TRACK).map(&:to_i).max,
+      track_promote_release_status: "completed",
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      validate_only: options[:validate_only] || false,
+    )
+  end
+
   desc "Check the listing against Play without changing it"
   lane :play_check do
     upload_listing(validate_only: true)
