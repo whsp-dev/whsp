@@ -83,7 +83,7 @@ class WhspServices(
     pushSender: PushSender? = null,
     pushTiming: PushTiming = PushTiming(),
 ) {
-    val devices = DeviceStore(database, clock)
+    val devices = DeviceStore(database, clock, maxDevicesPerAccount = config.maxDevices)
 
     /** The key that signs web pushes, made on first start; browsers subscribe with its public half (`GET /v1/config`). */
     val vapid = VapidKey.load(database, clock)
@@ -103,7 +103,14 @@ class WhspServices(
         clock,
         pushTiming,
     )
-    val relay = RelayStore(database, clock = clock, maxTtlSeconds = config.maxTtlSeconds, onStored = { push.notify(it) })
+    val relay = RelayStore(
+        database,
+        clock = clock,
+        maxTopicsPerAccount = config.maxTopics,
+        maxTtlSeconds = config.maxTtlSeconds,
+        maxMessagesPerDay = config.dailyMessages,
+        onStored = { push.notify(it) },
+    )
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
     val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
@@ -193,6 +200,10 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
                     allowSignup = services.config.allowSignup,
                     turnstileSiteKey = services.config.turnstileSiteKey,
                     webPushKey = services.vapid.publicKeyBase64,
+                    maxTopicCount = services.config.maxTopics,
+                    maxDeviceCount = services.config.maxDevices,
+                    maxDailyMessageCount = services.config.dailyMessages,
+                    maxTtlSeconds = services.config.maxTtlSeconds,
                 ),
             )
         }
@@ -209,7 +220,7 @@ private fun Application.installErrors() {
     install(StatusPages) {
         exception<ApiException> { call, e ->
             e.headers.forEach { (name, value) -> call.response.header(name, value) }
-            call.respond(e.status, RelayError(e.code, e.message))
+            call.respond(e.status, RelayError(e.code, e.message, e.limit))
         }
         exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request")) }
         exception<ContentTransformationException> { call, _ ->

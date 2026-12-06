@@ -30,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -235,33 +236,48 @@ class LiveEventsTest {
     }
 
     @Test
-    fun `a ttl outside the range is refused with bad_ttl`() = withServer { _, client ->
+    fun `a ttl under an hour is refused and a longer one is kept for the longest`() = withServer { _, client ->
         val owned = client.ownedTopic()
         suspend fun publish(ttl: Int) = client.post("/v1/topics/${owned.topicId}") {
             json()
             setBody(PublishEnvelope(ciphertext = "c", ttlSeconds = ttl))
         }
-        listOf(0, 60, WhspProtocol.MIN_TTL_SECONDS - 1, WhspProtocol.MAX_TTL_SECONDS + 1).forEach {
-            publish(it).assertError(HttpStatusCode.BadRequest, "bad_ttl")
-        }
-        listOf(WhspProtocol.MIN_TTL_SECONDS, WhspProtocol.DEFAULT_TTL_SECONDS, WhspProtocol.MAX_TTL_SECONDS).forEach {
-            assertEquals(HttpStatusCode.Accepted, publish(it).status)
+        listOf(0, 60, WhspProtocol.MIN_TTL_SECONDS - 1).forEach { publish(it).assertError(HttpStatusCode.BadRequest, "bad_ttl") }
+        val kept = mapOf(
+            WhspProtocol.MIN_TTL_SECONDS to WhspProtocol.MIN_TTL_SECONDS,
+            WhspProtocol.DEFAULT_TTL_SECONDS to WhspProtocol.DEFAULT_TTL_SECONDS,
+            WhspProtocol.MAX_TTL_SECONDS to WhspProtocol.MAX_TTL_SECONDS,
+            WhspProtocol.MAX_TTL_SECONDS + 1 to WhspProtocol.MAX_TTL_SECONDS,
+            WhspProtocol.MAX_TTL_CEILING_SECONDS to WhspProtocol.MAX_TTL_SECONDS,
+        )
+        kept.forEach { (asked, seconds) ->
+            val response = publish(asked)
+            assertEquals(HttpStatusCode.Accepted, response.status)
+            val message = response.body<RelayMessage>()
+            assertEquals(seconds * 1000L, assertNotNull(message.expiresAtMs) - message.createdAtMs, "asked for $asked")
         }
     }
 
     @Test
-    fun `an operator raises the longest ttl with WHSP_MAX_TTL`() {
-        assertEquals(listOf(604_800, 1_209_600, 2_592_000, 1_209_600), listOf("7d", "14D", "30d", "336h").map(ServerConfig::parseMaxTtl))
-        listOf("6d", "31d", "721h", "14", "2w", "d", "").forEach { assertFailsWith<IllegalArgumentException>(it) { ServerConfig.parseMaxTtl(it) } }
+    fun `an operator sets the longest ttl with WHSP_MAX_TTL`() {
+        val parsed = listOf("1h", "24h", "7d", "14D", "30d", "336h").map(ServerConfig::parseMaxTtl)
+        assertEquals(listOf(3_600, 86_400, 604_800, 1_209_600, 2_592_000, 1_209_600), parsed)
+        assertEquals(WhspProtocol.MAX_TTL_SECONDS, ServerConfig.parseMaxTtl(null))
+        listOf("0h", "31d", "721h", "14", "2w", "d", "").forEach { assertFailsWith<IllegalArgumentException>(it) { ServerConfig.parseMaxTtl(it) } }
 
-        withServer(ServerConfig(maxTtlSeconds = 1_209_600)) { _, client ->
+        withServer(ServerConfig(maxTtlSeconds = 86_400)) { _, client ->
             val owned = client.ownedTopic()
-            suspend fun publish(ttl: Int) = client.post("/v1/topics/${owned.topicId}") {
-                json()
-                setBody(PublishEnvelope(ciphertext = "c", ttlSeconds = ttl))
+            suspend fun keptFor(body: String): Long {
+                val message = client.post("/v1/topics/${owned.topicId}") {
+                    json()
+                    setBody(body)
+                }.body<RelayMessage>()
+                return (assertNotNull(message.expiresAtMs) - message.createdAtMs) / 1000
             }
-            assertEquals(HttpStatusCode.Accepted, publish(1_209_600).status)
-            publish(1_209_601).assertError(HttpStatusCode.BadRequest, "bad_ttl")
+            assertEquals(43_200, keptFor("""{"version":1,"ciphertext":"c","ttl_seconds":43200}"""))
+            assertEquals(86_400, keptFor("""{"version":1,"ciphertext":"c","ttl_seconds":259200}"""))
+            // No lifetime asked: three days, shortened to this server's day.
+            assertEquals(86_400, keptFor("""{"version":1,"ciphertext":"c"}"""))
         }
     }
 }

@@ -53,8 +53,20 @@ class VaultTest {
     @Test
     fun `refusals the cli knows get its own words chosen by the code`() {
         assertEquals(
-            "this account has 100 topics, the most it can hold: remove one ('whsp topics rm <name>') to add another",
-            refusalMessage(ServerRefusal(403, "topic_limit", "anything the server says")),
+            "this account has 5 topics, the most this server lets it hold: remove one ('whsp topics rm <name>') to add another (topic_limit)",
+            refusalMessage(ServerRefusal(403, "topic_limit", "anything the server says", limit = 5)),
+        )
+        assertEquals(
+            "this account has as many topics as this server lets it hold: remove one ('whsp topics rm <name>') to add another (topic_limit)",
+            refusalMessage(ServerRefusal(403, "topic_limit", "an older server names no limit")),
+        )
+        assertEquals(
+            "this account's topics have sent their 250 messages for today: sending works again in 3 h 12 min, when the next day starts (UTC) (daily_limit)",
+            refusalMessage(ServerRefusal(403, "daily_limit", "x", retryAfterSeconds = 3 * 3_600 + 12 * 60, limit = 250)),
+        )
+        assertEquals(
+            "this account's topics have sent their 1 message for today: sending works again when the next day starts (UTC) (daily_limit)",
+            refusalMessage(ServerRefusal(403, "daily_limit", "x", limit = 1)),
         )
         assertEquals(
             "too many requests from this address: try again in 42 s (rate_limited)",
@@ -65,6 +77,7 @@ class VaultTest {
             refusalMessage(ServerRefusal(429, "rate_limited", "x", retryAfterSeconds = 600)),
         )
         assertEquals("too many requests from this address: try again in a minute (rate_limited)", refusalMessage(ServerRefusal(429, "rate_limited", "x")))
+        assertEquals(listOf("1 s", "89 s", "2 min", "89 min", "2 h", "3 h 12 min"), listOf(0L, 89, 90, 89 * 60, 7_200, 11_520).map(::waitFor))
         assertEquals("the server is busy: try again in a moment (server_busy)", refusalMessage(ServerRefusal(503, "server_busy", "x")))
         assertEquals("Something new (new_code)", refusalMessage(ServerRefusal(400, "new_code", "Something new")))
         assertEquals("the server answered HTTP 502 (HTTP 502)", refusalMessage(ServerRefusal(502, null, "the server answered HTTP 502")))

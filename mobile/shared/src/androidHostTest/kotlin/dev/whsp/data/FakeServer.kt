@@ -51,6 +51,9 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     /** Registered devices by id, each with the session that registered it; that session ending removes it. */
     val devices = MutableStateFlow<Map<String, Pair<String, DeviceRegistration>>>(emptyMap())
 
+    /** The most devices an account may register, when set: one more is refused with `device_limit`, as the server does. */
+    var deviceCap: Int? = null
+
     /** Every registration sent, in order. */
     val registrations = mutableListOf<DeviceRegistration>()
 
@@ -117,6 +120,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         val body = json.decodeFromString(DeviceRegistration.serializer(), request.text())
         return withToken(request) { token ->
             val known = id in devices.value
+            val cap = deviceCap
+            if (!known && cap != null && devices.value.size >= cap) return@withToken refuse(HttpStatusCode.Forbidden, ErrorCode.DEVICE_LIMIT, cap)
             registrations += body
             devices.update { it + (id to (token to body)) }
             respond("", if (known) HttpStatusCode.NoContent else HttpStatusCode.Created)
@@ -144,8 +149,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
 
     private fun MockRequestHandleScope.ok(body: String) = respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
 
-    private fun MockRequestHandleScope.refuse(status: HttpStatusCode, code: String) =
-        respond(json.encodeToString(RelayError.serializer(), RelayError(code, code)), status, headersOf(HttpHeaders.ContentType, "application/json"))
+    private fun MockRequestHandleScope.refuse(status: HttpStatusCode, code: String, limit: Int? = null) =
+        respond(json.encodeToString(RelayError.serializer(), RelayError(code, code, limit)), status, headersOf(HttpHeaders.ContentType, "application/json"))
 
     private suspend fun HttpRequestData.text() = body.toByteArray().decodeToString()
 

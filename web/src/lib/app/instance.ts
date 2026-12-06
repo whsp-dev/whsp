@@ -2,6 +2,7 @@ import { ApiClient } from '$lib/api/client';
 import { ServerClock } from '$lib/api/serverClock';
 import { browserCache } from './idbCache';
 import { Inbox } from './inbox.svelte';
+import { Limits } from './limits.svelte';
 import { browserConnect, liveUrl } from './live';
 import { localEmailMemory, Session } from './session.svelte';
 import { WebPush } from './webPush.svelte';
@@ -24,6 +25,9 @@ export const session = new Session({
 		await webPush.forget();
 	}
 });
+
+/** The caps every account on this server has, asked for once the session unlocks (the app's layout). */
+export const limits = new Limits(() => api.config());
 
 /** Notifications in this browser while the app is closed: off until the person turns them on on the account page. */
 export const webPush = new WebPush(api, session);

@@ -45,20 +45,39 @@ internal fun parseServer(raw: String): ServerUrl =
  */
 internal fun refusalMessage(e: ServerRefusal): String = when (e.code) {
     ErrorCode.INVALID_TOKEN -> "the server no longer accepts this device's sign-in (${e.code}): run 'whsp login --force' to sign in again"
-    ErrorCode.TOPIC_LIMIT ->
-        "this account has ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topics, the most it can hold: remove one ('whsp topics rm <name>') to add another"
+    ErrorCode.TOPIC_LIMIT -> {
+        val held = e.limit?.let { "this account has ${count(it, "topic")}, the most this server lets it hold" }
+            ?: "this account has as many topics as this server lets it hold"
+        "$held: remove one ('whsp topics rm <name>') to add another (${e.code})"
+    }
+    ErrorCode.DAILY_LIMIT -> {
+        val sent = e.limit?.let { "this account's topics have sent their ${count(it, "message")} for today" }
+            ?: "this account's topics have sent as many messages as this server takes in a day"
+        val wait = e.retryAfterSeconds?.let { "in ${waitFor(it)}, " }.orEmpty()
+        "$sent: sending works again ${wait}when the next day starts (UTC) (${e.code})"
+    }
     ErrorCode.RATE_LIMITED -> "too many requests from this address: try again ${e.retryAfterSeconds?.let { "in ${waitFor(it)}" } ?: "in a minute"} (${e.code})"
     ErrorCode.SERVER_BUSY -> "the server is busy: try again in a moment (${e.code})"
-    ErrorCode.BAD_TTL -> "this server doesn't keep messages that long: ${e.message} (${e.code})"
+    ErrorCode.BAD_TTL -> "this server doesn't take that lifetime: ${e.message} (${e.code})"
     else -> "${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})")
 }
 
 private const val SECONDS_PER_MINUTE = 60L
 
-/** [seconds] as people say it: seconds under a minute and a half, else whole minutes, rounded up. */
-private fun waitFor(seconds: Long): String = when {
-    seconds < SECONDS_PER_MINUTE * 3 / 2 -> "${seconds.coerceAtLeast(1)} s"
-    else -> "${(seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE} min"
+private const val MINUTES_PER_HOUR = 60L
+
+/** `1 topic`, `5 topics`. */
+private fun count(n: Int, thing: String): String = if (n == 1) "1 $thing" else "$n ${thing}s"
+
+/** [seconds] as people say it: seconds under a minute and a half, whole minutes under an hour and a half, else hours and minutes. */
+internal fun waitFor(seconds: Long): String {
+    val minutes = (seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE
+    return when {
+        seconds < SECONDS_PER_MINUTE * 3 / 2 -> "${seconds.coerceAtLeast(1)} s"
+        minutes < MINUTES_PER_HOUR * 3 / 2 -> "$minutes min"
+        minutes % MINUTES_PER_HOUR == 0L -> "${minutes / MINUTES_PER_HOUR} h"
+        else -> "${minutes / MINUTES_PER_HOUR} h ${minutes % MINUTES_PER_HOUR} min"
+    }
 }
 
 /**

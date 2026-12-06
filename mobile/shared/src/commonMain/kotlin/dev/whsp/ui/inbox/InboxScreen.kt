@@ -49,6 +49,7 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonSize
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.button.IconButton
+import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.feedback.LiveStatus
@@ -146,6 +147,9 @@ fun InboxScreen(
             }
             item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title), cursor = selected == null) }
             notificationAsk?.let { ask -> item(key = NOTIFICATIONS) { NotificationCard(ask, onTurnOnNotifications, onNotNow) } }
+            uiState.notificationsRefused?.let { refused ->
+                item(key = NOTIFICATIONS_REFUSED) { FormAlert(refused.text(), tone = AlertTone.Warning) }
+            }
             when (uiState.empty) {
                 InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
                 else -> messages(
@@ -311,6 +315,7 @@ private const val DIM_MS = 150
 private const val DIM_LABEL = "stale"
 private const val HEADING = "heading"
 private const val NOTIFICATIONS = "notifications"
+private const val NOTIFICATIONS_REFUSED = "notifications-refused"
 private const val SEARCH = "search"
 private const val FILTERS = "filters"
 private const val COUNT = "count"

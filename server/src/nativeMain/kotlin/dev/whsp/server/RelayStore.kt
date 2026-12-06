@@ -11,6 +11,7 @@ import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import dev.whsp.server.db.Message
 import dev.whsp.server.db.Tombstone
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -83,6 +84,10 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  * which leaves a tombstone kept for [maxTtlSeconds]. A client that holds a number (its cursor) asks for what came after it.
  *
  * Each message stored is handed to [onStored] (the push fan-out, which only queues it), after its live connections have it.
+ *
+ * Every account has the same caps (docs/PROTOCOL.md §3, `GET /v1/config`): [maxTopicsPerAccount] registered, [maxMessagesPerDay]
+ * stored across its topics in a UTC day (none when null), each kept at most [maxTtlSeconds]. An account already over a cap the
+ * operator lowered keeps what it has; it can't add more.
  */
 class RelayStore(
     private val database: WhspDatabase,
@@ -90,6 +95,7 @@ class RelayStore(
     private val clock: Clock = Clock.System,
     private val maxTopicsPerAccount: Int = MAX_TOPICS_PER_ACCOUNT,
     private val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
+    private val maxMessagesPerDay: Int? = null,
     private val onStored: (Published) -> Unit = {},
 ) {
     private val q get() = database.q
@@ -106,7 +112,7 @@ class RelayStore(
                 owner == accountId -> false
                 owner != null -> conflict("topic_taken", "Another account holds this topic id")
                 q.countTopicsForAccount(accountId).executeAsOne() >= maxTopicsPerAccount -> {
-                    forbidden("topic_limit", "An account holds at most $maxTopicsPerAccount topics: remove one first")
+                    forbidden("topic_limit", "An account holds at most $maxTopicsPerAccount topics: remove one first", maxTopicsPerAccount)
                 }
                 else -> {
                     q.insertTopic(topicId, accountId, clock.nowMs())
@@ -147,13 +153,17 @@ class RelayStore(
         }
     }
 
+    /**
+     * Stores a message on [topicId] for the account that holds it, kept for the lifetime [envelope] asks or this server's longest,
+     * whichever is shorter (`expires_at_ms` says which), and counted against the account's day ([maxMessagesPerDay]).
+     */
     suspend fun publish(topicId: String, envelope: PublishEnvelope): RelayMessage = mutex.withLock {
-        if (envelope.ttlSeconds !in WhspProtocol.MIN_TTL_SECONDS..maxTtlSeconds) {
-            badRequest("bad_ttl", "ttl_seconds must be ${WhspProtocol.MIN_TTL_SECONDS} (1 h) to $maxTtlSeconds (${days(maxTtlSeconds)})")
+        if (envelope.ttlSeconds < WhspProtocol.MIN_TTL_SECONDS) {
+            badRequest("bad_ttl", "ttl_seconds must be at least ${WhspProtocol.MIN_TTL_SECONDS} (1 h)")
         }
         val accountId = requireTopic(topicId)
         val now = clock.nowMs()
-        val expiresAtMs = now + envelope.ttlSeconds * 1000L
+        val expiresAtMs = now + minOf(envelope.ttlSeconds, maxTtlSeconds) * 1000L
         val message = RelayMessage(
             id = ServerCrypto.randomId(12),
             topicId = topicId,
@@ -164,6 +174,7 @@ class RelayStore(
             expiresAtMs = expiresAtMs,
         )
         val (seq, pushedOut) = database.db.transactionWithResult {
+            countToday(accountId, now)
             val seq = nextSeq(accountId)
             q.insertMessage(
                 id = message.id,
@@ -387,15 +398,34 @@ class RelayStore(
     /** With its number, for the account's own routes ([readChanges], history pages). */
     private fun Message.toNumberedMessage() = toRelayMessage().copy(seq = account_seq)
 
+    /**
+     * Counts one more message for [accountId] in the UTC day of [now], or refuses it with `403 daily_limit` once the day has
+     * [maxMessagesPerDay], with `Retry-After` until the next day starts. Inside the publishing transaction, so a refusal stores nothing.
+     */
+    private fun countToday(accountId: String, now: Long) {
+        val day = now / MS_PER_DAY
+        val stored = q.publishCount(accountId).executeAsOne()
+        val sent = if (stored.publish_day == day) stored.publish_count else 0L
+        maxMessagesPerDay?.let { cap ->
+            if (sent >= cap) {
+                val retryAfter = ((day + 1) * MS_PER_DAY - now + MS_PER_SECOND - 1) / MS_PER_SECOND
+                forbidden(
+                    "daily_limit",
+                    "An account's topics take at most $cap messages a day (UTC): sending works again in $retryAfter s",
+                    cap,
+                    mapOf(HttpHeaders.RetryAfter to retryAfter.toString()),
+                )
+            }
+        }
+        q.setPublishCount(day, sent + 1, accountId)
+    }
+
     private fun Tombstone.toEvent(): LiveEvent = message_id?.let { RemovedEvent(it, topic_id, seq) } ?: TopicRemovedEvent(topic_id, seq)
 
     companion object {
         const val MAX_TOPICS_PER_ACCOUNT = WhspProtocol.MAX_TOPICS_PER_ACCOUNT
 
-        private const val SECONDS_PER_HOUR = 3_600
-        private const val SECONDS_PER_DAY = 86_400
-
-        /** `7 d`, or hours when not whole days. */
-        fun days(seconds: Int): String = if (seconds % SECONDS_PER_DAY == 0) "${seconds / SECONDS_PER_DAY} d" else "${seconds / SECONDS_PER_HOUR} h"
+        private const val MS_PER_SECOND = 1_000L
+        private const val MS_PER_DAY = 86_400_000L
     }
 }

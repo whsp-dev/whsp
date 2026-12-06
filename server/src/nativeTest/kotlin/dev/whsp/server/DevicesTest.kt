@@ -3,6 +3,7 @@ package dev.whsp.server
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
+import dev.whsp.core.RelayError
 import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
@@ -233,6 +234,16 @@ class DevicesTest {
         client.registerDevice(ada.token, "install-new-000", "push-new").assertError(HttpStatusCode.Forbidden, "device_limit")
         // One already there still registers again.
         client.assertRegistered(ada.token, "install-0-000", "push-0-again", HttpStatusCode.NoContent)
+    }
+
+    @Test
+    fun `an operator lowers the device cap and the refusal names it`() = withServer(ServerConfig(maxDevices = 3)) { _, client ->
+        val ada = client.signUp("ada@example.com")
+        repeat(3) { client.assertRegistered(ada.token, "install-$it-000", "push-$it") }
+        val refused = client.registerDevice(ada.token, "install-new-000", "push-new")
+        refused.assertError(HttpStatusCode.Forbidden, "device_limit")
+        assertEquals(3, refused.body<RelayError>().limit)
+        client.assertRegistered(ada.token, "install-2-000", "push-2-again", HttpStatusCode.NoContent)
     }
 
     @Test

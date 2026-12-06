@@ -15,6 +15,7 @@ import dev.whsp.data.MessageCache
 import dev.whsp.data.ServerClock
 import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
+import dev.whsp.data.WakeUps
 import dev.whsp.data.reportServerTime
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
@@ -56,10 +57,11 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
     single { OpenRequests() }
+    single { WakeUps() }
     viewModelOf(::SignInViewModel)
     viewModelOf(::SignUpViewModel)
     viewModelOf(::RecoveryKeyViewModel)
-    viewModel { InboxViewModel(get(), get()) }
+    viewModel { InboxViewModel(get(), get(), wakeUps = get()) }
     viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
     viewModelOf(::SettingsViewModel)
     viewModel { AboutViewModel(get(), get()) }

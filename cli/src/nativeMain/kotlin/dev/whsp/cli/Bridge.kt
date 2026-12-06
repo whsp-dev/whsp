@@ -118,7 +118,7 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
         } catch (e: BridgeRefusal) {
             refusal(e.status, e.code, e.message.orEmpty()).copy(allow = e.allow)
         } catch (e: ServerRefusal) {
-            refusal(e.status, e.code ?: "relay_refused", "the whsp server refused it: ${e.message}").copy(retryAfter = e.retryAfterSeconds)
+            refusal(e.status, e.code ?: "relay_refused", "the whsp server refused it: ${e.message}", e.limit).copy(retryAfter = e.retryAfterSeconds)
         } catch (e: Unreachable) {
             refusal(HttpStatusCode.BadGateway.value, "relay_unreachable", e.message.orEmpty())
         } catch (e: CancellationException) {
@@ -176,13 +176,14 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
         "the message is too large: whsp carries about 48 KB sealed",
     )
 
-    private fun refusal(status: Int, code: String, message: String): Reply {
+    private fun refusal(status: Int, code: String, message: String, limit: Int? = null): Reply {
         console.err("whsp bridge: refused $status $code")
         return Reply(
             status,
             buildJsonObject {
                 put("error", code)
                 put("message", message)
+                limit?.let { put("limit", it) }
             },
         )
     }

@@ -91,6 +91,7 @@ private val PLAIN_NUMBERS = mapOf(
     "seq" to "a change's number among its account's changes, which only goes up",
     "cursor" to "the seq a client asks for changes after",
     "since" to "a cursor, sent back",
+    "limit" to "the cap a *_limit refusal reached; the code says what it counts",
 )
 
 /** Fields named `<thing>_id` inside that thing, where its own id would be `id`. */
@@ -244,7 +245,7 @@ class ApiConventionsTest {
     fun `every refusal names its code as a literal`() {
         val calls = Regex("""\b(${HELPERS.keys.joinToString("|")}|ApiException|RelayError)\(""")
         // The helpers themselves, and StatusPages passing an ApiException's code through, are the only calls without one.
-        val passThrough = setOf("RelayError(e.code, e.message)")
+        val passThrough = setOf("RelayError(e.code, e.message, e.limit)")
         val wrong = serverSources.filterKeys { it != "ApiException.kt" }.flatMap { (file, text) ->
             val named = listOf(HELPER_CALL, EXCEPTION_CALL, ERROR_BODY).flatMap { regex -> regex.findAll(text).map { it.range } }
             calls.findAll(text).mapNotNull { call ->

@@ -49,8 +49,8 @@ For every published `NotificationPayload`:
 | Method / Route | Purpose | Notes |
 | :--- | :--- | :--- |
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
-| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with |
-| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) runs from `3600` (1 h) to the server's longest, `604800` (7 d) unless `WHSP_MAX_TTL` changes it; outside that is `400 bad_ttl`, never clamped. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
+| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int,"max_daily_message_count":int\|null,"max_ttl_seconds":int}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push, messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers |
+| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) is at least `3600` (1 h), under that `400 bad_ttl`; one over the server's longest (`max_ttl_seconds`, `604800` or 7 d unless `WHSP_MAX_TTL` changes it) is shortened to it, which `expires_at_ms` shows: a sender holding only a publish key can't know the server's longest. Each message counts against the day of the account holding the topic: past `max_daily_message_count` it's `403 daily_limit`, stored nowhere. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
@@ -151,7 +151,7 @@ A client's **cursor** is the `seq` of the last change it applied (`0` on an acco
   its own: it held no messages when registered, so every message it has is numbered after that and comes in the delta. A message
   of a topic the client's copy of the vault doesn't have means the vault changed: it fetches the vault again.
 - Each removal leaves a **tombstone** (which message or topic, and when), kept for the server's longest lifetime (`WHSP_MAX_TTL`,
-  `7 d` unless raised), after which anything it removed would have expired anyway. A cursor from before the oldest tombstone
+  `7 d` unless changed), after which anything it removed would have expired anyway. A cursor from before the oldest tombstone
   kept, or past the account's newest change (another server's, or from before a server's database was replaced), is
   `410 cursor_expired`: the client drops what it holds and starts over.
 - `since` missing or not a whole number from `0`, or `limit` not a whole number, is `400 bad_request`.
@@ -215,7 +215,8 @@ replay isn't compressed.
 ### Errors
 
 Every refusal, on every route, is `{"error": "<code>", "message": "<for people>"}`. A client acts on `error`, a stable
-`snake_case` code; `message` is a sentence that may change. Codes come in families: `bad_*` (`400`) is input unusable as sent,
+`snake_case` code; `message` is a sentence that may change. A `*_limit` refusal adds `"limit": <n>`, the cap it reached, for a client
+to name. Codes come in families: `bad_*` (`400`) is input unusable as sent,
 `invalid_*` (`401`) credentials, keys or tokens the server doesn't recognise, `*_limit` (`403`) a cap reached (`topic_limit`); the rest
 are named. A client that meets a code it doesn't know goes by the status.
 
@@ -235,14 +236,15 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
 | 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android` or `web`, `push_token` is empty, over 4096 characters or has spaces, `name` is empty or over 100 characters; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `android`, `web_push_keys` is given |
-| 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h) or over the server's longest (`604800`, 7 d, unless `WHSP_MAX_TTL` raises it) |
+| 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps is shortened, not refused |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
 | 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
-| 403 | `topic_limit` | Registering past `100` topics on one account |
-| 403 | `device_limit` | Registering past `20` devices on one account |
+| 403 | `topic_limit` | Registering past `max_topic_count` topics on one account (`100` unless `WHSP_MAX_TOPICS` lowers it) |
+| 403 | `device_limit` | Registering past `max_device_count` devices on one account (`20` unless `WHSP_MAX_DEVICES` changes it) |
+| 403 | `daily_limit` | Publishing past `max_daily_message_count` messages in a UTC day across one account's topics (`WHSP_DAILY_MESSAGES`); `Retry-After` gives the seconds until the next day starts |
 | 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault, device (on this account) or path |
 | 404 | `unknown_topic` | No account holds this topic id, or (deleting) the caller's account doesn't |
 | 405 | `method_not_allowed` | The path exists but not with this method; `Allow` lists the ones it takes |
@@ -317,7 +319,7 @@ app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within it
 
 | Method / Route | Auth | Purpose |
 | :--- | :--- | :--- |
-| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids, web_push_keys }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `20` |
+| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids, web_push_keys }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `max_device_count` |
 | `DELETE /v1/account/devices/{deviceId}` | Bearer | Removes a device of the session's account: `204`, or `404 not_found` (another account's device id is as unknown as a made-up one) |
 
 - `platform` is `android` or `web` (`ios` is reserved), `push_token` the push service's address for this install (FCM's Firebase
@@ -376,6 +378,8 @@ unchanged.
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
 - Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
 - Registered topics are stored as `(topic_id, account_id, created_at_ms)`.
+- For the daily cap (§6, `WHSP_DAILY_MESSAGES`), each account keeps how many messages its topics took on one UTC day
+  `(publish_day, publish_count)`; a count from an earlier day starts over.
 - For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
   one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
   removed_at_ms)` for `WHSP_MAX_TTL`.
@@ -426,7 +430,10 @@ connection it opened).
 | `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET` | unset | Require a Cloudflare Turnstile pass on sign-up (set both or neither) |
 | `WHSP_WEB_DIR` | unset | Serve a built `web/` from the same origin (`200.html` SPA fallback for `/app`, `/app/topics`, `/app/pair`) |
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
-| `WHSP_MAX_TTL` | `7d` | The longest `ttl_seconds` a publisher may ask for, in hours or days (`336h`, `14d`), from `7d` to `30d`. Longer is `400 bad_ttl` |
+| `WHSP_MAX_TTL` | `7d` | The longest a message is kept, in hours or days (`24h`, `14d`), from `1h` to `30d`. A publisher asking for longer gets this; `GET /v1/config` says it as `max_ttl_seconds` |
+| `WHSP_MAX_TOPICS` | `100` | The most topics one account registers, `1` to `100` (`max_topic_count`). An account already past a lowered cap keeps its topics and can't add more |
+| `WHSP_MAX_DEVICES` | `20` | The most phones and browsers one account registers for push, `1` to `100` (`max_device_count`). Likewise for an account already past it |
+| `WHSP_DAILY_MESSAGES` | unset | The most messages one account's topics take in a UTC day, `1` to `1000000` (`max_daily_message_count`); unset, no cap. Past it a publish is `403 daily_limit` until the next day (UTC) |
 | `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token |
 | `WHSP_FCM_PROJECT` | the file's `project_id` | The Firebase project the app's installations belong to, when it isn't the service account's own |
 | `WHSP_PUSH_CONTACT` | `https://whsp.dev` | A `mailto:` or `https:` URL in every web push's VAPID JWT, where a push service may reach the server's owner (§4, Push) |

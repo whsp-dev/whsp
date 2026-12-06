@@ -5,6 +5,7 @@ import dev.whsp.client.configureWhsp
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.server.Clock
 import dev.whsp.server.RateLimit
+import dev.whsp.server.ServerConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.plugin
@@ -344,15 +345,53 @@ class AccountEndToEndTest {
     }
 
     @Test
-    fun `a lifetime longer than the server keeps is refused with bad_ttl`() = withRelay { http, relay ->
+    fun `a lifetime longer than the server keeps is shortened and pub says so`() = withRelay(config = ServerConfig(maxTtlSeconds = 86_400)) { http, relay ->
         withTempDir { dir ->
             val env = configEnv(dir)
             val web = WebAccount.signUp(http, relay.url)
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
             assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
-            val refused = runCli(http, "pub", "alerts", "hi", "--ttl", "8d", env = env)
+            val shortened = runCli(http, "pub", "alerts", "hi", "--ttl", "3d", env = env)
+            assertEquals(ExitCode.OK, shortened.code)
+            assertTrue(shortened.out.single().startsWith("published "), shortened.out.joinToString())
+            assertEquals(listOf("whsp: this server keeps a message 24 h at most, so it's kept that long, not 3 d"), shortened.err)
+            val within = runCli(http, "pub", "alerts", "hi", "--ttl", "12h", env = env)
+            assertEquals(ExitCode.OK to emptyList(), within.code to within.err)
+        }
+    }
+
+    @Test
+    fun `a topic past the cap of the server is refused with the cap in words`() = withRelay(config = ServerConfig(maxTopics = 1)) { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            val refused = runCli(http, "topics", "add", "backups", env = env)
             assertEquals(ExitCode.REFUSED, refused.code)
-            assertTrue(refused.err.single().contains("doesn't keep messages that long") && refused.err.single().endsWith("(bad_ttl)"), refused.err.single())
+            assertEquals(
+                "whsp: this account has 1 topic, the most this server lets it hold: remove one ('whsp topics rm <name>') to add another (topic_limit)",
+                refused.err.last(),
+            )
+            // Refused before it reached the vault: the account still lists only the first.
+            val listed = runCli(http, "topics", env = env).out
+            assertTrue(listed.any { "alerts" in it } && listed.none { "backups" in it }, listed.joinToString("\n"))
+        }
+    }
+
+    @Test
+    fun `a message past the daily cap is refused until the next utc day`() = withRelay(config = ServerConfig(dailyMessages = 1)) { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            assertEquals(ExitCode.OK, runCli(http, "pub", "alerts", "first", env = env).code)
+            val refused = runCli(http, "pub", "alerts", "second", env = env)
+            assertEquals(ExitCode.REFUSED, refused.code)
+            val line = refused.err.single()
+            assertTrue(line.startsWith("whsp: this account's topics have sent their 1 message for today: sending works again in "), line)
+            assertTrue(line.endsWith(", when the next day starts (UTC) (daily_limit)"), line)
         }
     }
 

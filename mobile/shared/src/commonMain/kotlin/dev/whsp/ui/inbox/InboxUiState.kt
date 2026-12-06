@@ -64,6 +64,8 @@ data class InboxUiState(
     val loadingOlder: Boolean = false,
     val olderError: UiMessage? = null,
     val deleteError: UiMessage? = null,
+    /** Why the server won't wake this phone for new messages (`device_limit`), when it refused. */
+    val notificationsRefused: UiMessage? = null,
     val live: LiveState = LiveState.Connecting,
     val search: SearchProgress? = null,
     val empty: InboxEmpty? = null,

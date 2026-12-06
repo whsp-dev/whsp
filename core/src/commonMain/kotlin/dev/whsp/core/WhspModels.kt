@@ -190,13 +190,21 @@ data class EncryptedVaultRecord(
     @SerialName("updated_at_ms") val updatedAtMs: Long,
 )
 
-/** Public deployment configuration returned by `GET /v1/config`. */
+/**
+ * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
+ * registered, devices getting push, messages stored across its topics in a UTC day (null: no cap), and the longest a message is
+ * kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
+ */
 @Serializable
 data class ServerPublicConfig(
     val version: Int = WhspProtocol.VERSION,
     @SerialName("allow_signup") val allowSignup: Boolean = true,
     @SerialName("turnstile_site_key") val turnstileSiteKey: String? = null,
     @SerialName("web_push_key") val webPushKey: String? = null,
+    @SerialName("max_topic_count") val maxTopicCount: Int = WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
+    @SerialName("max_device_count") val maxDeviceCount: Int = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
+    @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
+    @SerialName("max_ttl_seconds") val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
 )
 
 @Serializable
@@ -336,10 +344,11 @@ data class DevicePairPollResponse(val status: String, @SerialName("sealed_bundle
 
 /**
  * Every refusal from the HTTP API: [error] is a stable `snake_case` code a client acts on (listed in `docs/PROTOCOL.md`, Errors),
- * [message] a sentence for people that may change.
+ * [message] a sentence for people that may change, and on a `*_limit` refusal [limit], the cap that was reached.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class RelayError(val error: String, val message: String)
+data class RelayError(val error: String, val message: String, @EncodeDefault(EncodeDefault.Mode.NEVER) val limit: Int? = null)
 
 /** Simple health check response from `GET /health`. */
 @Serializable
@@ -352,8 +361,12 @@ object WhspProtocol {
     /** The Topic Vault format this client reads and writes; a vault with a higher `version` it only reads. */
     const val VAULT_VERSION: Int = 1
 
-    /** How many topics the server registers to one account (`403 topic_limit` past it). */
+    /**
+     * The most topics a server registers to one account (`403 topic_limit` past it), and the most devices it registers for push
+     * (`403 device_limit`), unless its operator lowers them (`WHSP_MAX_TOPICS`, `WHSP_MAX_DEVICES`; `GET /v1/config` says).
+     */
     const val MAX_TOPICS_PER_ACCOUNT: Int = 100
+    const val MAX_DEVICES_PER_ACCOUNT: Int = 20
     const val PUB_PREFIX: String = "whsp_pub_"
     const val SEC_PREFIX: String = "whsp_sec_"
     const val REC_PREFIX: String = "whsp_rec_"
@@ -366,7 +379,10 @@ object WhspProtocol {
     const val MIN_TTL_SECONDS: Int = 3_600
     const val DEFAULT_TTL_SECONDS: Int = 259_200
 
-    /** The longest a relay keeps a message unless its operator raises it (`WHSP_MAX_TTL`), and the most it can be raised to. */
+    /**
+     * The longest a relay keeps a message unless its operator changes it (`WHSP_MAX_TTL`, from [MIN_TTL_SECONDS] to
+     * [MAX_TTL_CEILING_SECONDS]); a longer lifetime is shortened to the relay's longest.
+     */
     const val MAX_TTL_SECONDS: Int = 604_800
     const val MAX_TTL_CEILING_SECONDS: Int = 2_592_000
     const val MAX_CIPHERTEXT_CHARS: Int = 65_536

@@ -1,7 +1,9 @@
 package dev.whsp.data
 
+import dev.whsp.client.ErrorCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -40,11 +42,12 @@ class PushRegistrarTest {
     private val preferences = MemoryPreferences()
     private val push = FakePush()
     private val clock = FakeClock()
+    private val wakeUps = WakeUps()
 
     /** The app starting: the session restored from the keystore (or signed out), and the registrar following it. */
     private suspend fun CoroutineScope.start(): Pair<AccountSession, PushRegistrar> {
         val session = AccountSession(server.client, store, preferences, this, iterations = ROUNDS)
-        val registrar = PushRegistrar(session, server.client, push, preferences, this, clock)
+        val registrar = PushRegistrar(session, server.client, push, preferences, this, clock, wakeUps)
         session.state.first { it != SessionState.Starting }
         return session to registrar
     }
@@ -103,5 +106,20 @@ class PushRegistrarTest {
         session.signOut()
         server.devices.first { it.isEmpty() }
         push.deletions.first { it == 1 }
+    }
+
+    @Test
+    fun `a phone over the device cap hears why and the next registration that goes through clears it`() = runTest {
+        server.deviceCap = 0
+        val (session, registrar) = backgroundScope.start()
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        val refusal = wakeUps.refusal.filterNotNull().first()
+        assertEquals(ErrorCode.DEVICE_LIMIT, refusal.code)
+        assertEquals(0, refusal.limit)
+        // A device signed out elsewhere makes room: the next try registers, and the reason goes.
+        server.deviceCap = 1
+        registrar.addressSeen("fcm-2")
+        registeredWith("fcm-2")
+        wakeUps.refusal.first { it == null }
     }
 }

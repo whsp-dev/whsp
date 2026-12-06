@@ -12,12 +12,14 @@ import dev.whsp.data.OpenedMessage
 import dev.whsp.data.PAGE_SIZE
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
+import dev.whsp.data.WakeUps
 import dev.whsp.data.matchesSearch
 import dev.whsp.data.openMessage
 import dev.whsp.data.searchTerms
 import dev.whsp.ui.common.Doing
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.errorMessage
+import dev.whsp.ui.common.wakeUpsMessage
 import dev.whsp.ui.components.feedback.LiveState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,8 +49,12 @@ import kotlin.time.Duration.Companion.milliseconds
  * Messages are opened on [opening], off the main thread; everything else runs on it, so the state needs no locks.
  */
 @OptIn(FlowPreview::class)
-class InboxViewModel(private val source: InboxSource, private val session: Session, private val opening: CoroutineDispatcher = Dispatchers.Default) :
-    ViewModel() {
+class InboxViewModel(
+    private val source: InboxSource,
+    private val session: Session,
+    private val opening: CoroutineDispatcher = Dispatchers.Default,
+    private val wakeUps: WakeUps = WakeUps(),
+) : ViewModel() {
     private val mutableState = MutableStateFlow(InboxUiState())
     val uiState: StateFlow<InboxUiState> = mutableState.asStateFlow()
 
@@ -103,6 +109,11 @@ class InboxViewModel(private val source: InboxSource, private val session: Sessi
         viewModelScope.launch { source.events.collect(::onEvent) }
         viewModelScope.launch { source.status.collect(::onStatus) }
         viewModelScope.launch { session.state.map(::vaultOf).distinctUntilChanged().collect(::onVault) }
+        viewModelScope.launch {
+            wakeUps.refusal.collect { refusal ->
+                mutableState.value = mutableState.value.copy(notificationsRefused = refusal?.let(::wakeUpsMessage))
+            }
+        }
         viewModelScope.launch {
             // The search starts once typing rests; a blank one ends it at once.
             query.debounce { if (it.isBlank()) 0.milliseconds else SEARCH_DELAY }.distinctUntilChanged().collect(::startSearch)

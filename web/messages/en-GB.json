@@ -369,7 +369,16 @@
 		}
 	],
 	"error_newer_vault": "Your vault was saved by a newer version of whsp. Your topics and keys are here to read and copy, but changing them needs that newer version: update whsp, then reload.",
-	"error_device_limit": "Your account already has {max} phones and browsers getting notifications. Sign out of one of them first.",
+	"error_device_limit": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Your account already has {max} phone or browser getting notifications, the most this server allows. Sign out of whsp there, or turn its notifications off, then try again.",
+				"maxPlural=*": "Your account already has {max} phones and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again."
+			}
+		}
+	],
 	"error_push_refused": "The server refused this browser’s notifications. Turn them off, then on again.",
 	"error_topic_name_blank": "Give the topic a name.",
 	"error_topic_name_too_long": "Keep the name to {max} characters.",
@@ -390,10 +399,39 @@
 	"error_message_gone": "That message is already gone from the server.",
 	"error_pairing_expired": "This code has expired or was already used: codes last 10 minutes and work once. Run {command} again for a new code.",
 	"error_unknown_topic": "This topic isn’t on the server any more: it was removed, here or on another device.",
-	"error_bad_ttl": "This server doesn’t keep messages that long. Pick a shorter time.",
+	"error_bad_ttl": "This server keeps a message for an hour at least. Pick a longer time.",
 	"error_session_ended": "Your session has ended. Sign in again.",
 	"error_vault_conflict": "Your topics kept changing on another device. Try again.",
-	"error_topic_limit": "This account has {max} topics, the most it can hold. Delete one to add another.",
+	"error_topic_limit": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "This account has {max} topic, the most this server allows. Delete it to add another.",
+				"maxPlural=*": "This account has {max} topics, the most this server allows. Delete one to add another."
+			}
+		}
+	],
+	"error_daily_limit": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Your topics have sent their {max} message for today, the most this server takes. Sending works again when the next day starts (UTC).",
+				"maxPlural=*": "Your topics have sent their {max} messages for today, the most this server takes. Sending works again when the next day starts (UTC)."
+			}
+		}
+	],
+	"error_daily_limit_retry_in": [
+		{
+			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Your topics have sent their {max} message for today, the most this server takes. Sending works again in {wait}, when the next day starts (UTC).",
+				"maxPlural=*": "Your topics have sent their {max} messages for today, the most this server takes. Sending works again in {wait}, when the next day starts (UTC)."
+			}
+		}
+	],
 	"error_topic_taken": "That topic belongs to another account. Try adding it again.",
 	"error_message_too_large": "This message is too large to send: keep it under about 48 KB.",
 	"error_vault_too_large": "Your vault is too large to save.",
@@ -410,6 +448,8 @@
 	"error_refused_request": "The server refused this: {code} (request {requestId}).",
 	"error_wait_seconds": "{seconds} s",
 	"error_wait_minutes": "{minutes} min",
+	"error_wait_hours": "{hours} h",
+	"error_wait_hours_minutes": "{hours} h {minutes} min",
 	"inbox_filter_all": "All unmuted",
 	"inbox_priority_any": "Any",
 	"inbox_priority_and_up": "{priority} and up",
@@ -514,7 +554,16 @@
 	"topics_intro": "Each topic has its own keys. Give a publish key to whatever sends alerts: it can send to that topic and nothing else. The secret key reads them, and stays in your vault.",
 	"topics_vault_sealed": "Vault sealed",
 	"topics_vault_read_only": "Read only",
-	"topics_count": "{count} of {max} topics",
+	"topics_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{count} of {max} topic",
+				"maxPlural=*": "{count} of {max} topics"
+			}
+		}
+	],
 	"topics_new_label": "New topic",
 	"topics_new_placeholder": "a name, like nas-backups",
 	"topics_add": "Add topic",

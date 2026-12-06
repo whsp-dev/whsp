@@ -14,6 +14,9 @@ import dev.whsp.ui.resources.error_bad_email
 import dev.whsp.ui.resources.error_bad_ttl
 import dev.whsp.ui.resources.error_captcha_failed
 import dev.whsp.ui.resources.error_captcha_unavailable
+import dev.whsp.ui.resources.error_daily_limit
+import dev.whsp.ui.resources.error_daily_limit_any
+import dev.whsp.ui.resources.error_device_limit
 import dev.whsp.ui.resources.error_email_taken
 import dev.whsp.ui.resources.error_invalid_credentials
 import dev.whsp.ui.resources.error_invalid_password
@@ -84,7 +87,11 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.BAD_TTL -> UiMessage(Res.string.error_bad_ttl)
     ErrorCode.INVALID_TOKEN -> UiMessage(Res.string.error_invalid_token)
     ErrorCode.VAULT_CONFLICT -> UiMessage(Res.string.error_vault_conflict)
-    ErrorCode.TOPIC_LIMIT -> UiMessage(Res.string.error_topic_limit, listOf(WhspProtocol.MAX_TOPICS_PER_ACCOUNT.toString()))
+    ErrorCode.TOPIC_LIMIT ->
+        UiMessage(Res.string.error_topic_limit, listOf((error.limit ?: WhspProtocol.MAX_TOPICS_PER_ACCOUNT).toString()))
+    ErrorCode.DEVICE_LIMIT -> deviceLimit(error)
+    ErrorCode.DAILY_LIMIT ->
+        error.limit?.let { UiMessage(Res.string.error_daily_limit, listOf(it.toString())) } ?: UiMessage(Res.string.error_daily_limit_any)
     ErrorCode.TOPIC_TAKEN -> UiMessage(Res.string.error_topic_taken)
     ErrorCode.PAYLOAD_TOO_LARGE ->
         UiMessage(if (doing == Doing.Send) Res.string.error_payload_too_large_send else Res.string.error_payload_too_large_vault)
@@ -92,6 +99,15 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.SERVER_BUSY -> UiMessage(Res.string.error_server_busy)
     else -> byStatus(error)
 }
+
+/**
+ * What the inbox says when the server won't wake this phone ([dev.whsp.data.WakeUps]): only a refusal the person can do something
+ * about, the device cap; anything else is logged where it happened and isn't theirs to fix.
+ */
+fun wakeUpsMessage(refusal: ServerRefusal): UiMessage? = if (refusal.code == ErrorCode.DEVICE_LIMIT) deviceLimit(refusal) else null
+
+private fun deviceLimit(error: ServerRefusal): UiMessage =
+    UiMessage(Res.string.error_device_limit, listOf((error.limit ?: WhspProtocol.MAX_DEVICES_PER_ACCOUNT).toString()))
 
 private fun rateLimited(seconds: Long?, sending: Boolean): UiMessage = when {
     seconds == null -> UiMessage(if (sending) Res.string.error_rate_limited_send else Res.string.error_rate_limited)

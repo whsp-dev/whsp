@@ -11,7 +11,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { LIFETIMES, PRIORITIES, priorityLabel } from '$lib/app/compose';
+	import { PRIORITIES, defaultLifetime, lifetimesUpTo, priorityLabel } from '$lib/app/compose';
 	import { errorMessage } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
 	import { WhspProtocol, type VaultTopic } from '$lib/crypto';
@@ -21,7 +21,8 @@
 
 	// Sends a message to [topic] from this browser, as `whsp pub` would: sealed here with the topic's publish key, so the relay gets
 	// only ciphertext, plus the priority and how long to keep it, which it needs to read. It shows up in the inbox like any other.
-	let { session, topic }: { session: Session; topic: VaultTopic } = $props();
+	// It offers lifetimes up to [maxTtlSeconds], the longest this server keeps one.
+	let { session, topic, maxTtlSeconds }: { session: Session; topic: VaultTopic; maxTtlSeconds: number } = $props();
 
 	const field =
 		'w-full min-w-0 border border-hairline-strong bg-subtle px-3 py-1 text-sm caret-phosphor transition-[color,box-shadow,border-color] outline-none focus-visible:border-phosphor focus-visible:ring-1 focus-visible:ring-phosphor disabled:cursor-not-allowed disabled:opacity-50';
@@ -48,7 +49,13 @@
 	$effect(() => () => clearTimeout(settle));
 
 	const id = $derived(topic.topic_id);
-	const keptFor = $derived(LIFETIMES.find((option) => option.seconds === ttl)?.label ?? '');
+	const lifetimes = $derived(lifetimesUpTo(maxTtlSeconds));
+	const keptFor = $derived(lifetimes.find((option) => option.seconds === ttl)?.label ?? '');
+
+	// Once the server says it keeps less (a day on whsp.dev), a lifetime it doesn't offer becomes the longest it does.
+	$effect.pre(() => {
+		if (!lifetimes.some((option) => option.seconds === ttl)) ttl = defaultLifetime(maxTtlSeconds);
+	});
 
 	async function send(event: SubmitEvent) {
 		event.preventDefault();
@@ -128,7 +135,7 @@
 			<div class="grid gap-1.5">
 				<Label for={`send-ttl-${id}`}>{m.send_ttl_label()}</Label>
 				<select id={`send-ttl-${id}`} class="{field} h-9" bind:value={ttl}>
-					{#each LIFETIMES as option (option.seconds)}
+					{#each lifetimes as option (option.seconds)}
 						<option value={option.seconds}>{option.label}</option>
 					{/each}
 				</select>

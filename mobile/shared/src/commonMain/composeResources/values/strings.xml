@@ -111,10 +111,13 @@
     <string name="error_captcha_unavailable">The human check can’t be reached right now. Try again in a minute.</string>
     <string name="error_message_gone">That message is already gone from the server.</string>
     <string name="error_unknown_topic">This topic isn’t on the server any more: it was removed, here or on another device.</string>
-    <string name="error_bad_ttl">This server doesn’t keep messages that long. Pick a shorter time.</string>
+    <string name="error_bad_ttl">This server keeps a message for an hour at least. Pick a longer time.</string>
     <string name="error_invalid_token">Your session has ended. Sign in again.</string>
     <string name="error_vault_conflict">Your topics kept changing on another device. Try again.</string>
-    <string name="error_topic_limit">This account has %1$s topics, the most it can hold. Delete one to add another.</string>
+    <string name="error_topic_limit">This account has %1$s topics, the most this server allows. Delete one to add another.</string>
+    <string name="error_device_limit">This phone gets no notifications: your account already has %1$s phones and browsers getting them, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then open whsp here again.</string>
+    <string name="error_daily_limit">Your topics have sent their %1$s messages for today, the most this server takes. Sending works again when the next day starts (UTC).</string>
+    <string name="error_daily_limit_any">Your topics have sent all the messages this server takes in a day. Sending works again when the next day starts (UTC).</string>
     <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
     <string name="error_payload_too_large_send">This message is too large to send: keep it under about 48 KB.</string>
     <string name="error_payload_too_large_vault">Your vault is too large to save.</string>

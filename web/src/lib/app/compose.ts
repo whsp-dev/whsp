@@ -9,7 +9,7 @@ export interface Lifetime {
 	seconds: number;
 }
 
-/** From an hour to the week whsp.dev keeps at most; three days unless chosen. `whsp pub --ttl` takes the same (1h, 12h, 1d, 3d, 7d). */
+/** From an hour to a week; `whsp pub --ttl` takes the same (1h, 12h, 1d, 3d, 7d). [lifetimesUpTo] picks those a server keeps. */
 export const LIFETIMES: readonly Lifetime[] = [
 	lifetime(3_600, () => m.send_lifetime_hours({ count: 1 })),
 	lifetime(43_200, () => m.send_lifetime_hours({ count: 12 })),
@@ -17,6 +17,25 @@ export const LIFETIMES: readonly Lifetime[] = [
 	lifetime(WhspProtocol.DEFAULT_TTL_SECONDS, () => m.send_lifetime_days({ count: 3 })),
 	lifetime(WhspProtocol.MAX_TTL_SECONDS, () => m.send_lifetime_days({ count: 7 }))
 ];
+
+/**
+ * The lifetimes a server that keeps a message [maxSeconds] at most takes: those of [LIFETIMES] up to it, and its longest itself
+ * when that isn't one of them (14 days).
+ */
+export function lifetimesUpTo(maxSeconds: number): readonly Lifetime[] {
+	const within = LIFETIMES.filter((option) => option.seconds <= maxSeconds);
+	if (within.some((option) => option.seconds === maxSeconds)) return within;
+	const longest =
+		maxSeconds % 86_400 === 0
+			? lifetime(maxSeconds, () => m.send_lifetime_days({ count: maxSeconds / 86_400 }))
+			: lifetime(maxSeconds, () => m.send_lifetime_hours({ count: Math.floor(maxSeconds / 3_600) }));
+	return [...within, longest];
+}
+
+/** What the send form picks first: three days, or the server's longest when it keeps less (a day on whsp.dev). */
+export function defaultLifetime(maxSeconds: number): number {
+	return Math.min(WhspProtocol.DEFAULT_TTL_SECONDS, maxSeconds);
+}
 
 function lifetime(seconds: number, label: () => string): Lifetime {
 	return {

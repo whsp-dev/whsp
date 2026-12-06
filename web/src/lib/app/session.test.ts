@@ -725,11 +725,11 @@ describe('messages', () => {
 		expect(opened.sent_at_ms).not.toBeNull();
 	});
 
-	test('a lifetime the server does not keep is refused with bad_ttl', async () => {
+	test('a lifetime under an hour is refused with bad_ttl', async () => {
 		const { session } = await signedUp();
 		await session.addTopic('alerts');
 		const id = session.vault?.topics[0]?.topic_id ?? '';
-		expect(await refusal(session.publish(id, { body: 'hi' }, 30 * 86_400))).toMatchObject({ code: 'bad_ttl' });
+		expect(await refusal(session.publish(id, { body: 'hi' }, 60))).toMatchObject({ code: 'bad_ttl' });
 	});
 
 	test('deleting a message uses the session and a revoked token locks the app', async () => {

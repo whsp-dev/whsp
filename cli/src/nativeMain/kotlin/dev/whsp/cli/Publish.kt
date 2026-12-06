@@ -24,6 +24,13 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
         val envelope = PublishEnvelope(ciphertext = ciphertext, ttlSeconds = request.ttlSeconds, priority = request.payload.priority)
         val stored = relay(request.server).publish(request.topicId, envelope)
         console.out("published ${stored.id}")
+        // A server keeps a message no longer than its longest and shortens a longer one (docs/PROTOCOL.md §3): say so, out of the
+        // way of scripts that read the line above.
+        val keptSeconds = stored.expiresAtMs?.let { (it - stored.createdAtMs) / MS_PER_SECOND }
+        if (keptSeconds != null && keptSeconds < request.ttlSeconds) {
+            val asked = duration(request.ttlSeconds.toLong())
+            console.err("whsp: this server keeps a message ${duration(keptSeconds)} at most, so it's kept that long, not $asked")
+        }
         return ExitCode.OK
     }
 
@@ -53,10 +60,21 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
         }
 
         private val TTL_UNITS = mapOf('h' to 60 * 60, 'd' to 24 * 60 * 60)
+        private const val MS_PER_SECOND = 1_000L
+        private const val SECONDS_PER_MINUTE = 60L
+        private const val SECONDS_PER_HOUR = 3_600L
+        private const val SECONDS_PER_DAY = 86_400L
+
+        /** `3 d`, `24 h`, or `90 min`: whole days from two, else whole hours, else minutes. */
+        internal fun duration(seconds: Long): String = when {
+            seconds >= 2 * SECONDS_PER_DAY && seconds % SECONDS_PER_DAY == 0L -> "${seconds / SECONDS_PER_DAY} d"
+            seconds % SECONDS_PER_HOUR == 0L -> "${seconds / SECONDS_PER_HOUR} h"
+            else -> "${seconds / SECONDS_PER_MINUTE} min"
+        }
 
         /**
          * Hours or days (`1h`, `12h`, `1d`, `3d`, `7d`): from an hour up to the most any relay keeps, 30 days. A relay keeps 7 days at
-         * most unless its operator raises it, and refuses a longer one with `bad_ttl` (docs/PROTOCOL.md §3).
+         * most unless its operator changes it (whsp.dev keeps a day), and shortens a longer one (docs/PROTOCOL.md §3).
          */
         fun parseTtl(text: String): Int {
             val trimmed = text.trim().lowercase()

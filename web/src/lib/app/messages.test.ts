@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError } from '$lib/crypto';
-import { errorMessage, newerVault, pairingMismatch, pairingTaken } from './messages';
+import { errorMessage, newerVault, pairingMismatch, pairingTaken, waitFor } from './messages';
 import { PairingKeyMismatchError } from './pairing';
 import { VaultEditError } from './vault';
 
@@ -27,10 +27,41 @@ test('a rate limit says how long to wait', () => {
 	);
 });
 
-test('a full account says how many topics it holds and what to do', () => {
-	expect(errorMessage(new ApiError(403, 'topic_limit', 'anything the server says'), 'vault')).toBe(
-		'This account has 100 topics, the most it can hold. Delete one to add another.'
+test('a full account says how many topics this server lets it hold and what to do', () => {
+	expect(errorMessage(new ApiError(403, 'topic_limit', 'x', null, null, undefined, 5), 'vault')).toBe(
+		'This account has 5 topics, the most this server allows. Delete one to add another.'
 	);
+	expect(errorMessage(new ApiError(403, 'topic_limit', 'x', null, null, undefined, 1), 'vault')).toBe(
+		'This account has 1 topic, the most this server allows. Delete it to add another.'
+	);
+	// An older server names no cap: the protocol's own.
+	expect(errorMessage(new ApiError(403, 'topic_limit', 'x'), 'vault')).toContain('100 topics');
+});
+
+test('an account with every device it may have says how to free one', () => {
+	expect(errorMessage(new ApiError(403, 'device_limit', 'x', null, null, undefined, 3), 'notifications')).toBe(
+		'Your account already has 3 phones and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again.'
+	);
+});
+
+test('a day of messages sent says how many and when sending works again', () => {
+	expect(errorMessage(new ApiError(403, 'daily_limit', 'x', 11_520, null, undefined, 250), 'send')).toBe(
+		'Your topics have sent their 250 messages for today, the most this server takes. Sending works again in 3 h 12 min, when the next day starts (UTC).'
+	);
+	expect(errorMessage(new ApiError(403, 'daily_limit', 'x', null, null, undefined, 1), 'send')).toBe(
+		'Your topics have sent their 1 message for today, the most this server takes. Sending works again when the next day starts (UTC).'
+	);
+});
+
+test('a wait reads in seconds then minutes then hours', () => {
+	expect([0, 89, 90, 89 * 60, 7_200, 11_520].map(waitFor)).toEqual([
+		'1 s',
+		'89 s',
+		'2 min',
+		'89 min',
+		'2 h',
+		'3 h 12 min'
+	]);
 });
 
 test('a busy server says to try again', () => {

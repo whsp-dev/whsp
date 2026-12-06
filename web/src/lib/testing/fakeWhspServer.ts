@@ -97,7 +97,7 @@ export class FakeWhspServer {
 			const topicId = decodeURIComponent(publish[1] ?? '');
 			if (!this.topics.has(topicId)) return refuse(404, 'unknown_topic', 'No account holds this topic');
 			const ttl = typeof body.ttl_seconds === 'number' ? body.ttl_seconds : 259_200;
-			if (ttl < 3_600 || ttl > 604_800) return refuse(400, 'bad_ttl', 'ttl_seconds out of range');
+			if (ttl < 3_600) return refuse(400, 'bad_ttl', 'ttl_seconds under an hour');
 			const message = {
 				id: `msg_${this.#next++}`,
 				topic_id: topicId,
@@ -134,7 +134,12 @@ export class FakeWhspServer {
 			case 'GET /v1/auth/device/poll':
 				return this.#pollPairing(query);
 			case 'GET /v1/config':
-				return json(200, { version: 1, allow_signup: this.allowSignup, turnstile_site_key: this.turnstileSiteKey });
+				return json(200, {
+					version: 1,
+					allow_signup: this.allowSignup,
+					turnstile_site_key: this.turnstileSiteKey,
+					max_topic_count: this.topicLimit
+				});
 			case 'POST /v1/auth/signup':
 				return this.#signup(body);
 			case 'POST /v1/auth/login': {
@@ -219,7 +224,8 @@ export class FakeWhspServer {
 		if (holder === account.id) return new Response(null, { status: 204 });
 		if (holder !== undefined) return refuse(409, 'topic_taken', 'Another account holds this topic');
 		const held = [...this.topics.values()].filter((id) => id === account.id).length;
-		if (held >= this.topicLimit) return refuse(403, 'topic_limit', 'Too many topics');
+		if (held >= this.topicLimit)
+			return json(403, { error: 'topic_limit', message: 'Too many topics', limit: this.topicLimit });
 		this.topics.set(topicId, account.id);
 		return new Response(null, { status: 201 });
 	}

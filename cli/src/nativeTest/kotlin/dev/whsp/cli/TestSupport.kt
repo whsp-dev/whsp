@@ -83,7 +83,7 @@ suspend fun runCli(
 }
 
 /** A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. */
-class LocalRelay(private val database: WhspDatabase, private val clock: Clock = Clock.System) {
+class LocalRelay(private val database: WhspDatabase, private val clock: Clock = Clock.System, private val config: ServerConfig = ServerConfig()) {
     private var engine: EmbeddedServer<*, *>? = null
     private var port = 0
     private var accounts = 0
@@ -102,7 +102,7 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
                 // A restart binds the port the last run just closed.
                 reuseAddress = true
             },
-        ) { whspModule(WhspServices(ServerConfig(), database, clock)) }
+        ) { whspModule(WhspServices(config, database, clock)) }
         server.startSuspend(wait = false)
         port = server.engine.resolvedConnectors().first().port
         engine = server
@@ -121,9 +121,9 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
  * Runs [block] against a fresh [LocalRelay], with the HTTP client the CLI uses. A real server, not Ktor's test engine: that has no
  * WebSockets on Kotlin/Native.
  */
-fun withRelay(clock: Clock = Clock.System, block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
+fun withRelay(clock: Clock = Clock.System, config: ServerConfig = ServerConfig(), block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
     val database = WhspDatabase.inMemory()
-    val relay = LocalRelay(database, clock)
+    val relay = LocalRelay(database, clock, config)
     val http = HttpClient { configureWhsp() }
     try {
         relay.start()

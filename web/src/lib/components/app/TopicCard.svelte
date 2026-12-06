@@ -30,7 +30,13 @@
 
 	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
 	// a test from this browser), the secret key behind a reveal, and mute, rename and delete. A vault a newer whsp wrote is only read here, so those three are off for it ([Session.editable]).
-	let { topic, session, ondeleted }: { topic: VaultTopic; session: Session; ondeleted: () => void } = $props();
+	// [maxTtlSeconds] is the longest this server keeps a message, which the send form offers lifetimes up to.
+	let {
+		topic,
+		session,
+		maxTtlSeconds,
+		ondeleted
+	}: { topic: VaultTopic; session: Session; maxTtlSeconds: number; ondeleted: () => void } = $props();
 
 	let renaming = $state(false);
 	let newName = $state('');
@@ -299,7 +305,7 @@
 						></pre>
 				</Tabs.Content>
 				<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
-					<SendForm {session} {topic} />
+					<SendForm {session} {topic} {maxTtlSeconds} />
 				</Tabs.Content>
 			</Tabs.Root>
 		</dd>

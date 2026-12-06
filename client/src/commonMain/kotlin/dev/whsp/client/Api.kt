@@ -152,7 +152,7 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         }
         // The whsp server sends whole seconds; an HTTP date, which it never sends, is left out.
         val seconds = retryAfter?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
-        return ServerRefusal(status, error?.error, error?.message ?: "the server answered HTTP $status", seconds)
+        return ServerRefusal(status, error?.error, error?.message ?: "the server answered HTTP $status", seconds, error?.limit)
     }
 }
 

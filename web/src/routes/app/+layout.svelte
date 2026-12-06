@@ -8,7 +8,7 @@
 	import Logo from '$lib/components/app/Logo.svelte';
 	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { inbox, session, webPush } from '$lib/app/instance';
+	import { inbox, limits, session, webPush } from '$lib/app/instance';
 	import { m } from '$lib/paraglide/messages';
 	import type { LayoutProps } from './$types';
 
@@ -39,6 +39,11 @@
 	$effect(() => {
 		const vault = session.status === 'unlocked' ? session.vault : null;
 		if (vault !== null) untrack(() => void webPush.sync().catch(() => undefined));
+	});
+
+	// The server's caps, which the topics page counts against and the send form offers lifetimes up to: once, when first unlocked.
+	$effect(() => {
+		if (session.status === 'unlocked') untrack(() => void limits.load());
 	});
 
 	async function signOut() {

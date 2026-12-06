@@ -4,10 +4,11 @@ import io.ktor.http.HttpStatusCode
 
 /**
  * The server answered with a refusal: [code] is its stable error code (null when the body wasn't a whsp error), one of [ErrorCode]
- * or a newer one, [message] its sentence, and [retryAfterSeconds] its `Retry-After` in seconds, when it sent one (on
- * `429 rate_limited`). A client acts on [code], never on the sentence, which may change; on a code it doesn't know, on [status].
+ * or a newer one, [message] its sentence, [retryAfterSeconds] its `Retry-After` in seconds, when it sent one (on `429 rate_limited`
+ * and `403 daily_limit`), and [limit] the cap a `*_limit` refusal reached, when the server named it. A client acts on [code], never
+ * on the sentence, which may change; on a code it doesn't know, on [status].
  */
-class ServerRefusal(val status: Int, val code: String?, message: String, val retryAfterSeconds: Long? = null) : Exception(message)
+class ServerRefusal(val status: Int, val code: String?, message: String, val retryAfterSeconds: Long? = null, val limit: Int? = null) : Exception(message)
 
 /** The server couldn't be reached, or the connection failed before it answered, or what answered isn't a whsp server. */
 class Unreachable(server: String, reason: String, cause: Throwable? = null) : Exception("can't reach $server: $reason", cause)
@@ -38,6 +39,7 @@ object ErrorCode {
     const val CAPTCHA_FAILED = "captcha_failed"
     const val TOPIC_LIMIT = "topic_limit"
     const val DEVICE_LIMIT = "device_limit"
+    const val DAILY_LIMIT = "daily_limit"
     const val NOT_FOUND = "not_found"
     const val UNKNOWN_TOPIC = "unknown_topic"
     const val METHOD_NOT_ALLOWED = "method_not_allowed"
@@ -58,7 +60,7 @@ object ErrorCode {
         BAD_REQUEST to 400, BAD_TOPIC_ID to 400, BAD_VERSION to 400, BAD_CIPHERTEXT to 400, BAD_EMAIL to 400, BAD_KEY to 400,
         BAD_VAULT to 400, BAD_BUNDLE to 400, BAD_DEVICE to 400, BAD_TTL to 400,
         INVALID_TOKEN to 401, INVALID_CREDENTIALS to 401, INVALID_RECOVERY_KEY to 401,
-        SIGNUP_CLOSED to 403, CAPTCHA_FAILED to 403, TOPIC_LIMIT to 403, DEVICE_LIMIT to 403,
+        SIGNUP_CLOSED to 403, CAPTCHA_FAILED to 403, TOPIC_LIMIT to 403, DEVICE_LIMIT to 403, DAILY_LIMIT to 403,
         NOT_FOUND to 404, UNKNOWN_TOPIC to 404,
         METHOD_NOT_ALLOWED to 405,
         EMAIL_TAKEN to 409, VAULT_CONFLICT to 409, TOPIC_TAKEN to 409, PAIRING_TAKEN to 409, PAIRING_NOT_MINTED to 409,

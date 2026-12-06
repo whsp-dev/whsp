@@ -18,7 +18,8 @@ import kotlin.time.Duration.Companion.days
  * Keeps this phone registered for wake-ups while an account is open (docs/PROTOCOL.md §4, Devices): after signing in, when the
  * push service gives a new address ([addressSeen]), when the vault's muted topics change, and on starting at most once a day. The
  * server drops the device when the session ends (lock, sign-out, a revoked session), so nothing is sent then; signing out also
- * unregisters from the push service. A registration that can't reach the server is tried again on the next of those.
+ * unregisters from the push service. A registration that can't reach the server is tried again on the next of those; one it
+ * refuses is told to [WakeUps].
  */
 class PushRegistrar(
     private val session: AccountSession,
@@ -27,6 +28,7 @@ class PushRegistrar(
     private val preferences: Preferences,
     scope: CoroutineScope,
     private val clock: Clock = Clock.System,
+    private val wakeUps: WakeUps = WakeUps(),
 ) {
     private val lock = Mutex()
 
@@ -76,10 +78,13 @@ class PushRegistrar(
             preferences.pushRegisteredFor = purpose
             preferences.pushAddress = address
             preferences.pushRegisteredAtMs = now
+            wakeUps.clear()
             log.d { "registered for wake-ups" }
         } catch (e: ServerRefusal) {
-            // A revoked token locks; any other refusal (device_limit) leaves this phone without wake-ups until the next try.
+            // A revoked token locks; any other refusal (device_limit) leaves this phone without wake-ups until the next try, and
+            // the inbox says why.
             log.w(e) { "registering for wake-ups was refused" }
+            wakeUps.refused(e)
             session.refused(e)
         } catch (e: Unreachable) {
             // Offline: the next sign-in, new address or start tries again.
@@ -88,6 +93,7 @@ class PushRegistrar(
     }
 
     private suspend fun forget() = lock.withLock {
+        wakeUps.clear()
         preferences.pushRegisteredFor = null
         preferences.pushAddress = null
         preferences.pushRegisteredAtMs = 0

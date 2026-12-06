@@ -70,7 +70,7 @@ class DeviceStore(
                 q.updateDevice(session.tokenHash, registration.platform, token, name, now, webKeys?.p256dh, webKeys?.auth, accountId, deviceId)
             } else {
                 if (q.countOtherDevices(accountId, deviceId).executeAsOne() >= maxDevicesPerAccount) {
-                    forbidden("device_limit", "An account has at most $maxDevicesPerAccount devices: sign one out first")
+                    forbidden("device_limit", "An account has at most $maxDevicesPerAccount devices: sign one out first", maxDevicesPerAccount)
                 }
                 q.insertDevice(accountId, deviceId, session.tokenHash, registration.platform, token, name, now, now, webKeys?.p256dh, webKeys?.auth)
             }
@@ -132,7 +132,7 @@ class DeviceStore(
     }
 
     companion object {
-        const val MAX_DEVICES_PER_ACCOUNT = 20
+        const val MAX_DEVICES_PER_ACCOUNT = WhspProtocol.MAX_DEVICES_PER_ACCOUNT
         const val STALE_AFTER_MS = 60L * 24 * 60 * 60 * 1000
         const val MAX_NAME_CHARS = 100
         const val MAX_PUSH_TOKEN_CHARS = 4096

@@ -223,7 +223,8 @@ whsp bridge [--listen <host:port>]                       Take ntfy-style notific
   why a command failed: requests and their causes, redacted (no keys, tokens or emails).
 - **`pub` options:** `--title`, `--priority` (`1`–`5` or `min` `low` `default` `high` `max`), `--tag` (repeat it or separate with
   commas), `--click <url>`, `--action "Label=URL"` (up to 3), `--ttl` (how long the relay keeps it: `1h`, `12h`, `1d`, `3d` or
-  `7d`, or other hours or days from `1h`; default `3d`; a server keeps `7d` at most unless its `WHSP_MAX_TTL` says longer).
+  `7d`, or other hours or days from `1h`; default `3d`). A server keeps a message no longer than its `WHSP_MAX_TTL` (`7d` unless
+  changed; whsp.dev keeps `24h`) and shortens a longer one; `pub` says when it runs out.
 - **`sub` options:** `--once` (stored messages only, then exit), `--limit <n>` (exit after n messages across every topic, stored
   ones included), `--json` (one object per line, with `id`, `topic_id`, `created_at_ms`, `title`, `body`, `priority`, `tags`,
   `click_url`, `actions`, `sent_at_ms`, and `topic` for a topic by name), `--delete` (signed in: delete each message from the

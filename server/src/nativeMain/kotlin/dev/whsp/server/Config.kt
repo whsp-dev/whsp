@@ -29,7 +29,11 @@ fun interface Clock {
  * - `WHSP_CORS_ORIGINS`: comma-separated origins allowed to call the API from a browser on another origin
  * - `WHSP_TRUSTED_PROXIES`: comma-separated reverse-proxy addresses or IPv4 ranges whose `Forwarded` / `X-Forwarded-For` name the
  *   client (for rate limits); unset, the address that connected is the client
- * - `WHSP_MAX_TTL` (`7d`): the longest a message may be kept, in hours or days (`14d`), from `7d` up to `30d`
+ * - `WHSP_MAX_TTL` (`7d`): the longest a message is kept, in hours or days (`24h`, `14d`), from `1h` up to `30d`; a publisher
+ *   asking for longer gets this
+ * - `WHSP_MAX_TOPICS` (`100`): the most topics one account may register, `1` to `100`
+ * - `WHSP_MAX_DEVICES` (`20`): the most phones and browsers one account may register for push, `1` to `100`
+ * - `WHSP_DAILY_MESSAGES` (unset, no cap): the most messages one account's topics take in a UTC day
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
  * - `WHSP_PUSH_CONTACT` (`https://whsp.dev`): a `mailto:` or `https:` URL browsers' push services may use to reach this server's owner
@@ -45,6 +49,9 @@ data class ServerConfig(
     val corsOrigins: List<String> = emptyList(),
     val trustedProxies: List<String> = emptyList(),
     val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
+    val maxTopics: Int = WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
+    val maxDevices: Int = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
+    val dailyMessages: Int? = null,
     val fcm: FcmSettings? = null,
     val pushContact: String = DEFAULT_PUSH_CONTACT,
 ) {
@@ -52,8 +59,13 @@ data class ServerConfig(
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
             "Set both WHSP_TURNSTILE_SITE_KEY and WHSP_TURNSTILE_SECRET, or neither"
         }
-        require(maxTtlSeconds in WhspProtocol.MAX_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
-            "WHSP_MAX_TTL must be from 7d to 30d"
+        require(maxTtlSeconds in WhspProtocol.MIN_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
+            "WHSP_MAX_TTL must be from 1h to 30d"
+        }
+        require(maxTopics in 1..WhspProtocol.MAX_TOPICS_PER_ACCOUNT) { "WHSP_MAX_TOPICS must be from 1 to ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT}" }
+        require(maxDevices in 1..MAX_DEVICES_CEILING) { "WHSP_MAX_DEVICES must be from 1 to $MAX_DEVICES_CEILING" }
+        require(dailyMessages == null || dailyMessages in 1..MAX_DAILY_MESSAGES) {
+            "WHSP_DAILY_MESSAGES must be from 1 to $MAX_DAILY_MESSAGES"
         }
         require(pushContact.startsWith("mailto:") || pushContact.startsWith("https://")) {
             "WHSP_PUSH_CONTACT must be a mailto: or https: URL"
@@ -89,7 +101,11 @@ data class ServerConfig(
                 webDir = env("WHSP_WEB_DIR"),
                 corsOrigins = list(env("WHSP_CORS_ORIGINS")).map { it.trimEnd('/') },
                 trustedProxies = trustedProxies,
-                maxTtlSeconds = env("WHSP_MAX_TTL")?.let(::parseMaxTtl) ?: WhspProtocol.MAX_TTL_SECONDS,
+                maxTtlSeconds = parseMaxTtl(env("WHSP_MAX_TTL")),
+                maxTopics = count("WHSP_MAX_TOPICS", env("WHSP_MAX_TOPICS"), WhspProtocol.MAX_TOPICS_PER_ACCOUNT)
+                    ?: WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
+                maxDevices = count("WHSP_MAX_DEVICES", env("WHSP_MAX_DEVICES"), MAX_DEVICES_CEILING) ?: WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
+                dailyMessages = count("WHSP_DAILY_MESSAGES", env("WHSP_DAILY_MESSAGES"), MAX_DAILY_MESSAGES),
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,
             )
@@ -112,19 +128,32 @@ data class ServerConfig(
             return FcmSettings(account, project ?: account.projectId)
         }
 
-        /** `WHSP_MAX_TTL`: whole hours (`336h`) or days (`14d`), from 7 to 30 days. Clients send a lifetime up to it, never past. */
-        fun parseMaxTtl(text: String): Int {
+        /**
+         * `WHSP_MAX_TTL`: whole hours (`24h`) or days (`14d`), from an hour to 30 days, 7 days when unset. A longer lifetime is
+         * shortened to it.
+         */
+        fun parseMaxTtl(text: String?): Int {
+            if (text == null) return WhspProtocol.MAX_TTL_SECONDS
             val unit = when (text.lastOrNull()?.lowercaseChar()) {
                 'h' -> SECONDS_PER_HOUR
                 'd' -> SECONDS_PER_DAY
                 else -> null
             }
             val seconds = unit?.let { text.dropLast(1).toIntOrNull()?.toLong()?.times(it) }
-            if (seconds == null || seconds !in WhspProtocol.MAX_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
-                throw IllegalArgumentException("WHSP_MAX_TTL: $text is not from 7d to 30d, in hours or days (like 14d)")
+            if (seconds == null || seconds !in WhspProtocol.MIN_TTL_SECONDS..WhspProtocol.MAX_TTL_CEILING_SECONDS) {
+                throw IllegalArgumentException("WHSP_MAX_TTL: $text is not from 1h to 30d, in hours or days (like 24h or 14d)")
             }
             return seconds.toInt()
         }
+
+        /** The whole number [name] is set to, from 1 to [max]; null when it's unset. */
+        fun count(name: String, text: String?, max: Int): Int? = text?.let {
+            it.toIntOrNull()?.takeIf { n -> n in 1..max } ?: throw IllegalArgumentException("$name: $it is not a whole number from 1 to $max")
+        }
+
+        /** The most `WHSP_MAX_DEVICES` and `WHSP_DAILY_MESSAGES` take. */
+        const val MAX_DEVICES_CEILING = 100
+        const val MAX_DAILY_MESSAGES = 1_000_000
 
         /** Who a push service may write to about this server's web pushes, unless `WHSP_PUSH_CONTACT` says. */
         const val DEFAULT_PUSH_CONTACT = "https://whsp.dev"

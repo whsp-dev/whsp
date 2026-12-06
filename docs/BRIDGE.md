@@ -92,7 +92,7 @@ A refusal is `{"error": "<code>", "message": "<for people>"}`, like the relay's 
 | :--- | :--- | :--- |
 | 400 | `bad_key` | The path, or JSON's `topic`, isn't a publish key: a secret key, a topic name, or a key that doesn't decode |
 | 400 | `bad_request` | A priority that isn't one, an action of no known kind or without a label and URL, more than 3 actions, JSON that doesn't parse or has a field of the wrong type |
-| 400 | `bad_ttl` | A TTL that isn't hours, days or seconds from `1h`, or (from the relay) longer than it keeps |
+| 400 | `bad_ttl` | A TTL that isn't hours, days or seconds from `1h` (the relay shortens one longer than it keeps, and `expires` says so) |
 | 404 | `not_found` | A path the bridge doesn't serve |
 | 405 | `method_not_allowed` | A method the path doesn't take; `Allow` lists the ones it does |
 | 413 | `payload_too_large` | A body over `48 KB`, or one that sealed comes to more than the relay's `64 KB` |
@@ -100,7 +100,8 @@ A refusal is `{"error": "<code>", "message": "<for people>"}`, like the relay's 
 | 500 | `server_error` | Anything unexpected |
 
 Any other refusal is the relay's, passed on with its status and code: `unknown_topic` (no account holds the key's topic: it was
-removed, or the key is mistyped), `rate_limited` with its `Retry-After`.
+removed, or the key is mistyped), `rate_limited` with its `Retry-After`, and `daily_limit` (the account's topics took their messages
+for the day, UTC) with its `limit` and a `Retry-After` until the next day starts.
 
 ## Security
 

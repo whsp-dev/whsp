@@ -20,9 +20,6 @@ export type Doing =
 	| 'load'
 	| 'notifications';
 
-/** How many phones and browsers one account may register for push (docs/PROTOCOL.md §4, Devices). */
-const MAX_DEVICES = 20;
-
 /** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
 export function newerVault(): string {
 	return m.error_newer_vault();
@@ -92,11 +89,13 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'vault_conflict':
 			return m.error_vault_conflict();
 		case 'topic_limit':
-			return m.error_topic_limit({ max: WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
+			return m.error_topic_limit({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
+		case 'daily_limit':
+			return dailyLimit(error);
 		case 'topic_taken':
 			return m.error_topic_taken();
 		case 'device_limit':
-			return m.error_device_limit({ max: MAX_DEVICES });
+			return m.error_device_limit({ max: error.limit ?? WhspProtocol.MAX_DEVICES_PER_ACCOUNT });
 		case 'bad_device':
 			return m.error_push_refused();
 		case 'payload_too_large':
@@ -123,6 +122,14 @@ function rateLimited(retryAfterSeconds: number | null, sending: boolean): string
 	return sending ? m.error_rate_limited_send_retry_in({ wait }) : m.error_rate_limited_retry_in({ wait });
 }
 
+/** The account's topics took their messages for the day (UTC): how many, and how long until the next day, when the server says. */
+function dailyLimit(error: ApiError): string {
+	if (error.limit === null) return byStatus(error);
+	return error.retryAfterSeconds === null
+		? m.error_daily_limit({ max: error.limit })
+		: m.error_daily_limit_retry_in({ max: error.limit, wait: waitFor(error.retryAfterSeconds) });
+}
+
 /** A code this app doesn't know yet: the status family says enough. */
 function byStatus(error: ApiError): string {
 	const requestId = error.requestId;
@@ -134,7 +141,13 @@ function byStatus(error: ApiError): string {
 		: m.error_refused_request({ code: error.code, requestId });
 }
 
-function waitFor(seconds: number): string {
+/** [seconds] as people say it: seconds under a minute and a half, minutes under an hour and a half, else hours and minutes. */
+export function waitFor(seconds: number): string {
 	if (seconds < 90) return m.error_wait_seconds({ seconds: Math.max(1, Math.ceil(seconds)) });
-	return m.error_wait_minutes({ minutes: Math.ceil(seconds / 60) });
+	const minutes = Math.ceil(seconds / 60);
+	if (minutes < 90) return m.error_wait_minutes({ minutes });
+	const hours = Math.floor(minutes / 60);
+	return minutes % 60 === 0
+		? m.error_wait_hours({ hours })
+		: m.error_wait_hours_minutes({ hours, minutes: minutes % 60 });
 }

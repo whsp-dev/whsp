@@ -3,8 +3,12 @@ export const WhspProtocol = {
 	VERSION: 1,
 	/** The Topic Vault format this client reads and writes; a vault with a higher `version` it only reads (§4). */
 	VAULT_VERSION: 1,
-	/** How many topics the server registers to one account (`403 topic_limit` past it). */
+	/**
+	 * The most topics a server registers to one account (`403 topic_limit` past it) and devices it registers for push
+	 * (`403 device_limit`), unless its operator lowers them: `GET /v1/config` says what it allows.
+	 */
 	MAX_TOPICS_PER_ACCOUNT: 100,
+	MAX_DEVICES_PER_ACCOUNT: 20,
 	PUB_PREFIX: 'whsp_pub_',
 	SEC_PREFIX: 'whsp_sec_',
 	REC_PREFIX: 'whsp_rec_',
@@ -12,7 +16,10 @@ export const WhspProtocol = {
 	PAIR_SEC_PREFIX: 'whsp_pair_sec_',
 	TOKEN_PREFIX: 'whsp_tok_',
 	PBKDF2_ITERATIONS: 600_000,
-	/** How long the relay keeps a message: an hour at least, three days unless the sender says, seven at most unless raised. */
+	/**
+	 * How long the relay keeps a message: an hour at least, three days unless the sender says, seven at most unless its operator
+	 * changes it (`max_ttl_seconds` in `GET /v1/config`); a longer one is shortened.
+	 */
 	MIN_TTL_SECONDS: 3_600,
 	DEFAULT_TTL_SECONDS: 259_200,
 	MAX_TTL_SECONDS: 604_800

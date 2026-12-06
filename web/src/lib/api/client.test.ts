@@ -43,14 +43,31 @@ describe('api client', () => {
 		expect(clock.now()).toBe(Date.parse(sent) + 500);
 	});
 
-	test('the config decodes with a missing site key as null', async () => {
+	test('the config decodes with a missing site key as null and an older server with the default caps', async () => {
 		const client = new ApiClient(answering(200, { version: 1, allow_signup: true }));
 		expect(await client.config()).toEqual({
 			version: 1,
 			allow_signup: true,
 			turnstile_site_key: null,
-			web_push_key: null
+			web_push_key: null,
+			max_topic_count: 100,
+			max_device_count: 20,
+			max_daily_message_count: null,
+			max_ttl_seconds: 604_800
 		});
+	});
+
+	test('the config carries the caps a server sets', async () => {
+		const caps = { max_topic_count: 5, max_device_count: 3, max_daily_message_count: 250, max_ttl_seconds: 86_400 };
+		const client = new ApiClient(answering(200, { version: 1, allow_signup: true, ...caps }));
+		expect(await client.config()).toMatchObject(caps);
+	});
+
+	test('a refusal at a cap carries the cap and its wait', async () => {
+		const answer = { error: 'daily_limit', message: 'x', limit: 250 };
+		const error = await refusal(new ApiClient(answering(403, answer, { 'retry-after': '600' })));
+		expect([error.code, error.limit, error.retryAfterSeconds]).toEqual(['daily_limit', 250, 600]);
+		expect((await refusal(new ApiClient(answering(403, { error: 'x', message: 'x' })))).limit).toBeNull();
 	});
 
 	test('a browser device is new on 201 and removing one the account lacks is false', async () => {

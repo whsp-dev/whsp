@@ -94,6 +94,12 @@ class MigrationTest {
             assertEquals("auth", DeviceStore(upgraded).targets("acct-1").single().webPushKeys?.auth)
             val vapid = VapidKey.load(upgraded)
             assertEquals(vapid.publicKeyBase64, VapidKey.load(upgraded).publicKeyBase64)
+            // 6: an account that sent nothing yet has a count of none, from no day, and keeps the one it's given.
+            val count = q.publishCount("acct-1").executeAsOne()
+            assertEquals(0L to 0L, count.publish_day to count.publish_count)
+            q.setPublishCount(20_500, 7, "acct-1")
+            assertEquals(20_500L to 7L, q.publishCount("acct-1").executeAsOne().let { it.publish_day to it.publish_count })
+            assertEquals(0L, q.publishCount("acct-2").executeAsOne().publish_count)
         } finally {
             upgraded.close()
             fresh.close()

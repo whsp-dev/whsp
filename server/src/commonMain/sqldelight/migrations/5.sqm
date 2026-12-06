@@ -1,0 +1,5 @@
+-- Version 5 to 6: each account counts the messages its topics took in the current UTC day, for the daily cap
+-- (WHSP_DAILY_MESSAGES, docs/PROTOCOL.md §3). publish_day is the day's number since the epoch.
+
+ALTER TABLE account ADD COLUMN publish_day INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE account ADD COLUMN publish_count INTEGER NOT NULL DEFAULT 0;

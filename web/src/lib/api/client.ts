@@ -1,6 +1,7 @@
 // The account, vault and pairing routes of docs/PROTOCOL.md §3 to §5, as the browser calls them. Nothing here sees a password or a key
 // that opens anything: the requests carry only what the crypto in $lib/crypto already derived, wrapped or encrypted.
 
+import { WhspProtocol } from '$lib/crypto/protocol';
 import type { ServerClock } from './serverClock';
 
 /** `GET /v1/config`. */
@@ -10,6 +11,14 @@ export interface ServerConfig {
 	turnstile_site_key: string | null;
 	/** The server's VAPID public key, which a browser subscribes to web push with (docs/PROTOCOL.md §4, Push); null from an older one. */
 	web_push_key: string | null;
+	/**
+	 * The caps every account here has (docs/PROTOCOL.md §3): topics, devices getting push, messages a UTC day (null: none), and the
+	 * longest a message is kept. An older server that doesn't say has the protocol's defaults.
+	 */
+	max_topic_count: number;
+	max_device_count: number;
+	max_daily_message_count: number | null;
+	max_ttl_seconds: number;
 }
 
 /** `PUT /v1/account/devices/{deviceId}` for a browser: its push subscription, and the topics it wants no push for. */
@@ -141,7 +150,9 @@ export class ApiError extends Error {
 		readonly retryAfterSeconds: number | null = null,
 		/** `X-Request-Id`, which a `500`'s log line carries too. */
 		readonly requestId: string | null = null,
-		options?: ErrorOptions
+		options?: ErrorOptions,
+		/** The cap a `*_limit` refusal reached, when the server named it. */
+		readonly limit: number | null = null
 	) {
 		super(message, options);
 	}
@@ -165,7 +176,11 @@ export class ApiClient {
 			version: num(o, 'version'),
 			allow_signup: bool(o, 'allow_signup'),
 			turnstile_site_key: nullableStr(o, 'turnstile_site_key'),
-			web_push_key: nullableStr(o, 'web_push_key')
+			web_push_key: nullableStr(o, 'web_push_key'),
+			max_topic_count: numOr(o, 'max_topic_count', WhspProtocol.MAX_TOPICS_PER_ACCOUNT),
+			max_device_count: numOr(o, 'max_device_count', WhspProtocol.MAX_DEVICES_PER_ACCOUNT),
+			max_daily_message_count: o.max_daily_message_count == null ? null : num(o, 'max_daily_message_count'),
+			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS)
 		}));
 	}
 
@@ -353,7 +368,16 @@ async function refusal(response: Response, requestId: string | null): Promise<Ap
 	const retryAfterSeconds = Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter : null;
 	try {
 		const o = obj(await response.json());
-		return new ApiError(response.status, str(o, 'error'), str(o, 'message'), retryAfterSeconds, requestId);
+		const limit = typeof o.limit === 'number' && Number.isSafeInteger(o.limit) ? o.limit : null;
+		return new ApiError(
+			response.status,
+			str(o, 'error'),
+			str(o, 'message'),
+			retryAfterSeconds,
+			requestId,
+			undefined,
+			limit
+		);
 	} catch {
 		return new ApiError(response.status, 'bad_response', `HTTP ${response.status}`, retryAfterSeconds, requestId);
 	}
@@ -385,6 +409,11 @@ function num(o: Json, key: string): number {
 	const value = o[key];
 	if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new Malformed(`expected an integer for ${key}`);
 	return value;
+}
+
+/** [key]'s whole number, or [fallback] when an older server leaves it out. */
+function numOr(o: Json, key: string, fallback: number): number {
+	return o[key] === undefined ? fallback : num(o, key);
 }
 
 function bool(o: Json, key: string): boolean {

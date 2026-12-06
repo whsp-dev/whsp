@@ -15,10 +15,9 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { session } from '$lib/app/instance';
+	import { limits, session } from '$lib/app/instance';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
-	import { WhspProtocol } from '$lib/crypto';
 	import { errorMessage, newerVault } from '$lib/app/messages';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
@@ -72,7 +71,7 @@
 				/>
 				<span class="text-fg">{session.editable ? m.topics_vault_sealed() : m.topics_vault_read_only()}</span>
 				<span aria-hidden="true">·</span>
-				<span>{m.topics_count({ count: topics.length, max: WhspProtocol.MAX_TOPICS_PER_ACCOUNT })}</span>
+				<span>{m.topics_count({ count: topics.length, max: limits.topics })}</span>
 			</p>
 		</div>
 
@@ -135,7 +134,9 @@
 		{:else}
 			<ul class="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label={m.topics_list_label()}>
 				{#each topics as topic (topic.topic_id)}
-					<li><TopicCard {topic} {session} ondeleted={() => nameInput?.focus()} /></li>
+					<li>
+						<TopicCard {topic} {session} maxTtlSeconds={limits.maxTtlSeconds} ondeleted={() => nameInput?.focus()} />
+					</li>
 				{/each}
 			</ul>
 		{/if}

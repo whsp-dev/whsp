@@ -77,8 +77,33 @@ seals with the topic's publish key and posts to the existing `POST /v1/topics/{t
   `protocol/bridge-cases.json`.
 - [ ] **B3** Say it where people look: a Publishing section in `/docs` (W5) covering `whsp pub`, the bridge, the Worker, and the
   raw route with short seal-it-yourself examples (JS, Python, Go) checked against `protocol/test-vectors.json`; a Webhook tab on
-  `TopicCard` beside Terminal and Test, with the Docker line and the deploy button, the key filled in; and a row in the landing's
-  ntfy comparison saying that a service's webhook reaches whsp through a bridge the person runs, where ntfy takes it directly.
+  `TopicCard` beside Terminal and Test, with the Docker line and the deploy button, the key filled in.
+
+### Limits: free and paid accounts on whsp.dev
+
+The caps are a server's settings (`WHSP_MAX_TOPICS`, `WHSP_MAX_DEVICES`, `WHSP_DAILY_MESSAGES`, `WHSP_MAX_TTL`; docs/PROTOCOL.md
+§6): unset, a self-hosted server allows `100` topics and `20` devices, no daily cap and 7 d, and a longer lifetime is shortened
+to the cap rather than refused. whsp.dev sets the Free column. What costs the server is messages times how long they
+are kept, so the daily cap and the lifetime are what protect it; the topic and device caps stop abuse and give a reason to pay.
+The target, decided 2026-12-06:
+
+| | Free | Paid |
+| :--- | :--- | :--- |
+| Topics | `5` | `100` |
+| Messages a day, per account | `250` | `10,000` |
+| Message lifetime | up to 24 h, 24 h by default | up to 7 d, 3 d by default |
+| Devices getting notifications | `3` | `20` |
+| Message size | `64 KB` | `64 KB` |
+
+- [ ] **L3** Say the limits where people meet them. In: the landing's Pricing section (numbers in `web/src/lib/site/plans.ts`,
+  which the server's settings must match), the privacy policy and the terms, each refusal in the web app, the CLI and the phone
+  app, and the web send form's lifetimes, which stop at the server's `max_ttl_seconds`. Still to do: the web app showing what's
+  left before a cap is hit (topics `{count}` of `{max}` is in; the day's messages aren't, as the server doesn't report them yet),
+  and a device list to remove a phone or browser from when `device_limit` is hit (N1): until then the error says to sign out
+  there. whsp.dev's own settings are on the host: `deploy/whsp.env.example` lists them.
+- [ ] **L4** The paid plan, Pro at €3 a month (a yearly price is open), billing through a payment
+  provider that the server never hands card details to, and a plan per account the limits read. Its own design first: what
+  happens to messages and topics over the free caps when a plan lapses, refunds, and what the privacy policy then adds.
 
 ### Release readiness
 

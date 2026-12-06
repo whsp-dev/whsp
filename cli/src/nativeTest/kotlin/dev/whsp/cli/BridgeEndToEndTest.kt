@@ -3,6 +3,7 @@ package dev.whsp.cli
 import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
 import dev.whsp.core.WhspCrypto
+import dev.whsp.server.ServerConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -12,6 +13,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
@@ -56,6 +58,21 @@ class BridgeEndToEndTest {
     }
 
     @Test
+    fun `the daily cap of the relay comes back through the bridge with its limit and wait`() = withBridge(ServerConfig(dailyMessages = 1)) {
+            http,
+            relay,
+            bridge,
+        ->
+        val keys = relay.ownedTopic(http)
+        assertEquals(200, http.post("$bridge/${keys.publicKey}") { setBody("first") }.status.value)
+        val refused = http.post("$bridge/${keys.publicKey}") { setBody("second") }
+        assertEquals(403, refused.status.value)
+        assertEquals("daily_limit", refused.json().getValue("error").jsonPrimitive.content)
+        assertEquals(1, refused.json().getValue("limit").jsonPrimitive.int)
+        assertTrue((refused.headers[HttpHeaders.RetryAfter]?.toLongOrNull() ?: 0) > 0, refused.headers.toString())
+    }
+
+    @Test
     fun `a body too large to seal is refused before it reaches the relay`() = withBridge { http, relay, bridge ->
         val keys = relay.ownedTopic(http)
         val sent = http.post("$bridge/${keys.publicKey}") { setBody("x".repeat(Bridge.MAX_BODY_BYTES + 1)) }
@@ -82,13 +99,14 @@ class BridgeEndToEndTest {
     private suspend fun HttpResponse.json(): JsonObject = cliJson.parseToJsonElement(bodyAsText()).jsonObject
 
     /** Runs [block] with a bridge on a free local port in front of a fresh [LocalRelay], stopped afterwards. */
-    private fun withBridge(block: suspend (http: HttpClient, relay: LocalRelay, bridge: String) -> Unit) = withRelay { http, relay ->
-        val bridge = Bridge(RelayClient(http, ServerUrl.parse(relay.url)), RecordingConsole(), nowMs = { 1_800_000_000_000L })
-        val port = bridge.start("127.0.0.1", 0)
-        try {
-            block(http, relay, "http://127.0.0.1:$port")
-        } finally {
-            bridge.stop()
+    private fun withBridge(config: ServerConfig = ServerConfig(), block: suspend (http: HttpClient, relay: LocalRelay, bridge: String) -> Unit) =
+        withRelay(config = config) { http, relay ->
+            val bridge = Bridge(RelayClient(http, ServerUrl.parse(relay.url)), RecordingConsole(), nowMs = { 1_800_000_000_000L })
+            val port = bridge.start("127.0.0.1", 0)
+            try {
+                block(http, relay, "http://127.0.0.1:$port")
+            } finally {
+                bridge.stop()
+            }
         }
-    }
 }
