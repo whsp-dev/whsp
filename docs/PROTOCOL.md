@@ -319,18 +319,24 @@ app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within it
 
 | Method / Route | Auth | Purpose |
 | :--- | :--- | :--- |
-| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids, web_push_keys }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `max_device_count` |
+| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids, web_push_keys, push_keys, apns_environment }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `max_device_count` |
 | `DELETE /v1/account/devices/{deviceId}` | Bearer | Removes a device of the session's account: `204`, or `404 not_found` (another account's device id is as unknown as a made-up one) |
 
-- `platform` is `android` or `web` (`ios` is reserved), `push_token` the push service's address for this install (FCM's Firebase
+- `platform` is `android`, `ios` or `web`, `push_token` the push service's address for this install (FCM's Firebase
   installation id, the `onRegistered` value; FCM's registration tokens are deprecated and no longer taken) or, for a browser, its
   push subscription's `endpoint`, `name` what the person calls the device (1 to 100 characters) and `muted_topic_ids` the topics it
   gets no wake-up for (at most `100`; absent is none). The account is the session's, never the body's.
 - A browser also sends `web_push_keys`, `{ p256dh, auth }` as `PushSubscription.toJSON()` gives them: its P-256 public key (65 bytes,
-  uncompressed) and its 16-byte secret, Base64URL. A phone sends none. The endpoint must be `https`, on the default port, with no
+  uncompressed) and its 16-byte secret, Base64URL. An Android phone sends none. The endpoint must be `https`, on the default port, with no
   user, on a push service browsers use: `fcm.googleapis.com` (Chrome and the other Chromium browsers), `push.services.mozilla.com`
   (Firefox), `push.apple.com` (Safari) or `notify.windows.com` (Edge), or a subdomain of one. So a registration can't make the
   server post anywhere else, its own network least of all.
+- An iPhone's `push_token` is its APNs device token as lower-case hex, 16 to 200 bytes of it (Apple fixes no length). It also
+  sends `push_keys`, `{ p256dh, auth }` in a browser's format: a P-256 key pair and a 16-byte secret the app makes once per
+  install, the private half kept in its keychain, for the server to encrypt its pushes to ([Push](#push)); and
+  `apns_environment`, `production` (App Store and TestFlight builds) or `development` (builds signed for development), since
+  Apple takes a token only at the service it came from. Both are required with `ios` and refused with any other platform, as
+  `web_push_keys` is with any but `web`: `400 bad_request`.
 - `PUT` is idempotent: it replaces what the device said before, its muted topics included. The app sends it after signing in, on
   every new push token (each `onRegistered` that brings a new id), and on starting at most once a day.
 - A device is tied to the session that last registered it: signing out, the session being revoked (recovery, an expired

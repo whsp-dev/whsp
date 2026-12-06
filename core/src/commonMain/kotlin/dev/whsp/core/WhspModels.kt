@@ -226,10 +226,11 @@ data class LoginRequest(val email: String, @SerialName("auth_key") val authKey: 
 data class DeleteAccountRequest(@SerialName("auth_key") val authKey: String)
 
 /**
- * `PUT /v1/account/devices/{deviceId}`: a phone or a browser that wants wake-ups. [platform] is `android` ([PLATFORM_ANDROID]) or
- * `web` ([PLATFORM_WEB]); [pushToken] is the push service's token (FCM's), or a browser's push subscription endpoint, with its
- * [webPushKeys]. [name] is what the person calls it, and [mutedTopicIds] the topics it gets no wake-up for. The account is the
- * session's, never the body's.
+ * `PUT /v1/account/devices/{deviceId}`: a phone or a browser that wants wake-ups. [platform] is `android` ([PLATFORM_ANDROID]),
+ * `ios` ([PLATFORM_IOS]) or `web` ([PLATFORM_WEB]); [pushToken] is the push service's token (FCM's installation id, or the APNs
+ * device token as hex), or a browser's push subscription endpoint, with its [webPushKeys]. An iPhone sends [pushKeys], the keys
+ * its pushes are encrypted for, and [apnsEnvironment], which of Apple's two services its token belongs to. [name] is what the
+ * person calls it, and [mutedTopicIds] the topics it gets no wake-up for. The account is the session's, never the body's.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -239,14 +240,27 @@ data class DeviceRegistration(
     val name: String,
     @SerialName("muted_topic_ids") val mutedTopicIds: List<String> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("web_push_keys") val webPushKeys: WebPushKeys? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("push_keys") val pushKeys: WebPushKeys? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("apns_environment") val apnsEnvironment: String? = null,
 ) {
     companion object {
         const val PLATFORM_ANDROID = "android"
+        const val PLATFORM_IOS = "ios"
         const val PLATFORM_WEB = "web"
+
+        /** [apnsEnvironment] of an App Store or TestFlight build. */
+        const val APNS_PRODUCTION = "production"
+
+        /** [apnsEnvironment] of a build signed for development, whose token only Apple's sandbox takes. */
+        const val APNS_DEVELOPMENT = "development"
     }
 }
 
-/** A browser push subscription's keys, as `PushSubscription.toJSON()` gives them: its P-256 public key and its 16-byte secret. */
+/**
+ * The keys a push is encrypted for (RFC 8291): a P-256 public key (65 bytes, uncompressed) and a 16-byte secret, Base64URL. A
+ * browser's are its push subscription's, as `PushSubscription.toJSON()` gives them; an iPhone makes its own and keeps the private
+ * half in its keychain.
+ */
 @Serializable
 data class WebPushKeys(val p256dh: String, val auth: String)
 
