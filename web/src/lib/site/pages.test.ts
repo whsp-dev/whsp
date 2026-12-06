@@ -1,7 +1,16 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { INDEXED_PAGES, robotsTxt, sitemapXml, siteUrl, UNINDEXED_PAGES } from './pages';
+import {
+	INDEXED_PAGES,
+	alternateLocales,
+	localizedSitePaths,
+	robotsTxt,
+	sitemapPaths,
+	sitemapXml,
+	siteUrl,
+	UNINDEXED_PAGES
+} from './pages';
 
 const ORIGIN = 'https://example.com';
 const ROUTES = join(import.meta.dirname, '..', '..', 'routes');
@@ -25,11 +34,39 @@ function blocked(robots: string, path: string): boolean {
 describe('sitemapXml', () => {
 	it('lists exactly the indexed pages under the origin', () => {
 		const locs = [...sitemapXml(ORIGIN).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+		expect(locs).toEqual(sitemapPaths().map((path) => siteUrl(path, ORIGIN)));
+	});
+
+	it('lists every locale without a trailing slash on non-base roots', () => {
+		const paths = localizedSitePaths(['en-GB', 'de', 'pt-BR'], 'en-GB');
+		expect(paths).toEqual([
+			'/',
+			'/de',
+			'/pt-BR',
+			'/privacy',
+			'/de/privacy',
+			'/pt-BR/privacy',
+			'/terms',
+			'/de/terms',
+			'/pt-BR/terms',
+			'/delete-account',
+			'/de/delete-account',
+			'/pt-BR/delete-account'
+		]);
+		const locs = [...sitemapXml(ORIGIN, paths).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 		expect(locs).toEqual([
 			'https://example.com/',
+			'https://example.com/de',
+			'https://example.com/pt-BR',
 			'https://example.com/privacy',
+			'https://example.com/de/privacy',
+			'https://example.com/pt-BR/privacy',
 			'https://example.com/terms',
-			'https://example.com/delete-account'
+			'https://example.com/de/terms',
+			'https://example.com/pt-BR/terms',
+			'https://example.com/delete-account',
+			'https://example.com/de/delete-account',
+			'https://example.com/pt-BR/delete-account'
 		]);
 	});
 
@@ -66,6 +103,12 @@ describe('the pages', () => {
 			.filter((path) => path !== '/app' && !path.startsWith('/app/'))
 			.sort();
 		expect(site).toEqual([...INDEXED_PAGES, ...UNINDEXED_PAGES].sort());
+	});
+
+	it('lists alternate locales other than the active one', () => {
+		expect(alternateLocales('en-GB', ['en-GB'])).toEqual([]);
+		expect(alternateLocales('en-GB', ['en-GB', 'de', 'pt-BR'])).toEqual(['de', 'pt-BR']);
+		expect(alternateLocales('de', ['en-GB', 'de', 'pt-BR'])).toEqual(['en-GB', 'pt-BR']);
 	});
 
 	it('take their urls from the origin', () => {

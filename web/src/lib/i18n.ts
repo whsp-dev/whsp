@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import { baseLocale, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
+import { baseLocale, defineCustomClientStrategy, getLocale, locales, type Locale } from '$lib/paraglide/runtime';
 
 // What the messages in messages/<locale>.json don't cover: which locale formats dates, how browser languages map to
 // supported locales, and which document a page shows.
@@ -94,4 +94,15 @@ export function localized<T>(versions: Localized<T>, locale: Locale = getLocale(
 /** What `ParaglideMessage` passes a snippet that renders a markup tag of a message (`{#code}…{/code}`): the tag's content. */
 export interface Markup {
 	children?: Snippet;
+}
+
+/**
+ * Registers the browser-language strategy used by client-only routes (`/app`, `/human-check`), whose URLs carry no locale.
+ * Outside a browser it yields `undefined` so SSR and prerendering fall back to `baseLocale`.
+ */
+export function registerClientLocaleStrategy(): void {
+	defineCustomClientStrategy('custom-navigator', {
+		getLocale: () => (typeof window === 'undefined' ? undefined : negotiateLocale(browserLanguages())),
+		setLocale: () => undefined
+	});
 }

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { resolve } from '$app/paths';
 	import NavLink from '$lib/components/site/NavLink.svelte';
 	import RepoNavLink from '$lib/components/site/RepoNavLink.svelte';
 	import PageHead from '$lib/components/site/PageHead.svelte';
@@ -8,6 +7,7 @@
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
+	import { siteHref } from '$lib/site/href';
 	import { legal } from '$lib/site/legal';
 
 	// A legal page of the site (the Privacy Policy, the Terms of Service, deleting an account): the site's header and footer
@@ -28,10 +28,10 @@
 <PageHead title={m.page_title({ page: title })} {description} />
 
 <div class="flex min-h-dvh flex-col">
-	<SiteHeader logoHref={resolve('/')}>
+	<SiteHeader logoHref={siteHref('/')}>
 		{#snippet nav()}
-			<NavLink class="hidden sm:inline" href={resolve('/privacy')}>{m.legal_nav_privacy()}</NavLink>
-			<NavLink class="hidden sm:inline" href={resolve('/terms')}>{m.legal_nav_terms()}</NavLink>
+			<NavLink class="hidden sm:inline" href={siteHref('/privacy')}>{m.legal_nav_privacy()}</NavLink>
+			<NavLink class="hidden sm:inline" href={siteHref('/terms')}>{m.legal_nav_terms()}</NavLink>
 			<RepoNavLink>{m.legal_nav_github()}</RepoNavLink>
 		{/snippet}
 	</SiteHeader>

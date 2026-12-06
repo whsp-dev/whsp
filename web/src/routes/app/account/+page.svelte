@@ -19,6 +19,7 @@
 	import { errorMessage } from '$lib/app/messages';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
+	import { siteHref } from '$lib/site/href';
 
 	// The signed-in account: notifications in this browser, and deleting the account: the password again (its key proves it to the server, which never sees it), then
 	// everything the server holds for the account goes and every device is signed out. What stays, and for how long, is on the
@@ -164,7 +165,7 @@
 				</p>
 				<p class="font-sans text-sm leading-relaxed text-fg-muted">
 					<ParaglideMessage message={m.account_delete_backups} inputs={{ host: 'whsp.dev' }}>
-						{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/delete-account')}>
+						{#snippet link({ children }: Markup)}<a class="link-quiet" href={siteHref('/delete-account')}>
 								{@render children?.()}
 							</a>{/snippet}
 					</ParaglideMessage>

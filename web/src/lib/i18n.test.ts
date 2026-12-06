@@ -1,7 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createParaglide } from '@inlang/paraglide-js';
+import { newProject } from '@inlang/sdk';
 import { describe, expect, it } from 'vitest';
-import { dateLocale, localized, negotiateLocale } from './i18n';
+import { dateLocale, localized, negotiateLocale, registerClientLocaleStrategy } from './i18n';
+import {
+	customClientStrategies,
+	deLocalizeUrl,
+	getLocaleForUrl,
+	getStrategyForUrl,
+	localizeHref
+} from './paraglide/runtime';
 
 const WEB = join(import.meta.dirname, '..', '..');
 const ALL_LOCALES = [
@@ -555,5 +564,85 @@ describe('message parity', () => {
 		expect(brokenErrors.some((error) => error.includes('push_new_messages: match keys'))).toBe(true);
 		expect(brokenErrors.some((error) => error.includes('unknown placeholder {unknown}'))).toBe(true);
 		expect(brokenErrors.some((error) => error.includes('missing placeholder {body}'))).toBe(true);
+	});
+});
+
+describe('site url routing', () => {
+	it('localizes and delocalizes site routes across locales while leaving app and human check unprefixed', async () => {
+		const locales = ['en-GB', 'de', 'pt-BR', 'zh-Hans'];
+		const baseLocale = 'en-GB';
+		const extraLocales = locales.filter((locale) => locale !== baseLocale);
+		const siteSubpages = 'privacy|terms|delete-account';
+
+		const runtime = await createParaglide({
+			blob: await newProject({ settings: { baseLocale, locales } }),
+			strategy: ['url', 'baseLocale'],
+			trailingSlash: 'never',
+			routeStrategies: [
+				{ match: ':protocol://:domain(.*)::port?/app/:path(.*)?', strategy: ['custom-navigator', 'baseLocale'] },
+				{ match: ':protocol://:domain(.*)::port?/human-check', strategy: ['custom-navigator', 'baseLocale'] }
+			],
+			urlPatterns: [
+				{
+					pattern: ':protocol://:domain(.*)::port?/',
+					localized: [
+						...extraLocales.map((locale): [string, string] => [locale, `:protocol://:domain(.*)::port?/${locale}`]),
+						[baseLocale, ':protocol://:domain(.*)::port?/']
+					]
+				},
+				{
+					pattern: `:protocol://:domain(.*)::port?/:path(${siteSubpages})`,
+					localized: [
+						...extraLocales.map((locale): [string, string] => [
+							locale,
+							`:protocol://:domain(.*)::port?/${locale}/:path(${siteSubpages})`
+						]),
+						[baseLocale, `:protocol://:domain(.*)::port?/:path(${siteSubpages})`]
+					]
+				}
+			]
+		});
+		runtime.overwriteGetUrlOrigin(() => 'https://example.com');
+		runtime.overwriteGetLocale(() => 'en-GB');
+
+		expect(runtime.localizeHref('/', { locale: 'en-GB' })).toBe('/');
+		expect(runtime.localizeHref('/', { locale: 'de' })).toBe('/de');
+		expect(runtime.localizeHref('/', { locale: 'pt-BR' })).toBe('/pt-BR');
+		expect(runtime.localizeHref('/privacy', { locale: 'en-GB' })).toBe('/privacy');
+		expect(runtime.localizeHref('/privacy', { locale: 'de' })).toBe('/de/privacy');
+		expect(runtime.localizeHref('/terms', { locale: 'zh-Hans' })).toBe('/zh-Hans/terms');
+		expect(runtime.localizeHref('/delete-account', { locale: 'de' })).toBe('/de/delete-account');
+		expect(runtime.localizeHref('/app', { locale: 'de' })).toBe('/app');
+		expect(runtime.localizeHref('/app/topics', { locale: 'de' })).toBe('/app/topics');
+		expect(runtime.localizeHref('/human-check', { locale: 'de' })).toBe('/human-check');
+
+		expect(runtime.deLocalizeUrl('https://example.com/').pathname).toBe('/');
+		expect(runtime.deLocalizeUrl('https://example.com/de').pathname).toBe('/');
+		expect(runtime.deLocalizeUrl('https://example.com/de/').pathname).toBe('/');
+		expect(runtime.deLocalizeUrl('https://example.com/de/privacy').pathname).toBe('/privacy');
+		expect(runtime.deLocalizeUrl('https://example.com/pt-BR/delete-account').pathname).toBe('/delete-account');
+		expect(runtime.extractLocaleFromUrl('https://example.com/')).toBe('en-GB');
+		expect(runtime.extractLocaleFromUrl('https://example.com/de')).toBe('de');
+		expect(runtime.extractLocaleFromUrl('https://example.com/de/privacy')).toBe('de');
+		expect(runtime.extractLocaleFromUrl('https://example.com/app')).toBeUndefined();
+		expect(runtime.extractLocaleFromUrl('https://example.com/human-check')).toBeUndefined();
+
+		expect(runtime.getStrategyForUrl('https://example.com/')).toEqual(['url', 'baseLocale']);
+		expect(runtime.getStrategyForUrl('https://example.com/de/privacy')).toEqual(['url', 'baseLocale']);
+		expect(runtime.getStrategyForUrl('https://example.com/app')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(runtime.getStrategyForUrl('https://example.com/app/topics')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(runtime.getStrategyForUrl('https://example.com/human-check')).toEqual(['custom-navigator', 'baseLocale']);
+	});
+
+	it('wires the compiled runtime and client navigator strategy', () => {
+		registerClientLocaleStrategy();
+		expect(customClientStrategies.has('custom-navigator')).toBe(true);
+		expect(getStrategyForUrl('https://example.com/')).toEqual(['url', 'baseLocale']);
+		expect(getStrategyForUrl('https://example.com/app')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(getStrategyForUrl('https://example.com/app/topics')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(getStrategyForUrl('https://example.com/human-check')).toEqual(['custom-navigator', 'baseLocale']);
+		expect(getLocaleForUrl('https://example.com/app')).toBe('en-GB');
+		expect(localizeHref('/privacy', { locale: 'en-GB' })).toBe('/privacy');
+		expect(deLocalizeUrl('https://example.com/privacy').pathname).toBe('/privacy');
 	});
 });
