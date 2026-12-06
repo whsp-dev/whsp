@@ -284,6 +284,11 @@ Considered for the app and agreed, but not in v1.
   Android app's first release is **1.0.1**; the CLI's `whsp --version` and the iPhone app take the version current when they
   ship. Not dates: a date makes a quiet few months look abandoned. Play's version code, a separate counter, goes up with every
   upload (R-A1). Still to do: the CLI reporting it, and a tag per release.
+- **R-A4** The listing's screenshots. The phone set is drawn by `StoreScreenshotTest` from the real screens and the sample account
+  in `StoreSamples.kt`, in listing order, into `mobile/store/screenshots/phone` (1080 x 2400, pinned like the other screenshots).
+  Still to do: a notification-shade shot captured on an emulator, the captions and backgrounds laid over the set (9:16 at
+  1080 x 1920 or more, the size Play's recommendations ask for), and the feature graphic (1024 x 500, not on near-black). Play
+  doesn't require tablet screenshots; A9's layouts are there to shoot if they're wanted.
 - **R-A5** The listing goes up from the command line with fastlane's `supply` (`fastlane/Fastfile`, the same tool as iOS's I5).
   `bundle install` once (into `vendor/bundle`), then `bundle exec fastlane android <lane>` with a UTF-8 locale
   (`LC_ALL=en_GB.UTF-8`): `play_pull` downloads the live listing into `mobile/store/metadata/android/<locale>/` (local, never

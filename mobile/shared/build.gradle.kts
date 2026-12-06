@@ -138,6 +138,11 @@ sqldelight {
 
 tasks.withType<Test>().configureEach {
     dependsOn("verifySqlDelightMigration")
+    // The store listing's screenshots (dev.whsp.ui.store, docs/MOBILE.md R-A4) are drawn, never checked: their images stay local,
+    // so a verify on a fresh clone would have nothing to compare them with. They run only when recording.
+    if (providers.gradleProperty("roborazzi.test.record").orNull != "true") {
+        filter { excludeTestsMatching("dev.whsp.ui.store.*") }
+    }
 }
 
 roborazzi {
