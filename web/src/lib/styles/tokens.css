@@ -29,8 +29,8 @@
   --radius: 0rem;
   --border-width: 1px;
   --accent-width: 2px;
-  --font-mono-stack: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-sans-stack: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono-stack: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, "Hiragino Sans", "PingFang SC", "Apple SD Gothic Neo", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans CJK SC", "Microsoft YaHei", "Malgun Gothic", monospace;
+  --font-sans-stack: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "PingFang SC", "Apple SD Gothic Neo", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans CJK SC", "Microsoft YaHei", "Malgun Gothic", sans-serif;
 }
 
 :root,

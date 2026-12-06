@@ -86,6 +86,16 @@
 	samp {
 		font-variant-ligatures: none;
 	}
+	:lang(ja),
+	:lang(zh-Hans) {
+		line-break: strict;
+		word-break: auto-phrase;
+		overflow-wrap: break-word;
+	}
+	:lang(ko) {
+		word-break: keep-all;
+		overflow-wrap: break-word;
+	}
 }
 
 /* Terminal touches: a block cursor that blinks only where motion is welcome and a faint dot grid behind the app. */
