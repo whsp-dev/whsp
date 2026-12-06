@@ -8,10 +8,10 @@ Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in 
 
 ## Get whsp
 
-<!-- Google's and Apple's own badges, kept here so they never break; Google's with its transparent margin trimmed, so both
-     show at one height. -->
+<!-- Google's and Apple's own badges, kept here so they never break: both PNGs 168 px high (Apple's drawn from app-store.svg),
+     since GitHub shows an image with `height` at its own height when that is under the 48 px asked for. -->
 <a href="https://play.google.com/store/apps/details?id=dev.whsp.app"><img alt="Get it on Google Play" src="docs/badges/google-play.png" height="48"></a>
-<a href="https://apps.apple.com/app/id6843646378"><img alt="Download on the App Store" src="docs/badges/app-store.svg" height="48"></a>
+<a href="https://apps.apple.com/app/id6843646378"><img alt="Download on the App Store" src="docs/badges/app-store.png" height="48"></a>
 
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.whsp.app), or the APK from
   [the releases](https://github.com/whsp-dev/whsp/releases) (Play's own build, signed with the same key).
