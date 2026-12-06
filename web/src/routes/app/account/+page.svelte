@@ -83,6 +83,7 @@
 			label={m.account_push_panel()}
 			meta={m.account_push_panel_meta()}
 			active={webPush.status === 'on'}
+			id="notifications"
 			data-testid="push-panel"
 		>
 			<div class="grid gap-4" aria-busy={pushBusy !== null}>

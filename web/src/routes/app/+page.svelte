@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { Markup } from '$lib/i18n';
+	import Bell from '@lucide/svelte/icons/bell';
+	import BellOff from '@lucide/svelte/icons/bell-off';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
 	import Square from '@lucide/svelte/icons/square';
@@ -22,7 +24,8 @@
 	import { ApiError } from '$lib/api/client';
 	import { priorityLabel as priorityName, shellWord } from '$lib/app/compose';
 	import { Feed, type FeedEntry, type InboxMessage } from '$lib/app/feed.svelte';
-	import { inbox, session } from '$lib/app/instance';
+	import { inbox, session, webPush } from '$lib/app/instance';
+	import { PushUnavailableError } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
 	import { PageWindow } from '$lib/app/pageWindow';
 	import { dateLocale } from '$lib/i18n';
@@ -39,6 +42,55 @@
 	const SEARCH_DELAY_MS = 250;
 
 	const feed = new Feed(inbox);
+
+	// A shortcut to notifications in this browser, which otherwise live on the Account page: an offer at the top while they're off
+	// (until turned on or put off with "Not now", which this browser remembers), and a quiet link beside the live status that
+	// always says where they stand. Nothing shows before the browser has said, so the offer never flashes past.
+	const PUSH_PROMPT_KEY = 'whsp.pushPrompt';
+	let pushKnown = $state(false);
+	let pushBusy = $state(false);
+	let pushError = $state<string | null>(null);
+	let pushPutOff = $state(readPutOff());
+
+	function readPutOff(): boolean {
+		try {
+			return localStorage.getItem(PUSH_PROMPT_KEY) === 'later';
+		} catch {
+			// Storage can be off (a private window, a strict setting): the offer then shows each visit.
+			return false;
+		}
+	}
+
+	function putOffPush() {
+		pushPutOff = true;
+		try {
+			localStorage.setItem(PUSH_PROMPT_KEY, 'later');
+		} catch {
+			// See readPutOff: without storage it's put off for this visit only.
+		}
+	}
+
+	async function turnOnPush() {
+		pushError = null;
+		pushBusy = true;
+		try {
+			await webPush.enable();
+		} catch (caught) {
+			pushError =
+				caught instanceof PushUnavailableError ? m.account_push_failed() : errorMessage(caught, 'notifications');
+		} finally {
+			pushBusy = false;
+		}
+	}
+
+	$effect(() => {
+		void webPush
+			.refresh()
+			.catch(() => undefined)
+			.finally(() => (pushKnown = true));
+	});
+
+	const offerPush = $derived(pushKnown && webPush.status === 'off' && !pushPutOff);
 
 	let filter = $state('all');
 	let priority = $state('1');
@@ -222,6 +274,21 @@
 			</Notice>
 		{/if}
 
+		{#if offerPush}
+			<Notice tone="info" icon={Bell} data-testid="push-offer" aria-busy={pushBusy}>
+				{m.inbox_push_prompt()}
+				{#snippet action()}
+					<div class="flex flex-wrap items-center gap-2">
+						<Button size="sm" disabled={pushBusy} onclick={turnOnPush}>{m.account_push_enable()}</Button>
+						<Button variant="ghost" size="sm" disabled={pushBusy} onclick={putOffPush}>{m.inbox_push_not_now()}</Button>
+					</div>
+				{/snippet}
+			</Notice>
+		{/if}
+		{#if pushError !== null}
+			<Notice tone="danger" role="alert">{pushError}</Notice>
+		{/if}
+
 		{#if refused.length > 0}
 			<Notice tone="warning">
 				<ParaglideMessage message={m.inbox_topics_gone} inputs={{ topics: refused.join(', ') }}>
@@ -256,6 +323,21 @@
 							</span>
 						</h2>
 						<LiveStatus status={inbox.status} />
+						{#if pushKnown && webPush.status !== 'unsupported'}
+							<a
+								class="flex items-center gap-1.5 text-xs link-quiet text-fg-muted"
+								href="{resolve('/app/account')}#notifications"
+								data-testid="push-link"
+							>
+								{#if webPush.status === 'on'}
+									<Bell class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+									{m.inbox_push_link_on()}
+								{:else}
+									<BellOff class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+									{webPush.status === 'blocked' ? m.inbox_push_link_blocked() : m.inbox_push_link_off()}
+								{/if}
+							</a>
+						{/if}
 					</div>
 					<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 						<FilterSelect

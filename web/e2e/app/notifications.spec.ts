@@ -2,7 +2,7 @@ import type { Page, Worker } from '@playwright/test';
 import { seal } from '../../src/lib/crypto';
 import { encodeBase64Url } from '../../src/lib/crypto/base64url';
 import { APP_URL } from '../ports';
-import { addTopic, expect, signUp, test, topicKeys } from './fixtures';
+import { addTopic, expect, openInbox, signUp, test, topicKeys } from './fixtures';
 
 // Notifications in this browser while the app is closed (docs/PROTOCOL.md §4, Devices and Push), against the real whsp-server. A
 // test browser has no push service to subscribe through, so the page's PushManager is a stand-in that hands out a subscription
@@ -107,6 +107,41 @@ test('notifications turn on and off for this browser', async ({ page, browserNam
 	await panel.getByRole('button', { name: 'Turn off notifications' }).click();
 	await expect(panel.getByRole('button', { name: 'Turn on notifications' })).toBeVisible();
 	await expect(panel.getByTestId('push-content')).toBeHidden();
+});
+
+test('the inbox offers notifications and turns them on in place', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
+	await allowPush(page);
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await openInbox(page);
+	const offer = page.getByTestId('push-offer');
+	await expect(page.getByTestId('push-link')).toHaveText('notifications off');
+
+	await offer.getByRole('button', { name: 'Turn on notifications' }).click();
+	await expect(offer).toBeHidden();
+	await expect(page.getByTestId('push-link')).toHaveText('notifications on');
+
+	await page.getByTestId('push-link').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
+	await expect(page).toHaveURL(/#notifications$/);
+	await expect(page.getByTestId('push-status')).toHaveText('Notifications are on for this browser.');
+});
+
+test('not now puts the inbox offer off in this browser', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
+	await allowPush(page);
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await openInbox(page);
+	const offer = page.getByTestId('push-offer');
+
+	await offer.getByRole('button', { name: 'Not now' }).click();
+	await expect(offer).toBeHidden();
+	await openAccount(page);
+	await openInbox(page);
+	await expect(page.getByTestId('push-link')).toHaveText('notifications off');
+	await expect(offer).toBeHidden();
 });
 
 test('a push shows what the message says only once that is turned on', async ({ page }, testInfo) => {
