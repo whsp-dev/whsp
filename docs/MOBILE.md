@@ -300,7 +300,8 @@ Considered for the app and agreed, but not in v1.
   with `-Proborazzi.test.record=true`, never verified). Still to do: a notification-shade shot captured on an emulator, the captions and backgrounds laid over the set (9:16 at
   1080 x 1920 or more, the size Play's recommendations ask for), and the feature graphic (1024 x 500, not on near-black). Play
   doesn't require tablet screenshots; A9's layouts are there to shoot if they're wanted.
-- **R-A5** The listing goes up from the command line with fastlane's `supply` (`fastlane/Fastfile`, the same tool as iOS's I5).
+- **R-A5** The listing goes up from the command line with fastlane's `supply` (`fastlane/Fastfile`, which also holds the iPhone
+  app's lanes, `bundle exec fastlane ios <lane>`: `docs/IOS.md` §1, Uploads).
   `bundle install` once (into `vendor/bundle`), then `bundle exec fastlane android <lane>` with a UTF-8 locale
   (`LC_ALL=en_GB.UTF-8`): `play_pull` downloads the live listing into `mobile/store/metadata/android/<locale>/` (local, never
   committed, like `listing.md`; it won't overwrite a folder that exists, and before the first build it saves no release notes),

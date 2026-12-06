@@ -129,10 +129,14 @@ changes and merges stay readable.
   (`build/ios/export/whsp.ipa`, by `ExportOptions.plist`: automatic signing for distribution). It needs the team in
   `Local.xcconfig` and Xcode signed in to an account of that team that may make a distribution certificate (Settings, Accounts);
   it uploads nothing. Never run yet: no team is set on the machine it was written on.
-- **Uploads (I5)** will go through a Fastlane `release` lane that builds, signs for the App Store and uploads to TestFlight, with
-  an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_FILEPATH`). The team already has one
-  such key for its other apps, and it is reused as it is: the `.p8` file stays where the owner keeps it, outside this repository,
-  and nothing here copies it. Not built yet.
+- **Uploads (I5)** go through fastlane (`fastlane/Fastfile`, beside Android's lanes; `bundle install` once, then with a UTF-8
+  locale, `LC_ALL=en_GB.UTF-8`). `bundle exec fastlane ios appstore_archive` only builds: the archive and `.ipa` above, build
+  number 1 unless `build_number:<n>` is given. `bundle exec fastlane ios appstore_testflight` asks App Store Connect for the
+  highest build number the app has, builds with the next, and uploads the `.ipa` to TestFlight, where it waits for the owner to
+  give it to testers. It takes an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
+  `ASC_KEY_FILEPATH`). The team already has one such key for its other apps, and it is reused as it is: the `.p8` file stays
+  where the owner keeps it, outside this repository, and nothing here copies it. The key is for the build number and the
+  upload; signing is Xcode's own. Neither lane has run against Apple yet.
 
 ### What builds and runs
 
@@ -150,6 +154,7 @@ With Xcode 27.2, Kotlin 2.4.21 and an iPhone 17 simulator on iOS 27.2:
 | Release builds, simulator and phone (`xcodebuild -configuration Release`) | pass, once Gradle's heap went from 2 to 4 GB (`gradle.properties`): the release framework's link ran out of memory |
 | `scripts/ios.sh release` (unsigned Release for the simulator, then the release check), with no `Local.xcconfig` | pass |
 | An unsigned Release build for a phone with `CURRENT_PROJECT_VERSION=42` on the command line | pass: 42 in the app and in the extension |
+| `bundle exec fastlane lanes` | lists `ios appstore_archive` and `ios appstore_testflight`; neither has run |
 
 The app's link warns that Skiko's ICU data object was built for a newer iOS simulator than the deployment target (17.0); harmless,
 and not under our control. Swift sees every public Kotlin class through the framework header (about 25,000 lines); marking what

@@ -1,4 +1,4 @@
-# Store uploads (docs/MOBILE.md, Phase R). `bundle exec fastlane lanes` lists them.
+# Store uploads (docs/MOBILE.md, Phase R; docs/IOS.md §4, Phase I5). `bundle exec fastlane lanes` lists them.
 #
 # The Play listing lives in mobile/store/metadata/android/<locale>/ (local, never committed; en-US is the default language):
 # title.txt, short_description.txt, full_description.txt, and images/ with phoneScreenshots/ and tenInchScreenshots/ (uploaded
@@ -27,6 +27,60 @@ def next_version_code
   codes = client.aab_version_codes + client.apks_version_codes
   client.abort_current_edit
   (codes.map(&:to_i).max || 0) + 1
+end
+
+# The iPhone app (docs/IOS.md §1, Uploads): its bundle id, and the .ipa scripts/ios.sh archive exports.
+IOS_APP = "dev.whsp.app"
+IOS_IPA = File.join(ROOT, "build/ios/export/whsp.ipa")
+
+# The team's App Store Connect API key, from the environment: the .p8 stays where the owner keeps it, outside the repository.
+def app_store_connect_key
+  missing = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_FILEPATH].reject { |name| ENV[name].to_s != "" }
+  UI.user_error!("Set #{missing.join(', ')}: the App Store Connect API key (docs/IOS.md §1, Uploads)") unless missing.empty?
+  app_store_connect_api_key(
+    key_id: ENV["ASC_KEY_ID"],
+    issuer_id: ENV["ASC_ISSUER_ID"],
+    key_filepath: ENV["ASC_KEY_FILEPATH"],
+  )
+end
+
+# One more than the highest build number App Store Connect has for the app, whatever the version: it takes each once per
+# version, and one counter for all of them never needs resetting. Needs app_store_connect_key first.
+def next_build_number
+  app = Spaceship::ConnectAPI::App.find(IOS_APP)
+  UI.user_error!("No app with the bundle id #{IOS_APP} on App Store Connect: make its record first") unless app
+  numbers = Spaceship::ConnectAPI::Build.all(app_id: app.id, includes: nil, limit: 200).map { |build| build.version.to_i }
+  (numbers.max || 0) + 1
+end
+
+# The signed Release archive and its App Store .ipa, by scripts/ios.sh archive: automatic signing with the team in
+# mobile/iosApp/Local.xcconfig, which Xcode's own account signs for (Settings, Accounts).
+def archive_ios(build_number)
+  UI.message("Version #{VERSION_NAME}, build #{build_number}")
+  sh("cd #{ROOT.shellescape} && WHSP_BUILD_NUMBER=#{build_number.to_i} scripts/ios.sh archive")
+  UI.user_error!("scripts/ios.sh archive left no #{IOS_IPA}") unless File.exist?(IOS_IPA)
+end
+
+platform :ios do
+  desc "Build the signed App Store archive and .ipa (build/ios) without uploading: build_number:<n> (default 1)"
+  lane :appstore_archive do |options|
+    archive_ios(options.fetch(:build_number, 1))
+    UI.success("Saved #{IOS_IPA}")
+  end
+
+  desc "Build the signed App Store archive with the next build number and upload it to TestFlight, for testers to be given it in App Store Connect"
+  lane :appstore_testflight do
+    key = app_store_connect_key
+    archive_ios(next_build_number)
+    upload_to_testflight(
+      api_key: key,
+      app_identifier: IOS_APP,
+      ipa: IOS_IPA,
+      # Uploaded and no more: who tests it, and sending it for review, are decided in App Store Connect.
+      skip_waiting_for_build_processing: true,
+      skip_submission: true,
+    )
+  end
 end
 
 platform :android do
