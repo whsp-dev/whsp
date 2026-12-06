@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -71,4 +72,12 @@ kotlin {
             "dev.whyoleg.cryptography.DelicateCryptographyApi",
         )
     }
+}
+
+// The iOS tests run inside a simulator, which passes on only the variables named SIMCTL_CHILD_*, without the prefix: the vectors'
+// path for IosTestVectorsTest.
+tasks.withType<KotlinNativeSimulatorTest>().configureEach {
+    val vectors = rootProject.file("protocol/test-vectors.json")
+    inputs.file(vectors)
+    environment("SIMCTL_CHILD_WHSP_TEST_VECTORS", vectors.absolutePath)
 }
