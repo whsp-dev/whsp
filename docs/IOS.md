@@ -92,6 +92,8 @@ changes and merges stay readable.
   commit, as on Android. **The build number** (`CURRENT_PROJECT_VERSION`, `CFBundleVersion`) is 1 in `Base.xcconfig` and is
   given on xcodebuild's command line for an upload (`WHSP_BUILD_NUMBER`, below), so the app and the extension always carry the
   same one, as Apple requires. Neither is in `project.yml`: a project setting would win over the xcconfig.
+- **iPhone only.** `TARGETED_DEVICE_FAMILY` is `1` on each target (XcodeGen's default for a target, iPhone and iPad, wins over a
+  project setting): an app that says iPad too must take all four orientations there and show iPad screenshots.
 - **Signing.** Automatic (`CODE_SIGN_STYLE: Automatic`) with the team from `mobile/iosApp/Local.xcconfig`, which is git-ignored:
   copy `Local.xcconfig.example` and set `DEVELOPMENT_TEAM` to the team's 10-character id (the Apple Developer account's
   Membership page, or Xcode's Settings, Accounts). Xcode then makes and renews the development certificate and profile itself
