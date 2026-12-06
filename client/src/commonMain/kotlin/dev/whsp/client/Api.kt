@@ -4,6 +4,8 @@ import dev.whsp.core.RelayError
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.api.Send
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.request.HttpRequestBuilder
@@ -15,6 +17,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
+import io.ktor.http.encodedPath
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -39,12 +42,50 @@ internal const val REQUEST_TIMEOUT_MS = 30_000L
 /** Why a connection ended when it ended without a close frame: if the server sent one, it never arrived. */
 internal const val CLOSED_WITHOUT_REASON = "the connection closed without saying why"
 
-/** What a whsp HTTP client needs: WebSockets with keep-alive pings, timeouts set per request, and refusals read, not thrown. */
+/**
+ * What a whsp HTTP client needs: WebSockets with keep-alive pings, timeouts set per request, refusals read, not thrown, and each
+ * request that fails or is refused logged ([RequestLogging]).
+ */
 fun HttpClientConfig<*>.configureWhsp() {
     install(HttpTimeout)
     install(WebSockets) { pingIntervalMillis = PING_INTERVAL_MS }
+    install(RequestLogging)
     expectSuccess = false
 }
+
+private val apiLog = WhspLog.logger(LogTag.API)
+
+/**
+ * Logs a request that failed on the way (Info: what failed, by method and path, and why, with its causes) and one the server refused
+ * (Debug: its status). The catch site decides what the failure means and logs that; this says which request it was. The path's ids
+ * are left out; the query string, which can carry a pairing code, never comes in.
+ */
+internal val RequestLogging = createClientPlugin("WhspRequestLogging") {
+    on(Send) { request ->
+        val what = "${request.method.value} ${pathShape(request.url.encodedPath)}"
+        val call = try {
+            proceed(request)
+        } catch (e: CancellationException) {
+            // The caller's to handle: Api.call says when it's an engine's own drop.
+            throw e
+        } catch (
+            // Logged and thrown on unchanged, whatever the engine threw.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            apiLog.i(e) { "$what failed" }
+            throw e
+        }
+        if (!call.response.status.isSuccess() && call.response.status != HttpStatusCode.SwitchingProtocols) {
+            apiLog.d { "$what answered HTTP ${call.response.status.value}" }
+        }
+        call
+    }
+}
+
+/** [path] with every segment that isn't a word (a topic, device or message id) as `{id}`: `/v1/topics/{id}/messages`. */
+internal fun pathShape(path: String): String = path.split('/').joinToString("/") { if (it.isEmpty() || it.matches(routeWord)) it else "{id}" }
+
+private val routeWord = Regex("[a-z]+|v[0-9]+")
 
 /** An HTTP client on this platform's engine (OkHttp on Android, Darwin on Apple, curl on Linux), set up by [configureWhsp]. */
 expect fun whspHttpClient(): HttpClient
@@ -67,6 +108,7 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         // Cancelled here, it's the caller's, and goes on. Otherwise the engine cancelled its own connection: Darwin does when a
         // socket drops before its close frame is read, and to the caller that's a dropped connection, not a cancellation.
         currentCoroutineContext().ensureActive()
+        apiLog.d { "the engine cancelled its own connection: taken as a drop" }
         throw Unreachable(server.http, CLOSED_WITHOUT_REASON, e)
     } catch (
         // Each engine (Darwin, curl, OkHttp, the test engine) throws its own types for a refused connection, a timeout or a broken
@@ -91,7 +133,8 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         return try {
             read(answer.body)
         } catch (e: IllegalArgumentException) {
-            // SerializationException is one too.
+            // SerializationException is one too. Its message quotes the body, which can hold a token or a vault: the class alone.
+            apiLog.w { "an answer that isn't a whsp server's: HTTP ${answer.status.value}, ${e::class.simpleName}" }
             throw notWhsp(e::class.simpleName)
         }
     }
@@ -99,6 +142,7 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
     fun notWhsp(why: String?) = Unreachable(server.http, "the answer isn't a whsp server's ($why)")
 
     private fun refusal(status: Int, body: String, retryAfter: String?): ServerRefusal {
+        // A body that isn't a whsp error (a proxy's page) is no error code: the refusal goes by its status, and says so.
         val error = try {
             whspJson.decodeFromString<RelayError>(body)
         } catch (_: SerializationException) {

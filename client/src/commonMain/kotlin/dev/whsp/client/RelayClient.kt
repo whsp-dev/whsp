@@ -67,7 +67,9 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
                 for (frame in incoming) {
                     if (frame is Frame.Text) frames.send(TopicFrame.of(frame.readText()))
                 }
-                refused = closeReason.await()?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
+                val ending = closeReason.await()
+                socketLog.d { "topic socket closed: ${ending?.code ?: "no close frame"} ${ending?.message.orEmpty()}" }
+                refused = ending?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
             }
         }
         refused?.let { throw topicRefusal(it.message) }
@@ -99,6 +101,7 @@ sealed interface TopicFrame {
         fun of(text: String): TopicFrame = try {
             Event(whspJson.decodeFromString(LiveEvent.serializer(), text))
         } catch (_: SerializationException) {
+            // Not dropped: told apart, for the caller to skip or say.
             if (isEvent(text)) UnknownEvent else Malformed
         } catch (_: IllegalArgumentException) {
             Malformed
@@ -108,6 +111,7 @@ sealed interface TopicFrame {
         private fun isEvent(text: String): Boolean = try {
             whspJson.parseToJsonElement(text).jsonObject["type"]?.jsonPrimitive?.isString == true
         } catch (_: SerializationException) {
+            // Not JSON, or not an object: the answer is no.
             false
         } catch (_: IllegalArgumentException) {
             false

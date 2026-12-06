@@ -204,6 +204,7 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
         try {
             api.call {
                 http.webSocket(server.ws + "/v1/account/ws") {
+                    socketLog.d { "account socket open, from cursor $since" }
                     send(Frame.Text(whspJson.encodeToString(LiveSubscribeFrame(token = token, since = since))))
                     for (frame in incoming) {
                         val event = (frame as? Frame.Text)?.let { AccountEvent.of(it.readText()) } ?: continue
@@ -214,10 +215,13 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
                 }
             }
         } catch (e: Unreachable) {
+            socketLog.i(e) { "account socket dropped at cursor $cursor" }
             checkStillServed(token, cursor)
             throw e
         }
         val refusal = ending?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
+        // The reason is the error code alone (docs/PROTOCOL.md §3): nothing the server was sent.
+        socketLog.d { "account socket closed at cursor $cursor: ${ending?.code ?: "no close frame"} ${ending?.message.orEmpty()}" }
         if (refusal != null) throw socketRefusal(refusal.message)
         // Closed without a refusal: server_busy, going away, or a close frame the engine lost.
         checkStillServed(token, cursor)

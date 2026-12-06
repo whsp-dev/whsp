@@ -23,8 +23,9 @@ data class AccountEvent(val event: LiveEvent, val cursor: Long) {
         fun of(text: String): AccountEvent? {
             val event = try {
                 whspJson.decodeFromString(LiveEvent.serializer(), text)
-            } catch (_: IllegalArgumentException) {
+            } catch (e: IllegalArgumentException) {
                 // SerializationException is one too: a frame of a newer type, or not an event at all, is skipped.
+                socketLog.d { "skipped a frame that isn't a change this client reads (${e::class.simpleName})" }
                 return null
             }
             return cursorOf(event)?.let { AccountEvent(event, it) }
@@ -58,6 +59,7 @@ internal fun decodeSyncPage(body: String): SyncPage {
         } catch (e: SerializationException) {
             val type = ((change as? JsonObject)?.get("type") as? JsonPrimitive)?.takeIf { it.isString }?.content
             if (type == null || type in knownTypes) throw e
+            WhspLog.logger(LogTag.SYNC).d { "skipped a change of a type this client doesn't know ($type)" }
             null
         }
     }

@@ -41,6 +41,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":core"))
             api(libs.ktor.client.core)
+            api(libs.kermit)
         }
         // Each platform's own engine: Ktor's CIO client has no TLS on Kotlin/Native, so Darwin on Apple and curl on Linux; OkHttp on
         // Android, for HTTP/2, the system's TLS and its WebSockets.
@@ -61,6 +62,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
         // The end-to-end tests run the real server, in process, on a local port: the test engine has no WebSockets on Kotlin/Native.
         nativeTest.dependencies {
