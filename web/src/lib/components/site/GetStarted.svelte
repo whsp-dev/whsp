@@ -6,18 +6,16 @@
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { m } from '$lib/paraglide/messages';
 	import { detectPlatform, PLATFORMS, type Platform } from '$lib/site/platform';
+	import { BREW_INSTALL, RELEASE_FILES, VERSION } from '$lib/site/project';
 	import CodeBlock from './CodeBlock.svelte';
 	import Section from './Section.svelte';
+	import StoreLinks from './StoreLinks.svelte';
 	import Tag from './Tag.svelte';
 
 	// Install steps per platform, opened on the visitor's (a guess made in the browser; the prerendered page shows Linux). Tabs
 	// follow the ARIA pattern through bits-ui: one Tab stop, arrows and Home/End move and pick. [onPlatform] tells the hero which
 	// was picked, so its button can say "How to start" where there is no CLI.
 	let { onPlatform }: { onPlatform?: (platform: Platform) => void } = $props();
-
-	// No release exists yet: the version and the GitHub repository are placeholders until the first one (PLAN.md R7).
-	const VERSION = '0.1.0';
-	const RELEASES = `https://github.com/whsp-dev/whsp/releases/download/v${VERSION}`;
 
 	// A tab's name, and the platform as a sentence names it.
 	const names: Record<Platform, () => string> = {
@@ -36,14 +34,16 @@
 	let platform = $state<Platform>('linux');
 	let detected = $state<Platform | null>(null);
 
-	const macInstall = `curl -fsSLO ${RELEASES}/whsp-${VERSION}-macos-arm64.tar.gz
+	const macInstall = `curl -fsSLO ${RELEASE_FILES}/whsp-${VERSION}-macos-arm64.tar.gz
 tar -xzf whsp-${VERSION}-macos-arm64.tar.gz
 sudo install whsp-${VERSION}-macos-arm64/bin/whsp /usr/local/bin/`;
 
 	const linuxInstall = `arch=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')
-curl -fsSLO ${RELEASES}/whsp-${VERSION}-linux-$arch.tar.gz
+curl -fsSLO ${RELEASE_FILES}/whsp-${VERSION}-linux-$arch.tar.gz
 tar -xzf whsp-${VERSION}-linux-$arch.tar.gz
 sudo install whsp-${VERSION}-linux-$arch/bin/whsp /usr/local/bin/`;
+
+	const BREW_ON_LINUX = 'https://docs.brew.sh/Homebrew-on-Linux';
 
 	const topicCommands = `whsp topics add alerts
 whsp pub alerts "backup finished"`;
@@ -131,6 +131,7 @@ whsp pub "backup finished"`;
 
 {#snippet phoneApps()}
 	<ParaglideMessage message={m.site_start_phone_notice} inputs={{}} {lead} />
+	<StoreLinks class="mt-3" />
 {/snippet}
 
 <Section id="start" title={m.site_start_title()} intro={m.site_start_intro()}>
@@ -158,20 +159,13 @@ whsp pub "backup finished"`;
 					<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
 						{m.site_start_mac_text()}
 					</p>
-					<CodeBlock code={macInstall} label={m.site_start_mac_copy()} />
-					<p class="mt-2 font-sans text-sm leading-relaxed text-fg-muted">
-						<ParaglideMessage
-							message={m.site_start_mac_planned}
-							inputs={{ command: 'brew install whsp-dev/whsp/whsp' }}
-						>
-							{#snippet code({ children }: Markup)}<code class="font-mono text-fg">
-									{@render children?.()}
-								</code>{/snippet}
-						</ParaglideMessage>
+					<CodeBlock code={BREW_INSTALL} label={m.site_start_brew_copy()} />
+					<p class="mt-4 mb-2 font-sans text-sm leading-relaxed text-fg-muted">
+						{m.site_start_mac_archive()}
 					</p>
+					<CodeBlock code={macInstall} label={m.site_start_mac_copy()} />
 				{/snippet}
-				{#snippet brew()}{@render planned(m.site_start_homebrew_planned())}{/snippet}
-				{@render step(m.site_start_step_install(), mac, brew)}
+				{@render step(m.site_start_step_install(), mac)}
 				{@render cliSteps()}
 			</ol>
 		</Tabs.Content>
@@ -184,6 +178,36 @@ whsp pub "backup finished"`;
 						{m.site_start_linux_text()}
 					</p>
 					<CodeBlock code={linuxInstall} label={m.site_start_linux_copy()} />
+					<p class="mt-2 font-sans text-sm leading-relaxed text-fg-muted">
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- release files are outside URLs, which resolve() doesn't apply to. -->
+						<ParaglideMessage message={m.site_start_linux_downloads} inputs={{}}>
+							{#snippet x64({ children }: Markup)}<a
+									class="link-quiet"
+									href={`${RELEASE_FILES}/whsp-${VERSION}-linux-x64.tar.gz`}
+								>
+									{@render children?.()}
+								</a>{/snippet}
+							{#snippet arm64({ children }: Markup)}<a
+									class="link-quiet"
+									href={`${RELEASE_FILES}/whsp-${VERSION}-linux-arm64.tar.gz`}
+								>
+									{@render children?.()}
+								</a>{/snippet}
+							{#snippet sums({ children }: Markup)}<a class="link-quiet" href={`${RELEASE_FILES}/SHA256SUMS`}>
+									{@render children?.()}
+								</a>{/snippet}
+						</ParaglideMessage>
+						{m.site_start_linux_packages()}
+					</p>
+					<p class="mt-4 mb-2 font-sans text-sm leading-relaxed text-fg-muted">
+						<ParaglideMessage message={m.site_start_linux_brew} inputs={{}}>
+							{#snippet link({ children }: Markup)}<a class="link-quiet" href={BREW_ON_LINUX}>
+									{@render children?.()}
+								</a>{/snippet}
+						</ParaglideMessage>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+					</p>
+					<CodeBlock code={BREW_INSTALL} label={m.site_start_brew_copy()} />
 				{/snippet}
 				{#snippet packages()}{@render planned(m.site_start_packages_planned())}{/snippet}
 				{@render step(m.site_start_step_install(), linux, packages)}

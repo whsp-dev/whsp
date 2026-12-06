@@ -96,7 +96,7 @@ test.describe('get started on a phone', () => {
 	test('opens on the phone tab and points to the web app', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('tab', { name: 'Phone' })).toHaveAttribute('aria-selected', 'true');
-		await expect(page.getByRole('tabpanel', { name: 'Phone' })).toContainText('Android and iOS apps are coming soon.');
+		await expect(page.getByRole('tabpanel', { name: 'Phone' })).toContainText('The Android app is on Google Play.');
 		await expect(page.getByRole('link', { name: 'How to start' })).toBeVisible();
 	});
 });

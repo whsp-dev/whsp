@@ -20,7 +20,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { Platform } from '$lib/site/platform';
 	import { FREE, PRO, formatCount, formatEuros, type Plan } from '$lib/site/plans';
-	import { LICENCE, LICENCE_URL, REPO } from '$lib/site/project';
+	import { LICENCE, LICENCE_URL, PLAY_STORE, REPO } from '$lib/site/project';
 
 	// whsp.dev (PLAN.md W3), after design/landing/IDEAS.md: what whsp does, proved by the hero sealing a real message, then where
 	// it runs, how to start on this machine, the keys, the plans, and the source. No comparison with other services (IDEAS.md, decision 6).
@@ -212,7 +212,16 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 					/>
 				{/snippet}
 				{@render runCard(m.site_runs_status_cli(), true, m.site_runs_desktop_title(), desktopText)}
-				{@render runCard(m.site_runs_status_soon(), false, m.site_runs_phone_title(), m.site_runs_phone_text())}
+				{#snippet phoneText()}
+					<ParaglideMessage message={m.site_runs_phone_text} inputs={{}}>
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- Google Play is an outside URL, which resolve() doesn't apply to. -->
+						{#snippet link({ children }: Markup)}<a class="link-quiet" href={PLAY_STORE}>
+								{@render children?.()}
+							</a>{/snippet}
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+					</ParaglideMessage>
+				{/snippet}
+				{@render runCard(m.site_runs_status_today(), true, m.site_runs_phone_title(), phoneText)}
 			</ul>
 		</Section>
 

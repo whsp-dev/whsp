@@ -12,8 +12,13 @@ import { packageNotice, thirdPartyLicences } from './vite/thirdPartyLicences';
 // drops any path.
 const siteOrigin = new URL(process.env.WHSP_SITE_ORIGIN ?? 'https://whsp.dev').origin;
 
+// whsp's version, the one release the site's install steps download: whsp.version in the repository's gradle.properties, which the
+// Android app and the CLI read too.
+const version = /^whsp\.version=(\d+\.\d+\.\d+)$/m.exec(readFileSync('../gradle.properties', 'utf8'))?.[1];
+if (version === undefined) throw new Error('no whsp.version in ../gradle.properties');
+
 export default defineConfig({
-	define: { __WHSP_SITE_ORIGIN__: JSON.stringify(siteOrigin) },
+	define: { __WHSP_SITE_ORIGIN__: JSON.stringify(siteOrigin), __WHSP_VERSION__: JSON.stringify(version) },
 	// Compiles messages/*.json into src/lib/paraglide (options in project.inlang/paraglide.config.js).
 	plugins: [
 		paraglideVitePlugin({ project: './project.inlang' }),
