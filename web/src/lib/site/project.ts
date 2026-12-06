@@ -6,8 +6,8 @@ export const LICENCE = 'PolyForm Strict';
 
 /** whsp's version (gradle.properties, whsp.version, baked in at build time): the release the install steps download. */
 export const VERSION: string = __WHSP_VERSION__;
-/** The public release files: the CLI's archives, the Android APK and SHA256SUMS (the source repository is private). */
-export const RELEASES = 'https://github.com/whsp-dev/whsp-releases/releases';
+/** The release files: the CLI's archives, the Android APK and SHA256SUMS. */
+export const RELEASES = `${REPO}/releases`;
 export const RELEASE_FILES = `${RELEASES}/download/v${VERSION}`;
 /** The Homebrew formula, in the tap whsp-dev/homebrew-whsp. */
 export const BREW_INSTALL = 'brew install whsp-dev/whsp/whsp';

@@ -9,13 +9,13 @@ Zero-knowledge, end-to-end encrypted push notifications — built end-to-end in 
 ## Get whsp
 
 <a href="https://play.google.com/store/apps/details?id=dev.whsp.app"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a>
-<img alt="Download on the App Store: coming soon" src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us" height="54">
+<img alt="Download on the App Store: coming soon" src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" height="54">
 
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.whsp.app), or the APK from
-  [the releases](https://github.com/whsp-dev/whsp-releases/releases) (Play's own build, signed with the same key).
+  [the releases](https://github.com/whsp-dev/whsp/releases) (Play's own build, signed with the same key).
 - **iPhone:** coming soon to the App Store.
 - **Web:** [whsp.dev/app](https://whsp.dev/app).
-- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64) from [the releases](https://github.com/whsp-dev/whsp-releases/releases)
+- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64) from [the releases](https://github.com/whsp-dev/whsp/releases)
   (see [CLI](#cli)).
 
 ---
@@ -53,7 +53,8 @@ scripts/lint.sh
 ./gradlew :server:linkReleaseExecutableMacosArm64 :cli:linkReleaseExecutableMacosArm64
 
 # The CLI's release archives (macOS arm64, Linux x64 and arm64: the binary, LICENSE and THIRD-PARTY-LICENCES.txt) in build/dist,
-# at whsp.version from gradle.properties, with SHA256SUMS; `bundle exec fastlane android play_apk` adds Play's universal APK first
+# at whsp.version from gradle.properties, the macOS one signed and notarised (scripts/dist.sh says how), with SHA256SUMS;
+# `bundle exec fastlane android play_apk` adds Play's universal APK first
 scripts/dist.sh
 ```
 
@@ -187,10 +188,9 @@ Back up `/etc/whsp.env` and a copy of the database taken while it is open, never
 
 ## CLI
 
-Download the archive for your system from [the releases](https://github.com/whsp-dev/whsp-releases/releases), check it against
+Download the archive for your system from [the releases](https://github.com/whsp-dev/whsp/releases), check it against
 `SHA256SUMS`, and put `bin/whsp` on your `PATH`. Linux needs glibc and zlib, which every mainstream distribution has. The macOS
-binary isn't notarised yet: macOS refuses one a browser downloaded until `xattr -d com.apple.quarantine bin/whsp` (a `curl`
-download isn't quarantined).
+binary is signed and notarised by Apple. Or with Homebrew, on a Mac or Linux: `brew install whsp-dev/whsp/whsp`.
 
 ```bash
 tar -xzf whsp-1.0.1-linux-x64.tar.gz && sudo install whsp-1.0.1-linux-x64/bin/whsp /usr/local/bin/whsp

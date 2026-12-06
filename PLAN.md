@@ -120,11 +120,9 @@ The target, decided 2026-12-06:
   `sub` over WebSockets, `pub`, against the real server in process) passes on Debian 13 for linuxX64 and linuxArm64 (containers
   on a Mac, run from `cli/`: `cli/build/bin/<target>/debugTest/test.kexe`, with `libsqlite3-0`). Not yet: `sub` and `login`
   against whsp.dev over TLS on a Linux host.
-- [ ] **R7** Homebrew: tap `whsp-dev/homebrew-whsp`, formula `whsp`, the CLI only (`whsp-server` isn't packaged anywhere:
-  self-hosters build it). 1.0.1 is in the formula for Apple silicon and Linux (x64, arm64), from the public release files at
-  `whsp-dev/whsp-releases`, and the site offers `brew install whsp-dev/whsp/whsp`. Left: make the tap public (it's private, so
-  `brew install` fails for everyone else), then `brew audit --strict --online whsp-dev/whsp/whsp`. A desktop app, if there is
-  one, is the cask `whsp-app`, not `whsp`.
+- [x] **R7** Homebrew: tap `whsp-dev/homebrew-whsp` (public), formula `whsp`, the CLI only (`whsp-server` isn't packaged
+  anywhere: self-hosters build it), for Apple silicon and Linux (x64, arm64), from whsp's GitHub releases. The macOS binary is
+  signed with the Developer ID and notarised (`scripts/dist.sh`). A desktop app, if there is one, is the cask `whsp-app`.
 - [ ] **R8** Linux packages of the CLI, after R1, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
   `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`, `LICENSE` and `THIRD-PARTY-LICENCES.txt` from
   `:cli:thirdPartyLicencesLinuxX64`; packages install it in `/usr/share/doc/whsp/`, the AUR's in `/usr/share/licenses/whsp/`).
