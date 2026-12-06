@@ -4,6 +4,7 @@ package dev.whsp.cli
 object Help {
     fun of(command: String?): String? = when (command) {
         "pub" -> PUB
+        "bridge" -> BRIDGE
         "sub" -> SUB
         "login" -> LOGIN
         "logout" -> LOGOUT
@@ -35,6 +36,10 @@ object Help {
           whsp topics key <topic> --secret    On your device: print its secret key, which reads
           whsp pub [message]                  On the machine, with WHSP_PUB_KEY set from what 'topics key' printed
           whsp sub                            On the machine, with WHSP_SEC_KEY set likewise
+
+        An app that can't run whsp but can send to ntfy or call a URL (Home Assistant, Uptime Kuma, Grafana) sends to a bridge,
+        which seals for it:
+          whsp bridge                         Take ntfy-style notifications on a local port and seal them here
 
         Run 'whsp <command> --help' for a command's options.
 
@@ -73,6 +78,35 @@ object Help {
           df -h / | whsp pub alerts --priority high --title "Disk"
 
         $EXIT_CODES
+    """.trimIndent()
+
+    val BRIDGE = """
+        Usage: whsp bridge [--listen <host:port>] [--server <url>]
+
+        Takes notifications the way ntfy does and seals each one here with the publish key in its request, so an app with an ntfy
+        setting, or anything that can call a URL, sends to whsp without the server ever seeing the message. It needs no sign-in
+        and holds no secret key: send to it with a topic's publish key, from 'whsp topics key <topic>', where ntfy has a topic.
+
+          POST or PUT /<publish key>              The body is the message
+          GET /<publish key>/publish?message=…    Also /send and /trigger, for apps that can only GET
+          POST or PUT / with JSON                 {"topic": "<publish key>", "message": …}
+
+        Headers, or the same as query parameters: X-Title, X-Priority (1 to 5, or min, low, default, high, max, urgent), X-Tags,
+        X-Click, X-Actions (view actions; others are left out) and X-TTL (12h, 3d, or seconds). What whsp can't show, like
+        attachments, is left out and the message still arrives. docs/BRIDGE.md has the details.
+
+        What reaches the bridge is plain text until it's sealed, so it listens only on this machine unless --listen says
+        otherwise. Keep it on a network you trust; for services on the internet, run your own Cloudflare Worker instead.
+
+        Options:
+          --listen <host:port>  Where to listen (default 127.0.0.1:8090; 0.0.0.0:8090 for the whole network)
+          --server <url>        The relay to send to (or WHSP_SERVER; default https://whsp.dev)
+
+        Examples:
+          whsp bridge --listen 0.0.0.0:8090
+          curl -H "X-Title: Laundry" -d "Washing machine done" http://192.168.1.20:8090/whsp_pub_…
+
+        It runs until stopped, answering each request with the relay's message id or a refusal: {"error": …, "message": …}.
     """.trimIndent()
 
     val SUB = """

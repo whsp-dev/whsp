@@ -202,7 +202,10 @@ fun writeText(path: String, text: String) {
 }
 
 /** `protocol/test-vectors.json`, found from the working directory up: the vectors every client is checked against. */
-fun protocolVectors(): JsonObject {
+fun protocolVectors(): JsonObject = protocolFile("test-vectors.json")
+
+/** A JSON file in `protocol/`, found from the working directory up. */
+fun protocolFile(name: String): JsonObject {
     var dir = memScoped {
         val buffer = allocArray<ByteVar>(4096)
         getcwd(buffer, 4096.convert())?.toKString() ?: error("getcwd failed")
@@ -211,5 +214,5 @@ fun protocolVectors(): JsonObject {
         check(dir.contains('/') && dir != "/") { "no settings.gradle.kts above the working directory" }
         dir = dir.substringBeforeLast('/').ifEmpty { "/" }
     }
-    return cliJson.parseToJsonElement(readText("$dir/protocol/test-vectors.json")).jsonObject
+    return cliJson.parseToJsonElement(readText("$dir/protocol/$name")).jsonObject
 }

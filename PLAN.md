@@ -60,17 +60,9 @@ Anything that only calls a URL (Home Assistant, Uptime Kuma, Grafana, Proxmox, G
 relay never takes plain text (docs/ARCHITECTURE.md, Security model 11). So it reaches whsp through a bridge the person runs: it
 seals with the topic's publish key and posts to the existing `POST /v1/topics/{topicId}`, so the relay and its wire don't change.
 
-- [ ] **B1** `whsp bridge`: a CLI command and a Docker image that take ntfy's publishing format and seal it on the spot, so an
-  app's existing ntfy settings work with only the URL changed. Stateless: the path is the publish key
-  (`http://bridge.lan:8090/whsp_pub_…`), so there's no config, no account and no secret key, and a leaked URL can only send, like
-  a leaked publish key. It takes a plain body to `/<key>` (POST or PUT) with `X-Title`, `X-Priority` (1–5 and ntfy's names),
-  `X-Tags`, `X-Click` and `X-Actions` (`view` actions only, as `actions[]` holds a label and a URL; others are dropped) and their
-  aliases; JSON to `/` with the key as `topic`; and GET `/<key>/publish` (`/send`, `/trigger`) with the same as query
-  parameters. whsp's own `X-TTL` / `ttl` sets `ttl_seconds`. A body over what fits the relay's `64 KB` is refused with the relay's
-  `413`, never cut. Listens on `127.0.0.1` unless told otherwise (the image on all addresses), since the hop to it is plain
-  text: it belongs on the sender's host or a trusted network. Its sends share its address's rate limit. The input format is
-  documented in `docs/BRIDGE.md`, and `protocol/bridge-cases.json` (a request in, the `NotificationPayload` out) is the cases the
-  bridge and B2 both pass, as the crypto passes the vectors.
+- [ ] **B1** The rest of `whsp bridge` (docs/BRIDGE.md; the command is in): a Docker image of it, after R1 (the Linux CLI has
+  never run), listening on all addresses; and a check that the apps it's for take a publish key where they want an ntfy topic
+  (Uptime Kuma, Grafana, Home Assistant, Proxmox), which is longer than ntfy's 64 characters.
 - [ ] **B2** The bridge as the person's own Cloudflare Worker, for services that need a public HTTPS URL (GitHub, Stripe): the
   same input and the same key-in-the-path URL, sealed with `web/src/lib/crypto` (WebCrypto runs in Workers), deployed with a
   Deploy to Cloudflare button from its own folder. Templates turn a service's JSON into a title and body

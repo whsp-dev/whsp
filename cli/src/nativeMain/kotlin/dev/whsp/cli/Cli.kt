@@ -124,6 +124,10 @@ class Cli(
             val request = Subscribe.parse(Args.parse(rest, Subscribe.OPTIONS, Subscribe.FLAGS), env, vaultTopics)
             Subscribe(relay, console, formatTime, sleep).run(request)
         },
+        "bridge" to { rest ->
+            val request = Bridge.parse(Args.parse(rest, Bridge.OPTIONS, emptySet()), env)
+            Bridge(relay(request.server), console, nowMs).serve(request)
+        },
         "login" to { rest ->
             val args = Args.parse(rest, Login.OPTIONS, Login.FLAGS)
             if (args.positionals.isNotEmpty()) throw UsageException("login takes no arguments; name this device with --name")

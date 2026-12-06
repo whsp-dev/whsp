@@ -1,0 +1,243 @@
+{
+    "description": "What a whsp bridge (docs/BRIDGE.md) makes of a request: the payload it seals and the ttl_seconds it asks for, or the refusal it answers. Every bridge passes them: whsp bridge in the CLI, and the Cloudflare Worker. {key} in a path or body stands for publish_key. A payload leaves out sent_at_ms, which is the bridge's clock; a field it leaves out has its default (title and click_url null, priority 3, tags and actions empty), and ttl_seconds left out is 259200.",
+    "publish_key": "whsp_pub_BC_gkuqJpyg83yOq5QNAkr12Lgxop0z24n-9rnBmaIZaq81WYjw5OZAiZ57y85MK4duAfEKUx_t2YDuQaIcKZds",
+    "cases": [
+        {
+            "name": "a plain body is the message and a trailing newline goes",
+            "request": { "method": "POST", "path": "/{key}", "body": "Backup finished\n" },
+            "payload": { "body": "Backup finished" }
+        },
+        {
+            "name": "put is the same as post",
+            "request": { "method": "PUT", "path": "/{key}", "body": "Backup finished" },
+            "payload": { "body": "Backup finished" }
+        },
+        {
+            "name": "headers set the title priority tags and click url",
+            "request": {
+                "method": "POST",
+                "path": "/{key}",
+                "headers": {
+                    "X-Title": "Deploy",
+                    "X-Priority": "high",
+                    "X-Tags": "ci, deploy",
+                    "X-Click": "https://ci.example.com/1"
+                },
+                "body": "Release v1.0 is live"
+            },
+            "payload": {
+                "title": "Deploy",
+                "body": "Release v1.0 is live",
+                "priority": 4,
+                "tags": ["ci", "deploy"],
+                "click_url": "https://ci.example.com/1"
+            }
+        },
+        {
+            "name": "header names take any case and their short aliases",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "t": "Disk", "P": "5", "ta": "storage" }, "body": "Disk full" },
+            "payload": { "title": "Disk", "body": "Disk full", "priority": 5, "tags": ["storage"] }
+        },
+        {
+            "name": "urgent is the highest priority",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "Priority": "urgent" }, "body": "Flood sensor" },
+            "payload": { "body": "Flood sensor", "priority": 5 }
+        },
+        {
+            "name": "a browser's own priority header is not a notification priority",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "Priority": "u=0, i" }, "body": "From a browser" },
+            "payload": { "body": "From a browser" }
+        },
+        {
+            "name": "view actions are kept and other kinds are dropped",
+            "request": {
+                "method": "POST",
+                "path": "/{key}",
+                "headers": {
+                    "X-Actions": "view, Logs, https://ci.example.com/1; http, Restart, https://api.example.com/restart, method=POST; view, \"Open, now\", https://example.com/now, clear=true"
+                },
+                "body": "Build failed"
+            },
+            "payload": {
+                "body": "Build failed",
+                "actions": [
+                    { "label": "Logs", "url": "https://ci.example.com/1" },
+                    { "label": "Open, now", "url": "https://example.com/now" }
+                ]
+            }
+        },
+        {
+            "name": "actions may name their fields",
+            "request": {
+                "method": "POST",
+                "path": "/{key}",
+                "headers": { "Actions": "action=view, label=Logs, url=https://ci.example.com/1" },
+                "body": "Build failed"
+            },
+            "payload": { "body": "Build failed", "actions": [{ "label": "Logs", "url": "https://ci.example.com/1" }] }
+        },
+        {
+            "name": "actions may be a json array",
+            "request": {
+                "method": "POST",
+                "path": "/{key}",
+                "headers": { "X-Actions": "[{\"action\":\"view\",\"label\":\"Logs\",\"url\":\"https://ci.example.com/1\"}]" },
+                "body": "Build failed"
+            },
+            "payload": { "body": "Build failed", "actions": [{ "label": "Logs", "url": "https://ci.example.com/1" }] }
+        },
+        {
+            "name": "a click url or action that is not http goes and the message still arrives",
+            "request": {
+                "method": "POST",
+                "path": "/{key}",
+                "headers": { "X-Click": "homeassistant://navigate/lovelace", "X-Actions": "view, Map, geo:0,0" },
+                "body": "Door open"
+            },
+            "payload": { "body": "Door open" }
+        },
+        {
+            "name": "the body wins over the message parameter",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-Message": "from the header" }, "body": "from the body" },
+            "payload": { "body": "from the body" }
+        },
+        {
+            "name": "the message parameter is the message when the body is empty",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-Message": "from the header" }, "body": "" },
+            "payload": { "body": "from the header" }
+        },
+        {
+            "name": "nothing at all is triggered",
+            "request": { "method": "POST", "path": "/{key}", "body": "" },
+            "payload": { "body": "triggered" }
+        },
+        {
+            "name": "a ttl in hours or days or seconds sets how long the relay keeps it",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-TTL": "1d" }, "body": "Kept a day" },
+            "payload": { "body": "Kept a day" },
+            "ttl_seconds": 86400
+        },
+        {
+            "name": "a get to publish takes everything as query parameters",
+            "request": { "method": "GET", "path": "/{key}/publish?message=Door+open&title=Front%20door&priority=high&tags=home,door&ttl=3600" },
+            "payload": { "title": "Front door", "body": "Door open", "priority": 4, "tags": ["home", "door"] },
+            "ttl_seconds": 3600
+        },
+        {
+            "name": "send and the short query names work too",
+            "request": { "method": "GET", "path": "/{key}/send?m=Hi&t=There&p=2" },
+            "payload": { "title": "There", "body": "Hi", "priority": 2 }
+        },
+        {
+            "name": "a bare trigger says triggered",
+            "request": { "method": "GET", "path": "/{key}/trigger" },
+            "payload": { "body": "triggered" }
+        },
+        {
+            "name": "query parameters work on a post too",
+            "request": { "method": "POST", "path": "/{key}?title=Backup&tags=nas", "body": "Finished" },
+            "payload": { "title": "Backup", "body": "Finished", "tags": ["nas"] }
+        },
+        {
+            "name": "json to the root names the key as its topic",
+            "request": {
+                "method": "POST",
+                "path": "/",
+                "headers": { "Content-Type": "application/json" },
+                "body": "{\"topic\":\"{key}\",\"message\":\"Release v1.0 is live\",\"title\":\"Deploy\",\"tags\":[\"ci\"],\"priority\":4,\"click\":\"https://ci.example.com/1\",\"actions\":[{\"action\":\"view\",\"label\":\"Logs\",\"url\":\"https://ci.example.com/1/logs\"},{\"action\":\"broadcast\",\"label\":\"Ignored\"}],\"attach\":\"https://example.com/a.png\",\"ttl\":\"12h\"}"
+            },
+            "payload": {
+                "title": "Deploy",
+                "body": "Release v1.0 is live",
+                "priority": 4,
+                "tags": ["ci"],
+                "click_url": "https://ci.example.com/1",
+                "actions": [{ "label": "Logs", "url": "https://ci.example.com/1/logs" }]
+            },
+            "ttl_seconds": 43200
+        },
+        {
+            "name": "json takes a priority name and a ttl in seconds",
+            "request": { "method": "PUT", "path": "/", "body": "{\"topic\":\"{key}\",\"message\":\"Hi\",\"priority\":\"low\",\"ttl\":7200}" },
+            "payload": { "body": "Hi", "priority": 2 },
+            "ttl_seconds": 7200
+        },
+        {
+            "name": "json with no message is triggered",
+            "request": { "method": "POST", "path": "/", "body": "{\"topic\":\"{key}\"}" },
+            "payload": { "body": "triggered" }
+        },
+        {
+            "name": "a secret key is refused",
+            "request": { "method": "POST", "path": "/whsp_sec_AQBB", "body": "Hi" },
+            "error": { "status": 400, "error": "bad_key" }
+        },
+        {
+            "name": "an ntfy topic name is refused",
+            "request": { "method": "POST", "path": "/alerts", "body": "Hi" },
+            "error": { "status": 400, "error": "bad_key" }
+        },
+        {
+            "name": "a publish key that does not decode is refused",
+            "request": { "method": "POST", "path": "/whsp_pub_abc", "body": "Hi" },
+            "error": { "status": 400, "error": "bad_key" }
+        },
+        {
+            "name": "json naming no topic is refused",
+            "request": { "method": "POST", "path": "/", "body": "{\"message\":\"Hi\"}" },
+            "error": { "status": 400, "error": "bad_key" }
+        },
+        {
+            "name": "json that does not parse is refused",
+            "request": { "method": "POST", "path": "/", "body": "{\"topic\":" },
+            "error": { "status": 400, "error": "bad_request" }
+        },
+        {
+            "name": "json with a field of the wrong type is refused",
+            "request": { "method": "POST", "path": "/", "body": "{\"topic\":\"{key}\",\"message\":\"Hi\",\"tags\":\"ci\"}" },
+            "error": { "status": 400, "error": "bad_request" }
+        },
+        {
+            "name": "a priority that is not one is refused",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-Priority": "loud" }, "body": "Hi" },
+            "error": { "status": 400, "error": "bad_request" }
+        },
+        {
+            "name": "an action of no known kind is refused",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-Actions": "dance, Now, https://example.com" }, "body": "Hi" },
+            "error": { "status": 400, "error": "bad_request" }
+        },
+        {
+            "name": "more than three actions are refused",
+            "request": {
+                "method": "POST",
+                "path": "/{key}",
+                "headers": {
+                    "X-Actions": "view, A, https://example.com/a; view, B, https://example.com/b; view, C, https://example.com/c; view, D, https://example.com/d"
+                },
+                "body": "Hi"
+            },
+            "error": { "status": 400, "error": "bad_request" }
+        },
+        {
+            "name": "a ttl under an hour is refused",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-TTL": "60" }, "body": "Hi" },
+            "error": { "status": 400, "error": "bad_ttl" }
+        },
+        {
+            "name": "a ttl in minutes is refused",
+            "request": { "method": "POST", "path": "/{key}", "headers": { "X-TTL": "90m" }, "body": "Hi" },
+            "error": { "status": 400, "error": "bad_ttl" }
+        },
+        {
+            "name": "a get to the key itself is refused",
+            "request": { "method": "GET", "path": "/{key}" },
+            "error": { "status": 405, "error": "method_not_allowed" }
+        },
+        {
+            "name": "a path the bridge does not serve is not found",
+            "request": { "method": "POST", "path": "/{key}/publish/now", "body": "Hi" },
+            "error": { "status": 404, "error": "not_found" }
+        }
+    ]
+}

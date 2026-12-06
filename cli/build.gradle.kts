@@ -21,17 +21,18 @@ kotlin {
     applyDefaultHierarchyTemplate()
 
     sourceSets {
-        // Every call to the server is the shared client's (docs/MOBILE.md, decision 11), on each platform's engine.
+        // Every call to the server is the shared client's (docs/MOBILE.md, decision 11), on each platform's engine. `whsp bridge`
+        // listens with Ktor's CIO server, as whsp-server does.
         nativeMain.dependencies {
             implementation(project(":core"))
             implementation(project(":client"))
+            implementation(libs.ktor.server.cio)
         }
         // The end-to-end tests run pub and sub against the real server, in process, on a local port.
         nativeTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(project(":server"))
-            implementation(libs.ktor.server.cio)
         }
     }
 

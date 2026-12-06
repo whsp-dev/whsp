@@ -89,7 +89,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 | `core/` | The one implementation of the crypto (sealed boxes, KDF, vault, recovery, pairing) and the wire models | JVM, macOS, Linux, iOS |
 | `client/` | The API client the CLI and the app share (docs/MOBILE.md, decision 11): every call to the server (sync and history pages included), the error codes, the topic and account WebSockets. Ktor on each platform's engine (OkHttp, Darwin, curl); it moves ciphertext and never decrypts | macOS arm64, Linux x64/arm64, Android where an Android SDK is found (iOS declared) |
 | `server/` | `whsp-server`: Ktor CIO, WebSockets, SQLDelight SQLite, optional static web serving, web push to browsers (RFC 8291 encryption, VAPID signed ES256) and optional push wake-ups through FCM (its OAuth JWT signed RS256), all by cryptography-kotlin, outgoing HTTPS on Ktor's client | macOS arm64, Linux x64/arm64 |
-| `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub` | macOS arm64, Linux x64/arm64 |
+| `cli/` | `whsp`: `login`, `logout`, `whoami`, `topics`, `pub`, `sub`, and `bridge`, which seals ntfy-style requests from apps (docs/BRIDGE.md) on Ktor's CIO server | macOS arm64, Linux x64/arm64 |
 | `web/` | SvelteKit (adapter-static, Svelte 5, Tailwind v4, shadcn-svelte on bits-ui): site, docs, and the WebCrypto app (`/app` inbox, `/app/topics`, `/app/pair`) | Browser |
 | `protocol/` | `test-vectors.json`: the byte-level contract every client is tested against | |
 | `design/` | `tokens.json`, the design tokens (`scripts/sync-tokens.mjs` writes `web/src/lib/styles/tokens.css` and the app's `Tokens.kt`); `LANGUAGE.md`, the design language and component inventory | |

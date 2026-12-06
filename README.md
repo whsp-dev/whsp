@@ -15,7 +15,7 @@ whsp/
 ├── core/        # Shared KMP module (ECDH P-256 + HKDF-SHA256 + AES-256-GCM sealed boxes & models)
 ├── client/      # Shared KMP API client: every call the CLI and the Android app make to the server (Ktor)
 ├── server/      # Kotlin/Native relay + zero-knowledge accounts (ktor-server-cio, WebSockets, SQLDelight SQLite; Linux & macOS)
-├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`)
+├── cli/         # Kotlin/Native CLI (`whsp login`, `whsp topics`, `whsp pub`, `whsp sub`, `whsp bridge`)
 ├── web/         # SvelteKit site and app; the crypto again on WebCrypto, checked against the same vectors
 ├── protocol/    # test-vectors.json: the byte-level contract every client passes
 ├── mobile/      # Compose Multiplatform: the Android app and its design system (iOS declared only)
@@ -160,6 +160,8 @@ whsp sub [<topic>]                                       Print stored messages, 
 
 whsp pub --pub <whsp_pub_...> [msg]                      Send with one topic's publish key, no sign-in
 whsp sub --sec <whsp_sec_...>                            Read with one topic's secret key, no sign-in
+
+whsp bridge [--listen <host:port>]                       Take ntfy-style notifications from apps and seal them here
 ```
 
 - **Every topic belongs to an account.** `topics add` registers the new topic's id to your account (never its name or keys), and
@@ -204,6 +206,11 @@ whsp sub --sec <whsp_sec_...>                            Read with one topic's s
   whether or not it was delivered, so a device that was offline catches up when it reconnects. When it goes (expired, deleted,
   or pushed out by newer ones) the relay tells every device following the topic, and the web app's inbox drops it on every
   screen.
+- **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) send to
+  `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key in the request's
+  path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
+  unless `--listen 0.0.0.0:8090` opens it to the network, which then carries plain text to it: keep it on a network you trust.
+  [docs/BRIDGE.md](docs/BRIDGE.md) has the headers, the JSON and the answers.
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
 
