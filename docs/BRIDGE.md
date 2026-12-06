@@ -17,7 +17,7 @@ whsp bridge --listen 0.0.0.0:8090    # the whole network
 
 `--server` (or `WHSP_SERVER`) picks the relay, `https://whsp.dev` by default. It needs no sign-in and holds no secret key. It
 prints one line per message sent (`sent <message id>`) and per refusal (`refused <status> <code>`), never a key, a body or an
-address. It runs until stopped.
+address. It runs until stopped (Ctrl-C or SIGTERM), then exits `0`.
 
 ## Sending to it
 

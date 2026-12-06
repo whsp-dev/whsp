@@ -12,6 +12,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
@@ -29,7 +30,7 @@ import io.ktor.util.logging.LogLevel
 import io.ktor.util.logging.Logger
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -46,6 +47,9 @@ class BridgeRequest(val host: String, val port: Int, val server: ServerUrl)
 class Bridge(private val relay: RelayClient, private val console: Console, private val nowMs: () -> Long) {
     private var server: EmbeddedServer<*, *>? = null
 
+    /** Completes when the server has stopped: by [stop], or by Ktor's own SIGINT and SIGTERM handler (Ctrl-C, `docker stop`). */
+    private val stopped = CompletableDeferred<Unit>()
+
     /** Starts listening on [host] and [port] and answers the port, the one the system picked when [port] is `0`. */
     suspend fun start(host: String, port: Int): Int {
         val engine = embeddedServer(
@@ -60,6 +64,7 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
         ) {
             install(createApplicationPlugin("WhspBridge") { onCall { call -> answer(call) } })
         }
+        engine.monitor.subscribe(ApplicationStopped) { stopped.complete(Unit) }
         engine.startSuspend(wait = false)
         server = engine
         return engine.engine.resolvedConnectors().first().port
@@ -70,7 +75,7 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
         server = null
     }
 
-    /** Runs the command: starts, says where, and serves until the process is stopped. */
+    /** Runs the command: starts, says where, and serves until stopped, then exits. */
     suspend fun serve(request: BridgeRequest): Int {
         val port = try {
             start(request.host, request.port)
@@ -91,7 +96,9 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
                     "keep it on a network you trust, never open to the internet.",
             )
         }
-        awaitCancellation()
+        // Ktor catches SIGINT and SIGTERM to stop the server; waiting on anything else would leave the process running after it.
+        stopped.await()
+        return ExitCode.OK
     }
 
     private suspend fun answer(call: ApplicationCall) {
