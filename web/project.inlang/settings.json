@@ -10,7 +10,8 @@
 		"it",
 		"nl",
 		"pl",
-		"tr"
+		"tr",
+		"ru"
 	],
 	"modules": [
 		"./node_modules/@inlang/plugin-message-format/dist/index.js"
