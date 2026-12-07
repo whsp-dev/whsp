@@ -245,7 +245,7 @@
 	"app_recovery_key_download": "下载以便打印",
 	"app_recovery_key_download_hint": "该文件仅用于打印或转存到密码管理器：之后请将其删除，以免密钥留在这台设备上。",
 	"app_recovery_key_confirm_label": "输入该密钥的最后 {count} 个字符",
-	"app_recovery_key_confirm_submit": "我已保存：继续",
+	"app_recovery_key_confirm_submit": "继续",
 	"app_recovery_file_title": "whsp 恢复密钥",
 	"app_recovery_file_account": "账户：{email}",
 	"app_recovery_file_server": "服务器：{origin}",

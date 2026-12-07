@@ -249,7 +249,7 @@
 	"app_recovery_key_download": "Download to print",
 	"app_recovery_key_download_hint": "The file is only for printing or moving into a password manager: delete it afterwards, so the key isn’t left on this device.",
 	"app_recovery_key_confirm_label": "Type the last {count} characters of the key",
-	"app_recovery_key_confirm_submit": "I’ve saved it: continue",
+	"app_recovery_key_confirm_submit": "Continue",
 	"app_recovery_file_title": "whsp recovery key",
 	"app_recovery_file_account": "Account: {email}",
 	"app_recovery_file_server": "Server:  {origin}",

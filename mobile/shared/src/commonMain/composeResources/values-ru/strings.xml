@@ -142,9 +142,9 @@
     <string name="recovery_title">Сохраните ключ восстановления</string>
     <string name="recovery_description">Если вы забудете пароль, этот ключ — единственный способ вернуть доступ к вашим темам: whsp не сможет сбросить пароль за вас. Ключ показывается один раз, и приложение его не хранит: скопируйте его в менеджер паролей или запишите и уберите лист в надёжное место.</string>
     <string name="recovery_card">ключ восстановления</string>
-    <string name="recovery_copy">Скопировать ключ восстановления</string>
+    <string name="recovery_share">Поделиться ключом восстановления</string>
     <string name="recovery_confirm_label">Введите последние %1$d символов ключа</string>
-    <string name="recovery_confirm_button">Ключ сохранён: продолжить</string>
+    <string name="recovery_confirm_button">Продолжить</string>
     <string name="recovery_confirm_wrong">Ключ заканчивается иначе. Введите его последние %1$s символов, как показано выше.</string>
     <string name="home_signed_in">Вы вошли как %1$s.</string>
     <string name="home_settings">Настройки</string>

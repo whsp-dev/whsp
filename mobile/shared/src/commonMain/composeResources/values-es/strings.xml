@@ -142,9 +142,9 @@
     <string name="recovery_title">Guarda tu clave de recuperación</string>
     <string name="recovery_description">Si olvidas tu contraseña, esta clave es la única forma de volver a tus temas: whsp no puede restablecerla por ti. Se muestra una sola vez y la aplicación no la conserva: cópiala en tu gestor de contraseñas o anótala y guarda el papel en un lugar seguro.</string>
     <string name="recovery_card">clave de recuperación</string>
-    <string name="recovery_copy">Copiar clave de recuperación</string>
+    <string name="recovery_share">Compartir clave de recuperación</string>
     <string name="recovery_confirm_label">Escribe los últimos %1$d caracteres de la clave</string>
-    <string name="recovery_confirm_button">La he guardado: continuar</string>
+    <string name="recovery_confirm_button">Continuar</string>
     <string name="recovery_confirm_wrong">Así no termina la clave. Escribe sus últimos %1$s caracteres, tal como aparecen arriba.</string>
     <string name="home_signed_in">Sesión iniciada como %1$s.</string>
     <string name="home_settings">Ajustes</string>

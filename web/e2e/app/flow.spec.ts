@@ -56,7 +56,7 @@ test('an account signs up keeps a topic signs back in and recovers with its key'
 	expect(download.suggestedFilename()).toBe(`whsp-recovery-key-${email.replace('@', '_')}.txt`);
 	expect(await readFile(await download.path(), 'utf8')).toContain(`\n${shown}\n`);
 	await page.getByLabel('Type the last 6 characters of the key').fill('wrong!');
-	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
+	await page.getByRole('button', { name: 'Continue', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('That isn’t how the key ends');
 	const recoveryKey = await confirmRecoveryKey(page);
 

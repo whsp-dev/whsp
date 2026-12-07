@@ -245,7 +245,7 @@
 	"app_recovery_key_download": "인쇄용 파일 다운로드",
 	"app_recovery_key_download_hint": "이 파일은 인쇄하거나 비밀번호 관리자로 옮기기 위한 용도예요. 기기에 키가 남지 않도록 이후에는 삭제하세요.",
 	"app_recovery_key_confirm_label": "키의 마지막 {count}자 입력",
-	"app_recovery_key_confirm_submit": "저장했어요: 계속하기",
+	"app_recovery_key_confirm_submit": "계속하기",
 	"app_recovery_file_title": "whsp 복구 키",
 	"app_recovery_file_account": "계정: {email}",
 	"app_recovery_file_server": "서버: {origin}",

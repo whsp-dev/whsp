@@ -142,9 +142,9 @@
     <string name="recovery_title">復元キーを保存</string>
     <string name="recovery_description">パスワードを忘れた場合、トピックへ戻る唯一の方法はこのキーです。whsp がパスワードをリセットすることはできません。このキーは 1 度しか表示されず、アプリにも保存されません。パスワードマネージャーにコピーするか、書き留めて紙を安全な場所に保管してください。</string>
     <string name="recovery_card">復元キー</string>
-    <string name="recovery_copy">復元キーをコピー</string>
+    <string name="recovery_share">復元キーを共有</string>
     <string name="recovery_confirm_label">キーの末尾 %1$d 文字を入力</string>
-    <string name="recovery_confirm_button">保存しました: 続行</string>
+    <string name="recovery_confirm_button">続行</string>
     <string name="recovery_confirm_wrong">キーの末尾が一致しません。上に表示されている末尾 %1$s 文字を入力してください。</string>
     <string name="home_signed_in">%1$s としてサインイン中。</string>
     <string name="home_settings">設定</string>

@@ -142,9 +142,9 @@
     <string name="recovery_title">Salve sua chave de recuperação</string>
     <string name="recovery_description">Se você esquecer sua senha, esta chave é a única forma de recuperar seus tópicos: o whsp não pode redefini-la para você. Ela é exibida uma única vez e o aplicativo não a guarda: copie para seu gerenciador de senhas ou anote e guarde o papel em um lugar seguro.</string>
     <string name="recovery_card">chave de recuperação</string>
-    <string name="recovery_copy">Copiar chave de recuperação</string>
+    <string name="recovery_share">Compartilhar chave de recuperação</string>
     <string name="recovery_confirm_label">Digite os últimos %1$d caracteres da chave</string>
-    <string name="recovery_confirm_button">Já salvei: continuar</string>
+    <string name="recovery_confirm_button">Continuar</string>
     <string name="recovery_confirm_wrong">Não é assim que a chave termina. Digite os últimos %1$s caracteres dela, como mostrado acima.</string>
     <string name="home_signed_in">Conectado como %1$s.</string>
     <string name="home_settings">Configurações</string>

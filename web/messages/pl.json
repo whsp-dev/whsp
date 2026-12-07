@@ -257,7 +257,7 @@
 	"app_recovery_key_download": "Pobierz do druku",
 	"app_recovery_key_download_hint": "Ten plik służy wyłącznie do wydruku lub przeniesienia do menedżera haseł: usuń go później, aby klucz nie został na tym urządzeniu.",
 	"app_recovery_key_confirm_label": "Wpisz ostatnie {count} znaków klucza",
-	"app_recovery_key_confirm_submit": "Zapisano: kontynuuj",
+	"app_recovery_key_confirm_submit": "Kontynuuj",
 	"app_recovery_file_title": "klucz odzyskiwania whsp",
 	"app_recovery_file_account": "Konto:  {email}",
 	"app_recovery_file_server": "Serwer: {origin}",

@@ -253,7 +253,7 @@
 	"app_recovery_key_download": "Télécharger pour imprimer",
 	"app_recovery_key_download_hint": "Ce fichier sert uniquement à l’impression ou au transfert vers un gestionnaire de mots de passe : supprimez-le ensuite pour ne pas laisser la clé sur cet appareil.",
 	"app_recovery_key_confirm_label": "Saisissez les {count} derniers caractères de la clé",
-	"app_recovery_key_confirm_submit": "Je l’ai enregistrée : continuer",
+	"app_recovery_key_confirm_submit": "Continuer",
 	"app_recovery_file_title": "Clé de récupération whsp",
 	"app_recovery_file_account": "Compte :  {email}",
 	"app_recovery_file_server": "Serveur : {origin}",

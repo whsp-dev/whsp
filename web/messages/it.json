@@ -253,7 +253,7 @@
 	"app_recovery_key_download": "Scarica per stampare",
 	"app_recovery_key_download_hint": "Il file serve solo per stampare o spostare la chiave in un gestore di password: poi eliminalo, così la chiave non resta su questo dispositivo.",
 	"app_recovery_key_confirm_label": "Digita gli ultimi {count} caratteri della chiave",
-	"app_recovery_key_confirm_submit": "L’ho salvata: continua",
+	"app_recovery_key_confirm_submit": "Continua",
 	"app_recovery_file_title": "Chiave di recupero whsp",
 	"app_recovery_file_account": "Account: {email}",
 	"app_recovery_file_server": "Server:  {origin}",

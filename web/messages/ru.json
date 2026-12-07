@@ -257,7 +257,7 @@
 	"app_recovery_key_download": "Скачать для печати",
 	"app_recovery_key_download_hint": "Файл нужен только для печати или переноса в менеджер паролей: потом удалите его, чтобы ключ не оставался на этом устройстве.",
 	"app_recovery_key_confirm_label": "Введите последние {count} символов ключа",
-	"app_recovery_key_confirm_submit": "Ключ сохранён: продолжить",
+	"app_recovery_key_confirm_submit": "Продолжить",
 	"app_recovery_file_title": "ключ восстановления whsp",
 	"app_recovery_file_account": "Аккаунт: {email}",
 	"app_recovery_file_server": "Сервер:  {origin}",

@@ -263,6 +263,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Cursor | `app/Cursor.svelte` | `brand/Cursor.kt`, `brand/CursorInlineContent.kt` | |
 | Button | `ui/button/button.svelte` | `button/Button.kt`, `button/IconButton.kt` (with `ButtonVariant`, `ButtonSize`, `IconButtonSize`) | Primary is the web's `default`, Secondary its `outline` |
 | Text field | `ui/input/input.svelte` with `ui/label/label.svelte` | `field/TextField.kt` | State-based (`TextFieldState`) |
+| Field with its button | An `Input` and a `Button` in a `flex gap-2` row under the `Label` (`app/RecoveryKeyStep.svelte`) | `field/TextFieldWithButton.kt` | A form of one short answer (the recovery key's last characters): the label over both, the well taking what the button leaves, both 36 tall. A form of several fields keeps its button under them |
 | Text area | The send form's `textarea` | `field/TextArea.kt` | The text field's well, at least 80 dp and growing, in the sans face: a test's message |
 | Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none |
 | Password strength | The meter and hint in `app/PasswordInput.svelte` (with `strength`) | `field/PasswordStrengthMeter.kt` | Four segments; the rating is `app/password.ts`, ported as `ui/signup/PasswordStrength.kt` |
@@ -296,7 +297,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
 | Busy | `app/Busy.svelte` | `feedback/Busy.kt`, `feedback/Spinner.kt` | |
 | Copy button | `app/CopyButton.svelte` | `code/CopyButton.kt` | |
-| Share button | None | `code/ShareButton.kt`, through `platform/ShareText.kt` | A key field's or code block's one button (`share = true`) in place of copy, for what's meant to leave the app (a topic's publish key and its `whsp pub` line): the system's share sheet, which has Copy too, anchored to the button on an iPad. A phone has no room for both; what stays in the app (the recovery key) keeps copy. The web has none |
+| Share button | None | `code/ShareButton.kt`, through `platform/ShareText.kt` | A key field's or code block's one button (`share = true`) in place of copy, for what's meant to leave the app (a topic's publish key and its `whsp pub` line, the recovery key into a password manager): the system's share sheet, which has Copy too, anchored to the button on an iPad. A phone has no room for both. The web has none: it copies (and saves the recovery key as a file) |
 | Key field | `app/KeyField.svelte` | `code/KeyField.kt` | |
 | Code block | `site/CodeBlock.svelte` | `code/CodeBlock.kt` | |
 | Section | `site/Section.svelte` | None | The landing page's band; no app twin |

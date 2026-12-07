@@ -70,7 +70,7 @@ export async function confirmRecoveryKey(page: Page, locale: Locale = 'en-GB'): 
 	const key = (await page.getByTestId('recovery-key').innerText()).trim();
 	expect(key).toMatch(/^whsp_rec_[A-Za-z0-9_-]{43}$/);
 	await page.getByLabel(m.app_recovery_key_confirm_label({ count: 6 }, { locale })).fill(key.slice(-6));
-	await page.getByRole('button', { name: m.app_recovery_key_confirm_submit({}, { locale }) }).click();
+	await page.getByRole('button', { name: m.app_recovery_key_confirm_submit({}, { locale }), exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
 	return key;
 }

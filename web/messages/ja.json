@@ -245,7 +245,7 @@
 	"app_recovery_key_download": "印刷用にダウンロード",
 	"app_recovery_key_download_hint": "このファイルは印刷またはパスワードマネージャーへの移行専用です。完了後はこのデバイスにキーを残さないよう削除してください。",
 	"app_recovery_key_confirm_label": "キーの末尾 {count} 文字を入力",
-	"app_recovery_key_confirm_submit": "保存しました: 続行",
+	"app_recovery_key_confirm_submit": "続行",
 	"app_recovery_file_title": "whsp 復元キー",
 	"app_recovery_file_account": "アカウント: {email}",
 	"app_recovery_file_server": "サーバー: {origin}",

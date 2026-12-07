@@ -249,7 +249,7 @@
 	"app_recovery_key_download": "Yazdırmak için indir",
 	"app_recovery_key_download_hint": "Bu dosya yalnızca yazdırmak veya bir parola yöneticisine aktarmak içindir: anahtar bu cihazda kalmasın diye sonrasında dosyayı sil.",
 	"app_recovery_key_confirm_label": "Anahtarın son {count} karakterini yaz",
-	"app_recovery_key_confirm_submit": "Kaydettim: devam et",
+	"app_recovery_key_confirm_submit": "Devam et",
 	"app_recovery_file_title": "whsp kurtarma anahtarı",
 	"app_recovery_file_account": "Hesap:       {email}",
 	"app_recovery_file_server": "Sunucu:      {origin}",

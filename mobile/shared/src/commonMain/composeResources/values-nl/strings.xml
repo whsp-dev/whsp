@@ -142,9 +142,9 @@
     <string name="recovery_title">Bewaar je herstelsleutel</string>
     <string name="recovery_description">Als je je wachtwoord vergeet, is deze sleutel de enige manier om weer bij je topics te komen: whsp kan het niet voor je resetten. Hij wordt één keer getoond en de app bewaart hem niet: kopieer hem naar je wachtwoordmanager of schrijf hem op en bewaar het papier op een veilige plek.</string>
     <string name="recovery_card">herstelsleutel</string>
-    <string name="recovery_copy">Herstelsleutel kopiëren</string>
+    <string name="recovery_share">Herstelsleutel delen</string>
     <string name="recovery_confirm_label">Typ de laatste %1$d tekens van de sleutel</string>
-    <string name="recovery_confirm_button">Ik heb hem bewaard: doorgaan</string>
+    <string name="recovery_confirm_button">Doorgaan</string>
     <string name="recovery_confirm_wrong">Zo eindigt de sleutel niet. Typ de laatste %1$s tekens, zoals hierboven getoond.</string>
     <string name="home_signed_in">Ingelogd als %1$s.</string>
     <string name="home_settings">Instellingen</string>

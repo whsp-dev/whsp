@@ -142,9 +142,9 @@
     <string name="recovery_title">保存你的恢复密钥</string>
     <string name="recovery_description">如果你忘记了密码，此密钥是回到你主题的唯一方式：whsp 无法为你重置密码。它只显示一次，且应用不会保存它：请将其复制到你的密码管理器中，或写下来妥善保管纸质副本。</string>
     <string name="recovery_card">恢复密钥</string>
-    <string name="recovery_copy">复制恢复密钥</string>
+    <string name="recovery_share">分享恢复密钥</string>
     <string name="recovery_confirm_label">输入该密钥的最后 %1$d 个字符</string>
-    <string name="recovery_confirm_button">我已保存：继续</string>
+    <string name="recovery_confirm_button">继续</string>
     <string name="recovery_confirm_wrong">密钥结尾不是这样。请按照上方所示输入最后 %1$s 个字符。</string>
     <string name="home_signed_in">已以 %1$s 登录。</string>
     <string name="home_settings">设置</string>

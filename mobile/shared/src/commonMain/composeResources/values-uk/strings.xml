@@ -142,9 +142,9 @@
     <string name="recovery_title">Збережіть ключ відновлення</string>
     <string name="recovery_description">Якщо ви забудете пароль, цей ключ буде єдиним способом повернути доступ до ваших тем: whsp не зможе скинути пароль за вас. Він показується лише один раз, і застосунок його не зберігає: скопіюйте його в менеджер паролів або запишіть і покладіть аркуш у надійне місце.</string>
     <string name="recovery_card">ключ відновлення</string>
-    <string name="recovery_copy">Скопіювати ключ відновлення</string>
+    <string name="recovery_share">Поділитися ключем відновлення</string>
     <string name="recovery_confirm_label">Введіть останні %1$d символів ключа</string>
-    <string name="recovery_confirm_button">Ключ збережено: продовжити</string>
+    <string name="recovery_confirm_button">Продовжити</string>
     <string name="recovery_confirm_wrong">Ключ закінчується не так. Введіть останні %1$s символів, як показано вище.</string>
     <string name="home_signed_in">Ви увійшли як %1$s.</string>
     <string name="home_settings">Налаштування</string>

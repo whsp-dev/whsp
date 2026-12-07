@@ -283,9 +283,9 @@ The nightly backup still finished.</string>
     <string name="recovery_title">Save your recovery key</string>
     <string name="recovery_description">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</string>
     <string name="recovery_card">recovery key</string>
-    <string name="recovery_copy">Copy recovery key</string>
+    <string name="recovery_share">Share recovery key</string>
     <string name="recovery_confirm_label">Type the last %1$d characters of the key</string>
-    <string name="recovery_confirm_button">I’ve saved it: continue</string>
+    <string name="recovery_confirm_button">Continue</string>
     <string name="recovery_confirm_wrong">That isn’t how the key ends. Type its last %1$s characters, as shown above.</string>
     <string name="home_signed_in">Signed in as %1$s.</string>
     <string name="home_settings">Settings</string>

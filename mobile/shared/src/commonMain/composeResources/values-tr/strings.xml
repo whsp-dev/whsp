@@ -142,9 +142,9 @@
     <string name="recovery_title">Kurtarma anahtarını kaydet</string>
     <string name="recovery_description">Parolanı unutursan konularına geri dönmenin tek yolu bu anahtardır: whsp parolanı senin için sıfırlayamaz. Yalnızca bir kez gösterilir ve uygulama onu saklamaz: parola yöneticin içine kopyala veya kağıda yazıp güvenli bir yerde sakla.</string>
     <string name="recovery_card">kurtarma anahtarı</string>
-    <string name="recovery_copy">Kurtarma anahtarını kopyala</string>
+    <string name="recovery_share">Kurtarma anahtarını paylaş</string>
     <string name="recovery_confirm_label">Anahtarın son %1$d karakterini yaz</string>
-    <string name="recovery_confirm_button">Kaydettim: devam et</string>
+    <string name="recovery_confirm_button">Devam et</string>
     <string name="recovery_confirm_wrong">Anahtar böyle bitmiyor. Yukarıda gösterildiği gibi son %1$s karakterini yaz.</string>
     <string name="home_signed_in">%1$s olarak oturum açıldı.</string>
     <string name="home_settings">Ayarlar</string>

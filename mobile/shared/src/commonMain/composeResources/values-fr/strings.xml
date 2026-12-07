@@ -142,9 +142,9 @@
     <string name="recovery_title">Enregistrer votre clé de récupération</string>
     <string name="recovery_description">Si vous oubliez votre mot de passe, cette clé est le seul moyen de retrouver vos sujets : whsp ne peut pas le réinitialiser pour vous. Elle n’est affichée qu’une seule fois et l’application ne la conserve pas : copiez-la dans votre gestionnaire de mots de passe, ou notez-la et gardez le papier en lieu sûr.</string>
     <string name="recovery_card">clé de récupération</string>
-    <string name="recovery_copy">Copier la clé de récupération</string>
+    <string name="recovery_share">Partager la clé de récupération</string>
     <string name="recovery_confirm_label">Saisissez les %1$d derniers caractères de la clé</string>
-    <string name="recovery_confirm_button">Je l’ai enregistrée : continuer</string>
+    <string name="recovery_confirm_button">Continuer</string>
     <string name="recovery_confirm_wrong">La clé ne se termine pas ainsi. Saisissez ses %1$s derniers caractères, comme indiqué ci-dessus.</string>
     <string name="home_signed_in">Connecté en tant que %1$s.</string>
     <string name="home_settings">Réglages</string>

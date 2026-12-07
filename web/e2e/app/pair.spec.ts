@@ -87,7 +87,7 @@ test('a new account made from the link comes back to the pairing', async ({ page
 	await page.getByRole('button', { name: 'Create account' }).click();
 	const key = (await page.getByTestId('recovery-key').innerText()).trim();
 	await page.getByLabel('Type the last 6 characters of the key').fill(key.slice(-6));
-	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
+	await page.getByRole('button', { name: 'Continue', exact: true }).click();
 	await expectPairing(page, login);
 });
 
@@ -148,6 +148,6 @@ test('recovering from the link comes back to the pairing', async ({ page, reques
 	await expect(page.getByRole('heading', { level: 1, name: 'Save your new recovery key' })).toBeVisible();
 	const key = (await page.getByTestId('recovery-key').innerText()).trim();
 	await page.getByLabel('Type the last 6 characters of the key').fill(key.slice(-6));
-	await page.getByRole('button', { name: 'I’ve saved it: continue' }).click();
+	await page.getByRole('button', { name: 'Continue', exact: true }).click();
 	await expectPairing(page, login);
 });

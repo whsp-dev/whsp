@@ -8,7 +8,7 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 
 - **An account is required, and the app makes one.** The first screen is sign-in, with **Create an account** beside it; nothing
   works without an account. Sign-up is in the app from v1 (A2): the keys are made on the phone, the human check passes, and the
-  one-time recovery key is shown with copy and save, as the web's sign-up does. "Forgot your password" opens the web app's
+  one-time recovery key is shown with share (the web's has copy and save). "Forgot your password" opens the web app's
   recovery (`whsp.dev/app/recover`) in a Custom Tab for now.
 - **Home is the message list**, live over the account WebSocket while the app is open and woken by **Firebase Cloud Messaging
   (FCM) from day one** while it isn't.
@@ -203,7 +203,7 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   JVM and on a device (`:core:connectedAndroidDeviceTest`, run by hand with an emulator); the app has its graph (Koin), its back
   stack (Navigation 3) and the theme, and a debug build takes any server (`-Pwhsp.server=…`, README).
 - **A2** is done: sign-in and unlock with each step of the key derivation shown; sign-up as the web's, with `GET /v1/config`
-  first, the password meter, the human check, and the recovery key shown once with Copy, typed back
+  first, the password meter, the human check, and the recovery key shown once with Share, typed back
   before the app goes on (no save to a file: on a phone it would stay on the phone); the session sealed by the Keystore (decision
   4, security model 9), lock and sign-out, and Forgot password opening `/app/recover` in a Custom Tab. The human check is the
   server's `/human-check` page in a WebView (proven on the emulator with Turnstile's test keys), drawn in software, since a

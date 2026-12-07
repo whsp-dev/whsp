@@ -142,9 +142,9 @@
     <string name="recovery_title">Wiederherstellungsschlüssel sichern</string>
     <string name="recovery_description">Falls du dein Passwort vergisst, ist dieser Schlüssel der einzige Weg zurück zu deinen Topics: whsp kann es nicht für dich zurücksetzen. Er wird nur einmal angezeigt, und die App behält ihn nicht: Kopiere ihn in deinen Passwortmanager oder schreibe ihn auf und lege das Blatt an einen sicheren Ort.</string>
     <string name="recovery_card">Wiederherstellungsschlüssel</string>
-    <string name="recovery_copy">Wiederherstellungsschlüssel kopieren</string>
+    <string name="recovery_share">Wiederherstellungsschlüssel teilen</string>
     <string name="recovery_confirm_label">Gib die letzten %1$d Zeichen des Schlüssels ein</string>
-    <string name="recovery_confirm_button">Ich habe ihn gespeichert: weiter</string>
+    <string name="recovery_confirm_button">Weiter</string>
     <string name="recovery_confirm_wrong">So endet der Schlüssel nicht. Gib seine letzten %1$s Zeichen ein, wie oben gezeigt.</string>
     <string name="home_signed_in">Angemeldet als %1$s.</string>
     <string name="home_settings">Einstellungen</string>

@@ -253,7 +253,7 @@
 	"app_recovery_key_download": "Baixar para imprimir",
 	"app_recovery_key_download_hint": "O arquivo serve apenas para imprimir ou mover para um gerenciador de senhas: apague-o depois, para que a chave não fique neste dispositivo.",
 	"app_recovery_key_confirm_label": "Digite os últimos {count} caracteres da chave",
-	"app_recovery_key_confirm_submit": "Já salvei: continuar",
+	"app_recovery_key_confirm_submit": "Continuar",
 	"app_recovery_file_title": "chave de recuperação do whsp",
 	"app_recovery_file_account": "Conta:    {email}",
 	"app_recovery_file_server": "Servidor: {origin}",

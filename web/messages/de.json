@@ -249,7 +249,7 @@
 	"app_recovery_key_download": "Zum Drucken herunterladen",
 	"app_recovery_key_download_hint": "Die Datei ist nur zum Drucken oder Übertragen in einen Passwortmanager gedacht: Lösche sie danach, damit der Schlüssel nicht auf diesem Gerät bleibt.",
 	"app_recovery_key_confirm_label": "Gib die letzten {count} Zeichen des Schlüssels ein",
-	"app_recovery_key_confirm_submit": "Ich habe ihn gespeichert: weiter",
+	"app_recovery_key_confirm_submit": "Weiter",
 	"app_recovery_file_title": "whsp-Wiederherstellungsschlüssel",
 	"app_recovery_file_account": "Konto:    {email}",
 	"app_recovery_file_server": "Server:   {origin}",

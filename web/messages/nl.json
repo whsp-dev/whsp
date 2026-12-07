@@ -249,7 +249,7 @@
 	"app_recovery_key_download": "Downloaden om te printen",
 	"app_recovery_key_download_hint": "Het bestand is alleen bedoeld om te printen of in een wachtwoordmanager te zetten: verwijder het daarna, zodat de sleutel niet op dit apparaat achterblijft.",
 	"app_recovery_key_confirm_label": "Typ de laatste {count} tekens van de sleutel",
-	"app_recovery_key_confirm_submit": "Ik heb hem bewaard: doorgaan",
+	"app_recovery_key_confirm_submit": "Doorgaan",
 	"app_recovery_file_title": "whsp-herstelsleutel",
 	"app_recovery_file_account": "Account:  {email}",
 	"app_recovery_file_server": "Server:   {origin}",

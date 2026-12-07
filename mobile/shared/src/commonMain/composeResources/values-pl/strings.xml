@@ -142,9 +142,9 @@
     <string name="recovery_title">Zapisz klucz odzyskiwania</string>
     <string name="recovery_description">Jeśli zapomnisz hasła, ten klucz jest jedyną drogą powrotu do twoich tematów: whsp nie może go za ciebie zresetować. Jest pokazywany raz i aplikacja go nie zachowuje: skopiuj go do menedżera haseł albo zapisz na kartce i trzymaj w bezpiecznym miejscu.</string>
     <string name="recovery_card">klucz odzyskiwania</string>
-    <string name="recovery_copy">Kopiuj klucz odzyskiwania</string>
+    <string name="recovery_share">Udostępnij klucz odzyskiwania</string>
     <string name="recovery_confirm_label">Wpisz ostatnie %1$d znaków klucza</string>
-    <string name="recovery_confirm_button">Zapisano: kontynuuj</string>
+    <string name="recovery_confirm_button">Kontynuuj</string>
     <string name="recovery_confirm_wrong">Klucz nie kończy się w ten sposób. Wpisz jego ostatnie %1$s znaków, jak pokazano powyżej.</string>
     <string name="home_signed_in">Zalogowano jako %1$s.</string>
     <string name="home_settings">Ustawienia</string>
