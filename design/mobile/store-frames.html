@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: frames for the store screenshots</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --p5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --p5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro { max-width: 1160px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+.intro p + p { margin-top: 8px; }
+section { margin-bottom: 40px; }
+h2 { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+.note { font-family: var(--sans); font-size: 13px; line-height: 1.5; max-width: 1160px; margin-bottom: 12px; opacity: .9; }
+.row { display: flex; gap: 16px; align-items: flex-start; }
+
+/* A store image, 1080 x 1920 (9:16), drawn at a third: 1 px here is 3 px in the PNG. */
+.frame { width: 360px; height: 640px; overflow: hidden; position: relative; background: var(--bg-canvas); color: var(--fg-primary); flex: none; }
+.caption { font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.025em; }
+.caption .cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.urgent .caption .cursor { background: var(--p5); }
+.sub { font-family: var(--sans); font-size: 12px; line-height: 1.625; color: var(--fg-muted); margin-top: 8px; }
+.shot { display: block; width: 100%; }
+
+/* A: hairline. The caption, then the screen in a 1 px frame, cut off by the image's bottom edge. */
+.a .caption-box { position: absolute; left: 28px; right: 28px; top: 36px; }
+.a .screen { position: absolute; left: 36px; right: 36px; top: 150px; border: 1px solid var(--border-strong); border-bottom: 0; }
+
+/* B: card. The screen inside the app's own card: 2 px top rule (the priority's colour), a label strip over a dashed rule. */
+.b .caption-box { position: absolute; left: 28px; right: 28px; top: 36px; }
+.b .card { position: absolute; left: 28px; right: 28px; top: 150px; border: 1px solid var(--border); border-top: 2px solid var(--accent); border-bottom: 0; background: var(--bg-surface); }
+.b.urgent .card { border-top-color: var(--p5); }
+.b .card-head { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px dashed var(--border); font-size: 10px; line-height: 14px; color: var(--fg-muted); }
+.b .card-body { padding: 0; }
+
+/* C: grid. A dot grid behind, a bigger caption at the foot, the screen up and to the right, cut off at the top and the right. */
+.c { background-image: radial-gradient(var(--border-strong) 1px, transparent 1px); background-size: 16px 16px; background-position: 8px 8px; }
+.c .screen { position: absolute; left: 56px; top: -96px; width: 320px; border: 1px solid var(--border-strong); border-top: 0; border-right: 0; }
+.c .caption-box { position: absolute; left: 24px; right: 24px; bottom: 28px; padding: 14px 16px; background: var(--bg-canvas); border: 1px solid var(--border-strong); border-top: 2px solid var(--accent); }
+.c.urgent .caption-box { border-top-color: var(--p5); }
+.c .caption { font-size: 22px; line-height: 28px; }
+
+/* The feature graphic, 1024 x 500, drawn at half. */
+.feature { width: 512px; height: 250px; overflow: hidden; position: relative; background: var(--bg-canvas); color: var(--fg-primary); flex: none; }
+.feature .brand { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; width: 250px; }
+.feature .logo { display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 600; letter-spacing: -0.025em; }
+.feature .logo svg { width: 36px; height: 36px; }
+.feature .tag { font-size: 14px; line-height: 20px; font-weight: 600; }
+.feature .tag .cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.feature .screen { position: absolute; left: 300px; top: 28px; width: 190px; border: 1px solid var(--border-strong); border-bottom: 0; }
+.feature .card { position: absolute; left: 296px; top: 28px; width: 196px; border: 1px solid var(--border); border-top: 2px solid var(--accent); border-bottom: 0; background: var(--bg-surface); padding: 5px; }
+.feature.c { background-size: 12px 12px; }
+.feature.c .screen { left: 290px; top: -40px; width: 240px; border-top: 0; border-right: 0; }
+/* A with a phone, for both stores. The canvas is the store's (Play 1080 x 1920, 9:16; the App Store's 6.9" 1320 x 2868), drawn at
+   a third. The handset is generic, nobody's own: what changes per platform is data-device on the frame, which picks the status bar
+   and the hardware (Android: a punch-hole camera, buttons on the right; iOS: a pill-shaped island, the action and volume buttons
+   on the left, the side button on the right). The screen is the same Android screenshot either way, set below the status bar. */
+.frame.play { width: 360px; height: 640px; }
+.frame.appstore { width: 440px; height: 956px; }
+.frame.appstore .caption { font-size: 26px; line-height: 33px; }
+.frame.appstore .sub { font-size: 14px; }
+.phone { position: absolute; left: 12%; right: 12%; top: 150px; padding: 7px; border: 1px solid var(--border-strong); border-bottom: 0;
+  border-radius: 34px 34px 0 0; background: #0b130e; }
+[data-theme="light"] .phone { background: #dfe6e0; }
+.phone .btn { position: absolute; width: 2px; background: var(--border-strong); }
+.phone .btn.r { right: -3px; border-radius: 0 1px 1px 0; }
+.phone .btn.l { left: -3px; border-radius: 1px 0 0 1px; }
+.display { border-radius: 27px 27px 0 0; overflow: hidden; background: var(--bg-canvas); }
+.statusbar { position: relative; display: flex; align-items: center; justify-content: space-between; font-family: var(--sans);
+  font-weight: 600; color: var(--fg-primary); }
+.statusbar .icons { display: flex; align-items: center; }
+.statusbar .icons i { display: block; background: currentColor; }
+[data-device="android"] .statusbar { height: 18px; padding: 0 16px 0 20px; font-size: 8px; }
+[data-device="android"] .statusbar .icons { gap: 3px; }
+[data-device="android"] .statusbar .camera { position: absolute; left: 50%; top: 5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #000; }
+[data-device="android"] .statusbar .wifi { width: 8px; height: 6px; clip-path: polygon(50% 100%, 0 20%, 100% 20%); }
+[data-device="android"] .statusbar .signal { width: 7px; height: 7px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+[data-device="android"] .statusbar .battery { width: 11px; height: 6px; border-radius: 1.5px; }
+/* The iPhone, whole and to scale (the 6.9" Pro Max: a 440 x 956 pt screen in a 77.6 x 163 mm body). The screen is 350 px wide here,
+   so 1 pt is 350 / 440 px; the status bar is 54 pt, the island 126 x 37 pt, 11 pt from the top, and the home indicator 134 x 5 pt.
+   The Android screenshot sits below the status bar and is cut off by the screen's bottom. Buttons are placed by share of the
+   body's height (--top, --len), from Apple's dimensional drawing for the 16 Pro Max (2024-09-19): from the top edge, the Action
+   button 30.63-37.53 mm, volume 42.63-53.83 and 56.83-68.03, the side button 46.48-64.18, of 163.03 (the Camera Control is left
+   out: a generic phone doesn't need it); the screen 72.86 mm of 77.58 wide, so a 2.36 mm bezel (11 px here, with the hairline). */
+.appstore .phone { left: 35px; right: 35px; top: 150px; bottom: auto; padding: 10px; border-bottom: 1px solid var(--border-strong); border-radius: 55px; }
+.appstore .phone .btn { top: var(--top); height: var(--len); }
+.appstore .display { position: relative; aspect-ratio: 440 / 956; border-radius: 44px; }
+.appstore .home { position: absolute; left: 50%; bottom: 6px; width: 107px; height: 4px; margin-left: -53.5px; border-radius: 2px; background: var(--fg-primary); }
+[data-device="ios"] .statusbar { height: 43px; padding: 0; font-size: 13px; letter-spacing: -0.01em; }
+[data-device="ios"] .statusbar > span:first-child { width: 125px; text-align: center; padding-top: 2px; }
+[data-device="ios"] .statusbar .icons { width: 125px; justify-content: center; gap: 5px; padding-top: 2px; }
+[data-device="ios"] .statusbar .camera { position: absolute; left: 50%; top: 9px; width: 100px; height: 29px; margin-left: -50px; border-radius: 14.5px; background: #000; }
+[data-device="ios"] .statusbar svg { display: block; width: auto; stroke: none; fill: currentColor; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <p>Three ways to frame the store's phone screenshots. Each image is 1080 × 1920 (9:16), shown here at a third; the screens are
+  the real ones <b>StoreScreenshotTest</b> draws (1080 × 2400). Square corners, 1 px hairlines and no shadows, as everywhere in
+  whsp (design/LANGUAGE.md, Lines, frames and the accent). The caption ends in the cursor, in the shot's priority colour, so the
+  urgent message's is red.</p>
+  <p>The captions are a draft; the full set is at the end, in style A.</p>
+</div>
+
+<section>
+  <h2>A · Hairline, with a phone · Google Play and the App Store</h2>
+  <p class="note">One frame for both stores, from the same Android screenshot: data-device picks the status bar and the handset's
+  hardware, and the canvas takes each store's size. Generic handsets, rounded as a device is; the app inside keeps its square
+  corners.</p>
+  <div class="row">
+    <div class="frame a play" data-theme="dark" data-device="android" id="phone-play">
+      <div class="caption-box"><div class="caption">Encrypted end to end.<span class="cursor"></span></div>
+        <p class="sub">Only your devices hold the keys to open your messages.</p></div>
+      <div class="phone"><i class="btn r" style="top: 96px; height: 44px"></i><i class="btn r" style="top: 156px; height: 26px"></i><div class="display">
+        <div class="statusbar"><span>11:42</span><span class="camera"></span><span class="icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+        <img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt="">
+      </div></div>
+    </div>
+    <div class="frame a appstore" data-theme="dark" data-device="ios" id="phone-appstore">
+      <div class="caption-box"><div class="caption">Encrypted end to end.<span class="cursor"></span></div>
+        <p class="sub">Only your devices hold the keys to open your messages.</p></div>
+      <div class="phone"><i class="btn l" style="--top: 18.79%; --len: 4.23%"></i><i class="btn l" style="--top: 26.15%; --len: 6.87%"></i><i class="btn l" style="--top: 34.86%; --len: 6.87%"></i><i class="btn r" style="--top: 28.51%; --len: 10.86%"></i><div class="display">
+        <div class="statusbar"><span>11:42</span><span class="camera"></span><span class="icons"><svg viewBox="0 0 18 12" style="height: 9px"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" style="height: 9px"><path d="M8 12 5.3 9.2a3.8 3.8 0 0 1 5.4 0Z"/><path d="M3.2 7.3a6.8 6.8 0 0 1 9.6 0l-1.3 1.3a5 5 0 0 0-7 0Z"/><path d="M.6 4.7a10.5 10.5 0 0 1 14.8 0l-1.3 1.3a8.7 8.7 0 0 0-12.2 0Z"/></svg><svg viewBox="0 0 27 13" style="height: 10px"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" fill-opacity=".4"/></svg></span></div>
+        <img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt="">
+        <span class="home"></span>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>A · Hairline</h2>
+  <p class="note">The quietest: caption on the canvas, the screen in a 1 px strong hairline running off the bottom. Reads as a
+  device without drawing one.</p>
+  <div class="row">
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">Encrypted end to end.<span class="cursor"></span></div>
+        <p class="sub">Only your devices hold the keys to open your messages.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div>
+    </div>
+    <div class="frame a urgent" data-theme="dark">
+      <div class="caption-box"><div class="caption">Urgent looks urgent.<span class="cursor"></span></div>
+        <p class="sub">Five priorities, each with its own colour.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/05-urgent-message.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="light">
+      <div class="caption-box"><div class="caption">Light or dark. Your call.<span class="cursor"></span></div>
+        <p class="sub">Follows the system, or pick one in Settings.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/08-inbox-light.png" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>B · Card</h2>
+  <p class="note">The screen inside the app's own card: the 2 px top rule (the priority's colour) and a label strip over a dashed
+  rule. More whsp, a little busier; the label strip names what's shown.</p>
+  <div class="row">
+    <div class="frame b" data-theme="dark">
+      <div class="caption-box"><div class="caption">Encrypted end to end.<span class="cursor"></span></div>
+        <p class="sub">Only your devices hold the keys to open your messages.</p></div>
+      <div class="card"><div class="card-head"><span>inbox</span><span>8 messages</span></div>
+        <div class="card-body"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div></div>
+    </div>
+    <div class="frame b urgent" data-theme="dark">
+      <div class="caption-box"><div class="caption">Urgent looks urgent.<span class="cursor"></span></div>
+        <p class="sub">Five priorities, each with its own colour.</p></div>
+      <div class="card"><div class="card-head"><span>message</span><span>max</span></div>
+        <div class="card-body"><img class="shot" src="../../mobile/store/screenshots/phone/05-urgent-message.png" alt=""></div></div>
+    </div>
+    <div class="frame b" data-theme="light">
+      <div class="caption-box"><div class="caption">Light or dark. Your call.<span class="cursor"></span></div>
+        <p class="sub">Follows the system, or pick one in Settings.</p></div>
+      <div class="card"><div class="card-head"><span>inbox</span><span>light</span></div>
+        <div class="card-body"><img class="shot" src="../../mobile/store/screenshots/phone/08-inbox-light.png" alt=""></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>C · Grid</h2>
+  <p class="note">The loudest: a dot grid behind, the screen pushed up and right off the edges, the caption in a framed strip at
+  the foot. Most like a poster; the screen shows less of itself.</p>
+  <div class="row">
+    <div class="frame c" data-theme="dark">
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div>
+      <div class="caption-box"><div class="caption">Encrypted end to end.<span class="cursor"></span></div>
+        <p class="sub">Only your devices hold the keys to open your messages.</p></div>
+    </div>
+    <div class="frame c urgent" data-theme="dark">
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/05-urgent-message.png" alt=""></div>
+      <div class="caption-box"><div class="caption">Urgent looks urgent.<span class="cursor"></span></div>
+        <p class="sub">Five priorities, each with its own colour.</p></div>
+    </div>
+    <div class="frame c" data-theme="light">
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/08-inbox-light.png" alt=""></div>
+      <div class="caption-box"><div class="caption">Light or dark. Your call.<span class="cursor"></span></div>
+        <p class="sub">Follows the system, or pick one in Settings.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Feature graphic · 1024 × 500, in each style</h2>
+  <p class="note">The logo and the line on the left, a crop of the inbox on the right.</p>
+  <div class="row" style="flex-wrap: wrap">
+    <div class="feature a" data-theme="dark">
+      <div class="brand"><div class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient id="fa" x1="4" y1="0" x2="28" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22d045"/><stop offset="1" stop-color="#22d045" stop-opacity="0.45"/></linearGradient></defs><path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5" fill="none" stroke="url(#fa)" stroke-width="2.5" stroke-miterlimit="10"/></svg>whsp</div>
+        <div class="tag">Encrypted push notifications. Open source.<span class="cursor"></span></div></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div>
+    </div>
+    <div class="feature b" data-theme="dark">
+      <div class="brand"><div class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient id="fb" x1="4" y1="0" x2="28" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22d045"/><stop offset="1" stop-color="#22d045" stop-opacity="0.45"/></linearGradient></defs><path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5" fill="none" stroke="url(#fb)" stroke-width="2.5" stroke-miterlimit="10"/></svg>whsp</div>
+        <div class="tag">Encrypted push notifications. Open source.<span class="cursor"></span></div></div>
+      <div class="card"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div>
+    </div>
+    <div class="feature c" data-theme="dark">
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div>
+      <div class="brand"><div class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient id="fc" x1="4" y1="0" x2="28" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#22d045"/><stop offset="1" stop-color="#22d045" stop-opacity="0.45"/></linearGradient></defs><path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5" fill="none" stroke="url(#fc)" stroke-width="2.5" stroke-miterlimit="10"/></svg>whsp</div>
+        <div class="tag">Encrypted push notifications. Open source.<span class="cursor"></span></div></div>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>The full set · style A, in store order</h2>
+  <p class="note">Eight images, one point each: encryption, open source, priorities, filters, search on the device, sending,
+  the password, the themes.</p>
+  <div class="row" style="flex-wrap: wrap">
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">Encrypted end to end.<span class="cursor"></span></div>
+        <p class="sub">Only your devices hold the keys to open your messages.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/01-inbox.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">Open source.<span class="cursor"></span></div>
+        <p class="sub">The app, the server and the crypto, all in the open. Check it yourself.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/02-message.png" alt=""></div>
+    </div>
+    <div class="frame a urgent" data-theme="dark">
+      <div class="caption-box"><div class="caption">Urgent looks urgent.<span class="cursor"></span></div>
+        <p class="sub">Five priorities, so a full disk never looks like a finished backup.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/05-urgent-message.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">Only what matters.<span class="cursor"></span></div>
+        <p class="sub">Filter by priority, by topic or to what you haven’t read.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/04-high-and-up.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">Search stays on your device.<span class="cursor"></span></div>
+        <p class="sub">Messages are opened and searched here, never on the server.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/03-search.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">One line from any script.<span class="cursor"></span></div>
+        <p class="sub">whsp pub from cron, CI, a NAS or Home Assistant. A send-only key for each topic.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/07-empty-inbox.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="dark">
+      <div class="caption-box"><div class="caption">Your password stays yours.<span class="cursor"></span></div>
+        <p class="sub">The server never sees it, or the keys it unlocks.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/06-sign-in.png" alt=""></div>
+    </div>
+    <div class="frame a" data-theme="light">
+      <div class="caption-box"><div class="caption">Light or dark.<span class="cursor"></span></div>
+        <p class="sub">Follows your system, or pick one in Settings.</p></div>
+      <div class="screen"><img class="shot" src="../../mobile/store/screenshots/phone/08-inbox-light.png" alt=""></div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

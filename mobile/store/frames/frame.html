@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Store frame</title>
+<!--
+  One store image, built from the spec in the URL's hash (render.cjs sets it): the caption, then the plain screenshot in a generic
+  device. Style A of design/mobile/store-frames.html. Sizes are CSS px; render.cjs scales them to the store's pixels.
+-->
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] { --bg-canvas: #030604; --fg-primary: #e8f0ea; --fg-muted: #8ca192; --border-strong: #274532; --accent: #22d045; --p5: #ef4444; --body: #0b130e; }
+[data-theme="light"] { --bg-canvas: #f3f6f3; --fg-primary: #0a140d; --fg-muted: #3f5245; --border-strong: #9ab09f; --accent: #0b5e26; --p5: #b91c1c; --body: #dfe6e0; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg-canvas); }
+.frame { position: relative; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); font-family: var(--mono); }
+.caption-box { position: absolute; }
+.caption { font-weight: 600; letter-spacing: -0.025em; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.urgent .cursor { background: var(--p5); }
+.sub { font-family: var(--sans); line-height: 1.625; color: var(--fg-muted); }
+.shot { display: block; width: 100%; }
+
+/* The device: a body a shade off the canvas in a strong hairline; the screen in it, its status bar, then the screenshot. */
+.device { position: absolute; border: 1px solid var(--border-strong); background: var(--body); }
+.display { position: relative; overflow: hidden; background: var(--bg-canvas); }
+.btn { position: absolute; width: 2px; background: var(--border-strong); top: var(--top); height: var(--len); }
+.btn.r { right: -3px; border-radius: 0 1px 1px 0; }
+.btn.l { left: -3px; border-radius: 1px 0 0 1px; }
+.statusbar { position: relative; display: flex; align-items: center; justify-content: space-between; font-family: var(--sans); font-weight: 600; }
+.icons { display: flex; align-items: center; }
+.statusbar svg { display: block; fill: currentColor; }
+.camera { position: absolute; background: #000; }
+.home { position: absolute; left: 50%; border-radius: 99px; background: var(--fg-primary); }
+
+/* Google Play, phone: 1080 x 1920 at 3x. A generic Android phone running off the bottom, a punch-hole camera, buttons right. */
+.play.phone { width: 360px; height: 640px; }
+.play.phone .caption-box { left: 28px; right: 28px; top: 36px; }
+.play.phone .caption { font-size: 22px; line-height: 28px; }
+.play.phone .sub { font-size: 12px; margin-top: 8px; }
+.play.phone .device { left: 12%; right: 12%; top: 150px; padding: 7px; border-bottom: 0; border-radius: 34px 34px 0 0; }
+.play.phone .display { border-radius: 27px 27px 0 0; }
+.play.phone .statusbar { height: 18px; padding: 0 16px 0 20px; font-size: 8px; }
+.play.phone .icons { gap: 3px; }
+.play.phone .camera { left: 50%; top: 5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; }
+
+/* The App Store, iPhone 6.9": 1320 x 2868 at 3x. The whole phone to Apple's 16 Pro Max drawing (77.58 x 163.03 mm; screen 72.86
+   mm wide, 440 x 956 pt): a 350 px screen, so 1 pt is 0.795 px. Status bar 54 pt, island 126 x 37 pt 11 pt down, home indicator
+   134 x 5 pt. Buttons by share of the body from the top edge: Action 30.63-37.53 mm, volume 42.63-53.83 and 56.83-68.03, the side
+   button 46.48-64.18. */
+.appstore.phone { width: 440px; height: 956px; }
+.appstore.phone .caption-box { left: 26px; right: 26px; top: 38px; }
+.appstore.phone .caption { font-size: 22px; line-height: 28px; }
+.appstore.phone .sub { font-size: 14px; margin-top: 8px; }
+.appstore.phone .device { left: 35px; right: 35px; top: 150px; padding: 10px; border-radius: 55px; }
+.appstore.phone .display { aspect-ratio: 440 / 956; border-radius: 44px; }
+.appstore.phone .statusbar { height: 43px; font-size: 13px; }
+.appstore.phone .statusbar > span:first-child, .appstore.phone .icons { width: 125px; justify-content: center; text-align: center; padding-top: 2px; }
+.appstore.phone .icons { gap: 5px; }
+.appstore.phone .camera { left: 50%; top: 9px; width: 100px; height: 29px; margin-left: -50px; border-radius: 14.5px; }
+.appstore.phone .home { bottom: 6px; width: 107px; height: 4px; margin-left: -53.5px; }
+
+/* Google Play, tablet: 2560 x 1440 at 4x. A generic 16:10 Android tablet in landscape (1280 x 800 dp, 24 dp status bar), an even
+   bezel with the camera in the top one, running off the bottom. */
+.play.tablet { width: 640px; height: 360px; }
+.play.tablet .caption-box { left: 64px; right: 64px; top: 26px; }
+.play.tablet .caption { font-size: 20px; line-height: 26px; }
+.play.tablet .sub { font-size: 10px; margin-top: 4px; }
+.play.tablet .device { left: 64px; right: 64px; top: 102px; padding: 16px; border-bottom: 0; border-radius: 22px 22px 0 0; }
+.play.tablet .display { border-radius: 8px 8px 0 0; }
+.play.tablet .statusbar { height: 9px; padding: 0 10px; font-size: 5px; }
+.play.tablet .icons { gap: 2px; }
+.play.tablet .camera { left: 50%; top: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; }
+
+/* The App Store, iPad 13": 2752 x 2064 at 4x. A generic iPad in landscape, whole and to scale (281.6 x 215.5 mm, a 1376 x 1032 pt
+   screen 264.8 x 198.6 mm, so an 8.4 mm bezel): a 480 px screen, 1 pt 0.349 px. Status bar 24 pt, the camera in the top bezel, the
+   home indicator. No buttons: they sit on the edges a front view hides. */
+.appstore.tablet { width: 688px; height: 516px; }
+.appstore.tablet .caption-box { left: 104px; right: 104px; top: 34px; }
+.appstore.tablet .caption { font-size: 24px; line-height: 30px; }
+.appstore.tablet .sub { font-size: 12px; margin-top: 6px; }
+.appstore.tablet .device { left: 88px; right: 88px; top: 112px; padding: 15px; border-radius: 22px; }
+.appstore.tablet .display { aspect-ratio: 1376 / 1032; border-radius: 7px; }
+.appstore.tablet .statusbar { height: 8.4px; padding: 0 9px; font-size: 4.6px; }
+.appstore.tablet .statusbar > span:first-child { font-weight: 600; }
+.appstore.tablet .icons { gap: 2.5px; }
+.appstore.tablet .camera { left: 50%; top: 5.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; }
+.appstore.tablet .home { bottom: 2.5px; width: 112px; height: 1.8px; margin-left: -56px; }
+/* Google Play, feature graphic: 1024 x 500 at 2x. The logo and the line on the left; the Android phone, smaller, on the right,
+   running off the bottom. Kept clear of the edges, where Play may lay a video's play button or crop. */
+.play.feature { width: 512px; height: 250px; }
+.play.feature .caption-box { left: 44px; top: 50%; transform: translateY(-50%); width: 250px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 32px; font-weight: 600; letter-spacing: -0.025em; margin-bottom: 14px; }
+.logo svg { width: 38px; height: 38px; }
+.play.feature .caption { font-size: 15px; line-height: 21px; }
+.play.feature .sub { font-size: 10px; margin-top: 6px; max-width: 210px; }
+.play.feature .device { left: 316px; width: 156px; top: 30px; padding: 4px; border-bottom: 0; border-radius: 20px 20px 0 0; }
+.play.feature .display { border-radius: 16px 16px 0 0; }
+.play.feature .statusbar { height: 9px; padding: 0 9px 0 11px; font-size: 4.5px; }
+.play.feature .icons { gap: 1.5px; }
+.play.feature .camera { left: 50%; top: 2.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; }
+/* The App Store, iPhone Duo: 2853 x 2007 at 3x, one of the sizes the App Store takes for it. The phone open and in landscape, as a
+   generic device with an even bezel (its own drawing isn't published): a 951 x 669 pt screen 620 px wide, so 1 pt is 0.652 px.
+   Status bar 32 pt and the home indicator; no camera or buttons drawn. */
+.appstore.duo { width: 951px; height: 669px; }
+.appstore.duo .caption-box { left: 150px; right: 150px; top: 40px; }
+.appstore.duo .caption { font-size: 30px; line-height: 38px; }
+.appstore.duo .sub { font-size: 15px; margin-top: 6px; }
+.appstore.duo .device { left: 150px; right: 150px; top: 146px; padding: 14px; border-radius: 34px; }
+.appstore.duo .display { aspect-ratio: 951 / 669; border-radius: 21px; }
+.appstore.duo .statusbar { height: 20.9px; padding: 0 22px; font-size: 9px; }
+.appstore.duo .icons { gap: 3.5px; }
+.appstore.duo .camera { display: none; }
+.appstore.duo .home { bottom: 4px; width: 120px; height: 3px; margin-left: -60px; }
+
+/* The App Store, the header in search results: 3840 x 1646 (header) and 5244 x 2950 (headertall), both at 2x. The feature
+   graphic's layout, 512 units wide and centred, with --u the size of a unit: the logo and the line on the left, the iPhone on the
+   right, running off the bottom. Kept clear of the edges, where the store may crop or lay the app's name. */
+.appstore.header { width: 1920px; height: 823px; --u: 3.292px; }
+.appstore.headertall { width: 2622px; height: 1475px; --u: 5.121px; }
+:is(.header, .headertall) { --x: calc((100% - 512 * var(--u)) / 2); }
+:is(.header, .headertall) .caption-box { left: calc(var(--x) + 44 * var(--u)); top: 50%; transform: translateY(-50%); width: calc(250 * var(--u)); }
+:is(.header, .headertall) .logo { gap: calc(10 * var(--u)); font-size: calc(32 * var(--u)); margin-bottom: calc(14 * var(--u)); }
+:is(.header, .headertall) .logo svg { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
+:is(.header, .headertall) .caption { font-size: calc(15 * var(--u)); line-height: calc(21 * var(--u)); }
+:is(.header, .headertall) .sub { font-size: calc(10 * var(--u)); margin-top: calc(6 * var(--u)); max-width: calc(210 * var(--u)); }
+/* The iPhone of the screenshots' frames (above), 156 units wide: a 148 unit screen, so 1 pt is 0.336 units. */
+:is(.header, .headertall) .device { left: calc(var(--x) + 316 * var(--u)); width: calc(156 * var(--u)); top: calc(30 * var(--u)); padding: calc(4 * var(--u)); border-width: calc(0.4 * var(--u)); border-radius: calc(22.5 * var(--u)); }
+:is(.header, .headertall) .btn { width: calc(0.8 * var(--u)); }
+:is(.header, .headertall) .btn.r { right: calc(-1.2 * var(--u)); }
+:is(.header, .headertall) .btn.l { left: calc(-1.2 * var(--u)); }
+:is(.header, .headertall) .display { aspect-ratio: 440 / 956; border-radius: calc(18.5 * var(--u)); }
+:is(.header, .headertall) .statusbar { height: calc(18 * var(--u)); padding: 0 calc(11 * var(--u)) 0 calc(17 * var(--u)); font-size: calc(5.4 * var(--u)); }
+:is(.header, .headertall) .icons { gap: calc(1.8 * var(--u)); }
+:is(.header, .headertall) .camera { left: 50%; top: calc(3.7 * var(--u)); width: calc(42.4 * var(--u)); height: calc(12.4 * var(--u)); margin-left: calc(-21.2 * var(--u)); border-radius: 99px; }
+:is(.header, .headertall) .home { display: none; }
+</style>
+</head>
+<body>
+<div id="frame" class="frame"></div>
+<script>
+// Spec: { store: play|appstore, form: phone|tablet|duo|feature|header|headertall, theme: dark|light, urgent, shot (path from here), caption, sub }.
+const spec = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const ios = spec.store === 'appstore';
+const svg = (viewBox, height, body) => `<svg viewBox="${viewBox}" style="height: ${height}em">${body}</svg>`;
+// Android: a full-signal triangle, a Wi-Fi wedge, a filled battery. iOS: four rising bars, three arcs over a wedge, an outlined battery.
+const androidIcons = [
+  svg('0 0 10 10', 0.9, '<path d="M10 0v10H0Z"/>'),
+  svg('0 0 12 9', 0.8, '<path d="M6 9 0 1.8A9.6 9.6 0 0 1 12 1.8Z"/>'),
+  svg('0 0 18 10', 0.8, '<rect width="16" height="10" rx="2"/><rect x="16.5" y="3" width="1.5" height="4" rx=".75"/>'),
+];
+const iosIcons = [
+  svg('0 0 18 12', 0.7, '<rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/>'),
+  svg('0 0 16 12', 0.7, '<path d="M8 12 5.3 9.2a3.8 3.8 0 0 1 5.4 0Z"/><path d="M3.2 7.3a6.8 6.8 0 0 1 9.6 0l-1.3 1.3a5 5 0 0 0-7 0Z"/><path d="M.6 4.7a10.5 10.5 0 0 1 14.8 0l-1.3 1.3a8.7 8.7 0 0 0-12.2 0Z"/>'),
+  svg('0 0 27 13', 0.78, '<rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" fill-opacity=".4"/>'),
+];
+const buttons = {
+  'play phone': [['r', '96px', '44px'], ['r', '156px', '26px']],
+  'play feature': [['r', '55px', '25px'], ['r', '89px', '15px']],
+  'appstore phone': [['l', '18.79%', '4.23%'], ['l', '26.15%', '6.87%'], ['l', '34.86%', '6.87%'], ['r', '28.51%', '10.86%']],
+};
+buttons['appstore header'] = buttons['appstore headertall'] = buttons['appstore phone'];
+const time = ios && spec.form === 'tablet' ? '12:00&nbsp;&nbsp;Sun 6 Dec' : '12:00';
+const camera = spec.form === 'tablet' ? '' : '<span class="camera"></span>';
+const bezelCamera = spec.form === 'tablet' ? '<span class="camera"></span>' : '';
+
+// The mark (design/logo/whsp-mark-dark.svg, light: whsp-mark-light.svg) and the name, as the app's header has them.
+const logo = `<div class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient id="fade" x1="4" y1="0" x2="28" y2="0" gradientUnits="userSpaceOnUse">`
+  + `<stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0.45"/></linearGradient></defs>`
+  + `<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5" fill="none" stroke="url(#fade)" stroke-width="2.5" stroke-miterlimit="10"/></svg>whsp</div>`;
+const withLogo = ['feature', 'header', 'headertall'].includes(spec.form);
+const frame = document.getElementById('frame');
+frame.className = `frame ${spec.store} ${spec.form}${spec.urgent ? ' urgent' : ''}`;
+frame.dataset.theme = spec.theme;
+document.documentElement.dataset.theme = spec.theme;
+frame.innerHTML = `
+  <div class="caption-box">${withLogo ? logo : ''}<div class="caption">${spec.caption}<span class="cursor"></span></div><p class="sub">${spec.sub}</p></div>
+  <div class="device">${(buttons[`${spec.store} ${spec.form}`] ?? []).map(([side, top, len]) => `<i class="btn ${side}" style="--top: ${top}; --len: ${len}"></i>`).join('')}${bezelCamera}
+    <div class="display">
+      <div class="statusbar"><span>${time}</span>${camera}<span class="icons">${(ios ? iosIcons : androidIcons).join('')}</span></div>
+      <img class="shot" src="${spec.shot}" alt="">
+      ${ios ? '<span class="home"></span>' : ''}
+    </div>
+  </div>`;
+</script>
+</body>
+</html>

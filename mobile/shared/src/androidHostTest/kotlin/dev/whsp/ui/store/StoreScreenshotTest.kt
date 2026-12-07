@@ -165,3 +165,26 @@ class StoreIpadScreenshotTest(private val shot: Shot) {
         fun parameters(): List<Array<Any>> = tabletShots.map { arrayOf(it) }
     }
 }
+
+/**
+ * The iPhone Duo's, open: its inner screen in landscape at 3x (951 x 669 pt, the 2853 x 2007 the App Store asks for), less the
+ * 32 pt status bar its frame draws (2853 x 1911). The first three of the tablet's, two panes as on any window this wide.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "w951dp-h637dp-xxhdpi")
+class StoreDuoScreenshotTest(private val shot: Shot) {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun `each store duo screenshot is drawn`() = compose.capture(shot, "duo")
+
+    companion object {
+        private const val SHOTS = 3
+
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun parameters(): List<Array<Any>> = tabletShots.take(SHOTS).map { arrayOf(it) }
+    }
+}
