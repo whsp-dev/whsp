@@ -8,5 +8,6 @@
 	"web-footer-everywhere": "Jede Seite der Web-App zeigt die Fußzeile der Website mit der Sprachauswahl, auch wenn du abgemeldet bist.",
 	"app-password-manager": "Dein Passwortmanager kann dein whsp-Passwort in der App ausfüllen und speichern.",
 	"web-sign-in-returns": "Nach dem Anmelden kommst du zurück auf die Seite, die danach gefragt hat, nicht immer in den Posteingang.",
-	"app-foreground-notifications": "Ist die App geöffnet, wirst du über eine neue Nachricht benachrichtigt, außer der Posteingang zeigt sie schon an."
+	"app-foreground-notifications": "Ist die App geöffnet, wirst du über eine neue Nachricht benachrichtigt, außer der Posteingang zeigt sie schon an.",
+	"app-priority-labels": "Beim Senden eines Tests werden die Namen der Prioritäten nicht mehr mitten im Wort umgebrochen."
 }

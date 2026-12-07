@@ -8,5 +8,6 @@
 	"web-footer-everywhere": "로그아웃한 상태에서도 웹 앱의 모든 페이지에 언어 선택기가 포함된 웹사이트 바닥글이 표시돼요.",
 	"app-password-manager": "비밀번호 관리자가 앱에서 whsp 비밀번호를 채우고 저장할 수 있어요.",
 	"web-sign-in-returns": "로그인하면 항상 받은 메시지로 가는 대신 로그인을 요청한 페이지로 돌아가요.",
-	"app-foreground-notifications": "앱이 열려 있어도 받은 메시지에 이미 보이는 메시지가 아니면 새 메시지 알림을 받아요."
+	"app-foreground-notifications": "앱이 열려 있어도 받은 메시지에 이미 보이는 메시지가 아니면 새 메시지 알림을 받아요.",
+	"app-priority-labels": "테스트를 보낼 때 우선순위 이름이 단어 중간에서 줄 바꿈되지 않아요."
 }

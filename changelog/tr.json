@@ -8,5 +8,6 @@
 	"web-footer-everywhere": "Web uygulamasının her sayfasında, oturumun kapalıyken bile, dil seçiciyle birlikte web sitesinin alt bilgisi var.",
 	"app-password-manager": "Parola yöneticin whsp parolanı uygulamada doldurabilir ve kaydedebilir.",
 	"web-sign-in-returns": "Oturum açtıktan sonra bunu isteyen sayfaya dönersin, her zaman gelen kutusuna değil.",
-	"app-foreground-notifications": "Uygulama açıkken, gelen kutusu zaten göstermiyorsa yeni bir iletiden haberdar edilirsin."
+	"app-foreground-notifications": "Uygulama açıkken, gelen kutusu zaten göstermiyorsa yeni bir iletiden haberdar edilirsin.",
+	"app-priority-labels": "Test gönderirken öncelik adları artık kelimenin ortasından bölünmüyor."
 }

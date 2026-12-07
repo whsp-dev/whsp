@@ -8,5 +8,6 @@
 	"web-footer-everywhere": "Todas as páginas do aplicativo web têm o rodapé do site, com o seletor de idioma, mesmo quando você não entrou na conta.",
 	"app-password-manager": "Seu gerenciador de senhas pode preencher e salvar sua senha do whsp no aplicativo.",
 	"web-sign-in-returns": "Ao entrar, você volta para a página que pediu isso, e nem sempre para a caixa de entrada.",
-	"app-foreground-notifications": "Com o aplicativo aberto, você é notificado de uma nova mensagem, a menos que a caixa de entrada já a mostre."
+	"app-foreground-notifications": "Com o aplicativo aberto, você é notificado de uma nova mensagem, a menos que a caixa de entrada já a mostre.",
+	"app-priority-labels": "Ao enviar um teste, os nomes das prioridades não são mais quebrados no meio da palavra."
 }

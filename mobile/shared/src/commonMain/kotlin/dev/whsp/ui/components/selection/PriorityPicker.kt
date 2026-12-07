@@ -2,6 +2,7 @@ package dev.whsp.ui.components.selection
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.frame
@@ -35,6 +38,10 @@ import org.jetbrains.compose.resources.stringResource
 private val SegmentHeight = 32.dp
 private const val DISABLED = 0.5f
 
+// The room a label keeps from its segment's edges, and the smallest a long language's labels are set.
+private val SegmentPadding = 3.dp
+private const val SMALLEST = 0.75f
+
 // A message's priorities, 1 (min) to 5 (max), as docs/PROTOCOL.md numbers them.
 private val priorities: List<Pair<Int, StringResource>> = listOf(
     1 to Res.string.priority_min,
@@ -47,32 +54,56 @@ private val priorities: List<Pair<Int, StringResource>> = listOf(
 /**
  * A message's priority as five radios in one box, min to max (the [ThemeToggle]'s look, as wide as a field): the picked one on
  * the elevated background in a strong frame, in the primary colour, the others muted. [label] names the group, as a field's label does.
+ * The segments are equal where every name fits one; in a language with longer names each is as wide as its own needs, and all
+ * are set smaller together when that is still too wide: a name is never broken.
  */
 @Composable
 fun PriorityPicker(priority: Int, onPriority: (Int) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val colors = WhspTheme.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .alpha(if (enabled) 1f else DISABLED)
-            .semantics { contentDescription = label }
-            .selectableGroup()
-            .frame(colors.borderStrong),
-    ) {
-        priorities.forEachIndexed { index, (value, name) ->
-            if (index > 0) Box(Modifier.width(WhspGeometry.borderWidth).fillMaxHeight().background(colors.border))
-            val picked = value == priority
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(SegmentHeight)
-                    .then(if (picked) Modifier.background(colors.bgElevated).frame(colors.borderStrong) else Modifier)
-                    .selectable(selected = picked, enabled = enabled, role = Role.RadioButton, onClick = { onPriority(value) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(name), style = WhspTheme.type.caption, color = if (picked) colors.fgPrimary else colors.fgMuted)
+    val style = WhspTheme.type.caption
+    val names = priorities.map { stringResource(it.second) }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val fit = with(LocalDensity.current) {
+            val widths = names.map { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width.toFloat() }
+            val padding = 2 * SegmentPadding.toPx()
+            val room = constraints.maxWidth - (priorities.size - 1) * WhspGeometry.borderWidth.toPx()
+            segmentFit(widths, padding, room)
+        }
+        val text = if (fit.scale < 1f) style.copy(fontSize = style.fontSize * fit.scale) else style
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .alpha(if (enabled) 1f else DISABLED)
+                .semantics { contentDescription = label }
+                .selectableGroup()
+                .frame(colors.borderStrong),
+        ) {
+            priorities.forEachIndexed { index, (value, _) ->
+                if (index > 0) Box(Modifier.width(WhspGeometry.borderWidth).fillMaxHeight().background(colors.border))
+                val picked = value == priority
+                Box(
+                    Modifier
+                        .weight(fit.weights[index])
+                        .height(SegmentHeight)
+                        .then(if (picked) Modifier.background(colors.bgElevated).frame(colors.borderStrong) else Modifier)
+                        .selectable(selected = picked, enabled = enabled, role = Role.RadioButton, onClick = { onPriority(value) }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(names[index], style = text, color = if (picked) colors.fgPrimary else colors.fgMuted, singleLine = true)
+                }
             }
         }
     }
+}
+
+/** How the segments share their box: each one's weight, and how much smaller than usual the names are set. */
+internal class SegmentFit(val weights: List<Float>, val scale: Float)
+
+/** The fit for names [widths] wide, each with [padding] around it, in a box with [room] for the segments. */
+internal fun segmentFit(widths: List<Float>, padding: Float, room: Float): SegmentFit {
+    if (widths.max() + padding <= room / widths.size) return SegmentFit(widths.map { 1f }, 1f)
+    val scale = ((room - widths.size * padding) / widths.sum()).coerceIn(SMALLEST, 1f)
+    return SegmentFit(widths.map { it * scale + padding }, scale)
 }

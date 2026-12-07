@@ -8,5 +8,6 @@
 	"web-footer-everywhere": "Ogni pagina dell’app web ha il piè di pagina del sito, con il selettore della lingua, anche quando non hai effettuato l’accesso.",
 	"app-password-manager": "Il tuo gestore di password può compilare e salvare la tua password di whsp nell’app.",
 	"web-sign-in-returns": "Dopo l’accesso torni alla pagina che te lo ha chiesto, non sempre alla posta in arrivo.",
-	"app-foreground-notifications": "Con l’app aperta ricevi una notifica per un nuovo messaggio, a meno che la posta in arrivo non lo mostri già."
+	"app-foreground-notifications": "Con l’app aperta ricevi una notifica per un nuovo messaggio, a meno che la posta in arrivo non lo mostri già.",
+	"app-priority-labels": "Quando invii una prova, i nomi delle priorità non vanno più a capo a metà parola."
 }
