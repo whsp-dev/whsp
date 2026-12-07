@@ -269,6 +269,8 @@ From the copy the web ships (`web/messages/en-GB.json`, ready for translation li
   "added 4 Dec 2026 · muted".
 - **Typography:** curly quotes and apostrophes (’ “ ”), a real ellipsis (…), and `whsp` always lower case.
 - **Empty states teach**: they say where things come from and give the command to try (`whsp pub alerts "backup finished"`).
+- **A command works where the words around it say it does.** `whsp pub <topic name>` needs a CLI signed in to the account;
+  a machine holding only a publish key runs `whsp pub --pub <key>`. Name the right one, the same way on the web and in the app.
 - **A tag is a status, never a date**: "available", "coming soon", "planned".
 
 ## Components

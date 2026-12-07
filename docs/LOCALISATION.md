@@ -110,6 +110,11 @@ A message reads the locale when it's called. Call it in the template, or in a fu
 
 A legal page is one document per locale in `src/lib/content/<locale>/` (Svelte, words in the template: the one place the check allows them), picked by `localized({ 'en-GB': Privacy })`, which falls back to the base locale. Its title, description, navigation and footer are messages. Until a legal document is translated and legally reviewed (with a line saying which language binds), `LegalPage.svelte` shows `m.legal_english_only()` above it and sets `<div class="legal" lang="en-GB">` around the English document. Facts the documents share (`src/lib/site/legal.ts`) stay in one place.
 
+The privacy policy names what leaves a device and where secrets are kept: what the server stores and why, what goes to push
+services, where each client keeps its keys and its (still encrypted) messages, and that none sends analytics. Settings that never
+leave the device (the theme, answers to a prompt) stay out. Each client (browser, Android, iPhone and iPad, CLI) gets one bullet
+at the same level of detail, and a new client gets its bullet in the same change.
+
 ### 9. The English is the reference
 
 `en-GB.json` is the source every translation starts from, so it follows the Voice in `design/LANGUAGE.md`. Changing an English message changes what the tests select (`getByRole('button', { name: … })`): change both. Keep the typography (’ “ ” … · –, non-breaking spaces) in the message, not around it.

@@ -120,6 +120,14 @@ How `mobile/` is laid out and written, so each screen added in phase A looks lik
   notification channel labels (`AndroidNotifier.refreshChannels`) are refreshed at launch and on locale changes
   (`LocaleChangedReceiver`), and Roborazzi language screenshot checks verify layouts do not clip or wrap badly in translated
   locales.
+- **Password managers.** A credential field says what it holds through `TextField`/`PasswordField`'s `contentType` (sign-in:
+  `Username + EmailAddress` and `Password`; sign-up: `NewUsername + EmailAddress` and `NewPassword`); every other field
+  (recovery key check, search, topic names, send) has none, so a password manager never offers to fill or overwrite it there.
+  Android reads the semantics; Compose Multiplatform 1.13 ignores them on iOS, so `platform/AutofillIme` also sets UIKit's
+  `textContentType` through `PlatformImeOptions`. A screen left without signing in (back, switching to the other form) calls
+  `LocalAutofillManager.current?.cancel()`, so Android offers to save only after a sign-in or sign-up succeeded. The app and
+  whsp.dev share saved passwords only while the server serves `/.well-known/assetlinks.json` and
+  `apple-app-site-association` (`WHSP_ANDROID_APPS`, `WHSP_APPLE_APP_IDS`).
 - **The catalogue stays.** Debug builds keep it (`CatalogueActivity` in `androidApp/src/debug`) in a task of its own beside the
   app (`MainActivity`), under the app icon's long-press menu as "whsp ui" or by `adb shell am start -n
   dev.whsp.app/.CatalogueActivity`; it has no launcher entry, so opening the package by its launcher intent always starts the
