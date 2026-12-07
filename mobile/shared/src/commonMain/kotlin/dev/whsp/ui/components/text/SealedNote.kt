@@ -17,7 +17,7 @@ import dev.whsp.ui.theme.WhspTheme
 private val LockIcon = 14.dp
 
 /**
- * The line at the foot of a page that says what stays sealed and where it was opened ([text]): a small lock, a caption, over a
+ * The line at the foot of a page that says what stays sealed and where it was opened ([text]): a small lock, a note, over a
  * dashed rule (a message's page, the topics list).
  */
 @Composable
@@ -28,6 +28,6 @@ fun SealedNote(text: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
     ) {
         Icon(Lucide.Lock, contentDescription = null, tint = colors.fgSubtle, modifier = Modifier.padding(top = 1.dp).size(LockIcon))
-        Text(text, style = WhspTheme.type.caption, color = colors.fgMuted)
+        Text(text, style = WhspTheme.type.note, color = colors.fgMuted)
     }
 }

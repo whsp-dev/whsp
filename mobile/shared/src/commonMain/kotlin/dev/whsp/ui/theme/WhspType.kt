@@ -28,7 +28,7 @@ class WhspType internal constructor(val fonts: WhspFonts) {
     /** Most text in controls and lists: mono `text-sm`. */
     val small: TextStyle = style(fonts.mono, WhspTextScale.sm)
 
-    /** Small print: meta lines, steps, times, statuses (`text-xs`). */
+    /** Small print in the product's voice: meta lines, steps, times, counts, statuses (`text-xs`); never a sentence of help. */
     val caption: TextStyle = style(fonts.mono, WhspTextScale.xs)
 
     /** A field's label: `text-xs font-medium tracking-wide leading-none`. */
@@ -70,6 +70,12 @@ class WhspType internal constructor(val fonts: WhspFonts) {
 
     /** Sentences in a component: alerts, empty states, dialog text (`font-sans text-sm`). */
     val sentence: TextStyle = style(fonts.sans, WhspTextScale.sm)
+
+    /**
+     * Small print that is a sentence of help, under what it explains: a field's hint, the end of a list, the sealed note
+     * (`font-sans text-xs`). The product's own statuses and meta stay in [caption].
+     */
+    val note: TextStyle = style(fonts.sans, WhspTextScale.xs)
 
     /** A message's title, as its sender wrote it (`font-sans text-sm font-semibold`). */
     val messageTitle: TextStyle = sentence.copy(fontWeight = WhspFontWeight.semibold)

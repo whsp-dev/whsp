@@ -39,6 +39,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.common.formatDay
@@ -321,7 +322,12 @@ private fun ListFooter(uiState: InboxUiState, onLoadOlder: () -> Unit) {
             }
         }
         uiState.loadingOlder || uiState.more -> Busy(stringResource(Res.string.inbox_opening_messages))
-        else -> Text(stringResource(Res.string.inbox_history_end), style = WhspTheme.type.caption, color = WhspTheme.colors.fgMuted)
+        else -> Text(
+            stringResource(Res.string.inbox_history_end),
+            style = WhspTheme.type.note.copy(textAlign = TextAlign.Center),
+            color = WhspTheme.colors.fgMuted,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

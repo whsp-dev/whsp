@@ -98,12 +98,21 @@ The styles, by what they're for (`WhspTheme.type.`, and the web classes they mat
 | `small` | `text-sm` | Field text, list text |
 | `button` / `buttonSmall` / `buttonXs` | `text-sm` / `0.8rem` / `text-xs`, `font-medium tracking-wide` | Buttons by size |
 | `label` | `text-xs font-medium tracking-wide leading-none` | A field's label |
-| `caption` | `text-xs` | Meta, times, steps, statuses, tabs |
+| `caption` | `text-xs` | Meta, times, steps, counts, statuses, tabs: the product's own words, never a sentence of help |
 | `overline` | `text-xs tracking-widest uppercase` | Section labels (`Messages 3`, `TOPIC ID`) |
 | `prose` | `font-sans text-sm leading-relaxed` | The sentence under a heading, at most 65ch wide |
 | `sentence` | `font-sans text-sm` | Alerts, empty states, dialog text |
+| `note` | `font-sans text-xs` | A sentence of help under what it explains: a field's hint, the end of a list, the sealed note |
 | `messageTitle` / `messageBody` | `font-sans text-sm` (`font-semibold` for the title) | A message |
 | `key` / `code` | `text-xs` (`leading-relaxed` for code), no ligatures | Keys, ids, commands |
+
+**Small print has two voices.** What the product reports, and changes as you watch, is `caption`, in the mono face: a time,
+a count, "Live", "Opening your messages…" beside its spinner, a search's progress, a topic's "added 4 Dec 2026". A sentence
+that helps or explains, and stays put, is a `note`, in Inter at the same size and in `fg-muted`: "Words, or #tag. Searched here
+on your device…", "No older messages: …", "Names and keys are sealed on this device…". A note sits right under what it
+explains (6 px under a field or a card), runs the width of it, and starts at its edge; the one exception is the end of a list,
+centred under the last row. What a field is doing in its hint's place ("Saving your vault…") stays a note: it is the hint.
+Text at `text-sm` (`prose`, `sentence`) is for sentences that stand alone, not for small print.
 
 Line height is CSS's: half the leading above the line and half below, never trimmed (the app sets `LineHeightStyle` to match).
 
@@ -248,7 +257,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | `AlertTone.Success` (a check in phosphor, read out politely) says something done out of sight went: a test sent |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
-| Sealed note | The vault line under the web's topics | `text/SealedNote.kt` | A lock and a caption over a dashed rule, at a page's foot: what stays sealed (a message's page, Topics) |
+| Sealed note | The vault line under the web's topics | `text/SealedNote.kt` | A lock and a note over a dashed rule, at a page’s foot: what stays sealed (a message’s page, Topics) |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
 | Filter select | `app/FilterSelect.svelte` | `selection/FilterChip.kt` | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look |
 | Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |

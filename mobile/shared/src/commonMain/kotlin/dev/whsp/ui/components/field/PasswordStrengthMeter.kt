@@ -69,7 +69,7 @@ fun PasswordStrengthMeter(score: Int, level: String?, hint: String?, label: Stri
                 append(hint)
             }
         }
-        Text(text, style = WhspTheme.type.caption.copy(fontFamily = WhspTheme.type.sentence.fontFamily), color = colors.fgMuted)
+        Text(text, style = WhspTheme.type.note, color = colors.fgMuted)
     }
 }
 
