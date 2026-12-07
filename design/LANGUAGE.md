@@ -287,7 +287,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |
 | Setting row | None | `navigation/SettingRow.kt` | A label, a value or a control at the end, a chevron when it opens something; rows edge to edge in a `Card(padded = false)` |
-| Back bar | None | `navigation/BackBar.kt` | A ghost back arrow above a screen opened from another; the web has the browser's |
+| Back bar | None | `navigation/BackBar.kt` | A ghost back arrow above a screen opened from another, 12 dp above its heading as the inbox's top bar is; the web has the browser's |
 | Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
 | Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | Five segments, min to max, in the theme toggle's look and a field's width; the web keeps its select |
