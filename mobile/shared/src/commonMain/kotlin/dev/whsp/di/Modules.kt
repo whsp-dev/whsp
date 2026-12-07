@@ -66,15 +66,16 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
     single { WakeUps() }
-    viewModelOf(::SignInViewModel)
-    viewModelOf(::SignUpViewModel)
+    // viewModelOf asks the graph for every constructor parameter, defaults too: a ViewModel that has one is built by hand.
+    viewModel { SignInViewModel(get()) }
+    viewModel { SignUpViewModel(get(), get()) }
     viewModelOf(::RecoveryKeyViewModel)
     viewModel { InboxViewModel(get(), get(), wakeUps = get()) }
     viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
     viewModelOf(::SettingsViewModel)
     viewModel { AboutViewModel(get(), get()) }
     viewModel { (id: String) -> LicenceViewModel(id, get()) }
-    viewModelOf(::DeleteAccountViewModel)
+    viewModel { DeleteAccountViewModel(get()) }
     viewModel { (startAdding: Boolean) -> TopicsViewModel(get(), get(), startAdding) }
     viewModel { (id: String) -> TopicViewModel(id, get(), get()) }
 }
