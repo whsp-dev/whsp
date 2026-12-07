@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">Código e chaves</string>
 
     <string name="recovery_title">Salve sua chave de recuperação</string>
-    <string name="recovery_description">Se você esquecer sua senha, esta chave é a única forma de recuperar seus tópicos: o whsp não pode redefini-la para você. Ela é exibida uma única vez e o aplicativo não a guarda: copie para seu gerenciador de senhas ou anote e guarde o papel em um lugar seguro.</string>
+    <string name="recovery_description">Se você esquecer sua senha, esta chave é a única forma de recuperar seus tópicos: o whsp não pode redefini-la para você. Ela é exibida uma única vez e o aplicativo não a guarda: salve no seu gerenciador de senhas com o botão de compartilhar ou anote e guarde o papel em um lugar seguro.</string>
     <string name="recovery_card">chave de recuperação</string>
     <string name="recovery_share">Compartilhar chave de recuperação</string>
     <string name="recovery_confirm_label">Digite os últimos %1$d caracteres da chave</string>

@@ -282,7 +282,7 @@ The nightly backup still finished.</string>
     <string name="sample_snippet_share">Share the whsp pub line for alerts</string>
     <string name="sample_copy_topic_id">Copy topic id of alerts</string>
     <string name="recovery_title">Save your recovery key</string>
-    <string name="recovery_description">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</string>
+    <string name="recovery_description">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: save it in your password manager with the share button, or write it down and keep the paper somewhere safe.</string>
     <string name="recovery_card">recovery key</string>
     <string name="recovery_share">Share recovery key</string>
     <string name="recovery_confirm_label">Type the last %1$d characters of the key</string>

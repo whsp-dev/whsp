@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">Kod i klucze</string>
 
     <string name="recovery_title">Zapisz klucz odzyskiwania</string>
-    <string name="recovery_description">Jeśli zapomnisz hasła, ten klucz jest jedyną drogą powrotu do twoich tematów: whsp nie może go za ciebie zresetować. Jest pokazywany raz i aplikacja go nie zachowuje: skopiuj go do menedżera haseł albo zapisz na kartce i trzymaj w bezpiecznym miejscu.</string>
+    <string name="recovery_description">Jeśli zapomnisz hasła, ten klucz jest jedyną drogą powrotu do twoich tematów: whsp nie może go za ciebie zresetować. Jest pokazywany raz i aplikacja go nie zachowuje: zapisz go w menedżerze haseł przyciskiem udostępniania albo zapisz na kartce i trzymaj w bezpiecznym miejscu.</string>
     <string name="recovery_card">klucz odzyskiwania</string>
     <string name="recovery_share">Udostępnij klucz odzyskiwania</string>
     <string name="recovery_confirm_label">Wpisz ostatnie %1$d znaków klucza</string>

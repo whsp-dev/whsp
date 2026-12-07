@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">Kod ve anahtarlar</string>
 
     <string name="recovery_title">Kurtarma anahtarını kaydet</string>
-    <string name="recovery_description">Parolanı unutursan konularına geri dönmenin tek yolu bu anahtardır: whsp parolanı senin için sıfırlayamaz. Yalnızca bir kez gösterilir ve uygulama onu saklamaz: parola yöneticin içine kopyala veya kağıda yazıp güvenli bir yerde sakla.</string>
+    <string name="recovery_description">Parolanı unutursan konularına geri dönmenin tek yolu bu anahtardır: whsp parolanı senin için sıfırlayamaz. Yalnızca bir kez gösterilir ve uygulama onu saklamaz: paylaş düğmesiyle parola yöneticine kaydet veya kağıda yazıp güvenli bir yerde sakla.</string>
     <string name="recovery_card">kurtarma anahtarı</string>
     <string name="recovery_share">Kurtarma anahtarını paylaş</string>
     <string name="recovery_confirm_label">Anahtarın son %1$d karakterini yaz</string>

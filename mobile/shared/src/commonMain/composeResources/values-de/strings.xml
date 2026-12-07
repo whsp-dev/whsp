@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">Code und Schlüssel</string>
 
     <string name="recovery_title">Wiederherstellungsschlüssel sichern</string>
-    <string name="recovery_description">Falls du dein Passwort vergisst, ist dieser Schlüssel der einzige Weg zurück zu deinen Topics: whsp kann es nicht für dich zurücksetzen. Er wird nur einmal angezeigt, und die App behält ihn nicht: Kopiere ihn in deinen Passwortmanager oder schreibe ihn auf und lege das Blatt an einen sicheren Ort.</string>
+    <string name="recovery_description">Falls du dein Passwort vergisst, ist dieser Schlüssel der einzige Weg zurück zu deinen Topics: whsp kann es nicht für dich zurücksetzen. Er wird nur einmal angezeigt, und die App behält ihn nicht: Sichere ihn über die Teilen-Taste in deinem Passwortmanager oder schreibe ihn auf und lege das Blatt an einen sicheren Ort.</string>
     <string name="recovery_card">Wiederherstellungsschlüssel</string>
     <string name="recovery_share">Wiederherstellungsschlüssel teilen</string>
     <string name="recovery_confirm_label">Gib die letzten %1$d Zeichen des Schlüssels ein</string>

@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">代码与密钥</string>
 
     <string name="recovery_title">保存你的恢复密钥</string>
-    <string name="recovery_description">如果你忘记了密码，此密钥是回到你主题的唯一方式：whsp 无法为你重置密码。它只显示一次，且应用不会保存它：请将其复制到你的密码管理器中，或写下来妥善保管纸质副本。</string>
+    <string name="recovery_description">如果你忘记了密码，此密钥是回到你主题的唯一方式：whsp 无法为你重置密码。它只显示一次，且应用不会保存它：请用分享按钮将其存入你的密码管理器，或写下来妥善保管纸质副本。</string>
     <string name="recovery_card">恢复密钥</string>
     <string name="recovery_share">分享恢复密钥</string>
     <string name="recovery_confirm_label">输入该密钥的最后 %1$d 个字符</string>

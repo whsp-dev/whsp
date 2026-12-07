@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">코드 및 키</string>
 
     <string name="recovery_title">복구 키 저장</string>
-    <string name="recovery_description">비밀번호를 잊어버렸을 때 토픽으로 돌아갈 수 있는 유일한 방법은 이 키뿐이며, whsp에서도 재설정해 드릴 수 없어요. 이 키는 한 번만 표시되고 앱에도 저장되지 않아요. 비밀번호 관리자 앱에 복사하거나 종이에 적어 안전한 곳에 보관하세요.</string>
+    <string name="recovery_description">비밀번호를 잊어버렸을 때 토픽으로 돌아갈 수 있는 유일한 방법은 이 키뿐이며, whsp에서도 재설정해 드릴 수 없어요. 이 키는 한 번만 표시되고 앱에도 저장되지 않아요. 공유 버튼으로 비밀번호 관리자 앱에 저장하거나 종이에 적어 안전한 곳에 보관하세요.</string>
     <string name="recovery_card">복구 키</string>
     <string name="recovery_share">복구 키 공유</string>
     <string name="recovery_confirm_label">키의 마지막 %1$d자 입력</string>

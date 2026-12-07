@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">Code et clés</string>
 
     <string name="recovery_title">Enregistrer votre clé de récupération</string>
-    <string name="recovery_description">Si vous oubliez votre mot de passe, cette clé est le seul moyen de retrouver vos sujets : whsp ne peut pas le réinitialiser pour vous. Elle n’est affichée qu’une seule fois et l’application ne la conserve pas : copiez-la dans votre gestionnaire de mots de passe, ou notez-la et gardez le papier en lieu sûr.</string>
+    <string name="recovery_description">Si vous oubliez votre mot de passe, cette clé est le seul moyen de retrouver vos sujets : whsp ne peut pas le réinitialiser pour vous. Elle n’est affichée qu’une seule fois et l’application ne la conserve pas : enregistrez-la dans votre gestionnaire de mots de passe avec le bouton de partage, ou notez-la et gardez le papier en lieu sûr.</string>
     <string name="recovery_card">clé de récupération</string>
     <string name="recovery_share">Partager la clé de récupération</string>
     <string name="recovery_confirm_label">Saisissez les %1$d derniers caractères de la clé</string>

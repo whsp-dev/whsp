@@ -141,7 +141,7 @@
     <string name="catalogue_code_and_keys">Codice e chiavi</string>
 
     <string name="recovery_title">Salva la tua chiave di recupero</string>
-    <string name="recovery_description">Se dimentichi la password, questa chiave è l’unico modo per rientrare nei tuoi topic: whsp non può reimpostarla per te. Viene mostrata una sola volta e l’app non la conserva: copiala nel tuo gestore di password, oppure trascrivila e tieni il foglio in un posto sicuro.</string>
+    <string name="recovery_description">Se dimentichi la password, questa chiave è l’unico modo per rientrare nei tuoi topic: whsp non può reimpostarla per te. Viene mostrata una sola volta e l’app non la conserva: salvala nel tuo gestore di password con il pulsante di condivisione, oppure trascrivila e tieni il foglio in un posto sicuro.</string>
     <string name="recovery_card">chiave di recupero</string>
     <string name="recovery_share">Condividi chiave di recupero</string>
     <string name="recovery_confirm_label">Digita gli ultimi %1$d caratteri della chiave</string>
