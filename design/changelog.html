@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: what’s new (the change log)</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Colours from design/tokens.json (as web/src/lib/styles/tokens.css has them). */
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-quiet: #74887a; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+  --prio-1: #5c7062; --prio-2: #8ca192; --prio-3: #22d045; --prio-4: #f59e0b; --prio-5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-quiet: #516557; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+  --prio-1: #637869; --prio-2: #3f5245; --prio-3: #0b5e26; --prio-4: #b45309; --prio-5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro, .notes { max-width: 1200px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.intro { margin-bottom: 8px; }
+.intro b, .notes b { font-family: var(--mono); }
+.notes li { margin: 4px 0 4px 20px; }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 36px 0 12px; }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; max-width: 420px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.new { outline: 2px dotted #ff5fd2; outline-offset: 3px; }
+
+/* ================= Web: the app's layout, MessageCard, FilterSelect, Notice, EmptyState, TopicCard ================= */
+.web { background: var(--bg-canvas); color: var(--fg-primary); position: relative; overflow: hidden; }
+.web.desk { width: 960px; }
+.web.phone { width: 375px; }
+.w-head { border-bottom: 1px solid var(--border); }
+.w-head .in { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; }
+.web.phone .w-head .in { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
+.w-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.w-logo svg { color: var(--accent); width: 22px; height: 18px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.w-nav { display: flex; margin-left: 24px; margin-right: auto; }
+.web.phone .w-nav { order: 9; width: 100%; margin: 0; border-top: 1px dashed var(--border); padding-top: 6px; gap: 4px; }
+.w-nav a { padding: 4px 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); border-bottom: 2px solid transparent; }
+.web.phone .w-nav a { padding: 4px 6px; }
+.w-nav a.on { color: var(--fg-primary); border-bottom-color: var(--accent); }
+.w-right { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.web.phone .w-right { margin-left: auto; gap: 8px; }
+.w-btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); font-size: 14px; font-weight: 500; letter-spacing: .025em; text-transform: none; white-space: nowrap; flex: none; }
+.w-btn.icon { width: 32px; padding: 0; justify-content: center; }
+.w-theme { display: flex; border: 1px solid var(--border); }
+.w-theme span { width: 28px; height: 28px; display: grid; place-items: center; color: var(--fg-muted); }
+.w-theme span.on { background: var(--bg-elevated); color: var(--fg-primary); }
+.w-theme svg { width: 14px; height: 14px; }
+.w-main { padding: 56px 16px 32px; display: grid; gap: 32px; max-width: 1024px; margin: 0 auto; }
+.web.phone .w-main { padding-top: 40px; }
+.w-h1 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+.web.phone .w-h1 { font-size: 24px; line-height: 32px; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.w-lead { max-width: 65ch; font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); margin-top: 12px; }
+.w-sec { display: grid; gap: 16px; }
+.w-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.w-bar .l { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 4px; font-size: 12px; color: var(--fg-muted); }
+.w-bar .r { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 8px; }
+.ovl { letter-spacing: .1em; text-transform: uppercase; }
+.ovl b { color: var(--accent); font-weight: 400; margin-left: 4px; }
+.live { display: flex; align-items: center; gap: 8px; }
+.live i { width: 8px; height: 8px; background: var(--accent); }
+.plink { display: flex; align-items: center; gap: 6px; }
+.plink svg { width: 14px; height: 14px; }
+.fsel { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-muted); position: relative; }
+.fsel .lbl { font-family: var(--mono); font-size: 14px; color: var(--fg-primary); }
+.fsel .box { height: 32px; min-width: 120px; max-width: 192px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--bg-subtle); padding: 0 32px 0 8px; font-size: 12px; color: var(--fg-primary); position: relative; white-space: nowrap; overflow: hidden; }
+.fsel .box.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fsel .box > svg:last-child { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--fg-muted); }
+/* The browser's own list when the select is open: drawn plainly here, as each engine draws its own. */
+.pick { position: absolute; top: 36px; right: 0; z-index: 2; min-width: 192px; background: var(--bg-elevated); border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(0,0,0,.35); padding: 4px 0; font-size: 12px; color: var(--fg-primary); }
+.pick div { padding: 5px 12px; white-space: nowrap; }
+.pick .sel { background: var(--accent-muted); }
+.pick .grp { color: var(--fg-muted); font-weight: 700; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 4px; }
+.pick .in { padding-left: 24px; color: var(--fg-muted); }
+.w-field { display: grid; gap: 6px; }
+.w-field .lbl { font-size: 14px; }
+.w-input { height: 36px; border: 1px solid var(--border-strong); background: var(--bg-subtle); display: flex; align-items: center; padding-left: 12px; color: var(--fg-muted); }
+.w-hint { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.w-hint code { font-family: var(--mono); }
+.w-list { display: grid; gap: 12px; }
+.mcard { border: 1px solid var(--border); border-left: 2px solid var(--border-strong); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 12px; }
+.mcard.p4 { border-left-color: var(--prio-4); }
+.mcard.p2 { border-left-color: var(--prio-2); }
+.mcard header { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: 12px; color: var(--fg-muted); }
+.mcard .tp { border: 1px solid var(--border); padding: 2px 6px; color: var(--fg-primary); }
+.mcard .pr { display: flex; align-items: center; gap: 4px; }
+.mcard .pr svg { width: 14px; height: 14px; color: var(--fg-subtle); }
+.mcard.p4 .pr svg { color: var(--prio-5); }
+.mcard time { margin-left: auto; }
+.mcard .bd { display: grid; gap: 4px; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.mcard h3 { font-size: 14px; font-weight: 600; }
+.mcard p { color: var(--fg-muted); }
+.mcard .tags { display: flex; gap: 6px; }
+.mcard .tags span { border: 1px solid var(--border); background: var(--bg-elevated); padding: 2px 6px; font-size: 12px; color: var(--fg-muted); }
+.w-empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; }
+.w-empty .t { font-size: 14px; font-weight: 600; }
+.w-empty p { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.w-empty a, .link { color: var(--fg-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.w-load { font-size: 12px; color: var(--fg-muted); display: flex; gap: 8px; align-items: center; }
+
+/* The muted note: Notice's frame and spacing, dashed in the strong hairline with no fill (the muted look), a bell-off in
+   fg-muted, the sentence in fg-muted, Unmute at the end of the line. One component on both clients (see muted-topics.md). */
+.mnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px dashed var(--border-strong); padding: 8px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.mnote p { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 240px; min-width: 0; }
+.mnote p svg { margin-top: 2px; color: var(--fg-muted); }
+.mnote .w-btn, .mnote .a-btn { font-family: var(--mono); }
+
+/* TopicCard's header, as it ships, and the title tooltip the browser draws on hover. */
+.tcard { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); width: 560px; }
+.tcard.muted { border-style: dashed; border-top-style: dashed; }
+.tcard header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px dashed var(--border); }
+.tcard .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tbadge { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-muted); color: var(--accent); flex: none; }
+.tcard.muted .tbadge { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--fg-muted); }
+.tcard h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.tcard.muted h2 { color: var(--fg-muted); }
+.tcard .added { font-size: 12px; color: var(--fg-muted); }
+.tcard .acts { display: flex; gap: 4px; }
+.tcard .ib { width: 36px; height: 36px; display: grid; place-items: center; color: var(--fg-primary); }
+.tcard .ib.hover { background: color-mix(in srgb, var(--bg-subtle) 50%, transparent); outline: 1px solid var(--border); }
+.tcard .rest { padding: 12px 16px; font-size: 12px; color: var(--fg-subtle); letter-spacing: .1em; text-transform: uppercase; }
+.tip { position: absolute; background: #fffbe6; color: #111; font-family: system-ui, sans-serif; font-size: 12px; line-height: 16px; padding: 4px 6px; border: 1px solid #777; box-shadow: 1px 1px 3px rgba(0,0,0,.3); max-width: 420px; }
+.tcwrap { position: relative; padding-bottom: 56px; color: var(--fg-primary); }
+
+/* ================= App: a 360 x 800 dp phone (as design/mobile/a5-topics.html) ================= */
+.phone-a { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+.phone-a.short { height: 640px; }
+.screen { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.screen.wide { gap: 24px; }
+.topbar { display: flex; align-items: center; height: 32px; }
+.topbar .grow { flex: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); margin: -4px -10px; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.backbar { display: flex; align-items: center; height: 32px; margin: 0 -10px; }
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.sub { font-size: 12px; line-height: 16px; color: var(--fg-muted); margin-top: 4px; }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.a-btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); white-space: nowrap; }
+.a-btn.ghost { border-color: transparent; background: none; padding: 0 10px; }
+.a-btn.primary { height: 36px; background: var(--accent); color: var(--accent-fg); border-color: transparent; width: 100%; }
+.field { display: grid; gap: 8px; }
+.field .label { font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.box { min-height: 36px; border: 1px solid var(--border-strong); background: var(--bg-elevated); display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--fg-muted); }
+.help { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.chips { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; margin-right: -16px; }
+.chips.end { justify-content: flex-end; margin: 0 -16px; padding-right: 16px; }
+.chips .label { color: var(--fg-muted); font-size: 14px; }
+.chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 12px; color: var(--fg-muted); flex: none; }
+.chip.on { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg-primary); }
+.chip.muted { border-style: dashed; border-color: var(--border-strong); }
+.chip svg { width: 13px; height: 13px; }
+.count { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.count b { color: var(--accent); font-weight: 400; margin-left: 8px; }
+.count .live { text-transform: none; letter-spacing: 0; }
+.mrows { display: grid; gap: 8px; }
+.mrow { border: 1px solid var(--border); border-left: 2px solid var(--rule, var(--border-strong)); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 8px; }
+.mrow .top { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
+.mrow .dot { width: 6px; height: 6px; background: var(--accent); }
+.mrow .time { margin-left: auto; color: var(--fg-muted); }
+.mrow .title { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mrow .text { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { border: 1px solid var(--border); padding: 1px 6px; font-size: 12px; line-height: 16px; }
+.prio { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 12px; }
+.prio svg { width: 14px; height: 14px; color: var(--prio-5); }
+.empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; justify-items: start; }
+.empty .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.card { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); }
+.card .strip { padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; line-height: 20px; color: var(--fg-muted); }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-size: 15px; }
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .chev { color: var(--fg-muted); margin-left: auto; }
+.srow.danger { color: var(--danger); }
+.toggle { margin-left: auto; width: 40px; height: 22px; border: 1px solid var(--border-strong); background: var(--bg-elevated); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--fg-subtle); }
+.toggle.on { border-color: var(--accent); background: var(--accent-muted); }
+.toggle.on::after { left: 21px; background: var(--accent); }
+.hintbelow { margin-top: -18px; }
+
+/* ================= New for the change log ================= */
+/* The update note: Notice's frame in the dashed look (a passing state), the accent's hairline, no fill. */
+.unote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent); padding: 8px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.unote p { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 240px; min-width: 0; }
+.unote p svg { margin-top: 2px; color: var(--accent); }
+.unote .acts { display: flex; gap: 4px; align-items: center; }
+.unote .w-btn, .unote .a-btn { font-family: var(--mono); }
+.xbtn { width: 32px; height: 32px; display: grid; place-items: center; color: var(--fg-muted); }
+.xbtn svg { width: 14px; height: 14px; }
+/* A release: Panel / Card with its label strip; the top rule lights for a release not seen yet. */
+.rel { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); }
+.rel.unseen { border-top-color: var(--accent); }
+.rel .strip { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; line-height: 20px; color: var(--fg-muted); }
+.rel .strip b { color: var(--fg-primary); font-weight: 600; }
+.rel .strip .nw { margin-left: auto; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; }
+.rel ul { list-style: none; padding: 8px 16px 12px; display: grid; }
+.rel li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 8px 0; align-items: baseline; }
+.rel li + li { border-top: 1px dashed var(--border); }
+.rel li span.s { font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.rel li span.s code { font-family: var(--mono); font-size: 12px; background: var(--bg-subtle); padding: 1px 4px; font-variant-ligatures: none; }
+.rel li span.s .only { font-family: var(--mono); font-size: 12px; color: var(--fg-quiet); white-space: nowrap; }
+.kind { justify-self: start; border: 1px solid var(--border); background: var(--bg-elevated); padding: 1px 6px; font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.kind.k-new { border-color: color-mix(in srgb, var(--accent) 60%, transparent); color: var(--fg-primary); }
+.phone-a .rel li, .web.phone .rel li { grid-template-columns: 1fr; gap: 6px; }
+.foot { display: flex; gap: 12px; align-items: flex-start; border-top: 1px dashed var(--border); padding-top: 12px; font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.foot svg { width: 14px; height: 14px; color: var(--fg-subtle); }
+.w-foot { border-top: 1px solid var(--border); padding: 16px; text-align: center; font-size: 12px; color: var(--fg-muted); display: grid; gap: 6px; }
+.w-foot a { color: var(--fg-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.srow .val { margin-left: auto; color: var(--fg-muted); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.srow .val + .chev { margin-left: 0; }
+.sq { width: 6px; height: 6px; background: var(--accent); display: inline-block; }
+/* The pop-up: the Dialog (web) and the BottomSheet (app), over the 70 % black scrim. */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.7); z-index: 5; }
+.dlg { position: absolute; z-index: 6; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-top: 2px solid var(--accent); padding: 20px; display: grid; gap: 16px; color: var(--fg-primary); }
+.ov.desk .dlg { width: 480px; left: 50%; top: 120px; transform: translateX(-50%); }
+.ov.phone .dlg { left: 16px; right: 16px; top: 96px; }
+.phone-a .dlg { left: 0; right: 0; bottom: 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 12px 16px 24px; }
+.dlg .grab { justify-self: center; width: 32px; height: 4px; background: var(--border-strong); }
+.dlg .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.dlg .t + .sentence { margin-top: 4px; }
+.dlg ul { list-style: none; display: grid; }
+.dlg li { display: grid; gap: 6px; padding: 10px 0; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.dlg li + li { border-top: 1px dashed var(--border); }
+.dlg li .kind { font-family: var(--mono); }
+.dlg .more { font-size: 12px; color: var(--fg-muted); }
+.dlg .btns { display: flex; gap: 8px; justify-content: flex-end; }
+.phone-a .dlg .btns { flex-direction: column-reverse; }
+.phone-a .dlg .btns .a-btn { width: 100%; height: 36px; }
+.dlg .primary-w { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.label-ovl { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); margin: 4px 0 -4px; }
+</style>
+</head>
+<body>
+
+<p class="intro">
+  <b>Mock: what’s new.</b> One change log, written once per release, shown by each client with only the changes that reach it.
+  A page you can always open (web: <b>/app/changes</b>, from the footer; app: Settings → about → <b>What’s new</b>), and, the first time you open whsp after an update that brings something new, <b>one</b> pop-up over the inbox: a bottom sheet in the app, a dialog on the web. Built from
+  the shipped pieces (web: <b>Dialog</b>, <b>Panel</b>, <b>Tag</b>, <b>PageHeading</b>, <b>Footnote</b>; app: <b>BottomSheet</b>,
+  <b>Card</b>, <b>Tag</b>, <b>SettingRow</b>, <b>BackBar</b>, <b>Footnote</b>). What’s new is ringed in
+  <span style="outline:2px dotted #ff5fd2;padding:0 4px">pink dots</span>. Each frame dark, then light. Releases and dates are made up.
+</p>
+
+<div id="out"></div>
+
+<h2 class="section">Notes for the owner</h2>
+<ul class="notes">
+  <li><b>The pop-up</b> lists only the <b>new</b> items of the releases you haven't seen, three at most, then a count of the
+    rest. <b>Got it</b> is primary; <b>See every change</b> opens the page. Either, or a tap on the scrim, marks it seen.</li>
+  <li><b>Kinds</b> are tags, which the language keeps for statuses: <b>new</b> (the accent's 60 % border, as the <i>now</i> tag),
+    <b>better</b> and <b>fixed</b> plain. Three kinds, no more.</li>
+  <li><b>An entry that reaches one client only</b> isn't listed on the other. One that reaches some of one client's platforms says
+    so quietly after its sentence (<i>Android</i>), never as a tag.</li>
+  <li><b>The web has no version number</b> a person sees: its releases are dated. The app shows its version and the date.</li>
+</ul>
+
+<script>
+const I = {
+  logo: '<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  term: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  belloff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  up2: '<circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+};
+const svg = (k) => `<svg viewBox="${k === 'logo' ? '2 4 28 22' : '0 0 24 24'}">${I[k]}</svg>`;
+
+/* The change log, as one release file per client would give it. `only`: reaches some of this client's platforms. */
+const RELEASES = {
+  web: [
+    { date: '12 Dec 2026', unseen: true, items: [
+      ['new', 'Muted topics stay readable: pick one in the inbox’s topic filter to read its messages, without turning its notifications back on.'],
+      ['better', 'The recovery key check spans the column, so the whole key fits on a phone.'],
+      ['fixed', 'Your browser’s password manager fills the sign-in form again.'],
+    ] },
+    { date: '6 Dec 2026', items: [
+      ['new', 'whsp for Android is on Google Play, and the CLI installs with <code>brew install whsp-dev/whsp/whsp</code>.'],
+      ['better', 'Messages carry their priority’s colour down their edge, so a high one stands out in a long inbox.'],
+    ] },
+  ],
+  app: [
+    { version: '1.1.0', date: '12 Dec 2026', unseen: true, items: [
+      ['new', 'Muted topics stay readable: pick one in the inbox’s chips to read its messages, without turning its notifications back on.'],
+      ['new', 'Share a topic’s publish key straight into another app.', 'Android'],
+      ['fixed', 'A notification opened while the app was locked now opens its message once you unlock.'],
+    ] },
+    { version: '1.0.1', date: '6 Dec 2026', items: [
+      ['fixed', 'The app no longer asks for notifications twice after you sign in.'],
+    ] },
+  ],
+};
+const ITEMS_NEW = (c) => RELEASES[c].filter((r) => r.unseen).flatMap((r) => r.items).length;
+
+const rel = (r, phone) => `<section class="rel${r.unseen ? ' unseen new' : ''}"><div class="strip">${r.version ? `<b>${r.version}</b><span>${r.date}</span>` : `<b>${r.date}</b>`}${r.unseen ? '<span class="nw">new to you</span>' : ''}</div>
+  <ul>${r.items.map(([k, s, only]) => `<li><span class="kind${k === 'new' ? ' k-new' : ''}">${k}</span><span class="s">${s}${only ? ` <span class="only">· ${only}</span>` : ''}</span></li>`).join('')}</ul></section>`;
+const foot = () => `<div class="foot">${svg('lock')}<span>This list comes with whsp itself. What you’ve read is remembered on this device only: the server isn’t told.</span></div>`;
+
+/* ---------- Web ---------- */
+const wHead = (phone, on = 'Inbox') => `<div class="w-head"><div class="in">
+  <span class="w-logo">${svg('logo')}whsp</span>
+  <nav class="w-nav">${['Inbox', 'Topics'].map((n) => `<a class="${n === on ? 'on' : ''}">${n}</a>`).join('')}</nav>
+  <div class="w-right">${phone ? `<span class="icon-btn" style="margin:0;width:28px;height:28px">${svg('user')}</span><span class="w-btn icon">${svg('logout')}</span>` : `<span>Account</span><span class="w-btn">${svg('logout')}Sign out</span>`}
+  <span class="w-theme"><span>${svg('sun')}</span><span class="on">${svg('monitor')}</span><span>${svg('moon')}</span></span></div></div></div>`;
+const wFoot = () => `<div class="w-foot"><span>End-to-end encrypted: the server never sees your messages or your keys.</span><span class="new" style="justify-self:center"><a>What’s new</a></span></div>`;
+const web = (theme, phone, body, on) => `<div class="web ${phone ? 'phone' : 'desk'}" data-theme="${theme}">${wHead(phone, on)}<div class="w-main">${body}</div>${wFoot()}</div>`;
+const mcard = (topic, title, body, { prio = '', time } = {}) => `<article class="mcard ${prio}"><header><span class="tp">${topic}</span>${prio === 'p4' ? `<span class="pr">${svg('up')}high</span>` : ''}<time>${time}</time></header>
+  <div class="bd"><h3>${title}</h3><p>${body}</p></div></article>`;
+const wNote = (n) => `<div class="unote new"><p>${svg('up2')}<span>whsp was updated: ${n} changes since you last looked.</span></p><span class="acts"><span class="w-btn">See what’s new</span><span class="xbtn" title="Close the update note">${svg('x')}</span></span></div>`;
+
+const W = {};
+W.inbox = (note) => `<div><div class="w-h1">Inbox<span class="cursor"></span></div>
+  <p class="w-lead">Messages from your topics, opened here with the keys in your vault.</p></div>
+  <section class="w-sec">${note ? wNote(ITEMS_NEW('web')) : ''}
+  <div class="w-bar"><div class="l"><span class="ovl">Messages<b>3</b></span><span class="live"><i></i>Live</span></div></div>
+  <div class="w-list">${mcard('ci', 'Deploy failed', 'main: 3 tests failed in auth/session.', { prio: 'p4', time: '11:20' })}${mcard('backups', 'Nightly backup finished', '412 GB in 38 min, verified.', { time: '03:12' })}</div></section>`;
+W.page = (phone) => `<div class="new"><div class="w-h1">What’s new<span class="cursor"></span></div>
+  <p class="w-lead">What changed in whsp on the web, newest first. The app and the CLI keep their own lists.</p></div>
+  <div class="w-list" style="gap:16px">${RELEASES.web.map((r) => rel(r, phone)).join('')}</div>${foot()}`;
+
+/* ---------- App ---------- */
+const inboxBar = (dot) => `<div class="topbar"><span class="brand">${svg('logo')}whsp</span><span class="grow"></span>
+  <span class="a-btn ghost">Topics</span><span class="icon-btn">${svg('gear')}</span></div>`;
+const aNote = (n) => `<div class="unote new"><p>${svg('up2')}<span>Updated to 1.1.0: ${n} changes.</span></p><span class="acts"><span class="a-btn">See what’s new</span><span class="xbtn">${svg('x')}</span></span></div>`;
+const mrow = (topic, title, text, { time, rule = '', unread = false } = {}) => `<div class="mrow" style="${rule ? `--rule:${rule}` : ''}"><div class="top">${unread ? '<i class="dot"></i>' : ''}<span class="tag">${topic}</span><span class="time">${time}</span></div><div class="title">${title}</div><div class="text">${text}</div></div>`;
+const A = {};
+A.inbox = (note) => `<div class="screen">${inboxBar()}<div class="h1">Inbox<span class="cursor"></span></div>${note ? aNote(ITEMS_NEW('app')) : ''}
+  <div class="count"><span>Messages<b>2</b></span><span class="live"><i></i>Live</span></div>
+  <div class="mrows">${mrow('ci', 'Deploy failed', 'main: 3 tests failed in auth/session.', { time: '11:20', rule: 'var(--prio-4)', unread: true })}${mrow('backups', 'Nightly backup finished', '412 GB in 38 min, verified.', { time: '03:12' })}</div></div>`;
+A.settings = (unseen) => `<div class="screen wide"><div class="backbar"><span class="icon-btn" style="margin:0">${svg('back')}</span></div>
+  <div class="h1">Settings<span class="cursor"></span></div>
+  <div><div class="label-ovl">this device</div></div><div class="card"><div class="srow">Server<span class="val">whsp.dev</span><span class="chev">${svg('chev')}</span></div><div class="srow">Notifications<span class="val">On</span><span class="chev">${svg('chev')}</span></div></div>
+  <div><div class="label-ovl">about</div></div><div class="card"><div class="srow new">What’s new<span class="val">${unseen ? '<i class="sq"></i>' : ''}1.1.0</span><span class="chev">${svg('chev')}</span></div><div class="srow">About<span class="chev">${svg('chev')}</span></div></div></div>`;
+A.page = () => `<div class="screen wide"><div class="backbar"><span class="icon-btn" style="margin:0">${svg('back')}</span></div>
+  <div class="new"><div class="h1">What’s new<span class="cursor"></span></div><p class="sentence" style="margin-top:12px">What changed in the app, newest first.</p></div>
+  ${RELEASES.app.map((r) => rel(r, true)).join('')}${foot()}</div>`;
+
+
+/* The pop-up: the newest unseen release's notable items, at most three, then a count of the rest. */
+const popItems = (c) => { const all = RELEASES[c].filter((r) => r.unseen).flatMap((r) => r.items); const top = all.filter(([k]) => k === 'new').slice(0, 3); return { top, rest: all.length - top.length }; };
+const popup = (c, phone) => { const { top, rest } = popItems(c); const title = c === 'app' ? 'Updated to 1.1.0' : 'whsp was updated';
+  return `<div class="scrim"></div><div class="dlg new" role="dialog">${c === 'app' ? '<span class="grab"></span>' : ''}
+  <div><div class="t">${title}</div><p class="sentence">What’s new since you last opened it.</p></div>
+  <ul>${top.map(([k, s, only]) => `<li><span class="kind k-new" style="justify-self:start">${k}</span><span>${s}${only ? ` <span class="only" style="font-family:var(--mono);font-size:12px;color:var(--fg-quiet)">· ${only}</span>` : ''}</span></li>`).join('')}</ul>
+  ${rest ? `<div class="more">and ${rest} ${rest === 1 ? 'fix' : 'more changes'}</div>` : ''}
+  <div class="btns"><span class="${c === 'app' ? 'a-btn' : 'w-btn'}">See every change</span><span class="${c === 'app' ? 'a-btn' : 'w-btn'} primary-w">Got it</span></div></div>`; };
+/* ---------- Layout ---------- */
+const out = document.getElementById('out');
+let h = '';
+const both = (fn) => ['dark', 'light'].map((t) => `<figure><figcaption>${t}</figcaption>${fn(t)}</figure>`).join('');
+const sec = (title, fn) => { h += `<h2 class="section">${title}</h2><div class="row">${both(fn)}</div>`; };
+sec('App, phone 360: opening the app after an update — the sheet, once, over the inbox', (t) => `<div class="phone-a" data-theme="${t}">${A.inbox(false)}${popup('app', true)}</div>`);
+sec('Web, desktop 960: the first visit after an update — the dialog, once, over the inbox', (t) => `<div class="ov desk" data-theme="${t}" style="position:relative">${web(t, false, W.inbox(false))}${popup('web', false)}</div>`);
+sec('Web, phone 375: the dialog, and the page', (t) => `<div class="row"><div class="ov phone" data-theme="${t}" style="position:relative">${web(t, true, W.inbox(false))}${popup('web', true)}</div>${web(t, true, W.page(true), '')}</div>`);
+sec('Web, desktop 960: What’s new (/app/changes), from the dialog or the footer', (t) => web(t, false, W.page(false), ''));
+sec('App, phone 360: Settings, with What’s new above About (unread square until opened)', (t) => `<div class="phone-a short" data-theme="${t}">${A.settings(true)}</div>`);
+sec('App, phone 360: What’s new', (t) => `<div class="phone-a" data-theme="${t}">${A.page()}</div>`);
+out.innerHTML = h;
+</script>
+</body>
+</html>
