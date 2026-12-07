@@ -102,6 +102,8 @@ platform :ios do
       skip_binary_upload: true,
       submit_for_review: false,
       run_precheck_before_submit: false,
+      # No preview page to confirm in a browser.
+      force: true,
     )
   end
 
@@ -241,6 +243,8 @@ platform :android do
     upload_to_play_store(
       metadata_path: METADATA,
       track: TRACK,
+      # supply ties a listing upload to a release, and has to be told which once the track holds more than one.
+      version_code: google_play_track_version_codes(track: TRACK).map(&:to_i).max,
       skip_upload_apk: true,
       skip_upload_aab: true,
       skip_upload_changelogs: true,

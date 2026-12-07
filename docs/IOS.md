@@ -143,8 +143,8 @@ changes and merges stay readable.
   upload; signing is Xcode's own. `bundle exec fastlane ios appstore_screenshots` replaces the listing's screenshots with
   the framed renders in `mobile/store/framed/appstore/<locale>` (`phone`, `tablet` and `duo`; every language rendered, or `locale:<code>`), for the version
   in `gradle.properties`, and touches nothing else. `bundle exec fastlane ios appstore_listing` uploads the listing's texts
-  from `mobile/store/metadata/ios/<locale>/` (local, never committed); the build and review stay in App Store Connect. No
-  lane has run against Apple yet.
+  from `mobile/store/metadata/ios/<locale>/` (local, never committed); the build and review stay in App Store Connect. Both
+  listing lanes first ran for 1.1.0 (2026-12-07).
 
 ### What builds and runs
 
