@@ -30,6 +30,7 @@
 	--color-subtle: var(--bg-subtle);
 	--color-fg: var(--fg-primary);
 	--color-fg-muted: var(--fg-muted);
+	--color-fg-quiet: var(--fg-quiet);
 	--color-fg-subtle: var(--fg-subtle);
 	--color-hairline: var(--border-hairline);
 	--color-hairline-strong: var(--border-strong);

@@ -26,6 +26,7 @@ function themeVars(scheme, mode) {
 		`  --bg-subtle: ${scheme.bgSubtle};`,
 		`  --fg-primary: ${scheme.fgPrimary};`,
 		`  --fg-muted: ${scheme.fgMuted};`,
+		`  --fg-quiet: ${scheme.fgQuiet};`,
 		`  --fg-subtle: ${scheme.fgSubtle};`,
 		`  --border-hairline: ${scheme.border};`,
 		`  --border-strong: ${scheme.borderStrong};`,

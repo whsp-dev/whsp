@@ -31,7 +31,8 @@ type for everything the product says and a quiet sans for what people write.
 | `bgSubtle` | `--bg-subtle` / `bg-subtle` | `bgSubtle` | `#060b08` | `#e4ebe5` | Wells: inputs, keys, code |
 | `fgPrimary` | `--fg-primary` / `text-fg` | `fgPrimary` | `#e8f0ea` | `#0a140d` | Text |
 | `fgMuted` | `--fg-muted` / `text-fg-muted` | `fgMuted` | `#8ca192` | `#3f5245` | Labels, meta, prose under headings |
-| `fgSubtle` | `--fg-subtle` / `text-fg-subtle` | `fgSubtle` | `#5c7062` | `#637869` | The quietest icons |
+| `fgQuiet` | `--fg-quiet` / `text-fg-quiet` | `fgQuiet` | `#74887a` | `#516557` | Hints, footnotes and a card title's gloss: text meant to sit back, still AA (4.7:1 or more) |
+| `fgSubtle` | `--fg-subtle` / `text-fg-subtle` | `fgSubtle` | `#5c7062` | `#637869` | The quietest icons and glyphs; never text (3.3 to 4.4:1, under AA) |
 | `border` | `--border-hairline` / `border-hairline` | `border` | `#182b1f` | `#c5d3c8` | Every hairline |
 | `borderStrong` | `--border-strong` / `border-hairline-strong` | `borderStrong` | `#274532` | `#9ab09f` | Inputs, outline buttons, a card's top rule at rest |
 | `accent` | `--accent-phosphor` / `phosphor` | `accent` | `#22d045` | `#0b5e26` | The one accent: primary buttons, the rule, the cursor, focus |
@@ -102,17 +103,36 @@ The styles, by what they're for (`WhspTheme.type.`, and the web classes they mat
 | `overline` | `text-xs tracking-widest uppercase` | Section labels (`Messages 3`, `TOPIC ID`) |
 | `prose` | `font-sans text-sm leading-relaxed` | The sentence under a heading, at most 65ch wide |
 | `sentence` | `font-sans text-sm` | Alerts, empty states, dialog text |
-| `note` | `font-sans text-xs` | A sentence of help under what it explains: a field's hint, the end of a list, the sealed note |
+| `note` | `font-sans text-xs` | A hint or a footnote (with `fg-quiet`): see Quiet text |
 | `messageTitle` / `messageBody` | `font-sans text-sm` (`font-semibold` for the title) | A message |
 | `key` / `code` | `text-xs` (`leading-relaxed` for code), no ligatures | Keys, ids, commands |
 
-**Small print has two voices.** What the product reports, and changes as you watch, is `caption`, in the mono face: a time,
-a count, "Live", "Opening your messages…" beside its spinner, a search's progress, a topic's "added 4 Dec 2026". A sentence
-that helps or explains, and stays put, is a `note`, in Inter at the same size and in `fg-muted`: "Words, or #tag. Searched here
-on your device…", "No older messages: …", "Names and keys are sealed on this device…". A note sits right under what it
-explains (6 px under a field or a card), runs the width of it, and starts at its edge; the one exception is the end of a list,
-centred under the last row. What a field is doing in its hint's place ("Saving your vault…") stays a note: it is the hint.
-Text at `text-sm` (`prose`, `sentence`) is for sentences that stand alone, not for small print.
+### Quiet text
+
+Everything that isn't content or a control's own text is quiet text, and it does one of five jobs. The job decides the look; a
+line never borrows another job's look because it sits in the same place.
+
+| Job | What it is | Look | Examples |
+| --- | --- | --- | --- |
+| Lead | The sentence under a page's heading or a sheet's title: what this place is | `prose` (`font-sans text-sm leading-relaxed`), `fg-muted`, at most 65ch | "Each topic has its own keys…", a sheet's intro |
+| Label | Names a control, a group of controls or a section | A field's or a row of chips': `label`. A card's or sheet's title strip: `caption`, lower case in English. A list's: `overline` capitals. All `fg-muted` | "Search messages", "Show", "publish key", `MESSAGES 3` |
+| Status | A fact the product reports, which can change while you look | `caption` (mono `text-xs`), `fg-muted`; words and figures, never a sentence of help | "20:14", "added 7 Dec 2026", "Live", "Opening your messages…", "3 matches in 120 messages" |
+| Hint | Help for one control | `note` (`font-sans text-xs`), `fg-quiet`, 6 px under the control, its width, from its edge | "Words, or #tag. Searched here…", a topic's mute, a name's limit, "Saving your vault…" in the hint's place |
+| Footnote | Closes a page or a list | A dashed hairline, 16 px above; a 14 px glyph in `fg-subtle`; `note` in `fg-quiet`, from the start edge | "Names and keys are sealed on this device…" (lock), "No older messages…" (history) |
+
+- **Nothing quiet is centred.** Every line starts at the edge of what it belongs to, the end of a list too.
+- **A card's title strip** is a label at its start and, optionally, its gloss at its end: a status (an email) or a few words on
+  the card ("can send, can't read"). The gloss is `caption` in `fg-quiet`, so the label leads. A sheet's strip is the same: its
+  title, lower case in English like a card's, and the close button.
+- **Lower case** in title strips follows each language: German keeps its nouns' capitals, and scripts without case have none.
+- **A status is never a lead.** A page's facts ("added 7 Dec 2026 · muted") are `caption` under the heading, as a message's
+  page has them, not the heading's sentence.
+- **A lead is always `prose`**, relaxed line height included, wherever it's placed; a page passes it to `PageHeading` rather than
+  repeating its look. Empty states, dialogs and alerts are not leads: their sentences are `sentence`, as they stand inside a frame.
+- **Footnotes, by glyph:** lock for what stays sealed, history for the end of a list, terminal for a note on using the command
+  line. A page's chrome (the web app's footer line) is not a footnote.
+- **Danger** takes a hint's place for why a field's value won't do (`danger`, read out at once); everything else that went wrong
+  is an alert. `fg-subtle` never carries text.
 
 Line height is CSS's: half the leading above the line and half below, never trimmed (the app sets `LineHeightStyle` to match).
 
@@ -257,11 +277,11 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | `AlertTone.Success` (a check in phosphor, read out politely) says something done out of sight went: a test sent |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
-| Sealed note | The vault line under the web's topics | `text/SealedNote.kt` | A lock and a note over a dashed rule, at a page’s foot: what stays sealed (a message’s page, Topics) |
+| Footnote | `app/Footnote.svelte` | `text/Footnote.kt` | A glyph and a note over a dashed rule, closing a page or a list (Quiet text): what stays sealed (a lock: a message's page, Topics), the end of the inbox's history (history). The web's vault line under its topics is a status, not a footnote |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
 | Filter select | `app/FilterSelect.svelte` | `selection/FilterChip.kt` | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look |
 | Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |
-| Field hint | The `text-xs` line under an input | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name) |
+| Field hint | `app/FieldHint.svelte` | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name) |
 | List heading | The inbox's `messages-heading` | `text/ListHeading.kt` | Muted capitals spaced wide, a count after it in phosphor; the app's day headings too |
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |

@@ -28,6 +28,7 @@ const icons = [
 	'external-link',
 	'eye',
 	'eye-off',
+	'history',
 	'inbox',
 	'loader-circle',
 	'lock',

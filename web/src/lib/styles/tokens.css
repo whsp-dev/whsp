@@ -42,6 +42,7 @@
   --bg-subtle: #060b08;
   --fg-primary: #e8f0ea;
   --fg-muted: #8ca192;
+  --fg-quiet: #74887a;
   --fg-subtle: #5c7062;
   --border-hairline: #182b1f;
   --border-strong: #274532;
@@ -86,6 +87,7 @@
   --bg-subtle: #e4ebe5;
   --fg-primary: #0a140d;
   --fg-muted: #3f5245;
+  --fg-quiet: #516557;
   --fg-subtle: #637869;
   --border-hairline: #c5d3c8;
   --border-strong: #9ab09f;
