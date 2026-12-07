@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Wczytaj starsze wiadomości</string>
     <string name="inbox_history_end">Nie ma starszych wiadomości: serwer przechowuje każdą tylko tak długo, jak wybrał nadawca.</string>
     <string name="inbox_no_topics_title">Jeszcze brak tematów.</string>
-    <string name="inbox_no_topics_body">Wiadomości przychodzą przez tematy. Dodaj temat w aplikacji webowej i podaj jego klucz publikacji temu, co wysyła powiadomienia: wysłane treści pojawią się tutaj od razu po nadejściu.</string>
+    <string name="inbox_no_topics_body">Wiadomości trafiają do tematów. Dodaj temat, a potem podaj jego klucz publikacji wszystkiemu, co wysyła powiadomienia: to, co wyśle, pojawi się tu od razu.</string>
     <string name="inbox_all_muted_title">Wszystkie tematy są wyciszone.</string>
-    <string name="inbox_all_muted_body">Wyłącz wyciszenie w aplikacji webowej, aby zobaczyć tutaj ich wiadomości.</string>
-    <string name="inbox_open_topics">Otwórz swoje tematy</string>
+    <string name="inbox_all_muted_body">Wyłącz wyciszenie jednego z tematów w Tematach, aby zobaczyć tu jego wiadomości.</string>
+    <string name="inbox_open_topics">Otwórz tematy</string>
     <string name="inbox_nothing_unread_title">Brak nieprzeczytanych.</string>
     <string name="inbox_nothing_unread_body">Wszystkie wczytane tu wiadomości zostały przeczytane.</string>
     <string name="inbox_search_empty_title">Żadna wiadomość nie pasuje do „%1$s”.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Brak wiadomości w temacie %1$s.</string>
     <string name="inbox_empty_title_priority">Brak wiadomości (priorytet %1$s lub wyższy).</string>
     <string name="inbox_empty_title_topic_priority">Brak wiadomości w temacie %1$s (priorytet %2$s lub wyższy).</string>
-    <string name="inbox_empty_body">Wyślij jedną ze strony tematu w aplikacji webowej albo z maszyny, na której CLI jest zalogowane:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "backup finished"</string>
-    <string name="inbox_empty_command_label">Kopiuj polecenie</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Otwórz temat, aby wysłać test lub dostać klucz publikacji dla tego, co ma ci wysyłać alerty.</string>
     <string name="inbox_search_running">Przeszukiwanie starszych wiadomości… przeszukano dotąd %1$s.</string>
     <string name="inbox_search_running_back_to">Przeszukiwanie starszych wiadomości… przeszukano dotąd %1$s, aż do %2$s.</string>
     <string name="inbox_search_stop">Zatrzymaj szukanie</string>

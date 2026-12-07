@@ -118,6 +118,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                     Opaque {
                         InboxRoute(
                             onSettings = { backStack.add(AppKey.Settings) },
+                            onTopics = { add -> backStack.add(AppKey.Topics(add)) },
                             onOpen = { backStack.openMessage(it, besideList) },
                             selected = if (besideList) (backStack.lastOrNull() as? AppKey.Message)?.id else null,
                         )

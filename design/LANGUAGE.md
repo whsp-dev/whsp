@@ -233,6 +233,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Cursor | `app/Cursor.svelte` | `brand/Cursor.kt`, `brand/CursorInlineContent.kt` | |
 | Button | `ui/button/button.svelte` | `button/Button.kt`, `button/IconButton.kt` (with `ButtonVariant`, `ButtonSize`, `IconButtonSize`) | Primary is the web's `default`, Secondary its `outline` |
 | Text field | `ui/input/input.svelte` with `ui/label/label.svelte` | `field/TextField.kt` | State-based (`TextFieldState`) |
+| Text area | The send form's `textarea` | `field/TextArea.kt` | The text field's well, at least 80 dp and growing, in the sans face: a test's message |
 | Password field | `app/PasswordInput.svelte` | `field/PasswordField.kt` | Foundation's `BasicSecureTextField`: compose-unstyled has none |
 | Password strength | The meter and hint in `app/PasswordInput.svelte` (with `strength`) | `field/PasswordStrengthMeter.kt` | Four segments; the rating is `app/password.ts`, ported as `ui/signup/PasswordStrength.kt` |
 | Text link | The underlined links of the app's pages (sign-in's "Other ways in") | `text/TextLink.kt` | Primary text over a thin phosphor underline |
@@ -242,10 +243,10 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Message page | None: the web shows messages only in its list (`app/MessageCard.svelte`) | `message/MessageDetail.kt` (with `PriorityLabel`, `MessageLinks`) | A message as a page, not a card: the meta line, the title as the page heading with its cursor in the priority's colour, the body as selectable prose, tags, the link and full-width actions, and where it was opened. Delete sits at the end of the back bar; beside the inbox on a wide window the page fills its pane and the bar has no back arrow |
 | Message row | `app/MessageCard.svelte`, in the list | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread. Selected (its message open beside the list): the elevated surface in a strong frame |
 | Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
-| Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5) |
+| Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5). Selected (its topic open beside the list): the elevated surface in a strong frame, as the message row's |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
 | Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
-| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
+| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | `AlertTone.Success` (a check in phosphor, read out politely) says something done out of sight went: a test sent |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
 | Sealed note | The vault line under the web's topics | `text/SealedNote.kt` | A lock and a caption over a dashed rule, at a page's foot: what stays sealed (a message's page, Topics) |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
@@ -259,10 +260,12 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Back bar | None | `navigation/BackBar.kt` | A ghost back arrow above a screen opened from another; the web has the browser's |
 | Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
+| Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | Five segments, min to max, in the theme toggle's look and a field's width; the web keeps its select |
 | Dialog | `ui/alert-dialog/` | `overlay/Dialog.kt`, `overlay/DialogPanelContent.kt` | |
 | Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
 | Busy | `app/Busy.svelte` | `feedback/Busy.kt`, `feedback/Spinner.kt` | |
 | Copy button | `app/CopyButton.svelte` | `code/CopyButton.kt` | |
+| Share button | None | `code/ShareButton.kt`, through `platform/ShareText.kt` | Attached after the copy button in a key field or code block (`shareLabel`): the system's share sheet with the text, anchored to the button on an iPad. The web has none |
 | Key field | `app/KeyField.svelte` | `code/KeyField.kt` | |
 | Code block | `site/CodeBlock.svelte` | `code/CodeBlock.kt` | |
 | Section | `site/Section.svelte` | None | The landing page's band; no app twin |

@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Carregar mensagens mais antigas</string>
     <string name="inbox_history_end">Sem mensagens mais antigas: o servidor mantém cada uma apenas pelo tempo escolhido pelo remetente.</string>
     <string name="inbox_no_topics_title">Nenhum tópico ainda.</string>
-    <string name="inbox_no_topics_body">As mensagens chegam em tópicos. Adicione um no aplicativo web e dê sua chave de publicação a quem envia alertas: o que for enviado aparece aqui assim que chegar.</string>
+    <string name="inbox_no_topics_body">As mensagens chegam em tópicos. Adicione um e dê a chave de publicação dele a quem envia alertas: o que for enviado aparece aqui assim que chegar.</string>
     <string name="inbox_all_muted_title">Todos os tópicos estão silenciados.</string>
-    <string name="inbox_all_muted_body">Reative um no aplicativo web para ver as mensagens dele aqui.</string>
-    <string name="inbox_open_topics">Abrir seus tópicos</string>
+    <string name="inbox_all_muted_body">Reative um tópico em Tópicos para ver as mensagens dele aqui.</string>
+    <string name="inbox_open_topics">Abrir tópicos</string>
     <string name="inbox_nothing_unread_title">Nenhuma não lida.</string>
     <string name="inbox_nothing_unread_body">Todas as mensagens carregadas aqui já foram lidas.</string>
     <string name="inbox_search_empty_title">Nenhuma mensagem corresponde a “%1$s”.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Nenhuma mensagem em %1$s.</string>
     <string name="inbox_empty_title_priority">Nenhuma mensagem com prioridade %1$s ou maior.</string>
     <string name="inbox_empty_title_topic_priority">Nenhuma mensagem em %1$s com prioridade %2$s ou maior.</string>
-    <string name="inbox_empty_body">Envie uma pelo tópico no aplicativo web ou de uma máquina em que a CLI esteja conectada à conta:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "backup concluído"</string>
-    <string name="inbox_empty_command_label">Copiar o comando</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Abra um tópico para enviar um teste ou obter a chave de publicação de quem deve te alertar.</string>
     <string name="inbox_search_running">Buscando em mensagens mais antigas… %1$s até agora.</string>
     <string name="inbox_search_running_back_to">Buscando em mensagens mais antigas… %1$s até agora, voltando até %2$s.</string>
     <string name="inbox_search_stop">Parar busca</string>

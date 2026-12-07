@@ -55,7 +55,7 @@ private fun row(message: OpenedMessage) = InboxRow.Opened(message, names.getValu
 
 internal val inboxList =
     InboxUiState(topics = topics, rows = listOf(deploy, backup, disk, digest).map(::row), count = 4, loaded = true, live = LiveState.Live)
-internal val inboxEmpty = InboxUiState(topics = topics, loaded = true, live = LiveState.Live, empty = InboxEmpty.NoMessages, exampleTopic = "backups")
+internal val inboxEmpty = InboxUiState(topics = topics, loaded = true, live = LiveState.Live, empty = InboxEmpty.NoMessages)
 internal val inboxNoTopics = InboxUiState(loaded = true, empty = InboxEmpty.NoTopics)
 internal val inboxSearch =
     InboxUiState(
@@ -87,7 +87,7 @@ internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null
     onMarkRead = {},
     onStopSearch = {},
     onResumeSearch = {},
-    onOpenTopics = {},
+    onTopics = {},
     notificationAsk = notificationAsk,
     selected = selected,
 )

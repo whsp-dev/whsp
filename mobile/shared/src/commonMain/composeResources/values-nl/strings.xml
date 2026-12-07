@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Oudere berichten laden</string>
     <string name="inbox_history_end">Geen oudere berichten: de server bewaart elk bericht alleen zo lang als de afzender koos.</string>
     <string name="inbox_no_topics_title">Nog geen topics.</string>
-    <string name="inbox_no_topics_body">Berichten komen binnen op topics. Voeg er een toe in de webapp en geef de publicatiesleutel aan wat meldingen verstuurt: wat het verstuurt verschijnt hier zodra het binnenkomt.</string>
+    <string name="inbox_no_topics_body">Berichten komen binnen op topics. Voeg er een toe en geef de publicatiesleutel aan wat meldingen verstuurt: wat het verstuurt verschijnt hier zodra het binnenkomt.</string>
     <string name="inbox_all_muted_title">Alle topics zijn gedempt.</string>
-    <string name="inbox_all_muted_body">Hef in de webapp het dempen van een topic op om de berichten hier te zien.</string>
-    <string name="inbox_open_topics">Je topics openen</string>
+    <string name="inbox_all_muted_body">Zet het dempen van een topic uit bij Topics om de berichten hier te zien.</string>
+    <string name="inbox_open_topics">Topics openen</string>
     <string name="inbox_nothing_unread_title">Niets ongelezen.</string>
     <string name="inbox_nothing_unread_body">Alle hier geladen berichten zijn gelezen.</string>
     <string name="inbox_search_empty_title">Geen berichten voor “%1$s”.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Geen berichten in %1$s.</string>
     <string name="inbox_empty_title_priority">Geen berichten met prioriteit %1$s of hoger.</string>
     <string name="inbox_empty_title_topic_priority">Geen berichten in %1$s met prioriteit %2$s of hoger.</string>
-    <string name="inbox_empty_body">Verstuur er een vanaf het topic in de webapp, of vanaf een machine waarop de CLI is ingelogd:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "back-up voltooid"</string>
-    <string name="inbox_empty_command_label">Commando kopiëren</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Open een topic om een test te verzenden of om de publicatiesleutel te halen voor wat je moet waarschuwen.</string>
     <string name="inbox_search_running">Oudere berichten doorzoeken… tot nu toe %1$s doorzocht.</string>
     <string name="inbox_search_running_back_to">Oudere berichten doorzoeken… tot nu toe %1$s doorzocht, terug tot %2$s.</string>
     <string name="inbox_search_stop">Zoeken stoppen</string>

@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Charger les messages plus anciens</string>
     <string name="inbox_history_end">Aucun message plus ancien : le serveur ne conserve chacun qu’aussi longtemps que son expéditeur l’a choisi.</string>
     <string name="inbox_no_topics_title">Aucun sujet pour l’instant.</string>
-    <string name="inbox_no_topics_body">Les messages arrivent sur des sujets. Ajoutez-en un dans l’application web et donnez sa clé de publication à ce qui envoie des alertes : ce qu’il envoie apparaît ici dès son arrivée.</string>
+    <string name="inbox_no_topics_body">Les messages arrivent dans des sujets. Ajoutez-en un, puis donnez sa clé de publication à ce qui envoie des alertes : ce qu’il envoie apparaît ici dès son arrivée.</string>
     <string name="inbox_all_muted_title">Tous les sujets sont en sourdine.</string>
-    <string name="inbox_all_muted_body">Retirez-en un de la sourdine dans l’application web pour voir ses messages ici.</string>
-    <string name="inbox_open_topics">Ouvrir vos sujets</string>
+    <string name="inbox_all_muted_body">Réactivez le son d’un sujet dans Sujets pour voir ses messages ici.</string>
+    <string name="inbox_open_topics">Ouvrir les sujets</string>
     <string name="inbox_nothing_unread_title">Aucun message non lu.</string>
     <string name="inbox_nothing_unread_body">Tous les messages chargés ici ont été lus.</string>
     <string name="inbox_search_empty_title">Aucun message ne correspond à « %1$s ».</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Aucun message dans %1$s.</string>
     <string name="inbox_empty_title_priority">Aucun message de priorité %1$s ou supérieure.</string>
     <string name="inbox_empty_title_topic_priority">Aucun message dans %1$s de priorité %2$s ou supérieure.</string>
-    <string name="inbox_empty_body">Envoyez-en un depuis son sujet dans l’application web, ou depuis une machine où la CLI est connectée :</string>
-    <string name="inbox_empty_command">whsp pub %1$s "Sauvegarde terminée"</string>
-    <string name="inbox_empty_command_label">Copier la commande</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Ouvrez un sujet pour envoyer un test, ou pour obtenir la clé de publication de ce qui doit vous alerter.</string>
     <string name="inbox_search_running">Recherche dans les messages plus anciens… %1$s parcourus jusqu’ici.</string>
     <string name="inbox_search_running_back_to">Recherche dans les messages plus anciens… %1$s parcourus jusqu’ici, jusqu’au %2$s.</string>
     <string name="inbox_search_stop">Arrêter la recherche</string>

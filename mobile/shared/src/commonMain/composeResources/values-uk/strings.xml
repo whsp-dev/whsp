@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Завантажити старіші повідомлення</string>
     <string name="inbox_history_end">Старіших повідомлень немає: сервер зберігає кожне лише стільки, скільки обрав відправник.</string>
     <string name="inbox_no_topics_title">Тем поки немає.</string>
-    <string name="inbox_no_topics_body">Повідомлення надходять у теми. Додайте тему у вебзастосунку та передайте її ключ публікації всьому, що надсилає сповіщення: надіслане з’являтиметься тут одразу по надходженні.</string>
+    <string name="inbox_no_topics_body">Повідомлення надходять у теми. Додайте тему й передайте її ключ публікації всьому, що надсилає сповіщення: усе надіслане з’явиться тут одразу.</string>
     <string name="inbox_all_muted_title">Усі теми заглушені.</string>
-    <string name="inbox_all_muted_body">Зніміть заглушення з однієї у вебзастосунку, щоб бачити її повідомлення тут.</string>
-    <string name="inbox_open_topics">Відкрити ваші теми</string>
+    <string name="inbox_all_muted_body">Зніміть заглушення з однієї з тем у розділі «Теми», щоб бачити її повідомлення тут.</string>
+    <string name="inbox_open_topics">Відкрити теми</string>
     <string name="inbox_nothing_unread_title">Немає непрочитаних.</string>
     <string name="inbox_nothing_unread_body">Усі завантажені сюди повідомлення вже прочитано.</string>
     <string name="inbox_search_empty_title">Немає повідомлень за запитом «%1$s».</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Немає повідомлень у %1$s.</string>
     <string name="inbox_empty_title_priority">Немає повідомлень із пріоритетом %1$s або вище.</string>
     <string name="inbox_empty_title_topic_priority">Немає повідомлень у %1$s із пріоритетом %2$s або вище.</string>
-    <string name="inbox_empty_body">Надішліть одне з її теми у вебзастосунку або з машини, де виконано вхід через CLI:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "резервне копіювання завершено"</string>
-    <string name="inbox_empty_command_label">Скопіювати команду</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Відкрийте тему, щоб надіслати тест або отримати ключ публікації для того, що має вас сповіщати.</string>
     <string name="inbox_search_running">Пошук у старіших повідомленнях… наразі перевірено %1$s.</string>
     <string name="inbox_search_running_back_to">Пошук у старіших повідомленнях… наразі перевірено %1$s, аж до %2$s.</string>
     <string name="inbox_search_stop">Зупинити пошук</string>

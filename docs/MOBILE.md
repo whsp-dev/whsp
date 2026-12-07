@@ -13,16 +13,19 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 - **Home is the message list**, live over the account WebSocket while the app is open and woken by **Firebase Cloud Messaging
   (FCM) from day one** while it isn't.
 - **Filters:** by topic, by priority (high and urgent only), unread only, by tag, and text search over the decrypted messages.
-- **A send screen**, like the web app's: pick a topic, title, body, priority and lifetime; sealed on the phone.
-- **Topics:** list, add, rename, mute, delete; each topic's publish key with a `whsp pub` snippet to copy.
+- **Send a test** from a topic: title, message and priority in a sheet, sealed on the phone and kept for the server's default
+  lifetime. No separate send screen: the topic's sheet does it with one screen less (the web keeps the full form).
+- **Topics:** list, add, rename, mute, delete; each topic's publish key and a `whsp pub` line, to copy or share. Never the secret
+  key or the topic id.
 - **Settings** is a list of ordinary setting rows: **Server** (showing `whsp.dev`), notifications (system permission,
   per-priority channels), the theme, lock, sign out, delete account, and About. The Server row looks like every other setting, a label with its value and a
   chevron; opening it says that choosing your own server is coming soon, rather than the row being greyed out.
 - **About**: the app's name, version and build ID, then the licences, scrollable underneath (whsp's own, PolyForm Strict 1.0.0
   with two additional permissions, then every third-party library's, the fonts and the icons), each opening its full text in the
   app, offline. Nothing else.
-- **Empty states teach.** With no messages yet, home says where messages come from: the web app (`whsp.dev/app`), this app's send
-  screen, and the CLI, with a copyable `whsp pub "backup finished"` and a **Send a test message** button.
+- **Empty states teach.** With no messages yet, home says where messages come from and opens Topics: **Add topic** with none,
+  **Open topics** when they're all muted or quiet, where a topic's screen has its publish key, its `whsp pub` line and **Send a
+  test message**.
 - **The website's design language**, as closely as Compose allows: the same tokens, type, borders and components (phase L).
 - **Both themes, free, from v1.** Settings has the web's three-way theme choice (`ThemeToggle`): System, Light and Dark, System
   by default and followed live as the system changes; the pick is kept on the phone. Every screen is pinned in both themes by
@@ -224,12 +227,15 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   messages newest first, grouped by day, in a lazy list that opens a page as it comes near and lets far-off pages' plaintext go
   (decision 10). A row opens the message on its own (`ui/message`, marking it read: the read flag stays on the phone), as a
   page headed by its title, its text selectable to copy; swiped, it's deleted or marked read, both also accessibility actions. Empty states teach: no topics, all muted, nothing unread, no match, and
-  an empty list with its `whsp pub` line. Topics are made in the web app until the send and topics screens (A5), so the empty
-  states open it. No pull to refresh: the socket replays everything missed each time the app comes back. Nothing shows half-made:
+  an empty list (A5 points them at Topics). No pull to refresh: the socket replays everything missed each time the app comes back. Nothing shows half-made:
   a filter's rows replace the old ones in one step once the first of them are open, a live message joins once it's open, and only
   past 250 ms does the list say it's opening (dimming the old rows, or a spinner when there are none).
-- **A5** Send and topics: the send screen, topics with add, rename, mute (which also updates S2's `muted_topic_ids`), delete and the
-  publish-key snippet.
+- **A5** is done: topics in the app (`ui/topics`, `ui/topic`, `data/Topics.kt`), reached from a **Topics** button in the inbox's
+  top bar. Add makes the keys on the phone and saves the vault (`client`'s `editVault`, retried on `vault_conflict`); rename,
+  mute (which also updates S2's `muted_topic_ids`) and delete (asked first) save it the same way, and a vault a newer whsp saved
+  shows read-only. A topic's screen gives its publish key and `whsp pub` line to copy or share (`platform/ShareText.kt`) and sends
+  a test from a sheet (`PriorityPicker`). On a tablet Topics and a topic share the screen, as the inbox and a message do. The
+  inbox's empty states open Topics instead of the web app.
 - **A6** is done: push (decision 2) through FCM. The build reads Firebase's settings from the project's `google-services.json`
   outside the repository (README), so the app builds without it, with no wake-ups. The app registers with FCM only once someone signs in
   (auto-init is off), by Firebase installation id (registration tokens are deprecated), and `data/PushRegistrar.kt` registers the device (S2) after signing in, on each new installation id, when the vault's

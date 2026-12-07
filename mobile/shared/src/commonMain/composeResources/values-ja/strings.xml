@@ -180,9 +180,9 @@
     <string name="inbox_load_older">過去のメッセージを読み込む</string>
     <string name="inbox_history_end">これより古いメッセージはありません。サーバーは各メッセージを送信者が指定した期間のみ保持します。</string>
     <string name="inbox_no_topics_title">トピックがまだありません。</string>
-    <string name="inbox_no_topics_body">メッセージはトピックに届きます。ウェブアプリでトピックを追加して、通知を送る側へ送信キーを渡すと、送信された内容が到着次第ここに表示されます。</string>
+    <string name="inbox_no_topics_body">メッセージはトピックに届きます。トピックを追加して、通知を送る側へその送信キーを渡すと、送信された内容が到着次第ここに表示されます。</string>
     <string name="inbox_all_muted_title">すべてのトピックがミュート中です。</string>
-    <string name="inbox_all_muted_body">ウェブアプリでいずれかのミュートを解除すると、ここにメッセージが表示されます。</string>
+    <string name="inbox_all_muted_body">トピックでいずれかのミュートを解除すると、ここにメッセージが表示されます。</string>
     <string name="inbox_open_topics">トピックを開く</string>
     <string name="inbox_nothing_unread_title">未読はありません。</string>
     <string name="inbox_nothing_unread_body">ここに読み込まれているすべてのメッセージは既読です。</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">%1$s にメッセージはありません。</string>
     <string name="inbox_empty_title_priority">優先度が「%1$s」以上のメッセージはありません。</string>
     <string name="inbox_empty_title_topic_priority">%1$s に優先度が「%2$s」以上のメッセージはありません。</string>
-    <string name="inbox_empty_body">ウェブアプリのトピックから送信するか、CLI でサインイン済みのマシンから送信してください:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "バックアップ完了"</string>
-    <string name="inbox_empty_command_label">コマンドをコピー</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">トピックを開いてテストを送信するか、通知を送る側に渡す送信キーを取得してください。</string>
     <string name="inbox_search_running">過去のメッセージを検索しています… これまでに %1$s を検索しました。</string>
     <string name="inbox_search_running_back_to">過去のメッセージを検索しています… %2$s まで、これまでに %1$s を検索しました。</string>
     <string name="inbox_search_stop">検索を停止</string>

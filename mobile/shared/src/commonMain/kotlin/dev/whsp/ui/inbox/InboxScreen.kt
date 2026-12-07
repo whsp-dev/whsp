@@ -78,6 +78,7 @@ import dev.whsp.ui.resources.inbox_opening_messages
 import dev.whsp.ui.resources.inbox_search_hint
 import dev.whsp.ui.resources.inbox_search_label
 import dev.whsp.ui.resources.inbox_title
+import dev.whsp.ui.resources.topics_title
 import dev.whsp.ui.theme.WhspTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.jetbrains.compose.resources.stringResource
@@ -105,7 +106,7 @@ fun InboxScreen(
     onMarkRead: (String) -> Unit,
     onStopSearch: () -> Unit,
     onResumeSearch: () -> Unit,
-    onOpenTopics: () -> Unit,
+    onTopics: (add: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     notificationAsk: NotificationAsk? = null,
     onTurnOnNotifications: () -> Unit = {},
@@ -143,6 +144,12 @@ fun InboxScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Logo()
                     Spacer(Modifier.weight(1f))
+                    Button(
+                        stringResource(Res.string.topics_title),
+                        onClick = { onTopics(false) },
+                        variant = ButtonVariant.Ghost,
+                        size = ButtonSize.Sm,
+                    )
                     IconButton(Lucide.Settings, label = stringResource(Res.string.home_settings), onClick = onSettings)
                 }
             }
@@ -152,10 +159,10 @@ fun InboxScreen(
                 item(key = NOTIFICATIONS_REFUSED) { FormAlert(refused.text(), tone = AlertTone.Warning) }
             }
             when (uiState.empty) {
-                InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onOpenTopics) }
+                InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onTopics) }
                 else -> messages(
                     uiState, animate, search, nowMs, selected,
-                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onOpenTopics,
+                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onTopics,
                 )
             }
         }
@@ -176,7 +183,7 @@ private fun LazyListScope.messages(
     onMarkRead: (String) -> Unit,
     onStopSearch: () -> Unit,
     onResumeSearch: () -> Unit,
-    onOpenTopics: () -> Unit,
+    onTopics: (add: Boolean) -> Unit,
 ) {
     item(key = SEARCH) {
         SearchField(
@@ -207,7 +214,7 @@ private fun LazyListScope.messages(
     val waiting = uiState.opening && uiState.rows.isEmpty()
     when {
         waiting -> item(key = OPENING) { Box(placement(animate)) { Busy(stringResource(Res.string.inbox_opening_messages)) } }
-        uiState.empty != null -> item(key = EMPTY) { Box(placement(animate)) { InboxEmptyState(uiState, onOpenTopics) } }
+        uiState.empty != null -> item(key = EMPTY) { Box(placement(animate)) { InboxEmptyState(uiState, onTopics) } }
         else -> rows(uiState.rows, uiState.opening, animate, nowMs, selected, onOpen, onDelete, onMarkRead)
     }
     if (uiState.searching) {

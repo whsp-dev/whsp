@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Cargar mensajes anteriores</string>
     <string name="inbox_history_end">No hay mensajes anteriores: el servidor conserva cada uno solo el tiempo que eligió quien lo envió.</string>
     <string name="inbox_no_topics_title">Aún no hay temas.</string>
-    <string name="inbox_no_topics_body">Los mensajes llegan a través de temas. Añade uno en la aplicación web y entrega su clave de publicación a lo que envíe alertas: lo que envíe aparecerá aquí al llegar.</string>
+    <string name="inbox_no_topics_body">Los mensajes llegan a los temas. Añade uno y entrega su clave de publicación a lo que envíe alertas: lo que envíe aparece aquí en cuanto llega.</string>
     <string name="inbox_all_muted_title">Todos los temas están silenciados.</string>
-    <string name="inbox_all_muted_body">Quita el silencio a uno en la aplicación web para ver sus mensajes aquí.</string>
-    <string name="inbox_open_topics">Abrir tus temas</string>
+    <string name="inbox_all_muted_body">Quita el silencio a uno en Temas para ver aquí sus mensajes.</string>
+    <string name="inbox_open_topics">Abrir temas</string>
     <string name="inbox_nothing_unread_title">Nada sin leer.</string>
     <string name="inbox_nothing_unread_body">Todos los mensajes cargados aquí han sido leídos.</string>
     <string name="inbox_search_empty_title">Ningún mensaje coincide con “%1$s”.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">No hay mensajes en %1$s.</string>
     <string name="inbox_empty_title_priority">No hay mensajes con prioridad %1$s o superior.</string>
     <string name="inbox_empty_title_topic_priority">No hay mensajes en %1$s con prioridad %2$s o superior.</string>
-    <string name="inbox_empty_body">Envía uno desde su tema en la aplicación web, o desde una máquina donde la CLI tenga la sesión iniciada:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "copia de seguridad terminada"</string>
-    <string name="inbox_empty_command_label">Copiar el comando</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Abre un tema para enviar una prueba u obtener la clave de publicación de lo que deba avisarte.</string>
     <string name="inbox_search_running">Buscando en mensajes anteriores… %1$s revisados hasta ahora.</string>
     <string name="inbox_search_running_back_to">Buscando en mensajes anteriores… %1$s revisados hasta ahora, hasta %2$s.</string>
     <string name="inbox_search_stop">Detener búsqueda</string>

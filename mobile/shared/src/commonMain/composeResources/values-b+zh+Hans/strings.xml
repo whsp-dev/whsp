@@ -180,10 +180,10 @@
     <string name="inbox_load_older">加载更早的消息</string>
     <string name="inbox_history_end">没有更早的消息了：服务器仅按发送者选定的时长保留每条消息。</string>
     <string name="inbox_no_topics_title">还没有主题。</string>
-    <string name="inbox_no_topics_body">消息通过主题到达。请在网页应用中添加一个主题，并将其发送密钥提供给要发送提醒的程序：它发送的内容到达后会立刻显示在这里。</string>
+    <string name="inbox_no_topics_body">消息会送达各个主题。添加一个主题，再把它的发送密钥提供给发送提醒的程序：它发送的内容会在到达时显示在这里。</string>
     <string name="inbox_all_muted_title">所有主题均已静音。</string>
-    <string name="inbox_all_muted_body">在网页应用中取消静音其中一个主题，即可在此查看其消息。</string>
-    <string name="inbox_open_topics">打开你的主题</string>
+    <string name="inbox_all_muted_body">在“主题”中取消某个主题的静音，即可在这里看到它的消息。</string>
+    <string name="inbox_open_topics">打开主题</string>
     <string name="inbox_nothing_unread_title">没有未读消息。</string>
     <string name="inbox_nothing_unread_body">这里加载的所有消息均已阅读。</string>
     <string name="inbox_search_empty_title">没有匹配“%1$s”的消息。</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">%1$s 中暂无消息。</string>
     <string name="inbox_empty_title_priority">没有 %1$s 优先级及以上的消息。</string>
     <string name="inbox_empty_title_topic_priority">%1$s 中没有 %2$s 优先级及以上的消息。</string>
-    <string name="inbox_empty_body">可通过网页应用中的主题发送一条，或从 CLI 已登录的机器发送：</string>
-    <string name="inbox_empty_command">whsp pub %1$s "备份完成"</string>
-    <string name="inbox_empty_command_label">复制命令</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">打开一个主题以发送测试，或获取发送提醒的程序所需的发送密钥。</string>
     <string name="inbox_search_running">正在搜索更早的消息… 已搜索 %1$s。</string>
     <string name="inbox_search_running_back_to">正在搜索更早的消息… 已搜索 %1$s，追溯至 %2$s。</string>
     <string name="inbox_search_stop">停止搜索</string>

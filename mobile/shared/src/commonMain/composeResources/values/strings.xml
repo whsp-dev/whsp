@@ -322,10 +322,10 @@ The nightly backup still finished.</string>
     <string name="inbox_load_older">Load older messages</string>
     <string name="inbox_history_end">No older messages: the server keeps each one only as long as its sender chose.</string>
     <string name="inbox_no_topics_title">No topics yet.</string>
-    <string name="inbox_no_topics_body">Messages arrive on topics. Add one in the web app and give its publish key to whatever sends alerts: what it sends shows up here as it arrives.</string>
+    <string name="inbox_no_topics_body">Messages arrive on topics. Add one, then give its publish key to whatever sends alerts: what it sends shows up here as it arrives.</string>
     <string name="inbox_all_muted_title">Every topic is muted.</string>
-    <string name="inbox_all_muted_body">Unmute one in the web app to see its messages here.</string>
-    <string name="inbox_open_topics">Open your topics</string>
+    <string name="inbox_all_muted_body">Unmute one in Topics to see its messages here.</string>
+    <string name="inbox_open_topics">Open topics</string>
     <string name="inbox_nothing_unread_title">Nothing unread.</string>
     <string name="inbox_nothing_unread_body">Every message loaded here has been read.</string>
     <string name="inbox_search_empty_title">No messages match “%1$s”.</string>
@@ -335,10 +335,7 @@ The nightly backup still finished.</string>
     <string name="inbox_empty_title_topic">No messages in %1$s.</string>
     <string name="inbox_empty_title_priority">No messages at %1$s priority or above.</string>
     <string name="inbox_empty_title_topic_priority">No messages in %1$s at %2$s priority or above.</string>
-    <string name="inbox_empty_body">Send one from its topic in the web app, or from a machine where the CLI is signed in:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "backup finished"</string>
-    <string name="inbox_empty_command_label">Copy the command</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Open a topic to send a test, or to get the publish key for whatever should alert you.</string>
     <string name="inbox_search_running">Searching older messages… %1$s searched so far.</string>
     <string name="inbox_search_running_back_to">Searching older messages… %1$s searched so far, back to %2$s.</string>
     <string name="inbox_search_stop">Stop searching</string>

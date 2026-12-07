@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Eski iletileri yükle</string>
     <string name="inbox_history_end">Daha eski ileti yok: sunucu her iletiyi yalnızca gönderenin seçtiği süre kadar tutar.</string>
     <string name="inbox_no_topics_title">Henüz konu yok.</string>
-    <string name="inbox_no_topics_body">İletiler konular üzerinden gelir. Web uygulamasında bir konu ekle ve yayınlama anahtarını uyarı gönderen her yere ver: gönderdikleri geldikçe burada görünür.</string>
+    <string name="inbox_no_topics_body">İletiler konulara gelir. Bir tane ekle, sonra yayınlama anahtarını uyarı gönderen her şeye ver: gönderdikleri geldikçe burada görünür.</string>
     <string name="inbox_all_muted_title">Tüm konular sessizde.</string>
-    <string name="inbox_all_muted_body">İletilerini burada görmek için web uygulamasında birini sessizden çıkar.</string>
-    <string name="inbox_open_topics">Konularını aç</string>
+    <string name="inbox_all_muted_body">İletilerini burada görmek için Konular’da birinin sesini aç.</string>
+    <string name="inbox_open_topics">Konuları aç</string>
     <string name="inbox_nothing_unread_title">Okunmamış bir şey yok.</string>
     <string name="inbox_nothing_unread_body">Buraya yüklenen tüm iletiler okundu.</string>
     <string name="inbox_search_empty_title">“%1$s” ile eşleşen ileti yok.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">%1$s konusunda ileti yok.</string>
     <string name="inbox_empty_title_priority">%1$s veya üzeri öncelikte ileti yok.</string>
     <string name="inbox_empty_title_topic_priority">%1$s konusunda %2$s veya üzeri öncelikte ileti yok.</string>
-    <string name="inbox_empty_body">Web uygulamasındaki konusundan veya CLI’de oturum açılmış bir makineden gönder:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "yedekleme tamamlandı"</string>
-    <string name="inbox_empty_command_label">Komutu kopyala</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Test göndermek ya da seni uyaracak şey için yayınlama anahtarını almak üzere bir konu aç.</string>
     <string name="inbox_search_running">Eski iletiler aranıyor… şu ana kadar %1$s arandı.</string>
     <string name="inbox_search_running_back_to">Eski iletiler aranıyor… şu ana kadar %1$s arandı, %2$s tarihine kadar.</string>
     <string name="inbox_search_stop">Aramayı durdur</string>

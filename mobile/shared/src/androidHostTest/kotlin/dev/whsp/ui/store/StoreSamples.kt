@@ -110,7 +110,7 @@ internal val storeHighAndUp =
     )
 
 internal val storeEmpty =
-    InboxUiState(topics = topics, loaded = true, live = LiveState.Live, empty = InboxEmpty.NoMessages, exampleTopic = "backups")
+    InboxUiState(topics = topics, loaded = true, live = LiveState.Live, empty = InboxEmpty.NoMessages)
 
 internal val storeMessage = MessageUiState(message = deploy.copy(read = true), topicName = "ci")
 internal val storeUrgentMessage = MessageUiState(message = disk, topicName = "nas")

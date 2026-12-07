@@ -180,9 +180,9 @@
     <string name="inbox_load_older">이전 메시지 불러오기</string>
     <string name="inbox_history_end">이전 메시지가 없어요. 서버는 발신자가 정한 기간 동안만 각 메시지를 보관해요.</string>
     <string name="inbox_no_topics_title">아직 토픽이 없어요.</string>
-    <string name="inbox_no_topics_body">메시지는 토픽으로 도착해요. 웹 앱에서 토픽을 추가하고 알림을 보내는 곳에 전송 키를 설정하면, 보내는 즉시 여기에 표시돼요.</string>
+    <string name="inbox_no_topics_body">메시지는 토픽으로 도착해요. 토픽을 추가한 뒤 알림을 보내는 곳에 전송 키를 주세요. 보낸 내용이 도착하는 대로 여기에 표시돼요.</string>
     <string name="inbox_all_muted_title">모든 토픽이 음소거되었어요.</string>
-    <string name="inbox_all_muted_body">여기서 메시지를 보려면 웹 앱에서 음소거를 해제하세요.</string>
+    <string name="inbox_all_muted_body">토픽에서 하나의 음소거를 해제하면 여기에 메시지가 표시돼요.</string>
     <string name="inbox_open_topics">토픽 열기</string>
     <string name="inbox_nothing_unread_title">읽지 않은 메시지가 없어요.</string>
     <string name="inbox_nothing_unread_body">여기에 불러온 모든 메시지를 읽었어요.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">%1$s에 메시지가 없어요.</string>
     <string name="inbox_empty_title_priority">%1$s 이상 우선순위의 메시지가 없어요.</string>
     <string name="inbox_empty_title_topic_priority">%1$s에 %2$s 이상 우선순위의 메시지가 없어요.</string>
-    <string name="inbox_empty_body">웹 앱의 해당 토픽에서 보내거나, CLI에 로그인한 머신에서 보내세요:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "백업 완료"</string>
-    <string name="inbox_empty_command_label">명령 복사</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">토픽을 열어 테스트를 보내거나, 알림을 보낼 곳에 줄 전송 키를 받아 보세요.</string>
     <string name="inbox_search_running">이전 메시지 검색 중… 지금까지 %1$s 검색했어요.</string>
     <string name="inbox_search_running_back_to">이전 메시지 검색 중… 지금까지 %1$s 검색했어요(%2$s까지).</string>
     <string name="inbox_search_stop">검색 중지</string>

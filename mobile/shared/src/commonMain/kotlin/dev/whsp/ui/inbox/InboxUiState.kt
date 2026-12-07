@@ -69,8 +69,6 @@ data class InboxUiState(
     val live: LiveState = LiveState.Connecting,
     val search: SearchProgress? = null,
     val empty: InboxEmpty? = null,
-    /** The topic the empty list's `whsp pub` example names. */
-    val exampleTopic: String? = null,
 ) {
     val searching: Boolean get() = search != null
 

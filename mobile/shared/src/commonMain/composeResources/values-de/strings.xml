@@ -180,9 +180,9 @@
     <string name="inbox_load_older">Ältere Nachrichten laden</string>
     <string name="inbox_history_end">Keine älteren Nachrichten: Der Server behält jede nur so lange, wie ihr Absender gewählt hat.</string>
     <string name="inbox_no_topics_title">Noch keine Topics.</string>
-    <string name="inbox_no_topics_body">Nachrichten treffen über Topics ein. Füge eines in der Web-App hinzu und gib seinen Sendeschlüssel an alles weiter, was Hinweise sendet: Was dort gesendet wird, erscheint hier sofort.</string>
+    <string name="inbox_no_topics_body">Nachrichten treffen über Topics ein. Füge eines hinzu und gib seinen Sendeschlüssel an alles weiter, was Hinweise sendet: Was es sendet, erscheint hier sofort.</string>
     <string name="inbox_all_muted_title">Alle Topics sind stummgeschaltet.</string>
-    <string name="inbox_all_muted_body">Hebe in der Web-App bei einem die Stummschaltung auf, um seine Nachrichten hier zu sehen.</string>
+    <string name="inbox_all_muted_body">Hebe unter Topics bei einem die Stummschaltung auf, um seine Nachrichten hier zu sehen.</string>
     <string name="inbox_open_topics">Topics öffnen</string>
     <string name="inbox_nothing_unread_title">Nichts ungelesen.</string>
     <string name="inbox_nothing_unread_body">Alle hier geladenen Nachrichten wurden gelesen.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Keine Nachrichten in %1$s.</string>
     <string name="inbox_empty_title_priority">Keine Nachrichten mit Priorität %1$s oder höher.</string>
     <string name="inbox_empty_title_topic_priority">Keine Nachrichten in %1$s mit Priorität %2$s oder höher.</string>
-    <string name="inbox_empty_body">Sende eine über ihr Topic in der Web-App oder von einem Rechner, auf dem die CLI angemeldet ist:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "Backup abgeschlossen"</string>
-    <string name="inbox_empty_command_label">Befehl kopieren</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Öffne ein Topic, um einen Test zu senden oder den Sendeschlüssel für alles zu holen, was dich benachrichtigen soll.</string>
     <string name="inbox_search_running">Ältere Nachrichten werden durchsucht… %1$s bisher durchsucht.</string>
     <string name="inbox_search_running_back_to">Ältere Nachrichten werden durchsucht… %1$s bisher durchsucht, bis %2$s.</string>
     <string name="inbox_search_stop">Suche anhalten</string>

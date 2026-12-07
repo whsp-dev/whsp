@@ -476,7 +476,6 @@ class InboxViewModel(
                 live = live,
                 search = progress,
                 empty = emptiness(rows.isEmpty(), unmuted.isEmpty(), progress),
-                exampleTopic = (filter.topic?.let(names::get) ?: unmuted.firstOrNull()?.name),
             )
     }
 

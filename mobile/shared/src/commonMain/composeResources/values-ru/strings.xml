@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Загрузить старые сообщения</string>
     <string name="inbox_history_end">Старых сообщений больше нет: сервер хранит каждое ровно столько, сколько выбрал отправитель.</string>
     <string name="inbox_no_topics_title">Тем пока нет.</string>
-    <string name="inbox_no_topics_body">Сообщения приходят в темы. Добавьте тему в веб-приложении и передайте её ключ публикации тому, что отправляет уведомления: всё отправленное появится здесь по мере поступления.</string>
+    <string name="inbox_no_topics_body">Сообщения приходят в темы. Добавьте тему и передайте её ключ публикации тому, что отправляет уведомления: всё отправленное появится здесь по мере поступления.</string>
     <string name="inbox_all_muted_title">Все темы заглушены.</string>
-    <string name="inbox_all_muted_body">Снимите заглушение с одной из тем в веб-приложении, чтобы видеть её сообщения здесь.</string>
-    <string name="inbox_open_topics">Открыть ваши темы</string>
+    <string name="inbox_all_muted_body">Снимите заглушение с одной из тем в разделе «Темы», чтобы видеть её сообщения здесь.</string>
+    <string name="inbox_open_topics">Открыть темы</string>
     <string name="inbox_nothing_unread_title">Непрочитанных нет.</string>
     <string name="inbox_nothing_unread_body">Все загруженные здесь сообщения уже прочитаны.</string>
     <string name="inbox_search_empty_title">Нет сообщений по запросу «%1$s».</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">В теме %1$s нет сообщений.</string>
     <string name="inbox_empty_title_priority">Нет сообщений с приоритетом %1$s или выше.</string>
     <string name="inbox_empty_title_topic_priority">В теме %1$s нет сообщений с приоритетом %2$s или выше.</string>
-    <string name="inbox_empty_body">Отправьте сообщение из её темы в веб-приложении или с машины, где выполнен вход через CLI:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "резервная копия готова"</string>
-    <string name="inbox_empty_command_label">Скопировать команду</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Откройте тему, чтобы отправить тест или получить ключ публикации для того, что должно вас оповещать.</string>
     <string name="inbox_search_running">Поиск в старых сообщениях… Проверено %1$s.</string>
     <string name="inbox_search_running_back_to">Поиск в старых сообщениях… Проверено %1$s, до %2$s.</string>
     <string name="inbox_search_stop">Остановить поиск</string>

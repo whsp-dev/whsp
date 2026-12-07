@@ -180,10 +180,10 @@
     <string name="inbox_load_older">Carica messaggi precedenti</string>
     <string name="inbox_history_end">Nessun messaggio precedente: il server conserva ciascun messaggio solo per la durata scelta dal mittente.</string>
     <string name="inbox_no_topics_title">Ancora nessun topic.</string>
-    <string name="inbox_no_topics_body">I messaggi arrivano sui topic. Aggiungine uno nella web app e dai la sua chiave di pubblicazione a ciò che invia gli avvisi: ciò che invia compare qui appena arriva.</string>
+    <string name="inbox_no_topics_body">I messaggi arrivano sui topic. Aggiungine uno, poi dai la sua chiave di pubblicazione a ciò che invia avvisi: ciò che invia compare qui appena arriva.</string>
     <string name="inbox_all_muted_title">Tutti i topic sono silenziati.</string>
-    <string name="inbox_all_muted_body">Riattivane uno nella web app per vedere i suoi messaggi qui.</string>
-    <string name="inbox_open_topics">Apri i tuoi topic</string>
+    <string name="inbox_all_muted_body">Riattiva l’audio di uno in Topic per vederne qui i messaggi.</string>
+    <string name="inbox_open_topics">Apri i topic</string>
     <string name="inbox_nothing_unread_title">Nulla da leggere.</string>
     <string name="inbox_nothing_unread_body">Tutti i messaggi caricati qui sono stati letti.</string>
     <string name="inbox_search_empty_title">Nessun messaggio corrisponde a “%1$s”.</string>
@@ -193,10 +193,7 @@
     <string name="inbox_empty_title_topic">Nessun messaggio in %1$s.</string>
     <string name="inbox_empty_title_priority">Nessun messaggio con priorità %1$s o superiore.</string>
     <string name="inbox_empty_title_topic_priority">Nessun messaggio in %1$s con priorità %2$s o superiore.</string>
-    <string name="inbox_empty_body">Inviane uno dal suo topic nella web app, oppure da una macchina in cui la CLI ha effettuato l’accesso:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "backup completato"</string>
-    <string name="inbox_empty_command_label">Copia il comando</string>
-    <string name="inbox_example_topic">alerts</string>
+    <string name="inbox_empty_body">Apri un topic per inviare una prova o per ottenere la chiave di pubblicazione di ciò che deve avvisarti.</string>
     <string name="inbox_search_running">Ricerca nei messaggi precedenti… %1$s cercati finora.</string>
     <string name="inbox_search_running_back_to">Ricerca nei messaggi precedenti… %1$s cercati finora, fino a %2$s.</string>
     <string name="inbox_search_stop">Ferma ricerca</string>
