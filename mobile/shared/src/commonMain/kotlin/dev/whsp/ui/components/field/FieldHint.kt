@@ -18,7 +18,7 @@ fun FieldHint(text: String, modifier: Modifier = Modifier, error: Boolean = fals
     Text(
         text,
         style = WhspTheme.type.note,
-        color = if (error) colors.danger else colors.fgMuted,
+        color = if (error) colors.danger else colors.fgQuiet,
         modifier = if (error) modifier.semantics { liveRegion = LiveRegionMode.Assertive } else modifier,
     )
 }

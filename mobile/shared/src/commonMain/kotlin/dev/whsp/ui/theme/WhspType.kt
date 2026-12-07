@@ -72,8 +72,8 @@ class WhspType internal constructor(val fonts: WhspFonts) {
     val sentence: TextStyle = style(fonts.sans, WhspTextScale.sm)
 
     /**
-     * Small print that is a sentence of help, under what it explains: a field's hint, the end of a list, the sealed note
-     * (`font-sans text-xs`). The product's own statuses and meta stay in [caption].
+     * A sentence of help in small print (`font-sans text-xs`): a hint or a footnote, in `fgQuiet` (design/LANGUAGE.md, Quiet
+     * text). The product's own statuses and meta stay in [caption].
      */
     val note: TextStyle = style(fonts.sans, WhspTextScale.xs)
 

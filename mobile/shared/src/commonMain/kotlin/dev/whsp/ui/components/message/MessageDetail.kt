@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.dashedTop
+import dev.whsp.ui.components.text.Footnote
 import dev.whsp.ui.components.text.PageHeading
-import dev.whsp.ui.components.text.SealedNote
 import dev.whsp.ui.components.text.Tag
 import dev.whsp.ui.components.text.TagTone
 import dev.whsp.ui.icons.Lucide
@@ -87,6 +87,6 @@ fun MessageDetail(
             MessageLinks(clickUrl, actions)
         }
 
-        SealedNote(stringResource(Res.string.message_opened_here))
+        Footnote(stringResource(Res.string.message_opened_here), Lucide.Lock)
     }
 }

@@ -92,7 +92,7 @@ fun TopicScreen(
         val added = formatDate(uiState.addedAtMs)
         PageHeading(
             uiState.name,
-            description = stringResource(if (uiState.muted) Res.string.topic_added_muted else Res.string.topic_added, added),
+            meta = stringResource(if (uiState.muted) Res.string.topic_added_muted else Res.string.topic_added, added),
         )
         FormAlert(uiState.error?.text())
         if (!uiState.editable) FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning)

@@ -238,7 +238,7 @@
     <string name="about_libraries_reading">Lisanslar okunuyor…</string>
     <string name="about_libraries_failed">Lisans listesi okunamadı.</string>
 
-    <string name="licence_version">Sürüm %1$s</string>
+    <string name="licence_version">sürüm %1$s</string>
     <string name="licence_notice">bildiri</string>
     <string name="licence_linked">Uygulama bu lisansın metnini taşımıyor: yayıncısı metni kendi sitesinde tutuyor.</string>
     <string name="licence_open">Lisansı oku</string>
@@ -263,7 +263,7 @@
     <string name="topics_read_only">Konuların whsp’nin daha yeni bir sürümüyle kaydedilmiş. Değiştirmek için uygulamayı güncelle.</string>
     <string name="topics_list_label">Konuların</string>
     <string name="topic_open">%1$s konusunu aç</string>
-    <string name="topic_new">Yeni konu</string>
+    <string name="topic_new">yeni konu</string>
     <string name="topic_rename_title">%1$s konusunu yeniden adlandır</string>
     <string name="topic_name_label">Ad</string>
     <string name="topic_name_placeholder">bir ad, örneğin nas-backups</string>

@@ -241,7 +241,7 @@
     <string name="about_libraries_reading">Lettura delle licenze…</string>
     <string name="about_libraries_failed">Impossibile leggere l’elenco delle licenze.</string>
 
-    <string name="licence_version">Versione %1$s</string>
+    <string name="licence_version">versione %1$s</string>
     <string name="licence_notice">avviso</string>
     <string name="licence_linked">L’app non include il testo di questa licenza: chi la pubblica la mantiene sul proprio sito.</string>
     <string name="licence_open">Leggi la licenza</string>
@@ -266,8 +266,8 @@
     <string name="topics_read_only">I tuoi topic sono stati salvati da una versione più recente di whsp. Aggiorna l’app per modificarli.</string>
     <string name="topics_list_label">I tuoi topic</string>
     <string name="topic_open">Apri %1$s</string>
-    <string name="topic_new">Nuovo topic</string>
-    <string name="topic_rename_title">Rinomina %1$s</string>
+    <string name="topic_new">nuovo topic</string>
+    <string name="topic_rename_title">rinomina %1$s</string>
     <string name="topic_name_label">Nome</string>
     <string name="topic_name_placeholder">un nome, come nas-backups</string>
     <string name="topic_name_help">Fino a %1$s caratteri. Solo i tuoi dispositivi possono leggerlo.</string>
@@ -299,7 +299,7 @@
     <string name="topic_delete_keep">Conservalo</string>
     <string name="topic_gone">Questo topic è stato eliminato su un altro dispositivo.</string>
     <string name="topic_none_open">Scegli un topic per vedere la sua chiave di pubblicazione.</string>
-    <string name="send_title">Invia una prova a %1$s</string>
+    <string name="send_title">invia una prova a %1$s</string>
     <string name="send_intro">Sigillato su questo telefono, come farebbe whsp pub. Il server vede la priorità, mai il titolo né il messaggio.</string>
     <string name="send_title_label">Titolo (opzionale)</string>
     <string name="send_body_label">Messaggio</string>

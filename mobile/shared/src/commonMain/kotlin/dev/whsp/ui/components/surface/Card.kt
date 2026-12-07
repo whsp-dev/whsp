@@ -65,7 +65,7 @@ fun Card(
                 modifier = if (meta != null) Modifier.padding(end = spacing.three) else Modifier,
             )
             if (meta != null) {
-                Text(meta, style = WhspTheme.type.caption, color = colors.fgMuted)
+                Text(meta, style = WhspTheme.type.caption, color = colors.fgQuiet)
             }
         }
         Column(Modifier.fillMaxWidth().then(if (padded) Modifier.padding(spacing.four) else Modifier), content = content)

@@ -34,7 +34,7 @@ fun LicenceScreen(uiState: LicenceUiState, onBack: () -> Unit, onLink: (String) 
         BackBar(onBack)
         val library = uiState.library
         if (library != null) {
-            PageHeading(library.name, description = library.version.takeIf { it.isNotEmpty() }?.let { stringResource(Res.string.licence_version, it) })
+            PageHeading(library.name, meta = library.version.takeIf { it.isNotEmpty() }?.let { stringResource(Res.string.licence_version, it) })
         }
         val texts = uiState.texts
         when {

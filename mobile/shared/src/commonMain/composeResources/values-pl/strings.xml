@@ -244,7 +244,7 @@
     <string name="about_libraries_reading">Odczytywanie licencji…</string>
     <string name="about_libraries_failed">Nie udało się odczytać listy licencji.</string>
 
-    <string name="licence_version">Wersja %1$s</string>
+    <string name="licence_version">wersja %1$s</string>
     <string name="licence_notice">nota</string>
     <string name="licence_linked">Aplikacja nie zawiera tekstu tej licencji: jej wydawca udostępnia go na swojej stronie.</string>
     <string name="licence_open">Przeczytaj licencję</string>
@@ -269,8 +269,8 @@
     <string name="topics_read_only">Twoje tematy zapisała nowsza wersja whsp. Zaktualizuj aplikację, aby je zmienić.</string>
     <string name="topics_list_label">Twoje tematy</string>
     <string name="topic_open">Otwórz %1$s</string>
-    <string name="topic_new">Nowy temat</string>
-    <string name="topic_rename_title">Zmień nazwę %1$s</string>
+    <string name="topic_new">nowy temat</string>
+    <string name="topic_rename_title">zmień nazwę %1$s</string>
     <string name="topic_name_label">Nazwa</string>
     <string name="topic_name_placeholder">nazwa, np. nas-backups</string>
     <string name="topic_name_help">Do %1$s znaków. Tylko twoje urządzenia mogą ją odczytać.</string>
@@ -302,7 +302,7 @@
     <string name="topic_delete_keep">Zachowaj</string>
     <string name="topic_gone">Ten temat usunięto na innym urządzeniu.</string>
     <string name="topic_none_open">Wybierz temat, aby zobaczyć jego klucz publikacji.</string>
-    <string name="send_title">Wyślij test do %1$s</string>
+    <string name="send_title">wyślij test do %1$s</string>
     <string name="send_intro">Zapieczętowane na tym telefonie, tak jak zrobiłby to whsp pub. Serwer widzi priorytet, nigdy tytułu ani wiadomości.</string>
     <string name="send_title_label">Tytuł (opcjonalnie)</string>
     <string name="send_body_label">Wiadomość</string>

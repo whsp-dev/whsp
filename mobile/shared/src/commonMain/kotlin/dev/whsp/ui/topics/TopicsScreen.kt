@@ -19,8 +19,8 @@ import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.EmptyState
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.navigation.BackBar
+import dev.whsp.ui.components.text.Footnote
 import dev.whsp.ui.components.text.PageHeading
-import dev.whsp.ui.components.text.SealedNote
 import dev.whsp.ui.components.topic.TopicRow
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
@@ -85,7 +85,7 @@ fun TopicsScreen(
                 }
             }
         }
-        SealedNote(stringResource(Res.string.topics_sealed))
+        Footnote(stringResource(Res.string.topics_sealed), Lucide.Lock)
     }
     TopicNameSheet(
         visible = uiState.adding,

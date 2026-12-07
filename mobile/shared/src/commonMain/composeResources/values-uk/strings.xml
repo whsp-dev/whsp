@@ -244,7 +244,7 @@
     <string name="about_libraries_reading">Читання ліцензій…</string>
     <string name="about_libraries_failed">Не вдалося прочитати список ліцензій.</string>
 
-    <string name="licence_version">Версія %1$s</string>
+    <string name="licence_version">версія %1$s</string>
     <string name="licence_notice">примітка</string>
     <string name="licence_linked">Застосунок не містить тексту цієї ліцензії: її видавець розміщує його на своєму сайті.</string>
     <string name="licence_open">Читати ліцензію</string>
@@ -269,8 +269,8 @@
     <string name="topics_read_only">Ваші теми зберегла новіша версія whsp. Оновіть застосунок, щоб їх змінити.</string>
     <string name="topics_list_label">Ваші теми</string>
     <string name="topic_open">Відкрити %1$s</string>
-    <string name="topic_new">Нова тема</string>
-    <string name="topic_rename_title">Перейменувати %1$s</string>
+    <string name="topic_new">нова тема</string>
+    <string name="topic_rename_title">перейменувати %1$s</string>
     <string name="topic_name_label">Назва</string>
     <string name="topic_name_placeholder">назва, наприклад nas-backups</string>
     <string name="topic_name_help">До %1$s символів. Прочитати її можуть лише ваші пристрої.</string>
@@ -302,7 +302,7 @@
     <string name="topic_delete_keep">Залишити</string>
     <string name="topic_gone">Цю тему видалено на іншому пристрої.</string>
     <string name="topic_none_open">Виберіть тему, щоб побачити її ключ публікації.</string>
-    <string name="send_title">Надіслати тест у %1$s</string>
+    <string name="send_title">надіслати тест у %1$s</string>
     <string name="send_intro">Запечатується на цьому телефоні, як це зробив би whsp pub. Сервер бачить пріоритет, але не заголовок і не повідомлення.</string>
     <string name="send_title_label">Заголовок (необов’язково)</string>
     <string name="send_body_label">Повідомлення</string>

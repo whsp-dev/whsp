@@ -238,7 +238,7 @@
     <string name="about_libraries_reading">Licenties lezen…</string>
     <string name="about_libraries_failed">De lijst met licenties kon niet worden gelezen.</string>
 
-    <string name="licence_version">Versie %1$s</string>
+    <string name="licence_version">versie %1$s</string>
     <string name="licence_notice">kennisgeving</string>
     <string name="licence_linked">De app bevat de tekst van deze licentie niet: de uitgever bewaart die op zijn eigen site.</string>
     <string name="licence_open">Licentie lezen</string>
@@ -263,7 +263,7 @@
     <string name="topics_read_only">Je topics zijn opgeslagen door een nieuwere versie van whsp. Werk de app bij om ze te wijzigen.</string>
     <string name="topics_list_label">Je topics</string>
     <string name="topic_open">%1$s openen</string>
-    <string name="topic_new">Nieuw topic</string>
+    <string name="topic_new">nieuw topic</string>
     <string name="topic_rename_title">%1$s hernoemen</string>
     <string name="topic_name_label">Naam</string>
     <string name="topic_name_placeholder">een naam, zoals nas-backups</string>
@@ -296,7 +296,7 @@
     <string name="topic_delete_keep">Behouden</string>
     <string name="topic_gone">Dit topic is op een ander apparaat verwijderd.</string>
     <string name="topic_none_open">Kies een topic om de publicatiesleutel te zien.</string>
-    <string name="send_title">Test naar %1$s verzenden</string>
+    <string name="send_title">test naar %1$s verzenden</string>
     <string name="send_intro">Op deze telefoon verzegeld, zoals whsp pub dat doet. De server ziet de prioriteit, nooit de titel of het bericht.</string>
     <string name="send_title_label">Titel (optioneel)</string>
     <string name="send_body_label">Bericht</string>

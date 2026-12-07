@@ -7,27 +7,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.dashedTop
-import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.theme.WhspTheme
 
-private val LockIcon = 14.dp
+private val Glyph = 14.dp
 
 /**
- * The line at the foot of a page that says what stays sealed and where it was opened ([text]): a small lock, a note, over a
- * dashed rule (a message's page, the topics list).
+ * The line that closes a page or a list (design/LANGUAGE.md, Quiet text): a 14 dp [icon] in the subtle ink and a note in the quiet
+ * one, over a dashed rule. What stays sealed (a lock: a message's page, the topics list), the end of the inbox's history.
  */
 @Composable
-fun SealedNote(text: String, modifier: Modifier = Modifier) {
+fun Footnote(text: String, icon: ImageVector, modifier: Modifier = Modifier) {
     val colors = WhspTheme.colors
     Row(
         modifier.fillMaxWidth().dashedTop(colors.border).padding(top = WhspTheme.spacing.four),
         horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
     ) {
-        Icon(Lucide.Lock, contentDescription = null, tint = colors.fgSubtle, modifier = Modifier.padding(top = 1.dp).size(LockIcon))
-        Text(text, style = WhspTheme.type.note, color = colors.fgMuted)
+        Icon(icon, contentDescription = null, tint = colors.fgSubtle, modifier = Modifier.padding(top = 1.dp).size(Glyph))
+        Text(text, style = WhspTheme.type.note, color = colors.fgQuiet)
     }
 }

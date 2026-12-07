@@ -361,8 +361,8 @@ The nightly backup still finished.</string>
     <string name="topics_read_only">Your topics were saved by a newer whsp. Update the app to change them.</string>
     <string name="topics_list_label">Your topics</string>
     <string name="topic_open">Open %1$s</string>
-    <string name="topic_new">New topic</string>
-    <string name="topic_rename_title">Rename %1$s</string>
+    <string name="topic_new">new topic</string>
+    <string name="topic_rename_title">rename %1$s</string>
     <string name="topic_name_label">Name</string>
     <string name="topic_name_placeholder">a name, like nas-backups</string>
     <string name="topic_name_help">Up to %1$s characters. Only your devices can read it.</string>
@@ -398,7 +398,7 @@ The nightly backup still finished.</string>
     <string name="topic_none_open">Pick a topic to see its publish key.</string>
 
     <!-- Send a test (docs/MOBILE.md, A5): a sheet on the topic's screen, and the priority it goes at. -->
-    <string name="send_title">Send a test to %1$s</string>
+    <string name="send_title">send a test to %1$s</string>
     <string name="send_intro">Sealed on this phone, as whsp pub would. The server sees the priority, never the title or the message.</string>
     <string name="send_title_label">Title (optional)</string>
     <string name="send_body_label">Message</string>
@@ -444,7 +444,7 @@ The nightly backup still finished.</string>
 
     <!-- One library's licence, opened from About. -->
     <!-- Under the library's name: Version 1.13.0. -->
-    <string name="licence_version">Version %1$s</string>
+    <string name="licence_version">version %1$s</string>
     <!-- The card of a library's own notice beside its licence's text. -->
     <string name="licence_notice">notice</string>
     <string name="licence_linked">The app doesn’t carry the text of this licence: its publisher keeps it on their site.</string>

@@ -20,7 +20,7 @@ private val Prose = 600.dp
 
 /**
  * A screen's heading with a blinking block cursor after it (`PageHeading.svelte`), [step] above it for a screen in parts, and
- * [description] under it in Inter. The cursor stays with the last word, so it never wraps onto a line of its own; it's phosphor
+ * [meta] under it (the page's facts, a status in mono, as "added 7 Dec 2026") and [description], its lead, in Inter. The cursor stays with the last word, so it never wraps onto a line of its own; it's phosphor
  * unless [cursorColor] says otherwise. There's one cursor on screen: a heading beside the one that has it leaves it out ([cursor]).
  */
 @Composable
@@ -28,6 +28,7 @@ fun PageHeading(
     title: String,
     modifier: Modifier = Modifier,
     step: String? = null,
+    meta: String? = null,
     description: String? = null,
     cursorColor: Color = WhspTheme.colors.accent,
     cursor: Boolean = true,
@@ -48,6 +49,7 @@ fun PageHeading(
                 this.text = AnnotatedString(title)
             },
         )
+        if (meta != null) Text(meta, style = type.caption, color = colors.fgMuted)
         if (description != null) {
             Text(description, style = type.prose, color = colors.fgMuted, modifier = Modifier.widthIn(max = Prose))
         }
