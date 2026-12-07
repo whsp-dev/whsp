@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">아직 토픽이 없어요.</string>
     <string name="inbox_no_topics_body">메시지는 토픽으로 도착해요. 토픽을 추가한 뒤 알림을 보내는 곳에 전송 키를 주세요. 보낸 내용이 도착하는 대로 여기에 표시돼요.</string>
     <string name="inbox_all_muted_title">모든 토픽이 음소거되었어요.</string>
-    <string name="inbox_all_muted_body">토픽에서 하나의 음소거를 해제하면 여기에 메시지가 표시돼요.</string>
+    <string name="inbox_all_muted_body">위에서 하나를 선택해 메시지를 읽거나, 토픽에서 음소거를 해제하세요.</string>
+    <string name="inbox_filter_muted_chip">%1$s, 음소거됨</string>
+    <string name="inbox_unmute">음소거 해제</string>
+    <string name="inbox_muted_note">음소거됨: 알림이 오지 않고, 메시지는 선택했을 때만 보여요.</string>
     <string name="inbox_open_topics">토픽 열기</string>
     <string name="inbox_nothing_unread_title">읽지 않은 메시지가 없어요.</string>
     <string name="inbox_nothing_unread_body">여기에 불러온 모든 메시지를 읽었어요.</string>
@@ -285,7 +288,7 @@
     <string name="topic_send_test">테스트 메시지 보내기</string>
     <string name="topic_actions_label">관리</string>
     <string name="topic_mute">음소거</string>
-    <string name="topic_mute_help">음소거됨: 알림이 오지 않고, 이 토픽의 메시지는 모든 기기의 받은 메시지에서 사라져요.</string>
+    <string name="topic_mute_help">음소거됨: 어떤 기기에도 알림이 오지 않고, 메시지는 받은 메시지에서 선택했을 때만 보여요.</string>
     <string name="topic_rename">이름 바꾸기</string>
     <string name="topic_delete">토픽 삭제</string>
     <string name="topic_delete_title">“%1$s” 토픽을 삭제할까요?</string>

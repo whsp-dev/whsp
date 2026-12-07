@@ -12,6 +12,7 @@ import dev.whsp.data.OpenedMessage
 import dev.whsp.data.PAGE_SIZE
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
+import dev.whsp.data.Topics
 import dev.whsp.data.WakeUps
 import dev.whsp.data.matchesSearch
 import dev.whsp.data.openMessage
@@ -38,7 +39,7 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * The inbox (docs/MOBILE.md, A4): every unmuted topic's messages, newest first, a page at a time (decision 10). The newest page
+ * The inbox (docs/MOBILE.md, A4): every unmuted topic's messages, or the picked topic's, muted or not, newest first, a page at a time (decision 10). The newest page
  * opens first and older ones as the reader scrolls near the end; messages far off screen let their plaintext go and are opened
  * again from the cache when the reader comes back. A live message is opened alone, never the rest of the list. The search runs
  * here over opened messages, then on through older pages a page at a time until it's done or stopped, keeping only its matches.
@@ -52,6 +53,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class InboxViewModel(
     private val source: InboxSource,
     private val session: Session,
+    private val topicStore: Topics,
     private val opening: CoroutineDispatcher = Dispatchers.Default,
     private val wakeUps: WakeUps = WakeUps(),
 ) : ViewModel() {
@@ -77,6 +79,8 @@ class InboxViewModel(
     private var loadingOlder = false
     private var olderError: UiMessage? = null
     private var deleteError: UiMessage? = null
+    private var unmuting = false
+    private var unmuteError: UiMessage? = null
     private var live = LiveState.Connecting
     private var connectedOnce = false
     private var window = 0..PAGE_SIZE
@@ -166,6 +170,29 @@ class InboxViewModel(
         }
     }
 
+    /** Unmutes the picked topic: it stays picked, its note goes and its chip moves up among the others. */
+    fun onUnmute() {
+        val topic = chosen.topic ?: return
+        unmuting = true
+        unmuteError = null
+        publish()
+        viewModelScope.launch {
+            try {
+                topicStore.setMuted(topic, false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                // Refused or unreachable: the topic stays muted, and the reason shows under the note.
+                unmuteError = errorMessage(e, Doing.Vault)
+            } finally {
+                unmuting = false
+                publish()
+            }
+        }
+    }
+
     fun onMarkRead(id: String) {
         viewModelScope.launch { source.markRead(listOf(id)) }
     }
@@ -185,6 +212,7 @@ class InboxViewModel(
 
     private fun setFilter(next: InboxFilter) {
         if (next == chosen) return
+        if (next.topic != chosen.topic) unmuteError = null
         chosen = next
         // Unread only is this phone's own: the loaded list has what it needs. The server's filters need a page of their own.
         switchList(fetch = !ready || next.cache != filter.cache)
@@ -375,9 +403,9 @@ class InboxViewModel(
 
     private fun onVault(topics: List<VaultTopic>) {
         vault = topics
-        // A filter on a topic since muted or removed shows everything again.
+        // A filter on a topic since removed shows everything again. A muted one stays picked: muting leaves it out of All only.
         val topic = chosen.topic
-        if (topic != null && topics.none { it.topicId == topic && !it.muted }) {
+        if (topic != null && topics.none { it.topicId == topic }) {
             setFilter(chosen.copy(topic = null))
         } else {
             afterChange()
@@ -462,7 +490,8 @@ class InboxViewModel(
             }
         mutableState.value =
             mutableState.value.copy(
-                topics = unmuted.map { InboxTopic(it.topicId, it.name) },
+                // The unmuted topics, then the muted ones, each in the vault's order.
+                topics = (unmuted + vault.filter { it.muted }).map { InboxTopic(it.topicId, it.name, it.muted) },
                 filter = chosen,
                 rows = rows,
                 list = lists,
@@ -473,6 +502,8 @@ class InboxViewModel(
                 loadingOlder = loadingOlder,
                 olderError = olderError,
                 deleteError = deleteError,
+                unmuting = unmuting,
+                unmuteError = unmuteError,
                 live = live,
                 search = progress,
                 empty = emptiness(rows.isEmpty(), unmuted.isEmpty(), progress),
@@ -481,7 +512,7 @@ class InboxViewModel(
 
     private fun emptiness(noRows: Boolean, allMuted: Boolean, progress: SearchProgress?): InboxEmpty? = when {
         vault.isEmpty() -> InboxEmpty.NoTopics
-        allMuted -> InboxEmpty.AllMuted
+        allMuted && chosen.topic == null -> InboxEmpty.AllMuted
         !noRows -> null
         progress != null -> if (progress.state == SearchState.Running) null else InboxEmpty.NoMatches
         !ready || more || loadingOlder -> null
@@ -490,8 +521,8 @@ class InboxViewModel(
     }
 
     /**
-     * The messages of [list] the list shows for [shown]: of an unmuted topic the vault has, that open, not still arriving or being
-     * deleted, unread if asked.
+     * The messages of [list] the list shows for [shown]: of an unmuted topic the vault has, or of the topic picked even if it's
+     * muted, that open, not still arriving or being deleted, unread if asked.
      */
     private fun visible(list: List<CachedMessage> = entries, shown: InboxFilter = filter): List<CachedMessage> {
         val followed = vault.filter { !it.muted || it.topicId == shown.topic }.map { it.topicId }.toSet()

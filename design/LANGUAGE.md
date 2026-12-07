@@ -221,9 +221,9 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Inside | 12 either side, 8 above and below (`px-3 py-2`); the icon 8 from the text (`gap-2`) |
 | Text | Inter `text-sm` (14/20) in `fgPrimary`: a sentence, never a label |
 | Icon | 16, the 1.5 px stroke, in the tone, nudged 2 down to sit on the first line. By tone: a circled `!` for danger and warning, a check for accent. A caller may name what it's about instead: info for a fact (a vault saved by a newer whsp), a bell or an eye for the notification offers |
-| Tones | **Danger**: a refusal, the form's own (`role="alert"`, read out at once). **Warning**: something to watch or fix elsewhere. **Accent** (phosphor): something worth turning on (read out politely). Something done is never an alert: see Done, under Busy |
+| Tones | **Danger**: a refusal, the form's own (`role="alert"`, read out at once). **Warning**: something to watch or fix elsewhere. **Accent** (phosphor): something worth turning on (read out politely). **Muted**: a choice the reader made that changes what they see (the inbox showing a muted topic): the muted look, a dashed `hairline-strong` line, no fill, a bell-off and the text in `fgMuted`, never read out (it follows their own pick). Something done is never an alert: see Done, under Busy |
 | Dashed | A passing state (the connection coming back): a dashed line of the tone, no fill, no icon, the text in `fgMuted`. The web's inbox only: the app shows its connection in the status line |
-| Action | A button at the end of the line, wrapping under the sentence when there's no room (Retry now, Turn on). The web's inbox only, so far |
+| Action | A button at the end of the line, wrapping under the sentence when there's no room (the sentence's basis is 240): Retry now, Turn on, Unmute. On the app, so far only the muted note's Unmute |
 
 A form's refusal sits under the form, after its button, with the field's border in danger: never a toast, never inside the field.
 
@@ -296,12 +296,12 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5). Selected (its topic open beside the list): the elevated surface in a strong frame, as the message row's |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
-| Notice | `app/Notice.svelte` (`tone` danger, warning or accent, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` and an `icon` | The inbox's banners: a refused connection, reconnecting, a topic gone. Alerts, the rules (States) |
+| Notice | `app/Notice.svelte` (`tone` danger, warning, accent or muted, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone`, an `icon` and an `action` | The inbox's banners: a refused connection, reconnecting, a topic gone, a muted topic picked (with Unmute). Alerts, the rules (States) |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
 | Footnote | `app/Footnote.svelte` | `text/Footnote.kt` | A glyph and a note over a dashed rule, closing a page or a list (Quiet text): what stays sealed (a lock: a message's page, Topics), the end of the inbox's history (history). The web's vault line under its topics is a status, not a footnote |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
-| Filter select | `app/FilterSelect.svelte` | `selection/FilterChip.kt` | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look |
+| Filter select | `app/FilterSelect.svelte` (options in groups, an `icon` before the closed value) | `selection/FilterChip.kt` (`muted`, a `description`) | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look. A muted topic comes last: on the web under a Muted group with a bell-off before it once picked (a native list can't be dashed), on the app a dashed `hairline-strong` chip with a 13 bell-off |
 | Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |
 | Field hint | `app/FieldHint.svelte` | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name) |
 | List heading | The inbox's `messages-heading` | `text/ListHeading.kt` | Muted capitals spaced wide, a count after it in phosphor; the app's day headings too |

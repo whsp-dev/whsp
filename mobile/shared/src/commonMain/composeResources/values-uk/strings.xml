@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Тем поки немає.</string>
     <string name="inbox_no_topics_body">Повідомлення надходять у теми. Додайте тему й передайте її ключ публікації всьому, що надсилає сповіщення: усе надіслане з’явиться тут одразу.</string>
     <string name="inbox_all_muted_title">Усі теми заглушені.</string>
-    <string name="inbox_all_muted_body">Зніміть заглушення з однієї з тем у розділі «Теми», щоб бачити її повідомлення тут.</string>
+    <string name="inbox_all_muted_body">Виберіть одну вище, щоб читати її повідомлення, або зніміть заглушення з однієї з тем у розділі «Теми».</string>
+    <string name="inbox_filter_muted_chip">%1$s, заглушена</string>
+    <string name="inbox_unmute">Зняти заглушення</string>
+    <string name="inbox_muted_note">Заглушена: без сповіщень, а її повідомлення видно, лише коли ви її виберете.</string>
     <string name="inbox_open_topics">Відкрити теми</string>
     <string name="inbox_nothing_unread_title">Немає непрочитаних.</string>
     <string name="inbox_nothing_unread_body">Усі завантажені сюди повідомлення вже прочитано.</string>
@@ -294,7 +297,7 @@
     <string name="topic_send_test">Надіслати тестове повідомлення</string>
     <string name="topic_actions_label">керування</string>
     <string name="topic_mute">Заглушити</string>
-    <string name="topic_mute_help">Заглушена: без сповіщень, а її повідомлення зникають із вхідних на всіх пристроях.</string>
+    <string name="topic_mute_help">Заглушена: без сповіщень на всіх пристроях, а її повідомлення видно у вхідних, лише коли ви її виберете.</string>
     <string name="topic_rename">Перейменувати</string>
     <string name="topic_delete">Видалити тему</string>
     <string name="topic_delete_title">Видалити «%1$s»?</string>

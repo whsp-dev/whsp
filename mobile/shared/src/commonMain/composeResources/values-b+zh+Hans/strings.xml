@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">还没有主题。</string>
     <string name="inbox_no_topics_body">消息会送达各个主题。添加一个主题，再把它的发送密钥提供给发送提醒的程序：它发送的内容会在到达时显示在这里。</string>
     <string name="inbox_all_muted_title">所有主题均已静音。</string>
-    <string name="inbox_all_muted_body">在“主题”中取消某个主题的静音，即可在这里看到它的消息。</string>
+    <string name="inbox_all_muted_body">在上方选择一个主题即可阅读其消息，或在“主题”中取消某个主题的静音。</string>
+    <string name="inbox_filter_muted_chip">%1$s，已静音</string>
+    <string name="inbox_unmute">取消静音</string>
+    <string name="inbox_muted_note">已静音：不再通知，其消息仅在你选择它时显示。</string>
     <string name="inbox_open_topics">打开主题</string>
     <string name="inbox_nothing_unread_title">没有未读消息。</string>
     <string name="inbox_nothing_unread_body">这里加载的所有消息均已阅读。</string>
@@ -285,7 +288,7 @@
     <string name="topic_send_test">发送测试消息</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">静音</string>
-    <string name="topic_mute_help">已静音：不再通知，其消息会在所有设备上从收件箱中移除。</string>
+    <string name="topic_mute_help">已静音：所有设备都不再通知，其消息仅在你于收件箱中选择它时显示。</string>
     <string name="topic_rename">重命名</string>
     <string name="topic_delete">删除主题</string>
     <string name="topic_delete_title">删除“%1$s”？</string>

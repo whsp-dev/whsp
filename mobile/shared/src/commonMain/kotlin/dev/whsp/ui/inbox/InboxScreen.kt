@@ -70,15 +70,18 @@ import dev.whsp.ui.resources.home_settings
 import dev.whsp.ui.resources.inbox_day_today
 import dev.whsp.ui.resources.inbox_day_yesterday
 import dev.whsp.ui.resources.inbox_filter_high
+import dev.whsp.ui.resources.inbox_filter_muted_chip
 import dev.whsp.ui.resources.inbox_filter_unread
 import dev.whsp.ui.resources.inbox_filters_label
 import dev.whsp.ui.resources.inbox_history_end
 import dev.whsp.ui.resources.inbox_list_heading
 import dev.whsp.ui.resources.inbox_load_older
+import dev.whsp.ui.resources.inbox_muted_note
 import dev.whsp.ui.resources.inbox_opening_messages
 import dev.whsp.ui.resources.inbox_search_hint
 import dev.whsp.ui.resources.inbox_search_label
 import dev.whsp.ui.resources.inbox_title
+import dev.whsp.ui.resources.inbox_unmute
 import dev.whsp.ui.resources.topics_title
 import dev.whsp.ui.theme.WhspTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -109,6 +112,7 @@ fun InboxScreen(
     onResumeSearch: () -> Unit,
     onTopics: (add: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onUnmute: () -> Unit = {},
     notificationAsk: NotificationAsk? = null,
     onTurnOnNotifications: () -> Unit = {},
     onNotNow: () -> Unit = {},
@@ -160,10 +164,10 @@ fun InboxScreen(
                 item(key = NOTIFICATIONS_REFUSED) { FormAlert(refused.text(), tone = AlertTone.Warning) }
             }
             when (uiState.empty) {
-                InboxEmpty.NoTopics, InboxEmpty.AllMuted -> item(key = EMPTY) { InboxEmptyState(uiState, onTopics) }
+                InboxEmpty.NoTopics -> item(key = EMPTY) { InboxEmptyState(uiState, onTopics) }
                 else -> messages(
                     uiState, animate, search, nowMs, selected,
-                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onTopics,
+                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onTopics, onUnmute,
                 )
             }
         }
@@ -185,6 +189,7 @@ private fun LazyListScope.messages(
     onStopSearch: () -> Unit,
     onResumeSearch: () -> Unit,
     onTopics: (add: Boolean) -> Unit,
+    onUnmute: () -> Unit,
 ) {
     item(key = SEARCH) {
         SearchField(
@@ -209,6 +214,21 @@ private fun LazyListScope.messages(
             )
             LiveStatus(uiState.live)
         }
+    }
+    if (uiState.topicMuted) {
+        item(key = MUTED_NOTE) {
+            FormAlert(stringResource(Res.string.inbox_muted_note), tone = AlertTone.Muted) {
+                Button(
+                    stringResource(Res.string.inbox_unmute),
+                    onClick = onUnmute,
+                    variant = ButtonVariant.Secondary,
+                    size = ButtonSize.Sm,
+                    icon = Lucide.Bell,
+                    busy = uiState.unmuting,
+                )
+            }
+        }
+        uiState.unmuteError?.let { error -> item(key = UNMUTE_ERROR) { FormAlert(error.text()) } }
     }
     uiState.deleteError?.let { error -> item(key = DELETE_ERROR) { FormAlert(error.text()) } }
     // Rows already on screen stay while the next filter's open; only a list with none yet says it's opening.
@@ -292,7 +312,10 @@ private fun dayLabel(day: Long, ms: Long, nowMs: Long): String {
     }
 }
 
-/** The filters, in a row that scrolls sideways: unread, high and up, then each unmuted topic (picked again, it's let go). */
+/**
+ * The filters, in a row that scrolls sideways: unread, high and up, then each unmuted topic and after them each muted one, dashed
+ * with a bell-off (picked again, a topic is let go).
+ */
 @Composable
 private fun Filters(uiState: InboxUiState, onFilter: (InboxFilter) -> Unit) {
     val filter = uiState.filter
@@ -305,7 +328,13 @@ private fun Filters(uiState: InboxUiState, onFilter: (InboxFilter) -> Unit) {
         FilterChip(stringResource(Res.string.inbox_filter_unread), filter.unreadOnly, { onFilter(filter.copy(unreadOnly = it)) })
         FilterChip(stringResource(Res.string.inbox_filter_high), filter.highOnly, { onFilter(filter.copy(highOnly = it)) })
         uiState.topics.forEach { topic ->
-            FilterChip(topic.name, filter.topic == topic.id, { onFilter(filter.copy(topic = if (it) topic.id else null)) })
+            FilterChip(
+                topic.name,
+                filter.topic == topic.id,
+                { onFilter(filter.copy(topic = if (it) topic.id else null)) },
+                muted = topic.muted,
+                description = if (topic.muted) stringResource(Res.string.inbox_filter_muted_chip, topic.name) else null,
+            )
         }
     }
 }
@@ -337,6 +366,8 @@ private const val SEARCH = "search"
 private const val FILTERS = "filters"
 private const val COUNT = "count"
 private const val DELETE_ERROR = "delete-error"
+private const val MUTED_NOTE = "muted-note"
+private const val UNMUTE_ERROR = "unmute-error"
 private const val OPENING = "opening"
 private const val EMPTY = "empty"
 private const val FOOTER = "footer"

@@ -19,6 +19,7 @@ import dev.whsp.ui.components.text.ListHeading
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.inbox_day_today
 import dev.whsp.ui.resources.inbox_filter_high
+import dev.whsp.ui.resources.inbox_filter_muted_chip
 import dev.whsp.ui.resources.inbox_filter_unread
 import dev.whsp.ui.resources.inbox_list_heading
 import dev.whsp.ui.resources.inbox_search_hint
@@ -39,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun InboxParts() {
     var unread by remember { mutableStateOf(true) }
     var high by remember { mutableStateOf(false) }
+    var mutedPicked by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
         Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
             LiveStatus(LiveState.Live)
@@ -49,6 +51,10 @@ internal fun InboxParts() {
             FilterChip(stringResource(Res.string.inbox_filter_unread), unread, { unread = it })
             FilterChip(stringResource(Res.string.inbox_filter_high), high, { high = it })
             FilterChip(stringResource(Res.string.sample_message_backups), selected = false, onSelectedChange = {})
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+            val nas = stringResource(Res.string.sample_message_nas)
+            FilterChip(nas, mutedPicked, { mutedPicked = it }, muted = true, description = stringResource(Res.string.inbox_filter_muted_chip, nas))
         }
         SearchField(
             rememberTextFieldState(),

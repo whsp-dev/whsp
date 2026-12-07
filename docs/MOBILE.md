@@ -223,7 +223,8 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   2 added the expiry and the offset, leaving messages cached before it with no expiry (the server removes them in time, and
   dropping them would lose their read flags).
 - **A4** is done: home is the inbox (`ui/inbox`): the live dot, the search (words and `#tags`, on the phone over opened messages,
-  then on through older pages with its progress and Stop), filter chips (unread, high and up, each unmuted topic), and the
+  then on through older pages with its progress and Stop), filter chips (unread, high and up, each topic, the muted ones last, dashed with a bell-off: picked, a muted topic's messages
+  show under a note with **Unmute**), and the
   messages newest first, grouped by day, in a lazy list that opens a page as it comes near and lets far-off pages' plaintext go
   (decision 10). A row opens the message on its own (`ui/message`, marking it read: the read flag stays on the phone), as a
   page headed by its title, its text selectable to copy; swiped, it's deleted or marked read, both also accessibility actions. Empty states teach: no topics, all muted, nothing unread, no match, and

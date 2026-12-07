@@ -7,6 +7,7 @@ import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.WhspCrypto
 import dev.whsp.data.CacheFilter
 import dev.whsp.data.FakeSession
+import dev.whsp.data.FakeTopics
 import dev.whsp.data.InboxEvent
 import dev.whsp.data.LiveStatus
 import dev.whsp.data.WakeUps
@@ -38,6 +39,7 @@ class InboxViewModelTest {
     val main = MainDispatcherRule()
 
     private val inbox = FakeInbox()
+    private val topics = FakeTopics()
     private lateinit var backups: TopicKeyPair
     private lateinit var ci: TopicKeyPair
 
@@ -47,10 +49,12 @@ class InboxViewModelTest {
         body()
     }
 
-    private fun TestScope.model(muted: Set<String> = emptySet()): InboxViewModel {
-        val session = FakeSession(FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci"), muted))
-        return InboxViewModel(inbox, session, UnconfinedTestDispatcher(testScheduler)).also { runCurrent() }
-    }
+    private fun TestScope.model(muted: Set<String> = emptySet(), session: FakeSession = sessionWith(muted)): InboxViewModel =
+        InboxViewModel(inbox, session, topics, UnconfinedTestDispatcher(testScheduler)).also {
+            runCurrent()
+        }
+
+    private fun sessionWith(muted: Set<String>) = FakeSession(FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci"), muted))
 
     /** Opening runs only when [scheduler] is told to, so a test can hold it while time passes. */
     private class Held(val scheduler: TestCoroutineScheduler = TestCoroutineScheduler()) {
@@ -60,7 +64,7 @@ class InboxViewModelTest {
     /** A model whose opening is held: its first page is opened, then each later opening waits for [Held.scheduler]. */
     private fun TestScope.heldModel(held: Held): InboxViewModel {
         val session = FakeSession(FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci")))
-        return InboxViewModel(inbox, session, held.dispatcher).also { opened(held) }
+        return InboxViewModel(inbox, session, topics, held.dispatcher).also { opened(held) }
     }
 
     private fun TestScope.opened(held: Held) {
@@ -111,7 +115,7 @@ class InboxViewModelTest {
         val many = FakeInbox(pageSize = 200)
         repeat(170) { many.add(backups, NotificationPayload(body = "m$it")) }
         val session = FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups")))
-        val model = InboxViewModel(many, session, UnconfinedTestDispatcher(testScheduler))
+        val model = InboxViewModel(many, session, topics, UnconfinedTestDispatcher(testScheduler))
         runCurrent()
         model.onVisible(165, 169)
         runCurrent()
@@ -158,7 +162,78 @@ class InboxViewModelTest {
         inbox.add(ci, NotificationPayload(body = "two"))
         val model = model(muted = setOf(ci.topicId))
         assertEquals(listOf("one"), model.bodies())
-        assertEquals(listOf("backups"), model.uiState.value.topics.map { it.name })
+        assertEquals(listOf("backups" to false, "ci" to true), model.uiState.value.topics.map { it.name to it.muted })
+        assertFalse(model.uiState.value.topicMuted)
+    }
+
+    @Test
+    fun `a muted topic comes after the others and picked shows its messages`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        inbox.add(ci, NotificationPayload(body = "two"))
+        val model = model(session = FakeSession(FakeInbox.unlocked(listOf(ci, backups), listOf("ci", "backups"), setOf(ci.topicId))))
+        assertEquals(listOf("backups", "ci"), model.uiState.value.topics.map { it.name })
+        model.onFilter(InboxFilter(topic = ci.topicId))
+        runCurrent()
+        assertEquals(listOf("two"), model.bodies())
+        assertTrue(model.uiState.value.topicMuted)
+        assertNull(model.uiState.value.empty)
+    }
+
+    @Test
+    fun `every topic muted shows all muted until one is picked`() = test {
+        inbox.add(ci, NotificationPayload(body = "two"))
+        val model = model(muted = setOf(backups.topicId, ci.topicId))
+        assertEquals(InboxEmpty.AllMuted, model.uiState.value.empty)
+        model.onFilter(InboxFilter(topic = ci.topicId))
+        runCurrent()
+        assertEquals(listOf("two"), model.bodies())
+        assertNull(model.uiState.value.empty)
+    }
+
+    @Test
+    fun `muting the picked topic keeps it picked and removing it lets go`() = test {
+        inbox.add(backups, NotificationPayload(body = "one"))
+        inbox.add(ci, NotificationPayload(body = "two"))
+        val session = sessionWith(emptySet())
+        val model = model(session = session)
+        model.onFilter(InboxFilter(topic = ci.topicId))
+        runCurrent()
+        session.state.value = FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci"), setOf(ci.topicId))
+        runCurrent()
+        assertEquals(ci.topicId, model.uiState.value.filter.topic)
+        assertTrue(model.uiState.value.topicMuted)
+        assertEquals(listOf("two"), model.bodies())
+        session.state.value = FakeInbox.unlocked(listOf(backups), listOf("backups"))
+        runCurrent()
+        assertNull(model.uiState.value.filter.topic)
+        assertEquals(listOf("one"), model.bodies())
+    }
+
+    @Test
+    fun `unmute from the inbox unmutes the picked topic and keeps it picked`() = test {
+        topics.vault.value = topics.vault.value?.copy(topics = listOf(FakeTopics.topic(ci.topicId, "ci", muted = true)))
+        inbox.add(ci, NotificationPayload(body = "two"))
+        val model = model(muted = setOf(ci.topicId))
+        model.onFilter(InboxFilter(topic = ci.topicId))
+        runCurrent()
+        model.onUnmute()
+        runCurrent()
+        assertEquals(false, topics.vault.value?.topics?.single()?.muted)
+        assertNull(model.uiState.value.unmuteError)
+        assertEquals(ci.topicId, model.uiState.value.filter.topic)
+    }
+
+    @Test
+    fun `an unmute refused says why and leaves the topic muted`() = test {
+        topics.fails = ServerRefusal(409, ErrorCode.VAULT_CONFLICT, "conflict")
+        val model = model(muted = setOf(ci.topicId))
+        model.onFilter(InboxFilter(topic = ci.topicId))
+        runCurrent()
+        model.onUnmute()
+        runCurrent()
+        assertNotNull(model.uiState.value.unmuteError)
+        assertFalse(model.uiState.value.unmuting)
+        assertTrue(model.uiState.value.topicMuted)
     }
 
     @Test
@@ -211,7 +286,7 @@ class InboxViewModelTest {
 
     @Test
     fun `an empty vault teaches where messages come from`() = test {
-        val model = InboxViewModel(inbox, FakeSession(FakeSession.unlocked("alice@example.com")), UnconfinedTestDispatcher(testScheduler))
+        val model = InboxViewModel(inbox, FakeSession(FakeSession.unlocked("alice@example.com")), topics, UnconfinedTestDispatcher(testScheduler))
         runCurrent()
         assertEquals(InboxEmpty.NoTopics, model.uiState.value.empty)
     }
@@ -245,7 +320,7 @@ class InboxViewModelTest {
     fun `the message that reveals a topic made elsewhere opens once the vault names it`() = test {
         inbox.add(backups, NotificationPayload(body = "one"))
         val session = FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups")))
-        val model = InboxViewModel(inbox, session, UnconfinedTestDispatcher(testScheduler)).also { runCurrent() }
+        val model = InboxViewModel(inbox, session, topics, UnconfinedTestDispatcher(testScheduler)).also { runCurrent() }
         inbox.arrive(ci, NotificationPayload(body = "two"))
         runCurrent()
         assertEquals(listOf("one"), model.bodies())
@@ -305,7 +380,7 @@ class InboxViewModelTest {
     fun `the first page says it's opening only after the delay`() = test {
         inbox.add(backups, NotificationPayload(body = "one"))
         val held = Held()
-        val model = InboxViewModel(inbox, FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups"))), held.dispatcher)
+        val model = InboxViewModel(inbox, FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups"))), topics, held.dispatcher)
         advanceTimeBy(200)
         runCurrent()
         assertFalse(model.uiState.value.opening)
@@ -336,7 +411,7 @@ class InboxViewModelTest {
     fun `the inbox says why the server won't wake this phone only when it's the device cap`() = test {
         val wakeUps = WakeUps()
         val session = FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups")))
-        val model = InboxViewModel(inbox, session, UnconfinedTestDispatcher(testScheduler), wakeUps).also { runCurrent() }
+        val model = InboxViewModel(inbox, session, topics, UnconfinedTestDispatcher(testScheduler), wakeUps).also { runCurrent() }
         assertNull(model.uiState.value.notificationsRefused)
         wakeUps.refused(ServerRefusal(403, ErrorCode.DEVICE_LIMIT, "too many devices", limit = 3))
         assertEquals(UiMessage(Res.string.error_device_limit, listOf("3")), model.uiState.value.notificationsRefused)

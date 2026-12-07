@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">トピックがまだありません。</string>
     <string name="inbox_no_topics_body">メッセージはトピックに届きます。トピックを追加して、通知を送る側へその送信キーを渡すと、送信された内容が到着次第ここに表示されます。</string>
     <string name="inbox_all_muted_title">すべてのトピックがミュート中です。</string>
-    <string name="inbox_all_muted_body">トピックでいずれかのミュートを解除すると、ここにメッセージが表示されます。</string>
+    <string name="inbox_all_muted_body">上でいずれかを選択するとメッセージを読めます。トピックでミュートを解除することもできます。</string>
+    <string name="inbox_filter_muted_chip">%1$s、ミュート中</string>
+    <string name="inbox_unmute">ミュート解除</string>
+    <string name="inbox_muted_note">ミュート中: 通知は届かず、メッセージは選択したときだけ表示されます。</string>
     <string name="inbox_open_topics">トピックを開く</string>
     <string name="inbox_nothing_unread_title">未読はありません。</string>
     <string name="inbox_nothing_unread_body">ここに読み込まれているすべてのメッセージは既読です。</string>
@@ -285,7 +288,7 @@
     <string name="topic_send_test">テストメッセージを送信</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">ミュート</string>
-    <string name="topic_mute_help">ミュート中: 通知は届かず、このトピックのメッセージはすべてのデバイスで受信トレイから消えます。</string>
+    <string name="topic_mute_help">ミュート中: どのデバイスにも通知は届かず、メッセージは受信トレイで選択したときだけ表示されます。</string>
     <string name="topic_rename">名前を変更</string>
     <string name="topic_delete">トピックを削除</string>
     <string name="topic_delete_title">「%1$s」を削除しますか？</string>

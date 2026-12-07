@@ -59,6 +59,7 @@ fun InboxRoute(
         onResumeSearch = viewModel::onResumeSearch,
         onTopics = onTopics,
         modifier = modifier,
+        onUnmute = viewModel::onUnmute,
         selected = selected,
         notificationAsk = notifications.ask,
         onTurnOnNotifications = notifications::turnOn,

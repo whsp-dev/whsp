@@ -9,6 +9,7 @@ import dev.whsp.data.OpenedMessage
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.components.feedback.LiveState
 import dev.whsp.ui.inbox.InboxEmpty
+import dev.whsp.ui.inbox.InboxFilter
 import dev.whsp.ui.inbox.InboxRow
 import dev.whsp.ui.inbox.InboxScreen
 import dev.whsp.ui.inbox.InboxTopic
@@ -49,13 +50,32 @@ private val backup =
     opened(3, "t1", NOW - 2 * HOUR - HOUR / 3, NotificationPayload("Backup finished", "nas-01: 412 GB in 38 min.\nNext run at 02:00."), read = false)
 private val disk = opened(2, "t2", NOW - 13 * HOUR, NotificationPayload(body = "Disk /dev/sda1 is 97% full", priority = 5), read = true)
 private val digest = opened(1, "t1", NOW - 74 * HOUR, NotificationPayload(body = "Weekly digest is ready", priority = 2), read = true)
-private val names = mapOf("t1" to "backups", "t2" to "nas", "t3" to "ci")
+private val weekly =
+    opened(
+        5,
+        "t4",
+        NOW - 26 * HOUR,
+        NotificationPayload("This week", "14 alerts, 2 failed backups, 1 certificate to renew by Friday.", priority = 2),
+        read = false,
+    )
+private val names = mapOf("t1" to "backups", "t2" to "nas", "t3" to "ci", "t4" to "digest")
 
 private fun row(message: OpenedMessage) = InboxRow.Opened(message, names.getValue(message.topicId))
 
 internal val inboxList =
     InboxUiState(topics = topics, rows = listOf(deploy, backup, disk, digest).map(::row), count = 4, loaded = true, live = LiveState.Live)
 internal val inboxEmpty = InboxUiState(topics = topics, loaded = true, live = LiveState.Live, empty = InboxEmpty.NoMessages)
+internal val inboxMuted =
+    InboxUiState(
+        topics = topics + InboxTopic("t4", "digest", muted = true),
+        filter = InboxFilter(topic = "t4"),
+        rows = listOf(row(weekly)),
+        count = 1,
+        loaded = true,
+        live = LiveState.Live,
+    )
+internal val inboxAllMuted =
+    InboxUiState(topics = topics.map { it.copy(muted = true) }, loaded = true, live = LiveState.Live, empty = InboxEmpty.AllMuted)
 internal val inboxNoTopics = InboxUiState(loaded = true, empty = InboxEmpty.NoTopics)
 internal val inboxSearch =
     InboxUiState(

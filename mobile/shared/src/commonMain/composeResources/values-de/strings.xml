@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Noch keine Topics.</string>
     <string name="inbox_no_topics_body">Nachrichten treffen über Topics ein. Füge eines hinzu und gib seinen Sendeschlüssel an alles weiter, was Hinweise sendet: Was es sendet, erscheint hier sofort.</string>
     <string name="inbox_all_muted_title">Alle Topics sind stummgeschaltet.</string>
-    <string name="inbox_all_muted_body">Hebe unter Topics bei einem die Stummschaltung auf, um seine Nachrichten hier zu sehen.</string>
+    <string name="inbox_all_muted_body">Wähle oben eines aus, um seine Nachrichten zu lesen, oder hebe unter Topics bei einem die Stummschaltung auf.</string>
+    <string name="inbox_filter_muted_chip">%1$s, stummgeschaltet</string>
+    <string name="inbox_unmute">Stummschaltung aufheben</string>
+    <string name="inbox_muted_note">Stummgeschaltet: keine Benachrichtigungen, und seine Nachrichten erscheinen nur, wenn du es auswählst.</string>
     <string name="inbox_open_topics">Topics öffnen</string>
     <string name="inbox_nothing_unread_title">Nichts ungelesen.</string>
     <string name="inbox_nothing_unread_body">Alle hier geladenen Nachrichten wurden gelesen.</string>
@@ -288,7 +291,7 @@
     <string name="topic_send_test">Testnachricht senden</string>
     <string name="topic_actions_label">Verwalten</string>
     <string name="topic_mute">Stummschalten</string>
-    <string name="topic_mute_help">Stummgeschaltet: keine Benachrichtigungen, und seine Nachrichten verschwinden auf jedem Gerät aus dem Posteingang.</string>
+    <string name="topic_mute_help">Stummgeschaltet: keine Benachrichtigungen auf allen Geräten, und seine Nachrichten erscheinen im Posteingang nur, wenn du es auswählst.</string>
     <string name="topic_rename">Umbenennen</string>
     <string name="topic_delete">Topic löschen</string>
     <string name="topic_delete_title">„%1$s“ löschen?</string>

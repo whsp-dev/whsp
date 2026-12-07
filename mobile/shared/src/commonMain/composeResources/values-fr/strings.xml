@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Aucun sujet pour l’instant.</string>
     <string name="inbox_no_topics_body">Les messages arrivent dans des sujets. Ajoutez-en un, puis donnez sa clé de publication à ce qui envoie des alertes : ce qu’il envoie apparaît ici dès son arrivée.</string>
     <string name="inbox_all_muted_title">Tous les sujets sont en sourdine.</string>
-    <string name="inbox_all_muted_body">Réactivez le son d’un sujet dans Sujets pour voir ses messages ici.</string>
+    <string name="inbox_all_muted_body">Choisissez-en un ci-dessus pour lire ses messages, ou retirez-en un de la sourdine dans Sujets.</string>
+    <string name="inbox_filter_muted_chip">%1$s, en sourdine</string>
+    <string name="inbox_unmute">Retirer de la sourdine</string>
+    <string name="inbox_muted_note">En sourdine : pas de notifications, et ses messages n’apparaissent que quand vous le choisissez.</string>
     <string name="inbox_open_topics">Ouvrir les sujets</string>
     <string name="inbox_nothing_unread_title">Aucun message non lu.</string>
     <string name="inbox_nothing_unread_body">Tous les messages chargés ici ont été lus.</string>
@@ -291,7 +294,7 @@
     <string name="topic_send_test">Envoyer un message de test</string>
     <string name="topic_actions_label">gérer</string>
     <string name="topic_mute">Mettre en sourdine</string>
-    <string name="topic_mute_help">En sourdine : pas de notifications, et ses messages quittent la boîte de réception, sur tous vos appareils.</string>
+    <string name="topic_mute_help">En sourdine : pas de notifications sur vos appareils, et ses messages n’apparaissent dans la boîte de réception que quand vous le choisissez.</string>
     <string name="topic_rename">Renommer</string>
     <string name="topic_delete">Supprimer le sujet</string>
     <string name="topic_delete_title">Supprimer « %1$s » ?</string>

@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Nog geen topics.</string>
     <string name="inbox_no_topics_body">Berichten komen binnen op topics. Voeg er een toe en geef de publicatiesleutel aan wat meldingen verstuurt: wat het verstuurt verschijnt hier zodra het binnenkomt.</string>
     <string name="inbox_all_muted_title">Alle topics zijn gedempt.</string>
-    <string name="inbox_all_muted_body">Zet het dempen van een topic uit bij Topics om de berichten hier te zien.</string>
+    <string name="inbox_all_muted_body">Kies er hierboven een om de berichten te lezen, of hef het dempen van een topic op bij Topics.</string>
+    <string name="inbox_filter_muted_chip">%1$s, gedempt</string>
+    <string name="inbox_unmute">Dempen opheffen</string>
+    <string name="inbox_muted_note">Gedempt: geen meldingen, en de berichten verschijnen alleen als je het kiest.</string>
     <string name="inbox_open_topics">Topics openen</string>
     <string name="inbox_nothing_unread_title">Niets ongelezen.</string>
     <string name="inbox_nothing_unread_body">Alle hier geladen berichten zijn gelezen.</string>
@@ -288,7 +291,7 @@
     <string name="topic_send_test">Testbericht verzenden</string>
     <string name="topic_actions_label">beheren</string>
     <string name="topic_mute">Dempen</string>
-    <string name="topic_mute_help">Gedempt: geen meldingen, en de berichten verdwijnen op elk apparaat uit het postvak.</string>
+    <string name="topic_mute_help">Gedempt: geen meldingen op je apparaten, en de berichten verschijnen alleen in het postvak als je het kiest.</string>
     <string name="topic_rename">Hernoemen</string>
     <string name="topic_delete">Topic verwijderen</string>
     <string name="topic_delete_title">“%1$s” verwijderen?</string>

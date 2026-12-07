@@ -72,7 +72,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { SignInViewModel(get()) }
     viewModel { SignUpViewModel(get(), get()) }
     viewModelOf(::RecoveryKeyViewModel)
-    viewModel { InboxViewModel(get(), get(), wakeUps = get()) }
+    viewModel { InboxViewModel(get(), get(), get(), wakeUps = get()) }
     viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
     viewModelOf(::SettingsViewModel)
     viewModel { AboutViewModel(get(), get()) }

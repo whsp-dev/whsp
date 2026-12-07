@@ -6,9 +6,9 @@ import dev.whsp.data.OpenedMessage
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.components.feedback.LiveState
 
-/** A topic the inbox can filter by: an unmuted one of the vault's. */
+/** A topic the inbox can filter by: one of the vault's, [muted] ones left out of the list until picked. */
 @Immutable
-data class InboxTopic(val id: String, val name: String)
+data class InboxTopic(val id: String, val name: String, val muted: Boolean = false)
 
 /**
  * What the list shows. [topic] and [highOnly] are the server's filters (it sees both), so a filtered list pages the same way;
@@ -64,6 +64,9 @@ data class InboxUiState(
     val loadingOlder: Boolean = false,
     val olderError: UiMessage? = null,
     val deleteError: UiMessage? = null,
+    /** Whether the picked muted topic is being unmuted, and why it couldn't be. */
+    val unmuting: Boolean = false,
+    val unmuteError: UiMessage? = null,
     /** Why the server won't wake this phone for new messages (`device_limit`), when it refused. */
     val notificationsRefused: UiMessage? = null,
     val live: LiveState = LiveState.Connecting,
@@ -74,4 +77,7 @@ data class InboxUiState(
 
     /** The name of the topic filtered by, if one is. */
     val topicName: String? get() = filter.topic?.let { id -> topics.firstOrNull { it.id == id }?.name }
+
+    /** Whether the topic filtered by is muted: its messages show under a note that says so, with a way to unmute it. */
+    val topicMuted: Boolean get() = filter.topic?.let { id -> topics.firstOrNull { it.id == id }?.muted } == true
 }

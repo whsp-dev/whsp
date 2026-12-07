@@ -69,6 +69,8 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "inbox-notifications" to { Inbox(inboxList, NotificationAsk.Ask) },
     "inbox-notifications-settings" to { Inbox(inboxEmpty, NotificationAsk.Settings) },
     "inbox-no-topics" to { Inbox(inboxNoTopics) },
+    "inbox-muted" to { Inbox(inboxMuted) },
+    "inbox-all-muted" to { Inbox(inboxAllMuted) },
     "inbox-search" to { Inbox(inboxSearch) },
     "message" to { Message(messageOpen) },
     "message-gone" to { Message(messageGone) },

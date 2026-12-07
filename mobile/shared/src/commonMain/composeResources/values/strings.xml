@@ -325,7 +325,10 @@ The nightly backup still finished.</string>
     <string name="inbox_no_topics_title">No topics yet.</string>
     <string name="inbox_no_topics_body">Messages arrive on topics. Add one, then give its publish key to whatever sends alerts: what it sends shows up here as it arrives.</string>
     <string name="inbox_all_muted_title">Every topic is muted.</string>
-    <string name="inbox_all_muted_body">Unmute one in Topics to see its messages here.</string>
+    <string name="inbox_all_muted_body">Pick one above to read its messages, or unmute one in Topics.</string>
+    <string name="inbox_filter_muted_chip">%1$s, muted</string>
+    <string name="inbox_unmute">Unmute</string>
+    <string name="inbox_muted_note">Muted: no notifications, and its messages show only when you pick it.</string>
     <string name="inbox_open_topics">Open topics</string>
     <string name="inbox_nothing_unread_title">Nothing unread.</string>
     <string name="inbox_nothing_unread_body">Every message loaded here has been read.</string>
@@ -387,7 +390,7 @@ The nightly backup still finished.</string>
     <string name="topic_send_test">Send a test message</string>
     <string name="topic_actions_label">manage</string>
     <string name="topic_mute">Mute</string>
-    <string name="topic_mute_help">Muted: no notifications, and its messages leave the inbox, on every device.</string>
+    <string name="topic_mute_help">Muted: no notifications on any device, and its messages show in the inbox only when you pick it.</string>
     <string name="topic_rename">Rename</string>
     <string name="topic_delete">Delete topic</string>
     <string name="topic_delete_title">Delete “%1$s”?</string>

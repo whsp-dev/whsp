@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Nenhum tópico ainda.</string>
     <string name="inbox_no_topics_body">As mensagens chegam em tópicos. Adicione um e dê a chave de publicação dele a quem envia alertas: o que for enviado aparece aqui assim que chegar.</string>
     <string name="inbox_all_muted_title">Todos os tópicos estão silenciados.</string>
-    <string name="inbox_all_muted_body">Reative um tópico em Tópicos para ver as mensagens dele aqui.</string>
+    <string name="inbox_all_muted_body">Escolha um acima para ler as mensagens dele, ou reative um em Tópicos.</string>
+    <string name="inbox_filter_muted_chip">%1$s, silenciado</string>
+    <string name="inbox_unmute">Reativar</string>
+    <string name="inbox_muted_note">Silenciado: sem notificações, e as mensagens dele só aparecem quando você o escolhe.</string>
     <string name="inbox_open_topics">Abrir tópicos</string>
     <string name="inbox_nothing_unread_title">Nenhuma não lida.</string>
     <string name="inbox_nothing_unread_body">Todas as mensagens carregadas aqui já foram lidas.</string>
@@ -291,7 +294,7 @@
     <string name="topic_send_test">Enviar uma mensagem de teste</string>
     <string name="topic_actions_label">gerenciar</string>
     <string name="topic_mute">Silenciar</string>
-    <string name="topic_mute_help">Silenciado: sem notificações, e as mensagens saem da caixa de entrada, em todos os dispositivos.</string>
+    <string name="topic_mute_help">Silenciado: sem notificações em nenhum dispositivo, e as mensagens dele só aparecem na caixa de entrada quando você o escolhe.</string>
     <string name="topic_rename">Renomear</string>
     <string name="topic_delete">Excluir tópico</string>
     <string name="topic_delete_title">Excluir “%1$s”?</string>

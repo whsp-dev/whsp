@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Jeszcze brak tematów.</string>
     <string name="inbox_no_topics_body">Wiadomości trafiają do tematów. Dodaj temat, a potem podaj jego klucz publikacji wszystkiemu, co wysyła powiadomienia: to, co wyśle, pojawi się tu od razu.</string>
     <string name="inbox_all_muted_title">Wszystkie tematy są wyciszone.</string>
-    <string name="inbox_all_muted_body">Wyłącz wyciszenie jednego z tematów w Tematach, aby zobaczyć tu jego wiadomości.</string>
+    <string name="inbox_all_muted_body">Wybierz jeden powyżej, aby przeczytać jego wiadomości, albo wyłącz wyciszenie jednego z nich w Tematach.</string>
+    <string name="inbox_filter_muted_chip">%1$s, wyciszony</string>
+    <string name="inbox_unmute">Wyłącz wyciszenie</string>
+    <string name="inbox_muted_note">Wyciszony: bez powiadomień, a jego wiadomości widać tylko wtedy, gdy go wybierzesz.</string>
     <string name="inbox_open_topics">Otwórz tematy</string>
     <string name="inbox_nothing_unread_title">Brak nieprzeczytanych.</string>
     <string name="inbox_nothing_unread_body">Wszystkie wczytane tu wiadomości zostały przeczytane.</string>
@@ -294,7 +297,7 @@
     <string name="topic_send_test">Wyślij wiadomość testową</string>
     <string name="topic_actions_label">zarządzaj</string>
     <string name="topic_mute">Wycisz</string>
-    <string name="topic_mute_help">Wyciszony: bez powiadomień, a jego wiadomości znikają ze skrzynki na każdym urządzeniu.</string>
+    <string name="topic_mute_help">Wyciszony: bez powiadomień na żadnym urządzeniu, a jego wiadomości widać w skrzynce tylko wtedy, gdy go wybierzesz.</string>
     <string name="topic_rename">Zmień nazwę</string>
     <string name="topic_delete">Usuń temat</string>
     <string name="topic_delete_title">Usunąć „%1$s”?</string>

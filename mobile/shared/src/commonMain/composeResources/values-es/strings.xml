@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Aún no hay temas.</string>
     <string name="inbox_no_topics_body">Los mensajes llegan a los temas. Añade uno y entrega su clave de publicación a lo que envíe alertas: lo que envíe aparece aquí en cuanto llega.</string>
     <string name="inbox_all_muted_title">Todos los temas están silenciados.</string>
-    <string name="inbox_all_muted_body">Quita el silencio a uno en Temas para ver aquí sus mensajes.</string>
+    <string name="inbox_all_muted_body">Elige uno arriba para leer sus mensajes, o quita el silencio a uno en Temas.</string>
+    <string name="inbox_filter_muted_chip">%1$s, silenciado</string>
+    <string name="inbox_unmute">Quitar silencio</string>
+    <string name="inbox_muted_note">Silenciado: sin notificaciones, y sus mensajes solo aparecen cuando lo eliges.</string>
     <string name="inbox_open_topics">Abrir temas</string>
     <string name="inbox_nothing_unread_title">Nada sin leer.</string>
     <string name="inbox_nothing_unread_body">Todos los mensajes cargados aquí han sido leídos.</string>
@@ -291,7 +294,7 @@
     <string name="topic_send_test">Enviar un mensaje de prueba</string>
     <string name="topic_actions_label">gestionar</string>
     <string name="topic_mute">Silenciar</string>
-    <string name="topic_mute_help">Silenciado: sin notificaciones, y sus mensajes salen de la bandeja de entrada, en todos tus dispositivos.</string>
+    <string name="topic_mute_help">Silenciado: sin notificaciones en ningún dispositivo, y sus mensajes solo aparecen en la bandeja de entrada cuando lo eliges.</string>
     <string name="topic_rename">Renombrar</string>
     <string name="topic_delete">Eliminar tema</string>
     <string name="topic_delete_title">¿Eliminar “%1$s”?</string>

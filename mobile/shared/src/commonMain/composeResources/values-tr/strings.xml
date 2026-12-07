@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Henüz konu yok.</string>
     <string name="inbox_no_topics_body">İletiler konulara gelir. Bir tane ekle, sonra yayınlama anahtarını uyarı gönderen her şeye ver: gönderdikleri geldikçe burada görünür.</string>
     <string name="inbox_all_muted_title">Tüm konular sessizde.</string>
-    <string name="inbox_all_muted_body">İletilerini burada görmek için Konular’da birinin sesini aç.</string>
+    <string name="inbox_all_muted_body">İletilerini okumak için yukarıdan birini seç ya da Konular’da birini sessizden çıkar.</string>
+    <string name="inbox_filter_muted_chip">%1$s, sessizde</string>
+    <string name="inbox_unmute">Sessizden çıkar</string>
+    <string name="inbox_muted_note">Sessizde: bildirim yok ve iletileri yalnızca onu seçtiğinde görünür.</string>
     <string name="inbox_open_topics">Konuları aç</string>
     <string name="inbox_nothing_unread_title">Okunmamış bir şey yok.</string>
     <string name="inbox_nothing_unread_body">Buraya yüklenen tüm iletiler okundu.</string>
@@ -288,7 +291,7 @@
     <string name="topic_send_test">Test iletisi gönder</string>
     <string name="topic_actions_label">yönet</string>
     <string name="topic_mute">Sessize al</string>
-    <string name="topic_mute_help">Sessizde: bildirim yok ve iletileri her cihazda gelen kutusundan kalkar.</string>
+    <string name="topic_mute_help">Sessizde: hiçbir cihazda bildirim yok ve iletileri gelen kutusunda yalnızca onu seçtiğinde görünür.</string>
     <string name="topic_rename">Yeniden adlandır</string>
     <string name="topic_delete">Konuyu sil</string>
     <string name="topic_delete_title">“%1$s” silinsin mi?</string>

@@ -184,7 +184,10 @@
     <string name="inbox_no_topics_title">Ancora nessun topic.</string>
     <string name="inbox_no_topics_body">I messaggi arrivano sui topic. Aggiungine uno, poi dai la sua chiave di pubblicazione a ciò che invia avvisi: ciò che invia compare qui appena arriva.</string>
     <string name="inbox_all_muted_title">Tutti i topic sono silenziati.</string>
-    <string name="inbox_all_muted_body">Riattiva l’audio di uno in Topic per vederne qui i messaggi.</string>
+    <string name="inbox_all_muted_body">Scegline uno qui sopra per leggerne i messaggi, oppure riattivane uno in Topic.</string>
+    <string name="inbox_filter_muted_chip">%1$s, silenziato</string>
+    <string name="inbox_unmute">Riattiva</string>
+    <string name="inbox_muted_note">Silenziato: nessuna notifica, e i suoi messaggi compaiono solo quando lo scegli.</string>
     <string name="inbox_open_topics">Apri i topic</string>
     <string name="inbox_nothing_unread_title">Nulla da leggere.</string>
     <string name="inbox_nothing_unread_body">Tutti i messaggi caricati qui sono stati letti.</string>
@@ -291,7 +294,7 @@
     <string name="topic_send_test">Invia un messaggio di prova</string>
     <string name="topic_actions_label">gestisci</string>
     <string name="topic_mute">Silenzia</string>
-    <string name="topic_mute_help">Silenziato: nessuna notifica, e i suoi messaggi escono dalla posta in arrivo, su ogni dispositivo.</string>
+    <string name="topic_mute_help">Silenziato: nessuna notifica su nessun dispositivo, e i suoi messaggi compaiono nella posta in arrivo solo quando lo scegli.</string>
     <string name="topic_rename">Rinomina</string>
     <string name="topic_delete">Elimina topic</string>
     <string name="topic_delete_title">Eliminare “%1$s”?</string>
