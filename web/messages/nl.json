@@ -594,7 +594,7 @@
 	"topic_added_muted": "toegevoegd op {date}{#muted} · gedempt{/muted}",
 	"topic_mute_label": "{name} dempen",
 	"topic_unmute_hint": "Dempen opheffen: weer meldingen op je apparaten en browsers, en terug in je Postvak IN en in {command} zonder topic",
-	"topic_mute_hint": "Dempen: geen meldingen op apparaten en browsers, en niet meer in je Postvak IN en in {command} zonder topic",
+	"topic_mute_hint": "Dempen: stopt meldingen op je apparaten en browsers, en niet meer in je Postvak IN en in {command} zonder topic",
 	"topic_rename_button_label": "{name} hernoemen",
 	"topic_rename_hint": "Hernoemen",
 	"topic_delete_button_label": "{name} verwijderen",

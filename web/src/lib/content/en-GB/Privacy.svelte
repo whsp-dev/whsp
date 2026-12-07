@@ -92,8 +92,9 @@
 				<td>Devices that get notifications</td>
 				<td>
 					For each phone, and each browser you turn notifications on in: its push service’s token (for a browser, its
-					subscription address and public keys), its name, which session registered it and when, and which topics it
-					mutes, to wake it when a message arrives.
+					subscription address), the keys its pushes are encrypted with (browsers, iPhones and iPads), a random ID for
+					it, its name, which session registered it and when, and which topics it mutes, to wake it when a message
+					arrives.
 				</td>
 				<td>Until that session ends, or 60 days after the device last registered</td>
 			</tr>
@@ -180,11 +181,9 @@
 		and your messages as the relay sends them, still encrypted. It sends no analytics or crash reports.
 	</li>
 	<li>
-		<strong>The iPhone and iPad app</strong> keeps its sign-in token, vault key and notification keys in the Keychain, shared
-		only with its own notification extension so it can open notifications, and your messages as the relay sends them, still
-		encrypted. Its preferences keep your email address (which signing out forgets), your theme, your answers to its notification
-		prompts and, to register for notifications, a random ID for the device, Apple’s push token and the IDs of your account
-		and muted topics. It sends no analytics or crash reports.
+		<strong>The iPhone and iPad app</strong> keeps its sign-in token and vault key in the Keychain, shared only with its own
+		notification extension so it can open notifications, and your messages as the relay sends them, still encrypted. It sends
+		no analytics or crash reports.
 	</li>
 	<li>
 		<strong>The CLI</strong> keeps its sign-in and topic keys on your machine and talks only to the server you point it at.
