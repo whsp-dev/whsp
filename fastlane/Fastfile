@@ -38,6 +38,9 @@ IOS_IPA = File.join(ROOT, "build/ios/export/whsp.ipa")
 # size), the two sizes the App Store asks for.
 IOS_FRAMED = File.join(ROOT, "mobile/store/framed/appstore")
 
+# The App Store listing's texts, one file each in <locale>/ (local, never committed, like Play's).
+IOS_METADATA = File.join(ROOT, "mobile/store/metadata/ios")
+
 # The team's App Store Connect API key, from the environment: the .p8 stays where the owner keeps it, outside the repository.
 def app_store_connect_key
   missing = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_FILEPATH].reject { |name| ENV[name].to_s != "" }
@@ -87,18 +90,36 @@ platform :ios do
     )
   end
 
-  desc "Replace the App Store listing's iPhone and iPad screenshots with the framed renders (mobile/store/framed/appstore): locale:en-US by default"
+  desc "Upload the App Store listing's texts (mobile/store/metadata/ios): name, subtitle, description, keywords, promotional text"
+  lane :appstore_listing do
+    upload_to_app_store(
+      api_key: app_store_connect_key,
+      app_identifier: IOS_APP,
+      # The version being prepared in App Store Connect, as for the screenshots.
+      app_version: VERSION_NAME,
+      metadata_path: IOS_METADATA,
+      skip_screenshots: true,
+      skip_binary_upload: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+    )
+  end
+
+  desc "Replace the App Store listing's iPhone, iPad and iPhone Duo screenshots with the framed renders (mobile/store/framed/appstore): every language rendered, or locale:<code>"
   lane :appstore_screenshots do |options|
     key = app_store_connect_key
-    # deliver reads <locale>/*.png, tells iPhone from iPad by each image's size and keeps filename order within a device: one
+    locales = options[:locale] ? [options[:locale]] : Dir.children(IOS_FRAMED).select { |name| File.directory?(File.join(IOS_FRAMED, name)) }.sort
+    # deliver reads <locale>/*.png, tells the devices apart by each image's size and keeps filename order within a device: one
     # folder made for this run, each render named after its device so 01 of one doesn't replace 01 of the other.
     Dir.mktmpdir("whsp-appstore") do |folder|
-      target = File.join(folder, options.fetch(:locale, "en-US"))
-      FileUtils.mkdir_p(target)
-      %w[phone tablet].each do |device|
-        shots = Dir[File.join(IOS_FRAMED, device, "*.png")].sort
-        UI.user_error!("No screenshots in #{File.join(IOS_FRAMED, device)}") if shots.empty?
-        shots.each { |shot| FileUtils.cp(shot, File.join(target, "#{device}-#{File.basename(shot)}")) }
+      locales.each do |locale|
+        target = File.join(folder, locale)
+        FileUtils.mkdir_p(target)
+        %w[phone tablet duo].each do |device|
+          shots = Dir[File.join(IOS_FRAMED, locale, device, "*.png")].sort
+          UI.user_error!("No screenshots in #{File.join(IOS_FRAMED, locale, device)}") if shots.empty?
+          shots.each { |shot| FileUtils.cp(shot, File.join(target, "#{device}-#{File.basename(shot)}")) }
+        end
       end
       upload_to_app_store(
         api_key: key,
@@ -107,7 +128,7 @@ platform :ios do
         app_version: VERSION_NAME,
         screenshots_path: folder,
         overwrite_screenshots: true,
-        # The screenshots and no more: the texts, the build and sending it for review are decided in App Store Connect.
+        # The screenshots and no more: the texts have their own lane; the build and sending it for review are decided in App Store Connect.
         skip_metadata: true,
         skip_binary_upload: true,
         submit_for_review: false,
@@ -132,20 +153,24 @@ platform :android do
     end
   end
 
-  desc "Copy the framed renders (mobile/store/framed/play) into a listing's images: locale:en-US by default"
+  desc "Copy the framed renders (mobile/store/framed/play) into the listings' images: every language rendered, or locale:<code>"
   lane :play_images do |options|
-    images = File.join(METADATA, options.fetch(:locale, "en-US"), "images")
-    { "phone" => "phoneScreenshots", "tablet" => "tenInchScreenshots" }.each do |from, to|
-      shots = Dir[File.join(FRAMED, from, "*.png")].sort
-      UI.user_error!("No screenshots in #{File.join(FRAMED, from)}") if shots.empty?
-      target = File.join(images, to)
-      FileUtils.rm_rf(target)
-      FileUtils.mkdir_p(target)
-      FileUtils.cp(shots, target)
+    locales = options[:locale] ? [options[:locale]] : Dir.children(FRAMED).select { |name| File.directory?(File.join(FRAMED, name)) }.sort
+    locales.each do |locale|
+      images = File.join(METADATA, locale, "images")
+      # Play has no place of its own for a foldable: an open one's screenshots go up as the 7 inch tablet's.
+      { "phone" => "phoneScreenshots", "foldable" => "sevenInchScreenshots", "tablet" => "tenInchScreenshots" }.each do |from, to|
+        shots = Dir[File.join(FRAMED, locale, from, "*.png")].sort
+        UI.user_error!("No screenshots in #{File.join(FRAMED, locale, from)}") if shots.empty?
+        target = File.join(images, to)
+        FileUtils.rm_rf(target)
+        FileUtils.mkdir_p(target)
+        FileUtils.cp(shots, target)
+      end
+      FileUtils.cp(File.join(FRAMED, locale, "feature-graphic.png"), File.join(images, "featureGraphic.png"))
+      FileUtils.cp(File.join(FRAMED, "icon-512.png"), File.join(images, "icon.png"))
     end
-    FileUtils.cp(File.join(FRAMED, "feature-graphic.png"), File.join(images, "featureGraphic.png"))
-    FileUtils.cp(File.join(FRAMED, "icon-512.png"), File.join(images, "icon.png"))
-    UI.success("Copied the framed renders into #{images}")
+    UI.success("Copied the framed renders into #{METADATA} for #{locales.join(', ')}")
   end
 
   desc "Build the signed release bundle and upload it to closed testing as a draft, to review and send in the Play Console"

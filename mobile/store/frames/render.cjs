@@ -13,64 +13,84 @@ const canvas = {
   'play tablet': { width: 640, height: 360, scale: 4 }, // 2560 x 1440
   'appstore tablet': { width: 688, height: 516, scale: 4 }, // 2752 x 2064, iPad 13"
   'play feature': { width: 512, height: 250, scale: 2 }, // 1024 x 500, the feature graphic
+  'play foldable': { width: 720, height: 800, scale: 3 }, // 2160 x 2400, an open Android foldable
   'appstore duo': { width: 951, height: 669, scale: 3 }, // 2853 x 2007, iPhone Duo open, landscape
   'appstore header': { width: 1920, height: 823, scale: 2 }, // 3840 x 1646, the header in search results
   'appstore headertall': { width: 2622, height: 1475, scale: 2 }, // 5244 x 2950, the same, taller
 };
-const alerts = (device) => [`Private alerts on your\u00a0${device}.`, 'From your smart home, servers and scripts.'];
-const urgent = ['Urgent looks urgent.', 'A full disk never looks like a finished backup.'];
-const search = ['Search stays private.', 'What you search for never leaves your device.'];
-const password = ['Your password stays yours.', 'It’s never sent to the server.'];
-const themes = ['Light or dark.', 'Follows your system, or pick one in Settings.'];
-// In store order: [screenshot, caption, theme, urgent].
+// In store order: [screenshot, caption's name in mobile/store/locales/<code>.json, theme, urgent].
 const sets = {
   phone: [
-    ['01-inbox', alerts('phone')],
-    ['02-message', ['Only you can read them.', 'Encrypted end to end, opened on your devices.']],
-    ['05-urgent-message', urgent, 'dark', true],
-    ['04-high-and-up', ['See what matters first.', 'Show only important, unread or one topic.']],
-    ['03-search', search],
-    ['07-empty-inbox', ['Send with one line.', 'Add it to a script and get an alert when the job is done.']],
-    ['06-sign-in', password],
-    ['08-inbox-light', themes, 'light'],
+    ['01-inbox', 'alertsPhone'],
+    ['02-topics', 'topics'],
+    ['03-topic', 'oneLine'],
+    ['04-send-test', 'send'],
+    ['05-urgent-message', 'urgent', 'dark', true],
+    ['06-message', 'message'],
+    ['07-search', 'search'],
+    ['08-high-and-up', 'filter'],
+    ['09-sign-in', 'password'],
+    ['10-inbox-light', 'themes', 'light'],
   ],
-  feature: [['01-inbox', alerts('phone')]],
+  feature: [['01-inbox', 'alertsPhone']],
   tablet: [
-    ['01-two-pane', alerts('tablet')],
-    ['02-urgent', urgent, 'dark', true],
-    ['03-search', search],
-    ['04-sign-in', password],
-    ['05-light', themes, 'light'],
+    ['01-two-pane', 'alertsTablet'],
+    ['02-topics', 'topicsPane'],
+    ['03-send-test', 'send'],
+    ['04-urgent', 'urgent', 'dark', true],
+    ['05-search', 'search'],
+    ['06-sign-in', 'password'],
+    ['07-light', 'themes', 'light'],
   ],
 };
+// Google Play takes eight screenshots where the App Store takes ten: its phone set leaves these two out.
+sets.playphone = sets.phone.filter(([shot]) => !['08-high-and-up', '09-sign-in'].includes(shot));
+// A foldable and the iPhone Duo are phones: the tablet's screens, the first captioned as a phone's.
+sets.foldable = [['01-two-pane', 'alertsPhone'], ...sets.tablet.slice(1)];
 // The plain screenshots each frame shows: the iPhone shows the Android phone's.
 // The images that are one of a kind, by the name each is saved under in its store's folder.
 const single = { 'play feature': 'feature-graphic', 'appstore header': 'search-header-3840x1646', 'appstore headertall': 'search-header-5244x2950' };
 sets.header = sets.headertall = sets.feature;
-// The iPhone Duo shows the tablet's first three, the first captioned as a phone.
-sets.duo = [['01-two-pane', alerts('phone')], ...sets.tablet.slice(1, 3)];
-const shots = { 'appstore duo': 'duo', 'appstore header': 'phone', 'appstore headertall': 'phone', 'play feature': 'phone', 'play phone': 'phone', 'appstore phone': 'phone', 'play tablet': 'tablet', 'appstore tablet': 'ipad' };
+// The iPhone Duo shows the foldable's first three.
+sets.duo = sets.foldable.slice(0, 3);
+const shots = { 'play foldable': 'foldable', 'appstore duo': 'duo', 'appstore header': 'phone', 'appstore headertall': 'phone', 'play feature': 'phone', 'play phone': 'phone', 'appstore phone': 'phone', 'play tablet': 'tablet', 'appstore tablet': 'ipad' };
+
+const localesFolder = path.join(store, 'locales');
+const read = (file) => JSON.parse(fs.readFileSync(path.join(localesFolder, file), 'utf8'));
+// The languages to render: those named on the command line, or every one with a file.
+const wanted = process.argv.slice(2);
+const locales = read('locales.json').filter((l) => (wanted.length ? wanted.includes(l.code) : fs.existsSync(path.join(localesFolder, `${l.code}.json`))));
 
 (async () => {
   const browser = await chromium.launch();
-  for (const [key, size] of Object.entries(canvas)) {
-    const [storeName, form] = key.split(' ');
-    const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale });
-    const out = path.join(store, 'framed', storeName, form);
-    if (!single[key]) fs.mkdirSync(out, { recursive: true });
-    for (const [i, [shot, [caption, sub], theme = 'dark', isUrgent = false]] of sets[form].entries()) {
-      const spec = { store: storeName, form, theme, urgent: isUrgent, caption, sub, shot: `../screenshots/${shots[key]}/${shot}.png` };
-      // A new hash alone doesn't reload the page, so the frame would keep the last spec: start each one from a blank page.
-      await page.goto('about:blank');
-      await page.goto(`file://${path.join(__dirname, 'frame.html')}#${encodeURIComponent(JSON.stringify(spec))}`);
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
-      const file = single[key] ? path.join(store, 'framed', storeName, `${single[key]}.png`) : path.join(out, `${String(i + 1).padStart(2, '0')}-${shot.replace(/^\d+-/, '')}.png`);
-      await page.screenshot({ path: file, clip: { x: 0, y: 0, width: size.width, height: size.height } });
-      console.log(path.relative(store, file));
+  // Captions that only fit once set smaller, for a translator to shorten.
+  const shrunk = [];
+  for (const locale of locales) {
+    const { captions } = read(`${locale.code}.json`);
+    for (const [key, size] of Object.entries(canvas)) {
+      const [storeName, form] = key.split(' ');
+      const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale });
+      const home = path.join(store, 'framed', storeName, locale[storeName]);
+      const out = single[key] ? home : path.join(home, form);
+      if (!single[key]) fs.rmSync(out, { recursive: true, force: true });
+      fs.mkdirSync(out, { recursive: true });
+      for (const [i, [shot, name, theme = 'dark', isUrgent = false]] of sets[key === 'play phone' ? 'playphone' : form].entries()) {
+        const [caption, sub] = captions[name];
+        const spec = { store: storeName, form, lang: locale.tag, theme, urgent: isUrgent, sheet: shot.endsWith('send-test'), caption, sub, shot: `../screenshots/${locale.code}/${shots[key]}/${shot}.png` };
+        // A new hash alone doesn't reload the page, so the frame would keep the last spec: start each one from a blank page.
+        await page.goto('about:blank');
+        await page.goto(`file://${path.join(__dirname, 'frame.html')}#${encodeURIComponent(JSON.stringify(spec))}`);
+        await page.waitForFunction(() => document.body.dataset.fitted && [...document.images].every((img) => img.complete && img.naturalWidth > 0));
+        const scale = Number(await page.evaluate(() => document.body.dataset.fitted));
+        if (scale < 1) shrunk.push(`${locale.code} ${key} ${name} ${Math.round(scale * 100)}%`);
+        const file = path.join(out, single[key] ? `${single[key]}.png` : `${String(i + 1).padStart(2, '0')}-${shot.replace(/^\d+-/, '')}.png`);
+        await page.screenshot({ path: file, clip: { x: 0, y: 0, width: size.width, height: size.height } });
+      }
+      await page.close();
     }
-    await page.close();
+    console.log(`rendered ${locale.code}`);
   }
+  if (shrunk.length) console.log(`set smaller to fit:\n  ${shrunk.join('\n  ')}`);
   await browser.close();
   // The Play icon: design/logo's 512 x 512 avatar (the launcher icon's look), re-saved with an alpha channel, as Play asks for a
   // 32-bit PNG (ImageMagick; Chromium drops the alpha of an opaque image).

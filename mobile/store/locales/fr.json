@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Alertes privées sur votre téléphone.",
+      "De votre maison connectée, vos serveurs et vos scripts."
+    ],
+    "alertsTablet": [
+      "Vos alertes privées sur tablette.",
+      "De votre maison connectée, vos serveurs et vos scripts."
+    ],
+    "topics": [
+      "Un sujet pour chaque chose.",
+      "Sauvegardes, CI, NAS : ajoutez-les dans l’application."
+    ],
+    "topicsPane": [
+      "Un sujet pour chaque chose.",
+      "Chacun a sa commande, prête à coller dans un script."
+    ],
+    "oneLine": [
+      "Une ligne pour envoyer.",
+      "Ajoutez-la à un script et soyez alerté dès que la tâche est finie."
+    ],
+    "send": [
+      "Testez depuis l’application.",
+      "Choisissez une priorité, envoyez et regardez le test arriver."
+    ],
+    "urgent": [
+      "L’urgent saute aux yeux.",
+      "Un disque plein ne ressemble jamais à une sauvegarde réussie."
+    ],
+    "message": [
+      "Vous seul pouvez les lire.",
+      "Chiffrés de bout en bout, ouverts sur vos appareils."
+    ],
+    "search": [
+      "La recherche reste privée.",
+      "Ce que vous cherchez ne quitte jamais votre appareil."
+    ],
+    "filter": [
+      "L’essentiel d’abord.",
+      "Affichez seulement l’important, les non-lus ou un seul sujet."
+    ],
+    "password": [
+      "Votre mot de passe reste à vous.",
+      "Il n’est jamais envoyé au serveur."
+    ],
+    "themes": [
+      "Clair ou sombre.",
+      "Suit votre système, ou choisissez dans les Réglages."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "maison",
+      "backups": "sauvegardes",
+      "server": "serveur",
+      "nas": "nas",
+      "certs": "certificats",
+      "reports": "rapports"
+    },
+    "deploy": {
+      "title": "Échec du déploiement",
+      "body": "main : 3 tests en échec dans auth/session. La version précédente reste en service.",
+      "action": "Ouvrir le build"
+    },
+    "washing": {
+      "title": "Lessive terminée",
+      "body": "Cycle fini à 10:52. La porte est déverrouillée."
+    },
+    "backup": {
+      "title": "Sauvegarde terminée",
+      "body": "nas-01 : 412 Go en 38 min.\nProchaine à 02:00."
+    },
+    "laptopBackup": {
+      "title": "Sauvegarde terminée",
+      "body": "portable : 38 Go en 6 min. Prochaine à 02:00."
+    },
+    "rootLogin": {
+      "title": "Connexion root sur web-01",
+      "body": "Depuis 203.0.113.24, par clé. Pas vous ? Verrouillez le compte."
+    },
+    "disk": {
+      "body": "Disque /dev/sda1 plein à 97 %",
+      "action": "Ouvrir le tableau de bord"
+    },
+    "certificate": {
+      "title": "Certificat bientôt renouvelé",
+      "body": "example.com sera renouvelé le 12 déc. Rien à faire."
+    },
+    "digest": {
+      "body": "Le récap de la semaine est prêt"
+    },
+    "searchQuery": "sauvegarde",
+    "sendTest": {
+      "title": "Sauvegarde terminée",
+      "body": "nas-01 : 412 Go en 38 min."
+    }
+  }
+}

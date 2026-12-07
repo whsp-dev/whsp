@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Prywatne alerty na telefonie.",
+      "Z inteligentnego domu, serwerów i skryptów."
+    ],
+    "alertsTablet": [
+      "Prywatne alerty na tablecie.",
+      "Z inteligentnego domu, serwerów i skryptów."
+    ],
+    "topics": [
+      "Temat na wszystko.",
+      "Backupy, CI, twój NAS. Dodasz je prosto w aplikacji."
+    ],
+    "topicsPane": [
+      "Temat na wszystko.",
+      "Każdy ma polecenie, które wkleisz do skryptu."
+    ],
+    "oneLine": [
+      "Wysyłaj jedną linijką.",
+      "Dodaj ją do skryptu i dostań alert, gdy zadanie się skończy."
+    ],
+    "send": [
+      "Wyślij test z aplikacji.",
+      "Wybierz priorytet, wyślij i patrz, jak dociera."
+    ],
+    "urgent": [
+      "Pilne wygląda pilnie.",
+      "Pełny dysk nigdy nie wygląda jak udany backup."
+    ],
+    "message": [
+      "Przeczytasz je tylko ty.",
+      "Szyfrowane end-to-end, otwierane na twoich urządzeniach."
+    ],
+    "search": [
+      "Szukasz prywatnie.",
+      "To, czego szukasz, nie opuszcza twojego urządzenia."
+    ],
+    "filter": [
+      "Najpierw to, co ważne.",
+      "Pokaż tylko ważne, nieprzeczytane lub jeden temat."
+    ],
+    "password": [
+      "Twoje hasło jest twoje.",
+      "Nigdy nie jest wysyłane na serwer."
+    ],
+    "themes": [
+      "Jasny lub ciemny.",
+      "Taki jak w systemie albo wybrany w Ustawieniach."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "dom",
+      "backups": "backupy",
+      "server": "serwer",
+      "nas": "nas",
+      "certs": "certyfikaty",
+      "reports": "raporty"
+    },
+    "deploy": {
+      "title": "Wdrożenie nieudane",
+      "body": "main: 3 testy w auth/session nie przeszły. Nadal działa poprzednie wydanie.",
+      "action": "Otwórz build"
+    },
+    "washing": {
+      "title": "Pranie gotowe",
+      "body": "Cykl zakończony o 10:52. Drzwi są odblokowane."
+    },
+    "backup": {
+      "title": "Backup zakończony",
+      "body": "nas-01: 412 GB w 38 min.\nNastępny o 02:00."
+    },
+    "laptopBackup": {
+      "title": "Backup zakończony",
+      "body": "laptop: 38 GB w 6 min. Następny o 02:00."
+    },
+    "rootLogin": {
+      "title": "Logowanie root na web-01",
+      "body": "Z 203.0.113.24, kluczem. To nie ty? Zablokuj konto."
+    },
+    "disk": {
+      "body": "Dysk /dev/sda1 jest zapełniony w 97%",
+      "action": "Otwórz panel"
+    },
+    "certificate": {
+      "title": "Certyfikat wkrótce się odnowi",
+      "body": "example.com odnowi się 12 grudnia. Nie musisz nic robić."
+    },
+    "digest": {
+      "body": "Cotygodniowe podsumowanie jest gotowe"
+    },
+    "searchQuery": "backup",
+    "sendTest": {
+      "title": "Backup zakończony",
+      "body": "nas-01: 412 GB w 38 min."
+    }
+  }
+}

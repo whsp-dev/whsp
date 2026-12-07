@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Private alerts on your phone.",
+      "From your smart home, servers and scripts."
+    ],
+    "alertsTablet": [
+      "Private alerts on your tablet.",
+      "From your smart home, servers and scripts."
+    ],
+    "topics": [
+      "A topic for everything.",
+      "Backups, CI, your NAS. Add them right in the app."
+    ],
+    "topicsPane": [
+      "A topic for everything.",
+      "Each one has a command you can paste into a script."
+    ],
+    "oneLine": [
+      "Send with one line.",
+      "Add it to a script and get an alert when the job is done."
+    ],
+    "send": [
+      "Send a test from the app.",
+      "Pick a priority, send it and watch it arrive."
+    ],
+    "urgent": [
+      "Urgent looks urgent.",
+      "A full disk never looks like a finished backup."
+    ],
+    "message": [
+      "Only you can read them.",
+      "Encrypted end to end, opened on your devices."
+    ],
+    "search": [
+      "Search stays private.",
+      "What you search for never leaves your device."
+    ],
+    "filter": [
+      "See what matters first.",
+      "Show only important, unread or one topic."
+    ],
+    "password": [
+      "Your password stays yours.",
+      "It’s never sent to the server."
+    ],
+    "themes": [
+      "Light or dark.",
+      "Follows your system, or pick one in Settings."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "home",
+      "backups": "backups",
+      "server": "server",
+      "nas": "nas",
+      "certs": "certs",
+      "reports": "reports"
+    },
+    "deploy": {
+      "title": "Deploy failed",
+      "body": "main: 3 tests failed in auth/session. The previous release is still serving.",
+      "action": "Open build"
+    },
+    "washing": {
+      "title": "Washing done",
+      "body": "Cycle finished at 10:52. The door is unlocked."
+    },
+    "backup": {
+      "title": "Backup finished",
+      "body": "nas-01: 412 GB in 38 min.\nNext run at 02:00."
+    },
+    "laptopBackup": {
+      "title": "Backup finished",
+      "body": "laptop: 38 GB in 6 min. Next run at 02:00."
+    },
+    "rootLogin": {
+      "title": "Root login on web-01",
+      "body": "From 203.0.113.24 by key. Not you? Lock the account."
+    },
+    "disk": {
+      "body": "Disk /dev/sda1 is 97% full",
+      "action": "Open dashboard"
+    },
+    "certificate": {
+      "title": "Certificate renews soon",
+      "body": "example.com renews on Dec 12. Nothing to do."
+    },
+    "digest": {
+      "body": "Weekly digest is ready"
+    },
+    "searchQuery": "backup",
+    "sendTest": {
+      "title": "Backup finished",
+      "body": "nas-01: 412 GB in 38 min."
+    }
+  }
+}

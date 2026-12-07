@@ -8,8 +8,12 @@
   device. Style A of design/mobile/store-frames.html. Sizes are CSS px; render.cjs scales them to the store's pixels.
 -->
 <style>
-@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../../web/node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../../web/node_modules/@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 
 :root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
 [data-theme="dark"] { --bg-canvas: #030604; --fg-primary: #e8f0ea; --fg-muted: #8ca192; --border-strong: #274532; --accent: #22d045; --p5: #ef4444; --body: #0b130e; }
@@ -23,7 +27,16 @@ html, body { background: var(--bg-canvas); }
 .cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
 .urgent .cursor { background: var(--p5); }
 .sub { font-family: var(--sans); line-height: 1.625; color: var(--fg-muted); }
+.caption, .sub { text-wrap: balance; }
+/* Japanese and Chinese break between phrases where the browser knows them; Korean only at spaces. */
+:lang(ja) :is(.caption, .sub) { word-break: auto-phrase; }
+:lang(ko) :is(.caption, .sub) { word-break: keep-all; }
 .shot { display: block; width: 100%; }
+/* A bottom sheet is read from the bottom: where the frame can't hold the whole screen, the top is what's cut. */
+.sheet .shot { position: absolute; bottom: 0; left: 0; }
+.sheet .statusbar { z-index: 1; background: var(--bg-canvas); }
+.play.sheet .device { bottom: 0; }
+.play.sheet .display { height: 100%; }
 
 /* The device: a body a shade off the canvas in a strong hairline; the screen in it, its status bar, then the screenshot. */
 .device { position: absolute; border: 1px solid var(--border-strong); background: var(--body); }
@@ -75,6 +88,18 @@ html, body { background: var(--bg-canvas); }
 .play.tablet .statusbar { height: 9px; padding: 0 10px; font-size: 5px; }
 .play.tablet .icons { gap: 2px; }
 .play.tablet .camera { left: 50%; top: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; }
+
+/* Google Play, an open foldable: 2160 x 2400 at 3x. A generic one, whole: an 852 x 883 dp inner screen 596 px wide, so 1 dp is
+   0.7 px, an even bezel and a punch-hole camera. */
+.play.foldable { width: 720px; height: 800px; }
+.play.foldable .caption-box { left: 38px; right: 38px; top: 38px; }
+.play.foldable .caption { font-size: 30px; line-height: 38px; }
+.play.foldable .sub { font-size: 15px; margin-top: 6px; }
+.play.foldable .device { left: 50px; right: 50px; top: 140px; padding: 12px; border-radius: 32px; }
+.play.foldable .display { aspect-ratio: 852 / 883; border-radius: 20px; }
+.play.foldable .statusbar { height: 16.8px; padding: 0 18px; font-size: 8.5px; }
+.play.foldable .icons { gap: 3px; }
+.play.foldable .camera { right: 90px; top: 5px; width: 8px; height: 8px; border-radius: 50%; }
 
 /* The App Store, iPad 13": 2752 x 2064 at 4x. A generic iPad in landscape, whole and to scale (281.6 x 215.5 mm, a 1376 x 1032 pt
    screen 264.8 x 198.6 mm, so an 8.4 mm bezel): a 480 px screen, 1 pt 0.349 px. Status bar 24 pt, the camera in the top bezel, the
@@ -143,7 +168,7 @@ html, body { background: var(--bg-canvas); }
 <body>
 <div id="frame" class="frame"></div>
 <script>
-// Spec: { store: play|appstore, form: phone|tablet|duo|feature|header|headertall, theme: dark|light, urgent, shot (path from here), caption, sub }.
+// Spec: { store: play|appstore, form: phone|tablet|foldable|duo|feature|header|headertall, lang, theme: dark|light, urgent, shot (path from here), sheet, caption, sub }.
 const spec = JSON.parse(decodeURIComponent(location.hash.slice(1)));
 const ios = spec.store === 'appstore';
 const svg = (viewBox, height, body) => `<svg viewBox="${viewBox}" style="height: ${height}em">${body}</svg>`;
@@ -164,7 +189,10 @@ const buttons = {
   'appstore phone': [['l', '18.79%', '4.23%'], ['l', '26.15%', '6.87%'], ['l', '34.86%', '6.87%'], ['r', '28.51%', '10.86%']],
 };
 buttons['appstore header'] = buttons['appstore headertall'] = buttons['appstore phone'];
-const time = ios && spec.form === 'tablet' ? '12:00&nbsp;&nbsp;Sun 6 Dec' : '12:00';
+// The iPad's status bar has the date, the sample day, in the language's own order.
+const day = new Intl.DateTimeFormat(spec.lang === 'en-US' ? 'en-GB' : spec.lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, 11, 6)).replace(',', '');
+const time = ios && spec.form === 'tablet' ? `12:00&nbsp;&nbsp;${day}` : '12:00';
+document.documentElement.lang = spec.lang;
 const camera = spec.form === 'tablet' ? '' : '<span class="camera"></span>';
 const bezelCamera = spec.form === 'tablet' ? '<span class="camera"></span>' : '';
 
@@ -174,11 +202,11 @@ const logo = `<div class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient i
   + `<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5" fill="none" stroke="url(#fade)" stroke-width="2.5" stroke-miterlimit="10"/></svg>whsp</div>`;
 const withLogo = ['feature', 'header', 'headertall'].includes(spec.form);
 const frame = document.getElementById('frame');
-frame.className = `frame ${spec.store} ${spec.form}${spec.urgent ? ' urgent' : ''}`;
+frame.className = `frame ${spec.store} ${spec.form}${spec.urgent ? ' urgent' : ''}${spec.sheet ? ' sheet' : ''}`;
 frame.dataset.theme = spec.theme;
 document.documentElement.dataset.theme = spec.theme;
 frame.innerHTML = `
-  <div class="caption-box">${withLogo ? logo : ''}<div class="caption">${spec.caption}<span class="cursor"></span></div><p class="sub">${spec.sub}</p></div>
+  <div class="caption-box">${withLogo ? logo : ''}<div class="caption">${spec.caption.replace(/^(ja|zh)/.test(spec.lang) ? /.{2}$/ : /[^ ]+$/, '<span style="white-space: nowrap">$&<span class="cursor"></span></span>')}</div><p class="sub">${spec.sub}</p></div>
   <div class="device">${(buttons[`${spec.store} ${spec.form}`] ?? []).map(([side, top, len]) => `<i class="btn ${side}" style="--top: ${top}; --len: ${len}"></i>`).join('')}${bezelCamera}
     <div class="display">
       <div class="statusbar"><span>${time}</span>${camera}<span class="icons">${(ios ? iosIcons : androidIcons).join('')}</span></div>
@@ -186,6 +214,26 @@ frame.innerHTML = `
       ${ios ? '<span class="home"></span>' : ''}
     </div>
   </div>`;
+
+// A longer language than English must still clear the device (or, beside it, stay inside the canvas): the caption and the line
+// under it are set smaller until they do. render.cjs reads how much from the body and reports it.
+const box = frame.querySelector('.caption-box');
+const device = frame.querySelector('.device');
+const texts = [...box.querySelectorAll('.caption, .sub')];
+const fits = () => {
+  const b = box.getBoundingClientRect();
+  const narrow = texts.every((t) => t.scrollWidth <= t.clientWidth + 1);
+  return narrow && (withLogo ? b.top >= 8 && b.bottom <= frame.clientHeight - 8 : b.bottom <= device.getBoundingClientRect().top - 8);
+};
+document.fonts.ready.then(() => {
+  const sizes = texts.map((t) => [parseFloat(getComputedStyle(t).fontSize), parseFloat(getComputedStyle(t).lineHeight)]);
+  let scale = 1;
+  while (!fits() && scale > 0.6) {
+    scale -= 0.04;
+    texts.forEach((t, i) => { t.style.fontSize = `${sizes[i][0] * scale}px`; t.style.lineHeight = `${sizes[i][1] * scale}px`; });
+  }
+  document.body.dataset.fitted = String(Math.round(scale * 100) / 100);
+});
 </script>
 </body>
 </html>

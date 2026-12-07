@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Alertas privadas en tu móvil.",
+      "De tu casa inteligente, servidores y scripts."
+    ],
+    "alertsTablet": [
+      "Alertas privadas en tu tablet.",
+      "De tu casa inteligente, servidores y scripts."
+    ],
+    "topics": [
+      "Un tema para cada cosa.",
+      "Copias, CI, tu NAS. Añádelos desde la propia app."
+    ],
+    "topicsPane": [
+      "Un tema para cada cosa.",
+      "Cada uno tiene un comando que puedes pegar en un script."
+    ],
+    "oneLine": [
+      "Envía con una sola línea.",
+      "Ponla en un script y recibe un aviso cuando acabe la tarea."
+    ],
+    "send": [
+      "Envía una prueba desde la app.",
+      "Elige la prioridad, envíala y mira cómo llega."
+    ],
+    "urgent": [
+      "Lo urgente se ve urgente.",
+      "Un disco lleno nunca parece una copia terminada."
+    ],
+    "message": [
+      "Solo tú puedes leerlos.",
+      "Cifrados de extremo a extremo, se abren en tus dispositivos."
+    ],
+    "search": [
+      "Tus búsquedas son privadas.",
+      "Lo que buscas nunca sale de tu dispositivo."
+    ],
+    "filter": [
+      "Primero, lo importante.",
+      "Muestra solo lo importante, lo no leído o un tema."
+    ],
+    "password": [
+      "Tu contraseña es solo tuya.",
+      "Nunca se envía al servidor."
+    ],
+    "themes": [
+      "Claro u oscuro.",
+      "Sigue al sistema o elige uno en Ajustes."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "casa",
+      "backups": "copias",
+      "server": "servidor",
+      "nas": "nas",
+      "certs": "certs",
+      "reports": "informes"
+    },
+    "deploy": {
+      "title": "Despliegue fallido",
+      "body": "main: 3 pruebas fallidas en auth/session. La versión anterior sigue en servicio.",
+      "action": "Abrir build"
+    },
+    "washing": {
+      "title": "Lavadora terminada",
+      "body": "El ciclo acabó a las 10:52. La puerta está desbloqueada."
+    },
+    "backup": {
+      "title": "Copia de seguridad terminada",
+      "body": "nas-01: 412 GB en 38 min.\nPróxima ejecución a las 02:00."
+    },
+    "laptopBackup": {
+      "title": "Copia de seguridad terminada",
+      "body": "portátil: 38 GB en 6 min. Próxima ejecución a las 02:00."
+    },
+    "rootLogin": {
+      "title": "Inicio de sesión root en web-01",
+      "body": "Desde 203.0.113.24 con clave. ¿No eres tú? Bloquea la cuenta."
+    },
+    "disk": {
+      "body": "El disco /dev/sda1 está al 97 %",
+      "action": "Abrir panel"
+    },
+    "certificate": {
+      "title": "El certificado se renueva pronto",
+      "body": "example.com se renueva el 12 dic. No tienes que hacer nada."
+    },
+    "digest": {
+      "body": "El resumen semanal está listo"
+    },
+    "searchQuery": "copia",
+    "sendTest": {
+      "title": "Copia de seguridad terminada",
+      "body": "nas-01: 412 GB en 38 min."
+    }
+  }
+}

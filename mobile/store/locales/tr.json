@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Sana özel uyarılar telefonunda.",
+      "Akıllı evinden, sunucularından ve betiklerinden."
+    ],
+    "alertsTablet": [
+      "Sana özel uyarılar tabletinde.",
+      "Akıllı evinden, sunucularından ve betiklerinden."
+    ],
+    "topics": [
+      "Her şeye ayrı bir konu.",
+      "Yedekler, CI, NAS’ın. Doğrudan uygulamadan ekle."
+    ],
+    "topicsPane": [
+      "Her şeye ayrı bir konu.",
+      "Her birinde betiğe yapıştırabileceğin bir komut var."
+    ],
+    "oneLine": [
+      "Tek satırla gönder.",
+      "Betiğine ekle, iş bitince uyarı al."
+    ],
+    "send": [
+      "Uygulamadan test gönder.",
+      "Öncelik seç, gönder ve gelişini izle."
+    ],
+    "urgent": [
+      "Acil olan acil görünür.",
+      "Dolu bir disk, biten bir yedeklemeye hiç benzemez."
+    ],
+    "message": [
+      "Yalnızca sen okuyabilirsin.",
+      "Uçtan uca şifreli, cihazlarında açılır."
+    ],
+    "search": [
+      "Araman sana özel kalır.",
+      "Aradığın şey cihazından asla çıkmaz."
+    ],
+    "filter": [
+      "Önce önemli olanı gör.",
+      "Yalnızca önemlileri, okunmamışları ya da tek konuyu göster."
+    ],
+    "password": [
+      "Parolan sende kalır.",
+      "Sunucuya asla gönderilmez."
+    ],
+    "themes": [
+      "Açık ya da koyu.",
+      "Sistemine uyar ya da Ayarlar’dan seç."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "ev",
+      "backups": "yedekler",
+      "server": "sunucu",
+      "nas": "nas",
+      "certs": "sertifikalar",
+      "reports": "raporlar"
+    },
+    "deploy": {
+      "title": "Dağıtım başarısız",
+      "body": "main: auth/session içinde 3 test başarısız oldu. Önceki sürüm hâlâ yayında.",
+      "action": "Derlemeyi aç"
+    },
+    "washing": {
+      "title": "Çamaşır yıkandı",
+      "body": "Program 10:52’de bitti. Kapağın kilidi açık."
+    },
+    "backup": {
+      "title": "Yedekleme tamamlandı",
+      "body": "nas-01: 38 dk’da 412 GB.\nSonraki çalışma: 02:00."
+    },
+    "laptopBackup": {
+      "title": "Yedekleme tamamlandı",
+      "body": "dizüstü: 6 dk’da 38 GB. Sonraki çalışma: 02:00."
+    },
+    "rootLogin": {
+      "title": "web-01’de root girişi",
+      "body": "203.0.113.24 adresinden, anahtarla. Sen değil misin? Hesabı kilitle."
+    },
+    "disk": {
+      "body": "/dev/sda1 diski %97 dolu",
+      "action": "Panoyu aç"
+    },
+    "certificate": {
+      "title": "Sertifika yakında yenilenecek",
+      "body": "example.com 12 Aralık’ta yenilenecek. Bir şey yapman gerekmiyor."
+    },
+    "digest": {
+      "body": "Haftalık özet hazır"
+    },
+    "searchQuery": "yedek",
+    "sendTest": {
+      "title": "Yedekleme tamamlandı",
+      "body": "nas-01: 38 dk’da 412 GB."
+    }
+  }
+}

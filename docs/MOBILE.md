@@ -333,8 +333,10 @@ Considered for the app and agreed, but not in v1.
   `bundle install` once (into `vendor/bundle`), then `bundle exec fastlane android <lane>` with a UTF-8 locale
   (`LC_ALL=en_GB.UTF-8`): `play_pull` downloads the live listing into `mobile/store/metadata/android/<locale>/` (local, never
   committed, like `listing.md`; it won't overwrite a folder that exists, and before the first build it saves no release notes),
-  `play_images` copies the framed renders from `mobile/store/framed/play` into a locale's images (`locale:en-US`, the listing's
-  default language, unless given), `play_check` validates without changing anything, and `play_listing` uploads the texts and
+  `play_images` copies the framed renders from `mobile/store/framed/play/<locale>` into each listing's images (every language
+  rendered, or `locale:<code>`; the foldable's go up as the 7 inch tablet's, Play having no place of their own for them).
+  The screenshots' words are in `mobile/store/locales/<code>.json`: `StoreScreenshotTest` draws the screens from them and
+  `node mobile/store/frames/render.cjs [code …]` frames them. `play_check` validates without changing anything, and `play_listing` uploads the texts and
   the images that changed, screenshots in filename order. Those two need a release on the closed track (R-A1): supply ties a
   listing upload to one, though Play doesn't. A translated listing is another locale folder; one without images
   keeps the graphics Play has for it. `play_production` releases a closed-testing build to everyone, the newest unless

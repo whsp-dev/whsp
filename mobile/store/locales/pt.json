@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Alertas privados no seu celular.",
+      "Da casa inteligente, dos servidores e dos scripts."
+    ],
+    "alertsTablet": [
+      "Alertas privados no seu tablet.",
+      "Da casa inteligente, dos servidores e dos scripts."
+    ],
+    "topics": [
+      "Um tópico para cada coisa.",
+      "Backups, CI, seu NAS. Adicione tudo direto no app."
+    ],
+    "topicsPane": [
+      "Um tópico para cada coisa.",
+      "Cada um tem um comando para você colar em um script."
+    ],
+    "oneLine": [
+      "Envie com uma linha só.",
+      "Coloque em um script e receba um alerta quando a tarefa acabar."
+    ],
+    "send": [
+      "Envie um teste pelo app.",
+      "Escolha a prioridade, envie e veja chegar."
+    ],
+    "urgent": [
+      "O urgente parece urgente.",
+      "Um disco cheio nunca se parece com um backup concluído."
+    ],
+    "message": [
+      "Só você pode ler.",
+      "Criptografia de ponta a ponta, aberta só nos seus dispositivos."
+    ],
+    "search": [
+      "Sua busca continua privada.",
+      "O que você busca nunca sai do seu dispositivo."
+    ],
+    "filter": [
+      "O que importa primeiro.",
+      "Veja só o importante, as não lidas ou um tópico."
+    ],
+    "password": [
+      "Sua senha é só sua.",
+      "Ela nunca é enviada ao servidor."
+    ],
+    "themes": [
+      "Claro ou escuro.",
+      "Segue o sistema, ou escolha um em Configurações."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "casa",
+      "backups": "backups",
+      "server": "servidor",
+      "nas": "nas",
+      "certs": "certs",
+      "reports": "relatórios"
+    },
+    "deploy": {
+      "title": "Falha no deploy",
+      "body": "main: 3 testes falharam em auth/session. A versão anterior continua no ar.",
+      "action": "Abrir build"
+    },
+    "washing": {
+      "title": "Roupa lavada",
+      "body": "O ciclo terminou às 10:52. A porta está destravada."
+    },
+    "backup": {
+      "title": "Backup concluído",
+      "body": "nas-01: 412 GB em 38 min.\nPróxima execução às 02:00."
+    },
+    "laptopBackup": {
+      "title": "Backup concluído",
+      "body": "notebook: 38 GB em 6 min. Próxima execução às 02:00."
+    },
+    "rootLogin": {
+      "title": "Login como root no web-01",
+      "body": "De 203.0.113.24, por chave. Não foi você? Bloqueie a conta."
+    },
+    "disk": {
+      "body": "O disco /dev/sda1 está 97% cheio",
+      "action": "Abrir painel"
+    },
+    "certificate": {
+      "title": "Certificado será renovado em breve",
+      "body": "example.com será renovado em 12 de dez. Não precisa fazer nada."
+    },
+    "digest": {
+      "body": "O resumo semanal está pronto"
+    },
+    "searchQuery": "backup",
+    "sendTest": {
+      "title": "Backup concluído",
+      "body": "nas-01: 412 GB em 38 min."
+    }
+  }
+}

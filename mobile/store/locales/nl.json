@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Privémeldingen op je telefoon.",
+      "Van je smarthome, servers en scripts."
+    ],
+    "alertsTablet": [
+      "Privémeldingen op je tablet.",
+      "Van je smarthome, servers en scripts."
+    ],
+    "topics": [
+      "Een topic voor alles.",
+      "Back-ups, CI, je NAS. Voeg ze gewoon in de app toe."
+    ],
+    "topicsPane": [
+      "Een topic voor alles.",
+      "Elk topic heeft een commando dat je in een script plakt."
+    ],
+    "oneLine": [
+      "Verzenden met één regel.",
+      "Zet die in je script en krijg een melding als de taak klaar is."
+    ],
+    "send": [
+      "Verstuur een test vanuit de app.",
+      "Kies een prioriteit, verzend en zie de test binnenkomen."
+    ],
+    "urgent": [
+      "Dringend oogt ook dringend.",
+      "Een volle schijf lijkt nooit op een voltooide back-up."
+    ],
+    "message": [
+      "Alleen jij kunt ze lezen.",
+      "End-to-end versleuteld, geopend op je eigen apparaten."
+    ],
+    "search": [
+      "Zoeken blijft privé.",
+      "Waar je naar zoekt, verlaat je apparaat nooit."
+    ],
+    "filter": [
+      "Eerst wat ertoe doet.",
+      "Toon alleen belangrijk, ongelezen of één topic."
+    ],
+    "password": [
+      "Je wachtwoord blijft van jou.",
+      "Het wordt nooit naar de server verzonden."
+    ],
+    "themes": [
+      "Licht of donker.",
+      "Volgt je systeem, of kies zelf bij Instellingen."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "thuis",
+      "backups": "back-ups",
+      "server": "server",
+      "nas": "nas",
+      "certs": "certificaten",
+      "reports": "rapporten"
+    },
+    "deploy": {
+      "title": "Deploy mislukt",
+      "body": "main: 3 tests mislukt in auth/session. De vorige release draait nog.",
+      "action": "Build openen"
+    },
+    "washing": {
+      "title": "Was klaar",
+      "body": "Programma afgelopen om 10:52. De deur is ontgrendeld."
+    },
+    "backup": {
+      "title": "Back-up voltooid",
+      "body": "nas-01: 412 GB in 38 min.\nVolgende keer om 02:00."
+    },
+    "laptopBackup": {
+      "title": "Back-up voltooid",
+      "body": "laptop: 38 GB in 6 min. Volgende keer om 02:00."
+    },
+    "rootLogin": {
+      "title": "Root-login op web-01",
+      "body": "Vanaf 203.0.113.24 met een sleutel. Niet jij? Vergrendel het account."
+    },
+    "disk": {
+      "body": "/dev/sda1 is 97% vol",
+      "action": "Dashboard openen"
+    },
+    "certificate": {
+      "title": "Certificaat wordt snel vernieuwd",
+      "body": "example.com wordt op 12 dec vernieuwd. Je hoeft niets te doen."
+    },
+    "digest": {
+      "body": "Weekoverzicht staat klaar"
+    },
+    "searchQuery": "back-up",
+    "sendTest": {
+      "title": "Back-up voltooid",
+      "body": "nas-01: 412 GB in 38 min."
+    }
+  }
+}

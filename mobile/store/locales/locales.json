@@ -1,0 +1,16 @@
+[
+  {"code": "en", "android": "en-rUS", "tag": "en-US", "play": "en-US", "appstore": "en-US"},
+  {"code": "de", "android": "de", "tag": "de-DE", "play": "de-DE", "appstore": "de-DE"},
+  {"code": "es", "android": "es", "tag": "es-ES", "play": "es-ES", "appstore": "es-ES"},
+  {"code": "fr", "android": "fr", "tag": "fr-FR", "play": "fr-FR", "appstore": "fr-FR"},
+  {"code": "it", "android": "it", "tag": "it-IT", "play": "it-IT", "appstore": "it"},
+  {"code": "ja", "android": "ja", "tag": "ja-JP", "play": "ja-JP", "appstore": "ja"},
+  {"code": "ko", "android": "ko", "tag": "ko-KR", "play": "ko-KR", "appstore": "ko"},
+  {"code": "nl", "android": "nl", "tag": "nl-NL", "play": "nl-NL", "appstore": "nl-NL"},
+  {"code": "pl", "android": "pl", "tag": "pl-PL", "play": "pl-PL", "appstore": "pl"},
+  {"code": "pt", "android": "pt", "tag": "pt-BR", "play": "pt-BR", "appstore": "pt-BR"},
+  {"code": "ru", "android": "ru", "tag": "ru-RU", "play": "ru-RU", "appstore": "ru"},
+  {"code": "tr", "android": "tr", "tag": "tr-TR", "play": "tr-TR", "appstore": "tr"},
+  {"code": "uk", "android": "uk", "tag": "uk-UA", "play": "uk", "appstore": "uk"},
+  {"code": "zh-Hans", "android": "b+zh+Hans", "tag": "zh-Hans-CN", "play": "zh-CN", "appstore": "zh-Hans"}
+]

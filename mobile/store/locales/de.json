@@ -1,0 +1,100 @@
+{
+  "captions": {
+    "alertsPhone": [
+      "Private Hinweise aufs Handy.",
+      "Von Smart Home, Servern und Skripten."
+    ],
+    "alertsTablet": [
+      "Private Hinweise aufs Tablet.",
+      "Von Smart Home, Servern und Skripten."
+    ],
+    "topics": [
+      "Für alles ein Topic.",
+      "Backups, CI, dein NAS: direkt in der App hinzufügen."
+    ],
+    "topicsPane": [
+      "Für alles ein Topic.",
+      "Jedes hat einen Befehl, den du in ein Skript einfügen kannst."
+    ],
+    "oneLine": [
+      "Senden mit einer Zeile.",
+      "Ab ins Skript, und du erfährst, wenn der Job fertig ist."
+    ],
+    "send": [
+      "Sende einen Test aus der App.",
+      "Priorität wählen, senden und zusehen, wie er ankommt."
+    ],
+    "urgent": [
+      "Dringend sieht dringend aus.",
+      "Eine volle Festplatte sieht nie wie ein fertiges Backup aus."
+    ],
+    "message": [
+      "Nur du kannst sie lesen.",
+      "Ende-zu-Ende-verschlüsselt, geöffnet auf deinen Geräten."
+    ],
+    "search": [
+      "Die Suche bleibt privat.",
+      "Wonach du suchst, verlässt nie dein Gerät."
+    ],
+    "filter": [
+      "Das Wichtige zuerst.",
+      "Zeig nur Wichtiges, Ungelesenes oder ein einzelnes Topic."
+    ],
+    "password": [
+      "Dein Passwort bleibt deins.",
+      "Es wird nie an den Server gesendet."
+    ],
+    "themes": [
+      "Hell oder dunkel.",
+      "Folgt deinem System, oder wähle selbst in den Einstellungen."
+    ]
+  },
+  "samples": {
+    "topics": {
+      "ci": "ci",
+      "home": "zuhause",
+      "backups": "backups",
+      "server": "server",
+      "nas": "nas",
+      "certs": "zertifikate",
+      "reports": "berichte"
+    },
+    "deploy": {
+      "title": "Deployment fehlgeschlagen",
+      "body": "main: 3 Tests in auth/session fehlgeschlagen. Das vorherige Release läuft noch.",
+      "action": "Build öffnen"
+    },
+    "washing": {
+      "title": "Wäsche fertig",
+      "body": "Programm um 10:52 Uhr beendet. Die Tür ist entriegelt."
+    },
+    "backup": {
+      "title": "Backup abgeschlossen",
+      "body": "nas-01: 412 GB in 38 Min.\nNächster Lauf um 02:00 Uhr."
+    },
+    "laptopBackup": {
+      "title": "Backup abgeschlossen",
+      "body": "Laptop: 38 GB in 6 Min. Nächster Lauf um 02:00 Uhr."
+    },
+    "rootLogin": {
+      "title": "Root-Login auf web-01",
+      "body": "Von 203.0.113.24 per Schlüssel. Nicht du? Sperre das Konto."
+    },
+    "disk": {
+      "body": "/dev/sda1 zu 97 % voll",
+      "action": "Dashboard öffnen"
+    },
+    "certificate": {
+      "title": "Zertifikat wird bald erneuert",
+      "body": "example.com wird am 12. Dez. erneuert. Nichts zu tun."
+    },
+    "digest": {
+      "body": "Wochenbericht ist fertig"
+    },
+    "searchQuery": "backup",
+    "sendTest": {
+      "title": "Backup abgeschlossen",
+      "body": "nas-01: 412 GB in 38 Min."
+    }
+  }
+}
