@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Nenhuma mensagem em %1$s.</string>
     <string name="inbox_empty_title_priority">Nenhuma mensagem com prioridade %1$s ou maior.</string>
     <string name="inbox_empty_title_topic_priority">Nenhuma mensagem em %1$s com prioridade %2$s ou maior.</string>
-    <string name="inbox_empty_body">Envie uma pelo tópico no aplicativo web ou de qualquer máquina com a chave de publicação do tópico:</string>
+    <string name="inbox_empty_body">Envie uma pelo tópico no aplicativo web ou de uma máquina em que a CLI esteja conectada à conta:</string>
     <string name="inbox_empty_command">whsp pub %1$s "backup concluído"</string>
     <string name="inbox_empty_command_label">Copiar o comando</string>
     <string name="inbox_example_topic">alerts</string>

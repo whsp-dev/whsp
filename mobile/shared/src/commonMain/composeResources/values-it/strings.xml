@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Nessun messaggio in %1$s.</string>
     <string name="inbox_empty_title_priority">Nessun messaggio con priorità %1$s o superiore.</string>
     <string name="inbox_empty_title_topic_priority">Nessun messaggio in %1$s con priorità %2$s o superiore.</string>
-    <string name="inbox_empty_body">Inviane uno dal suo topic nella web app, oppure da qualsiasi macchina con la chiave di pubblicazione del topic:</string>
+    <string name="inbox_empty_body">Inviane uno dal suo topic nella web app, oppure da una macchina in cui la CLI ha effettuato l’accesso:</string>
     <string name="inbox_empty_command">whsp pub %1$s "backup completato"</string>
     <string name="inbox_empty_command_label">Copia il comando</string>
     <string name="inbox_example_topic">alerts</string>

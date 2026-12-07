@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Немає повідомлень у %1$s.</string>
     <string name="inbox_empty_title_priority">Немає повідомлень із пріоритетом %1$s або вище.</string>
     <string name="inbox_empty_title_topic_priority">Немає повідомлень у %1$s із пріоритетом %2$s або вище.</string>
-    <string name="inbox_empty_body">Надішліть одне з її теми у вебзастосунку або з будь-якої машини з ключем публікації цієї теми:</string>
+    <string name="inbox_empty_body">Надішліть одне з її теми у вебзастосунку або з машини, де виконано вхід через CLI:</string>
     <string name="inbox_empty_command">whsp pub %1$s "резервне копіювання завершено"</string>
     <string name="inbox_empty_command_label">Скопіювати команду</string>
     <string name="inbox_example_topic">alerts</string>

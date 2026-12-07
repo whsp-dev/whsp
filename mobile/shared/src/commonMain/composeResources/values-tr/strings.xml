@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">%1$s konusunda ileti yok.</string>
     <string name="inbox_empty_title_priority">%1$s veya üzeri öncelikte ileti yok.</string>
     <string name="inbox_empty_title_topic_priority">%1$s konusunda %2$s veya üzeri öncelikte ileti yok.</string>
-    <string name="inbox_empty_body">Web uygulamasındaki konusundan veya konunun yayınlama anahtarına sahip herhangi bir makineden gönder:</string>
+    <string name="inbox_empty_body">Web uygulamasındaki konusundan veya CLI’de oturum açılmış bir makineden gönder:</string>
     <string name="inbox_empty_command">whsp pub %1$s "yedekleme tamamlandı"</string>
     <string name="inbox_empty_command_label">Komutu kopyala</string>
     <string name="inbox_example_topic">alerts</string>

@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">%1$s에 메시지가 없어요.</string>
     <string name="inbox_empty_title_priority">%1$s 이상 우선순위의 메시지가 없어요.</string>
     <string name="inbox_empty_title_topic_priority">%1$s에 %2$s 이상 우선순위의 메시지가 없어요.</string>
-    <string name="inbox_empty_body">웹 앱의 해당 토픽에서 보내거나, 토픽의 전송 키가 있는 머신에서 보내세요:</string>
+    <string name="inbox_empty_body">웹 앱의 해당 토픽에서 보내거나, CLI에 로그인한 머신에서 보내세요:</string>
     <string name="inbox_empty_command">whsp pub %1$s "백업 완료"</string>
     <string name="inbox_empty_command_label">명령 복사</string>
     <string name="inbox_example_topic">alerts</string>

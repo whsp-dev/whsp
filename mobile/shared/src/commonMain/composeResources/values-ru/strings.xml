@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">В теме %1$s нет сообщений.</string>
     <string name="inbox_empty_title_priority">Нет сообщений с приоритетом %1$s или выше.</string>
     <string name="inbox_empty_title_topic_priority">В теме %1$s нет сообщений с приоритетом %2$s или выше.</string>
-    <string name="inbox_empty_body">Отправьте сообщение из её темы в веб-приложении или с любой машины, где есть ключ публикации этой темы:</string>
+    <string name="inbox_empty_body">Отправьте сообщение из её темы в веб-приложении или с машины, где выполнен вход через CLI:</string>
     <string name="inbox_empty_command">whsp pub %1$s "резервная копия готова"</string>
     <string name="inbox_empty_command_label">Скопировать команду</string>
     <string name="inbox_example_topic">alerts</string>

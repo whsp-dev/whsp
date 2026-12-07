@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">%1$s にメッセージはありません。</string>
     <string name="inbox_empty_title_priority">優先度が「%1$s」以上のメッセージはありません。</string>
     <string name="inbox_empty_title_topic_priority">%1$s に優先度が「%2$s」以上のメッセージはありません。</string>
-    <string name="inbox_empty_body">ウェブアプリのトピックから送信するか、トピックの送信キーを持つ任意のマシンから送信してください:</string>
+    <string name="inbox_empty_body">ウェブアプリのトピックから送信するか、CLI でサインイン済みのマシンから送信してください:</string>
     <string name="inbox_empty_command">whsp pub %1$s "バックアップ完了"</string>
     <string name="inbox_empty_command_label">コマンドをコピー</string>
     <string name="inbox_example_topic">alerts</string>

@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Geen berichten in %1$s.</string>
     <string name="inbox_empty_title_priority">Geen berichten met prioriteit %1$s of hoger.</string>
     <string name="inbox_empty_title_topic_priority">Geen berichten in %1$s met prioriteit %2$s of hoger.</string>
-    <string name="inbox_empty_body">Verstuur er een vanaf het topic in de webapp, of vanaf elke machine met de publicatiesleutel van het topic:</string>
+    <string name="inbox_empty_body">Verstuur er een vanaf het topic in de webapp, of vanaf een machine waarop de CLI is ingelogd:</string>
     <string name="inbox_empty_command">whsp pub %1$s "back-up voltooid"</string>
     <string name="inbox_empty_command_label">Commando kopiëren</string>
     <string name="inbox_example_topic">alerts</string>

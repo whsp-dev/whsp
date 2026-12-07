@@ -239,7 +239,7 @@
     <string name="sample_busy">Opening your vault…</string>
 
     <string name="sample_empty_title">No messages yet.</string>
-    <string name="sample_empty_text">Messages arrive from the web app, from this device’s send screen, or from any machine with a topic’s publish key:</string>
+    <string name="sample_empty_text">Messages arrive from the web app, from this device’s send screen, or from a machine where the CLI is signed in:</string>
     <string name="sample_empty_code">whsp pub alerts "backup finished"</string>
     <string name="sample_empty_copy">Copy the whsp pub line</string>
     <string name="sample_empty_send">Send a test message</string>
@@ -327,7 +327,7 @@
     <string name="inbox_empty_title_topic">No messages in %1$s.</string>
     <string name="inbox_empty_title_priority">No messages at %1$s priority or above.</string>
     <string name="inbox_empty_title_topic_priority">No messages in %1$s at %2$s priority or above.</string>
-    <string name="inbox_empty_body">Send one from its topic in the web app, or from any machine with the topic’s publish key:</string>
+    <string name="inbox_empty_body">Send one from its topic in the web app, or from a machine where the CLI is signed in:</string>
     <string name="inbox_empty_command">whsp pub %1$s "backup finished"</string>
     <string name="inbox_empty_command_label">Copy the command</string>
     <string name="inbox_example_topic">alerts</string>

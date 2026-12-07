@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Brak wiadomości w temacie %1$s.</string>
     <string name="inbox_empty_title_priority">Brak wiadomości (priorytet %1$s lub wyższy).</string>
     <string name="inbox_empty_title_topic_priority">Brak wiadomości w temacie %1$s (priorytet %2$s lub wyższy).</string>
-    <string name="inbox_empty_body">Wyślij jedną ze strony tematu w aplikacji webowej albo z dowolnej maszyny mającej klucz publikacji tematu:</string>
+    <string name="inbox_empty_body">Wyślij jedną ze strony tematu w aplikacji webowej albo z maszyny, na której CLI jest zalogowane:</string>
     <string name="inbox_empty_command">whsp pub %1$s "backup finished"</string>
     <string name="inbox_empty_command_label">Kopiuj polecenie</string>
     <string name="inbox_example_topic">alerts</string>

@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Keine Nachrichten in %1$s.</string>
     <string name="inbox_empty_title_priority">Keine Nachrichten mit Priorität %1$s oder höher.</string>
     <string name="inbox_empty_title_topic_priority">Keine Nachrichten in %1$s mit Priorität %2$s oder höher.</string>
-    <string name="inbox_empty_body">Sende eine über ihr Topic in der Web-App oder von jedem Rechner mit dem Sendeschlüssel des Topics:</string>
+    <string name="inbox_empty_body">Sende eine über ihr Topic in der Web-App oder von einem Rechner, auf dem die CLI angemeldet ist:</string>
     <string name="inbox_empty_command">whsp pub %1$s "Backup abgeschlossen"</string>
     <string name="inbox_empty_command_label">Befehl kopieren</string>
     <string name="inbox_example_topic">alerts</string>

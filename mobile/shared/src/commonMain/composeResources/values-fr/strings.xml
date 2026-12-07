@@ -192,7 +192,7 @@
     <string name="inbox_empty_title_topic">Aucun message dans %1$s.</string>
     <string name="inbox_empty_title_priority">Aucun message de priorité %1$s ou supérieure.</string>
     <string name="inbox_empty_title_topic_priority">Aucun message dans %1$s de priorité %2$s ou supérieure.</string>
-    <string name="inbox_empty_body">Envoyez-en un depuis son sujet dans l’application web, ou depuis n’importe quelle machine disposant de la clé de publication du sujet :</string>
+    <string name="inbox_empty_body">Envoyez-en un depuis son sujet dans l’application web, ou depuis une machine où la CLI est connectée :</string>
     <string name="inbox_empty_command">whsp pub %1$s "Sauvegarde terminée"</string>
     <string name="inbox_empty_command_label">Copier la commande</string>
     <string name="inbox_example_topic">alerts</string>
