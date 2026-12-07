@@ -346,6 +346,29 @@
         <item quantity="other">%1$d messages</item>
     </plurals>
 
+    <!-- Topics (docs/MOBILE.md, A5): the list, adding one and renaming it. A card's label is lower case. -->
+    <string name="topics_title">Topics</string>
+    <string name="topics_intro">Each topic has its own keys. Give its publish key to whatever sends alerts: it can send to that topic and nothing else.</string>
+    <string name="topics_add">Add topic</string>
+    <string name="topics_empty_title">No topics yet.</string>
+    <string name="topics_empty_body">Add one to get a publish key for your scripts, servers and CI. Then one line sends a notification, sealed before it leaves the machine.</string>
+    <string name="topics_sealed">Names and keys are sealed on this device before they’re saved. The server holds only the sealed copy.</string>
+    <string name="topics_read_only">Your topics were saved by a newer whsp. Update the app to change them.</string>
+    <string name="topics_list_label">Your topics</string>
+    <string name="topic_open">Open %1$s</string>
+    <string name="topic_new">New topic</string>
+    <string name="topic_rename_title">Rename %1$s</string>
+    <string name="topic_name_label">Name</string>
+    <string name="topic_name_placeholder">a name, like nas-backups</string>
+    <string name="topic_name_help">Up to %1$s characters. Only your devices can read it.</string>
+    <string name="topic_adding">Making the topic’s keys and saving your vault…</string>
+    <string name="topic_adding_button">Adding</string>
+    <string name="topic_rename_save">Save</string>
+    <string name="topic_saving">Saving your vault…</string>
+    <string name="error_topic_name_blank">Give the topic a name.</string>
+    <string name="error_topic_name_too_long">Keep the name to %1$s characters.</string>
+    <string name="error_topic_name_taken">You already have a topic with that name.</string>
+
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>
     <string name="settings_device_group">this device</string>

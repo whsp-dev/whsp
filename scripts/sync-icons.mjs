@@ -34,6 +34,7 @@ const icons = [
 	'monitor',
 	'moon',
 	'pencil',
+	'plus',
 	'search',
 	'send',
 	'settings',

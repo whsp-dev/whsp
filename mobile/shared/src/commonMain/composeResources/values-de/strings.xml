@@ -256,4 +256,25 @@
     <string name="delete_account_password">Dein Passwort</string>
     <string name="delete_account_submit">Konto löschen</string>
     <string name="delete_account_busy">Passwort wird geprüft und dein Konto gelöscht…</string>
+    <string name="topics_title">Topics</string>
+    <string name="topics_intro">Jedes Topic hat eigene Schlüssel. Gib den Sendeschlüssel an alles, was Hinweise sendet: Damit kann es an dieses Topic senden und sonst nichts.</string>
+    <string name="topics_add">Topic hinzufügen</string>
+    <string name="topics_empty_title">Noch keine Topics.</string>
+    <string name="topics_empty_body">Füge eines hinzu, um einen Sendeschlüssel für deine Skripte, Server und CI zu erhalten. Dann sendet eine Zeile eine Benachrichtigung, versiegelt, bevor sie den Rechner verlässt.</string>
+    <string name="topics_sealed">Namen und Schlüssel werden auf diesem Gerät versiegelt, bevor sie gespeichert werden. Der Server hält nur die versiegelte Kopie.</string>
+    <string name="topics_read_only">Deine Topics wurden von einer neueren whsp-Version gespeichert. Aktualisiere die App, um sie zu ändern.</string>
+    <string name="topics_list_label">Deine Topics</string>
+    <string name="topic_open">%1$s öffnen</string>
+    <string name="topic_new">Neues Topic</string>
+    <string name="topic_rename_title">%1$s umbenennen</string>
+    <string name="topic_name_label">Name</string>
+    <string name="topic_name_placeholder">ein Name, z. B. nas-backups</string>
+    <string name="topic_name_help">Bis zu %1$s Zeichen. Nur deine Geräte können ihn lesen.</string>
+    <string name="topic_adding">Schlüssel des Topics werden erstellt und dein Tresor gespeichert…</string>
+    <string name="topic_adding_button">Wird hinzugefügt</string>
+    <string name="topic_rename_save">Speichern</string>
+    <string name="topic_saving">Dein Tresor wird gespeichert…</string>
+    <string name="error_topic_name_blank">Gib dem Topic einen Namen.</string>
+    <string name="error_topic_name_too_long">Kürze den Namen auf höchstens %1$s Zeichen.</string>
+    <string name="error_topic_name_taken">Du hast bereits ein Topic mit diesem Namen.</string>
 </resources>

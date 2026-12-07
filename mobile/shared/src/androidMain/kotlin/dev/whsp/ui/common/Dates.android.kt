@@ -16,6 +16,8 @@ actual fun formatTime(ms: Long): String = formatTime(ms, rememberHour24())
 
 actual fun formatDay(ms: Long): String = format(ms, DAY_SKELETON)
 
+actual fun formatDate(ms: Long): String = format(ms, DATE_SKELETON)
+
 @Composable
 actual fun formatDateTime(ms: Long): String = formatDateTime(ms, rememberHour24())
 

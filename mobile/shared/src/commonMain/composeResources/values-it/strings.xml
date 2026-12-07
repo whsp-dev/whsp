@@ -259,4 +259,25 @@
     <string name="delete_account_password">La tua password</string>
     <string name="delete_account_submit">Elimina account</string>
     <string name="delete_account_busy">Verifica della password ed eliminazione dell’account…</string>
+    <string name="topics_title">Topic</string>
+    <string name="topics_intro">Ogni topic ha le proprie chiavi. Dai la chiave di pubblicazione a ciò che invia avvisi: può inviare a quel topic e a nient’altro.</string>
+    <string name="topics_add">Aggiungi topic</string>
+    <string name="topics_empty_title">Ancora nessun topic.</string>
+    <string name="topics_empty_body">Aggiungine uno per ottenere una chiave di pubblicazione per i tuoi script, server e CI. Poi una riga invia una notifica, sigillata prima di lasciare la macchina.</string>
+    <string name="topics_sealed">Nomi e chiavi vengono sigillati su questo dispositivo prima di essere salvati. Il server conserva solo la copia sigillata.</string>
+    <string name="topics_read_only">I tuoi topic sono stati salvati da una versione più recente di whsp. Aggiorna l’app per modificarli.</string>
+    <string name="topics_list_label">I tuoi topic</string>
+    <string name="topic_open">Apri %1$s</string>
+    <string name="topic_new">Nuovo topic</string>
+    <string name="topic_rename_title">Rinomina %1$s</string>
+    <string name="topic_name_label">Nome</string>
+    <string name="topic_name_placeholder">un nome, come nas-backups</string>
+    <string name="topic_name_help">Fino a %1$s caratteri. Solo i tuoi dispositivi possono leggerlo.</string>
+    <string name="topic_adding">Creazione delle chiavi del topic e salvataggio della cassaforte…</string>
+    <string name="topic_adding_button">Aggiunta in corso</string>
+    <string name="topic_rename_save">Salva</string>
+    <string name="topic_saving">Salvataggio della cassaforte…</string>
+    <string name="error_topic_name_blank">Dai un nome al topic.</string>
+    <string name="error_topic_name_too_long">Limita il nome a %1$s caratteri.</string>
+    <string name="error_topic_name_taken">Hai già un topic con questo nome.</string>
 </resources>

@@ -253,4 +253,25 @@
     <string name="delete_account_password">パスワード</string>
     <string name="delete_account_submit">アカウントを削除</string>
     <string name="delete_account_busy">パスワードを確認してアカウントを削除しています…</string>
+    <string name="topics_title">トピック</string>
+    <string name="topics_intro">各トピックは独自のキーを持ちます。通知を送る側には送信キーを渡してください（そのトピックへの送信のみ可能です）。</string>
+    <string name="topics_add">トピックを追加</string>
+    <string name="topics_empty_title">トピックがまだありません。</string>
+    <string name="topics_empty_body">追加してスクリプト、サーバー、CI 用の送信キーを取得してください。あとは 1 行のコマンドで、マシンを出る前に封印された通知を送信できます。</string>
+    <string name="topics_sealed">名前とキーは、保存する前にこのデバイス上で封印されます。サーバーが保持するのは封印されたコピーだけです。</string>
+    <string name="topics_read_only">トピックは新しいバージョンの whsp で保存されています。変更するにはアプリを更新してください。</string>
+    <string name="topics_list_label">あなたのトピック</string>
+    <string name="topic_open">%1$s を開く</string>
+    <string name="topic_new">新しいトピック</string>
+    <string name="topic_rename_title">%1$s の名前を変更</string>
+    <string name="topic_name_label">名前</string>
+    <string name="topic_name_placeholder">名前（例: nas-backups）</string>
+    <string name="topic_name_help">最大 %1$s 文字。読めるのはあなたのデバイスだけです。</string>
+    <string name="topic_adding">トピックのキーを作成して保管庫を保存しています…</string>
+    <string name="topic_adding_button">追加中</string>
+    <string name="topic_rename_save">保存</string>
+    <string name="topic_saving">保管庫を保存しています…</string>
+    <string name="error_topic_name_blank">トピック名を入力してください。</string>
+    <string name="error_topic_name_too_long">名前は %1$s 文字以内にしてください。</string>
+    <string name="error_topic_name_taken">その名前のトピックはすでに存在します。</string>
 </resources>

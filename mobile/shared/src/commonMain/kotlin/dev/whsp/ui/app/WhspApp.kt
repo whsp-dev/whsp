@@ -43,6 +43,7 @@ import dev.whsp.ui.signin.SignInRoute
 import dev.whsp.ui.signup.SignUpRoute
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.theme.isDark
+import dev.whsp.ui.topics.TopicsRoute
 import org.koin.compose.koinInject
 
 private val backStackConfiguration = SavedStateConfiguration { serializersModule = appKeys }
@@ -134,6 +135,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                 entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }, onLibrary = { backStack.add(AppKey.Licence(it)) }) } }
                 entry<AppKey.Licence> { key -> Opaque { LicenceRoute(key.id, onBack = { backStack.pop() }) } }
                 entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
+                entry<AppKey.Topics> { key -> Opaque { TopicsRoute(onBack = { backStack.pop() }, onOpen = {}, startAdding = key.add) } }
             },
         )
     }

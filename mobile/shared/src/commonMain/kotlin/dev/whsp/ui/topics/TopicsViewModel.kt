@@ -1,0 +1,104 @@
+package dev.whsp.ui.topics
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
+import dev.whsp.data.TopicNameRefused
+import dev.whsp.data.Topics
+import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.errorMessage
+import dev.whsp.ui.common.topicNameMessage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * The topics list and its Add sheet (docs/MOBILE.md, A5). The vault is in memory once unlocked, so the list shows at once; opening
+ * it fetches the vault again quietly, for a topic made elsewhere. Whether the sheet is up is kept in [savedState], so it survives the
+ * process being stopped; [startAdding] opens it once, for the inbox's Add topic.
+ */
+class TopicsViewModel(private val topics: Topics, private val savedState: SavedStateHandle, startAdding: Boolean = false) : ViewModel() {
+    private data class Local(val busy: Boolean = false, val nameError: UiMessage? = null, val sheetError: UiMessage? = null)
+
+    private val adding = MutableStateFlow(savedState.get<Boolean>(ADDING) ?: false)
+    private val local = MutableStateFlow(Local())
+
+    val uiState: StateFlow<TopicsUiState> =
+        combine(topics.vault, adding, local) { vault, open, local ->
+            TopicsUiState(
+                topics = vault?.topics.orEmpty().map { TopicItem(it.topicId, it.name, it.createdAtMs, it.muted) },
+                editable = vault?.isEditable ?: true,
+                adding = open,
+                busy = local.busy,
+                nameError = local.nameError,
+                sheetError = local.sheetError,
+            )
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicsUiState(adding = adding.value))
+
+    init {
+        if (startAdding && savedState.get<Boolean>(STARTED) == null) setAdding(true)
+        savedState[STARTED] = true
+        viewModelScope.launch { topics.refresh() }
+    }
+
+    fun onAdd() {
+        local.value = Local()
+        setAdding(true)
+    }
+
+    /** The sheet closed (Close, a swipe, Back): not while its topic is being saved. */
+    fun onDismissAdd() {
+        if (local.value.busy) return
+        local.value = Local()
+        setAdding(false)
+    }
+
+    /** The name was edited: what was wrong with the last one no longer applies. */
+    fun onNameEdited() {
+        local.update { if (it.busy) it else it.copy(nameError = null) }
+    }
+
+    fun onSubmit(name: String) {
+        if (local.value.busy) return
+        local.value = Local(busy = true)
+        viewModelScope.launch {
+            try {
+                topics.add(name)
+                local.value = Local()
+                setAdding(false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: TopicNameRefused) {
+                local.value = Local(nameError = topicNameMessage(e.problem))
+            } catch (
+                // Every other failure is shown in the sheet, the name kept, so Add can be pressed again.
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                val message = errorMessage(e, Doing.Vault)
+                local.value = if (e.isAboutTheName()) Local(nameError = message) else Local(sheetError = message)
+            }
+        }
+    }
+
+    private fun setAdding(open: Boolean) {
+        savedState[ADDING] = open
+        adding.value = open
+    }
+
+    private companion object {
+        // The saved state's keys: the Add sheet is up; the screen has opened once (so startAdding opens the sheet only then).
+        const val ADDING = "adding"
+        const val STARTED = "started"
+    }
+}
+
+/** A refusal shown under the name rather than above the button: the account can't take another topic. */
+internal fun Throwable.isAboutTheName(): Boolean = this is ServerRefusal && (code == ErrorCode.TOPIC_LIMIT || code == ErrorCode.TOPIC_TAKEN)

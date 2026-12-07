@@ -256,4 +256,25 @@
     <string name="delete_account_password">Parolan</string>
     <string name="delete_account_submit">Hesabı sil</string>
     <string name="delete_account_busy">Parolan doğrulanıyor ve hesabın siliniyor…</string>
+    <string name="topics_title">Konular</string>
+    <string name="topics_intro">Her konunun kendi anahtarları vardır. Uyarı gönderen her şeye yayınlama anahtarını ver: yalnızca o konuya gönderebilir, başka hiçbir şeye.</string>
+    <string name="topics_add">Konu ekle</string>
+    <string name="topics_empty_title">Henüz konu yok.</string>
+    <string name="topics_empty_body">Betiklerin, sunucuların ve CI için bir yayınlama anahtarı almak üzere bir konu ekle. Ardından tek satır, makineden çıkmadan mühürlenmiş bir bildirim gönderir.</string>
+    <string name="topics_sealed">Adlar ve anahtarlar kaydedilmeden önce bu cihazda mühürlenir. Sunucuda yalnızca mühürlü kopya bulunur.</string>
+    <string name="topics_read_only">Konuların whsp’nin daha yeni bir sürümüyle kaydedilmiş. Değiştirmek için uygulamayı güncelle.</string>
+    <string name="topics_list_label">Konuların</string>
+    <string name="topic_open">%1$s konusunu aç</string>
+    <string name="topic_new">Yeni konu</string>
+    <string name="topic_rename_title">%1$s konusunu yeniden adlandır</string>
+    <string name="topic_name_label">Ad</string>
+    <string name="topic_name_placeholder">bir ad, örneğin nas-backups</string>
+    <string name="topic_name_help">En fazla %1$s karakter. Yalnızca cihazların okuyabilir.</string>
+    <string name="topic_adding">Konunun anahtarları oluşturuluyor ve kasan kaydediliyor…</string>
+    <string name="topic_adding_button">Ekleniyor</string>
+    <string name="topic_rename_save">Kaydet</string>
+    <string name="topic_saving">Kasan kaydediliyor…</string>
+    <string name="error_topic_name_blank">Konuya bir ad ver.</string>
+    <string name="error_topic_name_too_long">Adı en fazla %1$s karakter tut.</string>
+    <string name="error_topic_name_taken">Bu adda bir konun zaten var.</string>
 </resources>

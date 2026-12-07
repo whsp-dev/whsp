@@ -19,6 +19,7 @@ import com.composeunstyled.Icon
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.dashedTop
 import dev.whsp.ui.components.text.PageHeading
+import dev.whsp.ui.components.text.SealedNote
 import dev.whsp.ui.components.text.Tag
 import dev.whsp.ui.components.text.TagTone
 import dev.whsp.ui.icons.Lucide
@@ -86,12 +87,6 @@ fun MessageDetail(
             MessageLinks(clickUrl, actions)
         }
 
-        Row(
-            Modifier.fillMaxWidth().dashedTop(colors.border).padding(top = spacing.four),
-            horizontalArrangement = Arrangement.spacedBy(spacing.two),
-        ) {
-            Icon(Lucide.Lock, contentDescription = null, tint = colors.fgSubtle, modifier = Modifier.padding(top = 1.dp).size(SmallIcon))
-            Text(stringResource(Res.string.message_opened_here), style = type.caption, color = colors.fgMuted)
-        }
+        SealedNote(stringResource(Res.string.message_opened_here))
     }
 }

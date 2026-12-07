@@ -259,4 +259,25 @@
     <string name="delete_account_password">Sua senha</string>
     <string name="delete_account_submit">Excluir conta</string>
     <string name="delete_account_busy">Conferindo sua senha e excluindo sua conta…</string>
+    <string name="topics_title">Tópicos</string>
+    <string name="topics_intro">Cada tópico tem suas próprias chaves. Dê a chave de publicação a quem envia alertas: ela pode enviar para esse tópico e nada mais.</string>
+    <string name="topics_add">Adicionar tópico</string>
+    <string name="topics_empty_title">Nenhum tópico ainda.</string>
+    <string name="topics_empty_body">Adicione um para obter uma chave de publicação para seus scripts, servidores e CI. Depois, uma linha envia uma notificação, selada antes de sair da máquina.</string>
+    <string name="topics_sealed">Nomes e chaves são selados neste dispositivo antes de serem salvos. O servidor guarda apenas a cópia selada.</string>
+    <string name="topics_read_only">Seus tópicos foram salvos por uma versão mais nova do whsp. Atualize o app para alterá-los.</string>
+    <string name="topics_list_label">Seus tópicos</string>
+    <string name="topic_open">Abrir %1$s</string>
+    <string name="topic_new">Novo tópico</string>
+    <string name="topic_rename_title">Renomear %1$s</string>
+    <string name="topic_name_label">Nome</string>
+    <string name="topic_name_placeholder">um nome, como nas-backups</string>
+    <string name="topic_name_help">Até %1$s caracteres. Só os seus dispositivos podem lê-lo.</string>
+    <string name="topic_adding">Gerando as chaves do tópico e salvando seu cofre…</string>
+    <string name="topic_adding_button">Adicionando</string>
+    <string name="topic_rename_save">Salvar</string>
+    <string name="topic_saving">Salvando seu cofre…</string>
+    <string name="error_topic_name_blank">Dê um nome ao tópico.</string>
+    <string name="error_topic_name_too_long">Mantenha o nome com até %1$s caracteres.</string>
+    <string name="error_topic_name_taken">Você já tem um tópico com esse nome.</string>
 </resources>

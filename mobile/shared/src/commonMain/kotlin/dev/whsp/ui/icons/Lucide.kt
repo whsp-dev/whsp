@@ -176,6 +176,14 @@ object Lucide {
         )
     }
 
+    val Plus: ImageVector by lazy {
+        icon(
+            "plus",
+            "M5 12h14",
+            "M12 5v14",
+        )
+    }
+
     val Search: ImageVector by lazy {
         icon(
             "search",

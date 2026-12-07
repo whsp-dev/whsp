@@ -262,4 +262,25 @@
     <string name="delete_account_password">Ваш пароль</string>
     <string name="delete_account_submit">Видалити акаунт</string>
     <string name="delete_account_busy">Перевірка вашого пароля й видалення акаунта…</string>
+    <string name="topics_title">Теми</string>
+    <string name="topics_intro">Кожна тема має власні ключі. Передайте ключ публікації всьому, що надсилає сповіщення: він може надсилати лише в цю тему й більше нікуди.</string>
+    <string name="topics_add">Додати тему</string>
+    <string name="topics_empty_title">Тем поки немає.</string>
+    <string name="topics_empty_body">Додайте тему, щоб отримати ключ публікації для ваших скриптів, серверів і CI. Після цього один рядок надсилає сповіщення, запечатане ще до виходу з машини.</string>
+    <string name="topics_sealed">Назви й ключі запечатуються на цьому пристрої перед збереженням. Сервер зберігає лише запечатану копію.</string>
+    <string name="topics_read_only">Ваші теми зберегла новіша версія whsp. Оновіть застосунок, щоб їх змінити.</string>
+    <string name="topics_list_label">Ваші теми</string>
+    <string name="topic_open">Відкрити %1$s</string>
+    <string name="topic_new">Нова тема</string>
+    <string name="topic_rename_title">Перейменувати %1$s</string>
+    <string name="topic_name_label">Назва</string>
+    <string name="topic_name_placeholder">назва, наприклад nas-backups</string>
+    <string name="topic_name_help">До %1$s символів. Прочитати її можуть лише ваші пристрої.</string>
+    <string name="topic_adding">Створення ключів теми й збереження вашого сховища…</string>
+    <string name="topic_adding_button">Додавання</string>
+    <string name="topic_rename_save">Зберегти</string>
+    <string name="topic_saving">Збереження вашого сховища…</string>
+    <string name="error_topic_name_blank">Дайте темі назву.</string>
+    <string name="error_topic_name_too_long">Обмежте назву до %1$s символів.</string>
+    <string name="error_topic_name_taken">У вас уже є тема з такою назвою.</string>
 </resources>

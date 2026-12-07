@@ -253,4 +253,25 @@
     <string name="delete_account_password">你的密码</string>
     <string name="delete_account_submit">删除账户</string>
     <string name="delete_account_busy">正在核对你的密码并删除账户…</string>
+    <string name="topics_title">主题</string>
+    <string name="topics_intro">每个主题都有自己的密钥。将发送密钥提供给需要发送提醒的程序：它只能向该主题发送消息，无法做其他操作。</string>
+    <string name="topics_add">添加主题</string>
+    <string name="topics_empty_title">还没有主题。</string>
+    <string name="topics_empty_body">添加一个主题以获取用于脚本、服务器和 CI 的发送密钥。之后只需一行命令即可发送通知，且消息会在离开机器前封装。</string>
+    <string name="topics_sealed">名称和密钥会先在此设备上封装，再保存。服务器只保存封装后的副本。</string>
+    <string name="topics_read_only">你的主题由更新版本的 whsp 保存。请更新应用后再修改。</string>
+    <string name="topics_list_label">你的主题</string>
+    <string name="topic_open">打开 %1$s</string>
+    <string name="topic_new">新建主题</string>
+    <string name="topic_rename_title">重命名 %1$s</string>
+    <string name="topic_name_label">名称</string>
+    <string name="topic_name_placeholder">名称，例如 nas-backups</string>
+    <string name="topic_name_help">最多 %1$s 个字符。只有你的设备能读取。</string>
+    <string name="topic_adding">正在生成主题密钥并保存你的保险库…</string>
+    <string name="topic_adding_button">正在添加</string>
+    <string name="topic_rename_save">保存</string>
+    <string name="topic_saving">正在保存你的保险库…</string>
+    <string name="error_topic_name_blank">请填写主题名称。</string>
+    <string name="error_topic_name_too_long">名称请控制在 %1$s 个字符以内。</string>
+    <string name="error_topic_name_taken">你已经有一个同名的主题了。</string>
 </resources>

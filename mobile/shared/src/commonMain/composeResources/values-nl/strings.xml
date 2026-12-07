@@ -256,4 +256,25 @@
     <string name="delete_account_password">Jouw wachtwoord</string>
     <string name="delete_account_submit">Account verwijderen</string>
     <string name="delete_account_busy">Je wachtwoord controleren en je account verwijderen…</string>
+    <string name="topics_title">Topics</string>
+    <string name="topics_intro">Elk topic heeft zijn eigen sleutels. Geef de publicatiesleutel aan wat meldingen verstuurt: die kan naar dat topic verzenden en niets anders.</string>
+    <string name="topics_add">Topic toevoegen</string>
+    <string name="topics_empty_title">Nog geen topics.</string>
+    <string name="topics_empty_body">Voeg er een toe om een publicatiesleutel voor je scripts, servers en CI te krijgen. Daarna stuurt één regel een melding, verzegeld voordat hij de machine verlaat.</string>
+    <string name="topics_sealed">Namen en sleutels worden op dit apparaat verzegeld voordat ze worden opgeslagen. De server bewaart alleen de verzegelde kopie.</string>
+    <string name="topics_read_only">Je topics zijn opgeslagen door een nieuwere versie van whsp. Werk de app bij om ze te wijzigen.</string>
+    <string name="topics_list_label">Je topics</string>
+    <string name="topic_open">%1$s openen</string>
+    <string name="topic_new">Nieuw topic</string>
+    <string name="topic_rename_title">%1$s hernoemen</string>
+    <string name="topic_name_label">Naam</string>
+    <string name="topic_name_placeholder">een naam, zoals nas-backups</string>
+    <string name="topic_name_help">Maximaal %1$s tekens. Alleen je apparaten kunnen hem lezen.</string>
+    <string name="topic_adding">Sleutels van het topic aanmaken en je kluis opslaan…</string>
+    <string name="topic_adding_button">Toevoegen</string>
+    <string name="topic_rename_save">Opslaan</string>
+    <string name="topic_saving">Je kluis opslaan…</string>
+    <string name="error_topic_name_blank">Geef het topic een naam.</string>
+    <string name="error_topic_name_too_long">Houd de naam op maximaal %1$s tekens.</string>
+    <string name="error_topic_name_taken">Je hebt al een topic met die naam.</string>
 </resources>

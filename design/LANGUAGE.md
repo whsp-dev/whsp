@@ -247,9 +247,11 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
+| Sealed note | The vault line under the web's topics | `text/SealedNote.kt` | A lock and a caption over a dashed rule, at a page's foot: what stays sealed (a message's page, Topics) |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
 | Filter select | `app/FilterSelect.svelte` | `selection/FilterChip.kt` | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look |
 | Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |
+| Field hint | The `text-xs` line under an input | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name) |
 | List heading | The inbox's `messages-heading` | `text/ListHeading.kt` | Muted capitals spaced wide, a count after it in phosphor; the app's day headings too |
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |

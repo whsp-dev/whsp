@@ -5,10 +5,14 @@ import dev.whsp.client.ErrorCode
 import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.VaultChange
+import dev.whsp.client.VaultSnapshot
 import dev.whsp.client.WhspLog
+import dev.whsp.client.editVault
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
+import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.TopicVault
@@ -118,17 +122,7 @@ class AccountSession(
     override suspend fun refreshVault() {
         val account = open ?: return
         try {
-            val record = api.vault(account.token)
-            val json = WhspAccountCrypto.decryptVaultJson(account.vaultDataKey, record.encryptedVault)
-            lock.withLock {
-                if (open !== account) return
-                account.revision = record.revision
-                account.vaultJson = json
-                account.vaultRecord = record
-                seal(account)
-                val current = mutableState.value as? SessionState.Unlocked
-                publish(account, current?.recoveryKey)
-            }
+            adopt(account, api.vault(account.token))
         } catch (e: ServerRefusal) {
             log.i(e) { "refreshing the vault was refused" }
             refused(e)
@@ -141,6 +135,57 @@ class AccountSession(
         ) {
             if (e is CancellationException) throw e
             log.e(e) { "refreshing the vault failed: the sealed copy stays" }
+        }
+    }
+
+    /**
+     * Makes the change [change] returns to the vault and saves it (docs/PROTOCOL.md §4): applied to the JSON held here, every field
+     * kept, sealed under `vault_data_key`, and written with `expected_revision`. When another device wrote first, the vault is
+     * fetched again and [change] asked again ([editVault]); it returns null when there's nothing left to change. Once saved, the
+     * vault held here and [state] are the new one, so the inbox and the push registration follow at once. The change made, or null.
+     */
+    suspend fun editVault(change: (VaultSnapshot) -> VaultChange?): VaultChange? {
+        val account = checkNotNull(open)
+        var fetch = false
+        return try {
+            editVault(
+                read = {
+                    // The vault held here first; after a conflict, the one another device saved.
+                    if (fetch) adopt(account, api.vault(account.token))
+                    fetch = true
+                    lock.withLock { VaultSnapshot(account.revision, account.vaultJson) }
+                },
+                write = { current, changed ->
+                    val encrypted = WhspAccountCrypto.encryptVaultJson(account.vaultDataKey, changed)
+                    val record = api.putVault(account.token, PutVaultRequest(expectedRevision = current.revision, encryptedVault = encrypted))
+                    lock.withLock {
+                        if (open !== account) return@withLock
+                        account.revision = record.revision
+                        account.vaultJson = changed
+                        account.vaultRecord = record
+                        seal(account)
+                        publish(account, (mutableState.value as? SessionState.Unlocked)?.recoveryKey)
+                    }
+                },
+                nowMs = { clock.now().toEpochMilliseconds() },
+                change = change,
+            )
+        } catch (refusal: ServerRefusal) {
+            refused(refusal)
+            throw refusal
+        }
+    }
+
+    /** Takes [record], fetched for [account], as the vault held here, unless the account closed meanwhile. */
+    private suspend fun adopt(account: OpenAccount, record: EncryptedVaultRecord) {
+        val json = WhspAccountCrypto.decryptVaultJson(account.vaultDataKey, record.encryptedVault)
+        lock.withLock {
+            if (open !== account) return
+            account.revision = record.revision
+            account.vaultJson = json
+            account.vaultRecord = record
+            seal(account)
+            publish(account, (mutableState.value as? SessionState.Unlocked)?.recoveryKey)
         }
     }
 

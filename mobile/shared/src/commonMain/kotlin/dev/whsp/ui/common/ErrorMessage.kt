@@ -4,10 +4,14 @@ import co.touchlab.kermit.Severity
 import dev.whsp.client.ErrorCode
 import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
+import dev.whsp.client.TopicNameProblem
+import dev.whsp.client.TopicNames
 import dev.whsp.client.Unreachable
+import dev.whsp.client.VaultKeptChanging
 import dev.whsp.client.WhspLog
 import dev.whsp.core.NewerVaultException
 import dev.whsp.core.WhspProtocol
+import dev.whsp.data.TopicNameRefused
 import dev.whsp.data.VaultUnreadable
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_bad_email
@@ -37,6 +41,9 @@ import dev.whsp.ui.resources.error_server_busy
 import dev.whsp.ui.resources.error_signup_closed
 import dev.whsp.ui.resources.error_something
 import dev.whsp.ui.resources.error_topic_limit
+import dev.whsp.ui.resources.error_topic_name_blank
+import dev.whsp.ui.resources.error_topic_name_taken
+import dev.whsp.ui.resources.error_topic_name_too_long
 import dev.whsp.ui.resources.error_topic_taken
 import dev.whsp.ui.resources.error_unknown_topic
 import dev.whsp.ui.resources.error_unreachable
@@ -58,6 +65,8 @@ fun errorMessage(error: Throwable, doing: Doing): UiMessage {
         is VaultUnreadable -> UiMessage(Res.string.error_vault_unreadable)
         is Unreachable -> UiMessage(Res.string.error_unreachable)
         is ServerRefusal -> refusalMessage(error, doing)
+        is VaultKeptChanging -> UiMessage(Res.string.error_vault_conflict)
+        is TopicNameRefused -> topicNameMessage(error.problem)
         else -> UiMessage(Res.string.error_something)
     }
 }
@@ -70,6 +79,7 @@ private val uiLog = WhspLog.logger(LogTag.UI)
  */
 internal fun logLevel(error: Throwable): Severity = when {
     error is ServerRefusal && error.status < SERVER_ERRORS -> Severity.Info
+    error is TopicNameRefused || error is VaultKeptChanging -> Severity.Info
     error is ServerRefusal || error is Unreachable || error is NewerVaultException || error is VaultUnreadable -> Severity.Warn
     else -> Severity.Error
 }
@@ -119,6 +129,13 @@ private fun rateLimited(seconds: Long?, sending: Boolean): UiMessage = when {
         if (sending) Res.string.error_rate_limited_send_minutes else Res.string.error_rate_limited_minutes,
         listOf(ceil(seconds / SECONDS_PER_MINUTE).toLong().toString()),
     )
+}
+
+/** Why a topic's name won't do, under its field (the web's words). */
+fun topicNameMessage(problem: TopicNameProblem): UiMessage = when (problem) {
+    TopicNameProblem.BLANK -> UiMessage(Res.string.error_topic_name_blank)
+    TopicNameProblem.TOO_LONG -> UiMessage(Res.string.error_topic_name_too_long, listOf(TopicNames.MAX.toString()))
+    TopicNameProblem.TAKEN -> UiMessage(Res.string.error_topic_name_taken)
 }
 
 /** A code this app doesn't know yet: the status family says enough. */

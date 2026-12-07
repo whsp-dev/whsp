@@ -24,6 +24,8 @@ actual fun formatTime(ms: Long): String = NSDateFormatter().apply {
 
 actual fun formatDay(ms: Long): String = NSDateFormatter().apply { setLocalizedDateFormatFromTemplate(DAY_SKELETON) }.stringFromDate(date(ms))
 
+actual fun formatDate(ms: Long): String = NSDateFormatter().apply { setLocalizedDateFormatFromTemplate(DATE_YEAR_SKELETON) }.stringFromDate(date(ms))
+
 @Composable
 actual fun formatDateTime(ms: Long): String = NSDateFormatter().apply {
     dateStyle = NSDateFormatterMediumStyle
@@ -33,5 +35,6 @@ actual fun formatDateTime(ms: Long): String = NSDateFormatter().apply {
 private fun date(ms: Long): NSDate = NSDate.dateWithTimeIntervalSince1970(ms / MS_PER_SECOND.toDouble())
 
 private const val DAY_SKELETON = "dMMM"
+private const val DATE_YEAR_SKELETON = "yMMMd"
 private const val MS_PER_SECOND = 1000L
 private const val SECONDS_PER_DAY = 86_400L

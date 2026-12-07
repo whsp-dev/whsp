@@ -83,6 +83,12 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "licence-own" to { LicencePage(LicenceUiState(whsp, listOf(LicenceText(POLYFORM, OWN_START)))) },
     "licence-linked" to { LicencePage(LicenceUiState(playServices, emptyList(), playServices.licences)) },
     "delete-account" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL)) },
+    "topics" to { Topics(topicsList) },
+    "topics-empty" to { Topics(topicsEmpty) },
+    "topics-newer-vault" to { Topics(topicsNewer) },
+    "topics-add-sheet" to { AddSheet() },
+    "topics-add-sheet-busy" to { AddSheet(busy = true) },
+    "topics-add-sheet-error" to { AddSheet(error = nameTaken) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
 )
 

@@ -262,4 +262,25 @@
     <string name="delete_account_password">Ваш пароль</string>
     <string name="delete_account_submit">Удалить аккаунт</string>
     <string name="delete_account_busy">Проверка пароля и удаление аккаунта…</string>
+    <string name="topics_title">Темы</string>
+    <string name="topics_intro">У каждой темы есть собственные ключи. Передайте ключ публикации тому, что отправляет уведомления: оно сможет отправлять только в эту тему и никуда больше.</string>
+    <string name="topics_add">Добавить тему</string>
+    <string name="topics_empty_title">Тем пока нет.</string>
+    <string name="topics_empty_body">Добавьте тему, чтобы получить ключ публикации для ваших скриптов, серверов и CI. После этого одна строка отправит уведомление, запечатанное ещё до отправки с машины.</string>
+    <string name="topics_sealed">Названия и ключи запечатываются на этом устройстве перед сохранением. Сервер хранит только запечатанную копию.</string>
+    <string name="topics_read_only">Ваши темы сохранила более новая версия whsp. Обновите приложение, чтобы их менять.</string>
+    <string name="topics_list_label">Ваши темы</string>
+    <string name="topic_open">Открыть %1$s</string>
+    <string name="topic_new">Новая тема</string>
+    <string name="topic_rename_title">Переименовать %1$s</string>
+    <string name="topic_name_label">Название</string>
+    <string name="topic_name_placeholder">название, например nas-backups</string>
+    <string name="topic_name_help">До %1$s символов. Прочитать его могут только ваши устройства.</string>
+    <string name="topic_adding">Создание ключей темы и сохранение хранилища…</string>
+    <string name="topic_adding_button">Добавление</string>
+    <string name="topic_rename_save">Сохранить</string>
+    <string name="topic_saving">Сохранение хранилища…</string>
+    <string name="error_topic_name_blank">Укажите название темы.</string>
+    <string name="error_topic_name_too_long">Сократите название до %1$s символов.</string>
+    <string name="error_topic_name_taken">У вас уже есть тема с таким названием.</string>
 </resources>

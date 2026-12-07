@@ -262,4 +262,25 @@
     <string name="delete_account_password">Twoje hasło</string>
     <string name="delete_account_submit">Usuń konto</string>
     <string name="delete_account_busy">Sprawdzanie hasła i usuwanie konta…</string>
+    <string name="topics_title">Tematy</string>
+    <string name="topics_intro">Każdy temat ma własne klucze. Podaj klucz publikacji wszystkiemu, co wysyła powiadomienia: może wysyłać tylko na ten temat i nic więcej.</string>
+    <string name="topics_add">Dodaj temat</string>
+    <string name="topics_empty_title">Jeszcze brak tematów.</string>
+    <string name="topics_empty_body">Dodaj temat, aby dostać klucz publikacji dla swoich skryptów, serwerów i CI. Jedna linijka wyśle powiadomienie, zapieczętowane przed opuszczeniem maszyny.</string>
+    <string name="topics_sealed">Nazwy i klucze są pieczętowane na tym urządzeniu przed zapisaniem. Serwer przechowuje tylko zapieczętowaną kopię.</string>
+    <string name="topics_read_only">Twoje tematy zapisała nowsza wersja whsp. Zaktualizuj aplikację, aby je zmienić.</string>
+    <string name="topics_list_label">Twoje tematy</string>
+    <string name="topic_open">Otwórz %1$s</string>
+    <string name="topic_new">Nowy temat</string>
+    <string name="topic_rename_title">Zmień nazwę %1$s</string>
+    <string name="topic_name_label">Nazwa</string>
+    <string name="topic_name_placeholder">nazwa, np. nas-backups</string>
+    <string name="topic_name_help">Do %1$s znaków. Tylko twoje urządzenia mogą ją odczytać.</string>
+    <string name="topic_adding">Tworzenie kluczy tematu i zapisywanie sejfu…</string>
+    <string name="topic_adding_button">Dodawanie</string>
+    <string name="topic_rename_save">Zapisz</string>
+    <string name="topic_saving">Zapisywanie sejfu…</string>
+    <string name="error_topic_name_blank">Nadaj tematowi nazwę.</string>
+    <string name="error_topic_name_too_long">Ogranicz nazwę do %1$s znaków.</string>
+    <string name="error_topic_name_taken">Masz już temat o tej nazwie.</string>
 </resources>

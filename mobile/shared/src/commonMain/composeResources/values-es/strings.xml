@@ -259,4 +259,25 @@
     <string name="delete_account_password">Tu contraseña</string>
     <string name="delete_account_submit">Eliminar cuenta</string>
     <string name="delete_account_busy">Comprobando tu contraseña y eliminando tu cuenta…</string>
+    <string name="topics_title">Temas</string>
+    <string name="topics_intro">Cada tema tiene sus propias claves. Entrega la clave de publicación a lo que envíe alertas: puede enviar a ese tema y nada más.</string>
+    <string name="topics_add">Añadir tema</string>
+    <string name="topics_empty_title">Aún no hay temas.</string>
+    <string name="topics_empty_body">Añade uno para obtener una clave de publicación para tus scripts, servidores y CI. Después, una línea envía una notificación sellada antes de salir de la máquina.</string>
+    <string name="topics_sealed">Los nombres y las claves se sellan en este dispositivo antes de guardarse. El servidor solo guarda la copia sellada.</string>
+    <string name="topics_read_only">Tus temas fueron guardados por una versión más reciente de whsp. Actualiza la app para cambiarlos.</string>
+    <string name="topics_list_label">Tus temas</string>
+    <string name="topic_open">Abrir %1$s</string>
+    <string name="topic_new">Nuevo tema</string>
+    <string name="topic_rename_title">Renombrar %1$s</string>
+    <string name="topic_name_label">Nombre</string>
+    <string name="topic_name_placeholder">un nombre, como nas-backups</string>
+    <string name="topic_name_help">Hasta %1$s caracteres. Solo tus dispositivos pueden leerlo.</string>
+    <string name="topic_adding">Creando las claves del tema y guardando tu bóveda…</string>
+    <string name="topic_adding_button">Añadiendo</string>
+    <string name="topic_rename_save">Guardar</string>
+    <string name="topic_saving">Guardando tu bóveda…</string>
+    <string name="error_topic_name_blank">Ponle un nombre al tema.</string>
+    <string name="error_topic_name_too_long">Limita el nombre a %1$s caracteres.</string>
+    <string name="error_topic_name_taken">Ya tienes un tema con ese nombre.</string>
 </resources>

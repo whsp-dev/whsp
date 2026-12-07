@@ -44,6 +44,10 @@ sealed interface AppKey : NavKey {
 
     @Serializable
     data object DeleteAccount : AppKey
+
+    /** The account's topics; [add] opens the Add sheet as it first shows (the inbox's Add topic). */
+    @Serializable
+    data class Topics(val add: Boolean = false) : AppKey
 }
 
 /** How the back stack is saved: every [AppKey], listed for platforms that can't find subclasses by reflection. */
@@ -58,5 +62,6 @@ internal val appKeys = SerializersModule {
         subclass(AppKey.About::class)
         subclass(AppKey.Licence::class)
         subclass(AppKey.DeleteAccount::class)
+        subclass(AppKey.Topics::class)
     }
 }

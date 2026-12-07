@@ -5,6 +5,7 @@ import dev.whsp.client.RelayClient
 import dev.whsp.client.whspHttpClient
 import dev.whsp.data.AccountFeed
 import dev.whsp.data.AccountSession
+import dev.whsp.data.AccountTopics
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.ClientFeed
@@ -16,6 +17,7 @@ import dev.whsp.data.MessageCache
 import dev.whsp.data.ServerClock
 import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
+import dev.whsp.data.Topics
 import dev.whsp.data.WakeUps
 import dev.whsp.data.reportServerTime
 import dev.whsp.ui.about.AboutViewModel
@@ -28,6 +30,7 @@ import dev.whsp.ui.recovery.RecoveryKeyViewModel
 import dev.whsp.ui.settings.SettingsViewModel
 import dev.whsp.ui.signin.SignInViewModel
 import dev.whsp.ui.signup.SignUpViewModel
+import dev.whsp.ui.topics.TopicsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,6 +62,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
+    single<Topics> { AccountTopics(get(), get()) }
     single { OpenRequests() }
     single { WakeUps() }
     viewModelOf(::SignInViewModel)
@@ -70,6 +74,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { AboutViewModel(get(), get()) }
     viewModel { (id: String) -> LicenceViewModel(id, get()) }
     viewModelOf(::DeleteAccountViewModel)
+    viewModel { (startAdding: Boolean) -> TopicsViewModel(get(), get(), startAdding) }
 }
 
 /**

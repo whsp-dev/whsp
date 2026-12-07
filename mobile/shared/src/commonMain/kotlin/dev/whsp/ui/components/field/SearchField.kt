@@ -55,6 +55,6 @@ fun SearchField(state: TextFieldState, label: String, modifier: Modifier = Modif
                 },
             )
         }
-        if (hint != null) Text(hint, style = WhspTheme.type.caption.copy(fontFamily = WhspTheme.type.sentence.fontFamily), color = colors.fgMuted)
+        if (hint != null) FieldHint(hint)
     }
 }

@@ -8,6 +8,7 @@ import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
+import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.RelayError
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
@@ -57,6 +58,26 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     /** Every registration sent, in order. */
     val registrations = mutableListOf<DeviceRegistration>()
 
+    /** Each account's vault as last saved, by email: only ciphertext, at its revision. */
+    private val vaults = mutableMapOf<String, EncryptedVaultRecord>()
+
+    /** Topic ids registered to the accounts, by email. */
+    val topics = mutableMapOf<String, MutableSet<String>>()
+
+    /** The most topics an account may register, when set: one more is refused with `topic_limit`. */
+    var topicCap: Int? = null
+
+    /** Runs as a vault save arrives, before it's checked: another device saving first, say. */
+    var beforeVaultPut: (email: String) -> Unit = {}
+
+    /** Vault saves drop the connection while set; nothing is saved. */
+    var vaultPutUnreachable = false
+
+    /** Another device saves the vault of [email] as it is, so a save made with the revision before fails with `vault_conflict`. */
+    fun saveElsewhere(email: String) {
+        vaults[email] = vaults.getValue(email).let { it.copy(revision = it.revision + 1) }
+    }
+
     val client = AccountClient(
         HttpClient(MockEngine { request -> answer(request) }) { install(HttpTimeout) },
         ServerUrl.parse("http://whsp.test"),
@@ -83,8 +104,14 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
             }
             path.startsWith(DEVICES) && request.method == HttpMethod.Put -> register(request, path.removePrefix(DEVICES))
             path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
-                val vault = vaultOf(accounts.getValue(tokens.getValue(token)))
+                val vault = vaults.getValue(tokens.getValue(token))
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultGiven?.let { vault.copy(encryptedVault = it) } ?: vault))
+            }
+            path == "/v1/account/vault" && request.method == HttpMethod.Put -> putVault(request)
+            path.startsWith(TOPICS) && request.method == HttpMethod.Put -> withToken(request) { token -> registerTopic(token, path.removePrefix(TOPICS)) }
+            path.startsWith(TOPICS) && request.method == HttpMethod.Delete -> withToken(request) { token ->
+                val removed = topics[tokens.getValue(token)]?.remove(path.removePrefix(TOPICS)) == true
+                if (removed) respond("", HttpStatusCode.NoContent) else refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
             }
             path == "/v1/account" && request.method == HttpMethod.Delete -> deleteAccount(request)
             else -> refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)
@@ -95,7 +122,31 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         if (!allowSignup) return refuse(HttpStatusCode.Forbidden, ErrorCode.SIGNUP_CLOSED)
         if (request.email in accounts) return refuse(HttpStatusCode.Conflict, ErrorCode.EMAIL_TAKEN)
         accounts[request.email] = request
+        vaults[request.email] = EncryptedVaultRecord(1, request.encryptedVault, request.passwordWrappedKey, request.recoveryWrappedKey, UPDATED_AT_MS)
         return session(request.email)
+    }
+
+    /** Saves the vault when `expected_revision` is the one held, as the server does; else `409 vault_conflict`. */
+    private suspend fun MockRequestHandleScope.putVault(request: HttpRequestData): HttpResponseData {
+        val body = json.decodeFromString(PutVaultRequest.serializer(), request.text())
+        if (vaultPutUnreachable) throw IOException("connection reset")
+        return withToken(request) { token ->
+            val email = tokens.getValue(token)
+            beforeVaultPut(email)
+            val held = vaults.getValue(email)
+            if (body.expectedRevision != held.revision) return@withToken refuse(HttpStatusCode.Conflict, ErrorCode.VAULT_CONFLICT)
+            val saved = held.copy(revision = held.revision + 1, encryptedVault = body.encryptedVault)
+            vaults[email] = saved
+            ok(json.encodeToString(EncryptedVaultRecord.serializer(), saved))
+        }
+    }
+
+    private fun MockRequestHandleScope.registerTopic(token: String, id: String): HttpResponseData {
+        val held = topics.getOrPut(tokens.getValue(token)) { mutableSetOf() }
+        val cap = topicCap
+        if (id !in held && cap != null && held.size >= cap) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_LIMIT, cap)
+        val known = !held.add(id)
+        return respond("", if (known) HttpStatusCode.NoContent else HttpStatusCode.Created)
     }
 
     private fun MockRequestHandleScope.logIn(request: LoginRequest): HttpResponseData {
@@ -134,12 +185,9 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private fun MockRequestHandleScope.session(email: String): HttpResponseData {
         val token = "whsp_tok_${++minted}"
         tokens[token] = email
-        val response = AuthSessionResponse("acct_${email.hashCode().toUInt()}", email, token, vaultOf(accounts.getValue(email)))
+        val response = AuthSessionResponse("acct_${email.hashCode().toUInt()}", email, token, vaults.getValue(email))
         return ok(json.encodeToString(AuthSessionResponse.serializer(), response))
     }
-
-    private fun vaultOf(account: SignupRequest) =
-        EncryptedVaultRecord(1, account.encryptedVault, account.passwordWrappedKey, account.recoveryWrappedKey, UPDATED_AT_MS)
 
     private fun MockRequestHandleScope.withToken(request: HttpRequestData, block: (String) -> HttpResponseData): HttpResponseData {
         val token = request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
@@ -156,6 +204,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
 
     private companion object {
         const val DEVICES = "/v1/account/devices/"
+        const val TOPICS = "/v1/account/topics/"
         const val UPDATED_AT_MS = 1_796_472_000_000L
     }
 }
