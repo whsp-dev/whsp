@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: the recovery key check</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+  --prio-1: #5c7062; --prio-2: #8ca192; --prio-3: #22d045; --prio-4: #f59e0b; --prio-5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+  --prio-1: #637869; --prio-2: #3f5245; --prio-3: #0b5e26; --prio-4: #b45309; --prio-5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro { max-width: 1400px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.intro b { font-family: var(--mono); }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 32px 0 12px; }
+.strip { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; max-width: 360px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* A 360 x 800 dp phone. */
+.phone { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+/* ScreenColumn: 16 dp gutter, 24 dp between parts. The inbox's lazy list: 12 dp. */
+.screen { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+.screen.tight { gap: 12px; }
+
+/* Top bars: the inbox's (logo, Topics, settings) and BackBar. */
+.topbar { display: flex; align-items: center; height: 32px; }
+.topbar .grow { flex: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); margin: -4px -10px; }
+.icon-btn + .icon-btn { margin-left: 4px; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.backbar { display: flex; align-items: center; justify-content: space-between; height: 32px; margin: 0 -10px; }
+
+/* PageHeading: mono text-2xl semibold tracking-tight, the block cursor after the last word. */
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.sub { font-size: 12px; line-height: 16px; color: var(--fg-muted); margin-top: 4px; }
+.head { display: grid; gap: 0; }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); }
+.sentence code, .sentence .mono { font-family: var(--mono); font-size: 13px; color: var(--fg-primary); }
+
+/* Buttons: md 36, sm 32; mono medium tracking-wide. */
+.btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid transparent; white-space: nowrap; }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 14px; }
+.btn.block { display: flex; width: 100%; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.secondary { background: var(--bg-surface); border-color: var(--border-strong); color: var(--fg-primary); }
+.btn.ghost { color: var(--fg-primary); padding: 0 10px; }
+.btn.danger { background: var(--danger); color: var(--accent-fg); }
+[data-theme="dark"] .btn.danger { color: #1a0505; }
+[data-theme="light"] .btn.danger { color: #fff; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btns.end { justify-content: flex-end; }
+.btns .btn { flex: 1; }
+.spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+
+/* EmptyState: a dashed strong frame, p-6, 12 dp between its parts. */
+.empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; justify-items: start; }
+.empty .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* Search, chips, count: the inbox as it ships. */
+.field { display: grid; gap: 8px; }
+.field .label { font-size: 14px; line-height: 20px; color: var(--fg-muted); display: flex; gap: 8px; }
+.field .label .hint { color: var(--fg-subtle); }
+.box { min-height: 36px; border: 1px solid var(--border-strong); background: var(--bg-subtle); display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.box.search { background: var(--bg-elevated); color: var(--fg-muted); }
+.box.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.box.area { min-height: 76px; align-items: flex-start; }
+.box .ph { color: var(--fg-subtle); }
+.box .caret { display: inline-block; width: 1px; height: 18px; background: var(--accent); margin-left: 1px; vertical-align: -3px; }
+.help { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.chips { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; margin-right: -16px; }
+.chips .label { color: var(--fg-muted); }
+/* The chip row scrolled to its end, to show the last chips. */
+.chips.end { justify-content: flex-end; margin: 0 -16px 0 -16px; padding-right: 16px; }
+.chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 13px; }
+.chip.on { background: var(--bg-elevated); border-color: var(--border-strong); }
+.chip.muted { border-style: dashed; color: var(--fg-muted); }
+.chip svg { width: 13px; height: 13px; }
+.count { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.count b { color: var(--accent); font-weight: 400; margin-left: 8px; }
+.count .live { display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: 0; }
+.count .live i { width: 8px; height: 8px; background: var(--accent); }
+
+/* MessageRow. */
+.mrow { border: 1px solid var(--border); border-left: 2px solid var(--rule, var(--border-strong)); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 8px; }
+.mrow .top { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
+.mrow .dot { width: 6px; height: 6px; background: var(--accent); }
+.mrow .time { margin-left: auto; color: var(--fg-muted); }
+.mrow .title { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mrow .text { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { border: 1px solid var(--border); padding: 1px 6px; font-size: 12px; line-height: 16px; }
+.prio { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 12px; }
+.prio svg { width: 14px; height: 14px; color: var(--prio-4); }
+
+/* TopicRow as it ships: hairline frame, 2 dp top rule (strong at rest), 36 dp badge; muted is dashed. Here with a chevron. */
+.trows { display: grid; gap: 8px; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-surface); border: 1px solid var(--border); border-top: 2px solid var(--border-strong); }
+.trow.muted { border: 1px dashed var(--border); }
+.trow.selected { background: var(--bg-elevated); border-color: var(--border-strong); border-top-color: var(--accent); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.badge { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-muted); color: var(--accent); }
+.trow.muted .badge { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--fg-muted); }
+.trow .name { font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow.muted .name { color: var(--fg-muted); }
+.trow .added { font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.trow .grow { flex: 1; min-width: 0; }
+.trow .chev { color: var(--fg-muted); }
+
+/* Card: hairline frame, 2 dp phosphor top rule, a label strip with a dashed divider. */
+.card { border: 1px solid var(--border); border-top: 2px solid var(--accent); background: var(--bg-surface); }
+.card .strip { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+.card .strip .note { font-family: var(--sans); font-size: 12px; color: var(--fg-subtle); }
+.card .body { padding: 16px; display: grid; gap: 12px; }
+/* SettingRow, edge to edge in a Card(padded = false). */
+.srow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-size: 15px; }
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .v { margin-left: auto; color: var(--fg-muted); font-size: 14px; }
+.srow .chev { color: var(--fg-muted); margin-left: auto; }
+.srow.danger { color: var(--danger); }
+.toggle { margin-left: auto; width: 40px; height: 22px; border: 1px solid var(--border-strong); background: var(--bg-elevated); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--fg-subtle); }
+.toggle.on { border-color: var(--accent); background: var(--accent-muted); }
+.toggle.on::after { left: 21px; background: var(--accent); }
+
+/* KeyField and CodeBlock: a well with the copy button attached. */
+.well { display: flex; border: 1px solid var(--border); background: var(--bg-subtle); }
+.well .txt { flex: 1; min-width: 0; padding: 8px 12px; font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.well .txt.key { color: var(--accent); }
+.well .txt .c { color: var(--fg-muted); word-break: normal; }
+.well .txt .p { color: var(--accent); }
+.well .copy { width: 40px; flex: none; display: grid; place-items: center; border-left: 1px solid var(--border); color: var(--fg-primary); }
+.well .copy svg { width: 18px; height: 18px; stroke-width: 1.75; }
+
+/* Footer: a dashed hairline, then a caption. */
+.foot { border-top: 1px dashed var(--border); padding-top: 16px; display: flex; gap: 8px; font-size: 12px; line-height: 16px; color: var(--fg-subtle); }
+.foot svg { width: 14px; height: 14px; margin-top: 1px; }
+
+/* Overlays: black scrim at 60 %, sheet slides from the bottom (elevated, accent rule), dialog centred (danger rule). */
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg-elevated); border-top: 2px solid var(--accent); }
+.sheet .strip { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 13px; color: var(--fg-muted); height: 44px; }
+.sheet .strip svg { width: 18px; height: 18px; color: var(--fg-primary); }
+.sheet .body { padding: 16px 16px 24px; display: grid; gap: 16px; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); background: var(--bg-elevated); border: 1px solid var(--border); border-top: 2px solid var(--danger); padding: 20px; display: grid; gap: 16px; }
+.dialog .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.seg { display: flex; border: 1px solid var(--border-strong); }
+.seg span { flex: 1; height: 32px; display: grid; place-items: center; font-size: 13px; color: var(--fg-muted); }
+.seg span + span { border-left: 1px solid var(--border); }
+.seg span.on { background: var(--bg-canvas); color: var(--fg-primary); box-shadow: inset 0 0 0 1px var(--border-strong); }
+[data-theme="light"] .seg span.on { background: var(--bg-surface); }
+.alert { border: 1px solid var(--border); border-left: 2px solid var(--accent); background: var(--bg-surface); padding: 8px 12px; display: flex; gap: 8px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.alert svg { color: var(--accent); margin-top: 2px; }
+.keyboard { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; background: var(--bg-subtle); border-top: 1px solid var(--border); display: grid; place-items: center; font-size: 11px; letter-spacing: .1em; color: var(--fg-subtle); text-transform: uppercase; }
+
+/* A Pixel Tablet: 1280 x 800 dp. */
+.tablet { width: 1280px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); display: flex; }
+.tablet .list { width: 400px; flex: none; border-right: 1px solid var(--border); }
+.tablet .detail { flex: 1; min-width: 0; padding: 16px 32px; }
+.tablet .detail .screen { padding: 0; max-width: 720px; }
+.notes { max-width: 1400px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+.notes li { margin: 4px 0 4px 20px; }
+.label2 { font-size: 12px; line-height: 12px; font-weight: 500; letter-spacing: .025em; color: var(--fg-primary); }
+.inline { display: flex; gap: 8px; align-items: stretch; }
+.box.code { flex: 1; min-width: 0; box-sizing: border-box; height: 36px; min-height: 0; padding: 0 12px; font-family: var(--mono); }
+.box.err { border-color: var(--danger); }
+.inline .btn { flex: none; }
+/* FormAlert, as both clients draw it: a 60 % danger hairline round a 10 % danger tint, the circled ! and the sentence in Inter. */
+.alert.form { border: 1px solid color-mix(in srgb, var(--danger) 60%, transparent); background: color-mix(in srgb, var(--danger) 10%, transparent); padding: 8px 12px; display: flex; gap: 8px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.alert.form svg { width: 16px; height: 16px; flex: none; color: var(--danger); margin-top: 2px; }
+.alert svg { color: var(--danger); margin-top: 2px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.logo svg { color: var(--accent); width: 22px; height: 16px; }
+</style>
+</head>
+<body>
+<p class="intro">The recovery key check after sign-up, at 360 dp. <b>Now</b>: a full-width field for 6 characters, the button under it. <b>Proposed</b>: the key gets the share button, as a topic's key does (the share sheet has Copy, and password managers); the field keeps its label's width and the button sits at its end, the same 36 dp high, labelled just Continue (the heading and the label already say what it confirms). A wrong ending is the shared error: the field's border in danger and the same FormAlert under the row that both clients show today.</p>
+<div class="strip">
+<figure><figcaption>Now</figcaption>
+<div class="phone" data-theme="light"><div class="screen">
+  <div class="logo"><svg viewBox="0 0 24 16"><path d="M1 2l4 12 4-9 4 9 4-6 3 4 3-3"/></svg>whsp</div>
+  <div class="head"><div class="h1">Save your recovery key<span class="cursor"></span></div></div>
+  <p class="sentence">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</p>
+  <div class="card"><div class="strip"><span>recovery key</span><span>a5-check@example.com</span></div>
+    <div class="body"><div class="well"><div class="txt key">whsp_rec_q3Vt8kXbN2mR7fYc0LpW4sHd9GzE1uJaKo6TnB5iMx-w</div><div class="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14"/><path d="M4 16V4h12"/></svg></div></div></div></div>
+  <div class="field"><span class="label2">Type the last 6 characters of the key</span>
+  <div class="box"><span class="ph"></span></div><button class="btn primary block">I’ve saved it: continue</button>
+  </div>
+</div></div></figure>
+<figure><figcaption>Proposed</figcaption>
+<div class="phone" data-theme="light"><div class="screen">
+  <div class="logo"><svg viewBox="0 0 24 16"><path d="M1 2l4 12 4-9 4 9 4-6 3 4 3-3"/></svg>whsp</div>
+  <div class="head"><div class="h1">Save your recovery key<span class="cursor"></span></div></div>
+  <p class="sentence">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</p>
+  <div class="card"><div class="strip"><span>recovery key</span><span>a5-check@example.com</span></div>
+    <div class="body"><div class="well"><div class="txt key">whsp_rec_q3Vt8kXbN2mR7fYc0LpW4sHd9GzE1uJaKo6TnB5iMx-w</div><div class="copy" title="Share recovery key"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div></div></div></div>
+  <div class="field"><span class="label2">Type the last 6 characters of the key</span>
+  <div class="inline"><div class="box code">5iMx-w<span class="caret"></span></div><button class="btn primary">Continue</button></div>
+  </div>
+</div></div></figure>
+<figure><figcaption>Proposed, wrong ending</figcaption>
+<div class="phone" data-theme="light"><div class="screen">
+  <div class="logo"><svg viewBox="0 0 24 16"><path d="M1 2l4 12 4-9 4 9 4-6 3 4 3-3"/></svg>whsp</div>
+  <div class="head"><div class="h1">Save your recovery key<span class="cursor"></span></div></div>
+  <p class="sentence">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</p>
+  <div class="card"><div class="strip"><span>recovery key</span><span>a5-check@example.com</span></div>
+    <div class="body"><div class="well"><div class="txt key">whsp_rec_q3Vt8kXbN2mR7fYc0LpW4sHd9GzE1uJaKo6TnB5iMx-w</div><div class="copy" title="Share recovery key"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div></div></div></div>
+  <div class="field"><span class="label2">Type the last 6 characters of the key</span>
+  <div class="inline"><div class="box code err">5iMx-v</div><button class="btn primary">Continue</button></div><div class="alert form"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>That isn’t how the key ends. Type its last 6 characters, as shown above.</div>
+  </div>
+</div></div></figure>
+</div>
+</body>
+</html>
