@@ -23,7 +23,7 @@
 		pairLinkSuffix,
 		PairingKeyMismatchError
 	} from '$lib/app/pairing';
-	import { atLeast } from '$lib/app/busy';
+	import { atLeast, MIN_BUSY_MS } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
 	/** The command that printed the link, as the page names it. */
@@ -91,11 +91,12 @@
 		return null;
 	}
 
-	async function check() {
+	// Checking as the page opens has no minimum (it's not a press); Try again holds it like any other press.
+	async function check(minMs = 0) {
 		if (code === null || cliPublicKey === null) return;
 		view = { kind: 'checking' };
 		try {
-			const lookup = await session.lookupPairing(code);
+			const lookup = await atLeast(session.lookupPairing(code), minMs);
 			const outcome = checkPairing(lookup, cliPublicKey);
 			view = outcome === 'ready' ? { kind: 'ready', lookup } : { kind: outcome };
 		} catch (caught) {
@@ -143,7 +144,7 @@
 			<Busy message={m.pair_checking()} />
 		{:else if view.kind === 'failed'}
 			<FormAlert message={view.message} />
-			<div><Button variant="outline" onclick={check}>{m.pair_retry()}</Button></div>
+			<div><Button variant="outline" onclick={() => check(MIN_BUSY_MS)}>{m.pair_retry()}</Button></div>
 		{:else if view.kind === 'ready'}
 			<Panel label={LOGIN} meta={m.pair_panel_meta({ curve: 'p-256' })}>
 				<div class="grid gap-5">
