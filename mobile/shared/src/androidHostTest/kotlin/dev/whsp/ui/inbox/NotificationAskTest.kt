@@ -6,8 +6,10 @@ import kotlin.test.assertNull
 
 class NotificationAskTest {
     @Test
-    fun `no card while notifications are on or before the system has asked`() {
+    fun `no card while notifications are on or unchecked or before the system has asked`() {
         assertNull(notificationAsk(enabled = true, asked = true, hidden = false, rationale = false))
+        assertNull(notificationAsk(enabled = null, asked = true, hidden = false, rationale = false))
+        assertNull(notificationAsk(enabled = null, asked = true, hidden = false, rationale = true))
         assertNull(notificationAsk(enabled = false, asked = false, hidden = false, rationale = false))
     }
 

@@ -17,7 +17,7 @@ import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
 private class IosNotificationSettings : NotificationSettings {
-    override var enabled by mutableStateOf(false)
+    override var enabled: Boolean? by mutableStateOf(null)
 
     // The answer comes on a queue of the system's; the state is written on the main thread.
     fun refresh() {

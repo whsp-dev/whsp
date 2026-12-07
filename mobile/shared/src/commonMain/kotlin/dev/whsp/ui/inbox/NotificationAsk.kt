@@ -10,11 +10,12 @@ enum class NotificationAsk {
 }
 
 /**
- * The card to show, if any: none while notifications are on, after "Not now", or before the system has asked once (the inbox asks
- * it by itself the first time); after a refusal, [Ask] while the system will still ask ([rationale]), else [Settings].
+ * The card to show, if any: none while notifications are on or unchecked (`null`), after "Not now", or before the system has asked
+ * once (the inbox asks it by itself the first time); after a refusal, [Ask] while the system will still ask ([rationale]), else
+ * [Settings].
  */
-fun notificationAsk(enabled: Boolean, asked: Boolean, hidden: Boolean, rationale: Boolean): NotificationAsk? = when {
-    enabled || hidden || !asked -> null
+fun notificationAsk(enabled: Boolean?, asked: Boolean, hidden: Boolean, rationale: Boolean): NotificationAsk? = when {
+    enabled != false || hidden || !asked -> null
     rationale -> NotificationAsk.Ask
     else -> NotificationAsk.Settings
 }

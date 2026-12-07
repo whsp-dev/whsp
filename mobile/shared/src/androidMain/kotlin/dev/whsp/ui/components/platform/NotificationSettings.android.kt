@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 private class AndroidNotificationSettings(private val context: Context) : NotificationSettings {
-    override var enabled by mutableStateOf(read())
+    override var enabled: Boolean? by mutableStateOf(read())
 
     fun refresh() {
         enabled = read()

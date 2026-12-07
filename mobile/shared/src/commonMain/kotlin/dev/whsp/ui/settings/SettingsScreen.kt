@@ -44,7 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SettingsScreen(
     uiState: SettingsUiState,
-    notificationsOn: Boolean,
+    notificationsOn: Boolean?,
     onBack: () -> Unit,
     onTheme: (ThemeChoice) -> Unit,
     onNotifications: () -> Unit,
@@ -62,7 +62,11 @@ fun SettingsScreen(
             SettingRow(stringResource(Res.string.settings_server), value = uiState.server, onClick = { serverSheet = true })
             SettingRow(
                 stringResource(Res.string.settings_notifications),
-                value = stringResource(if (notificationsOn) Res.string.settings_notifications_on else Res.string.settings_notifications_off),
+                value = when (notificationsOn) {
+                    true -> stringResource(Res.string.settings_notifications_on)
+                    false -> stringResource(Res.string.settings_notifications_off)
+                    null -> null
+                },
                 divider = true,
                 onClick = onNotifications,
             )

@@ -39,8 +39,9 @@ fun rememberNotificationPrompt(settings: AppSettings): NotificationPrompt {
     val asked by settings.notificationsAsked.collectAsStateWithLifecycle()
     val hidden by settings.notificationsCardHidden.collectAsStateWithLifecycle()
     val permission = rememberPermissionState(Permission.Notification) { settings.notificationsAsked() }
-    LaunchedEffect(Unit) {
-        if (!asked && !system.enabled) {
+    LaunchedEffect(system.enabled) {
+        val enabled = system.enabled ?: return@LaunchedEffect
+        if (!asked && !enabled) {
             permission.launchPermissionRequest()
         } else if (!asked) {
             settings.notificationsAsked()
