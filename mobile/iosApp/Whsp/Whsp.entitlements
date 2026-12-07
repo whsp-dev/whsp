@@ -4,6 +4,10 @@
 <dict>
 	<key>aps-environment</key>
 	<string>$(WHSP_APNS_ENVIRONMENT)</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:whsp.dev</string>
+	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.dev.whsp.app</string>

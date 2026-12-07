@@ -541,13 +541,13 @@ Rough size: 2 to 3 days with its test against Turnstile's test keys.
   `UIApplication.openNotificationSettingsURLString`.
 - **The recovery page** opens in an `SFSafariViewController` (the Custom Tab's twin), so `rememberWebUriHandler` gets a real
   `actual`.
-- **Deep links and universal links.** The app needs none for v1: a notification's tap is handled in process. Associated domains
-  matter for two later things: `webcredentials:whsp.dev` (password AutoFill offering whsp.dev's saved password in the app's
-  sign-in, and passkeys), and `applinks:whsp.dev` (QR sign-in, PLAN.md M3). Both need
-  `https://whsp.dev/.well-known/apple-app-site-association` (no file extension, a valid certificate, no redirect; since iOS 14
-  phones fetch it through Apple's CDN), which `whsp-server` can't serve today: `StaticFiles` refuses any path segment starting
-  with `.`, and would send an extensionless file as `application/octet-stream` (Apple's current page doesn't name a content
-  type; JSON is the safe choice). A small server route, shared with Android's `assetlinks.json`
+- **Deep links and universal links.** The app needs none for v1: a notification's tap is handled in process. Associated domains:
+  the app's entitlements name `webcredentials:whsp.dev`, so password AutoFill offers whsp.dev's saved passwords in its sign-in
+  (and, later, passkeys). Apple's CDN fetches `https://whsp.dev/.well-known/apple-app-site-association` (no file extension, a
+  valid certificate, no redirect), which `whsp-server` serves as JSON from `WHSP_APPLE_APP_IDS` beside Android's
+  `assetlinks.json` (PROTOCOL.md §3, §6); `StaticFiles` refuses paths starting with `.`, so it's a route of its own. The App ID
+  needs the Associated Domains capability for signing. `applinks:whsp.dev` (QR sign-in, PLAN.md M3) would add `applinks` to the
+  same file
   ([Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains),
   [Supporting passkeys](https://developer.apple.com/documentation/authenticationservices/supporting-passkeys)).
 - **Debug builds against a local server.** iOS blocks plain `http://` (App Transport Security); a debug build allows local

@@ -29,6 +29,11 @@
         <meta-data
             android:name="firebase_messaging_installation_id_enabled"
             android:value="true" />
+        <!-- The site the app shares logins with: password managers offer whsp.dev's saved passwords in the app, as the site's
+             /.well-known/assetlinks.json says back (WHSP_ANDROID_APPS). -->
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/asset_statements" />
 
         <activity
             android:name=".MainActivity"

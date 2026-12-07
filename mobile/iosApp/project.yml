@@ -20,8 +20,9 @@ settings:
     # The version and the build number are not here: a project setting would win over the xcconfig files, which give them to
     # the app and the extension alike (Config/Base.xcconfig).
     # Automatic signing with the team in the git-ignored Local.xcconfig (Local.xcconfig.example); without one, simulator builds
-    # only. The capabilities are each target's entitlements file: push and the App Group for the app, the App Group for the
-    # extension. Both App IDs are registered with them, so automatic signing finds or makes their profiles.
+    # only. The capabilities are each target's entitlements file: push, the App Group and Associated Domains (webcredentials:
+    # whsp.dev, for password AutoFill) for the app, the App Group for the extension. Both App IDs are registered with them, so
+    # automatic signing finds or makes their profiles.
     CODE_SIGN_STYLE: Automatic
     # For iPhones and iPads (the shared screens put the inbox and a message side by side on a wide window):
     # TARGETED_DEVICE_FAMILY is said on each target, so it is one decision and not XcodeGen's default. An app for iPads takes

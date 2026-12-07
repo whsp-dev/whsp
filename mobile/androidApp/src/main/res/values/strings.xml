@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">whsp</string>
+    <!-- Read by password managers, never shown: the site whose /.well-known/assetlinks.json names this app. -->
+    <string name="asset_statements" translatable="false">[{\"include\": \"https://whsp.dev/.well-known/assetlinks.json\"}]</string>
 </resources>
