@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -22,17 +24,19 @@ import dev.whsp.ui.theme.WhspTheme
 
 /**
  * A screen that scrolls as one column inside the safe area and above the keyboard: the 16 dp gutter, and 24 dp between its parts
- * (the web app's `grid gap-6`). On a wide window the column keeps to [maxWidth], centred, as the web's pages do; the whole
- * width still scrolls it. [Dp.Unspecified] lets it fill the width, as a message does beside the inbox.
+ * (the web app's `grid gap-6`). Its end scrolls under the home indicator or navigation bar, the inset added after its last part,
+ * so nothing is cut at an invisible line above the bottom edge. On a wide window the column keeps to [maxWidth], centred, as the
+ * web's pages do; the whole width still scrolls it. [Dp.Unspecified] lets it fill the width, as a message does beside the inbox.
  */
 @Composable
 fun ScreenColumn(modifier: Modifier = Modifier, maxWidth: Dp = ColumnMax, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .imePadding()
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .padding(WhspTheme.spacing.four),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
