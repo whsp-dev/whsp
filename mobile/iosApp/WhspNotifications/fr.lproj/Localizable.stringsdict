@@ -16,7 +16,7 @@
 			<key>one</key>
 			<string>et %d autre</string>
 			<key>many</key>
-			<string>et %d autres</string>
+			<string>et %d d’autres</string>
 			<key>other</key>
 			<string>et %d autres</string>
 		</dict>

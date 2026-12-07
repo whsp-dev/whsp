@@ -204,12 +204,12 @@
     <string name="inbox_search_older">Cerca nei messaggi precedenti</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d risultato</item>
-        <item quantity="many">%1$d di risultati</item>
+        <item quantity="many">%1$d risultati</item>
         <item quantity="other">%1$d risultati</item>
     </plurals>
     <plurals name="inbox_messages_searched">
         <item quantity="one">%1$d messaggio</item>
-        <item quantity="many">%1$d di messaggi</item>
+        <item quantity="many">%1$d messaggi</item>
         <item quantity="other">%1$d messaggi</item>
     </plurals>
 
@@ -232,11 +232,11 @@
     <string name="about_version">Versione</string>
     <string name="about_build">Build</string>
     <string name="about_licence">licenza</string>
-    <string name="about_licence_own">PolyForm Strict 1.0.0, con due permessi aggiuntivi</string>
+    <string name="about_licence_own">PolyForm Strict 1.0.0, con due autorizzazioni aggiuntive</string>
     <string name="about_libraries">licenze di terze parti</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d libreria</item>
-        <item quantity="many">%1$d di librerie</item>
+        <item quantity="many">%1$d librerie</item>
         <item quantity="other">%1$d librerie</item>
     </plurals>
     <string name="about_library_version">%1$s %2$s</string>

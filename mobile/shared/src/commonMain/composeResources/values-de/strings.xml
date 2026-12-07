@@ -230,7 +230,7 @@
     <string name="about_version">Version</string>
     <string name="about_build">Build</string>
     <string name="about_licence">Lizenz</string>
-    <string name="about_licence_own">PolyForm Strict 1.0.0, mit zwei Zusätzen</string>
+    <string name="about_licence_own">PolyForm Strict 1.0.0, mit zwei zusätzlichen Berechtigungen</string>
     <string name="about_libraries">Drittanbieter-Lizenzen</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d Bibliothek</item>

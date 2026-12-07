@@ -193,7 +193,7 @@
     <string name="inbox_empty_title_priority">No hay mensajes con prioridad %1$s o superior.</string>
     <string name="inbox_empty_title_topic_priority">No hay mensajes en %1$s con prioridad %2$s o superior.</string>
     <string name="inbox_empty_body">Envía uno desde su tema en la aplicación web, o desde cualquier máquina con la clave de publicación del tema:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "backup finished"</string>
+    <string name="inbox_empty_command">whsp pub %1$s "copia de seguridad terminada"</string>
     <string name="inbox_empty_command_label">Copiar el comando</string>
     <string name="inbox_example_topic">alerts</string>
     <string name="inbox_search_running">Buscando en mensajes anteriores… %1$s revisados hasta ahora.</string>

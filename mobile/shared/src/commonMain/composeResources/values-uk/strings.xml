@@ -142,7 +142,7 @@
     <string name="recovery_card">ключ відновлення</string>
     <string name="recovery_copy">Скопіювати ключ відновлення</string>
     <string name="recovery_confirm_label">Введіть останні %1$d символів ключа</string>
-    <string name="recovery_confirm_button">Я зберіг його: продовжити</string>
+    <string name="recovery_confirm_button">Ключ збережено: продовжити</string>
     <string name="recovery_confirm_wrong">Ключ закінчується не так. Введіть останні %1$s символів, як показано вище.</string>
     <string name="home_signed_in">Ви увійшли як %1$s.</string>
     <string name="home_settings">Налаштування</string>
@@ -193,7 +193,7 @@
     <string name="inbox_empty_title_priority">Немає повідомлень із пріоритетом %1$s або вище.</string>
     <string name="inbox_empty_title_topic_priority">Немає повідомлень у %1$s із пріоритетом %2$s або вище.</string>
     <string name="inbox_empty_body">Надішліть одне з її теми у вебзастосунку або з будь-якої машини з ключем публікації цієї теми:</string>
-    <string name="inbox_empty_command">whsp pub %1$s "Резервне копіювання завершено"</string>
+    <string name="inbox_empty_command">whsp pub %1$s "резервне копіювання завершено"</string>
     <string name="inbox_empty_command_label">Скопіювати команду</string>
     <string name="inbox_example_topic">alerts</string>
     <string name="inbox_search_running">Пошук у старіших повідомленнях… наразі перевірено %1$s.</string>
@@ -234,7 +234,7 @@
     <string name="about_version">Версія</string>
     <string name="about_build">Збірка</string>
     <string name="about_licence">ліцензія</string>
-    <string name="about_licence_own">PolyForm Strict 1.0.0 із двома додатковими дозволами</string>
+    <string name="about_licence_own">PolyForm Strict 1.0.0, з двома додатковими дозволами</string>
     <string name="about_libraries">сторонні ліцензії</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d бібліотека</item>

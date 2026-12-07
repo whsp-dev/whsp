@@ -54,7 +54,7 @@
     <string name="sign_up_title">Utwórz konto</string>
     <string name="sign_up_asking">Pytanie serwera o zasady rejestracji…</string>
     <string name="sign_up_closed">Rejestracja na tym serwerze jest zamknięta. Zaloguj się, jeśli masz konto.</string>
-    <string name="sign_up_description">Twoje hasło nigdy nie opuszcza tego urządzenia, więc nikt nie może go zresetować za ciebie, włącznie z whsp. Następnie otrzymasz klucz odzyskiwania na wypadek, gdybyś je zapomniał.</string>
+    <string name="sign_up_description">Twoje hasło nigdy nie opuszcza tego urządzenia, więc nikt nie może go zresetować za ciebie, włącznie z whsp. Następnie otrzymasz klucz odzyskiwania na dzień, w którym je zapomnisz.</string>
     <string name="sign_up_card">rejestracja</string>
     <string name="sign_up_meta">klucze powstają tutaj</string>
     <string name="sign_up_button">Utwórz konto</string>
@@ -97,9 +97,9 @@
     <string name="error_bad_ttl">Ten serwer przechowuje wiadomość co najmniej przez godzinę. Wybierz dłuższy czas.</string>
     <string name="error_invalid_token">Twoja sesja wygasła. Zaloguj się ponownie.</string>
     <string name="error_vault_conflict">Twoje tematy zmieniły się w międzyczasie na innym urządzeniu. Spróbuj ponownie.</string>
-    <string name="error_topic_limit">To konto ma %1$s tematów – maksimum tego serwera. Usuń jeden, aby dodać kolejny.</string>
-    <string name="error_device_limit">Ten telefon nie dostaje powiadomień: twoje konto ma już %1$s telefonów i przeglądarek z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
-    <string name="error_daily_limit">Twoje tematy wysłały dziś %1$s wiadomości – limit tego serwera. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
+    <string name="error_topic_limit">To konto osiągnęło limit tematów tego serwera (%1$s). Usuń jeden, aby dodać kolejny.</string>
+    <string name="error_device_limit">Ten telefon nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę telefonów i przeglądarek z powiadomieniami na tym serwerze (%1$s). Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
+    <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
     <string name="error_payload_too_large_send">Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.</string>
@@ -141,9 +141,9 @@
     <string name="recovery_description">Jeśli zapomnisz hasła, ten klucz jest jedyną drogą powrotu do twoich tematów: whsp nie może go za ciebie zresetować. Jest pokazywany raz i aplikacja go nie zachowuje: skopiuj go do menedżera haseł albo zapisz na kartce i trzymaj w bezpiecznym miejscu.</string>
     <string name="recovery_card">klucz odzyskiwania</string>
     <string name="recovery_copy">Kopiuj klucz odzyskiwania</string>
-    <string name="recovery_confirm_label">Wpisz ostatnie %1$d znaki klucza</string>
+    <string name="recovery_confirm_label">Wpisz ostatnie %1$d znaków klucza</string>
     <string name="recovery_confirm_button">Zapisano: kontynuuj</string>
-    <string name="recovery_confirm_wrong">Klucz nie kończy się w ten sposób. Wpisz jego ostatnie %1$s znaki, jak pokazano powyżej.</string>
+    <string name="recovery_confirm_wrong">Klucz nie kończy się w ten sposób. Wpisz jego ostatnie %1$s znaków, jak pokazano powyżej.</string>
     <string name="home_signed_in">Zalogowano jako %1$s.</string>
     <string name="home_settings">Ustawienia</string>
     <string name="live_live">Na żywo</string>
@@ -234,7 +234,7 @@
     <string name="about_version">Wersja</string>
     <string name="about_build">Kompilacja</string>
     <string name="about_licence">licencja</string>
-    <string name="about_licence_own">PolyForm Strict 1.0.0, z dwoma dodatkami</string>
+    <string name="about_licence_own">PolyForm Strict 1.0.0, z dwoma dodatkowymi uprawnieniami</string>
     <string name="about_libraries">licencje zewnętrzne</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d biblioteka</item>

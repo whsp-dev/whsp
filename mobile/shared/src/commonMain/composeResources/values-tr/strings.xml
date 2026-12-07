@@ -230,7 +230,7 @@
     <string name="about_version">Sürüm</string>
     <string name="about_build">Derleme</string>
     <string name="about_licence">lisans</string>
-    <string name="about_licence_own">PolyForm Strict 1.0.0, iki ek izinle birlikte</string>
+    <string name="about_licence_own">PolyForm Strict 1.0.0, iki ek izinle</string>
     <string name="about_libraries">üçüncü taraf lisansları</string>
     <plurals name="about_libraries_count">
         <item quantity="one">%1$d kitaplık</item>
