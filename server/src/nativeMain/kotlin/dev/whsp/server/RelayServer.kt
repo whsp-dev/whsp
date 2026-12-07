@@ -24,6 +24,7 @@ import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import io.ktor.http.CacheControl
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -43,6 +44,7 @@ import io.ktor.server.response.cacheControl
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.delete
@@ -213,7 +215,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         accountRoutes(services.auth, services.relay, services.limits)
         deviceRoutes(services.auth, services.devices, services.limits)
         pairingRoutes(services.auth, services.pairing, services.limits)
-        services.staticFiles?.let { staticRoutes(it) }
+        siteRoutes(services.config.appAssociation, services.staticFiles)
     }
 }
 
@@ -601,6 +603,22 @@ private fun Route.pairingRoutes(auth: AuthService, pairing: PairingService, limi
             call.respond(pairing.poll(params["pairing_id"].orEmpty(), params["code"].orEmpty()))
         }
     }
+}
+
+/** What the domain serves beside the API: the apps it vouches for, then the built site when there is one. */
+private fun Route.siteRoutes(association: AppAssociation, files: StaticFiles?) {
+    appAssociationRoutes(association)
+    files?.let { staticRoutes(it) }
+}
+
+/** The files that tell iOS and Android which apps may fill this domain's passwords; `404` until the server names one. */
+private fun Route.appAssociationRoutes(association: AppAssociation) {
+    suspend fun ApplicationCall.respondAssociation(json: String?) {
+        response.header(HttpHeaders.CacheControl, "public, max-age=3600")
+        respondText(json ?: notFound("not_found", "Not found"), ContentType.Application.Json)
+    }
+    get("/.well-known/apple-app-site-association") { call.respondAssociation(association.appleSiteAssociation()) }
+    get("/.well-known/assetlinks.json") { call.respondAssociation(association.assetLinks()) }
 }
 
 private fun Route.staticRoutes(files: StaticFiles) {

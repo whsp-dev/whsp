@@ -40,6 +40,7 @@ fun interface Clock {
  *   key's id, the Apple team's id and the app's bundle id, to push to iPhones through APNs; all four or none, and unset, iPhones
  *   get nothing
  * - `WHSP_PUSH_CONTACT` (`https://whsp.dev`): a `mailto:` or `https:` URL browsers' push services may use to reach this server's owner
+ * - `WHSP_APPLE_APP_IDS`, `WHSP_ANDROID_APPS`: the apps password managers may fill this domain's passwords in ([AppAssociation])
  */
 data class ServerConfig(
     val host: String = "127.0.0.1",
@@ -58,6 +59,7 @@ data class ServerConfig(
     val fcm: FcmSettings? = null,
     val apns: ApnsSettings? = null,
     val pushContact: String = DEFAULT_PUSH_CONTACT,
+    val appAssociation: AppAssociation = AppAssociation(),
 ) {
     init {
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
@@ -113,6 +115,7 @@ data class ServerConfig(
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
                 apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,
+                appAssociation = AppAssociation.parse(env("WHSP_APPLE_APP_IDS"), env("WHSP_ANDROID_APPS")),
             )
         }
 
