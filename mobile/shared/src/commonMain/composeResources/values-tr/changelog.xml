@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Konularını uygulamada ekle, yeniden adlandır, sessize al ve sil; gelen kutusundaki Konular’dan.</string>
+    <string name="changelog_app_send_test">Bir konunun ekranından test iletisi gönder; telefonundan çıkmadan önce orada mühürlenir.</string>
+    <string name="changelog_app_share_topic_key">Bir konunun yayınlama anahtarını ve komutunu doğrudan başka bir uygulamayla paylaş.</string>
+    <string name="changelog_app_muted_topics_readable">Sessize alınan bir konu okunabilir kalır: iletilerini görmek için gelen kutusunda onun çipini seç, yine bildirim olmadan.</string>
+    <string name="changelog_recovery_key_check_row">Kurtarma anahtarını doğrulamak tek bir alanla olur, düğmesi hemen yanında.</string>
+    <string name="changelog_app_password_manager">Parola yöneticin whsp parolanı uygulamada doldurabilir ve kaydedebilir.</string>
+    <string name="changelog_app_foreground_notifications">Uygulama açıkken, gelen kutusu zaten göstermiyorsa yeni bir iletiden haberdar edilirsin.</string>
 </resources>

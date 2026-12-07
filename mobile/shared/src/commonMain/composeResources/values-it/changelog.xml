@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Aggiungi, rinomina, silenzia ed elimina i tuoi topic nell’app, da Topic nella posta in arrivo.</string>
+    <string name="changelog_app_send_test">Invia un messaggio di prova dalla schermata di un topic, sigillato sul tuo telefono prima che parta.</string>
+    <string name="changelog_app_share_topic_key">Condividi la chiave di pubblicazione di un topic e il suo comando direttamente con un’altra app.</string>
+    <string name="changelog_app_muted_topics_readable">Un topic silenziato resta leggibile: scegli il suo chip nella posta in arrivo per vederne i messaggi, sempre senza notifiche.</string>
+    <string name="changelog_recovery_key_check_row">Per verificare la tua chiave di recupero basta un campo, con il suo pulsante accanto.</string>
+    <string name="changelog_app_password_manager">Il tuo gestore di password può compilare e salvare la tua password di whsp nell’app.</string>
+    <string name="changelog_app_foreground_notifications">Con l’app aperta ricevi una notifica per un nuovo messaggio, a meno che la posta in arrivo non lo mostri già.</string>
 </resources>

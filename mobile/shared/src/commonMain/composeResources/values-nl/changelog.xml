@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Voeg je topics toe in de app, geef ze een andere naam, demp en verwijder ze, via Topics in Postvak IN.</string>
+    <string name="changelog_app_send_test">Verzend een testbericht vanaf het scherm van een topic, verzegeld op je telefoon voordat het vertrekt.</string>
+    <string name="changelog_app_share_topic_key">Deel de publicatiesleutel van een topic en de bijbehorende opdracht direct met een andere app.</string>
+    <string name="changelog_app_muted_topics_readable">Een gedempt topic blijft leesbaar: kies de chip ervan in Postvak IN om de berichten te zien, nog steeds zonder meldingen.</string>
+    <string name="changelog_recovery_key_check_row">Je herstelsleutel controleren gaat met één veld, met de knop ernaast.</string>
+    <string name="changelog_app_password_manager">Je wachtwoordmanager kan je whsp-wachtwoord in de app invullen en opslaan.</string>
+    <string name="changelog_app_foreground_notifications">Met de app open krijg je een melding van een nieuw bericht, tenzij Postvak IN het al toont.</string>
 </resources>

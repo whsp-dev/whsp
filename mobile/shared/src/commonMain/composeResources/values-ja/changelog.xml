@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">受信トレイの「トピック」から、アプリでトピックの追加、名前の変更、ミュート、削除ができます。</string>
+    <string name="changelog_app_send_test">トピックの画面から、送信前にスマートフォン上で封印されるテストメッセージを送れます。</string>
+    <string name="changelog_app_share_topic_key">トピックの送信キーとそのコマンドを、ほかのアプリへ直接共有できます。</string>
+    <string name="changelog_app_muted_topics_readable">ミュート中のトピックも、受信トレイでそのチップを選べば、通知なしのままメッセージを読めます。</string>
+    <string name="changelog_recovery_key_check_row">復元キーの確認は 1 つの入力欄で済み、ボタンはそのすぐ横にあります。</string>
+    <string name="changelog_app_password_manager">パスワードマネージャーで、アプリの whsp のパスワードを入力して保存できます。</string>
+    <string name="changelog_app_foreground_notifications">アプリを開いていても、受信トレイにまだ表示されていない新しいメッセージは通知されます。</string>
 </resources>

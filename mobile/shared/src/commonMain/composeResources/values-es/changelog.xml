@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Añade, renombra, silencia y elimina tus temas en la aplicación, desde Temas en la bandeja de entrada.</string>
+    <string name="changelog_app_send_test">Envía un mensaje de prueba desde la pantalla de un tema, sellado en tu teléfono antes de salir.</string>
+    <string name="changelog_app_share_topic_key">Comparte la clave de publicación de un tema y su comando directamente con otra aplicación.</string>
+    <string name="changelog_app_muted_topics_readable">Un tema silenciado sigue siendo legible: elige su chip en la bandeja de entrada para ver sus mensajes, todavía sin notificaciones.</string>
+    <string name="changelog_recovery_key_check_row">Comprobar tu clave de recuperación requiere un solo campo, con su botón al lado.</string>
+    <string name="changelog_app_password_manager">Tu gestor de contraseñas puede rellenar y guardar tu contraseña de whsp en la aplicación.</string>
+    <string name="changelog_app_foreground_notifications">Con la aplicación abierta, recibes una notificación de cada mensaje nuevo, salvo que la bandeja de entrada ya lo muestre.</string>
 </resources>

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Ajoutez, renommez, mettez en sourdine et supprimez vos sujets dans l’application, depuis Sujets dans la boîte de réception.</string>
+    <string name="changelog_app_send_test">Envoyez un message de test depuis l’écran d’un sujet, scellé sur votre téléphone avant qu’il ne parte.</string>
+    <string name="changelog_app_share_topic_key">Partagez la clé de publication d’un sujet et sa commande directement avec une autre application.</string>
+    <string name="changelog_app_muted_topics_readable">Un sujet en sourdine reste lisible : choisissez sa puce dans la boîte de réception pour voir ses messages, toujours sans notifications.</string>
+    <string name="changelog_recovery_key_check_row">Vérifier votre clé de récupération ne demande qu’un champ, avec son bouton à côté.</string>
+    <string name="changelog_app_password_manager">Votre gestionnaire de mots de passe peut remplir et enregistrer votre mot de passe whsp dans l’application.</string>
+    <string name="changelog_app_foreground_notifications">Quand l’application est ouverte, vous êtes notifié d’un nouveau message, sauf si la boîte de réception l’affiche déjà.</string>
 </resources>

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Dodawaj, zmieniaj nazwy, wyciszaj i usuwaj swoje tematy w aplikacji, przez Tematy w Odebranych.</string>
+    <string name="changelog_app_send_test">Wyślij wiadomość testową z ekranu tematu, zapieczętowaną na twoim telefonie, zanim go opuści.</string>
+    <string name="changelog_app_share_topic_key">Udostępnij klucz publikacji tematu i jego polecenie bezpośrednio w innej aplikacji.</string>
+    <string name="changelog_app_muted_topics_readable">Wyciszony temat da się czytać: wybierz jego chip w Odebranych, aby zobaczyć jego wiadomości, nadal bez powiadomień.</string>
+    <string name="changelog_recovery_key_check_row">Sprawdzenie klucza odzyskiwania wymaga jednego pola, z przyciskiem obok.</string>
+    <string name="changelog_app_password_manager">Twój menedżer haseł może wypełnić i zapisać twoje hasło do whsp w aplikacji.</string>
+    <string name="changelog_app_foreground_notifications">Gdy aplikacja jest otwarta, dostajesz powiadomienie o nowej wiadomości, chyba że Odebrane już ją pokazują.</string>
 </resources>

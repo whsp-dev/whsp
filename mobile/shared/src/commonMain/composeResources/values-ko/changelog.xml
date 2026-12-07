@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">받은 메시지에서 ‘토픽’을 열어 앱에서 토픽을 추가하고, 이름을 바꾸고, 음소거하고, 삭제할 수 있어요.</string>
+    <string name="changelog_app_send_test">토픽 화면에서 테스트 메시지를 보내면 휴대폰을 떠나기 전에 봉인돼요.</string>
+    <string name="changelog_app_share_topic_key">토픽의 전송 키와 명령어를 다른 앱으로 바로 공유할 수 있어요.</string>
+    <string name="changelog_app_muted_topics_readable">음소거된 토픽도 받은 메시지에서 해당 칩을 선택하면 메시지를 읽을 수 있어요. 알림은 계속 오지 않아요.</string>
+    <string name="changelog_recovery_key_check_row">복구 키 확인은 입력란 하나로 끝나고, 버튼은 바로 옆에 있어요.</string>
+    <string name="changelog_app_password_manager">비밀번호 관리자가 앱에서 whsp 비밀번호를 채우고 저장할 수 있어요.</string>
+    <string name="changelog_app_foreground_notifications">앱이 열려 있어도 받은 메시지에 이미 보이는 메시지가 아니면 새 메시지 알림을 받아요.</string>
 </resources>

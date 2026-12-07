@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Добавляйте, переименовывайте, заглушайте и удаляйте темы в приложении через раздел «Темы» во «Входящих».</string>
+    <string name="changelog_app_send_test">Отправьте тестовое сообщение с экрана темы: оно запечатывается на вашем телефоне перед отправкой.</string>
+    <string name="changelog_app_share_topic_key">Поделитесь ключом публикации темы и её командой прямо в другое приложение.</string>
+    <string name="changelog_app_muted_topics_readable">Заглушенная тема остаётся доступной для чтения: выберите её чип во «Входящих», чтобы увидеть её сообщения, по-прежнему без уведомлений.</string>
+    <string name="changelog_recovery_key_check_row">Для проверки ключа восстановления нужно одно поле с кнопкой рядом.</string>
+    <string name="changelog_app_password_manager">Ваш менеджер паролей может заполнить и сохранить ваш пароль whsp в приложении.</string>
+    <string name="changelog_app_foreground_notifications">Когда приложение открыто, вы получаете уведомление о новом сообщении, если только «Входящие» уже его не показывают.</string>
 </resources>

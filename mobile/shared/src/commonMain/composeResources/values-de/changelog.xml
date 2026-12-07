@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Füge deine Topics in der App hinzu, benenne sie um, schalte sie stumm und lösche sie, über Topics im Posteingang.</string>
+    <string name="changelog_app_send_test">Sende eine Testnachricht vom Bildschirm eines Topics, versiegelt auf deinem Handy, bevor sie es verlässt.</string>
+    <string name="changelog_app_share_topic_key">Teile den Sendeschlüssel eines Topics und seinen Befehl direkt mit einer anderen App.</string>
+    <string name="changelog_app_muted_topics_readable">Ein stummgeschaltetes Topic bleibt lesbar: Wähle seinen Chip im Posteingang aus, um seine Nachrichten zu sehen, weiterhin ohne Benachrichtigungen.</string>
+    <string name="changelog_recovery_key_check_row">Zum Prüfen deines Wiederherstellungsschlüssels genügt ein Feld, mit der Taste daneben.</string>
+    <string name="changelog_app_password_manager">Dein Passwortmanager kann dein whsp-Passwort in der App ausfüllen und speichern.</string>
+    <string name="changelog_app_foreground_notifications">Ist die App geöffnet, wirst du über eine neue Nachricht benachrichtigt, außer der Posteingang zeigt sie schon an.</string>
 </resources>

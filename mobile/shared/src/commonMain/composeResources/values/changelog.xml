@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">Add, rename, mute and delete your topics in the app, from Topics in the inbox.</string>
+    <string name="changelog_app_send_test">Send a test message from a topic’s screen, sealed on your phone before it leaves.</string>
+    <string name="changelog_app_share_topic_key">Share a topic’s publish key and its command straight into another app.</string>
+    <string name="changelog_app_muted_topics_readable">A muted topic stays readable: pick its chip in the inbox to see its messages, still without notifications.</string>
+    <string name="changelog_recovery_key_check_row">Checking your recovery key takes one field, with its button beside it.</string>
+    <string name="changelog_app_password_manager">Your password manager can fill in and save your whsp password in the app.</string>
+    <string name="changelog_app_foreground_notifications">With the app open, you’re notified of a new message unless the inbox already shows it.</string>
 </resources>

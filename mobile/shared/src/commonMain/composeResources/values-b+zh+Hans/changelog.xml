@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topics">在收件箱中打开“主题”，即可在应用中添加、重命名、静音和删除你的主题。</string>
+    <string name="changelog_app_send_test">从主题页面发送测试消息，它会在离开你的手机前完成封装。</string>
+    <string name="changelog_app_share_topic_key">将主题的发送密钥及其命令直接分享到其他应用。</string>
+    <string name="changelog_app_muted_topics_readable">已静音的主题仍可阅读：在收件箱中点选它的筛选项即可查看其消息，依然不会通知。</string>
+    <string name="changelog_recovery_key_check_row">校验恢复密钥只需一个输入框，按钮就在旁边。</string>
+    <string name="changelog_app_password_manager">你的密码管理器可以在应用中填写并保存你的 whsp 密码。</string>
+    <string name="changelog_app_foreground_notifications">应用打开时，你也会收到新消息的通知，除非收件箱已经显示了这条消息。</string>
 </resources>
