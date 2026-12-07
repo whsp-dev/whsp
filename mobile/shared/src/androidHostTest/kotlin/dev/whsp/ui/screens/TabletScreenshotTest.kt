@@ -17,6 +17,7 @@ import dev.whsp.ui.signin.SignInScreen
 import dev.whsp.ui.signin.SignInUiState
 import dev.whsp.ui.theme.ThemeChoice
 import dev.whsp.ui.theme.WhspTheme
+import dev.whsp.ui.topic.NoTopicOpen
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +41,15 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
         )
     },
     "two-pane-nothing-open" to { ListDetail(tabletPanes, list = { Inbox(inboxList) }, detail = null, empty = { NoMessageOpen() }) },
+    "topics-two-pane" to {
+        ListDetail(
+            tabletPanes,
+            list = { Topics(topicsList, selected = "t1") },
+            detail = { Topic(topicOpen, besideList = true) },
+            empty = {},
+        )
+    },
+    "topics-nothing-open" to { ListDetail(tabletPanes, list = { Topics(topicsList) }, detail = null, empty = { NoTopicOpen() }) },
     "inbox-alone" to { Inbox(inboxList) },
     "sign-in" to {
         SignInScreen(SignInUiState(), onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {})

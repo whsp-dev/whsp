@@ -14,9 +14,12 @@ import androidx.compose.ui.semantics.text
 import dev.whsp.ui.components.modifier.frame
 import dev.whsp.ui.theme.WhspTheme
 
-/** A key or id in a hairline well, with its copy button flush at the end (`KeyField.svelte`); [accent] shows it in phosphor. */
+/**
+ * A key or id in a hairline well, with its copy button flush at the end (`KeyField.svelte`); [accent] shows it in phosphor. With a
+ * [shareLabel], a share button sits beside the copy one, in the same look, handing the value to the system's share sheet.
+ */
 @Composable
-fun KeyField(value: String, copyLabel: String, modifier: Modifier = Modifier, accent: Boolean = false) {
+fun KeyField(value: String, copyLabel: String, modifier: Modifier = Modifier, accent: Boolean = false, shareLabel: String? = null) {
     val colors = WhspTheme.colors
     Row(
         modifier
@@ -35,5 +38,6 @@ fun KeyField(value: String, copyLabel: String, modifier: Modifier = Modifier, ac
                 .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two),
         )
         CopyButton(value, copyLabel, attached = true)
+        if (shareLabel != null) ShareButton(value, shareLabel)
     }
 }

@@ -89,6 +89,11 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topics-add-sheet" to { AddSheet() },
     "topics-add-sheet-busy" to { AddSheet(busy = true) },
     "topics-add-sheet-error" to { AddSheet(error = nameTaken) },
+    "topic" to { Topic(topicOpen) },
+    "topic-muted" to { Topic(topicMuted) },
+    "topic-newer-vault" to { Topic(topicNewer) },
+    "topic-delete-confirm" to { DeleteConfirm() },
+    "topic-gone" to { Topic(topicGone) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
 )
 

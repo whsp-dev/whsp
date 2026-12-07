@@ -277,4 +277,25 @@
     <string name="error_topic_name_blank">Geef het topic een naam.</string>
     <string name="error_topic_name_too_long">Houd de naam op maximaal %1$s tekens.</string>
     <string name="error_topic_name_taken">Je hebt al een topic met die naam.</string>
+    <string name="topic_publish_key_label">publicatiesleutel</string>
+    <string name="topic_publish_key_note">kan verzenden, kan niet lezen</string>
+    <string name="topic_publish_key_copy">Publicatiesleutel van %1$s kopiëren</string>
+    <string name="topic_publish_key_share">Publicatiesleutel van %1$s delen</string>
+    <string name="topic_send_label">verzenden</string>
+    <string name="topic_send_note">vanuit een script, of als test vanaf hier</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">Hallo vanaf %1$s</string>
+    <string name="topic_send_copy">whsp pub-regel voor %1$s kopiëren</string>
+    <string name="topic_send_share">whsp pub-regel voor %1$s delen</string>
+    <string name="topic_send_test">Testbericht verzenden</string>
+    <string name="topic_actions_label">beheren</string>
+    <string name="topic_mute">Dempen</string>
+    <string name="topic_mute_help">Gedempt: geen meldingen, en de berichten verdwijnen op elk apparaat uit het postvak.</string>
+    <string name="topic_rename">Hernoemen</string>
+    <string name="topic_delete">Topic verwijderen</string>
+    <string name="topic_delete_title">“%1$s” verwijderen?</string>
+    <string name="topic_delete_text">De sleutels verdwijnen op elk apparaat uit je kluis. Alles wat nog met de publicatiesleutel blijft verzenden, stuurt naar een topic dat niemand kan lezen en de berichten kunnen nooit meer worden geopend.</string>
+    <string name="topic_delete_keep">Behouden</string>
+    <string name="topic_gone">Dit topic is op een ander apparaat verwijderd.</string>
+    <string name="topic_none_open">Kies een topic om de publicatiesleutel te zien.</string>
 </resources>

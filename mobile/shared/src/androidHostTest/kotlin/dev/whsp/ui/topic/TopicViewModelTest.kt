@@ -1,0 +1,132 @@
+package dev.whsp.ui.topic
+
+import androidx.lifecycle.SavedStateHandle
+import dev.whsp.client.Unreachable
+import dev.whsp.data.FakeTopics
+import dev.whsp.ui.MainDispatcherRule
+import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_topic_name_taken
+import dev.whsp.ui.resources.error_unreachable
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Rule
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class TopicViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val topics = FakeTopics(listOf(FakeTopics.topic("t1", "backups"), FakeTopics.topic("t2", "ci")))
+
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) = TopicViewModel("t1", topics, saved)
+
+    @Test
+    fun `the topic shows its name and publish key and never its secret key`() {
+        val state = viewModel().uiState.value
+        assertEquals("backups", state.name)
+        assertEquals("BPubt1", state.publicKey)
+        assertFalse(state.toString().contains("sect1"))
+        assertFalse(state.gone)
+    }
+
+    @Test
+    fun `mute and unmute save the vault and the switch moves at once`() {
+        val hold = CompletableDeferred<Unit>().also { topics.hold = it }
+        val model = viewModel()
+        model.onMute(true)
+        assertTrue(model.uiState.value.muted)
+        hold.complete(Unit)
+        assertTrue(checkNotNull(topics.vault.value).topics.first().muted)
+        topics.hold = null
+        model.onMute(false)
+        assertFalse(model.uiState.value.muted)
+        assertFalse(checkNotNull(topics.vault.value).topics.first().muted)
+    }
+
+    @Test
+    fun `a mute that fails springs back and says why`() {
+        topics.fails = Unreachable("whsp.test", "connection refused")
+        val model = viewModel()
+        model.onMute(true)
+        assertFalse(model.uiState.value.muted)
+        assertEquals(UiMessage(Res.string.error_unreachable), model.uiState.value.error)
+    }
+
+    @Test
+    fun `rename saves the new name and closes the sheet`() {
+        val model = viewModel()
+        model.onRename()
+        assertTrue(model.uiState.value.renaming)
+        model.onSubmitRename(" nightly ")
+        assertFalse(model.uiState.value.renaming)
+        assertEquals("nightly", model.uiState.value.name)
+    }
+
+    @Test
+    fun `a name another topic has is said under the field and the sheet stays`() {
+        val model = viewModel()
+        model.onRename()
+        model.onSubmitRename("CI")
+        assertEquals(UiMessage(Res.string.error_topic_name_taken), model.uiState.value.nameError)
+        assertTrue(model.uiState.value.renaming)
+        model.onNameEdited()
+        assertNull(model.uiState.value.nameError)
+    }
+
+    @Test
+    fun `delete asks first then deletes and closes`() {
+        val model = viewModel()
+        model.onDelete()
+        assertTrue(model.uiState.value.confirmingDelete)
+        model.onKeep()
+        assertFalse(model.uiState.value.confirmingDelete)
+        assertEquals(2, checkNotNull(topics.vault.value).topics.size)
+
+        model.onDelete()
+        model.onConfirmDelete()
+        val state = model.uiState.value
+        assertTrue(state.deleted)
+        assertFalse(state.gone)
+        assertFalse(state.confirmingDelete)
+        assertEquals(listOf("t2"), checkNotNull(topics.vault.value).topics.map { it.topicId })
+    }
+
+    @Test
+    fun `a delete that fails keeps the topic and says why`() {
+        topics.fails = Unreachable("whsp.test", "connection refused")
+        val model = viewModel()
+        model.onDelete()
+        model.onConfirmDelete()
+        assertFalse(model.uiState.value.deleted)
+        assertEquals(UiMessage(Res.string.error_unreachable), model.uiState.value.error)
+    }
+
+    @Test
+    fun `a topic deleted on another device says so`() {
+        val model = viewModel()
+        topics.vault.value = checkNotNull(topics.vault.value).copy(topics = emptyList())
+        assertTrue(model.uiState.value.gone)
+    }
+
+    @Test
+    fun `an open sheet or confirm survives a restart`() {
+        val saved = SavedStateHandle()
+        viewModel(saved).onRename()
+        assertTrue(viewModel(saved).uiState.value.renaming)
+        val again = SavedStateHandle()
+        viewModel(again).onDelete()
+        assertTrue(viewModel(again).uiState.value.confirmingDelete)
+    }
+
+    @Test
+    fun `a vault a newer whsp saved shows the key but no changes`() {
+        val newer = FakeTopics(listOf(FakeTopics.topic("t1", "backups")), version = 99)
+        val state = TopicViewModel("t1", newer, SavedStateHandle()).uiState.value
+        assertFalse(state.editable)
+        assertEquals("BPubt1", state.publicKey)
+    }
+}

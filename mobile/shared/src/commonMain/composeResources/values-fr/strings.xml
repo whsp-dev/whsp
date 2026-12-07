@@ -280,4 +280,25 @@
     <string name="error_topic_name_blank">Donnez un nom au sujet.</string>
     <string name="error_topic_name_too_long">Limitez le nom à %1$s caractères.</string>
     <string name="error_topic_name_taken">Vous avez déjà un sujet portant ce nom.</string>
+    <string name="topic_publish_key_label">clé de publication</string>
+    <string name="topic_publish_key_note">peut envoyer, ne peut pas lire</string>
+    <string name="topic_publish_key_copy">Copier la clé de publication de %1$s</string>
+    <string name="topic_publish_key_share">Partager la clé de publication de %1$s</string>
+    <string name="topic_send_label">envoyer</string>
+    <string name="topic_send_note">depuis un script, ou en test depuis ici</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">Bonjour depuis %1$s</string>
+    <string name="topic_send_copy">Copier la ligne whsp pub de %1$s</string>
+    <string name="topic_send_share">Partager la ligne whsp pub de %1$s</string>
+    <string name="topic_send_test">Envoyer un message de test</string>
+    <string name="topic_actions_label">gérer</string>
+    <string name="topic_mute">Mettre en sourdine</string>
+    <string name="topic_mute_help">En sourdine : pas de notifications, et ses messages quittent la boîte de réception, sur tous vos appareils.</string>
+    <string name="topic_rename">Renommer</string>
+    <string name="topic_delete">Supprimer le sujet</string>
+    <string name="topic_delete_title">Supprimer « %1$s » ?</string>
+    <string name="topic_delete_text">Ses clés quittent votre coffre sur tous vos appareils. Tout ce qui publie encore avec sa clé de publication enverra vers un sujet que personne ne peut lire, et ses messages ne pourront plus être ouverts.</string>
+    <string name="topic_delete_keep">Le garder</string>
+    <string name="topic_gone">Ce sujet a été supprimé sur un autre appareil.</string>
+    <string name="topic_none_open">Choisissez un sujet pour voir sa clé de publication.</string>
 </resources>

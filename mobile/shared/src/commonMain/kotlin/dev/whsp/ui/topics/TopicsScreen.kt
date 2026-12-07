@@ -78,6 +78,7 @@ fun TopicsScreen(
                         muted = topic.muted,
                         modifier = Modifier.semantics { contentDescription = label },
                         onClick = { onOpen(topic.id) },
+                        selected = topic.id == selected,
                     ) {
                         Icon(Lucide.ChevronRight, contentDescription = null, tint = WhspTheme.colors.fgMuted, modifier = Modifier.size(Chevron))
                     }

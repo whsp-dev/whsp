@@ -3,14 +3,17 @@ package dev.whsp.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.text
+import dev.whsp.ui.components.overlay.DialogPanelContent
 import dev.whsp.ui.components.overlay.SCRIM
 import dev.whsp.ui.components.overlay.SheetPanelContent
 import dev.whsp.ui.icons.Lucide
@@ -18,8 +21,13 @@ import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_topic_name_taken
 import dev.whsp.ui.resources.topic_adding
 import dev.whsp.ui.resources.topic_adding_button
+import dev.whsp.ui.resources.topic_delete_text
+import dev.whsp.ui.resources.topic_delete_title
 import dev.whsp.ui.resources.topic_new
 import dev.whsp.ui.resources.topics_add
+import dev.whsp.ui.topic.DeleteActions
+import dev.whsp.ui.topic.TopicScreen
+import dev.whsp.ui.topic.TopicUiState
 import dev.whsp.ui.topics.TopicItem
 import dev.whsp.ui.topics.TopicNameForm
 import dev.whsp.ui.topics.TopicsScreen
@@ -80,3 +88,35 @@ internal fun AddSheet(busy: Boolean = false, error: UiMessage? = null) = OverShe
 }
 
 internal val nameTaken = UiMessage(Res.string.error_topic_name_taken)
+
+private const val SAMPLE_PUBLISH_KEY = "BMkRm-ZG9bz-JzCfk-R1W21Ir4GQuXUkYGa7vlk8fyNZR2aL2Ca8RNYzpoxcaVRPaSoL0VmsT1iTgYVABmAerIM"
+
+internal val topicOpen = TopicUiState("backups", NOW - 2 * DAY, SAMPLE_PUBLISH_KEY)
+internal val topicMuted = topicOpen.copy(name = "weekly-digest", addedAtMs = NOW - 35 * DAY, muted = true)
+internal val topicNewer = topicOpen.copy(editable = false)
+internal val topicGone = TopicUiState(gone = true)
+
+@Composable
+internal fun Topic(state: TopicUiState, besideList: Boolean = false) = TopicScreen(
+    state,
+    remember { TextFieldState() },
+    onBack = {},
+    onMute = {},
+    onRename = {},
+    onSubmitRename = {},
+    onDismissRename = {},
+    onDelete = {},
+    onConfirmDelete = {},
+    onKeep = {},
+    besideList = besideList,
+)
+
+/** Delete asks first, over the topic. */
+@Composable
+internal fun DeleteConfirm(busy: Boolean = false) = OverDialog({ Topic(topicOpen) }) {
+    DialogPanelContent(
+        title = stringResource(Res.string.topic_delete_title, topicOpen.name),
+        text = stringResource(Res.string.topic_delete_text),
+        modifier = Modifier.padding(16.dp),
+    ) { DeleteActions(busy, onConfirmDelete = {}, onKeep = {}) }
+}

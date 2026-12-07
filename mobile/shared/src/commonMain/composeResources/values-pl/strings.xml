@@ -283,4 +283,25 @@
     <string name="error_topic_name_blank">Nadaj tematowi nazwę.</string>
     <string name="error_topic_name_too_long">Ogranicz nazwę do %1$s znaków.</string>
     <string name="error_topic_name_taken">Masz już temat o tej nazwie.</string>
+    <string name="topic_publish_key_label">klucz publikacji</string>
+    <string name="topic_publish_key_note">może wysyłać, nie może czytać</string>
+    <string name="topic_publish_key_copy">Skopiuj klucz publikacji tematu %1$s</string>
+    <string name="topic_publish_key_share">Udostępnij klucz publikacji tematu %1$s</string>
+    <string name="topic_send_label">wyślij</string>
+    <string name="topic_send_note">ze skryptu lub testowo stąd</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">Pozdrowienia z %1$s</string>
+    <string name="topic_send_copy">Skopiuj linię whsp pub dla %1$s</string>
+    <string name="topic_send_share">Udostępnij linię whsp pub dla %1$s</string>
+    <string name="topic_send_test">Wyślij wiadomość testową</string>
+    <string name="topic_actions_label">zarządzaj</string>
+    <string name="topic_mute">Wycisz</string>
+    <string name="topic_mute_help">Wyciszony: bez powiadomień, a jego wiadomości znikają ze skrzynki na każdym urządzeniu.</string>
+    <string name="topic_rename">Zmień nazwę</string>
+    <string name="topic_delete">Usuń temat</string>
+    <string name="topic_delete_title">Usunąć „%1$s”?</string>
+    <string name="topic_delete_text">Jego klucze znikną z sejfu na każdym urządzeniu. Wszystko, co dalej wysyła z jego kluczem publikacji, trafi do tematu, którego nikt nie przeczyta, a jego wiadomości nie będzie już można otworzyć.</string>
+    <string name="topic_delete_keep">Zachowaj</string>
+    <string name="topic_gone">Ten temat usunięto na innym urządzeniu.</string>
+    <string name="topic_none_open">Wybierz temat, aby zobaczyć jego klucz publikacji.</string>
 </resources>

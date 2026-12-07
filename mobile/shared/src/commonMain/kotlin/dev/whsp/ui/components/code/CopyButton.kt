@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -37,7 +38,7 @@ private const val COPIED_MS = 2000L
 // A copy button flush at the end of a well is at least as tall as a small button (`min-h-8`).
 private val AttachedMinHeight = 32.dp
 
-private val CopyIcon = 16.dp
+internal val CopyIcon = 16.dp
 
 /**
  * Copies [value]; [label] names what for screen readers ("Copy publish key of alerts"). It shows a check in phosphor for two
@@ -75,11 +76,10 @@ fun CopyButton(value: String, label: String, modifier: Modifier = Modifier, atta
         iconSize = CopyIcon,
         enabled = true,
         tint = if (copied) colors.accent else colors.fgPrimary,
-        boxModifier =
-        if (attached) {
-            Modifier.width(AttachedMinHeight).fillMaxHeight().heightIn(min = AttachedMinHeight).startHairline(colors.border)
-        } else {
-            Modifier.size(AttachedMinHeight)
-        },
+        boxModifier = if (attached) Modifier.attachedButton(colors.border) else Modifier.size(AttachedMinHeight),
     )
 }
+
+/** A button flush at the end of a well: square at a small button's height or taller, behind a [hairline]. */
+internal fun Modifier.attachedButton(hairline: Color): Modifier =
+    width(AttachedMinHeight).fillMaxHeight().heightIn(min = AttachedMinHeight).startHairline(hairline)

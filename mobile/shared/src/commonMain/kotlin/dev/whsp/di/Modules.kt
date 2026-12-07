@@ -30,6 +30,7 @@ import dev.whsp.ui.recovery.RecoveryKeyViewModel
 import dev.whsp.ui.settings.SettingsViewModel
 import dev.whsp.ui.signin.SignInViewModel
 import dev.whsp.ui.signup.SignUpViewModel
+import dev.whsp.ui.topic.TopicViewModel
 import dev.whsp.ui.topics.TopicsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +76,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { (id: String) -> LicenceViewModel(id, get()) }
     viewModelOf(::DeleteAccountViewModel)
     viewModel { (startAdding: Boolean) -> TopicsViewModel(get(), get(), startAdding) }
+    viewModel { (id: String) -> TopicViewModel(id, get(), get()) }
 }
 
 /**

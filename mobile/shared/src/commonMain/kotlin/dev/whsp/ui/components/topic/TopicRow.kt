@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
@@ -42,6 +44,7 @@ private const val BADGE_BORDER = 0.4f
  * A topic in a list (the header of the web's `TopicCard.svelte`): its badge (a terminal in phosphor, or a crossed-out bell when
  * [muted]), its [name] and when it was [added], and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
  * muted topic's frame is dashed. The top rule turns phosphor while the row is pressed or focused, as the web's on hover.
+ * [selected] marks the row whose topic is open beside the list: the elevated surface in a strong frame, as a message row's.
  */
 @Composable
 fun TopicRow(
@@ -50,6 +53,7 @@ fun TopicRow(
     muted: Boolean,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    selected: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = WhspTheme.colors
@@ -58,18 +62,20 @@ fun TopicRow(
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
     val lit = pressed || focused
+    val edge = if (selected) colors.borderStrong else colors.border
     val frame =
         if (muted) {
-            Modifier.dashedFrame(colors.border)
+            Modifier.dashedFrame(edge)
         } else {
-            Modifier.frame(colors.border, top = if (lit) colors.accent else colors.borderStrong, topWidth = WhspGeometry.accentWidth)
+            Modifier.frame(edge, top = if (lit) colors.accent else colors.borderStrong, topWidth = WhspGeometry.accentWidth)
         }
     Row(
         modifier =
         modifier
             .fillMaxWidth()
             .then(frame)
-            .background(colors.bgSurface)
+            .background(if (selected) colors.bgElevated else colors.bgSurface)
+            .semantics { this.selected = selected }
             .then(
                 if (onClick != null) {
                     Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
@@ -80,20 +86,7 @@ fun TopicRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.three),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .size(Badge)
-                .frame(if (muted) colors.borderStrong else colors.accent.copy(alpha = BADGE_BORDER))
-                .background(if (muted) colors.bgElevated else colors.accentMuted),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                if (muted) Lucide.BellOff else Lucide.Terminal,
-                contentDescription = null,
-                tint = if (muted) colors.fgMuted else colors.accent,
-                modifier = Modifier.size(BadgeIcon),
-            )
-        }
+        TopicBadge(muted)
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -109,5 +102,25 @@ fun TopicRow(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.one), content = actions)
+    }
+}
+
+/** A terminal in phosphor, or a crossed-out bell in grey for a muted topic. */
+@Composable
+private fun TopicBadge(muted: Boolean) {
+    val colors = WhspTheme.colors
+    Box(
+        Modifier
+            .size(Badge)
+            .frame(if (muted) colors.borderStrong else colors.accent.copy(alpha = BADGE_BORDER))
+            .background(if (muted) colors.bgElevated else colors.accentMuted),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (muted) Lucide.BellOff else Lucide.Terminal,
+            contentDescription = null,
+            tint = if (muted) colors.fgMuted else colors.accent,
+            modifier = Modifier.size(BadgeIcon),
+        )
     }
 }

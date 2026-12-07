@@ -38,6 +38,7 @@ const icons = [
 	'search',
 	'send',
 	'settings',
+	'share-2',
 	'square',
 	'sun',
 	'terminal',

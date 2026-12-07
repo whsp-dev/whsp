@@ -34,12 +34,12 @@ class ListDetailTest {
         assertEquals(Panes(340.dp, 1.dp), panes(900.dp, VerticalFold(200.dp, 200.dp)))
     }
 
-    private val wide = ListDetailStrategy<AppKey>(Panes(400.dp, 1.dp)) {}
-    private val narrow = ListDetailStrategy<AppKey>(null) {}
+    private val wide = ListDetailStrategy<AppKey>(Panes(400.dp, 1.dp))
+    private val narrow = ListDetailStrategy<AppKey>(null)
 
     private fun entry(key: AppKey, metadata: Map<String, Any> = emptyMap()) = NavEntry(key, key.toString(), metadata) {}
 
-    private val home = entry(AppKey.Home, listPane)
+    private val home = entry(AppKey.Home, listPane {})
     private val message = entry(AppKey.Message("m1"), detailPane)
     private val settings = entry(AppKey.Settings)
 
@@ -58,6 +58,16 @@ class ListDetailTest {
         assertEquals(listOf(home, message), scene.entries)
         assertEquals(listOf(home), scene.previousEntries)
         assertEquals(wide.scene(home)?.key, scene.key)
+    }
+
+    @Test
+    fun `a topic opens beside topics and back goes to topics then the inbox`() {
+        val topics = entry(AppKey.Topics(), listPane {})
+        val topic = entry(AppKey.Topic("t1"), detailPane)
+        val scene = assertNotNull(wide.scene(home, topics, topic))
+        assertEquals(listOf(topics, topic), scene.entries)
+        assertEquals(listOf(home, topics), scene.previousEntries)
+        assertEquals(listOf(home), assertNotNull(wide.scene(home, topics)).previousEntries)
     }
 
     @Test

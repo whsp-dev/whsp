@@ -49,31 +49,38 @@ private const val PANE = "whsp.pane"
 private const val LIST = "list"
 private const val DETAIL = "detail"
 
-/** An entry's metadata: it's the list of a list-detail pair ([ListDetailStrategy]). */
-internal val listPane: Map<String, Any> = mapOf(PANE to LIST)
+private const val EMPTY = "whsp.empty"
+
+/** What a list's detail pane shows with nothing open beside it. */
+internal class EmptyPane(val content: @Composable () -> Unit)
+
+/** An entry's metadata: it's the list of a list-detail pair ([ListDetailStrategy]), with [empty] beside it while nothing is open. */
+internal fun listPane(empty: @Composable () -> Unit): Map<String, Any> = mapOf(PANE to LIST, EMPTY to EmptyPane(empty))
 
 /** An entry's metadata: it opens beside the list under it, on a wide window ([ListDetailStrategy]). */
 internal val detailPane: Map<String, Any> = mapOf(PANE to DETAIL)
 
 /**
- * Lays out the back stack as two panes while there are [panes]: the list ([listPane]) on its own, with [empty] beside it, or with
- * the detail ([detailPane]) on top of it. Anything else, or a narrow window, is left to the next strategy, one screen at a time. The
+ * Lays out the back stack as two panes while there are [panes]: the list ([listPane]) on its own, with its empty pane beside it, or
+ * with the detail ([detailPane]) on top of it (the inbox and a message, Topics and a topic). Anything else, or a narrow window, is left to the next strategy, one screen at a time. The
  * stack is the same either way, so turning, folding or unfolding the device keeps the open message open, and Back from it goes to
  * the list.
  */
-internal class ListDetailStrategy<T : Any>(private val panes: Panes?, private val empty: @Composable () -> Unit) : SceneStrategy<T> {
+internal class ListDetailStrategy<T : Any>(private val panes: Panes?) : SceneStrategy<T> {
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? {
         val panes = panes ?: return null
         val last = entries.lastOrNull() ?: return null
         return when (last.metadata[PANE]) {
-            LIST -> ListDetailScene(last, null, entries.dropLast(1), panes, empty)
+            LIST -> ListDetailScene(last, null, entries.dropLast(1), panes, emptyOf(last))
             DETAIL ->
                 entries.getOrNull(entries.lastIndex - 1)
                     ?.takeIf { it.metadata[PANE] == LIST }
-                    ?.let { list -> ListDetailScene(list, last, entries.dropLast(1), panes, empty) }
+                    ?.let { list -> ListDetailScene(list, last, entries.dropLast(1), panes, emptyOf(list)) }
             else -> null
         }
     }
+
+    private fun emptyOf(list: NavEntry<T>): @Composable () -> Unit = (list.metadata[EMPTY] as? EmptyPane)?.content ?: {}
 }
 
 /**

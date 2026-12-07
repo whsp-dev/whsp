@@ -283,4 +283,25 @@
     <string name="error_topic_name_blank">Укажите название темы.</string>
     <string name="error_topic_name_too_long">Сократите название до %1$s символов.</string>
     <string name="error_topic_name_taken">У вас уже есть тема с таким названием.</string>
+    <string name="topic_publish_key_label">ключ публикации</string>
+    <string name="topic_publish_key_note">может отправлять, не может читать</string>
+    <string name="topic_publish_key_copy">Скопировать ключ публикации темы %1$s</string>
+    <string name="topic_publish_key_share">Поделиться ключом публикации темы %1$s</string>
+    <string name="topic_send_label">отправить</string>
+    <string name="topic_send_note">из скрипта или тестово прямо отсюда</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">Привет от %1$s</string>
+    <string name="topic_send_copy">Скопировать строку whsp pub для %1$s</string>
+    <string name="topic_send_share">Поделиться строкой whsp pub для %1$s</string>
+    <string name="topic_send_test">Отправить тестовое сообщение</string>
+    <string name="topic_actions_label">управление</string>
+    <string name="topic_mute">Заглушить</string>
+    <string name="topic_mute_help">Заглушена: без уведомлений, а её сообщения исчезают из входящих на всех устройствах.</string>
+    <string name="topic_rename">Переименовать</string>
+    <string name="topic_delete">Удалить тему</string>
+    <string name="topic_delete_title">Удалить «%1$s»?</string>
+    <string name="topic_delete_text">Её ключи исчезнут из вашего хранилища на всех устройствах. Всё, что продолжит отправлять с её ключом публикации, будет писать в тему, которую никто не сможет прочитать, а её сообщения больше нельзя будет открыть.</string>
+    <string name="topic_delete_keep">Оставить</string>
+    <string name="topic_gone">Эта тема удалена на другом устройстве.</string>
+    <string name="topic_none_open">Выберите тему, чтобы увидеть её ключ публикации.</string>
 </resources>

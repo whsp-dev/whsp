@@ -30,6 +30,7 @@ private val spotScreens: Map<String, @Composable () -> Unit> = mapOf(
     "recovery-key" to { Recovery(RecoveryKeyUiState(SAMPLE_EMAIL, SAMPLE_RECOVERY_KEY)) },
     "inbox" to { Inbox(inboxList) },
     "inbox-search" to { Inbox(inboxSearch) },
+    "topic" to { Topic(topicOpen) },
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
 )
@@ -47,7 +48,7 @@ private val localeCases: List<Pair<String, List<String>>> = listOf(
     "tr" to commonScreens,
     "ru" to fullScreens,
     "uk" to fullScreens,
-    "ja" to fullScreens,
+    "ja" to fullScreens + "topic",
     "ko" to fullScreens,
     "b+zh+Hans" to fullScreens,
 )

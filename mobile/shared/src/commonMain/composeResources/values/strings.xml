@@ -270,6 +270,8 @@
     <string name="sample_snippet"># Send from any machine with the publish key\nwhsp pub --pub %1$s "backup finished"</string>
     <string name="sample_snippet_copy">Copy the whsp pub line for alerts</string>
     <string name="sample_copy_publish_key">Copy publish key of alerts</string>
+    <string name="sample_share_publish_key">Share publish key of alerts</string>
+    <string name="sample_snippet_share">Share the whsp pub line for alerts</string>
     <string name="sample_copy_topic_id">Copy topic id of alerts</string>
     <string name="recovery_title">Save your recovery key</string>
     <string name="recovery_description">If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once, and the app doesn’t keep it: copy it into your password manager, or write it down and keep the paper somewhere safe.</string>
@@ -368,6 +370,29 @@
     <string name="error_topic_name_blank">Give the topic a name.</string>
     <string name="error_topic_name_too_long">Keep the name to %1$s characters.</string>
     <string name="error_topic_name_taken">You already have a topic with that name.</string>
+
+    <!-- One topic: its publish key and the whsp pub line to copy or share, mute, rename and delete. -->
+    <string name="topic_publish_key_label">publish key</string>
+    <string name="topic_publish_key_note">can send, can’t read</string>
+    <string name="topic_publish_key_copy">Copy publish key of %1$s</string>
+    <string name="topic_publish_key_share">Share publish key of %1$s</string>
+    <string name="topic_send_label">send</string>
+    <string name="topic_send_note">from a script, or a test from here</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">Hello from %1$s</string>
+    <string name="topic_send_copy">Copy the whsp pub line for %1$s</string>
+    <string name="topic_send_share">Share the whsp pub line for %1$s</string>
+    <string name="topic_send_test">Send a test message</string>
+    <string name="topic_actions_label">manage</string>
+    <string name="topic_mute">Mute</string>
+    <string name="topic_mute_help">Muted: no notifications, and its messages leave the inbox, on every device.</string>
+    <string name="topic_rename">Rename</string>
+    <string name="topic_delete">Delete topic</string>
+    <string name="topic_delete_title">Delete “%1$s”?</string>
+    <string name="topic_delete_text">Its keys leave your vault on every device. Anything still publishing with its publish key will send to a topic nobody can read, and its messages can’t be opened again.</string>
+    <string name="topic_delete_keep">Keep it</string>
+    <string name="topic_gone">This topic was deleted on another device.</string>
+    <string name="topic_none_open">Pick a topic to see its publish key.</string>
 
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>

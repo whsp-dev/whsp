@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -43,6 +44,8 @@ import dev.whsp.ui.signin.SignInRoute
 import dev.whsp.ui.signup.SignUpRoute
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.theme.isDark
+import dev.whsp.ui.topic.NoTopicOpen
+import dev.whsp.ui.topic.TopicRoute
 import dev.whsp.ui.topics.TopicsRoute
 import org.koin.compose.koinInject
 
@@ -96,7 +99,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
             backStack.openMessage(id, besideList)
             requests.opened()
         }
-        val strategy = remember(panes) { ListDetailStrategy<NavKey>(panes) { Opaque { NoMessageOpen() } } }
+        val strategy = remember(panes) { ListDetailStrategy<NavKey>(panes) }
         val density = LocalDensity.current
         NavDisplay(
             backStack = backStack,
@@ -111,7 +114,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                 entry<AppKey.SignIn> { Opaque { SignInRoute(onCreateAccount = { backStack.add(AppKey.SignUp) }) } }
                 entry<AppKey.SignUp> { Opaque { SignUpRoute(onSignIn = { backStack.pop() }) } }
                 entry<AppKey.RecoveryKey> { Opaque { RecoveryKeyRoute() } }
-                entry<AppKey.Home>(metadata = listPane) {
+                entry<AppKey.Home>(metadata = listPane { Opaque { NoMessageOpen() } }) {
                     Opaque {
                         InboxRoute(
                             onSettings = { backStack.add(AppKey.Settings) },
@@ -135,9 +138,26 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                 entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }, onLibrary = { backStack.add(AppKey.Licence(it)) }) } }
                 entry<AppKey.Licence> { key -> Opaque { LicenceRoute(key.id, onBack = { backStack.pop() }) } }
                 entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
-                entry<AppKey.Topics> { key -> Opaque { TopicsRoute(onBack = { backStack.pop() }, onOpen = {}, startAdding = key.add) } }
+                topicEntries(backStack) { besideList }
             },
         )
+    }
+}
+
+/** Topics and a topic, which share the screen on a wide window as the inbox and a message do. */
+private fun EntryProviderScope<NavKey>.topicEntries(backStack: NavBackStack<NavKey>, besideList: () -> Boolean) {
+    entry<AppKey.Topics>(metadata = listPane { Opaque { NoTopicOpen() } }) { key ->
+        Opaque {
+            TopicsRoute(
+                onBack = { backStack.pop() },
+                onOpen = { backStack.openTopic(it, besideList()) },
+                startAdding = key.add,
+                selected = if (besideList()) (backStack.lastOrNull() as? AppKey.Topic)?.id else null,
+            )
+        }
+    }
+    entry<AppKey.Topic>(metadata = detailPane) { key ->
+        Opaque { TopicRoute(key.id, onBack = { backStack.pop() }, besideList = besideList()) }
     }
 }
 
@@ -156,6 +176,16 @@ private fun NavBackStack<NavKey>.openMessage(id: String, besideList: Boolean) {
     when {
         lastOrNull() == key -> Unit
         besideList && lastOrNull() is AppKey.Message -> set(lastIndex, key)
+        else -> add(key)
+    }
+}
+
+/** Opens topic [id] as [openMessage] opens a message: [besideList], it takes the place of the one open beside Topics. */
+private fun NavBackStack<NavKey>.openTopic(id: String, besideList: Boolean) {
+    val key = AppKey.Topic(id)
+    when {
+        lastOrNull() == key -> Unit
+        besideList && lastOrNull() is AppKey.Topic -> set(lastIndex, key)
         else -> add(key)
     }
 }

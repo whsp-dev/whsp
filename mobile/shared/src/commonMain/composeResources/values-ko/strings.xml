@@ -274,4 +274,25 @@
     <string name="error_topic_name_blank">토픽 이름을 입력하세요.</string>
     <string name="error_topic_name_too_long">이름은 %1$s자 이하로 입력하세요.</string>
     <string name="error_topic_name_taken">이미 같은 이름의 토픽이 있어요.</string>
+    <string name="topic_publish_key_label">전송 키</string>
+    <string name="topic_publish_key_note">전송 가능, 읽기 불가</string>
+    <string name="topic_publish_key_copy">%1$s의 전송 키 복사</string>
+    <string name="topic_publish_key_share">%1$s의 전송 키 공유</string>
+    <string name="topic_send_label">보내기</string>
+    <string name="topic_send_note">스크립트에서 보내기 또는 여기서 테스트</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">%1$s에서 보낸 안부</string>
+    <string name="topic_send_copy">%1$s의 whsp pub 줄 복사</string>
+    <string name="topic_send_share">%1$s의 whsp pub 줄 공유</string>
+    <string name="topic_send_test">테스트 메시지 보내기</string>
+    <string name="topic_actions_label">관리</string>
+    <string name="topic_mute">음소거</string>
+    <string name="topic_mute_help">음소거됨: 알림이 오지 않고, 이 토픽의 메시지는 모든 기기의 받은 메시지에서 사라져요.</string>
+    <string name="topic_rename">이름 바꾸기</string>
+    <string name="topic_delete">토픽 삭제</string>
+    <string name="topic_delete_title">“%1$s” 토픽을 삭제할까요?</string>
+    <string name="topic_delete_text">이 토픽의 키가 모든 기기의 금고에서 삭제돼요. 전송 키로 계속 메시지를 보내더라도 아무도 읽을 수 없는 토픽으로 전송되며, 기존 메시지도 다시 열 수 없게 돼요.</string>
+    <string name="topic_delete_keep">유지</string>
+    <string name="topic_gone">이 토픽은 다른 기기에서 삭제되었어요.</string>
+    <string name="topic_none_open">토픽을 선택하면 전송 키를 볼 수 있어요.</string>
 </resources>

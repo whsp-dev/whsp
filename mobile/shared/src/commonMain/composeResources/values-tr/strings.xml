@@ -277,4 +277,25 @@
     <string name="error_topic_name_blank">Konuya bir ad ver.</string>
     <string name="error_topic_name_too_long">Adı en fazla %1$s karakter tut.</string>
     <string name="error_topic_name_taken">Bu adda bir konun zaten var.</string>
+    <string name="topic_publish_key_label">yayınlama anahtarı</string>
+    <string name="topic_publish_key_note">gönderebilir, okuyamaz</string>
+    <string name="topic_publish_key_copy">%1$s konusunun yayınlama anahtarını kopyala</string>
+    <string name="topic_publish_key_share">%1$s konusunun yayınlama anahtarını paylaş</string>
+    <string name="topic_send_label">gönder</string>
+    <string name="topic_send_note">bir betikten veya buradan bir testle</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">%1$s konusundan merhaba</string>
+    <string name="topic_send_copy">%1$s için whsp pub satırını kopyala</string>
+    <string name="topic_send_share">%1$s için whsp pub satırını paylaş</string>
+    <string name="topic_send_test">Test iletisi gönder</string>
+    <string name="topic_actions_label">yönet</string>
+    <string name="topic_mute">Sessize al</string>
+    <string name="topic_mute_help">Sessizde: bildirim yok ve iletileri her cihazda gelen kutusundan kalkar.</string>
+    <string name="topic_rename">Yeniden adlandır</string>
+    <string name="topic_delete">Konuyu sil</string>
+    <string name="topic_delete_title">“%1$s” silinsin mi?</string>
+    <string name="topic_delete_text">Anahtarları her cihazdaki kasandan silinir. Yayınlama anahtarıyla göndermeye devam eden her şey kimsenin okuyamayacağı bir konuya gider ve iletileri bir daha açılamaz.</string>
+    <string name="topic_delete_keep">Kalsın</string>
+    <string name="topic_gone">Bu konu başka bir cihazda silindi.</string>
+    <string name="topic_none_open">Yayınlama anahtarını görmek için bir konu seç.</string>
 </resources>

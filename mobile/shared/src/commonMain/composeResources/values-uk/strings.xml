@@ -283,4 +283,25 @@
     <string name="error_topic_name_blank">Дайте темі назву.</string>
     <string name="error_topic_name_too_long">Обмежте назву до %1$s символів.</string>
     <string name="error_topic_name_taken">У вас уже є тема з такою назвою.</string>
+    <string name="topic_publish_key_label">ключ публікації</string>
+    <string name="topic_publish_key_note">може надсилати, не може читати</string>
+    <string name="topic_publish_key_copy">Копіювати ключ публікації теми %1$s</string>
+    <string name="topic_publish_key_share">Поділитися ключем публікації теми %1$s</string>
+    <string name="topic_send_label">надіслати</string>
+    <string name="topic_send_note">зі скрипту або тест звідси</string>
+    <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
+    <string name="topic_example_message">Привіт із %1$s</string>
+    <string name="topic_send_copy">Копіювати рядок whsp pub для %1$s</string>
+    <string name="topic_send_share">Поділитися рядком whsp pub для %1$s</string>
+    <string name="topic_send_test">Надіслати тестове повідомлення</string>
+    <string name="topic_actions_label">керування</string>
+    <string name="topic_mute">Заглушити</string>
+    <string name="topic_mute_help">Заглушена: без сповіщень, а її повідомлення зникають із вхідних на всіх пристроях.</string>
+    <string name="topic_rename">Перейменувати</string>
+    <string name="topic_delete">Видалити тему</string>
+    <string name="topic_delete_title">Видалити «%1$s»?</string>
+    <string name="topic_delete_text">Її ключі зникнуть із вашого сховища на кожному пристрої. Усе, що досі надсилатиме через її ключ публікації, надсилатиме в тему, яку ніхто не зможе прочитати, а її повідомлення більше не вдасться відкрити.</string>
+    <string name="topic_delete_keep">Залишити</string>
+    <string name="topic_gone">Цю тему видалено на іншому пристрої.</string>
+    <string name="topic_none_open">Виберіть тему, щоб побачити її ключ публікації.</string>
 </resources>
