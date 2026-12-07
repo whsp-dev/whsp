@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.sign_in_email_required
@@ -23,7 +25,7 @@ import kotlinx.coroutines.launch
  * Signs in or unlocks through [session], as the web's sign-in page does: the password becomes keys here, with each step shown.
  * The fields' text stays in the screen; nothing here outlives the process, as nothing on this screen should.
  */
-class SignInViewModel(private val session: Session) : ViewModel() {
+class SignInViewModel(private val session: Session, private val minBusyMs: Long = MIN_BUSY_MS) : ViewModel() {
     private val local = MutableStateFlow(SignInUiState())
 
     val uiState: StateFlow<SignInUiState> =
@@ -50,7 +52,7 @@ class SignInViewModel(private val session: Session) : ViewModel() {
         local.update { it.copy(error = null) }
         viewModelScope.launch {
             try {
-                session.signIn(account, password) { step -> local.update { it.copy(step = step) } }
+                atLeast(minBusyMs) { session.signIn(account, password) { step -> local.update { it.copy(step = step) } } }
             } catch (e: CancellationException) {
                 throw e
             } catch (

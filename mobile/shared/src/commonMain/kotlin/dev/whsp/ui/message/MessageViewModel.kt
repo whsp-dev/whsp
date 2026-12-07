@@ -8,6 +8,8 @@ import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.data.openMessage
 import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.MIN_BUSY_MS
+import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -27,6 +29,7 @@ class MessageViewModel(
     private val source: InboxSource,
     private val session: Session,
     private val opening: CoroutineDispatcher = Dispatchers.Default,
+    private val minBusyMs: Long = MIN_BUSY_MS,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MessageUiState())
     val uiState: StateFlow<MessageUiState> = mutableState.asStateFlow()
@@ -50,7 +53,7 @@ class MessageViewModel(
         viewModelScope.launch {
             mutableState.value =
                 try {
-                    source.delete(message.topicId, id)
+                    atLeast(minBusyMs) { source.delete(message.topicId, id) }
                     mutableState.value.copy(deleting = false, deleted = true)
                 } catch (e: CancellationException) {
                     throw e

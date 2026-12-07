@@ -8,7 +8,9 @@ import dev.whsp.client.ServerRefusal
 import dev.whsp.data.TopicNameRefused
 import dev.whsp.data.Topics
 import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.common.topicNameMessage
 import kotlinx.coroutines.CancellationException
@@ -25,7 +27,12 @@ import kotlinx.coroutines.launch
  * it fetches the vault again quietly, for a topic made elsewhere. Whether the sheet is up is kept in [savedState], so it survives the
  * process being stopped; [startAdding] opens it once, for the inbox's Add topic.
  */
-class TopicsViewModel(private val topics: Topics, private val savedState: SavedStateHandle, startAdding: Boolean = false) : ViewModel() {
+class TopicsViewModel(
+    private val topics: Topics,
+    private val savedState: SavedStateHandle,
+    startAdding: Boolean = false,
+    private val minBusyMs: Long = MIN_BUSY_MS,
+) : ViewModel() {
     private data class Local(val busy: Boolean = false, val nameError: UiMessage? = null, val sheetError: UiMessage? = null)
 
     private val adding = MutableStateFlow(savedState.get<Boolean>(ADDING) ?: false)
@@ -71,7 +78,7 @@ class TopicsViewModel(private val topics: Topics, private val savedState: SavedS
         local.value = Local(busy = true)
         viewModelScope.launch {
             try {
-                topics.add(name)
+                atLeast(minBusyMs) { topics.add(name) }
                 local.value = Local()
                 setAdding(false)
             } catch (e: CancellationException) {

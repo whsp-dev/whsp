@@ -204,7 +204,8 @@ Line height is CSS's: half the leading above the line and half below, never trim
 - **Exceptions.** A toggle whose own look is the result (the mute bell) shows no spinner and has no minimum: a quick second press
   must not be ignored. Paging ("Load older messages") has no minimum, as it runs itself while you scroll. Opening a page (`Busy`
   while a screen loads) has none either: it's not a press.
-- **The app** keeps the same rules: `Button(busy = true)` for the in-button spinner, `Busy` beside the button, 700 ms.
+- **The app** keeps the same rules: `Button(busy = true)` for the in-button spinner, `Busy` beside the button, and 700 ms
+  (`mobile/shared/src/commonMain/kotlin/dev/whsp/ui/common/Busy.kt`: the ViewModel wraps the awaited work in `atLeast { ... }`).
 
 ## Motion
 

@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.sign_in_password_required
@@ -22,7 +24,7 @@ import kotlinx.coroutines.launch
  * Deleting the account, as the web's Account page does (docs/MOBILE.md, A7): the password again, then the session deletes it on
  * the server and forgets everything here, and the app goes back to sign-in, which says so.
  */
-class DeleteAccountViewModel(private val session: Session) : ViewModel() {
+class DeleteAccountViewModel(private val session: Session, private val minBusyMs: Long = MIN_BUSY_MS) : ViewModel() {
     private val local = MutableStateFlow(DeleteAccountUiState())
 
     val uiState: StateFlow<DeleteAccountUiState> =
@@ -38,7 +40,7 @@ class DeleteAccountViewModel(private val session: Session) : ViewModel() {
         local.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             try {
-                session.deleteAccount(password)
+                atLeast(minBusyMs) { session.deleteAccount(password) }
             } catch (e: CancellationException) {
                 throw e
             } catch (

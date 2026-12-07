@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import dev.whsp.data.TopicNameRefused
 import dev.whsp.data.Topics
 import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.common.topicNameMessage
 import kotlinx.coroutines.CancellationException
@@ -26,7 +28,12 @@ import kotlinx.coroutines.launch
  * and delete, which save the vault, and a test sent from here. Which sheet or confirm is up (and the priority picked) is kept in
  * [savedState], so it survives the process being stopped.
  */
-class TopicViewModel(private val topicId: String, private val topics: Topics, private val savedState: SavedStateHandle) : ViewModel() {
+class TopicViewModel(
+    private val topicId: String,
+    private val topics: Topics,
+    private val savedState: SavedStateHandle,
+    private val minBusyMs: Long = MIN_BUSY_MS,
+) : ViewModel() {
     private data class Local(
         val working: TopicWork? = null,
         val error: UiMessage? = null,
@@ -106,7 +113,7 @@ class TopicViewModel(private val topicId: String, private val topics: Topics, pr
         local.update { it.copy(working = TopicWork.Rename, nameError = null, sheetError = null) }
         viewModelScope.launch {
             try {
-                topics.rename(topicId, name)
+                atLeast(minBusyMs) { topics.rename(topicId, name) }
                 local.update { it.copy(working = null) }
                 setRenaming(false)
             } catch (e: CancellationException) {
@@ -137,7 +144,7 @@ class TopicViewModel(private val topicId: String, private val topics: Topics, pr
         if (local.value.working != null) return
         local.update { it.copy(working = TopicWork.Delete, error = null) }
         viewModelScope.launch {
-            val error = attempt { topics.delete(topicId) }
+            val error = attempt { atLeast(minBusyMs) { topics.delete(topicId) } }
             setConfirming(false)
             local.update { it.copy(working = null, error = error, deleted = error == null) }
         }
@@ -165,7 +172,7 @@ class TopicViewModel(private val topicId: String, private val topics: Topics, pr
         local.update { it.copy(working = TopicWork.Send, sent = false, justSent = false, sendError = null) }
         viewModelScope.launch {
             try {
-                topics.send(topicId, title.trim().ifEmpty { null }, body.trimEnd(), sheets.value.priority)
+                atLeast(minBusyMs) { topics.send(topicId, title.trim().ifEmpty { null }, body.trimEnd(), sheets.value.priority) }
                 local.update { it.copy(working = null, sent = true, justSent = true) }
                 settle = viewModelScope.launch {
                     delay(SENT_MS)

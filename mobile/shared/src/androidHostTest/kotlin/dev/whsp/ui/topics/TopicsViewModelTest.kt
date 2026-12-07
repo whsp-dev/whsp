@@ -7,6 +7,7 @@ import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultKeptChanging
 import dev.whsp.data.FakeTopics
 import dev.whsp.ui.MainDispatcherRule
+import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_topic_limit
@@ -15,6 +16,7 @@ import dev.whsp.ui.resources.error_topic_name_too_long
 import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.error_vault_conflict
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,13 +24,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TopicsViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
     private val topics = FakeTopics(listOf(FakeTopics.topic("t0", "backups"), FakeTopics.topic("tm", "digest", muted = true)))
 
-    private fun viewModel(saved: SavedStateHandle = SavedStateHandle(), startAdding: Boolean = false) = TopicsViewModel(topics, saved, startAdding)
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle(), startAdding: Boolean = false) =
+        TopicsViewModel(topics, saved, startAdding, minBusyMs = 0)
 
     @Test
     fun `the list shows the vault's topics at once and fetches it again quietly`() {
@@ -59,6 +63,19 @@ class TopicsViewModelTest {
         model.onDismissAdd()
         assertTrue(model.uiState.value.adding)
         hold.complete(Unit)
+        assertFalse(model.uiState.value.busy)
+        assertFalse(model.uiState.value.adding)
+    }
+
+    @Test
+    fun `a topic saved at once still reads busy for the minimum`() {
+        val model = TopicsViewModel(topics, SavedStateHandle())
+        model.onAdd()
+        model.onSubmit("nas")
+        main.dispatcher.scheduler.advanceTimeBy(MIN_BUSY_MS / 2)
+        assertTrue(model.uiState.value.busy)
+        assertTrue(model.uiState.value.adding)
+        main.dispatcher.scheduler.advanceUntilIdle()
         assertFalse(model.uiState.value.busy)
         assertFalse(model.uiState.value.adding)
     }

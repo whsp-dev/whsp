@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dev.whsp.data.AppConfig
 import dev.whsp.data.Session
 import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.components.platform.HumanCheckEvent
 import dev.whsp.ui.resources.Res
@@ -23,7 +25,7 @@ import kotlinx.coroutines.launch
  * it asks for one, the keys made here, and the account made with them. Once it's made, the session holds the recovery key until
  * it's saved, and the app shows that screen. The human check's pass stays here only: it works once.
  */
-class SignUpViewModel(private val session: Session, private val config: AppConfig) : ViewModel() {
+class SignUpViewModel(private val session: Session, private val config: AppConfig, private val minBusyMs: Long = MIN_BUSY_MS) : ViewModel() {
     private val state = MutableStateFlow<SignUpUiState>(SignUpUiState.Loading)
     val uiState: StateFlow<SignUpUiState> = state.asStateFlow()
 
@@ -74,7 +76,7 @@ class SignUpViewModel(private val session: Session, private val config: AppConfi
         ready { it.copy(error = null) }
         viewModelScope.launch {
             try {
-                session.signUp(email.trim(), password, captchaToken) { step -> ready { it.copy(step = step) } }
+                atLeast(minBusyMs) { session.signUp(email.trim(), password, captchaToken) { step -> ready { it.copy(step = step) } } }
             } catch (e: CancellationException) {
                 throw e
             } catch (

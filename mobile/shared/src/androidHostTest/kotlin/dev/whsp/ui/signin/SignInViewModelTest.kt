@@ -25,7 +25,7 @@ class SignInViewModelTest {
 
     @Test
     fun `an empty email or password is asked for before anything is sent`() {
-        val viewModel = SignInViewModel(session)
+        val viewModel = SignInViewModel(session, minBusyMs = 0)
         viewModel.onSubmit(" ", "secret")
         assertEquals(Res.string.sign_in_email_required, viewModel.uiState.value.error?.resource)
         viewModel.onSubmit("alice@example.com", "")
@@ -35,14 +35,14 @@ class SignInViewModelTest {
 
     @Test
     fun `signing in sends the trimmed email and the password as typed`() {
-        SignInViewModel(session).onSubmit("  alice@example.com ", " pass word ")
+        SignInViewModel(session, minBusyMs = 0).onSubmit("  alice@example.com ", " pass word ")
         assertEquals(listOf("alice@example.com" to " pass word "), session.signIns)
     }
 
     @Test
     fun `a refused password says so and the step clears`() {
         session.signInFails = ServerRefusal(401, ErrorCode.INVALID_CREDENTIALS, "no")
-        val viewModel = SignInViewModel(session)
+        val viewModel = SignInViewModel(session, minBusyMs = 0)
         viewModel.onSubmit("alice@example.com", "wrong")
         assertEquals(Res.string.error_invalid_credentials, viewModel.uiState.value.error?.resource)
         assertNull(viewModel.uiState.value.step)
@@ -51,7 +51,7 @@ class SignInViewModelTest {
     @Test
     fun `no connection says the server cannot be reached`() {
         session.signInFails = Unreachable("http://whsp.test", "refused")
-        val viewModel = SignInViewModel(session)
+        val viewModel = SignInViewModel(session, minBusyMs = 0)
         viewModel.onSubmit("alice@example.com", "secret")
         assertEquals(Res.string.error_unreachable, viewModel.uiState.value.error?.resource)
     }
@@ -59,7 +59,7 @@ class SignInViewModelTest {
     @Test
     fun `a locked account unlocks with its remembered email`() {
         session.state.value = SessionState.Locked("alice@example.com", expired = true)
-        val viewModel = SignInViewModel(session)
+        val viewModel = SignInViewModel(session, minBusyMs = 0)
         assertEquals("alice@example.com", viewModel.uiState.value.lockedEmail)
         assertTrue(viewModel.uiState.value.expired)
         viewModel.onSubmit("", "secret")
@@ -69,7 +69,7 @@ class SignInViewModelTest {
     @Test
     fun `switching account forgets the remembered email`() {
         session.state.value = SessionState.Locked("alice@example.com")
-        val viewModel = SignInViewModel(session)
+        val viewModel = SignInViewModel(session, minBusyMs = 0)
         viewModel.onSwitchAccount()
         assertEquals(1, session.forgotEmail)
         assertNull(viewModel.uiState.value.lockedEmail)
@@ -78,6 +78,6 @@ class SignInViewModelTest {
     @Test
     fun `a deleted account is said on the sign-in screen`() {
         session.state.value = SessionState.SignedOut(deleted = true)
-        assertTrue(SignInViewModel(session).uiState.value.deleted)
+        assertTrue(SignInViewModel(session, minBusyMs = 0).uiState.value.deleted)
     }
 }

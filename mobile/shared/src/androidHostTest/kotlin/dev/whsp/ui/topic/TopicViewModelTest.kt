@@ -22,7 +22,7 @@ class TopicViewModelTest {
 
     private val topics = FakeTopics(listOf(FakeTopics.topic("t1", "backups"), FakeTopics.topic("t2", "ci")))
 
-    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) = TopicViewModel("t1", topics, saved)
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) = TopicViewModel("t1", topics, saved, minBusyMs = 0)
 
     @Test
     fun `the topic shows its name and publish key and never its secret key`() {

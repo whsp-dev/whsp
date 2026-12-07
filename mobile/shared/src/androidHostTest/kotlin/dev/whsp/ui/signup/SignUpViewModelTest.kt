@@ -32,7 +32,7 @@ class SignUpViewModelTest {
 
     @Test
     fun `a server without a human check opens the form ready to send`() {
-        val form = SignUpViewModel(session, config).ready()
+        val form = SignUpViewModel(session, config, minBusyMs = 0).ready()
         assertEquals(null, form.humanCheckUrl)
         assertFalse(form.awaitingCheck)
     }
@@ -40,7 +40,7 @@ class SignUpViewModelTest {
     @Test
     fun `a server with a human check loads its page in the light theme and waits for it`() {
         withCheck()
-        val form = SignUpViewModel(session, config).ready()
+        val form = SignUpViewModel(session, config, minBusyMs = 0).ready()
         assertEquals("https://whsp.example.com/human-check?sitekey=site-key", form.humanCheckUrl)
         assertTrue(form.awaitingCheck)
     }
@@ -48,13 +48,13 @@ class SignUpViewModelTest {
     @Test
     fun `a server that takes no sign-ups says so`() {
         session.config = { ServerPublicConfig(1, allowSignup = false, turnstileSiteKey = null) }
-        assertEquals(SignUpUiState.Closed, SignUpViewModel(session, config).uiState.value)
+        assertEquals(SignUpUiState.Closed, SignUpViewModel(session, config, minBusyMs = 0).uiState.value)
     }
 
     @Test
     fun `no connection offers to ask again`() {
         session.config = { throw Unreachable("https://whsp.example.com", "refused") }
-        val viewModel = SignUpViewModel(session, config)
+        val viewModel = SignUpViewModel(session, config, minBusyMs = 0)
         assertEquals(Res.string.error_unreachable, assertIs<SignUpUiState.Error>(viewModel.uiState.value).message.resource)
         session.config = { ServerPublicConfig(1, allowSignup = true, turnstileSiteKey = null) }
         viewModel.load()
@@ -63,7 +63,7 @@ class SignUpViewModelTest {
 
     @Test
     fun `a short password is refused before anything is sent`() {
-        val viewModel = SignUpViewModel(session, config)
+        val viewModel = SignUpViewModel(session, config, minBusyMs = 0)
         viewModel.onSubmit("alice@example.com", "short")
         assertEquals(Res.string.sign_up_password_short, viewModel.ready().error?.resource)
         assertTrue(session.signUps.isEmpty())
@@ -72,7 +72,7 @@ class SignUpViewModelTest {
     @Test
     fun `nothing is sent until the human check passes and then its token goes with it`() {
         withCheck()
-        val viewModel = SignUpViewModel(session, config)
+        val viewModel = SignUpViewModel(session, config, minBusyMs = 0)
         viewModel.onSubmit("alice@example.com", "correct horse battery staple")
         assertTrue(session.signUps.isEmpty())
         viewModel.onHumanCheck(HumanCheckEvent.Passed("pass-token"))
@@ -83,7 +83,7 @@ class SignUpViewModelTest {
     @Test
     fun `an expired check must pass again`() {
         withCheck()
-        val viewModel = SignUpViewModel(session, config)
+        val viewModel = SignUpViewModel(session, config, minBusyMs = 0)
         viewModel.onHumanCheck(HumanCheckEvent.Passed("pass-token"))
         viewModel.onHumanCheck(HumanCheckEvent.Expired)
         assertTrue(viewModel.ready().awaitingCheck)
@@ -93,7 +93,7 @@ class SignUpViewModelTest {
     fun `a refused sign-up says why and asks for a fresh check`() {
         withCheck()
         session.signUpFails = ServerRefusal(409, ErrorCode.EMAIL_TAKEN, "taken")
-        val viewModel = SignUpViewModel(session, config)
+        val viewModel = SignUpViewModel(session, config, minBusyMs = 0)
         viewModel.onHumanCheck(HumanCheckEvent.Passed("pass-token"))
         viewModel.onSubmit("alice@example.com", "correct horse battery staple")
         val form = viewModel.ready()

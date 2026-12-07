@@ -1,12 +1,14 @@
 package dev.whsp.ui.message
 
 import dev.whsp.core.NotificationPayload
+import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.WhspCrypto
 import dev.whsp.data.FakeSession
 import dev.whsp.data.InboxEvent
 import dev.whsp.ui.MainDispatcherRule
 import dev.whsp.ui.inbox.FakeInbox
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -23,11 +25,14 @@ class MessageViewModelTest {
 
     private val inbox = FakeInbox()
 
+    private fun TestScope.viewModel(id: String, topic: TopicKeyPair) =
+        MessageViewModel(id, inbox, FakeSession(FakeInbox.unlocked(listOf(topic), listOf("ci"))), UnconfinedTestDispatcher(testScheduler), minBusyMs = 0)
+
     @Test
     fun `opening a message shows it whole and marks it read`() = runTest {
         val topic = WhspCrypto.generateTopicKeyPair()
         val message = inbox.add(topic, NotificationPayload(title = "Deploy failed", body = "main", tags = listOf("ci")))
-        val model = MessageViewModel(message.id, inbox, FakeSession(FakeInbox.unlocked(listOf(topic), listOf("ci"))), UnconfinedTestDispatcher(testScheduler))
+        val model = viewModel(message.id, topic)
         runCurrent()
         val state = model.uiState.value
         assertEquals("Deploy failed", state.message?.payload?.title)
@@ -39,7 +44,7 @@ class MessageViewModelTest {
     fun `a message deleted elsewhere is gone`() = runTest {
         val topic = WhspCrypto.generateTopicKeyPair()
         val message = inbox.add(topic, NotificationPayload(body = "one"))
-        val model = MessageViewModel(message.id, inbox, FakeSession(FakeInbox.unlocked(listOf(topic), listOf("ci"))), UnconfinedTestDispatcher(testScheduler))
+        val model = viewModel(message.id, topic)
         runCurrent()
         inbox.events.emit(InboxEvent.Removed(setOf(message.id), emptyMap()))
         runCurrent()
@@ -50,7 +55,7 @@ class MessageViewModelTest {
     fun `deleting closes the screen and a refusal says why`() = runTest {
         val topic = WhspCrypto.generateTopicKeyPair()
         val message = inbox.add(topic, NotificationPayload(body = "one"))
-        val model = MessageViewModel(message.id, inbox, FakeSession(FakeInbox.unlocked(listOf(topic), listOf("ci"))), UnconfinedTestDispatcher(testScheduler))
+        val model = viewModel(message.id, topic)
         runCurrent()
         inbox.deleteFails = true
         model.onDelete()
