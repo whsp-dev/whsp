@@ -244,7 +244,7 @@
 	"app_password_too_short": "Use at least {min} characters for your password.",
 	"app_recovery_key_confirm_wrong": "That isn’t how the key ends. Type its last {count} characters, as shown above.",
 	"app_recovery_key_intro": "If you forget your password, this key is the only way back into your topics: whsp can’t reset it for you. It is shown once. Keep it in a password manager, or print it and keep the paper somewhere safe.",
-	"app_recovery_key_panel": "Recovery key",
+	"app_recovery_key_panel": "recovery key",
 	"app_recovery_key_copy": "Copy recovery key",
 	"app_recovery_key_download": "Download to print",
 	"app_recovery_key_download_hint": "The file is only for printing or moving into a password manager: delete it afterwards, so the key isn’t left on this device.",
@@ -694,5 +694,5 @@
 	"cli_read_these": "Read these in a terminal:",
 	"cli_show_steps": "Show the steps",
 	"cli_hide_steps": "Hide the steps",
-	"cli_heading": "Read in a terminal"
+	"cli_heading": "read in a terminal"
 }

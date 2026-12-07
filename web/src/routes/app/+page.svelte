@@ -14,6 +14,7 @@
 	import Busy from '$lib/components/app/Busy.svelte';
 	import CliPanel from '$lib/components/app/CliPanel.svelte';
 	import EmptyState from '$lib/components/app/EmptyState.svelte';
+	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FilterSelect from '$lib/components/app/FilterSelect.svelte';
 	import LiveStatus from '$lib/components/app/LiveStatus.svelte';
 	import LoadOlder from '$lib/components/app/LoadOlder.svelte';
@@ -396,7 +397,7 @@
 				</div>
 
 				<div class="grid gap-1.5">
-					<Label for="message-search" class="text-xs text-fg-muted">{m.inbox_search_label()}</Label>
+					<Label for="message-search">{m.inbox_search_label()}</Label>
 					<div class="relative">
 						<Search
 							class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted"
@@ -413,11 +414,11 @@
 							bind:value={searchText}
 						/>
 					</div>
-					<p id="message-search-hint" class="font-sans text-xs text-fg-muted">
+					<FieldHint id="message-search-hint">
 						<ParaglideMessage message={m.inbox_search_hint} inputs={{ example: '#tag' }}>
 							{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
 						</ParaglideMessage>
-					</p>
+					</FieldHint>
 				</div>
 
 				{#if !feed.ready && feed.older !== 'failed'}

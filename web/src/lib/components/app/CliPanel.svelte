@@ -6,6 +6,7 @@
 	import { loadedCount, loginCommand, shellWord } from '$lib/app/compose';
 	import { m } from '$lib/paraglide/messages';
 	import CopyButton from './CopyButton.svelte';
+	import Footnote from './Footnote.svelte';
 
 	// The other way to read the inbox: the same messages in a terminal with the whsp CLI. Signing in comes first (a fresh machine's
 	// `whsp sub` has nothing to follow), then every unmuted topic at once or one of them, each a line to copy. Muted topics aren't
@@ -87,7 +88,7 @@
 			</ul>
 		</li>
 	</ol>
-	<p class="border-t border-dashed border-hairline px-3 py-2 font-sans text-xs leading-relaxed text-fg-muted">
+	<Footnote icon={Terminal} class="m-3">
 		{#if muted > 0}
 			<ParaglideMessage
 				message={m.cli_muted_note}
@@ -99,7 +100,7 @@
 		<ParaglideMessage message={m.cli_flags_note} inputs={{ once: '--once', json: '--json' }}>
 			{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
 		</ParaglideMessage>
-	</p>
+	</Footnote>
 {/snippet}
 
 {#if folded}
@@ -121,7 +122,7 @@
 	<section class="border border-hairline bg-canvas" aria-labelledby="cli-panel-heading" data-testid="cli-panel">
 		<h2
 			id="cli-panel-heading"
-			class="flex items-center gap-2 border-b border-dashed border-hairline px-3 py-2 text-xs tracking-widest text-fg-muted uppercase"
+			class="flex items-center gap-2 border-b border-dashed border-hairline px-4 py-2 text-xs font-normal text-fg-muted"
 		>
 			<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
 			{m.cli_heading()}

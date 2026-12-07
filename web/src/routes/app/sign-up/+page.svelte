@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
@@ -76,13 +77,32 @@
 	}
 </script>
 
+<!-- The lead under the heading: what the page says about itself, once it knows (nothing while it loads or fails to). -->
+{#snippet lead()}
+	{#if recoveryKey !== null}
+		{m.app_recovery_key_intro()}
+	{:else if config?.allow_signup === false}
+		<ParaglideMessage message={m.signup_closed} inputs={{}}>
+			{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>
+					{@render children?.()}
+				</a>{/snippet}
+		</ParaglideMessage>
+	{:else}
+		{m.signup_intro()}
+	{/if}
+{/snippet}
+
 <svelte:head>
 	<title>{m.page_title({ page: recoveryKey === null ? m.signup_heading() : m.signup_heading_saved() })}</title>
 </svelte:head>
 
 <div class="mx-auto grid max-w-lg">
 	<div class="grid gap-6">
-		<PageHeading title={recoveryKey === null ? m.signup_heading() : m.signup_heading_saved()} bind:heading />
+		<PageHeading
+			title={recoveryKey === null ? m.signup_heading() : m.signup_heading_saved()}
+			bind:heading
+			children={recoveryKey !== null || (configError === null && config !== null) ? lead : undefined}
+		/>
 
 		{#if recoveryKey !== null}
 			<RecoveryKeyStep
@@ -97,18 +117,7 @@
 			<FormAlert message={configError} />
 		{:else if config === null}
 			<Busy message={m.signup_loading_config()} />
-		{:else if !config.allow_signup}
-			<p class="font-sans text-sm text-fg-muted">
-				<ParaglideMessage message={m.signup_closed} inputs={{}}>
-					{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve(`/app/sign-in${back.carry}`)}>
-							{@render children?.()}
-						</a>{/snippet}
-				</ParaglideMessage>
-			</p>
-		{:else}
-			<p class="max-w-prose font-sans text-sm leading-relaxed text-fg-muted">
-				{m.signup_intro()}
-			</p>
+		{:else if config.allow_signup}
 			<Panel label={m.signup_panel()} meta={m.signup_panel_meta()}>
 				<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null} novalidate>
 					<div class="grid gap-2">
@@ -155,7 +164,7 @@
 						</Button>
 						<Busy message={busy} />
 						{#if awaitingCheck && !captchaFailed && busy === null}
-							<p id="check-hint" class="font-sans text-sm text-fg-muted">{m.signup_captcha_hint()}</p>
+							<FieldHint id="check-hint">{m.signup_captcha_hint()}</FieldHint>
 						{/if}
 					</div>
 				</form>

@@ -21,7 +21,7 @@
 </script>
 
 <div class="flex min-w-0 items-center gap-2">
-	<Label for={id} class="shrink-0 text-xs text-fg-muted">{label}</Label>
+	<Label for={id} class="shrink-0">{label}</Label>
 	<div class="relative min-w-0">
 		<select
 			{id}

@@ -89,18 +89,35 @@
 	}
 </script>
 
+<!-- The lead under the heading, for each step. -->
+{#snippet lead()}
+	{#if step === 'key'}
+		<ParaglideMessage message={m.recover_key_intro} inputs={{ key: 'whsp_rec_…' }}>
+			{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+		</ParaglideMessage>
+	{:else if step === 'password'}
+		<ParaglideMessage message={m.recover_password_intro} inputs={{ email: ticket?.email ?? '' }}>
+			{#snippet address({ children }: Markup)}<span class="font-mono text-fg">
+					{@render children?.()}
+				</span>{/snippet}
+		</ParaglideMessage>
+	{:else}
+		{m.app_recovery_key_intro()}
+	{/if}
+{/snippet}
+
 <svelte:head><title>{m.page_title({ page: titles[step]() })}</title></svelte:head>
 
 <div class="mx-auto grid max-w-lg">
 	<div class="grid gap-6">
-		<PageHeading step={m.recover_step({ step: stepNumbers[step], total: 3 })} title={titles[step]()} bind:heading />
+		<PageHeading
+			step={m.recover_step({ step: stepNumbers[step], total: 3 })}
+			title={titles[step]()}
+			bind:heading
+			children={lead}
+		/>
 
 		{#if step === 'key'}
-			<p class="max-w-prose font-sans text-sm text-fg-muted">
-				<ParaglideMessage message={m.recover_key_intro} inputs={{ key: 'whsp_rec_…' }}>
-					{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
-				</ParaglideMessage>
-			</p>
 			<Panel label={m.recover_panel_key()}>
 				<form class="grid gap-4" onsubmit={checkKey} aria-busy={busy !== null}>
 					<div class="grid gap-2">
@@ -145,13 +162,6 @@
 				</ParaglideMessage>
 			</p>
 		{:else if step === 'password'}
-			<p class="max-w-prose font-sans text-sm text-fg-muted">
-				<ParaglideMessage message={m.recover_password_intro} inputs={{ email: ticket?.email ?? '' }}>
-					{#snippet address({ children }: Markup)}<span class="font-mono text-fg">
-							{@render children?.()}
-						</span>{/snippet}
-				</ParaglideMessage>
-			</p>
 			<Panel label={m.recover_panel_password()}>
 				<form class="grid gap-4" onsubmit={setPassword} aria-busy={busy !== null} novalidate>
 					<input

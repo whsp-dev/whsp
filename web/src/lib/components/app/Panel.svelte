@@ -46,7 +46,7 @@
 		aria-hidden={labelled ? undefined : 'true'}
 	>
 		<span class="whitespace-nowrap">{label}</span>
-		{#if meta !== undefined}<span class="text-right">{meta}</span>{/if}
+		{#if meta !== undefined}<span class="text-right text-fg-quiet">{meta}</span>{/if}
 	</div>
 	<div class={cn('p-4 sm:p-5', bodyClass)}>
 		{@render children()}

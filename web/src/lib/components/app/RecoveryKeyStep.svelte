@@ -7,6 +7,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import { CONFIRM_CHARS, confirmsRecoveryKey, recoveryKeyFile, recoveryKeyFileName } from '$lib/app/recoveryKey';
 	import CopyButton from './CopyButton.svelte';
+	import FieldHint from './FieldHint.svelte';
 	import FormAlert from './FormAlert.svelte';
 	import Panel from './Panel.svelte';
 
@@ -48,10 +49,6 @@
 </script>
 
 <div class="grid gap-6">
-	<p class="max-w-prose font-sans text-sm text-fg-muted">
-		{m.app_recovery_key_intro()}
-	</p>
-
 	<Panel label={m.app_recovery_key_panel()} meta={email}>
 		<p class="text-base break-all text-phosphor select-all sm:text-lg" data-testid="recovery-key">
 			<code>{recoveryKey}</code>
@@ -63,7 +60,7 @@
 				{m.app_recovery_key_download()}
 			</Button>
 		</div>
-		<p class="mt-3 font-sans text-xs text-fg-muted">{m.app_recovery_key_download_hint()}</p>
+		<FieldHint class="mt-1.5">{m.app_recovery_key_download_hint()}</FieldHint>
 	</Panel>
 
 	<form class="grid max-w-md gap-2" onsubmit={submit} novalidate>

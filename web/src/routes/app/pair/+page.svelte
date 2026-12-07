@@ -8,6 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
@@ -159,9 +160,7 @@
 						<dt class="text-xs tracking-widest text-fg-muted uppercase sm:self-center">{m.pair_account_label()}</dt>
 						<dd class="truncate">{session.email}</dd>
 					</dl>
-					<p class="font-sans text-sm leading-relaxed text-fg-muted">
-						{m.pair_explainer()}
-					</p>
+					<FieldHint>{m.pair_explainer()}</FieldHint>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-3">
 						<Button onclick={approve} disabled={busy !== null}>

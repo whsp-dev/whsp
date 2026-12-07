@@ -24,6 +24,7 @@
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import CopyButton from './CopyButton.svelte';
+	import FieldHint from './FieldHint.svelte';
 	import FormAlert from './FormAlert.svelte';
 	import KeyField from './KeyField.svelte';
 	import SendForm from './SendForm.svelte';
@@ -264,7 +265,7 @@
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
 			{m.topic_publish_key_label()}
-			<span class="block font-sans tracking-normal normal-case">{m.topic_publish_key_note()}</span>
+			<span class="block font-sans tracking-normal text-fg-quiet normal-case">{m.topic_publish_key_note()}</span>
 		</dt>
 		<dd class="min-w-0">
 			<KeyField
@@ -277,7 +278,7 @@
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
 			{m.topic_send_label()}
-			<span class="block font-sans tracking-normal normal-case">{m.topic_send_note()}</span>
+			<span class="block font-sans tracking-normal text-fg-quiet normal-case">{m.topic_send_note()}</span>
 		</dt>
 		<dd class="min-w-0">
 			<!-- Two ways to send, one at a time: the terminal by default, the browser form only when asked for. -->
@@ -328,10 +329,10 @@
 			</Button>
 			<div id={secretId} hidden={!revealed} class="grid gap-2 border-l-2 border-warning pl-3">
 				{#if revealed}
-					<p class="flex items-start gap-2 font-sans text-fg-muted">
+					<FieldHint class="flex items-start gap-2">
 						<TriangleAlert class="mt-px size-3.5 shrink-0 text-warning" strokeWidth={1.5} aria-hidden="true" />
 						{m.topic_secret_warning()}
-					</p>
+					</FieldHint>
 					<KeyField
 						value={topic.private_key}
 						copyLabel={m.topic_secret_copy({ name: topic.name })}

@@ -17,6 +17,7 @@
 	import { WhspProtocol, type VaultTopic } from '$lib/crypto';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
+	import FieldHint from './FieldHint.svelte';
 	import FormAlert from './FormAlert.svelte';
 
 	// Sends a message to [topic] from this browser, as `whsp pub` would: sealed here with the topic's publish key, so the relay gets
@@ -140,9 +141,7 @@
 					{/each}
 				</select>
 			</div>
-			<p class="font-sans leading-relaxed text-fg-muted sm:col-span-2">
-				{m.send_options_note()}
-			</p>
+			<FieldHint class="sm:col-span-2">{m.send_options_note()}</FieldHint>
 		</div>
 	</details>
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">

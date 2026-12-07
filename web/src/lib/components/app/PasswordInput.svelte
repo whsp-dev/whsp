@@ -7,6 +7,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { m } from '$lib/paraglide/messages';
+	import FieldHint from './FieldHint.svelte';
 	import { PASSWORD_MIN, passwordStrength, type StrengthLevel } from '$lib/app/password';
 
 	// A password field with a show button. With [strength], a new password: a meter and a hint, which are advice, not rules.
@@ -100,12 +101,12 @@
 		>
 			<div class={['h-full transition-[width]', barColour]} style:width={`${(rating.score / 4) * 100}%`}></div>
 		</Meter.Root>
-		<p id={`${id}-hint`} class="col-span-full font-sans text-xs text-fg-muted">
+		<FieldHint id={`${id}-hint`} class="col-span-full">
 			{#if value === ''}
 				{m.app_password_hint_empty({ min: PASSWORD_MIN })}
 			{:else}
 				<span class="font-mono text-fg">{levelText}</span>{#if rating.hint !== null}{` · ${rating.hint}`}{/if}
 			{/if}
-		</p>
+		</FieldHint>
 	{/if}
 </div>

@@ -4,6 +4,7 @@
 	import { tick } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { m } from '$lib/paraglide/messages';
+	import Footnote from './Footnote.svelte';
 	import Notice from './Notice.svelte';
 
 	// The end of a list that pages (docs/MOBILE.md, decision 10): a real button that loads the next older page, and presses itself
@@ -36,7 +37,7 @@
 	} = $props();
 
 	let button = $state<HTMLElement | null>(null);
-	let ending = $state<HTMLElement | null>(null);
+	let ending = $state<HTMLParagraphElement | null>(null);
 	let inView = $state(false);
 	/** The button had focus when it went: its place takes it. */
 	let refocus = false;
@@ -75,7 +76,7 @@
 	});
 </script>
 
-<div class="grid justify-items-center gap-3">
+<div class="grid gap-3">
 	{#if more}
 		{#if error !== null}
 			<Notice tone="danger" class="w-full">{error}</Notice>
@@ -97,14 +98,9 @@
 			{label}
 		</Button>
 	{:else}
-		<p
-			bind:this={ending}
-			tabindex="-1"
-			class="text-center font-sans text-xs text-fg-muted outline-none"
-			data-testid="history-end"
-		>
+		<Footnote icon={History} bind:ref={ending} tabindex={-1} class="outline-none" data-testid="history-end">
 			{end}
-		</p>
+		</Footnote>
 	{/if}
 	<p role="status" class="sr-only">{announcement}</p>
 </div>
