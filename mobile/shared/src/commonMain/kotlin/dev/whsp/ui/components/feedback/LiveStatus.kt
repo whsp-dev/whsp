@@ -1,5 +1,6 @@
 package dev.whsp.ui.components.feedback
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,7 +32,8 @@ import dev.whsp.ui.resources.live_reconnecting
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
 
-// LiveStatus.svelte: an 8 px square, `gap-2`; the halo is `animate-ping` at 2 s, the waiting dot `animate-pulse` (2 s).
+// LiveStatus.svelte: an 8 px square, `gap-2`; the halo is `animate-ping` at 2 s, the waiting dot `animate-pulse` (2 s). The web's
+// halo repeats; here it pings once, since an endless animation redraws the whole window every frame and keeps the app awake.
 private val Dot = 8.dp
 private const val CYCLE_MS = 2000
 private const val HALO_ALPHA = 0.5f
@@ -38,26 +42,40 @@ private const val PULSE_LOW = 0.5f
 private val PulseEasing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
 
 /**
- * The inbox's connection, read out when it changes (`LiveStatus.svelte`). Live: a steady phosphor dot with a slow halo, like a
- * signal. Connecting or reconnecting: the dot itself pulses in warning. With less motion, both hold still.
+ * The inbox's connection, read out when it changes (`LiveStatus.svelte`). Live: a steady phosphor dot whose halo pings once as
+ * it connects, like a signal. Connecting or reconnecting: the dot itself pulses in warning. With less motion, both hold still.
  */
 @Composable
 fun LiveStatus(state: LiveState, modifier: Modifier = Modifier) {
     val colors = WhspTheme.colors
     val still = rememberReducedMotion()
-    // Only what's shown moves, and nothing at all for a reader who asked for less.
-    val transition = if (still) null else rememberInfiniteTransition(label = "live")
-    val ping = transition?.animateFloat(0f, 1f, infiniteRepeatable(tween(CYCLE_MS, easing = LinearOutSlowInEasing)), label = "ping")
+    val live = state == LiveState.Live
+    // The halo's one ping, 0 to 1; it rests at 1, where it can't be seen, so nothing redraws once it's done.
+    val ping = remember { Animatable(1f) }
+    LaunchedEffect(live, still) {
+        if (live && !still) {
+            ping.snapTo(0f)
+            ping.animateTo(1f, tween(CYCLE_MS, easing = LinearOutSlowInEasing))
+        } else {
+            ping.snapTo(1f)
+        }
+    }
+    // Only the waiting dot pulses for as long as it shows, and not at all for a reader who asked for less.
     val pulse =
-        transition?.animateFloat(1f, PULSE_LOW, infiniteRepeatable(tween(CYCLE_MS / 2, easing = PulseEasing), RepeatMode.Reverse), label = "pulse")
+        if (still || live) {
+            null
+        } else {
+            rememberInfiniteTransition(label = "live")
+                .animateFloat(1f, PULSE_LOW, infiniteRepeatable(tween(CYCLE_MS / 2, easing = PulseEasing), RepeatMode.Reverse), label = "pulse")
+        }
     Row(
         modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
     ) {
         Box(Modifier.size(Dot)) {
-            if (state == LiveState.Live) {
-                if (ping != null) {
+            if (live) {
+                if (!still) {
                     Box(
                         Modifier
                             .matchParentSize()
