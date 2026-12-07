@@ -311,7 +311,8 @@ Considered for the app and agreed, but not in v1.
 - **R-A1** Signing (upload key outside the repo, `mobile/key.properties`), Play App Signing, and closed testing (Play's `alpha`
   track; no internal track). `bundle exec fastlane android play_closed` (with an Android SDK in `ANDROID_HOME`) builds the signed
   bundle with the next version code Play hasn't seen (`-Pwhsp.versionCode`) and uploads it as a draft release, reviewed and sent
-  from the Play Console. Version code 1 went up this way on 2026-12-06, before R8 was on. Release builds run R8 (code and
+  from the Play Console. Its release notes are each language's `changelogs/default.txt` in `mobile/store/metadata/android/`,
+  written by hand before each release (500 characters). Version code 1 went up this way on 2026-12-06, before R8 was on. Release builds run R8 (code and
   resource shrinking: the dex went from 32 MB to 4 MB); the libraries' keep rules cover kotlinx.serialization, and
   `proguard-rules.pro` takes only what the app needs beyond them. A change that adds reflection, a `@Serializable` class looked up
   by name, or a WebView bridge is checked on a release build on a device. Still to do: testers, and sending it for review.

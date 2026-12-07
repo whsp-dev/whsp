@@ -1,7 +1,7 @@
 # Store uploads (docs/MOBILE.md, Phase R; docs/IOS.md §4, Phase I5). `bundle exec fastlane lanes` lists them.
 #
 # The Play listing lives in mobile/store/metadata/android/<locale>/ (local, never committed; en-US is the default language):
-# title.txt, short_description.txt, full_description.txt, and images/ with phoneScreenshots/ and tenInchScreenshots/ (uploaded
+# title.txt, short_description.txt, full_description.txt, changelogs/default.txt (the release notes), and images/ with phoneScreenshots/ and tenInchScreenshots/ (uploaded
 # in filename order), featureGraphic.png and icon.png. A locale is a folder; one without images keeps the graphics Play already
 # has for it.
 
@@ -173,7 +173,7 @@ platform :android do
     UI.success("Copied the framed renders into #{METADATA} for #{locales.join(', ')}")
   end
 
-  desc "Build the signed release bundle and upload it to closed testing as a draft, to review and send in the Play Console"
+  desc "Build the signed release bundle and upload it, with its release notes, to closed testing as a draft, to review and send in the Play Console"
   lane :play_closed do
     code = next_version_code
     UI.message("Version code #{code}")
@@ -189,9 +189,10 @@ platform :android do
       version_name: VERSION_NAME,
       # A draft goes nowhere until it's reviewed and sent from the Play Console; an app that was never published takes only drafts.
       release_status: "draft",
+      # The release notes, each language's changelogs/default.txt (or <version code>.txt): rewrite them before each release.
+      metadata_path: METADATA,
       skip_upload_apk: true,
       skip_upload_metadata: true,
-      skip_upload_changelogs: true,
       skip_upload_images: true,
       skip_upload_screenshots: true,
     )
