@@ -112,14 +112,14 @@ changes and merges stay readable.
   `WhspApnsEnvironment`, which the app registers as its `apns_environment`, so the two can't disagree. Xcode rewrites the
   entitlement to `production` when it exports for TestFlight or the App Store; a Release build signed for development would
   need `WHSP_APNS_ENVIRONMENT = development` in `Local.xcconfig`. Time Sensitive Notifications is not among them yet (§2.4, As
-  built). A simulator build signed the default way ("Sign to Run Locally", what `scripts/ios.sh run` and `test` make) carries
-  the entitlements, so the shared Keychain group works there with no team; `scripts/ios.sh build` is unsigned
-  (`CODE_SIGNING_ALLOWED=NO`), a compile check whose product has no entitlements and isn't for running.
+  built). A simulator build signed the default way ("Sign to Run Locally", what `scripts/ios.sh build`, `run` and `test`
+  make) carries the entitlements, so the shared Keychain group works there with no team. An unsigned one has none and stops
+  at the Keychain on launch, so only `release`, which is checked and never run, builds unsigned.
 - **The icon** is `design/logo/whsp-icon.svg` (the mark on the dark canvas, as Android's adaptive icon), drawn to the one 1024 px
   PNG iOS needs by `scripts/ios-icon.mjs`; run it again after changing the SVG. **The launch screen** is the canvas colour of the
   system's theme (`Canvas` in the asset catalog), the twin of Android's window background, so the first frame doesn't flash white
   before Compose draws.
-- **`scripts/ios.sh`** `generate`, `build` (unsigned, for the simulator: what the checks run), `release` (the Release
+- **`scripts/ios.sh`** `generate`, `build` (for the simulator, signed to run locally: what the checks run), `release` (the Release
   configuration, unsigned, for the simulator, then the release check below; no team), `test` (the XCTests on a simulator, signed
   to run locally), `device` (a signed Debug build for a phone), `run` (build, install and launch on a simulator) and `archive`
   (below). Products go to `build/ios`.
@@ -153,7 +153,7 @@ With Xcode 27.2, Kotlin 2.4.21 and an iPhone 17 simulator on iOS 27.2:
 | :--- | :--- |
 | `:core:iosSimulatorArm64Test` (`IosTestVectorsTest`: the committed vectors with Apple's providers, and the common tests) | pass, 14 tests |
 | `:mobile:shared:compileKotlinIosArm64`, `:mobile:shared:linkDebugFrameworkIosSimulatorArm64` | pass |
-| `scripts/ios.sh build` (unsigned, generic simulator), with no `Local.xcconfig` | pass |
+| `scripts/ios.sh build` (signed to run locally, ad hoc with no team, generic simulator), and its product launched past the Keychain | pass |
 | `:mobile:push:iosSimulatorArm64Test` (what the extension makes of a push, and the kept records' formats) | pass, 16 tests |
 | `scripts/ios.sh test` (`KeychainSecretStoreTests` and `SharedKeychainTests`, nine tests) | pass |
 | `scripts/ios.sh device` (signed Debug, automatic signing) | pass |

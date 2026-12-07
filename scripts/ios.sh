@@ -2,7 +2,8 @@
 # The iPhone app (mobile/iosApp, docs/IOS.md): scripts/ios.sh generate | build | release | test | device | run | archive
 #   generate  writes mobile/iosApp/Whsp.xcodeproj from project.yml (XcodeGen) and Config/Version.xcconfig from whsp.version in
 #             gradle.properties; the others do it first
-#   build     the Debug app for the simulator, unsigned: what scripts/check.sh runs, and needs no team
+#   build     the Debug app for the simulator, signed to run locally (no team) so it carries its entitlements and runs: what
+#             scripts/check.sh runs
 #   release   the Release app for the simulator, unsigned, then a check of what a release must and must not carry: needs no team
 #   test      the app's XCTests (the Keychain store, and sharing it) on a simulator: WHSP_SIMULATOR names one, else the first iPhone
 #   device    a signed Debug build for a phone, with the team in mobile/iosApp/Local.xcconfig (automatic signing)
@@ -64,7 +65,9 @@ require_team() {
     fi
 }
 
-build() { xcode -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build; }
+# Signed the default way ("Sign to Run Locally", no team), like run and test: an unsigned app has no entitlements and stops at
+# the Keychain on launch, and its product would sit where run installs from.
+build() { xcode -destination 'generic/platform=iOS Simulator' build; }
 
 run() {
     sim=$(simulator) || exit 1
