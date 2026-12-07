@@ -152,6 +152,16 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Error | The field's border in danger (`aria-invalid`); the sentence in a `FormAlert` under the form, read out at once | `TextField(isError = true)`; `FormAlert` is an assertive live region |
 | Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted` |
 
+**Buttons, which look.** The same rule on the site, the web app and the app:
+
+- **Primary** (phosphor) is a screen's or sheet's one main action, at most one in view: a form's submit (Sign in, Add topic,
+  Send), the step that moves a flow on. A screen keeps it in the same place whether its list is empty or not, so nothing moves
+  when the first item arrives.
+- **Secondary** (outline) is everything else: going somewhere, retry, close, copy beside text, and every empty state's button,
+  even when it starts the main action somewhere else ("Add topic" in the inbox opens Topics).
+- **Destructive** (danger) only inside the confirm that asks about it; the row or icon that opens the confirm stays plain.
+- **Ghost** for an action inside a row or a bar (an icon button, the inbox's Topics).
+
 **Busy, the rules.** Every action that waits on the server or the keys says so, the same way everywhere:
 
 - **Where.** A form's submit (sign in, sign up, recover, pair, add a topic, Account) gets the `Busy` line *beside* its button, in
