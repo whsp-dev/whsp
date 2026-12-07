@@ -39,7 +39,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "Inviato. Il relay ha ricevuto {count} byte di testo cifrato e il tuo dispositivo ha aperto: {body}",
-				"countPlural=many": "Inviato. Il relay ha ricevuto {count} di byte di testo cifrato e il tuo dispositivo ha aperto: {body}",
+				"countPlural=many": "Inviato. Il relay ha ricevuto {count} byte di testo cifrato e il tuo dispositivo ha aperto: {body}",
 				"countPlural=*": "Inviato. Il relay ha ricevuto {count} byte di testo cifrato e il tuo dispositivo ha aperto: {body}"
 			}
 		}
@@ -63,43 +63,45 @@
 	"site_demo_note_now": "ora",
 	"site_demo_note_earlier": "prima",
 	"site_demo_notes_empty": "Ancora nulla.",
-	"site_demo_devices_today": "{#tag}disponibile ora{/tag} web app, Android, {#code}{command}{/code}",
-	"site_demo_devices_soon": "{#tag}in arrivo{/tag} iOS",
+	"site_demo_devices_kinds": "web app, Android, iPhone, iPad, {#code}{command}{/code}",
 	"site_demo_examples_label": "Messaggi di esempio",
 	"site_demo_try": "Prova:",
 	"site_demo_note": "Crittografia reale, rete simulata: questa pagina genera una chiave di topic P-256 e sigilla ogni messaggio con WebCrypto esattamente come fa whsp. Nulla lascia il tuo browser.",
 	"site_runs_title": "Dove funziona",
 	"site_runs_intro": "Invia dalle macchine che fanno il lavoro. Leggi sui dispositivi che porti con te.",
-	"site_runs_status_today": "disponibile ora",
-	"site_runs_status_cli": "CLI",
+	"site_runs_kind_browser": "browser",
+	"site_runs_kind_cli": "CLI",
+	"site_runs_kind_app": "app",
 	"site_runs_web_title": "Web app",
-	"site_runs_web_text": "Registrati, conserva la tua chiave di recupero, gestisci i topic e leggili in qualsiasi browser moderno. Approva anche gli accessi CLI.",
+	"site_runs_web_text": "Registrati, gestisci i topic e leggili in qualsiasi browser moderno, con notifiche anche quando la scheda è chiusa.",
 	"site_runs_server_title": "Su un server",
-	"site_runs_server_text": "Cron, CI, un NAS. Dagli la chiave di pubblicazione di un topic e {#code}{command}{/code}: può inviare, mai leggere. Le app che chiamano solo un URL inviano tramite {#code}{bridge}{/code} sulla tua rete.",
+	"site_runs_server_text": "Cron, CI, un NAS. Solo con la chiave di pubblicazione di un topic, {#code}{command}{/code} può inviare e mai leggere. Le app che chiamano solo un URL inviano tramite {#code}{bridge}{/code} sulla tua rete.",
 	"site_runs_desktop_title": "Sul tuo computer",
-	"site_runs_desktop_text": "{#code}{login}{/code} accede tramite il tuo browser; {#code}{subscribe}{/code} trasmette ogni topic al tuo terminale.",
-	"site_runs_phone_title": "Sul tuo telefono",
-	"site_runs_phone_text": "L’app Android è su {#link}Google Play{/link}. L’app per iPhone è in arrivo; fino ad allora, la web app funziona in Safari.",
+	"site_runs_desktop_text": "{#code}{login}{/code} accede tramite il tuo browser; {#code}{subscribe}{/code} trasmette ogni topic al tuo terminale. Anche un server su cui accedi li legge.",
+	"site_runs_phone_title": "Su mobile",
+	"site_runs_phone_text": "Notifiche su Android, iPhone e iPad, decifrate sul dispositivo.",
 	"site_start_tab_macos": "macOS",
 	"site_start_tab_linux": "Linux",
 	"site_start_tab_windows": "Windows",
-	"site_start_tab_phone": "Telefono",
+	"site_start_tab_phone": "Mobile",
 	"site_start_platform_macos": "macOS",
 	"site_start_platform_linux": "Linux",
 	"site_start_platform_windows": "Windows",
-	"site_start_platform_phone": "un telefono",
-	"site_start_account_text": "Nella {#link}web app{/link}. Conserva la chiave di recupero che ti mostra: appare una sola volta.",
+	"site_start_platform_phone": "un dispositivo mobile",
+	"site_start_account_text": "Nella {#link}web app{/link} o nell’app mobile. Conserva la chiave di recupero che ti mostra: appare una sola volta.",
+	"site_start_account_phone_text": "Nell’app. Conserva la chiave di recupero che ti mostra: appare una sola volta.",
 	"site_start_step_account": "Crea un account",
 	"site_start_login_text": "Stampa un link. Aprilo nella web app, controlla il codice e approva.",
 	"site_start_login_copy": "Copia il comando di accesso",
 	"site_start_topic_copy": "Copia i comandi del topic",
+	"site_start_topic_text": "È nella tua Posta in arrivo nella web app e nell’app mobile, e arriva come notifica quando le attivi. In un terminale, {#code}{command}{/code} trasmette ogni topic.",
 	"site_start_key_text": "Sulla tua macchina, stampa la chiave di pubblicazione del topic. Sul server, impostala e invia: nessun accesso, nessuna lettura.",
 	"site_start_key_copy": "Copia i comandi della chiave di pubblicazione",
 	"site_start_step_login": "Accedi su questa macchina",
 	"site_start_step_topic": "Crea un topic e invia",
 	"site_start_step_key": "Dai a un server una chiave di solo invio",
 	"site_start_title": "Per iniziare",
-	"site_start_intro": "Due minuti: un account nella web app, poi la CLI sulle macchine che inviano.",
+	"site_start_intro": "Due minuti: un account, poi la CLI sulle macchine che inviano.",
 	"site_start_pick": "Scegli la tua piattaforma.",
 	"site_start_detected": "Rilevato {platform}. Non è giusto? Scegline un altro.",
 	"site_start_showing": "Istruzioni per {platform}.",
@@ -119,11 +121,13 @@
 	"site_start_wsl_text": "Installa WSL da PowerShell, apri Ubuntu, poi segui i passaggi per Linux.",
 	"site_start_wsl_copy": "Copia il comando di installazione WSL",
 	"site_start_step_wsl": "Opzionale: la CLI in WSL",
-	"site_start_phone_notice": "{#lead}L’app Android è su Google Play.{/lead} L’app per iPhone è in arrivo: fino ad allora, apri la web app in Safari per creare un account e leggere i tuoi topic.",
+	"site_start_step_app": "Installa l’app",
+	"site_start_app_text": "Per Android, iPhone e iPad.",
 	"site_start_machines_text": "Installa la CLI sul server o sul portatile che invia: guarda le schede macOS e Linux.",
 	"site_store_play": "Disponibile su Google Play",
-	"site_store_appstore": "App Store",
-	"site_store_soon": "in arrivo",
+	"site_store_appstore": "Scarica su App Store",
+	"site_store_play_short": "Google Play",
+	"site_store_appstore_short": "App Store",
 	"site_start_step_machines": "Invia dalle tue macchine",
 	"site_keys_title": "Chiavi con un compito preciso",
 	"site_keys_intro": "Gli account funzionano come un gestore di password: le chiavi nascono sul tuo dispositivo e il server salva solo ciò che non può aprire.",
@@ -137,13 +141,13 @@
 	"site_keys_memory_text": "La web app tiene le chiavi nella memoria della scheda. Chiudila e nulla su disco può aprire i tuoi topic, a meno che tu non scelga di lasciare che le notifiche mostrino il testo dei messaggi.",
 	"site_source_title": "Codice disponibile",
 	"site_source_text": "Leggi ogni riga che tocca i tuoi messaggi: la crittografia, il relay, la CLI e questo sito vivono in un unico repository, e ogni client supera gli stessi vettori di test pubblicati.",
-	"site_source_licence": "whsp è gratuito per privati e organizzazioni non commerciali, con licenza {#licence}{licence}{/licence} e due permessi aggiuntivi. Le aziende possono usare le app ufficiali e la CLI con {domain}. whsp non accetta pull request; le segnalazioni sono benvenute.",
+	"site_source_licence": "whsp è gratuito per privati e organizzazioni non commerciali, con licenza {#licence}{licence}{/licence} e due aggiunte. Le aziende possono usare le app ufficiali e la CLI con {domain}. whsp non accetta pull request; le segnalazioni sono benvenute.",
 	"site_source_self_host_text": "Esegui il tuo relay con lo stesso binario che serve {domain} e chiudi le registrazioni una volta creato il tuo account.",
 	"site_source_copy": "Copia i comandi per il self-hosting",
 	"site_nav_pricing": "Prezzi",
 	"site_plans_title": "Prezzi",
 	"site_plans_intro": "Ogni piano esegue lo stesso whsp: i messaggi sono sigillati sulla macchina che li invia, salvati solo come testo cifrato e aperti solo sui tuoi dispositivi. Pagare acquista più spazio, non più privacy.",
-	"site_plans_status_today": "disponibile ora",
+	"site_plans_status_available": "disponibile",
 	"site_plans_status_soon": "in arrivo",
 	"site_plans_free_title": "Gratuito",
 	"site_plans_free_price": "{#amount}{price}{/amount} · nessuna carta richiesta",
@@ -166,7 +170,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} ora",
-				"countPlural=many": "{count} di ore",
+				"countPlural=many": "{count} ore",
 				"countPlural=*": "{count} ore"
 			}
 		}
@@ -177,7 +181,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} giorno",
-				"countPlural=many": "{count} di giorni",
+				"countPlural=many": "{count} giorni",
 				"countPlural=*": "{count} giorni"
 			}
 		}
@@ -379,7 +383,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "È arrivato un nuovo messaggio.",
-				"countPlural=many": "Sono arrivati {count} di nuovi messaggi.",
+				"countPlural=many": "Sono arrivati {count} nuovi messaggi.",
 				"countPlural=*": "Sono arrivati {count} nuovi messaggi."
 			}
 		}
@@ -391,7 +395,7 @@
 			"selectors": ["maxPlural"],
 			"match": {
 				"maxPlural=one": "Il tuo account ha già {max} telefono o browser che riceve notifiche, il massimo consentito da questo server. Esci da whsp lì oppure disattiva le sue notifiche, poi riprova.",
-				"maxPlural=many": "Il tuo account ha già {max} tra telefoni e browser che ricevono notifiche, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riprova.",
+				"maxPlural=many": "Il tuo account ha già {max} telefoni e browser che ricevono notifiche, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riprova.",
 				"maxPlural=*": "Il tuo account ha già {max} telefoni e browser che ricevono notifiche, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riprova."
 			}
 		}
@@ -425,7 +429,7 @@
 			"selectors": ["maxPlural"],
 			"match": {
 				"maxPlural=one": "Questo account ha {max} topic, il massimo consentito da questo server. Eliminalo per aggiungerne un altro.",
-				"maxPlural=many": "Questo account ha {max} di topic, il massimo consentito da questo server. Eliminane uno per aggiungerne un altro.",
+				"maxPlural=many": "Questo account ha {max} topic, il massimo consentito da questo server. Eliminane uno per aggiungerne un altro.",
 				"maxPlural=*": "Questo account ha {max} topic, il massimo consentito da questo server. Eliminane uno per aggiungerne un altro."
 			}
 		}
@@ -436,7 +440,7 @@
 			"selectors": ["maxPlural"],
 			"match": {
 				"maxPlural=one": "I tuoi topic hanno inviato il messaggio consentito per oggi ({max}), il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).",
-				"maxPlural=many": "I tuoi topic hanno inviato i loro {max} di messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).",
+				"maxPlural=many": "I tuoi topic hanno inviato i loro {max} messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).",
 				"maxPlural=*": "I tuoi topic hanno inviato i loro {max} messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC)."
 			}
 		}
@@ -447,7 +451,7 @@
 			"selectors": ["maxPlural"],
 			"match": {
 				"maxPlural=one": "I tuoi topic hanno inviato il messaggio consentito per oggi ({max}), il massimo accettato da questo server. L’invio riprenderà tra {wait}, all’inizio del giorno successivo (UTC).",
-				"maxPlural=many": "I tuoi topic hanno inviato i loro {max} di messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà tra {wait}, all’inizio del giorno successivo (UTC).",
+				"maxPlural=many": "I tuoi topic hanno inviato i loro {max} messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà tra {wait}, all’inizio del giorno successivo (UTC).",
 				"maxPlural=*": "I tuoi topic hanno inviato i loro {max} messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà tra {wait}, all’inizio del giorno successivo (UTC)."
 			}
 		}
@@ -516,13 +520,13 @@
 			"selectors": ["countPlural", "searchedPlural"],
 			"match": {
 				"countPlural=one, searchedPlural=one": "{count} risultato in {searched} messaggio: tutti i messaggi conservati dal server.",
-				"countPlural=one, searchedPlural=many": "{count} risultato in {searched} di messaggi: tutti i messaggi conservati dal server.",
+				"countPlural=one, searchedPlural=many": "{count} risultato in {searched} messaggi: tutti i messaggi conservati dal server.",
 				"countPlural=one, searchedPlural=*": "{count} risultato in {searched} messaggi: tutti i messaggi conservati dal server.",
-				"countPlural=many, searchedPlural=one": "{count} di risultati in {searched} messaggio: tutti i messaggi conservati dal server.",
-				"countPlural=many, searchedPlural=many": "{count} di risultati in {searched} di messaggi: tutti i messaggi conservati dal server.",
-				"countPlural=many, searchedPlural=*": "{count} di risultati in {searched} messaggi: tutti i messaggi conservati dal server.",
+				"countPlural=many, searchedPlural=one": "{count} risultati in {searched} messaggio: tutti i messaggi conservati dal server.",
+				"countPlural=many, searchedPlural=many": "{count} risultati in {searched} messaggi: tutti i messaggi conservati dal server.",
+				"countPlural=many, searchedPlural=*": "{count} risultati in {searched} messaggi: tutti i messaggi conservati dal server.",
 				"countPlural=*, searchedPlural=one": "{count} risultati in {searched} messaggio: tutti i messaggi conservati dal server.",
-				"countPlural=*, searchedPlural=many": "{count} risultati in {searched} di messaggi: tutti i messaggi conservati dal server.",
+				"countPlural=*, searchedPlural=many": "{count} risultati in {searched} messaggi: tutti i messaggi conservati dal server.",
 				"countPlural=*, searchedPlural=*": "{count} risultati in {searched} messaggi: tutti i messaggi conservati dal server."
 			}
 		}
@@ -539,13 +543,13 @@
 			"selectors": ["countPlural", "searchedPlural"],
 			"match": {
 				"countPlural=one, searchedPlural=one": "{count} risultato in {searched} messaggio, fino a {date}.",
-				"countPlural=one, searchedPlural=many": "{count} risultato in {searched} di messaggi, fino a {date}.",
+				"countPlural=one, searchedPlural=many": "{count} risultato in {searched} messaggi, fino a {date}.",
 				"countPlural=one, searchedPlural=*": "{count} risultato in {searched} messaggi, fino a {date}.",
-				"countPlural=many, searchedPlural=one": "{count} di risultati in {searched} messaggio, fino a {date}.",
-				"countPlural=many, searchedPlural=many": "{count} di risultati in {searched} di messaggi, fino a {date}.",
-				"countPlural=many, searchedPlural=*": "{count} di risultati in {searched} messaggi, fino a {date}.",
+				"countPlural=many, searchedPlural=one": "{count} risultati in {searched} messaggio, fino a {date}.",
+				"countPlural=many, searchedPlural=many": "{count} risultati in {searched} messaggi, fino a {date}.",
+				"countPlural=many, searchedPlural=*": "{count} risultati in {searched} messaggi, fino a {date}.",
 				"countPlural=*, searchedPlural=one": "{count} risultati in {searched} messaggio, fino a {date}.",
-				"countPlural=*, searchedPlural=many": "{count} risultati in {searched} di messaggi, fino a {date}.",
+				"countPlural=*, searchedPlural=many": "{count} risultati in {searched} messaggi, fino a {date}.",
 				"countPlural=*, searchedPlural=*": "{count} risultati in {searched} messaggi, fino a {date}."
 			}
 		}
@@ -563,7 +567,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "Aggiunto {count} messaggio precedente.",
-				"countPlural=many": "Aggiunti {count} di messaggi precedenti.",
+				"countPlural=many": "Aggiunti {count} messaggi precedenti.",
 				"countPlural=*": "Aggiunti {count} messaggi precedenti."
 			}
 		}
@@ -591,7 +595,7 @@
 			"selectors": ["maxPlural"],
 			"match": {
 				"maxPlural=one": "{count} su {max} topic",
-				"maxPlural=many": "{count} su {max} di topic",
+				"maxPlural=many": "{count} su {max} topic",
 				"maxPlural=*": "{count} su {max} topic"
 			}
 		}
@@ -642,7 +646,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} ora",
-				"countPlural=many": "{count} di ore",
+				"countPlural=many": "{count} ore",
 				"countPlural=*": "{count} ore"
 			}
 		}
@@ -653,7 +657,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "{count} giorno",
-				"countPlural=many": "{count} di giorni",
+				"countPlural=many": "{count} giorni",
 				"countPlural=*": "{count} giorni"
 			}
 		}
@@ -678,7 +682,7 @@
 			"match": {
 				"countExact=0, countPlural=*": "ancora nessuno",
 				"countExact=*, countPlural=one": "{count} messaggio",
-				"countExact=*, countPlural=many": "{count} di messaggi",
+				"countExact=*, countPlural=many": "{count} messaggi",
 				"countExact=*, countPlural=*": "{count} messaggi"
 			}
 		}
@@ -708,7 +712,7 @@
 			"selectors": ["countPlural"],
 			"match": {
 				"countPlural=one": "Il topic silenziato resta escluso da {#code}{command}{/code}, ma {#code}{one}{/code} legge comunque un singolo topic.",
-				"countPlural=many": "I {count} di topic silenziati restano esclusi da {#code}{command}{/code}, ma {#code}{one}{/code} legge comunque un singolo topic.",
+				"countPlural=many": "I {count} topic silenziati restano esclusi da {#code}{command}{/code}, ma {#code}{one}{/code} legge comunque un singolo topic.",
 				"countPlural=*": "I {count} topic silenziati restano esclusi da {#code}{command}{/code}, ma {#code}{one}{/code} legge comunque un singolo topic."
 			}
 		}
