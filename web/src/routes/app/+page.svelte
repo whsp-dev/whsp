@@ -35,10 +35,10 @@
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 
-	// The inbox: messages from every unmuted topic, newest first, as the relay holds them. The layout keeps the connection and the
-	// ciphertext cache; this page shows them a page at a time (docs/MOBILE.md, decision 10), opening the newest page first and older
-	// ones as the reader scrolls, and lets pages far off screen go. A message leaves the list when the relay says it's gone, here or
-	// in any other tab.
+	// The inbox: messages from every unmuted topic, or from the one topic picked, muted or not, newest first, as the relay holds
+	// them. The layout keeps the connection and the ciphertext cache; this page shows them a page at a time (docs/MOBILE.md,
+	// decision 10), opening the newest page first and older ones as the reader scrolls, and lets pages far off screen go. A message
+	// leaves the list when the relay says it's gone, here or in any other tab.
 
 	/** How tall a released page's placeholder is before it has been measured: about one card per message. */
 	const ESTIMATED_CARD_PX = 120;
@@ -130,8 +130,12 @@
 	const names = $derived(new Map(topics.map((t) => [t.topic_id, t.name])));
 	const unmuted = $derived(topics.filter((t) => !t.muted));
 	const followed = $derived(new Set(unmuted.map((t) => t.topic_id)));
-	// A filter on a topic since muted or removed shows everything again.
-	const chosen = $derived(filter !== 'all' && followed.has(filter) ? filter : 'all');
+	// A filter on a topic since removed shows everything again. A muted topic stays pickable: muting leaves it out of All only.
+	const chosen = $derived(filter !== 'all' && names.has(filter) ? filter : 'all');
+	const chosenMuted = $derived(chosen !== 'all' && !followed.has(chosen));
+	let unmuting = $state(false);
+	/** Why unmuting a topic from the note failed, shown while that topic is picked. */
+	let unmuteError = $state<{ topic: string; message: string } | null>(null);
 	const minPriority = $derived(Number(priority));
 	const searching = $derived(feed.query !== '');
 	const shows = (e: FeedEntry) => (chosen === 'all' ? followed.has(e.topicId) : e.topicId === chosen);
@@ -154,7 +158,10 @@
 	const priorityLabel = $derived(priorityName(minPriority));
 	const filterOptions = $derived([
 		{ value: 'all', label: m.inbox_filter_all() },
-		...unmuted.map((t) => ({ value: t.topic_id, label: t.name }))
+		...unmuted.map((t) => ({ value: t.topic_id, label: t.name })),
+		...topics
+			.filter((t) => t.muted)
+			.map((t) => ({ value: t.topic_id, label: t.name, group: m.inbox_filter_muted_group() }))
 	]);
 	const priorityOptions = [
 		{ value: '1', label: m.inbox_priority_any() },
@@ -253,6 +260,20 @@
 			}
 		} finally {
 			deleting = new Set([...deleting].filter((key) => key !== id));
+		}
+	}
+
+	// Unmuting from the note keeps the topic picked: the note goes and the topic moves up among the others.
+	async function unmute() {
+		const topic = chosen;
+		unmuteError = null;
+		unmuting = true;
+		try {
+			await atLeast(session.setTopicMuted(topic, false));
+		} catch (caught) {
+			unmuteError = { topic, message: errorMessage(caught, 'vault') };
+		} finally {
+			unmuting = false;
 		}
 	}
 
@@ -386,6 +407,7 @@
 							label={m.inbox_topic_filter_label()}
 							bind:value={filter}
 							options={filterOptions}
+							icon={chosenMuted ? BellOff : undefined}
 						/>
 						<FilterSelect
 							id="priority-filter"
@@ -421,9 +443,28 @@
 					</FieldHint>
 				</div>
 
+				{#if chosenMuted}
+					<Notice tone="muted" data-testid="muted-note" aria-busy={unmuting}>
+						{m.inbox_muted_note()}
+						{#snippet action()}
+							<Button variant="outline" size="sm" disabled={unmuting} onclick={unmute}>
+								{#if unmuting}
+									<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+								{:else}
+									<Bell strokeWidth={1.5} aria-hidden="true" />
+								{/if}
+								{m.inbox_unmute()}
+							</Button>
+						{/snippet}
+					</Notice>
+					{#if unmuteError?.topic === chosen}
+						<Notice tone="danger" role="alert">{unmuteError.message}</Notice>
+					{/if}
+				{/if}
+
 				{#if !feed.ready && feed.older !== 'failed'}
 					<Busy message={m.inbox_opening_messages()} />
-				{:else if unmuted.length === 0}
+				{:else if unmuted.length === 0 && chosen === 'all'}
 					<EmptyState title={m.inbox_all_muted_title()} data-testid="inbox-empty">
 						<ParaglideMessage message={m.inbox_all_muted_body} inputs={{}}>
 							{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app/topics')}>
@@ -535,7 +576,7 @@
 							topics={unmuted}
 							{counts}
 							partial={feed.more}
-							{chosen}
+							chosen={chosenMuted ? 'all' : chosen}
 							muted={topics.length - unmuted.length}
 							folded={count > 0}
 						/>

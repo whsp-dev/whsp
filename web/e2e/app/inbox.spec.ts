@@ -276,7 +276,7 @@ test('recovering the account on another device signs this tab out at once', asyn
 	await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toHaveCount(0);
 });
 
-test('muted topics are left out and the filter shows one topic', async ({ page, request }) => {
+test('muted topics are left out of all and stay pickable in the filter', async ({ page, request }) => {
 	await signUp(page);
 	await addTopic(page, 'alerts');
 	await addTopic(page, 'backups');
@@ -313,6 +313,39 @@ test('muted topics are left out and the filter shows one topic', async ({ page, 
 	await panel.locator('summary').click();
 	await expect(rows).toHaveCount(1);
 	await expect(panel).toContainText('The muted topic stays out of whsp sub');
+
+	// The muted topic is still in the filter, after the others, under its own heading.
+	const filter = page.getByLabel('Filter by topic');
+	await expect(filter.locator('option')).toHaveText(['All unmuted', 'alerts', 'backups']);
+	await expect(filter.locator('optgroup[label="Muted"] option')).toHaveText(['backups']);
+	await expect(page.getByTestId('muted-note')).toBeHidden();
+});
+
+test('a muted topic picked shows its messages under a note that unmutes it', async ({ page, request }) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	await addTopic(page, 'backups');
+	const backups = await topicKeys(page, 'backups');
+	await publish(request, backups, { body: 'from backups' });
+	await page.getByRole('button', { name: 'Mute backups' }).click();
+	await expect(page.getByRole('button', { name: 'Mute backups' })).toHaveAttribute('aria-pressed', 'true');
+	await openInbox(page);
+	await expect(page.getByTestId('message')).toHaveCount(0);
+
+	const filter = page.getByLabel('Filter by topic');
+	await filter.selectOption({ label: 'backups' });
+	await expect(inboxMessage(page, 'from backups')).toBeVisible();
+	const note = page.getByTestId('muted-note');
+	await expect(note).toContainText('Muted: no notifications, and its messages show only when you pick it.');
+	await expect(page.getByTestId('topic-filter-icon')).toBeVisible();
+
+	// Unmuting keeps the topic picked: the note goes and the topic moves up among the others.
+	await note.getByRole('button', { name: 'Unmute' }).click();
+	await expect(note).toBeHidden();
+	await expect(filter).toHaveValue(backups.topicId);
+	await expect(inboxMessage(page, 'from backups')).toBeVisible();
+	await expect(filter.locator('optgroup')).toHaveCount(0);
+	await expect(page.getByTestId('topic-filter-icon')).toBeHidden();
 });
 
 test('the inbox fits a phone screen without sideways scrolling', async ({ page, request, isMobile }) => {
