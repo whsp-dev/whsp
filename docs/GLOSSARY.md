@@ -75,7 +75,7 @@ The terminology tables are split across language groups for readability (`de` is
 | `human check` | Anti-bot verification step during sign-up (Turnstile) | `Sicherheitsprüfung` | `vérification humaine` | `verificación humana` | `verificação humana` | `verifica umana` | `menselijke controle` |
 | `notification` | System or browser alert shown when a message arrives | `Benachrichtigung` (pl. `Benachrichtigungen`) | `notification` (f., pl. `notifications`) | `notificación` (f., pl. `notificaciones`) | `notificação` (f., pl. `notificações`) | `notifica` (f., pl. `notifiche`) | `melding` (pl. `meldingen`) |
 | `push wake-up` | Data-only push signal that wakes the mobile app to fetch messages | `Push-Wecksignal` (`aufwecken` as verb) | `signal de réveil push` (`réveiller`) | `señal de activación push` (`activar`) | `sinal de ativação push` (`ativar`) | `segnale di risveglio push` (`risvegliare`) | `push-weksignaal` (`wakker maken`) |
-| `theme` (`System`, `Light`, `Dark`) | Colour scheme setting | `Design` (`System`, `Hell`, `Dunkel`) | `Thème` (`Système`, `Clair`, `Sombre`) | `Tema` (`Sistema`, `Claro`, `Oscuro`) | `Tema` (`Sistema`, `Claro`, `Escuro`) | `Tema` (`Sistema`, `Chiaro`, `Scuro`) | `Thema` (`Systeem`, `Licht`, `Donker`) |
+| `theme` (`System`, `Light`, `Dark`) | Colour scheme setting | `Design` (`System`, `Hell`, `Dunkel`) | `Thème` (`Système`, `Clair`, `Sombre`) | `Aspecto` (`Sistema`, `Claro`, `Oscuro`) | `Tema` (`Sistema`, `Claro`, `Escuro`) | `Tema` (`Sistema`, `Chiaro`, `Scuro`) | `Thema` (`Systeem`, `Licht`, `Donker`) |
 | `tag` | Short label attached to a message or status badge | `Tag` (n./m., pl. `Tags`) | `étiquette` (f., pl. `étiquettes`) | `etiqueta` (f., pl. `etiquetas`) | `etiqueta` (f., pl. `etiquetas`) | `etichetta` (f., pl. `etichette`) | `tag` (pl. `tags`) |
 | `action link` | Tap-through or button URL attached to a message | `Aktionslink` (pl. `Aktionslinks`) | `lien d’action` (pl. `liens d’action`) | `enlace de acción` (pl. `enlaces de acción`) | `link de ação` (pl. `links de ação`) | `link di azione` (pl. `link di azione`) | `actielink` (pl. `actielinks`) |
 | `End-to-end encrypted` | Sealed on the sender and opened only on the user’s devices | `Ende-zu-Ende-verschlüsselt` | `Chiffré de bout en bout` | `Cifrado de extremo a extremo` | `Criptografado de ponta a ponta` | `Crittografato end-to-end` | `End-to-end versleuteld` |
@@ -138,7 +138,7 @@ The terminology tables are split across language groups for readability (`de` is
 | `human check` | `weryfikacja człowieka` | `insan doğrulaması` | `проверка человека` | `перевірка людини` |
 | `notification` | `powiadomienie` (n., pl. `powiadomienia`) | `bildirim` (pl. `bildirimler`) | `уведомление` (n., pl. `уведомления`) | `сповіщення` (n., pl. `сповіщення`) |
 | `push wake-up` | `sygnał wybudzenia push` (`wybudzać`) | `anlık uyandırma sinyali` (`uyandırmak`) | `push-сигнал пробуждения` (`пробуждать`) | `push-сигнал пробудження` (`пробуджувати`) |
-| `theme` (`System`, `Light`, `Dark`) | `Motyw` (`Systemowy`, `Jasny`, `Ciemny`) | `Tema` (`Sistem`, `Açık`, `Koyu`) | `Тема` (`Системная`, `Светлая`, `Тёмная`) | `Тема` (`Системна`, `Світла`, `Темна`) |
+| `theme` (`System`, `Light`, `Dark`) | `Motyw` (`Systemowy`, `Jasny`, `Ciemny`) | `Tema` (`Sistem`, `Açık`, `Koyu`) | `Оформление` (`Системное`, `Светлое`, `Тёмное`) | `Оформлення` (`Системне`, `Світле`, `Темне`) |
 | `tag` | `tag` (m., pl. `tagi`) | `etiket` (pl. `etiketler`) | `тег` (m., pl. `теги`) | `теґ` / `тег` (m., pl. `теги`) |
 | `action link` | `link akcji` (pl. `linki akcji`) | `eylem bağlantısı` (pl. `eylem bağlantıları`) | `ссылка действия` (pl. `ссылки действий`) | `посилання дії` (pl. `посилання дій`) |
 | `End-to-end encrypted` | `Szyfrowane od końca do końca` | `Uçtan uca şifreli` | `Сквозное шифрование` | `Наскрізне шифрування` |
@@ -201,7 +201,7 @@ The terminology tables are split across language groups for readability (`de` is
 | `human check` | `セキュリティ確認` | `사람 확인` | `人机验证` |
 | `notification` | `通知` | `알림` | `通知` |
 | `push wake-up` | `プッシュ起動信号` (`起動する`) | `푸시 깨우기 신호` (`깨우다`) | `推送唤醒信号` (`唤醒`) |
-| `theme` (`System`, `Light`, `Dark`) | `テーマ` (`システム`, `ライト`, `ダーク`) | `테마` (`시스템`, `라이트`, `다크`) | `主题` (`跟随系统`, `浅色`, `深色`) |
+| `theme` (`System`, `Light`, `Dark`) | `テーマ` (`システム`, `ライト`, `ダーク`) | `테마` (`시스템`, `라이트`, `다크`) | `外观` (`跟随系统`, `浅色`, `深色`) |
 | `tag` | `タグ` | `태그` | `标签` |
 | `action link` | `アクションリンク` | `작업 링크` | `操作链接` |
 | `End-to-end encrypted` | `エンドツーエンド暗号化` | `종단간 암호화` | `端到端加密` |

@@ -10,10 +10,10 @@
     <string name="password_hide">Сховати</string>
     <string name="password_show_action">Показати пароль</string>
     <string name="password_hide_action">Сховати пароль</string>
-    <string name="theme">Тема</string>
-    <string name="theme_system">Системна</string>
-    <string name="theme_light">Світла</string>
-    <string name="theme_dark">Темна</string>
+    <string name="theme">Оформлення</string>
+    <string name="theme_system">Системне</string>
+    <string name="theme_light">Світле</string>
+    <string name="theme_dark">Темне</string>
 
     <string name="priority_min">мінімальний</string>
     <string name="priority_low">низький</string>
@@ -315,9 +315,9 @@
     <string name="topic_send_label">надіслати</string>
     <string name="topic_send_note">зі скрипту або тест звідси</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
-    <string name="topic_example_message">Привіт із %1$s</string>
+    <string name="topic_example_message">Привіт із теми %1$s</string>
     <string name="topic_send_share">Поділитися рядком whsp pub для %1$s</string>
-    <string name="topic_send_test">Надіслати тестове повідомлення</string>
+    <string name="topic_send_test">Надіслати тест</string>
     <string name="topic_actions_label">керування</string>
     <string name="topic_mute">Заглушити</string>
     <string name="topic_mute_help">Заглушена: без сповіщень на всіх пристроях, а її повідомлення видно у вхідних, лише коли ви її виберете.</string>
@@ -329,7 +329,7 @@
     <string name="topic_gone">Цю тему видалено на іншому пристрої.</string>
     <string name="topic_none_open">Виберіть тему, щоб побачити її ключ публікації.</string>
     <string name="send_title">надіслати тест у %1$s</string>
-    <string name="send_intro">Запечатується на цьому телефоні, як це зробив би whsp pub. Сервер бачить пріоритет, але не заголовок і не повідомлення.</string>
+    <string name="send_intro">Запечатується на цьому пристрої, як це зробив би whsp pub. Сервер бачить пріоритет, але не заголовок і не повідомлення.</string>
     <string name="send_title_label">Заголовок (необов’язково)</string>
     <string name="send_body_label">Повідомлення</string>
     <string name="send_priority_label">Пріоритет</string>
@@ -338,5 +338,5 @@
     <string name="send_sending">Надсилання…</string>
     <string name="send_status_sending">Запечатування тут, а потім надсилання…</string>
     <string name="send_sent">Надіслано</string>
-    <string name="send_status_sent">Запечатано на цьому телефоні й надіслано. Воно у ваших вхідних.</string>
+    <string name="send_status_sent">Запечатано на цьому пристрої й надіслано. Воно у ваших вхідних.</string>
 </resources>

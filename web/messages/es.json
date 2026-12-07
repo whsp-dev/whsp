@@ -225,7 +225,7 @@
 	"app_theme_system": "Sistema",
 	"app_theme_light": "Claro",
 	"app_theme_dark": "Oscuro",
-	"app_theme_label": "Tema",
+	"app_theme_label": "Aspecto",
 	"app_language_label": "Idioma",
 	"app_copy_done": "Copiado",
 	"app_copy_failed": "No se pudo copiar: selecciona el texto manualmente",

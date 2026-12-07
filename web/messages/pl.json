@@ -637,7 +637,7 @@
 	"topics_empty_body": "Dodaj temat, aby dostać klucz publikacji dla swoich skryptów, serwerów i CI. Jedna linijka wyśle powiadomienie, zapieczętowane przed opuszczeniem maszyny.",
 	"topics_list_label": "Twoje tematy",
 	"topics_opening_signin": "Otwieranie logowania…",
-	"topic_example_message": "Pozdrowienia z {name}",
+	"topic_example_message": "Pozdrowienia z tematu {name}",
 	"topic_rename_label": "Nowa nazwa dla {name}",
 	"topic_rename_save": "Zapisz",
 	"topic_rename_cancel": "Anuluj",

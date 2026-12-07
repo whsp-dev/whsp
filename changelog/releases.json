@@ -10,7 +10,8 @@
 		"app-password-manager": { "kind": "better", "clients": ["android", "ios"], "notable": false },
 		"web-sign-in-returns": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"app-foreground-notifications": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
-		"app-priority-labels": { "kind": "fixed", "clients": ["android", "ios"], "notable": false }
+		"app-priority-labels": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
+		"wording-several-languages": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false }
 	},
 	"releases": [
 		{ "client": "web", "id": "2026-12-07", "date": "2026-12-07", "items": ["web-muted-topics-readable", "recovery-key-check-row", "web-footer-everywhere", "web-sign-in-returns"] },

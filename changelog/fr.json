@@ -9,5 +9,6 @@
 	"app-password-manager": "Votre gestionnaire de mots de passe peut remplir et enregistrer votre mot de passe whsp dans l’application.",
 	"web-sign-in-returns": "Une fois connecté, vous revenez à la page qui vous l’a demandé, et pas toujours à la boîte de réception.",
 	"app-foreground-notifications": "Quand l’application est ouverte, vous êtes notifié d’un nouveau message, sauf si la boîte de réception l’affiche déjà.",
-	"app-priority-labels": "Lors d’un envoi de test, les noms des priorités ne sont plus coupés au milieu d’un mot."
+	"app-priority-labels": "Lors d’un envoi de test, les noms des priorités ne sont plus coupés au milieu d’un mot.",
+	"wording-several-languages": "Des formulations plus claires dans plusieurs langues, comme le message d’exemple d’un sujet et le nom du réglage clair ou sombre."
 }

@@ -10,7 +10,7 @@
     <string name="password_hide">Ocultar</string>
     <string name="password_show_action">Mostrar contraseña</string>
     <string name="password_hide_action">Ocultar contraseña</string>
-    <string name="theme">Tema</string>
+    <string name="theme">Aspecto</string>
     <string name="theme_system">Sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Tu sesión ha terminado. Inicia sesión de nuevo.</string>
     <string name="error_vault_conflict">Tus temas siguieron cambiando en otro dispositivo. Inténtalo de nuevo.</string>
     <string name="error_topic_limit">Esta cuenta tiene %1$s temas, el máximo que permite este servidor. Elimina uno para añadir otro.</string>
-    <string name="error_device_limit">Este teléfono no recibe notificaciones: tu cuenta ya tiene %1$s teléfonos y navegadores recibiéndolas, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones, y luego vuelve a abrir whsp aquí.</string>
+    <string name="error_device_limit">Este dispositivo no recibe notificaciones: tu cuenta ya tiene %1$s teléfonos y navegadores recibiéndolas, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones, y luego vuelve a abrir whsp aquí.</string>
     <string name="error_daily_limit">Tus temas han enviado sus %1$s mensajes hoy, el máximo que acepta este servidor. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_daily_limit_any">Tus temas han enviado todos los mensajes que acepta este servidor en un día. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_topic_taken">Ese tema pertenece a otra cuenta. Intenta añadirlo de nuevo.</string>
@@ -325,7 +325,7 @@
     <string name="topic_gone">Este tema se eliminó en otro dispositivo.</string>
     <string name="topic_none_open">Elige un tema para ver su clave de publicación.</string>
     <string name="send_title">enviar una prueba a %1$s</string>
-    <string name="send_intro">Sellado en este teléfono, como haría whsp pub. El servidor ve la prioridad, nunca el título ni el mensaje.</string>
+    <string name="send_intro">Sellado en este dispositivo, como haría whsp pub. El servidor ve la prioridad, nunca el título ni el mensaje.</string>
     <string name="send_title_label">Título (opcional)</string>
     <string name="send_body_label">Mensaje</string>
     <string name="send_priority_label">Prioridad</string>
@@ -334,5 +334,5 @@
     <string name="send_sending">Enviando…</string>
     <string name="send_status_sending">Sellándolo aquí y enviando…</string>
     <string name="send_sent">Enviado</string>
-    <string name="send_status_sent">Sellado en este teléfono y enviado. Está en tu bandeja de entrada.</string>
+    <string name="send_status_sent">Sellado en este dispositivo y enviado. Está en tu bandeja de entrada.</string>
 </resources>

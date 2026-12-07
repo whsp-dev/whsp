@@ -99,7 +99,7 @@
     <string name="error_invalid_token">La tua sessione è terminata. Accedi di nuovo.</string>
     <string name="error_vault_conflict">I tuoi topic stavano cambiando su un altro dispositivo. Riprova.</string>
     <string name="error_topic_limit">Questo account ha %1$s topic, il massimo consentito da questo server. Eliminane uno per aggiungerne un altro.</string>
-    <string name="error_device_limit">Questo telefono non riceve notifiche: il tuo account ha già %1$s tra telefoni e browser che le ricevono, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
+    <string name="error_device_limit">Questo dispositivo non riceve notifiche: il tuo account ha già %1$s tra telefoni e browser che le ricevono, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
     <string name="error_daily_limit">I tuoi topic hanno raggiunto il limite di %1$s messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_daily_limit_any">I tuoi topic hanno inviato tutti i messaggi accettati da questo server in un giorno. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_topic_taken">Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.</string>
@@ -325,7 +325,7 @@
     <string name="topic_gone">Questo topic è stato eliminato su un altro dispositivo.</string>
     <string name="topic_none_open">Scegli un topic per vedere la sua chiave di pubblicazione.</string>
     <string name="send_title">invia una prova a %1$s</string>
-    <string name="send_intro">Sigillato su questo telefono, come farebbe whsp pub. Il server vede la priorità, mai il titolo né il messaggio.</string>
+    <string name="send_intro">Sigillato su questo dispositivo, come farebbe whsp pub. Il server vede la priorità, mai il titolo né il messaggio.</string>
     <string name="send_title_label">Titolo (opzionale)</string>
     <string name="send_body_label">Messaggio</string>
     <string name="send_priority_label">Priorità</string>
@@ -334,5 +334,5 @@
     <string name="send_sending">Invio…</string>
     <string name="send_status_sending">Sigillatura qui, poi invio…</string>
     <string name="send_sent">Inviato</string>
-    <string name="send_status_sent">Sigillato su questo telefono e inviato. È nella tua posta in arrivo.</string>
+    <string name="send_status_sent">Sigillato su questo dispositivo e inviato. È nella tua posta in arrivo.</string>
 </resources>

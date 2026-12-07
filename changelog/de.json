@@ -9,5 +9,6 @@
 	"app-password-manager": "Dein Passwortmanager kann dein whsp-Passwort in der App ausfüllen und speichern.",
 	"web-sign-in-returns": "Nach dem Anmelden kommst du zurück auf die Seite, die danach gefragt hat, nicht immer in den Posteingang.",
 	"app-foreground-notifications": "Ist die App geöffnet, wirst du über eine neue Nachricht benachrichtigt, außer der Posteingang zeigt sie schon an.",
-	"app-priority-labels": "Beim Senden eines Tests werden die Namen der Prioritäten nicht mehr mitten im Wort umgebrochen."
+	"app-priority-labels": "Beim Senden eines Tests werden die Namen der Prioritäten nicht mehr mitten im Wort umgebrochen.",
+	"wording-several-languages": "Klarere Formulierungen in mehreren Sprachen, etwa bei der Beispielnachricht eines Topics und beim Namen der Einstellung für hell und dunkel."
 }

@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Twoja sesja wygasła. Zaloguj się ponownie.</string>
     <string name="error_vault_conflict">Twoje tematy zmieniły się w międzyczasie na innym urządzeniu. Spróbuj ponownie.</string>
     <string name="error_topic_limit">To konto osiągnęło limit tematów tego serwera (%1$s). Usuń jeden, aby dodać kolejny.</string>
-    <string name="error_device_limit">Ten telefon nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę telefonów i przeglądarek z powiadomieniami na tym serwerze (%1$s). Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
+    <string name="error_device_limit">To urządzenie nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę telefonów i przeglądarek z powiadomieniami na tym serwerze (%1$s). Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
     <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
@@ -315,7 +315,7 @@
     <string name="topic_send_label">wyślij</string>
     <string name="topic_send_note">ze skryptu lub testowo stąd</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
-    <string name="topic_example_message">Pozdrowienia z %1$s</string>
+    <string name="topic_example_message">Pozdrowienia z tematu %1$s</string>
     <string name="topic_send_share">Udostępnij linię whsp pub dla %1$s</string>
     <string name="topic_send_test">Wyślij wiadomość testową</string>
     <string name="topic_actions_label">zarządzaj</string>
@@ -329,7 +329,7 @@
     <string name="topic_gone">Ten temat usunięto na innym urządzeniu.</string>
     <string name="topic_none_open">Wybierz temat, aby zobaczyć jego klucz publikacji.</string>
     <string name="send_title">wyślij test do %1$s</string>
-    <string name="send_intro">Zapieczętowane na tym telefonie, tak jak zrobiłby to whsp pub. Serwer widzi priorytet, nigdy tytułu ani wiadomości.</string>
+    <string name="send_intro">Zapieczętowane na tym urządzeniu, tak jak zrobiłby to whsp pub. Serwer widzi priorytet, nigdy tytułu ani wiadomości.</string>
     <string name="send_title_label">Tytuł (opcjonalnie)</string>
     <string name="send_body_label">Wiadomość</string>
     <string name="send_priority_label">Priorytet</string>
@@ -338,5 +338,5 @@
     <string name="send_sending">Wysyłanie…</string>
     <string name="send_status_sending">Pieczętowanie tutaj, a potem wysyłanie…</string>
     <string name="send_sent">Wysłano</string>
-    <string name="send_status_sent">Zapieczętowano na tym telefonie i wysłano. Jest w twojej skrzynce.</string>
+    <string name="send_status_sent">Zapieczętowano na tym urządzeniu i wysłano. Jest w twojej skrzynce.</string>
 </resources>

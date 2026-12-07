@@ -9,5 +9,6 @@
 	"app-password-manager": "비밀번호 관리자가 앱에서 whsp 비밀번호를 채우고 저장할 수 있어요.",
 	"web-sign-in-returns": "로그인하면 항상 받은 메시지로 가는 대신 로그인을 요청한 페이지로 돌아가요.",
 	"app-foreground-notifications": "앱이 열려 있어도 받은 메시지에 이미 보이는 메시지가 아니면 새 메시지 알림을 받아요.",
-	"app-priority-labels": "테스트를 보낼 때 우선순위 이름이 단어 중간에서 줄 바꿈되지 않아요."
+	"app-priority-labels": "테스트를 보낼 때 우선순위 이름이 단어 중간에서 줄 바꿈되지 않아요.",
+	"wording-several-languages": "토픽의 예시 메시지, 밝은/어두운 설정의 이름 등 여러 언어의 표현을 더 알기 쉽게 다듬었어요."
 }

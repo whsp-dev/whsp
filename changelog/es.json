@@ -9,5 +9,6 @@
 	"app-password-manager": "Tu gestor de contraseñas puede rellenar y guardar tu contraseña de whsp en la aplicación.",
 	"web-sign-in-returns": "Al iniciar sesión vuelves a la página que te lo pidió, no siempre a la bandeja de entrada.",
 	"app-foreground-notifications": "Con la aplicación abierta, recibes una notificación de cada mensaje nuevo, salvo que la bandeja de entrada ya lo muestre.",
-	"app-priority-labels": "Al enviar una prueba, los nombres de las prioridades ya no se parten por la mitad."
+	"app-priority-labels": "Al enviar una prueba, los nombres de las prioridades ya no se parten por la mitad.",
+	"wording-several-languages": "Textos más claros en varios idiomas, como el mensaje de ejemplo de un tema y el nombre del ajuste de claro y oscuro."
 }

@@ -99,7 +99,7 @@
     <string name="error_invalid_token">セッションが終了しました。もう一度サインインしてください。</string>
     <string name="error_vault_conflict">別のデバイスでトピックが変更されました。もう一度お試しください。</string>
     <string name="error_topic_limit">このアカウントのトピック数は、このサーバーの上限である %1$s 件に達しています。新しく追加するには、いずれかを削除してください。</string>
-    <string name="error_device_limit">このスマートフォンでは通知を受け取れません。このアカウントでは、すでにこのサーバーの上限である %1$s 台のスマートフォンとブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、ここでもう一度 whsp を開いてください。</string>
+    <string name="error_device_limit">このデバイスでは通知を受け取れません。このアカウントでは、すでにこのサーバーの上限である %1$s 台のスマートフォンとブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、ここでもう一度 whsp を開いてください。</string>
     <string name="error_daily_limit">このサーバーが 1 日に受け付ける上限である %1$s 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_daily_limit_any">このサーバーが 1 日に受け付けるすべてのメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_topic_taken">そのトピックは別のアカウントに属しています。もう一度追加をお試しください。</string>
@@ -317,7 +317,7 @@
     <string name="topic_gone">このトピックは別のデバイスで削除されました。</string>
     <string name="topic_none_open">トピックを選ぶと、送信キーが表示されます。</string>
     <string name="send_title">%1$s にテストを送信</string>
-    <string name="send_intro">whsp pub と同じように、このスマートフォンで封印します。サーバーに見えるのは優先度だけで、タイトルやメッセージは見えません。</string>
+    <string name="send_intro">whsp pub と同じように、このデバイスで封印します。サーバーに見えるのは優先度だけで、タイトルやメッセージは見えません。</string>
     <string name="send_title_label">タイトル（任意）</string>
     <string name="send_body_label">メッセージ</string>
     <string name="send_priority_label">優先度</string>
@@ -326,5 +326,5 @@
     <string name="send_sending">送信しています…</string>
     <string name="send_status_sending">ここで封印してから送信しています…</string>
     <string name="send_sent">送信しました</string>
-    <string name="send_status_sent">このスマートフォンで封印して送信しました。受信トレイに届いています。</string>
+    <string name="send_status_sent">このデバイスで封印して送信しました。受信トレイに届いています。</string>
 </resources>

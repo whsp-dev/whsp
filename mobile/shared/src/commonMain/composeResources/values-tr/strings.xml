@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Oturumun sona erdi. Tekrar oturum aç.</string>
     <string name="error_vault_conflict">Konuların başka bir cihazda değişmeye devam etti. Tekrar dene.</string>
     <string name="error_topic_limit">Bu hesapta %1$s konu var; bu sunucunun izin verdiği en yüksek sayı bu. Yenisini eklemek için birini sil.</string>
-    <string name="error_device_limit">Bu telefon bildirim alamıyor: hesabında zaten bildirim alan %1$s telefon ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra whsp’yi burada yeniden aç.</string>
+    <string name="error_device_limit">Bu cihaz bildirim alamıyor: hesabında zaten bildirim alan %1$s telefon ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra whsp’yi burada yeniden aç.</string>
     <string name="error_daily_limit">Konuların bugünlük %1$s iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_daily_limit_any">Konuların bu sunucunun bir günde kabul ettiği tüm iletileri gönderdi. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_topic_taken">Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.</string>
@@ -321,7 +321,7 @@
     <string name="topic_gone">Bu konu başka bir cihazda silindi.</string>
     <string name="topic_none_open">Yayınlama anahtarını görmek için bir konu seç.</string>
     <string name="send_title">%1$s konusuna test gönder</string>
-    <string name="send_intro">whsp pub gibi bu telefonda mühürlenir. Sunucu önceliği görür, başlığı ya da iletiyi asla görmez.</string>
+    <string name="send_intro">whsp pub gibi bu cihazda mühürlenir. Sunucu önceliği görür, başlığı ya da iletiyi asla görmez.</string>
     <string name="send_title_label">Başlık (isteğe bağlı)</string>
     <string name="send_body_label">İleti</string>
     <string name="send_priority_label">Öncelik</string>
@@ -330,5 +330,5 @@
     <string name="send_sending">Gönderiliyor…</string>
     <string name="send_status_sending">Burada mühürlenip gönderiliyor…</string>
     <string name="send_sent">Gönderildi</string>
-    <string name="send_status_sent">Bu telefonda mühürlenip gönderildi. Gelen kutunda.</string>
+    <string name="send_status_sent">Bu cihazda mühürlenip gönderildi. Gelen kutunda.</string>
 </resources>

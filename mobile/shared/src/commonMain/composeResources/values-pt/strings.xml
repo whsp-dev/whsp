@@ -26,8 +26,8 @@
     <string name="message_opened_here">Aberta neste dispositivo. O servidor guarda apenas a cópia selada.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">adicionado em %1$s</string>
-    <string name="topic_added_muted">adicionado em %1$s · silenciado</string>
+    <string name="topic_added">desde %1$s</string>
+    <string name="topic_added_muted">desde %1$s · silenciado</string>
 
     <string name="email">E-mail</string>
     <string name="password">Senha</string>
@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Sua sessão terminou. Entre novamente.</string>
     <string name="error_vault_conflict">Seus tópicos estavam mudando em outro dispositivo. Tente novamente.</string>
     <string name="error_topic_limit">Esta conta tem %1$s tópicos, o máximo que este servidor permite. Exclua um para adicionar outro.</string>
-    <string name="error_device_limit">Este celular não recebe notificações: sua conta já tem %1$s celulares e navegadores recebendo notificações, o máximo que este servidor permite. Saia do whsp em um deles ou desative as notificações dele e abra o whsp aqui novamente.</string>
+    <string name="error_device_limit">Este dispositivo não recebe notificações: sua conta já tem %1$s celulares e navegadores recebendo notificações, o máximo que este servidor permite. Saia do whsp em um deles ou desative as notificações dele e abra o whsp aqui novamente.</string>
     <string name="error_daily_limit">Seus tópicos já enviaram suas %1$s mensagens de hoje, o máximo que este servidor aceita. Os envios voltam a funcionar quando o próximo dia começar (UTC).</string>
     <string name="error_daily_limit_any">Seus tópicos já enviaram todas as mensagens que este servidor aceita em um dia. Os envios voltam a funcionar quando o próximo dia começar (UTC).</string>
     <string name="error_topic_taken">Esse tópico pertence a outra conta. Tente adicioná-lo novamente.</string>
@@ -325,7 +325,7 @@
     <string name="topic_gone">Este tópico foi excluído em outro dispositivo.</string>
     <string name="topic_none_open">Escolha um tópico para ver a chave de publicação dele.</string>
     <string name="send_title">enviar um teste para %1$s</string>
-    <string name="send_intro">Selada neste celular, como o whsp pub faria. O servidor vê a prioridade, nunca o título nem a mensagem.</string>
+    <string name="send_intro">Selada neste dispositivo, como o whsp pub faria. O servidor vê a prioridade, nunca o título nem a mensagem.</string>
     <string name="send_title_label">Título (opcional)</string>
     <string name="send_body_label">Mensagem</string>
     <string name="send_priority_label">Prioridade</string>
@@ -334,5 +334,5 @@
     <string name="send_sending">Enviando…</string>
     <string name="send_status_sending">Selando aqui e depois enviando…</string>
     <string name="send_sent">Enviada</string>
-    <string name="send_status_sent">Selada neste celular e enviada. Ela está na sua caixa de entrada.</string>
+    <string name="send_status_sent">Selada neste dispositivo e enviada. Ela está na sua caixa de entrada.</string>
 </resources>

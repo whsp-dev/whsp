@@ -10,7 +10,7 @@
     <string name="password_hide">隐藏</string>
     <string name="password_show_action">显示密码</string>
     <string name="password_hide_action">隐藏密码</string>
-    <string name="theme">主题</string>
+    <string name="theme">外观</string>
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
@@ -99,7 +99,7 @@
     <string name="error_invalid_token">你的会话已结束。请重新登录。</string>
     <string name="error_vault_conflict">你的主题在另一台设备上持续发生变化。请重试。</string>
     <string name="error_topic_limit">此账户已有 %1$s 个主题，已达到此服务器的上限。删除一个后再添加新主题。</string>
-    <string name="error_device_limit">此手机无法接收通知：你的账户已有 %1$s 台手机或浏览器正在接收通知，已达到此服务器的上限。请在其中一台设备上退出 whsp 或关闭其通知，然后再在此处重新打开 whsp。</string>
+    <string name="error_device_limit">此设备无法接收通知：你的账户已有 %1$s 台手机或浏览器正在接收通知，已达到此服务器的上限。请在其中一台设备上退出 whsp 或关闭其通知，然后再在此处重新打开 whsp。</string>
     <string name="error_daily_limit">你的主题今日已发送 %1$s 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_daily_limit_any">你的主题今日已发送此服务器每日允许的全部消息。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>
@@ -317,7 +317,7 @@
     <string name="topic_gone">此主题已在另一台设备上删除。</string>
     <string name="topic_none_open">选择一个主题以查看其发送密钥。</string>
     <string name="send_title">向 %1$s 发送测试</string>
-    <string name="send_intro">在这部手机上封装，与 whsp pub 一样。服务器只能看到优先级，看不到标题和消息。</string>
+    <string name="send_intro">在这台设备上封装，与 whsp pub 一样。服务器只能看到优先级，看不到标题和消息。</string>
     <string name="send_title_label">标题（可选）</string>
     <string name="send_body_label">消息</string>
     <string name="send_priority_label">优先级</string>
@@ -326,5 +326,5 @@
     <string name="send_sending">正在发送…</string>
     <string name="send_status_sending">正在本地封装并发送…</string>
     <string name="send_sent">已发送</string>
-    <string name="send_status_sent">已在这部手机上封装并发送。消息已在你的收件箱中。</string>
+    <string name="send_status_sent">已在这台设备上封装并发送。消息已在你的收件箱中。</string>
 </resources>

@@ -26,8 +26,8 @@
     <string name="message_opened_here">Auf diesem Gerät geöffnet. Der Server hält nur die versiegelte Kopie.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">hinzugefügt am %1$s</string>
-    <string name="topic_added_muted">hinzugefügt am %1$s · stummgeschaltet</string>
+    <string name="topic_added">seit %1$s</string>
+    <string name="topic_added_muted">seit %1$s · stummgeschaltet</string>
 
     <string name="email">E-Mail</string>
     <string name="password">Passwort</string>
@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Deine Sitzung wurde beendet. Melde dich erneut an.</string>
     <string name="error_vault_conflict">Deine Topics wurden gleichzeitig auf einem anderen Gerät geändert. Versuche es erneut.</string>
     <string name="error_topic_limit">Dieses Konto hat %1$s Topics, das Maximum dieses Servers. Lösche eines, um ein weiteres hinzuzufügen.</string>
-    <string name="error_device_limit">Dieses Smartphone erhält keine Benachrichtigungen: Dein Konto hat bereits %1$s Smartphones und Browser für sie angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
+    <string name="error_device_limit">Dieses Gerät erhält keine Benachrichtigungen: Dein Konto hat bereits %1$s Smartphones und Browser für sie angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
     <string name="error_daily_limit">Deine Topics haben ihre %1$s Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_daily_limit_any">Deine Topics haben alle Nachrichten gesendet, die dieser Server an einem Tag annimmt. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_topic_taken">Dieses Topic gehört zu einem anderen Konto. Versuche noch einmal, es hinzuzufügen.</string>
@@ -321,7 +321,7 @@
     <string name="topic_gone">Dieses Topic wurde auf einem anderen Gerät gelöscht.</string>
     <string name="topic_none_open">Wähle ein Topic, um seinen Sendeschlüssel zu sehen.</string>
     <string name="send_title">Test an %1$s senden</string>
-    <string name="send_intro">Auf diesem Handy versiegelt, so wie whsp pub es tut. Der Server sieht die Priorität, nie den Titel oder die Nachricht.</string>
+    <string name="send_intro">Auf diesem Gerät versiegelt, so wie whsp pub es tut. Der Server sieht die Priorität, nie den Titel oder die Nachricht.</string>
     <string name="send_title_label">Titel (optional)</string>
     <string name="send_body_label">Nachricht</string>
     <string name="send_priority_label">Priorität</string>
@@ -330,5 +330,5 @@
     <string name="send_sending">Wird gesendet…</string>
     <string name="send_status_sending">Wird hier versiegelt und dann gesendet…</string>
     <string name="send_sent">Gesendet</string>
-    <string name="send_status_sent">Auf diesem Handy versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
+    <string name="send_status_sent">Auf diesem Gerät versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
 </resources>

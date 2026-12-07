@@ -9,5 +9,6 @@
 	"app-password-manager": "你的密码管理器可以在应用中填写并保存你的 whsp 密码。",
 	"web-sign-in-returns": "登录后会回到要求你登录的页面，而不总是回到收件箱。",
 	"app-foreground-notifications": "应用打开时，你也会收到新消息的通知，除非收件箱已经显示了这条消息。",
-	"app-priority-labels": "发送测试时，优先级名称不会再从词中间换行。"
+	"app-priority-labels": "发送测试时，优先级名称不会再从词中间换行。",
+	"wording-several-languages": "优化了多种语言的表述，例如主题的示例消息和浅色/深色设置的名称。"
 }

@@ -10,10 +10,10 @@
     <string name="password_hide">Скрыть</string>
     <string name="password_show_action">Показать пароль</string>
     <string name="password_hide_action">Скрыть пароль</string>
-    <string name="theme">Тема</string>
-    <string name="theme_system">Системная</string>
-    <string name="theme_light">Светлая</string>
-    <string name="theme_dark">Тёмная</string>
+    <string name="theme">Оформление</string>
+    <string name="theme_system">Системное</string>
+    <string name="theme_light">Светлое</string>
+    <string name="theme_dark">Тёмное</string>
 
     <string name="priority_min">минимальный</string>
     <string name="priority_low">низкий</string>
@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Ваш сеанс завершился. Войдите снова.</string>
     <string name="error_vault_conflict">Ваши темы одновременно изменились на другом устройстве. Попробуйте снова.</string>
     <string name="error_topic_limit">В этом аккаунте достигнут максимум тем (%1$s), который разрешает сервер. Удалите одну, чтобы добавить другую.</string>
-    <string name="error_device_limit">Этот телефон не получает уведомления: к вашему аккаунту уже подключено максимум телефонов и браузеров (%1$s), который разрешает сервер. Выйдите из whsp на одном из них или отключите там уведомления, затем снова откройте whsp здесь.</string>
+    <string name="error_device_limit">Это устройство не получает уведомления: к вашему аккаунту уже подключено максимум телефонов и браузеров (%1$s), который разрешает сервер. Выйдите из whsp на одном из них или отключите там уведомления, затем снова откройте whsp здесь.</string>
     <string name="error_daily_limit">Ваши темы уже отправили все сообщения за сегодня (лимит сервера: %1$s). Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_daily_limit_any">Ваши темы уже отправили все сообщения, которые сервер принимает за день. Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_topic_taken">Эта тема принадлежит другому аккаунту. Попробуйте добавить её снова.</string>
@@ -315,7 +315,7 @@
     <string name="topic_send_label">отправить</string>
     <string name="topic_send_note">из скрипта или тестово прямо отсюда</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
-    <string name="topic_example_message">Привет от %1$s</string>
+    <string name="topic_example_message">Привет из темы %1$s</string>
     <string name="topic_send_share">Поделиться строкой whsp pub для %1$s</string>
     <string name="topic_send_test">Отправить тестовое сообщение</string>
     <string name="topic_actions_label">управление</string>
@@ -329,7 +329,7 @@
     <string name="topic_gone">Эта тема удалена на другом устройстве.</string>
     <string name="topic_none_open">Выберите тему, чтобы увидеть её ключ публикации.</string>
     <string name="send_title">отправить тест в %1$s</string>
-    <string name="send_intro">Запечатывается на этом телефоне, как это сделал бы whsp pub. Сервер видит приоритет, но не заголовок и не сообщение.</string>
+    <string name="send_intro">Запечатывается на этом устройстве, как это сделал бы whsp pub. Сервер видит приоритет, но не заголовок и не сообщение.</string>
     <string name="send_title_label">Заголовок (необязательно)</string>
     <string name="send_body_label">Сообщение</string>
     <string name="send_priority_label">Приоритет</string>
@@ -338,5 +338,5 @@
     <string name="send_sending">Отправка…</string>
     <string name="send_status_sending">Запечатываем здесь, затем отправляем…</string>
     <string name="send_sent">Отправлено</string>
-    <string name="send_status_sent">Запечатано на этом телефоне и отправлено. Оно во входящих.</string>
+    <string name="send_status_sent">Запечатано на этом устройстве и отправлено. Оно во входящих.</string>
 </resources>

@@ -116,7 +116,7 @@
     <string name="error_invalid_token">Your session has ended. Sign in again.</string>
     <string name="error_vault_conflict">Your topics kept changing on another device. Try again.</string>
     <string name="error_topic_limit">This account has %1$s topics, the most this server allows. Delete one to add another.</string>
-    <string name="error_device_limit">This phone gets no notifications: your account already has %1$s phones and browsers getting them, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then open whsp here again.</string>
+    <string name="error_device_limit">This device gets no notifications: your account already has %1$s phones and browsers getting them, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then open whsp here again.</string>
     <string name="error_daily_limit">Your topics have sent their %1$s messages for today, the most this server takes. Sending works again when the next day starts (UTC).</string>
     <string name="error_daily_limit_any">Your topics have sent all the messages this server takes in a day. Sending works again when the next day starts (UTC).</string>
     <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
@@ -401,7 +401,7 @@ The nightly backup still finished.</string>
 
     <!-- Send a test (docs/MOBILE.md, A5): a sheet on the topic's screen, and the priority it goes at. -->
     <string name="send_title">send a test to %1$s</string>
-    <string name="send_intro">Sealed on this phone, as whsp pub would. The server sees the priority, never the title or the message.</string>
+    <string name="send_intro">Sealed on this device, as whsp pub would. The server sees the priority, never the title or the message.</string>
     <string name="send_title_label">Title (optional)</string>
     <string name="send_body_label">Message</string>
     <string name="send_priority_label">Priority</string>
@@ -410,7 +410,7 @@ The nightly backup still finished.</string>
     <string name="send_sending">Sending…</string>
     <string name="send_status_sending">Sealing it here, then sending…</string>
     <string name="send_sent">Sent</string>
-    <string name="send_status_sent">Sealed on this phone and sent. It’s in your inbox.</string>
+    <string name="send_status_sent">Sealed on this device and sent. It’s in your inbox.</string>
 
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>
