@@ -87,13 +87,13 @@ platform :ios do
     )
   end
 
-  desc "Replace the App Store listing's iPhone and iPad screenshots with the framed renders (mobile/store/framed/appstore): locale:en-GB by default"
+  desc "Replace the App Store listing's iPhone and iPad screenshots with the framed renders (mobile/store/framed/appstore): locale:en-US by default"
   lane :appstore_screenshots do |options|
     key = app_store_connect_key
     # deliver reads <locale>/*.png, tells iPhone from iPad by each image's size and keeps filename order within a device: one
     # folder made for this run, each render named after its device so 01 of one doesn't replace 01 of the other.
     Dir.mktmpdir("whsp-appstore") do |folder|
-      target = File.join(folder, options.fetch(:locale, "en-GB"))
+      target = File.join(folder, options.fetch(:locale, "en-US"))
       FileUtils.mkdir_p(target)
       %w[phone tablet].each do |device|
         shots = Dir[File.join(IOS_FRAMED, device, "*.png")].sort

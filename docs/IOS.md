@@ -141,7 +141,7 @@ changes and merges stay readable.
   `ASC_KEY_FILEPATH`). The team already has one such key for its other apps, and it is reused as it is: the `.p8` file stays
   where the owner keeps it, outside this repository, and nothing here copies it. The key is for the build number and the
   upload; signing is Xcode's own. `bundle exec fastlane ios appstore_screenshots` replaces the listing's screenshots with
-  the framed renders in `mobile/store/framed/appstore` (`phone` and `tablet`; `locale:en-GB` unless another is given), for the version
+  the framed renders in `mobile/store/framed/appstore` (`phone` and `tablet`; `locale:en-US`, the listing's primary language, unless another is given), for the version
   in `gradle.properties`, and touches nothing else: the texts, the build and review stay in App Store Connect. No lane has
   run against Apple yet.
 
