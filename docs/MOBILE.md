@@ -241,8 +241,13 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   (auto-init is off), by Firebase installation id (registration tokens are deprecated), and `data/PushRegistrar.kt` registers the device (S2) after signing in, on each new installation id, when the vault's
   muted topics change and on starting at most once a day, with the phone's model as its name; signing out unregisters from FCM (the
   server drops the device with the session). A wake-up (`WhspMessagingService`, `data/PushWake.kt`) runs S1 with the session the
-  keystore holds, opens what's new and posts a notification for each new unread message of an unmuted topic, unless the app is
-  showing; a topic made elsewhere fetches the vault first. One channel per priority, shared by the platforms
+  keystore holds, opens what's new and posts a notification for each new unread message of an unmuted topic; a topic made
+  elsewhere fetches the vault first. In the foreground the same goes for what the socket or a push's sync adds (one code path, so
+  a message posts once), except a message the reader sees arrive: one an inbox list on screen shows, by its filters (topic, high
+  only) and search (the inbox itself on a phone, or the list pane on a tablet, a message open beside it or not; not Settings or a
+  message alone; `data/InboxVisibility.kt`). Locked, the app has no keys, so nothing is posted
+  even in the foreground: a known gap, as Android has no extension to show a push without the app. One channel per priority,
+  shared by the platforms
   (`data/MessageChannel.kt`, named in the strings); Android maps each to a system channel (max and high may pop up, default sounds,
   low is silent, min sits folded); reading or deleting a message takes its notification down, and a
   tap opens it. The permission is asked for on the inbox the first time it opens after sign-in (Android 13 and later; iOS too),

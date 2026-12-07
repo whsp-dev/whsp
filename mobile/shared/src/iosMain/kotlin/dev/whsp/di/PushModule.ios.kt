@@ -21,8 +21,9 @@ fun pushModule(apnsEnvironment: String?): Module = module {
     single { ApnsPushService(get(), apnsEnvironment) }
     single<PushService> { get<ApnsPushService>() }
     single<Notifier> { IosNotifier(get<ServerClock>()::now) }
-    single { NotificationTaps(get(), get(), get(), get()) }
+    single { NotificationTaps(get(), get(), get(), get(), get()) }
     single(createdAtStart = true) { PushRegistrar(get(), get(), get(), get(), get(), wakeUps = get()) }
-    // No push wakes the app on iOS, so nothing calls wake(): this takes notifications down as their messages are read or go.
-    single(createdAtStart = true) { PushWake(get(), get(), get(), get()) }
+    // No push wakes the app on iOS, so nothing calls wake(), and the extension shows every push, so nothing live is posted either:
+    // this takes notifications down as their messages are read or go.
+    single(createdAtStart = true) { PushWake(get(), get(), get(), get(), get(), notifiesLive = false) }
 }

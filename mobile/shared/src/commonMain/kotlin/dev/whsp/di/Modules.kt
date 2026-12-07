@@ -11,6 +11,7 @@ import dev.whsp.data.AppSettings
 import dev.whsp.data.ClientFeed
 import dev.whsp.data.InboxSource
 import dev.whsp.data.InboxSync
+import dev.whsp.data.InboxVisibility
 import dev.whsp.data.LicenceSource
 import dev.whsp.data.Licences
 import dev.whsp.data.MessageCache
@@ -66,6 +67,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
     single { WakeUps() }
+    single { InboxVisibility() }
     // viewModelOf asks the graph for every constructor parameter, defaults too: a ViewModel that has one is built by hand.
     viewModel { SignInViewModel(get()) }
     viewModel { SignUpViewModel(get(), get()) }

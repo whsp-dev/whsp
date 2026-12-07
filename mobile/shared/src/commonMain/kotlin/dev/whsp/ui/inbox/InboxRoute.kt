@@ -7,13 +7,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.whsp.data.AppSettings
+import dev.whsp.data.InboxShown
+import dev.whsp.data.InboxVisibility
+import dev.whsp.data.searchTerms
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
-/** The inbox with its [InboxViewModel]; [onTopics] opens Topics, its Add sheet up when asked. [selected] is the message open beside it on a wide window, if any. */
+/**
+ * The inbox with its [InboxViewModel]; [onTopics] opens Topics, its Add sheet up when asked. [selected] is the message open beside
+ * it on a wide window, if any. While it's on screen it tells [visibility] what it shows (its filters and search), so those
+ * messages arrive here rather than as notifications.
+ */
 @Composable
 fun InboxRoute(
     onSettings: () -> Unit,
@@ -23,8 +31,15 @@ fun InboxRoute(
     selected: String? = null,
     viewModel: InboxViewModel = koinViewModel(),
     settings: AppSettings = koinInject(),
+    visibility: InboxVisibility = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val owner = remember { Any() }
+    val shown = InboxShown(uiState.filter.cache, searchTerms(uiState.query))
+    LifecycleStartEffect(visibility, shown) {
+        visibility.show(owner, shown)
+        onStopOrDispose { visibility.hide(owner) }
+    }
     val search = rememberTextFieldState(uiState.query)
     LaunchedEffect(search) { snapshotFlow { search.text.toString() }.collect(viewModel::onQuery) }
     val now = remember { Clock.System.now().toEpochMilliseconds() }

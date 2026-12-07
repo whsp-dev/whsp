@@ -26,7 +26,7 @@ val pushModule: Module = module {
         AndroidNotifier(androidContext(), R.drawable.ic_notification, get<ServerClock>()::now) { id -> openMessage(androidContext(), id) }
     } bind Notifier::class
     single(createdAtStart = true) { PushRegistrar(get(), get(), get(), get(), get(), wakeUps = get()) }
-    single(createdAtStart = true) { PushWake(get(), get(), get(), get()) }
+    single(createdAtStart = true) { PushWake(get(), get(), get(), get(), get(), notifiesLive = true) }
 }
 
 /** The app, opening message [id]: a notification's tap. */

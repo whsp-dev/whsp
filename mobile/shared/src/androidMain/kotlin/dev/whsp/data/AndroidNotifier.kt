@@ -48,6 +48,8 @@ class AndroidNotifier(private val context: Context, private val smallIcon: Int, 
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setContentIntent(tap)
             .setAutoCancel(true)
+            // Posted again (a push and the socket both bringing it), it replaces the one shown without sounding twice.
+            .setOnlyAlertOnce(true)
             .apply { if (left != null) setTimeoutAfter(left) }
             .build()
         // Checked in allowed(); lint can't follow it there.

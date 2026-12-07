@@ -63,7 +63,7 @@ Push has its own Koin module, `pushModule` in `iosMain` (Android's is in `androi
 | :--- | :--- | :--- |
 | `PushService` | `ApnsPushService` | `register()` asks UIKit for the device token and waits for the app delegate (Swift, `WhspApplication.swift`) to hand it over through `pushTokenReceived`; a token that arrives later goes to `PushRegistrar.addressSeen`. Also gives the registration its `push_keys` (`PushKeyStore`) and `apns_environment` |
 | `Notifier` | `IosNotifier` | For what `PushWake` finds by syncing: a local notification per message, unless one with that message id already shows (the extension's); `cancel` takes down by the message id in `userInfo` |
-| a notification's tap | `NotificationDelegate` and `NotificationTaps` | The `UNUserNotificationCenterDelegate`, set in `startWhsp` so a tap that starts the app is caught: it syncs, then opens the message through `OpenRequests`. In the foreground nothing is presented (`willPresent` gives no options), as on Android: the inbox is already live |
+| a notification's tap | `NotificationDelegate` and `NotificationTaps` | The `UNUserNotificationCenterDelegate`, set in `startWhsp` so a tap that starts the app is caught: it syncs, then opens the message through `OpenRequests`. In the foreground a push is presented as in the background (`willPresent` gives banner, list and sound), unless an inbox list on screen shows the message by its filters and search (`seenArriving`: the message opened from the cache, or after a sync), as on Android; locked, it's presented. The app itself never posts what the socket brings: the extension has shown it |
 
 About lists the iOS app's own libraries (103 today), which differ from Android's: no Firebase or AndroidX-only artefacts, Ktor's
 Darwin engine instead of OkHttp. Android's list is unchanged (its app module's plugin, into `res/raw`). Some names appear twice
@@ -189,7 +189,8 @@ items and pushes encrypted for its registered keys: a push with its message gave
 the ids in `userInfo`, and the server's level and sound unchanged; a push without one fetched the newest from the server and
 showed the same; with the server stopped, an unknown topic, a body that isn't a payload or a blob that isn't encrypted, the
 placeholder came back untouched. A notification carrying the ids, tapped with the app stopped, started it and opened the
-message; the same push with the app in front showed nothing. The recipe, for the parts a simulator can do:
+message; the same push with the app in front showed nothing (since changed: it's presented unless the inbox list on
+screen shows it, not yet checked on a simulator or a phone). The recipe, for the parts a simulator can do:
 
 ```sh
 WHSP_DEBUG_SERVER=http://localhost:8097 WHSP_SIMULATOR=<udid> scripts/ios.sh run    # sign in, allow notifications
@@ -686,7 +687,8 @@ on an iPhone 17 Pro with a signed Debug build (automatic signing, the team's pro
 sandbox: the phone registered with its push keys from the shared Keychain, pushes at priorities 1, 3 and 5 each showed their
 title and text with the app in the background, with the phone locked and with the app force-quit; a notification the
 extension made, tapped with the app force-quit, started it and opened its message; and with the app in front the messages
-arrived with no notification. Not checked yet: the push arriving after a restart and before the first unlock; the fetch fallback on a
+arrived with no notification (the rule then; now only while the inbox list on screen shows them, not checked on the phone yet).
+Not checked yet: the push arriving after a restart and before the first unlock; the fetch fallback on a
 poor connection inside the time limit; the extension's memory with `client` and a vault fetch; a `production` token reaching
 the production APNs host; and the levels and
 sounds per priority, once Time Sensitive is on the App ID and in `Whsp.entitlements`.
