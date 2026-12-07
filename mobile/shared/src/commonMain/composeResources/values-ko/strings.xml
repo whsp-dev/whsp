@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">버튼</string>
     <string name="catalogue_fields">입력 필드</string>
     <string name="catalogue_text_area">여러 줄 입력 필드</string>
+    <string name="catalogue_field_with_button">버튼이 붙은 입력란</string>
     <string name="catalogue_tags">태그</string>
     <string name="catalogue_card">카드</string>
     <string name="catalogue_message_detail">메시지 페이지</string>

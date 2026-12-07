@@ -145,6 +145,7 @@
     <string name="catalogue_buttons">Buttons</string>
     <string name="catalogue_fields">Fields</string>
     <string name="catalogue_text_area">Text area</string>
+    <string name="catalogue_field_with_button">Field with its button</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Card</string>
     <string name="catalogue_message_detail">Message page</string>

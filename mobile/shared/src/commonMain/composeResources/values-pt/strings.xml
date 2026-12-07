@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Botões</string>
     <string name="catalogue_fields">Campos</string>
     <string name="catalogue_text_area">Área de texto</string>
+    <string name="catalogue_field_with_button">Campo com seu botão</string>
     <string name="catalogue_tags">Etiquetas</string>
     <string name="catalogue_card">Cartão</string>
     <string name="catalogue_message_detail">Página da mensagem</string>

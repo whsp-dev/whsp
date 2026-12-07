@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Кнопки</string>
     <string name="catalogue_fields">Поля</string>
     <string name="catalogue_text_area">Багаторядкове поле</string>
+    <string name="catalogue_field_with_button">Поле з кнопкою</string>
     <string name="catalogue_tags">Теги</string>
     <string name="catalogue_card">Картка</string>
     <string name="catalogue_message_detail">Сторінка повідомлення</string>

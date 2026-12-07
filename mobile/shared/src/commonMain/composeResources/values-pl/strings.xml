@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Przyciski</string>
     <string name="catalogue_fields">Pola</string>
     <string name="catalogue_text_area">Pole wielowierszowe</string>
+    <string name="catalogue_field_with_button">Pole z przyciskiem</string>
     <string name="catalogue_tags">Tagi</string>
     <string name="catalogue_card">Karta</string>
     <string name="catalogue_message_detail">Strona wiadomości</string>

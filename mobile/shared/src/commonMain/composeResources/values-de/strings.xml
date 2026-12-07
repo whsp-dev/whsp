@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Schaltflächen</string>
     <string name="catalogue_fields">Eingabefelder</string>
     <string name="catalogue_text_area">Mehrzeiliges Feld</string>
+    <string name="catalogue_field_with_button">Feld mit Schaltfläche</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Karte</string>
     <string name="catalogue_message_detail">Nachrichtenseite</string>

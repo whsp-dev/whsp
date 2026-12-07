@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Düğmeler</string>
     <string name="catalogue_fields">Alanlar</string>
     <string name="catalogue_text_area">Metin alanı</string>
+    <string name="catalogue_field_with_button">Düğmeli alan</string>
     <string name="catalogue_tags">Etiketler</string>
     <string name="catalogue_card">Kart</string>
     <string name="catalogue_message_detail">İleti sayfası</string>

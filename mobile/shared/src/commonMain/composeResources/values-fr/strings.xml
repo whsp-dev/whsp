@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Boutons</string>
     <string name="catalogue_fields">Champs</string>
     <string name="catalogue_text_area">Zone de texte</string>
+    <string name="catalogue_field_with_button">Champ avec son bouton</string>
     <string name="catalogue_tags">Étiquettes</string>
     <string name="catalogue_card">Carte</string>
     <string name="catalogue_message_detail">Page de message</string>

@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Knoppen</string>
     <string name="catalogue_fields">Velden</string>
     <string name="catalogue_text_area">Tekstvak</string>
+    <string name="catalogue_field_with_button">Veld met knop</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Kaart</string>
     <string name="catalogue_message_detail">Berichtpagina</string>

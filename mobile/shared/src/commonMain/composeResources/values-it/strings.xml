@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">Pulsanti</string>
     <string name="catalogue_fields">Campi</string>
     <string name="catalogue_text_area">Area di testo</string>
+    <string name="catalogue_field_with_button">Campo con il suo pulsante</string>
     <string name="catalogue_tags">Etichette</string>
     <string name="catalogue_card">Scheda</string>
     <string name="catalogue_message_detail">Pagina del messaggio</string>

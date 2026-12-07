@@ -126,6 +126,7 @@
     <string name="catalogue_buttons">ボタン</string>
     <string name="catalogue_fields">入力欄</string>
     <string name="catalogue_text_area">複数行の入力欄</string>
+    <string name="catalogue_field_with_button">ボタン付きの入力欄</string>
     <string name="catalogue_tags">タグ</string>
     <string name="catalogue_card">カード</string>
     <string name="catalogue_message_detail">メッセージページ</string>
