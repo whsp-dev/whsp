@@ -146,6 +146,15 @@ object Lucide {
         )
     }
 
+    val Info: ImageVector by lazy {
+        icon(
+            "info",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M12 16v-4",
+            "M12 8h.01",
+        )
+    }
+
     val LoaderCircle: ImageVector by lazy {
         icon(
             "loader-circle",

@@ -1,7 +1,7 @@
 package dev.whsp.ui.components.feedback
 
 /**
- * How bad it is: [Danger] for a refusal (`FormAlert.svelte`), [Warning] for something to fix elsewhere (the inbox's notices), and
- * [Success] for something done that happens out of sight (a test sent).
+ * An alert's tone (`Notice.svelte`'s `tone`; design/LANGUAGE.md, Alerts): [Danger] for a refusal, [Warning] for something to
+ * watch or fix elsewhere, [Accent] for something that went well out of sight (a test sent) or is worth turning on.
  */
-enum class AlertTone { Danger, Warning, Success }
+enum class AlertTone { Danger, Warning, Accent }

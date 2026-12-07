@@ -73,7 +73,7 @@ internal fun SendTestForm(
     val spacing = WhspTheme.spacing
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.four)) {
         Text(stringResource(Res.string.send_intro), style = WhspTheme.type.prose, color = WhspTheme.colors.fgMuted)
-        if (sent) FormAlert(stringResource(Res.string.send_sent_alert), tone = AlertTone.Success)
+        if (sent) FormAlert(stringResource(Res.string.send_sent_alert), tone = AlertTone.Accent)
         FormAlert(error)
         TextField(
             title,

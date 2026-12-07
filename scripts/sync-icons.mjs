@@ -30,6 +30,7 @@ const icons = [
 	'eye-off',
 	'history',
 	'inbox',
+	'info',
 	'loader-circle',
 	'lock',
 	'monitor',

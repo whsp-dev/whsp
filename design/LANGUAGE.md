@@ -207,6 +207,21 @@ Line height is CSS's: half the leading above the line and half below, never trim
 - **The app** keeps the same rules: `Button(busy = true)` for the in-button spinner, `Busy` beside the button, and 700 ms
   (`mobile/shared/src/commonMain/kotlin/dev/whsp/ui/common/Busy.kt`: the ViewModel wraps the awaited work in `atLeast { ... }`).
 
+**Alerts, the rules.** One alert, drawn alike on both clients (`Notice.svelte`, and `FormAlert.svelte` under a form; the app's
+`FormAlert` with `AlertTone`):
+
+| Part | Value |
+|---|---|
+| Frame | A 1 px hairline of the tone at 60 %, a fill of it at 10 %; square, like every frame here |
+| Inside | 12 either side, 8 above and below (`px-3 py-2`); the icon 8 from the text (`gap-2`) |
+| Text | Inter `text-sm` (14/20) in `fgPrimary`: a sentence, never a label |
+| Icon | 16, the 1.5 px stroke, in the tone, nudged 2 down to sit on the first line. By tone: a circled `!` for danger and warning, a check for accent. A caller may name what it's about instead: info for a fact (a vault saved by a newer whsp), a bell or an eye for the notification offers |
+| Tones | **Danger**: a refusal, the form's own (`role="alert"`, read out at once). **Warning**: something to watch or fix elsewhere. **Accent** (phosphor): something that went well out of sight, or is worth turning on (read out politely) |
+| Dashed | A passing state (the connection coming back): a dashed line of the tone, no fill, no icon, the text in `fgMuted`. The web's inbox only: the app shows its connection in the status line |
+| Action | A button at the end of the line, wrapping under the sentence when there's no room (Retry now, Turn on). The web's inbox only, so far |
+
+A form's refusal sits under the form, after its button, with the field's border in danger: never a toast, never inside the field.
+
 ## Motion
 
 Nothing moves unless it means something, and nothing moves at all for a reader who asked for less (the web's `motion-safe`, the
@@ -276,8 +291,8 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5). Selected (its topic open beside the list): the elevated surface in a strong frame, as the message row's |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
-| Notice | `app/Notice.svelte` (`tone` danger or warning, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` | The inbox's banners: a refused connection, reconnecting, a topic gone |
-| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | `AlertTone.Success` (a check in phosphor, read out politely) says something done out of sight went: a test sent |
+| Notice | `app/Notice.svelte` (`tone` danger, warning or accent, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` and an `icon` | The inbox's banners: a refused connection, reconnecting, a topic gone. Alerts, the rules (States) |
+| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | `AlertTone.Accent` (a check in phosphor, read out politely) says something done out of sight went: a test sent |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
 | Footnote | `app/Footnote.svelte` | `text/Footnote.kt` | A glyph and a note over a dashed rule, closing a page or a list (Quiet text): what stays sealed (a lock: a message's page, Topics), the end of the inbox's history (history). The web's vault line under its topics is a status, not a footnote |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |

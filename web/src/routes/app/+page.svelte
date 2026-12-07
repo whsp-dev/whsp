@@ -297,7 +297,7 @@
 		{/if}
 
 		{#if offerPush}
-			<Notice tone="info" icon={Bell} data-testid="push-offer" aria-busy={pushBusy}>
+			<Notice tone="accent" icon={Bell} data-testid="push-offer" aria-busy={pushBusy}>
 				{m.inbox_push_prompt()}
 				{#snippet action()}
 					<div class="flex flex-wrap items-center gap-2">
@@ -311,7 +311,7 @@
 			</Notice>
 		{/if}
 		{#if offerContent}
-			<Notice tone="info" icon={Eye} data-testid="push-content-offer" aria-busy={pushBusy}>
+			<Notice tone="accent" icon={Eye} data-testid="push-content-offer" aria-busy={pushBusy}>
 				{m.inbox_push_content_prompt()}
 				{#snippet action()}
 					<div class="flex flex-wrap items-center gap-2">

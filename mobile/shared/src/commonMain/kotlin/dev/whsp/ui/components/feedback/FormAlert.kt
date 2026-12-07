@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -27,25 +28,26 @@ private val IconSize = 16.dp
 private val IconNudge = 2.dp
 
 /**
- * A refusal under a form, read out as soon as it appears (`FormAlert.svelte`): a circled `!` and the sentence, in Inter, on a
- * tint of danger behind a 60 % danger hairline. [tone] Success has a check in phosphor instead, read out politely. Nothing shows
- * while [message] is null.
+ * An alert (`Notice.svelte`, and `FormAlert.svelte` under a form; design/LANGUAGE.md, Alerts): the sentence in Inter beside its
+ * icon, on a 10 % tint of the [tone] inside a 60 % hairline of it. The icon is a circled `!`, a check for [AlertTone.Accent],
+ * unless [icon] names what it's about. Danger and warning are read out at once, accent politely. Nothing shows while [message]
+ * is null.
  */
 @Composable
-fun FormAlert(message: String?, modifier: Modifier = Modifier, tone: AlertTone = AlertTone.Danger) {
+fun FormAlert(message: String?, modifier: Modifier = Modifier, tone: AlertTone = AlertTone.Danger, icon: ImageVector? = null) {
     if (message == null) return
     val colors = WhspTheme.colors
     val accent =
         when (tone) {
             AlertTone.Danger -> colors.danger
             AlertTone.Warning -> colors.warning
-            AlertTone.Success -> colors.accent
+            AlertTone.Accent -> colors.accent
         }
     Row(
         modifier =
         modifier
             .fillMaxWidth()
-            .semantics { liveRegion = if (tone == AlertTone.Success) LiveRegionMode.Polite else LiveRegionMode.Assertive }
+            .semantics { liveRegion = if (tone == AlertTone.Accent) LiveRegionMode.Polite else LiveRegionMode.Assertive }
             .frame(accent.copy(alpha = EDGE))
             .background(accent.copy(alpha = FILL))
             .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two),
@@ -53,13 +55,7 @@ fun FormAlert(message: String?, modifier: Modifier = Modifier, tone: AlertTone =
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
-            if (tone ==
-                AlertTone.Success
-            ) {
-                Lucide.Check
-            } else {
-                Lucide.CircleAlert
-            },
+            icon ?: if (tone == AlertTone.Accent) Lucide.Check else Lucide.CircleAlert,
             contentDescription = null,
             tint = accent,
             modifier = Modifier.padding(top = IconNudge).size(IconSize),

@@ -19,7 +19,7 @@ internal fun Alerts() {
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
         FormAlert(stringResource(Res.string.sample_alert_danger))
         FormAlert(stringResource(Res.string.sample_alert_warning), tone = AlertTone.Warning)
-        FormAlert(stringResource(Res.string.sample_alert_success), tone = AlertTone.Success)
+        FormAlert(stringResource(Res.string.sample_alert_success), tone = AlertTone.Accent)
         Busy(stringResource(Res.string.sample_busy))
     }
 }

@@ -94,7 +94,7 @@ fun TopicScreen(
             meta = stringResource(if (uiState.muted) Res.string.topic_added_muted else Res.string.topic_added, added),
         )
         FormAlert(uiState.error?.text())
-        if (!uiState.editable) FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning)
+        if (!uiState.editable) FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning, icon = Lucide.Info)
         Card(stringResource(Res.string.topic_publish_key_label), meta = stringResource(Res.string.topic_publish_key_note)) {
             KeyField(
                 uiState.publicKey,

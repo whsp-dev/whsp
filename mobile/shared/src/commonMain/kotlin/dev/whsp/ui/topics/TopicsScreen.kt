@@ -64,7 +64,7 @@ fun TopicsScreen(
         if (uiState.editable) {
             Button(stringResource(Res.string.topics_add), onClick = onAdd, modifier = Modifier.fillMaxWidth(), icon = Lucide.Plus)
         } else {
-            FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning)
+            FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning, icon = Lucide.Info)
         }
         if (uiState.topics.isEmpty()) {
             EmptyState(stringResource(Res.string.topics_empty_title), text = stringResource(Res.string.topics_empty_body))
