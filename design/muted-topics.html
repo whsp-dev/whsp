@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: muted topics stay readable</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Colours from design/tokens.json (as web/src/lib/styles/tokens.css has them). */
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-quiet: #74887a; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+  --prio-1: #5c7062; --prio-2: #8ca192; --prio-3: #22d045; --prio-4: #f59e0b; --prio-5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-quiet: #516557; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+  --prio-1: #637869; --prio-2: #3f5245; --prio-3: #0b5e26; --prio-4: #b45309; --prio-5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro, .notes { max-width: 1200px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.intro { margin-bottom: 8px; }
+.intro b, .notes b { font-family: var(--mono); }
+.notes li { margin: 4px 0 4px 20px; }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 36px 0 12px; }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; max-width: 420px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.new { outline: 2px dotted #ff5fd2; outline-offset: 3px; }
+
+/* ================= Web: the app's layout, MessageCard, FilterSelect, Notice, EmptyState, TopicCard ================= */
+.web { background: var(--bg-canvas); color: var(--fg-primary); position: relative; overflow: hidden; }
+.web.desk { width: 960px; }
+.web.phone { width: 375px; }
+.w-head { border-bottom: 1px solid var(--border); }
+.w-head .in { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; }
+.web.phone .w-head .in { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
+.w-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.w-logo svg { color: var(--accent); width: 22px; height: 18px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.w-nav { display: flex; margin-left: 24px; margin-right: auto; }
+.web.phone .w-nav { order: 9; width: 100%; margin: 0; border-top: 1px dashed var(--border); padding-top: 6px; gap: 4px; }
+.w-nav a { padding: 4px 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); border-bottom: 2px solid transparent; }
+.web.phone .w-nav a { padding: 4px 6px; }
+.w-nav a.on { color: var(--fg-primary); border-bottom-color: var(--accent); }
+.w-right { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.web.phone .w-right { margin-left: auto; gap: 8px; }
+.w-btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); font-size: 14px; font-weight: 500; letter-spacing: .025em; text-transform: none; white-space: nowrap; flex: none; }
+.w-btn.icon { width: 32px; padding: 0; justify-content: center; }
+.w-theme { display: flex; border: 1px solid var(--border); }
+.w-theme span { width: 28px; height: 28px; display: grid; place-items: center; color: var(--fg-muted); }
+.w-theme span.on { background: var(--bg-elevated); color: var(--fg-primary); }
+.w-theme svg { width: 14px; height: 14px; }
+.w-main { padding: 56px 16px 32px; display: grid; gap: 32px; max-width: 1024px; margin: 0 auto; }
+.web.phone .w-main { padding-top: 40px; }
+.w-h1 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+.web.phone .w-h1 { font-size: 24px; line-height: 32px; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.w-lead { max-width: 65ch; font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); margin-top: 12px; }
+.w-sec { display: grid; gap: 16px; }
+.w-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.w-bar .l { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 4px; font-size: 12px; color: var(--fg-muted); }
+.w-bar .r { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 8px; }
+.ovl { letter-spacing: .1em; text-transform: uppercase; }
+.ovl b { color: var(--accent); font-weight: 400; margin-left: 4px; }
+.live { display: flex; align-items: center; gap: 8px; }
+.live i { width: 8px; height: 8px; background: var(--accent); }
+.plink { display: flex; align-items: center; gap: 6px; }
+.plink svg { width: 14px; height: 14px; }
+.fsel { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-muted); position: relative; }
+.fsel .lbl { font-family: var(--mono); font-size: 14px; color: var(--fg-primary); }
+.fsel .box { height: 32px; min-width: 120px; max-width: 192px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--bg-subtle); padding: 0 32px 0 8px; font-size: 12px; color: var(--fg-primary); position: relative; white-space: nowrap; overflow: hidden; }
+.fsel .box.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fsel .box > svg:last-child { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--fg-muted); }
+/* The browser's own list when the select is open: drawn plainly here, as each engine draws its own. */
+.pick { position: absolute; top: 36px; right: 0; z-index: 2; min-width: 192px; background: var(--bg-elevated); border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(0,0,0,.35); padding: 4px 0; font-size: 12px; color: var(--fg-primary); }
+.pick div { padding: 5px 12px; white-space: nowrap; }
+.pick .sel { background: var(--accent-muted); }
+.pick .grp { color: var(--fg-muted); font-weight: 700; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 4px; }
+.pick .in { padding-left: 24px; color: var(--fg-muted); }
+.w-field { display: grid; gap: 6px; }
+.w-field .lbl { font-size: 14px; }
+.w-input { height: 36px; border: 1px solid var(--border-strong); background: var(--bg-subtle); display: flex; align-items: center; padding-left: 12px; color: var(--fg-muted); }
+.w-hint { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.w-hint code { font-family: var(--mono); }
+.w-list { display: grid; gap: 12px; }
+.mcard { border: 1px solid var(--border); border-left: 2px solid var(--border-strong); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 12px; }
+.mcard.p4 { border-left-color: var(--prio-4); }
+.mcard.p2 { border-left-color: var(--prio-2); }
+.mcard header { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: 12px; color: var(--fg-muted); }
+.mcard .tp { border: 1px solid var(--border); padding: 2px 6px; color: var(--fg-primary); }
+.mcard .pr { display: flex; align-items: center; gap: 4px; }
+.mcard .pr svg { width: 14px; height: 14px; color: var(--fg-subtle); }
+.mcard.p4 .pr svg { color: var(--prio-5); }
+.mcard time { margin-left: auto; }
+.mcard .bd { display: grid; gap: 4px; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.mcard h3 { font-size: 14px; font-weight: 600; }
+.mcard p { color: var(--fg-muted); }
+.mcard .tags { display: flex; gap: 6px; }
+.mcard .tags span { border: 1px solid var(--border); background: var(--bg-elevated); padding: 2px 6px; font-size: 12px; color: var(--fg-muted); }
+.w-empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; }
+.w-empty .t { font-size: 14px; font-weight: 600; }
+.w-empty p { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.w-empty a, .link { color: var(--fg-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.w-load { font-size: 12px; color: var(--fg-muted); display: flex; gap: 8px; align-items: center; }
+
+/* The muted note: Notice's frame and spacing, dashed in the strong hairline with no fill (the muted look), a bell-off in
+   fg-muted, the sentence in fg-muted, Unmute at the end of the line. One component on both clients (see muted-topics.md). */
+.mnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px dashed var(--border-strong); padding: 8px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.mnote p { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 240px; min-width: 0; }
+.mnote p svg { margin-top: 2px; color: var(--fg-muted); }
+.mnote .w-btn, .mnote .a-btn { font-family: var(--mono); }
+
+/* TopicCard's header, as it ships, and the title tooltip the browser draws on hover. */
+.tcard { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); width: 560px; }
+.tcard.muted { border-style: dashed; border-top-style: dashed; }
+.tcard header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px dashed var(--border); }
+.tcard .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tbadge { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-muted); color: var(--accent); flex: none; }
+.tcard.muted .tbadge { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--fg-muted); }
+.tcard h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.tcard.muted h2 { color: var(--fg-muted); }
+.tcard .added { font-size: 12px; color: var(--fg-muted); }
+.tcard .acts { display: flex; gap: 4px; }
+.tcard .ib { width: 36px; height: 36px; display: grid; place-items: center; color: var(--fg-primary); }
+.tcard .ib.hover { background: color-mix(in srgb, var(--bg-subtle) 50%, transparent); outline: 1px solid var(--border); }
+.tcard .rest { padding: 12px 16px; font-size: 12px; color: var(--fg-subtle); letter-spacing: .1em; text-transform: uppercase; }
+.tip { position: absolute; background: #fffbe6; color: #111; font-family: system-ui, sans-serif; font-size: 12px; line-height: 16px; padding: 4px 6px; border: 1px solid #777; box-shadow: 1px 1px 3px rgba(0,0,0,.3); max-width: 420px; }
+.tcwrap { position: relative; padding-bottom: 56px; color: var(--fg-primary); }
+
+/* ================= App: a 360 x 800 dp phone (as design/mobile/a5-topics.html) ================= */
+.phone-a { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+.phone-a.short { height: 640px; }
+.screen { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.screen.wide { gap: 24px; }
+.topbar { display: flex; align-items: center; height: 32px; }
+.topbar .grow { flex: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); margin: -4px -10px; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.backbar { display: flex; align-items: center; height: 32px; margin: 0 -10px; }
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.sub { font-size: 12px; line-height: 16px; color: var(--fg-muted); margin-top: 4px; }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.a-btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); white-space: nowrap; }
+.a-btn.ghost { border-color: transparent; background: none; padding: 0 10px; }
+.a-btn.primary { height: 36px; background: var(--accent); color: var(--accent-fg); border-color: transparent; width: 100%; }
+.field { display: grid; gap: 8px; }
+.field .label { font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.box { min-height: 36px; border: 1px solid var(--border-strong); background: var(--bg-elevated); display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--fg-muted); }
+.help { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.chips { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; margin-right: -16px; }
+.chips.end { justify-content: flex-end; margin: 0 -16px; padding-right: 16px; }
+.chips .label { color: var(--fg-muted); font-size: 14px; }
+.chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 12px; color: var(--fg-muted); flex: none; }
+.chip.on { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg-primary); }
+.chip.muted { border-style: dashed; border-color: var(--border-strong); }
+.chip svg { width: 13px; height: 13px; }
+.count { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.count b { color: var(--accent); font-weight: 400; margin-left: 8px; }
+.count .live { text-transform: none; letter-spacing: 0; }
+.mrows { display: grid; gap: 8px; }
+.mrow { border: 1px solid var(--border); border-left: 2px solid var(--rule, var(--border-strong)); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 8px; }
+.mrow .top { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
+.mrow .dot { width: 6px; height: 6px; background: var(--accent); }
+.mrow .time { margin-left: auto; color: var(--fg-muted); }
+.mrow .title { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mrow .text { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { border: 1px solid var(--border); padding: 1px 6px; font-size: 12px; line-height: 16px; }
+.prio { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 12px; }
+.prio svg { width: 14px; height: 14px; color: var(--prio-5); }
+.empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; justify-items: start; }
+.empty .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.card { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); }
+.card .strip { padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; line-height: 20px; color: var(--fg-muted); }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-size: 15px; }
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .chev { color: var(--fg-muted); margin-left: auto; }
+.srow.danger { color: var(--danger); }
+.toggle { margin-left: auto; width: 40px; height: 22px; border: 1px solid var(--border-strong); background: var(--bg-elevated); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--fg-subtle); }
+.toggle.on { border-color: var(--accent); background: var(--accent-muted); }
+.toggle.on::after { left: 21px; background: var(--accent); }
+.hintbelow { margin-top: -18px; }
+</style>
+</head>
+<body>
+
+<p class="intro">
+  <b>Mock: muted topics stay readable.</b> Muting means <i>no notifications, and left out of All</i>. A muted topic stays in the
+  inbox's topic filter, after the others, with the muted look (dashed, bell-off), so its messages can be read. Picked, its
+  messages show under a quiet note with <b>Unmute</b>. Built from the shipped pieces (web: <b>FilterSelect</b>, <b>MessageCard</b>,
+  <b>EmptyState</b>, <b>TopicCard</b>; app: <b>FilterChip</b>, <b>MessageRow</b>, <b>EmptyState</b>, the topic's <b>Toggle</b> and
+  <b>FieldHint</b>). What's new is ringed in <span style="outline:2px dotted #ff5fd2;padding:0 4px">pink dots</span>. Copy table and
+  code changes: <b>muted-topics.md</b> beside this file. Each frame dark, then light.
+</p>
+
+<div id="out"></div>
+
+<h2 class="section">Notes for the owner</h2>
+<ul class="notes">
+  <li><b>Same on both:</b> order (unmuted topics, then muted), the muted look (dashed, bell-off; the web's native list can't be
+    dashed, so its muted topics sit under a <b>Muted</b> group heading), the note's words and its <b>Unmute</b> button.</li>
+  <li><b>The note</b> is the alert's frame in the muted look: dashed strong hairline, no fill, bell-off, the sentence in
+    <b>fg-muted</b>. Not a tone: it's a fact you chose, not a warning, so it stays quiet. Unmute keeps the topic picked; the note
+    goes and the topic moves up among the others.</li>
+  <li><b>"All unmuted"</b> keeps its words: it now sits above a <b>Muted</b> group, which is exactly what it says.</li>
+</ul>
+
+<script>
+const I = {
+  logo: '<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  term: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  belloff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+};
+const svg = (k) => `<svg viewBox="${k === 'logo' ? '2 4 28 22' : '0 0 24 24'}">${I[k]}</svg>`;
+
+const TOPICS = ['backups', 'ci', 'nas'];
+const MUTED = 'weekly-digest';
+const NOTE = 'Muted: no notifications, and its messages show only when you pick it.';
+
+/* ---------- Web ---------- */
+const wHead = (phone) => `<div class="w-head"><div class="in">
+  <span class="w-logo">${svg('logo')}whsp</span>
+  <nav class="w-nav"><a class="on">Inbox</a><a>Topics</a></nav>
+  <div class="w-right">${phone ? `<span class="icon-btn" style="margin:0;width:28px;height:28px">${svg('user')}</span><span class="w-btn icon">${svg('logout')}</span>` : `<span>Account</span><span class="w-btn">${svg('logout')}Sign out</span>`}
+  <span class="w-theme"><span>${svg('sun')}</span><span class="on">${svg('monitor')}</span><span>${svg('moon')}</span></span></div></div></div>`;
+
+const wHeading = () => `<div><div class="w-h1">Inbox<span class="cursor"></span></div>
+  <p class="w-lead">Messages from your topics, opened here with the keys in your vault; a muted one’s only when you pick it. Each stays as long as its sender chose, then leaves every screen, as does one you delete.</p></div>`;
+
+const picker = () => `<div class="pick new"><div>All unmuted</div>${TOPICS.map((t) => `<div>${t}</div>`).join('')}
+  <div class="grp">Muted</div><div class="in sel">${MUTED}</div></div>`;
+
+const topicSelect = (value, { open = false, muted = false } = {}) => `<div class="fsel"><span class="lbl">Filter by topic</span>
+  <span class="box${open ? ' focus' : ''}${muted ? ' new' : ''}">${muted ? svg('belloff') : ''}${value}${svg('down')}</span>${open ? picker() : ''}</div>`;
+const prioSelect = () => `<div class="fsel"><span class="lbl">Priority</span><span class="box">Any${svg('down')}</span></div>`;
+
+const wBar = (n, topic) => `<div class="w-bar"><div class="l"><span class="ovl">Messages<b>${n}</b></span>
+  <span class="live"><i></i>Live</span><span class="plink">${svg('bell')}Notifications on</span></div>
+  <div class="r">${topic}${prioSelect()}</div></div>`;
+
+const wSearch = () => `<div class="w-field"><span class="lbl">Search messages</span><div class="w-input">${svg('search')}</div>
+  <p class="w-hint">Words, or <code>#tag</code>. Searched here in your browser: the server can’t read them.</p></div>`;
+
+const mcard = (topic, title, body, { prio = '', time, tags = [] } = {}) => `<article class="mcard ${prio}"><header>
+  <span class="tp">${topic}</span>${prio === 'p4' ? `<span class="pr">${svg('up')}high</span>` : ''}${prio === 'p2' ? `<span class="pr">${svg('down')}low</span>` : ''}<time>${time}</time></header>
+  <div class="bd"><h3>${title}</h3><p>${body}</p></div>${tags.length ? `<div class="tags">${tags.map((t) => `<span>#${t}</span>`).join('')}</div>` : ''}</article>`;
+
+const ALL_CARDS = () => mcard('ci', 'Deploy failed', 'main: 3 tests failed in auth/session.', { prio: 'p4', time: '11:20' }) +
+  mcard('backups', 'Backup finished', 'nas-01: 412 GB in 38 min. Next run at 02:00.', { time: '09:20' }) +
+  mcard('nas', 'Disk 3 at 81 %', 'Pool tank: 6.4 of 8 TB used.', { prio: 'p2', time: '08:05', tags: ['storage'] });
+const MUTED_CARDS = () => mcard(MUTED, 'This week', '14 alerts, 2 failed backups, 1 certificate to renew by Friday.', { prio: 'p2', time: 'Mon' }) +
+  mcard(MUTED, 'This week', '9 alerts, all backups fine.', { prio: 'p2', time: '30 Nov' });
+
+const wNote = () => `<div class="mnote new"><p>${svg('belloff')}<span>${NOTE}</span></p><span class="w-btn">${svg('bell')}Unmute</span></div>`;
+
+const web = (theme, phone, body) => `<div class="web ${phone ? 'phone' : 'desk'}" data-theme="${theme}">${wHead(phone)}<div class="w-main">${wHeading()}${body}</div></div>`;
+
+const W = {};
+W.all = (open) => `<section class="w-sec">${wBar(3, topicSelect('All unmuted', { open }))}${wSearch()}<div class="w-list">${ALL_CARDS()}</div></section>`;
+W.muted = () => `<section class="w-sec">${wBar(2, topicSelect(MUTED, { muted: true }))}${wSearch()}${wNote()}<div class="w-list">${MUTED_CARDS()}</div>
+  <div class="w-load">${svg('history')}No older messages.</div></section>`;
+W.allMuted = () => `<section class="w-sec">${wBar(0, topicSelect('All unmuted'))}${wSearch()}
+  <div class="w-empty new"><div class="t">Every topic is muted.</div><p>Pick one above to read its messages, or unmute one in <a class="link">your topics</a>.</p></div></section>`;
+
+/* Web topic card: the mute bell hovered, its title tooltip showing. */
+const tcard = (theme, muted) => `<div class="tcwrap" data-theme="${theme}" style="background:var(--bg-canvas);padding:16px 16px 72px">
+  <article class="tcard${muted ? ' muted' : ''}"><header><div class="who"><span class="tbadge">${svg(muted ? 'belloff' : 'term')}</span>
+  <div><h2>${muted ? MUTED : 'backups'}</h2><p class="added">added ${muted ? '1 Nov 2026 · muted' : '4 Dec 2026'}</p></div></div>
+  <div class="acts"><span class="ib hover">${svg(muted ? 'belloff' : 'bell')}</span><span class="ib">${svg('pencil')}</span><span class="ib">${svg('trash')}</span></div></header>
+  <div class="rest">topic_id · publish key · secret key …</div></article>
+  <div class="tip new" style="top:66px;left:${muted ? 250 : 250}px">${muted
+    ? 'Unmute: brings back notifications on your devices and browsers, and its messages to All unmuted and whsp sub with no topic'
+    : 'Mute: stops notifications on your devices and browsers, and leaves All unmuted and whsp sub with no topic; pick it in the inbox to read it'}</div></div>`;
+
+/* ---------- App ---------- */
+const inboxBar = () => `<div class="topbar"><span class="brand">${svg('logo')}whsp</span><span class="grow"></span>
+  <span class="a-btn ghost">Topics</span><span class="icon-btn">${svg('gear')}</span></div>`;
+const aSearch = () => `<div class="field"><div class="label">Search messages</div><div class="box">${svg('search')}</div>
+  <div class="help">Words, or #tag. Searched here on your device: the server can’t read them.</div></div>`;
+const mutedChip = (on) => `<span class="chip muted new${on ? ' on' : ''}">${svg('belloff')}${MUTED}</span>`;
+const aChips = (pick, end) => `<div class="chips${end ? ' end' : ''}"><span class="label">Show</span><span class="chip">Unread</span><span class="chip">High and up</span>
+  ${TOPICS.map((t) => `<span class="chip">${t}</span>`).join('')}${mutedChip(pick)}</div>`;
+const aCount = (n) => `<div class="count"><span>Messages<b>${n}</b></span><span class="live"><i></i>Live</span></div>`;
+const mrow = (topic, title, text, { time, rule = '', unread = false, high = false } = {}) => `<div class="mrow" style="${rule ? `--rule:${rule}` : ''}"><div class="top">${unread ? '<i class="dot"></i>' : ''}<span class="tag">${topic}</span>${high ? `<span class="prio">${svg('up')}high</span>` : ''}<span class="time">${time}</span></div><div class="title">${title}</div><div class="text">${text}</div></div>`;
+const aNote = () => `<div class="mnote new"><p>${svg('belloff')}<span>${NOTE}</span></p><span class="a-btn">${svg('bell')}Unmute</span></div>`;
+
+const A = {};
+A.chipsEnd = () => `<div class="screen">${inboxBar()}<div class="h1">Inbox<span class="cursor"></span></div>${aSearch()}${aChips(false, true)}${aCount(3)}
+  <div class="mrows">${mrow('ci', 'Deploy failed', 'main: 3 tests failed in auth/session.', { time: '11:20', rule: 'var(--prio-4)', unread: true, high: true })}
+  ${mrow('backups', 'Backup finished', 'nas-01: 412 GB in 38 min. Next run at 02:00.', { time: '09:20' })}
+  ${mrow('nas', 'Disk 3 at 81 %', 'Pool tank: 6.4 of 8 TB used.', { time: '08:05', rule: 'var(--prio-2)' })}</div></div>`;
+A.picked = () => `<div class="screen">${inboxBar()}<div class="h1">Inbox<span class="cursor"></span></div>${aSearch()}${aChips(true, true)}${aCount(2)}${aNote()}
+  <div class="mrows">${mrow(MUTED, 'This week', '14 alerts, 2 failed backups, 1 certificate to renew by Friday.', { time: 'Mon', rule: 'var(--prio-2)', unread: true })}
+  ${mrow(MUTED, 'This week', '9 alerts, all backups fine.', { time: '30 Nov', rule: 'var(--prio-2)' })}</div></div>`;
+A.allMuted = () => `<div class="screen">${inboxBar()}<div class="h1">Inbox<span class="cursor"></span></div>${aSearch()}
+  <div class="chips"><span class="label">Show</span><span class="chip">Unread</span><span class="chip">High and up</span>${['backups', 'ci'].map((t) => `<span class="chip muted new">${svg('belloff')}${t}</span>`).join('')}</div>${aCount(0)}
+  <div class="empty new"><div class="t">Every topic is muted.</div><p class="sentence">Pick one above to read its messages, or unmute one in Topics.</p><span class="a-btn">Open topics</span></div></div>`;
+A.topic = (muted) => `<div class="screen wide"><div class="backbar"><span class="icon-btn" style="margin:0">${svg('back')}</span></div>
+  <div><div class="h1">${muted ? MUTED : 'backups'}<span class="cursor"></span></div><div class="sub">added ${muted ? '1 Nov 2026 · muted' : '4 Dec 2026'}</div></div>
+  <div class="card" style="border-top-color:var(--accent)"><div class="strip">publish key · send …</div><div style="height:120px"></div></div>
+  <div class="card"><div class="strip">manage</div>
+    <div class="srow">Mute<span class="toggle${muted ? ' on' : ''}"></span></div>
+    <div class="srow">Rename<span class="chev">${svg('chev')}</span></div>
+    <div class="srow danger">Delete topic<span class="chev">${svg('chev')}</span></div></div>
+  <p class="help hintbelow new">Muted: no notifications on any device, and its messages show in the inbox only when you pick it.</p></div>`;
+
+/* ---------- Layout ---------- */
+const out = document.getElementById('out');
+let h = '';
+const both = (fn) => ['dark', 'light'].map((t) => `<figure><figcaption>${t}</figcaption>${fn(t)}</figure>`).join('');
+const sec = (title, fn) => { h += `<h2 class="section">${title}</h2><div class="row">${both(fn)}</div>`; };
+
+sec('Web, desktop 960: the topic filter open — All unmuted, the others, then a Muted group', (t) => web(t, false, W.all(true)));
+sec('Web, desktop 960: the muted topic picked — its messages under the muted note', (t) => web(t, false, W.muted()));
+sec('Web, phone 375: All unmuted (closed) and the muted topic picked', (t) => `<div class="row">${web(t, true, W.all(false))}${web(t, true, W.muted())}</div>`);
+sec('Web, phone 375: every topic muted (reworded empty state)', (t) => web(t, true, W.allMuted()));
+sec('Web topic card: the mute bell hovered, with its new title (unmuted, then muted)', (t) => tcard(t, false) + tcard(t, true));
+sec('App, phone 360: chips scrolled to the end, the muted one last', (t) => `<div class="phone-a short" data-theme="${t}">${A.chipsEnd()}</div>`);
+sec('App, phone 360: the muted topic picked', (t) => `<div class="phone-a short" data-theme="${t}">${A.picked()}</div>`);
+sec('App, phone 360: every topic muted (reworded empty state, the muted chips still there)', (t) => `<div class="phone-a short" data-theme="${t}">${A.allMuted()}</div>`);
+sec('App, topic screen: Mute with its new hint (off, then on)', (t) => `<div class="row"><div class="phone-a short" data-theme="${t}">${A.topic(false)}</div><div class="phone-a short" data-theme="${t}">${A.topic(true)}</div></div>`);
+out.innerHTML = h;
+</script>
+</body>
+</html>
