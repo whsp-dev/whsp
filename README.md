@@ -221,7 +221,8 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
   list, `pub`, `sub` and `key` work, and every change asks you to update whsp.
 - **Muting** a topic (`topics mute`, or the bell in the web app) leaves it out of `sub` with no topic and out of the inbox's
   All, on every device. Its messages still arrive, and `sub <name>` still reads them, as does the inbox with the topic picked.
-  It is kept in your vault, so the server never knows: the inbox follows muted topics too and only leaves them out of All.
+  It is kept in your vault; each device with notifications on also tells the server its muted topic ids (`muted_topic_ids`),
+  so no push goes out for them. The inbox follows muted topics too and only leaves them out of All.
 - **By name or by key:** `pub` and `sub` take a topic's name (or its topic id) from your vault, on the server you signed in to.
   `sub` with no topic follows every unmuted one, each line saying which topic (`--json` adds a `topic` field). A key
   (`--pub` / `--sec`, or `WHSP_PUB_KEY` / `WHSP_SEC_KEY`) wins over a session. Prefer the variables: a key typed on the command
