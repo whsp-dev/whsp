@@ -11,6 +11,9 @@ import androidx.compose.runtime.Stable
 interface NotificationSettings {
     val enabled: Boolean?
 
+    /** Whether the system can show its prompt again after a refusal. */
+    val asksAgain: Boolean
+
     fun open()
 }
 

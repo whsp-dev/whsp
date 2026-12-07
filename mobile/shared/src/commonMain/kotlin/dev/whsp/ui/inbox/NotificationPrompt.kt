@@ -29,8 +29,9 @@ class NotificationPrompt internal constructor(
 
 /**
  * Asks to post notifications the first time the inbox opens (Android 13 and later, and iOS, through Calf); after a refusal, the
- * inbox's card explains why and asks again while the system lets it, then points to the system's settings. Whether notifications
- * are on comes from the system each time the screen comes back, so turning them on in its settings hides the card.
+ * inbox's card explains why and asks again while the system lets it (iOS never does), then points to the system's settings.
+ * Whether notifications are on comes from the system each time the screen comes back, so turning them on in its settings hides
+ * the card.
  */
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -47,6 +48,7 @@ fun rememberNotificationPrompt(settings: AppSettings): NotificationPrompt {
             settings.notificationsAsked()
         }
     }
-    val ask = notificationAsk(system.enabled, asked, hidden, permission.status.shouldShowRationale)
+    val rationale = system.asksAgain && permission.status.shouldShowRationale
+    val ask = notificationAsk(system.enabled, asked, hidden, rationale)
     return NotificationPrompt(ask, permission, system)
 }

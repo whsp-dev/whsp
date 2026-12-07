@@ -19,6 +19,9 @@ import platform.darwin.dispatch_get_main_queue
 private class IosNotificationSettings : NotificationSettings {
     override var enabled: Boolean? by mutableStateOf(null)
 
+    // iOS asks once. Calf reports a rationale after a refusal all the same, and its request then shows nothing.
+    override val asksAgain = false
+
     // The answer comes on a queue of the system's; the state is written on the main thread.
     fun refresh() {
         UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->

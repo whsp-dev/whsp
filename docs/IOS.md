@@ -51,7 +51,7 @@ split; this project's Mac has both.
 | `plainTextClip` | `ClipEntry.withPlainText` | yes |
 | `rememberReducedMotion` | `UIAccessibilityIsReduceMotionEnabled()`, and follows the change notification while open | yes |
 | `HumanCheckFrame`, `PrepareHumanCheck` | `WKWebView` in a `UIKitView` with the bridge script and an origin-checked handler (§2.6); nothing to prepare | yes |
-| `rememberNotificationSettings` | `UNUserNotificationCenter`'s settings, read again on each resume; `open()` opens the app's notification settings | yes |
+| `rememberNotificationSettings` | `UNUserNotificationCenter`'s settings, read again on each resume; `open()` opens the app's notification settings. iOS asks only once, so after a refusal the inbox's card opens them | yes |
 | `rememberWebUriHandler` | `SFSafariViewController` for http and https, else Compose's handler | yes |
 | `SystemBars` | the hosting view controller's `preferredStatusBarStyle` follows the app's theme (`StatusBarHost` in `dev.whsp.ios`) | yes |
 | `LicenceSource` | `files/aboutlibraries.json` in compose resources, written on each build by the AboutLibraries plugin from `iosMain`'s libraries | yes |

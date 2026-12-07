@@ -15,6 +15,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 private class AndroidNotificationSettings(private val context: Context) : NotificationSettings {
     override var enabled: Boolean? by mutableStateOf(read())
 
+    // Android can; Calf's rationale says whether it still will.
+    override val asksAgain = true
+
     fun refresh() {
         enabled = read()
     }
