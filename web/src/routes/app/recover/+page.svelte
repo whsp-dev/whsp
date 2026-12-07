@@ -16,7 +16,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
-	import { pairingReturn } from '$lib/app/pairingReturn';
+	import { returnTo } from '$lib/app/returnTo';
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
 	import type { RecoveryTicket } from '$lib/app/session.svelte';
@@ -35,8 +35,8 @@
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
 	let heading = $state<HTMLHeadingElement | null>(null);
-	// A `whsp login` waiting for approval, which finishing here leads back to.
-	const back = pairingReturn(page.url);
+	// Where finishing here leads: a `whsp login` waiting for approval, or the app page that sent the visitor to sign in.
+	const back = returnTo(page.url);
 
 	const titles: Record<Step, () => string> = {
 		key: m.recover_heading_key,

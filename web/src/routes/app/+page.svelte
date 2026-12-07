@@ -11,6 +11,7 @@
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import CliPanel from '$lib/components/app/CliPanel.svelte';
 	import EmptyState from '$lib/components/app/EmptyState.svelte';
@@ -28,6 +29,7 @@
 	import { priorityLabel as priorityName, shellWord } from '$lib/app/compose';
 	import { Feed, type FeedEntry, type InboxMessage } from '$lib/app/feed.svelte';
 	import { inbox, session, webPush } from '$lib/app/instance';
+	import { signInHref } from '$lib/app/returnTo';
 	import { PushUnavailableError } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
 	import { PageWindow } from '$lib/app/pageWindow';
@@ -202,7 +204,7 @@
 	onDestroy(() => pageWindow.disconnect());
 
 	$effect(() => {
-		if (session.status !== 'unlocked') void goto(resolve('/app/sign-in'), { replaceState: true });
+		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
 	});
 
 	// The list follows the vault's keys: one page at a time, from when the page opens until it closes.

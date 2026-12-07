@@ -7,7 +7,7 @@
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import LanguageSwitcher from '$lib/components/app/LanguageSwitcher.svelte';
@@ -18,6 +18,7 @@
 	import { session, webPush } from '$lib/app/instance';
 	import { PushUnavailableError } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
+	import { signInHref } from '$lib/app/returnTo';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import { siteHref } from '$lib/site/href';
@@ -30,7 +31,7 @@
 	let error = $state<string | null>(null);
 
 	$effect(() => {
-		if (session.status !== 'unlocked') void goto(resolve('/app/sign-in'), { replaceState: true });
+		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
 	});
 
 	// Notifications in this browser while whsp is closed, and whether they show what messages say (docs/ARCHITECTURE.md, Security

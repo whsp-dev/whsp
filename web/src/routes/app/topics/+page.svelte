@@ -4,7 +4,6 @@
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
@@ -19,6 +18,7 @@
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import { errorMessage, newerVault } from '$lib/app/messages';
+	import { signInHref } from '$lib/app/returnTo';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
@@ -28,7 +28,7 @@
 	const topics = $derived(session.vault?.topics ?? []);
 
 	$effect(() => {
-		if (session.status !== 'unlocked') void goto(resolve('/app/sign-in'), { replaceState: true });
+		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
 	});
 
 	// Arriving from a link to the form (the inbox's "Add a topic"): the cursor goes straight to the name.

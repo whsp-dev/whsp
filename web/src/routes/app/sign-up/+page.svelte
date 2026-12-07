@@ -19,7 +19,7 @@
 	import type { ServerConfig } from '$lib/api/client';
 	import { api, session } from '$lib/app/instance';
 	import { errorMessage } from '$lib/app/messages';
-	import { pairingReturn } from '$lib/app/pairingReturn';
+	import { returnTo } from '$lib/app/returnTo';
 	import { PASSWORD_MIN } from '$lib/app/password';
 	import { graphemes } from '$lib/app/text';
 	import { atLeast } from '$lib/app/busy';
@@ -40,8 +40,8 @@
 	let heading = $state<HTMLHeadingElement | null>(null);
 	// With a human check on this server, the form can't be sent until it has passed (and again after a pass expires).
 	const awaitingCheck = $derived(config?.turnstile_site_key != null && captchaToken === null);
-	// A `whsp login` waiting for approval, which finishing here leads back to.
-	const back = pairingReturn(page.url);
+	// Where finishing here leads: a `whsp login` waiting for approval, or the app page that sent the visitor to sign in.
+	const back = returnTo(page.url);
 
 	onMount(() => {
 		if (session.status === 'unlocked') {
