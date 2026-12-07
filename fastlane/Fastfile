@@ -6,6 +6,7 @@
 # has for it.
 
 require "tmpdir"
+require File.join(__dir__, "asset_library")
 
 opt_out_usage
 
@@ -107,6 +108,19 @@ platform :ios do
     )
   end
 
+  desc "Give each language of the App Store version its product page header and search results image (mobile/store/framed/appstore): every language, or locale:<code>; dry_run:true to only compare"
+  lane :appstore_headers do |options|
+    app_store_connect_key
+    changed = AssetLibrary.place(
+      bundle_id: IOS_APP,
+      version: VERSION_NAME,
+      folder: IOS_FRAMED,
+      locales: options[:locale] && [options[:locale]],
+      dry_run: options[:dry_run] || false,
+    )
+    UI.success(changed.zero? ? "Every header and search image is already in place" : "Images to change or changed: #{changed}")
+  end
+
   desc "Replace the App Store listing's iPhone, iPad and iPhone Duo screenshots with the framed renders (mobile/store/framed/appstore): every language rendered, or locale:<code>"
   lane :appstore_screenshots do |options|
     key = app_store_connect_key
@@ -139,6 +153,8 @@ platform :ios do
         force: true,
       )
     end
+    # The header and search images are the same renders' other two, which that upload doesn't carry.
+    appstore_headers(locale: options[:locale])
   end
 end
 

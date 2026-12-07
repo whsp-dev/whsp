@@ -142,7 +142,9 @@ changes and merges stay readable.
   where the owner keeps it, outside this repository, and nothing here copies it. The key is for the build number and the
   upload; signing is Xcode's own. `bundle exec fastlane ios appstore_screenshots` replaces the listing's screenshots with
   the framed renders in `mobile/store/framed/appstore/<locale>` (`phone`, `tablet` and `duo`; every language rendered, or `locale:<code>`), for the version
-  in `gradle.properties`, and touches nothing else. `bundle exec fastlane ios appstore_listing` uploads the listing's texts
+  in `gradle.properties`, then runs `appstore_headers`: each language's product page header and search results image (the
+  `search-header-*.png` renders), placed through the API's asset library, which fastlane has no action for (`fastlane/asset_library.rb`).
+  It touches nothing else, and Apple takes neither while the version is in review. `bundle exec fastlane ios appstore_listing` uploads the listing's texts
   from `mobile/store/metadata/ios/<locale>/` (local, never committed); the build and review stay in App Store Connect. Both
   listing lanes first ran for 1.1.0 (2026-12-07).
 
