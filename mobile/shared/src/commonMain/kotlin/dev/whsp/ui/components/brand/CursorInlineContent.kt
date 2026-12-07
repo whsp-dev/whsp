@@ -26,11 +26,11 @@ internal fun cursorInlineContent(style: TextStyle, gap: Boolean = true, color: C
     val fontPx = with(density) { style.fontSize.toPx() }
     val gapPx = if (gap) with(density) { Gap.toPx() } else 0f
     val gapEm = gapPx / fontPx
-    val blink = rememberBlink()
+    val shown = rememberBlink()
     return mapOf(
         CURSOR_ID to
             InlineTextContent(Placeholder((WIDTH_EM + gapEm).em, HEIGHT_EM.em, PlaceholderVerticalAlign.AboveBaseline)) {
-                Box(Modifier.fillMaxSize().cursorBlock(blink, gapPx, DROP_EM * fontPx, color))
+                Box(Modifier.fillMaxSize().cursorBlock(shown, gapPx, DROP_EM * fontPx, color))
             },
     )
 }
