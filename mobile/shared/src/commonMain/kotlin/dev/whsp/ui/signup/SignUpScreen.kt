@@ -15,6 +15,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,6 +29,7 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.field.AccountContentTypes
 import dev.whsp.ui.components.field.PasswordField
 import dev.whsp.ui.components.field.PasswordStrengthMeter
 import dev.whsp.ui.components.field.TextField
@@ -73,6 +76,11 @@ fun SignUpScreen(
     modifier: Modifier = Modifier,
     humanCheckShown: Boolean = true,
 ) {
+    val autofill = LocalAutofillManager.current
+    val cancelAndSignIn = {
+        autofill?.cancel()
+        onSignIn()
+    }
     ScreenColumn(modifier) {
         Logo()
         PageHeading(title = stringResource(Res.string.sign_up_title))
@@ -84,9 +92,9 @@ fun SignUpScreen(
             }
             SignUpUiState.Closed -> {
                 Text(stringResource(Res.string.sign_up_closed), style = WhspTheme.type.sentence, color = WhspTheme.colors.fgMuted)
-                TextLink(stringResource(Res.string.sign_in), style = WhspTheme.type.small, onClick = onSignIn)
+                TextLink(stringResource(Res.string.sign_in), style = WhspTheme.type.small, onClick = cancelAndSignIn)
             }
-            is SignUpUiState.Ready -> Form(uiState, humanCheckShown, onSubmit, onHumanCheck, onSignIn)
+            is SignUpUiState.Ready -> Form(uiState, humanCheckShown, onSubmit, onHumanCheck, cancelAndSignIn)
         }
     }
 }
@@ -111,6 +119,7 @@ private fun Form(
                     state = email,
                     label = stringResource(Res.string.email),
                     enabled = !uiState.busy,
+                    contentType = AccountContentTypes.NewEmail,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrectEnabled = false,
@@ -119,7 +128,12 @@ private fun Form(
                     ),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
-                    PasswordField(state = password, label = stringResource(Res.string.password), enabled = !uiState.busy)
+                    PasswordField(
+                        state = password,
+                        label = stringResource(Res.string.password),
+                        enabled = !uiState.busy,
+                        contentType = ContentType.NewPassword,
+                    )
                     StrengthFor(password.text.toString(), email.text.toString())
                 }
                 if (uiState.humanCheckUrl != null) HumanCheck(uiState.humanCheckUrl, uiState, humanCheckShown, onHumanCheck)

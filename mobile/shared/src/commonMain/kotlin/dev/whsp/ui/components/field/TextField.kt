@@ -12,10 +12,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import dev.whsp.ui.components.platform.autofillImeOptions
 import dev.whsp.ui.theme.WhspTheme
 
 /**
@@ -30,6 +33,7 @@ fun TextField(
     placeholder: String? = null,
     enabled: Boolean = true,
     isError: Boolean = false,
+    contentType: ContentType? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
 ) {
@@ -37,17 +41,22 @@ fun TextField(
     val type = WhspTheme.type
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val options = keyboardOptions.copy(platformImeOptions = keyboardOptions.platformImeOptions ?: autofillImeOptions(contentType))
     Labelled(label, enabled, modifier = modifier) {
         BasicTextField(
             state = state,
             enabled = enabled,
             textStyle = type.small.copy(color = colors.fgPrimary),
             cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = keyboardOptions,
+            keyboardOptions = options,
             onKeyboardAction = onKeyboardAction,
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interaction,
-            modifier = Modifier.well(focused, isError).semantics { contentDescription = label },
+            modifier =
+            Modifier.well(focused, isError).semantics {
+                contentDescription = label
+                if (contentType != null) this.contentType = contentType
+            },
             decorator = { inner -> FieldBox(placeholder, empty = state.text.isEmpty(), inner) },
         )
     }

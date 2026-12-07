@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import dev.whsp.ui.components.field.AccountContentTypes
 import dev.whsp.ui.components.field.PasswordField
 import dev.whsp.ui.components.field.PasswordStrengthMeter
 import dev.whsp.ui.components.field.TextField
@@ -32,7 +33,7 @@ internal fun Fields() {
     val password = rememberTextFieldState(stringResource(Res.string.sample_password))
     val emailLabel = stringResource(Res.string.sample_email_label)
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
-        TextField(email, label = emailLabel)
+        TextField(email, label = emailLabel, contentType = AccountContentTypes.Email)
         TextField(empty, label = stringResource(Res.string.sample_topic_name_label), placeholder = stringResource(Res.string.sample_topic))
         Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
             PasswordField(password, label = stringResource(Res.string.sample_password_label))

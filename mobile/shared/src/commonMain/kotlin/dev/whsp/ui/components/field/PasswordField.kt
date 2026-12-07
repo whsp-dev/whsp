@@ -23,14 +23,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
+import dev.whsp.ui.components.platform.autofillImeOptions
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.password_hide
@@ -52,6 +55,7 @@ fun PasswordField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     isError: Boolean = false,
+    contentType: ContentType = ContentType.Password,
     onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     var shown by rememberSaveable { mutableStateOf(false) }
@@ -82,11 +86,20 @@ fun PasswordField(
             enabled = enabled,
             textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
             cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+            keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                platformImeOptions = autofillImeOptions(contentType),
+            ),
             onKeyboardAction = onKeyboardAction,
             textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
             interactionSource = interaction,
-            modifier = Modifier.well(focused, isError).semantics { contentDescription = label },
+            modifier =
+            Modifier.well(focused, isError).semantics {
+                contentDescription = label
+                this.contentType = contentType
+            },
             decorator = { inner -> FieldBox(placeholder = null, empty = false, inner) },
         )
     }

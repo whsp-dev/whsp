@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.AutofillManager
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -101,9 +103,10 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
         }
         val strategy = remember(panes) { ListDetailStrategy<NavKey>(panes) }
         val density = LocalDensity.current
+        val autofill = LocalAutofillManager.current
         NavDisplay(
             backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
+            onBack = { backStack.back(autofill) },
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
             sceneStrategies = listOf(strategy, SinglePaneSceneStrategy()),
             transitionSpec = { density.openScreen() },
@@ -189,6 +192,12 @@ private fun NavBackStack<NavKey>.openTopic(id: String, besideList: Boolean) {
         besideList && lastOrNull() is AppKey.Topic -> set(lastIndex, key)
         else -> add(key)
     }
+}
+
+/** The system's Back: it never signs anyone in, so [autofill] is cancelled first, or Android offers to save what was typed once the fields leave. */
+private fun NavBackStack<NavKey>.back(autofill: AutofillManager?) {
+    autofill?.cancel()
+    removeLastOrNull()
 }
 
 private fun NavBackStack<NavKey>.pop() {

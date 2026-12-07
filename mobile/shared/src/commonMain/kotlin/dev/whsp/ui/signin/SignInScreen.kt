@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,6 +24,7 @@ import dev.whsp.ui.components.brand.Logo
 import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.field.AccountContentTypes
 import dev.whsp.ui.components.field.PasswordField
 import dev.whsp.ui.components.field.TextField
 import dev.whsp.ui.components.surface.Card
@@ -66,7 +68,7 @@ fun SignInScreen(
     // Never saved with the screen's state: a password doesn't belong in a saved instance state.
     val password = remember { TextFieldState() }
     val locked = uiState.lockedEmail
-    val submit = { onSubmit(email.text.toString(), password.text.toString()) }
+    val autofill = LocalAutofillManager.current
     ScreenColumn(modifier) {
         Logo()
         PageHeading(
@@ -78,43 +80,61 @@ fun SignInScreen(
             },
         )
         if (uiState.expired) FormAlert(stringResource(Res.string.sign_in_expired))
-        Card(
-            label = stringResource(if (locked != null) Res.string.unlock_card else Res.string.sign_in_card),
-            meta = stringResource(Res.string.sign_in_kdf),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
-                if (locked == null) {
-                    TextField(
-                        state = email,
-                        label = stringResource(Res.string.email),
-                        enabled = !uiState.busy,
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.None,
-                            autoCorrectEnabled = false,
-                            keyboardType = KeyboardType.Email,
-                            imeAction = ImeAction.Next,
-                        ),
-                    )
-                }
-                PasswordField(
-                    state = password,
-                    label = stringResource(Res.string.password),
+        SignInCard(uiState, email, password, onSubmit = { onSubmit(email.text.toString(), password.text.toString()) })
+        OtherWaysIn(
+            locked = locked != null,
+            onCreateAccount = {
+                autofill?.cancel()
+                onCreateAccount()
+            },
+            onSwitchAccount = {
+                autofill?.cancel()
+                onSwitchAccount()
+            },
+            onForgotPassword = onForgotPassword,
+        )
+    }
+}
+
+@Composable
+private fun SignInCard(uiState: SignInUiState, email: TextFieldState, password: TextFieldState, onSubmit: () -> Unit) {
+    val locked = uiState.lockedEmail != null
+    Card(
+        label = stringResource(if (locked) Res.string.unlock_card else Res.string.sign_in_card),
+        meta = stringResource(Res.string.sign_in_kdf),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
+            if (!locked) {
+                TextField(
+                    state = email,
+                    label = stringResource(Res.string.email),
                     enabled = !uiState.busy,
-                    isError = uiState.error != null,
-                    onKeyboardAction = { submit() },
+                    contentType = AccountContentTypes.Email,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next,
+                    ),
                 )
-                FormAlert(uiState.error?.text())
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
-                    Button(
-                        text = stringResource(if (locked != null) Res.string.unlock else Res.string.sign_in),
-                        onClick = submit,
-                        enabled = !uiState.busy,
-                    )
-                    Busy(uiState.step?.text())
-                }
+            }
+            PasswordField(
+                state = password,
+                label = stringResource(Res.string.password),
+                enabled = !uiState.busy,
+                isError = uiState.error != null,
+                onKeyboardAction = { onSubmit() },
+            )
+            FormAlert(uiState.error?.text())
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
+                Button(
+                    text = stringResource(if (locked) Res.string.unlock else Res.string.sign_in),
+                    onClick = onSubmit,
+                    enabled = !uiState.busy,
+                )
+                Busy(uiState.step?.text())
             }
         }
-        OtherWaysIn(locked != null, onCreateAccount, onSwitchAccount, onForgotPassword)
     }
 }
 

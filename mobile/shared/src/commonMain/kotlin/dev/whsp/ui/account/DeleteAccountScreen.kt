@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalAutofillManager
 import com.composeunstyled.Text
 import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.common.text
@@ -42,10 +43,20 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DeleteAccountScreen(uiState: DeleteAccountUiState, onBack: () -> Unit, onDelete: (String) -> Unit, onReadMore: () -> Unit, modifier: Modifier = Modifier) {
     val password = remember { TextFieldState() }
-    val submit = { onDelete(password.text.toString()) }
+    val autofill = LocalAutofillManager.current
+    val submit = {
+        // Nothing here is worth saving, least of all the password of an account about to go.
+        autofill?.cancel()
+        onDelete(password.text.toString())
+    }
     val colors = WhspTheme.colors
     ScreenColumn(modifier) {
-        BackBar(onBack)
+        BackBar(
+            onBack = {
+                autofill?.cancel()
+                onBack()
+            },
+        )
         PageHeading(
             stringResource(Res.string.delete_account_title),
             description = stringResource(Res.string.home_signed_in, uiState.email),
