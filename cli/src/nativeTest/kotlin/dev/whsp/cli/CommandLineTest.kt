@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.client.VaultSnapshot
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic

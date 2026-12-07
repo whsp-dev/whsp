@@ -1,7 +1,11 @@
 package dev.whsp.cli
 
 import dev.whsp.client.ServerRefusal
+import dev.whsp.client.TopicNameProblem
+import dev.whsp.client.TopicNames
 import dev.whsp.client.Unreachable
+import dev.whsp.client.VaultChange
+import dev.whsp.client.VaultSnapshot
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlin.coroutines.cancellation.CancellationException
@@ -134,7 +138,7 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     private fun checkNameFree(current: VaultSnapshot, name: String) {
-        if (current.topics.any { it.name.equals(name, ignoreCase = true) }) {
+        if (TopicNames.problem(current.topics, name) == TopicNameProblem.TAKEN) {
             throw CommandFailure("there's already a topic called '${printable(name)}': pick another name")
         }
     }

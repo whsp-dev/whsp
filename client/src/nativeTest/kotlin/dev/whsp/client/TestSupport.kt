@@ -38,6 +38,10 @@ class TestRelay(val http: HttpClient, val server: ServerUrl, val services: WhspS
     val relay = RelayClient(http, server)
     val account = AccountClient(http, server)
     private var accounts = 0
+    private val vaultKeys = mutableMapOf<String, ByteArray>()
+
+    /** The `vault_data_key` the account of [token] was signed up with: only the client holds it. */
+    fun vaultKey(token: String): ByteArray = vaultKeys.getValue(token)
 
     /** A new account's bearer token, signed up as the web app does it, with an empty vault. */
     suspend fun signUp(): String {
@@ -57,7 +61,7 @@ class TestRelay(val http: HttpClient, val server: ServerUrl, val services: WhspS
             setBody(TextContent(whspJson.encodeToString(request), ContentType.Application.Json))
         }
         assertEquals(201, answer.status.value, answer.bodyAsText())
-        return whspJson.decodeFromString<AuthSessionResponse>(answer.bodyAsText()).token
+        return whspJson.decodeFromString<AuthSessionResponse>(answer.bodyAsText()).token.also { vaultKeys[it] = vaultDataKey }
     }
 
     /** A new topic registered to the account of [token]; its keys don't matter here, as the client never opens a message. */

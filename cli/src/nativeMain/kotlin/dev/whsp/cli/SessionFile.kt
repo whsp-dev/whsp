@@ -57,7 +57,7 @@ class Session(
 }
 
 /** Something the CLI can't do for a reason it states: the CLI prints [message] and exits with [ExitCode.REFUSED]. */
-class CommandFailure(message: String) : Exception(message)
+class CommandFailure(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
  * `session.json` in the config directory: `$XDG_CONFIG_HOME/whsp`, else `~/.config/whsp`. The directory is made `0700` and the file
