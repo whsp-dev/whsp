@@ -306,7 +306,8 @@
     <string name="send_priority_label">Prioridad</string>
     <string name="priority_default">normal</string>
     <string name="send_submit">Enviar</string>
-    <string name="send_sending">Sellándolo aquí y enviando…</string>
+    <string name="send_sending">Enviando…</string>
+    <string name="send_status_sending">Sellándolo aquí y enviando…</string>
     <string name="send_sent">Enviado</string>
-    <string name="send_sent_alert">Sellado en este teléfono y enviado. Está en tu bandeja de entrada.</string>
+    <string name="send_status_sent">Sellado en este teléfono y enviado. Está en tu bandeja de entrada.</string>
 </resources>

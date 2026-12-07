@@ -201,6 +201,11 @@ Line height is CSS's: half the leading above the line and half below, never trim
   `atLeast(...)`), and its button stays disabled for the same time. Most answers take milliseconds; without it "Saving…" flashes
   past and reads as a glitch. One value for the whole app: no screen sets its own.
 - **No silent actions.** A press that waits must show one of the two; disabling the button alone isn't feedback.
+- **Done.** When what a press did happens out of sight (a test sent), the button says so for 2 s, a check and its word in place
+  of its own ("Sent"), keeping its size (`min-w-28`), and the status line beside it says what happened and where to see it,
+  until the next press. While it goes, the button reads "Sending…" with its spinner and the line beside it has the words alone
+  (one spinner, not two). Never an alert, which is for what went wrong or what's worth turning on. The app's send sheet and the
+  web's send form are the two that do it.
 - **Exceptions.** A toggle whose own look is the result (the mute bell) shows no spinner and has no minimum: a quick second press
   must not be ignored. Paging ("Load older messages") has no minimum, as it runs itself while you scroll. Opening a page (`Busy`
   while a screen loads) has none either: it's not a press.
@@ -216,7 +221,7 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Inside | 12 either side, 8 above and below (`px-3 py-2`); the icon 8 from the text (`gap-2`) |
 | Text | Inter `text-sm` (14/20) in `fgPrimary`: a sentence, never a label |
 | Icon | 16, the 1.5 px stroke, in the tone, nudged 2 down to sit on the first line. By tone: a circled `!` for danger and warning, a check for accent. A caller may name what it's about instead: info for a fact (a vault saved by a newer whsp), a bell or an eye for the notification offers |
-| Tones | **Danger**: a refusal, the form's own (`role="alert"`, read out at once). **Warning**: something to watch or fix elsewhere. **Accent** (phosphor): something that went well out of sight, or is worth turning on (read out politely) |
+| Tones | **Danger**: a refusal, the form's own (`role="alert"`, read out at once). **Warning**: something to watch or fix elsewhere. **Accent** (phosphor): something worth turning on (read out politely). Something done is never an alert: see Done, under Busy |
 | Dashed | A passing state (the connection coming back): a dashed line of the tone, no fill, no icon, the text in `fgMuted`. The web's inbox only: the app shows its connection in the status line |
 | Action | A button at the end of the line, wrapping under the sentence when there's no room (Retry now, Turn on). The web's inbox only, so far |
 
@@ -292,7 +297,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5). Selected (its topic open beside the list): the elevated surface in a strong frame, as the message row's |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
 | Notice | `app/Notice.svelte` (`tone` danger, warning or accent, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone` and an `icon` | The inbox's banners: a refused connection, reconnecting, a topic gone. Alerts, the rules (States) |
-| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | `AlertTone.Accent` (a check in phosphor, read out politely) says something done out of sight went: a test sent |
+| Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
 | Footnote | `app/Footnote.svelte` | `text/Footnote.kt` | A glyph and a note over a dashed rule, closing a page or a list (Quiet text): what stays sealed (a lock: a message's page, Topics), the end of the inbox's history (history). The web's vault line under its topics is a status, not a footnote |
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |

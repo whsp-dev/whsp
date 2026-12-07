@@ -6,7 +6,7 @@
 	import { cn } from '$lib/utils.js';
 
 	// A notice in the flow of a page (design/LANGUAGE.md, Alerts; the app's `FormAlert`): something went wrong (`danger`), needs
-	// watching (`warning`), or went well or is worth turning on (`accent`). Each tone draws its line at 60 % and its fill at 10 %;
+	// watching (`warning`), or is worth turning on (`accent`). Each tone draws its line at 60 % and its fill at 10 %;
 	// its icon is a circled `!` (a check for `accent`) unless the caller names what it's about. Solid for a fact that stays until
 	// acted on, dashed for a passing state (the connection coming back), which drops the icon and the fill. An action, if any, sits
 	// at the end of the line. The caller gives it a role: `alert` when it must be read out at once.

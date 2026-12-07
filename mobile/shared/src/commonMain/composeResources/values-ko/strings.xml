@@ -300,7 +300,8 @@
     <string name="send_priority_label">우선순위</string>
     <string name="priority_default">기본</string>
     <string name="send_submit">보내기</string>
-    <string name="send_sending">여기서 봉인한 뒤 보내는 중…</string>
+    <string name="send_sending">보내는 중…</string>
+    <string name="send_status_sending">여기서 봉인한 뒤 보내는 중…</string>
     <string name="send_sent">전송됨</string>
-    <string name="send_sent_alert">이 휴대폰에서 봉인해 보냈어요. 받은 메시지에 있어요.</string>
+    <string name="send_status_sent">이 휴대폰에서 봉인해 보냈어요. 받은 메시지에 있어요.</string>
 </resources>

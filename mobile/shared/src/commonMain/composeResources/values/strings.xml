@@ -239,7 +239,6 @@
 
     <string name="sample_alert_danger">That email and password don’t match an account.</string>
     <string name="sample_alert_warning">The server no longer carries alerts: it was removed on another device.</string>
-    <string name="sample_alert_success">Sealed on this phone and sent.</string>
     <string name="sample_priority">Priority</string>
     <string name="sample_text_area_label">Message</string>
     <string name="sample_text_area">Disk 3 on the NAS reports reallocated sectors.
@@ -405,9 +404,10 @@ The nightly backup still finished.</string>
     <string name="send_priority_label">Priority</string>
     <string name="priority_default">default</string>
     <string name="send_submit">Send</string>
-    <string name="send_sending">Sealing it here, then sending…</string>
+    <string name="send_sending">Sending…</string>
+    <string name="send_status_sending">Sealing it here, then sending…</string>
     <string name="send_sent">Sent</string>
-    <string name="send_sent_alert">Sealed on this phone and sent. It’s in your inbox.</string>
+    <string name="send_status_sent">Sealed on this phone and sent. It’s in your inbox.</string>
 
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>

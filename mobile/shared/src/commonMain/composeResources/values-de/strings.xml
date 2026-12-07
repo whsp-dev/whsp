@@ -303,7 +303,8 @@
     <string name="send_priority_label">Priorität</string>
     <string name="priority_default">standard</string>
     <string name="send_submit">Senden</string>
-    <string name="send_sending">Wird hier versiegelt und dann gesendet…</string>
+    <string name="send_sending">Wird gesendet…</string>
+    <string name="send_status_sending">Wird hier versiegelt und dann gesendet…</string>
     <string name="send_sent">Gesendet</string>
-    <string name="send_sent_alert">Auf diesem Handy versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
+    <string name="send_status_sent">Auf diesem Handy versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
 </resources>

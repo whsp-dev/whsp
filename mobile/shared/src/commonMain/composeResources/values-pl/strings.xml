@@ -309,7 +309,8 @@
     <string name="send_priority_label">Priorytet</string>
     <string name="priority_default">domyślny</string>
     <string name="send_submit">Wyślij</string>
-    <string name="send_sending">Pieczętowanie tutaj, a potem wysyłanie…</string>
+    <string name="send_sending">Wysyłanie…</string>
+    <string name="send_status_sending">Pieczętowanie tutaj, a potem wysyłanie…</string>
     <string name="send_sent">Wysłano</string>
-    <string name="send_sent_alert">Zapieczętowano na tym telefonie i wysłano. Jest w twojej skrzynce.</string>
+    <string name="send_status_sent">Zapieczętowano na tym telefonie i wysłano. Jest w twojej skrzynce.</string>
 </resources>

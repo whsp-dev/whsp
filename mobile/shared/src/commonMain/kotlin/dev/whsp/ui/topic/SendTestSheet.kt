@@ -2,17 +2,22 @@ package dev.whsp.ui.topic
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.components.button.Button
-import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.FormAlert
-import dev.whsp.ui.components.field.FieldHint
 import dev.whsp.ui.components.field.Labelled
 import dev.whsp.ui.components.field.TextArea
 import dev.whsp.ui.components.field.TextField
@@ -25,7 +30,8 @@ import dev.whsp.ui.resources.send_intro
 import dev.whsp.ui.resources.send_priority_label
 import dev.whsp.ui.resources.send_sending
 import dev.whsp.ui.resources.send_sent
-import dev.whsp.ui.resources.send_sent_alert
+import dev.whsp.ui.resources.send_status_sending
+import dev.whsp.ui.resources.send_status_sent
 import dev.whsp.ui.resources.send_submit
 import dev.whsp.ui.resources.send_title
 import dev.whsp.ui.resources.send_title_label
@@ -34,8 +40,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Send a test to topic [name] (docs/MOBILE.md, A5): a title, the message and its priority, sealed on the phone as `whsp pub`
- * would, kept for the server's default lifetime. While it goes, the fields are read-only and the line under them says so; once
- * sent, a success line above the button, which reads Sent for a moment ([justSent]). The text stays, to send again.
+ * would, kept for the server's default lifetime. As the web's `SendForm`: the button says what's happening (Sending…, then Sent
+ * for a moment, [justSent]) and the status line beside it says it in full (sealing, then sent and where to find it), the fields
+ * read-only meanwhile. The text stays, to send again.
  */
 @Composable
 fun SendTestSheet(
@@ -73,7 +80,6 @@ internal fun SendTestForm(
     val spacing = WhspTheme.spacing
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.four)) {
         Text(stringResource(Res.string.send_intro), style = WhspTheme.type.prose, color = WhspTheme.colors.fgMuted)
-        if (sent) FormAlert(stringResource(Res.string.send_sent_alert), tone = AlertTone.Accent)
         FormAlert(error)
         TextField(
             title,
@@ -81,19 +87,40 @@ internal fun SendTestForm(
             enabled = !busy,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.oneHalf)) {
-            TextArea(body, label = stringResource(Res.string.send_body_label), enabled = !busy)
-            if (busy) FieldHint(stringResource(Res.string.send_sending))
-        }
+        TextArea(body, label = stringResource(Res.string.send_body_label), enabled = !busy)
         val priorityLabel = stringResource(Res.string.send_priority_label)
         Labelled(priorityLabel, enabled = !busy) { PriorityPicker(priority, onPriority, label = priorityLabel, enabled = !busy) }
-        Button(
-            stringResource(if (justSent) Res.string.send_sent else Res.string.send_submit),
-            onClick = onSubmit,
-            modifier = Modifier.fillMaxWidth(),
-            icon = if (justSent) Lucide.Check else Lucide.Send,
-            busy = busy,
-            enabled = body.text.isNotBlank(),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.four)) {
+            Button(
+                stringResource(
+                    when {
+                        busy -> Res.string.send_sending
+                        justSent -> Res.string.send_sent
+                        else -> Res.string.send_submit
+                    },
+                ),
+                onClick = onSubmit,
+                // The web's `min-w-28`: the button keeps its size as its word changes.
+                modifier = Modifier.widthIn(min = SendButtonMinWidth),
+                icon = if (justSent) Lucide.Check else Lucide.Send,
+                busy = busy,
+                enabled = body.text.isNotBlank(),
+            )
+            // As the web's `role="status"` line: words only, the spinner being the button's.
+            val status =
+                when {
+                    busy -> stringResource(Res.string.send_status_sending)
+                    sent -> stringResource(Res.string.send_status_sent)
+                    else -> ""
+                }
+            Text(
+                status,
+                style = WhspTheme.type.caption,
+                color = WhspTheme.colors.fgMuted,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
     }
 }
+
+private val SendButtonMinWidth = 112.dp

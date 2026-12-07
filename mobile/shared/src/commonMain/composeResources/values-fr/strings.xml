@@ -306,7 +306,8 @@
     <string name="send_priority_label">Priorité</string>
     <string name="priority_default">normale</string>
     <string name="send_submit">Envoyer</string>
-    <string name="send_sending">Scellement ici, puis envoi…</string>
+    <string name="send_sending">Envoi…</string>
+    <string name="send_status_sending">Scellement ici, puis envoi…</string>
     <string name="send_sent">Envoyé</string>
-    <string name="send_sent_alert">Scellé sur ce téléphone et envoyé. Il est dans votre boîte de réception.</string>
+    <string name="send_status_sent">Scellé sur ce téléphone et envoyé. Il est dans votre boîte de réception.</string>
 </resources>

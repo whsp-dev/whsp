@@ -303,7 +303,8 @@
     <string name="send_priority_label">Öncelik</string>
     <string name="priority_default">varsayılan</string>
     <string name="send_submit">Gönder</string>
-    <string name="send_sending">Burada mühürlenip gönderiliyor…</string>
+    <string name="send_sending">Gönderiliyor…</string>
+    <string name="send_status_sending">Burada mühürlenip gönderiliyor…</string>
     <string name="send_sent">Gönderildi</string>
-    <string name="send_sent_alert">Bu telefonda mühürlenip gönderildi. Gelen kutunda.</string>
+    <string name="send_status_sent">Bu telefonda mühürlenip gönderildi. Gelen kutunda.</string>
 </resources>

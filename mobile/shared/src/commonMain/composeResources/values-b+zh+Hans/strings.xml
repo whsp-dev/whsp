@@ -300,7 +300,8 @@
     <string name="send_priority_label">优先级</string>
     <string name="priority_default">默认</string>
     <string name="send_submit">发送</string>
-    <string name="send_sending">正在本地封装并发送…</string>
+    <string name="send_sending">正在发送…</string>
+    <string name="send_status_sending">正在本地封装并发送…</string>
     <string name="send_sent">已发送</string>
-    <string name="send_sent_alert">已在这部手机上封装并发送。消息已在你的收件箱中。</string>
+    <string name="send_status_sent">已在这部手机上封装并发送。消息已在你的收件箱中。</string>
 </resources>

@@ -303,7 +303,8 @@
     <string name="send_priority_label">Prioriteit</string>
     <string name="priority_default">standaard</string>
     <string name="send_submit">Verzenden</string>
-    <string name="send_sending">Hier verzegelen, daarna verzenden…</string>
+    <string name="send_sending">Verzenden…</string>
+    <string name="send_status_sending">Hier verzegelen, daarna verzenden…</string>
     <string name="send_sent">Verzonden</string>
-    <string name="send_sent_alert">Op deze telefoon verzegeld en verzonden. Het staat in je postvak.</string>
+    <string name="send_status_sent">Op deze telefoon verzegeld en verzonden. Het staat in je postvak.</string>
 </resources>

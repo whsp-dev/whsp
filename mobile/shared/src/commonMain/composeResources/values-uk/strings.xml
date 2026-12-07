@@ -309,7 +309,8 @@
     <string name="send_priority_label">Пріоритет</string>
     <string name="priority_default">звичайний</string>
     <string name="send_submit">Надіслати</string>
-    <string name="send_sending">Запечатування тут, а потім надсилання…</string>
+    <string name="send_sending">Надсилання…</string>
+    <string name="send_status_sending">Запечатування тут, а потім надсилання…</string>
     <string name="send_sent">Надіслано</string>
-    <string name="send_sent_alert">Запечатано на цьому телефоні й надіслано. Воно у ваших вхідних.</string>
+    <string name="send_status_sent">Запечатано на цьому телефоні й надіслано. Воно у ваших вхідних.</string>
 </resources>

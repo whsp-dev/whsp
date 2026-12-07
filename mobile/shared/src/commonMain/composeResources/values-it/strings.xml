@@ -306,7 +306,8 @@
     <string name="send_priority_label">Priorità</string>
     <string name="priority_default">normale</string>
     <string name="send_submit">Invia</string>
-    <string name="send_sending">Sigillatura qui, poi invio…</string>
+    <string name="send_sending">Invio…</string>
+    <string name="send_status_sending">Sigillatura qui, poi invio…</string>
     <string name="send_sent">Inviato</string>
-    <string name="send_sent_alert">Sigillato su questo telefono e inviato. È nella tua posta in arrivo.</string>
+    <string name="send_status_sent">Sigillato su questo telefono e inviato. È nella tua posta in arrivo.</string>
 </resources>
