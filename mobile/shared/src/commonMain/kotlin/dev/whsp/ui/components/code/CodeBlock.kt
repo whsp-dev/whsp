@@ -27,10 +27,11 @@ private const val PROMPT_EM = 1.2f
 /**
  * Commands to copy (`site/CodeBlock.svelte`), in a [KeyField]'s well, each after a phosphor `$` prompt. Lines starting with `#`
  * are comments, shown muted. Copy leaves out the prompts and the comments. Long lines wrap under their own text, never scroll.
- * With a [shareLabel], a share button beside the copy one hands the same commands to the system's share sheet.
+ * With [share], the button hands them to the system's share sheet instead, which has Copy too: for commands meant to leave the
+ * app. [label] names the button.
  */
 @Composable
-fun CodeBlock(code: String, label: String, modifier: Modifier = Modifier, shareLabel: String? = null) {
+fun CodeBlock(code: String, label: String, modifier: Modifier = Modifier, share: Boolean = false) {
     val colors = WhspTheme.colors
     val lines = code.split('\n')
     val commands = lines.filterNot { it.trim().startsWith("#") }.joinToString("\n").trim()
@@ -68,7 +69,6 @@ fun CodeBlock(code: String, label: String, modifier: Modifier = Modifier, shareL
                 .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two)
                 .clearAndSetSemantics { this.text = AnnotatedString(commands) },
         )
-        CopyButton(commands, label, attached = true)
-        if (shareLabel != null) ShareButton(commands, shareLabel)
+        if (share) ShareButton(commands, label) else CopyButton(commands, label, attached = true)
     }
 }

@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">whsp</string>
 
+    <string name="or">o</string>
     <string name="close">Cerrar</string>
     <string name="back">Atrás</string>
     <string name="copied">Copiado</string>
@@ -280,13 +281,11 @@
     <string name="error_topic_name_taken">Ya tienes un tema con ese nombre.</string>
     <string name="topic_publish_key_label">clave de publicación</string>
     <string name="topic_publish_key_note">puede enviar, no leer</string>
-    <string name="topic_publish_key_copy">Copiar la clave de publicación de %1$s</string>
     <string name="topic_publish_key_share">Compartir la clave de publicación de %1$s</string>
     <string name="topic_send_label">enviar</string>
     <string name="topic_send_note">desde un script, o una prueba desde aquí</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
     <string name="topic_example_message">Hola desde %1$s</string>
-    <string name="topic_send_copy">Copiar la línea de whsp pub de %1$s</string>
     <string name="topic_send_share">Compartir la línea de whsp pub de %1$s</string>
     <string name="topic_send_test">Enviar un mensaje de prueba</string>
     <string name="topic_actions_label">gestionar</string>

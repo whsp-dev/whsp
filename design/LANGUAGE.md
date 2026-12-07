@@ -283,6 +283,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |
 | Field hint | `app/FieldHint.svelte` | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name) |
 | List heading | The inbox's `messages-heading` | `text/ListHeading.kt` | Muted capitals spaced wide, a count after it in phosphor; the app's day headings too |
+| Or divider | The inbox's "or" line above `CliPanel` (`inbox_cli_or`) | `text/OrDivider.kt` | "or" in `caption` between two hairlines: two ways to do one thing, so the second doesn't read as a step after the first (a topic's command, then Send a test message) |
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |
 | Tabs | `ui/tabs/` | `navigation/Tabs.kt` (with `TabItem`) | |
 | Setting row | None | `navigation/SettingRow.kt` | A label, a value or a control at the end, a chevron when it opens something; rows edge to edge in a `Card(padded = false)` |
@@ -294,7 +295,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
 | Busy | `app/Busy.svelte` | `feedback/Busy.kt`, `feedback/Spinner.kt` | |
 | Copy button | `app/CopyButton.svelte` | `code/CopyButton.kt` | |
-| Share button | None | `code/ShareButton.kt`, through `platform/ShareText.kt` | Attached after the copy button in a key field or code block (`shareLabel`): the system's share sheet with the text, anchored to the button on an iPad. The web has none |
+| Share button | None | `code/ShareButton.kt`, through `platform/ShareText.kt` | A key field's or code block's one button (`share = true`) in place of copy, for what's meant to leave the app (a topic's publish key and its `whsp pub` line): the system's share sheet, which has Copy too, anchored to the button on an iPad. A phone has no room for both; what stays in the app (the recovery key) keeps copy. The web has none |
 | Key field | `app/KeyField.svelte` | `code/KeyField.kt` | |
 | Code block | `site/CodeBlock.svelte` | `code/CodeBlock.kt` | |
 | Section | `site/Section.svelte` | None | The landing page's band; no app twin |

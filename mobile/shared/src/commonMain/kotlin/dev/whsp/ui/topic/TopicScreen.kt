@@ -25,6 +25,7 @@ import dev.whsp.ui.components.navigation.SettingRow
 import dev.whsp.ui.components.overlay.Dialog
 import dev.whsp.ui.components.selection.Toggle
 import dev.whsp.ui.components.surface.Card
+import dev.whsp.ui.components.text.OrDivider
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.inbox.shellWord
@@ -41,7 +42,6 @@ import dev.whsp.ui.resources.topic_example_message
 import dev.whsp.ui.resources.topic_gone
 import dev.whsp.ui.resources.topic_mute
 import dev.whsp.ui.resources.topic_mute_help
-import dev.whsp.ui.resources.topic_publish_key_copy
 import dev.whsp.ui.resources.topic_publish_key_label
 import dev.whsp.ui.resources.topic_publish_key_note
 import dev.whsp.ui.resources.topic_publish_key_share
@@ -50,7 +50,6 @@ import dev.whsp.ui.resources.topic_rename_save
 import dev.whsp.ui.resources.topic_rename_title
 import dev.whsp.ui.resources.topic_saving
 import dev.whsp.ui.resources.topic_send_command
-import dev.whsp.ui.resources.topic_send_copy
 import dev.whsp.ui.resources.topic_send_label
 import dev.whsp.ui.resources.topic_send_note
 import dev.whsp.ui.resources.topic_send_share
@@ -99,22 +98,18 @@ fun TopicScreen(
         Card(stringResource(Res.string.topic_publish_key_label), meta = stringResource(Res.string.topic_publish_key_note)) {
             KeyField(
                 uiState.publicKey,
-                copyLabel = stringResource(Res.string.topic_publish_key_copy, uiState.name),
-                shareLabel = stringResource(Res.string.topic_publish_key_share, uiState.name),
+                label = stringResource(Res.string.topic_publish_key_share, uiState.name),
+                share = true,
             )
         }
         Card(stringResource(Res.string.topic_send_label), meta = stringResource(Res.string.topic_send_note)) {
             CodeBlock(
                 pubLine(uiState.publicKey, stringResource(Res.string.topic_example_message, uiState.name)),
-                label = stringResource(Res.string.topic_send_copy, uiState.name),
-                shareLabel = stringResource(Res.string.topic_send_share, uiState.name),
+                label = stringResource(Res.string.topic_send_share, uiState.name),
+                share = true,
             )
-            Button(
-                stringResource(Res.string.topic_send_test),
-                onClick = send.onOpen,
-                modifier = Modifier.fillMaxWidth().padding(top = WhspTheme.spacing.three),
-                icon = Lucide.Send,
-            )
+            OrDivider(Modifier.padding(vertical = WhspTheme.spacing.four))
+            Button(stringResource(Res.string.topic_send_test), onClick = send.onOpen, modifier = Modifier.fillMaxWidth(), icon = Lucide.Send)
         }
         if (uiState.editable) {
             ManageCard(uiState, onMute, onRename, onDelete)

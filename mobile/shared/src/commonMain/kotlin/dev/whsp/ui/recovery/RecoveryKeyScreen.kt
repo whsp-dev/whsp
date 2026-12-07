@@ -41,7 +41,7 @@ fun RecoveryKeyScreen(uiState: RecoveryKeyUiState, onConfirm: (typed: String) ->
         PageHeading(title = stringResource(Res.string.recovery_title))
         Text(stringResource(Res.string.recovery_description), style = WhspTheme.type.prose, color = colors.fgMuted)
         Card(label = stringResource(Res.string.recovery_card), meta = uiState.email) {
-            KeyField(uiState.recoveryKey, copyLabel = stringResource(Res.string.recovery_copy), accent = true)
+            KeyField(uiState.recoveryKey, label = stringResource(Res.string.recovery_copy), accent = true)
         }
         Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
             TextField(

@@ -22,13 +22,9 @@ internal fun Code() {
     val key = stringResource(Res.string.sample_publish_key)
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
         CodeBlock(stringResource(Res.string.sample_snippet, key), label = stringResource(Res.string.sample_snippet_copy))
-        KeyField(key, copyLabel = stringResource(Res.string.sample_copy_publish_key), accent = true)
-        CodeBlock(
-            stringResource(Res.string.sample_snippet, key),
-            label = stringResource(Res.string.sample_snippet_copy),
-            shareLabel = stringResource(Res.string.sample_snippet_share),
-        )
-        KeyField(key, copyLabel = stringResource(Res.string.sample_copy_publish_key), shareLabel = stringResource(Res.string.sample_share_publish_key))
-        KeyField(stringResource(Res.string.sample_topic_id), copyLabel = stringResource(Res.string.sample_copy_topic_id))
+        KeyField(key, label = stringResource(Res.string.sample_copy_publish_key), accent = true)
+        CodeBlock(stringResource(Res.string.sample_snippet, key), label = stringResource(Res.string.sample_snippet_share), share = true)
+        KeyField(key, label = stringResource(Res.string.sample_share_publish_key), share = true)
+        KeyField(stringResource(Res.string.sample_topic_id), label = stringResource(Res.string.sample_copy_topic_id))
     }
 }

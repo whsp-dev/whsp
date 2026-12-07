@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">whsp</string>
 
+    <string name="or">или</string>
     <string name="close">Закрыть</string>
     <string name="back">Назад</string>
     <string name="copied">Скопировано</string>
@@ -283,13 +284,11 @@
     <string name="error_topic_name_taken">У вас уже есть тема с таким названием.</string>
     <string name="topic_publish_key_label">ключ публикации</string>
     <string name="topic_publish_key_note">может отправлять, не может читать</string>
-    <string name="topic_publish_key_copy">Скопировать ключ публикации темы %1$s</string>
     <string name="topic_publish_key_share">Поделиться ключом публикации темы %1$s</string>
     <string name="topic_send_label">отправить</string>
     <string name="topic_send_note">из скрипта или тестово прямо отсюда</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
     <string name="topic_example_message">Привет от %1$s</string>
-    <string name="topic_send_copy">Скопировать строку whsp pub для %1$s</string>
     <string name="topic_send_share">Поделиться строкой whsp pub для %1$s</string>
     <string name="topic_send_test">Отправить тестовое сообщение</string>
     <string name="topic_actions_label">управление</string>

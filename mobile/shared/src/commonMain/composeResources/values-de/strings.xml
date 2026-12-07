@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">whsp</string>
 
+    <string name="or">oder</string>
     <string name="close">Schließen</string>
     <string name="back">Zurück</string>
     <string name="copied">Kopiert</string>
@@ -277,13 +278,11 @@
     <string name="error_topic_name_taken">Du hast bereits ein Topic mit diesem Namen.</string>
     <string name="topic_publish_key_label">Sendeschlüssel</string>
     <string name="topic_publish_key_note">kann senden, nicht lesen</string>
-    <string name="topic_publish_key_copy">Sendeschlüssel von %1$s kopieren</string>
     <string name="topic_publish_key_share">Sendeschlüssel von %1$s teilen</string>
     <string name="topic_send_label">Senden</string>
     <string name="topic_send_note">aus einem Skript oder als Test von hier</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
     <string name="topic_example_message">Hallo von %1$s</string>
-    <string name="topic_send_copy">whsp-pub-Zeile für %1$s kopieren</string>
     <string name="topic_send_share">whsp-pub-Zeile für %1$s teilen</string>
     <string name="topic_send_test">Testnachricht senden</string>
     <string name="topic_actions_label">Verwalten</string>

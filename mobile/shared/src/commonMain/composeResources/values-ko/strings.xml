@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">whsp</string>
 
+    <string name="or">또는</string>
     <string name="close">닫기</string>
     <string name="back">뒤로</string>
     <string name="copied">복사됨</string>
@@ -274,13 +275,11 @@
     <string name="error_topic_name_taken">이미 같은 이름의 토픽이 있어요.</string>
     <string name="topic_publish_key_label">전송 키</string>
     <string name="topic_publish_key_note">전송 가능, 읽기 불가</string>
-    <string name="topic_publish_key_copy">%1$s의 전송 키 복사</string>
     <string name="topic_publish_key_share">%1$s의 전송 키 공유</string>
     <string name="topic_send_label">보내기</string>
     <string name="topic_send_note">스크립트에서 보내기 또는 여기서 테스트</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
     <string name="topic_example_message">%1$s에서 보낸 안부</string>
-    <string name="topic_send_copy">%1$s의 whsp pub 줄 복사</string>
     <string name="topic_send_share">%1$s의 whsp pub 줄 공유</string>
     <string name="topic_send_test">테스트 메시지 보내기</string>
     <string name="topic_actions_label">관리</string>

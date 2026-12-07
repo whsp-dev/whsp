@@ -9,6 +9,7 @@
     <string name="app_name">whsp</string>
 
     <!-- Shared by the components. -->
+    <string name="or">or</string>
     <string name="close">Close</string>
     <string name="back">Back</string>
     <string name="copied">Copied</string>
@@ -377,13 +378,11 @@ The nightly backup still finished.</string>
     <!-- One topic: its publish key and the whsp pub line to copy or share, mute, rename and delete. -->
     <string name="topic_publish_key_label">publish key</string>
     <string name="topic_publish_key_note">can send, can’t read</string>
-    <string name="topic_publish_key_copy">Copy publish key of %1$s</string>
     <string name="topic_publish_key_share">Share publish key of %1$s</string>
     <string name="topic_send_label">send</string>
     <string name="topic_send_note">from a script, or a test from here</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
     <string name="topic_example_message">Hello from %1$s</string>
-    <string name="topic_send_copy">Copy the whsp pub line for %1$s</string>
     <string name="topic_send_share">Share the whsp pub line for %1$s</string>
     <string name="topic_send_test">Send a test message</string>
     <string name="topic_actions_label">manage</string>

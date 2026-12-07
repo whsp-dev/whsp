@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">whsp</string>
 
+    <string name="or">of</string>
     <string name="close">Sluiten</string>
     <string name="back">Terug</string>
     <string name="copied">Gekopieerd</string>
@@ -277,13 +278,11 @@
     <string name="error_topic_name_taken">Je hebt al een topic met die naam.</string>
     <string name="topic_publish_key_label">publicatiesleutel</string>
     <string name="topic_publish_key_note">kan verzenden, kan niet lezen</string>
-    <string name="topic_publish_key_copy">Publicatiesleutel van %1$s kopiëren</string>
     <string name="topic_publish_key_share">Publicatiesleutel van %1$s delen</string>
     <string name="topic_send_label">verzenden</string>
     <string name="topic_send_note">vanuit een script, of als test vanaf hier</string>
     <string name="topic_send_command">whsp pub --pub %1$s %2$s</string>
     <string name="topic_example_message">Hallo vanaf %1$s</string>
-    <string name="topic_send_copy">whsp pub-regel voor %1$s kopiëren</string>
     <string name="topic_send_share">whsp pub-regel voor %1$s delen</string>
     <string name="topic_send_test">Testbericht verzenden</string>
     <string name="topic_actions_label">beheren</string>
