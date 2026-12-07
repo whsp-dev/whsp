@@ -16,6 +16,7 @@ import dev.whsp.ui.resources.catalogue_page_heading
 import dev.whsp.ui.resources.catalogue_settings
 import dev.whsp.ui.resources.catalogue_tabs
 import dev.whsp.ui.resources.catalogue_tags
+import dev.whsp.ui.resources.catalogue_text_area
 import dev.whsp.ui.resources.catalogue_toggles
 import dev.whsp.ui.resources.catalogue_topic_row
 import dev.whsp.ui.resources.sample_heading_description
@@ -36,6 +37,7 @@ val catalogueSections: List<CatalogueSection> =
         },
         CatalogueSection(Res.string.catalogue_buttons) { Buttons() },
         CatalogueSection(Res.string.catalogue_fields) { Fields() },
+        CatalogueSection(Res.string.catalogue_text_area) { TextAreas() },
         CatalogueSection(Res.string.catalogue_tags) { Tags() },
         CatalogueSection(Res.string.catalogue_card) { Cards() },
         CatalogueSection(Res.string.catalogue_message_detail) { Messages() },

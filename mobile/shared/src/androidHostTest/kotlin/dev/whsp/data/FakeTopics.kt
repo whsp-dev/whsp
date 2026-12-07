@@ -48,6 +48,14 @@ class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Top
         set(held.filterNot { it.topicId == topicId })
     }
 
+    /** Each test sent: topic id, title, body and priority. */
+    val sent = mutableListOf<List<Any?>>()
+
+    override suspend fun send(topicId: String, title: String?, body: String, priority: Int) {
+        act()
+        sent += listOf(topicId, title, body, priority)
+    }
+
     private suspend fun act() {
         hold?.await()
         fails?.let { throw it }

@@ -19,13 +19,18 @@ import dev.whsp.ui.components.overlay.SheetPanelContent
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_topic_name_taken
+import dev.whsp.ui.resources.send_title
 import dev.whsp.ui.resources.topic_adding
 import dev.whsp.ui.resources.topic_adding_button
 import dev.whsp.ui.resources.topic_delete_text
 import dev.whsp.ui.resources.topic_delete_title
+import dev.whsp.ui.resources.topic_example_message
 import dev.whsp.ui.resources.topic_new
 import dev.whsp.ui.resources.topics_add
+import dev.whsp.ui.topic.DEFAULT_PRIORITY
 import dev.whsp.ui.topic.DeleteActions
+import dev.whsp.ui.topic.SendActions
+import dev.whsp.ui.topic.SendTestForm
 import dev.whsp.ui.topic.TopicScreen
 import dev.whsp.ui.topic.TopicUiState
 import dev.whsp.ui.topics.TopicItem
@@ -108,8 +113,26 @@ internal fun Topic(state: TopicUiState, besideList: Boolean = false) = TopicScre
     onDelete = {},
     onConfirmDelete = {},
     onKeep = {},
+    send = sampleSend(),
     besideList = besideList,
 )
+
+@Composable
+private fun sampleSend(body: String = "") = SendActions(
+    title = remember { TextFieldState() },
+    body = remember { TextFieldState(body) },
+    onOpen = {},
+    onPriority = {},
+    onSubmit = {},
+    onDismiss = {},
+)
+
+/** Send a test over the topic: filled in, going, or gone with its button saying so. */
+@Composable
+internal fun SendSheet(busy: Boolean = false, sent: Boolean = false) = OverSheet({ Topic(topicOpen) }, stringResource(Res.string.send_title, topicOpen.name)) {
+    val send = sampleSend(stringResource(Res.string.topic_example_message, topicOpen.name))
+    SendTestForm(send.title, send.body, DEFAULT_PRIORITY, busy, sent = sent, justSent = sent, error = null, onPriority = {}, onSubmit = {})
+}
 
 /** Delete asks first, over the topic. */
 @Composable

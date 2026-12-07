@@ -94,6 +94,9 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topic-newer-vault" to { Topic(topicNewer) },
     "topic-delete-confirm" to { DeleteConfirm() },
     "topic-gone" to { Topic(topicGone) },
+    "topic-send-sheet" to { SendSheet() },
+    "topic-send-sheet-busy" to { SendSheet(busy = true) },
+    "topic-send-sheet-sent" to { SendSheet(sent = true) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
 )
 

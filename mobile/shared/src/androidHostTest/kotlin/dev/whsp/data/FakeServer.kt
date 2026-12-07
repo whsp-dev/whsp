@@ -2,14 +2,17 @@ package dev.whsp.data
 
 import dev.whsp.client.AccountClient
 import dev.whsp.client.ErrorCode
+import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.LoginRequest
+import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.RelayError
+import dev.whsp.core.RelayMessage
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
 import dev.whsp.ui.theme.ThemeChoice
@@ -78,10 +81,15 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         vaults[email] = vaults.getValue(email).let { it.copy(revision = it.revision + 1) }
     }
 
-    val client = AccountClient(
-        HttpClient(MockEngine { request -> answer(request) }) { install(HttpTimeout) },
-        ServerUrl.parse("http://whsp.test"),
-    )
+    private val http = HttpClient(MockEngine { request -> answer(request) }) { install(HttpTimeout) }
+
+    val client = AccountClient(http, ServerUrl.parse("http://whsp.test"))
+
+    /** The relay's routes on the same server, for what the app publishes. */
+    val relay = RelayClient(http, ServerUrl.parse("http://whsp.test"))
+
+    /** What was published, by topic id, as the relay received it: only ciphertext and a priority. */
+    val published = mutableListOf<Pair<String, PublishEnvelope>>()
 
     /** Ends every session, as a password reset elsewhere does. */
     fun revokeAll() {
@@ -114,6 +122,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
                 if (removed) respond("", HttpStatusCode.NoContent) else refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
             }
             path == "/v1/account" && request.method == HttpMethod.Delete -> deleteAccount(request)
+            path.startsWith(RELAY) && request.method == HttpMethod.Post -> publish(path.removePrefix(RELAY), request)
             else -> refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)
         }
     }
@@ -124,6 +133,13 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         accounts[request.email] = request
         vaults[request.email] = EncryptedVaultRecord(1, request.encryptedVault, request.passwordWrappedKey, request.recoveryWrappedKey, UPDATED_AT_MS)
         return session(request.email)
+    }
+
+    private suspend fun MockRequestHandleScope.publish(topicId: String, request: HttpRequestData): HttpResponseData {
+        val envelope = json.decodeFromString(PublishEnvelope.serializer(), request.text())
+        published += topicId to envelope
+        val message = RelayMessage("m${published.size}", topicId, ciphertext = envelope.ciphertext, createdAtMs = UPDATED_AT_MS, priority = envelope.priority)
+        return respond(json.encodeToString(RelayMessage.serializer(), message), HttpStatusCode.Created, headersOf(HttpHeaders.ContentType, "application/json"))
     }
 
     /** Saves the vault when `expected_revision` is the one held, as the server does; else `409 vault_conflict`. */
@@ -205,6 +221,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private companion object {
         const val DEVICES = "/v1/account/devices/"
         const val TOPICS = "/v1/account/topics/"
+        const val RELAY = "/v1/topics/"
         const val UPDATED_AT_MS = 1_796_472_000_000L
     }
 }

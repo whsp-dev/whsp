@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Paginakop</string>
     <string name="catalogue_buttons">Knoppen</string>
     <string name="catalogue_fields">Velden</string>
+    <string name="catalogue_text_area">Tekstvak</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Kaart</string>
     <string name="catalogue_message_detail">Berichtpagina</string>
@@ -298,4 +299,14 @@
     <string name="topic_delete_keep">Behouden</string>
     <string name="topic_gone">Dit topic is op een ander apparaat verwijderd.</string>
     <string name="topic_none_open">Kies een topic om de publicatiesleutel te zien.</string>
+    <string name="send_title">Test naar %1$s verzenden</string>
+    <string name="send_intro">Op deze telefoon verzegeld, zoals whsp pub dat doet. De server ziet de prioriteit, nooit de titel of het bericht.</string>
+    <string name="send_title_label">Titel (optioneel)</string>
+    <string name="send_body_label">Bericht</string>
+    <string name="send_priority_label">Prioriteit</string>
+    <string name="priority_default">standaard</string>
+    <string name="send_submit">Verzenden</string>
+    <string name="send_sending">Hier verzegelen, daarna verzenden…</string>
+    <string name="send_sent">Verzonden</string>
+    <string name="send_sent_alert">Op deze telefoon verzegeld en verzonden. Het staat in je postvak.</string>
 </resources>

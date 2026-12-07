@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">ページ見出し</string>
     <string name="catalogue_buttons">ボタン</string>
     <string name="catalogue_fields">入力欄</string>
+    <string name="catalogue_text_area">複数行の入力欄</string>
     <string name="catalogue_tags">タグ</string>
     <string name="catalogue_card">カード</string>
     <string name="catalogue_message_detail">メッセージページ</string>
@@ -295,4 +296,14 @@
     <string name="topic_delete_keep">残す</string>
     <string name="topic_gone">このトピックは別のデバイスで削除されました。</string>
     <string name="topic_none_open">トピックを選ぶと、送信キーが表示されます。</string>
+    <string name="send_title">%1$s にテストを送信</string>
+    <string name="send_intro">whsp pub と同じように、このスマートフォンで封印します。サーバーに見えるのは優先度だけで、タイトルやメッセージは見えません。</string>
+    <string name="send_title_label">タイトル（任意）</string>
+    <string name="send_body_label">メッセージ</string>
+    <string name="send_priority_label">優先度</string>
+    <string name="priority_default">標準</string>
+    <string name="send_submit">送信</string>
+    <string name="send_sending">ここで封印してから送信しています…</string>
+    <string name="send_sent">送信しました</string>
+    <string name="send_sent_alert">このスマートフォンで封印して送信しました。受信トレイに届いています。</string>
 </resources>

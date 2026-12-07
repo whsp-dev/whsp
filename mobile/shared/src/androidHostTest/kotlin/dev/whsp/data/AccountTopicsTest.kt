@@ -6,12 +6,14 @@ import dev.whsp.client.TopicNameProblem
 import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultKeptChanging
 import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspCrypto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -28,7 +30,7 @@ class AccountTopicsTest {
         session.state.first { it != SessionState.Starting }
         session.signUp(EMAIL, "correct horse battery staple", captchaToken = null)
         session.recoveryKeySaved()
-        return session to AccountTopics(session, server.client)
+        return session to AccountTopics(session, server.client, server.relay)
     }
 
     private fun AccountSession.topics() = assertIs<SessionState.Unlocked>(state.value).vault.topics
@@ -119,5 +121,20 @@ class AccountTopicsTest {
         val ci = topics.add("ci")
         assertEquals(TopicNameProblem.TAKEN, assertFailsWith<TopicNameRefused> { topics.rename(ci.topicId, "Backups") }.problem)
         assertEquals(TopicNameProblem.TOO_LONG, assertFailsWith<TopicNameRefused> { topics.rename(ci.topicId, "x".repeat(65)) }.problem)
+    }
+
+    @Test
+    fun `a test is sealed here and the relay gets only ciphertext and its priority`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        topics.send(topic.topicId, title = "Nightly", body = "Hello from backups", priority = 4)
+        val (topicId, envelope) = server.published.single()
+        assertEquals(topic.topicId, topicId)
+        assertEquals(4, envelope.priority)
+        assertFalse(envelope.ciphertext.contains("Hello"))
+        val opened = WhspCrypto.open(topic.privateKey, topic.topicId, envelope.ciphertext)
+        assertEquals("Nightly", opened.title)
+        assertEquals("Hello from backups", opened.body)
+        assertEquals(4, opened.priority)
     }
 }

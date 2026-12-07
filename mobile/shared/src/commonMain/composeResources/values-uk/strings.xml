@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Заголовок сторінки</string>
     <string name="catalogue_buttons">Кнопки</string>
     <string name="catalogue_fields">Поля</string>
+    <string name="catalogue_text_area">Багаторядкове поле</string>
     <string name="catalogue_tags">Теги</string>
     <string name="catalogue_card">Картка</string>
     <string name="catalogue_message_detail">Сторінка повідомлення</string>
@@ -304,4 +305,14 @@
     <string name="topic_delete_keep">Залишити</string>
     <string name="topic_gone">Цю тему видалено на іншому пристрої.</string>
     <string name="topic_none_open">Виберіть тему, щоб побачити її ключ публікації.</string>
+    <string name="send_title">Надіслати тест у %1$s</string>
+    <string name="send_intro">Запечатується на цьому телефоні, як це зробив би whsp pub. Сервер бачить пріоритет, але не заголовок і не повідомлення.</string>
+    <string name="send_title_label">Заголовок (необов’язково)</string>
+    <string name="send_body_label">Повідомлення</string>
+    <string name="send_priority_label">Пріоритет</string>
+    <string name="priority_default">звичайний</string>
+    <string name="send_submit">Надіслати</string>
+    <string name="send_sending">Запечатування тут, а потім надсилання…</string>
+    <string name="send_sent">Надіслано</string>
+    <string name="send_sent_alert">Запечатано на цьому телефоні й надіслано. Воно у ваших вхідних.</string>
 </resources>

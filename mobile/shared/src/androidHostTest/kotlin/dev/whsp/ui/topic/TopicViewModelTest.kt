@@ -129,4 +129,59 @@ class TopicViewModelTest {
         assertFalse(state.editable)
         assertEquals("BPubt1", state.publicKey)
     }
+
+    @Test
+    fun `a test goes at the picked priority and the button says sent`() {
+        val model = viewModel()
+        model.onSend()
+        model.onPriority(5)
+        model.onSubmitSend("  ", "Hello from backups\n")
+        assertEquals(listOf<List<Any?>>(listOf("t1", null, "Hello from backups", 5)), topics.sent)
+        val state = model.uiState.value
+        assertTrue(state.sent)
+        assertTrue(state.justSent)
+        assertTrue(state.sending)
+    }
+
+    @Test
+    fun `a blank message isn't sent`() {
+        val model = viewModel()
+        model.onSend()
+        model.onSubmitSend("Title", " ")
+        assertTrue(topics.sent.isEmpty())
+    }
+
+    @Test
+    fun `a test that fails says why in the sheet and the sheet stays`() {
+        topics.fails = Unreachable("whsp.test", "connection refused")
+        val model = viewModel()
+        model.onSend()
+        model.onSubmitSend("", "Hello")
+        val state = model.uiState.value
+        assertEquals(UiMessage(Res.string.error_unreachable), state.sendError)
+        assertFalse(state.sent)
+        assertTrue(state.sending)
+    }
+
+    @Test
+    fun `the send sheet and its priority come back after the process is stopped`() {
+        val saved = SavedStateHandle()
+        viewModel(saved).apply {
+            onSend()
+            onPriority(1)
+        }
+        val state = viewModel(saved).uiState.value
+        assertTrue(state.sending)
+        assertEquals(1, state.priority)
+    }
+
+    @Test
+    fun `a newer vault still sends a test`() {
+        topics.vault.value = topics.vault.value?.copy(version = 99)
+        val model = viewModel()
+        assertFalse(model.uiState.value.editable)
+        model.onSend()
+        model.onSubmitSend("", "Hello")
+        assertEquals(1, topics.sent.size)
+    }
 }

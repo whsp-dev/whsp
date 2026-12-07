@@ -63,7 +63,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
-    single<Topics> { AccountTopics(get(), get()) }
+    single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
     single { WakeUps() }
     viewModelOf(::SignInViewModel)

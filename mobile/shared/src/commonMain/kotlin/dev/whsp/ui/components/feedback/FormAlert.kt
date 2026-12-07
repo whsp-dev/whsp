@@ -28,25 +28,42 @@ private val IconNudge = 2.dp
 
 /**
  * A refusal under a form, read out as soon as it appears (`FormAlert.svelte`): a circled `!` and the sentence, in Inter, on a
- * tint of danger behind a 60 % danger hairline. Nothing shows while [message] is null.
+ * tint of danger behind a 60 % danger hairline. [tone] Success has a check in phosphor instead, read out politely. Nothing shows
+ * while [message] is null.
  */
 @Composable
 fun FormAlert(message: String?, modifier: Modifier = Modifier, tone: AlertTone = AlertTone.Danger) {
     if (message == null) return
     val colors = WhspTheme.colors
-    val accent = if (tone == AlertTone.Danger) colors.danger else colors.warning
+    val accent =
+        when (tone) {
+            AlertTone.Danger -> colors.danger
+            AlertTone.Warning -> colors.warning
+            AlertTone.Success -> colors.accent
+        }
     Row(
         modifier =
         modifier
             .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Assertive }
+            .semantics { liveRegion = if (tone == AlertTone.Success) LiveRegionMode.Polite else LiveRegionMode.Assertive }
             .frame(accent.copy(alpha = EDGE))
             .background(accent.copy(alpha = FILL))
             .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two),
         horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(Lucide.CircleAlert, contentDescription = null, tint = accent, modifier = Modifier.padding(top = IconNudge).size(IconSize))
+        Icon(
+            if (tone ==
+                AlertTone.Success
+            ) {
+                Lucide.Check
+            } else {
+                Lucide.CircleAlert
+            },
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.padding(top = IconNudge).size(IconSize),
+        )
         Text(message, style = WhspTheme.type.sentence, color = colors.fgPrimary)
     }
 }

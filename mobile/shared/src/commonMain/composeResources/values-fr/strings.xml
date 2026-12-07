@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Titre de page</string>
     <string name="catalogue_buttons">Boutons</string>
     <string name="catalogue_fields">Champs</string>
+    <string name="catalogue_text_area">Zone de texte</string>
     <string name="catalogue_tags">Étiquettes</string>
     <string name="catalogue_card">Carte</string>
     <string name="catalogue_message_detail">Page de message</string>
@@ -301,4 +302,14 @@
     <string name="topic_delete_keep">Le garder</string>
     <string name="topic_gone">Ce sujet a été supprimé sur un autre appareil.</string>
     <string name="topic_none_open">Choisissez un sujet pour voir sa clé de publication.</string>
+    <string name="send_title">Envoyer un test à %1$s</string>
+    <string name="send_intro">Scellé sur ce téléphone, comme le ferait whsp pub. Le serveur voit la priorité, jamais le titre ni le message.</string>
+    <string name="send_title_label">Titre (facultatif)</string>
+    <string name="send_body_label">Message</string>
+    <string name="send_priority_label">Priorité</string>
+    <string name="priority_default">normale</string>
+    <string name="send_submit">Envoyer</string>
+    <string name="send_sending">Scellement ici, puis envoi…</string>
+    <string name="send_sent">Envoyé</string>
+    <string name="send_sent_alert">Scellé sur ce téléphone et envoyé. Il est dans votre boîte de réception.</string>
 </resources>

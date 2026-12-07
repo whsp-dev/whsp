@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Seitenüberschrift</string>
     <string name="catalogue_buttons">Schaltflächen</string>
     <string name="catalogue_fields">Eingabefelder</string>
+    <string name="catalogue_text_area">Mehrzeiliges Feld</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Karte</string>
     <string name="catalogue_message_detail">Nachrichtenseite</string>
@@ -298,4 +299,14 @@
     <string name="topic_delete_keep">Behalten</string>
     <string name="topic_gone">Dieses Topic wurde auf einem anderen Gerät gelöscht.</string>
     <string name="topic_none_open">Wähle ein Topic, um seinen Sendeschlüssel zu sehen.</string>
+    <string name="send_title">Test an %1$s senden</string>
+    <string name="send_intro">Auf diesem Handy versiegelt, so wie whsp pub es tut. Der Server sieht die Priorität, nie den Titel oder die Nachricht.</string>
+    <string name="send_title_label">Titel (optional)</string>
+    <string name="send_body_label">Nachricht</string>
+    <string name="send_priority_label">Priorität</string>
+    <string name="priority_default">standard</string>
+    <string name="send_submit">Senden</string>
+    <string name="send_sending">Wird hier versiegelt und dann gesendet…</string>
+    <string name="send_sent">Gesendet</string>
+    <string name="send_sent_alert">Auf diesem Handy versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
 </resources>

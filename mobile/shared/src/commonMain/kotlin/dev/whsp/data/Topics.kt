@@ -2,12 +2,15 @@ package dev.whsp.data
 
 import dev.whsp.client.AccountClient
 import dev.whsp.client.LogTag
+import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.TopicNameProblem
 import dev.whsp.client.TopicNames
 import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultChange
 import dev.whsp.client.WhspLog
+import dev.whsp.core.NotificationPayload
+import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
@@ -44,12 +47,23 @@ interface Topics {
 
     /** Takes topic [topicId] out of the vault, then off the account, which deletes the messages the server holds for it. */
     suspend fun delete(topicId: String)
+
+    /**
+     * Seals a message to topic [topicId] here, with its publish key, and sends only the ciphertext and [priority], kept for the
+     * server's default lifetime. It arrives in the inbox like any other. Reads the vault only, so a newer whsp's vault sends too.
+     */
+    suspend fun send(topicId: String, title: String?, body: String, priority: Int)
 }
 
 private val log = WhspLog.logger(LogTag.SESSION)
 
-/** [Topics] for the account open in [session], over [api]. */
-class AccountTopics(private val session: AccountSession, private val api: AccountClient, private val clock: Clock = Clock.System) : Topics {
+/** [Topics] for the account open in [session], over [api]; tests are sent through [relay]. */
+class AccountTopics(
+    private val session: AccountSession,
+    private val api: AccountClient,
+    private val relay: RelayClient,
+    private val clock: Clock = Clock.System,
+) : Topics {
     override val vault: Flow<TopicVault?> = session.state.map { (it as? SessionState.Unlocked)?.vault }.distinctUntilChanged()
 
     override suspend fun refresh() = session.refreshVault()
@@ -107,6 +121,12 @@ class AccountTopics(private val session: AccountSession, private val api: Accoun
     override suspend fun delete(topicId: String) {
         session.editVault { current -> VaultChange.Remove(topicId).takeIf { current.topics.any { it.topicId == topicId } } }
         api.unregisterTopic(token(), topicId)
+    }
+
+    override suspend fun send(topicId: String, title: String?, body: String, priority: Int) {
+        val topic = currentTopics().firstOrNull { it.topicId == topicId } ?: throw NoSuchElementException(topicId)
+        val payload = NotificationPayload(title = title, body = body, priority = priority, sentAtMs = clock.now().toEpochMilliseconds())
+        relay.publish(topicId, PublishEnvelope(ciphertext = WhspCrypto.seal(topic.publicKey, payload), priority = priority))
     }
 
     private fun currentTopics(): List<VaultTopic> = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty()

@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Nagłówek strony</string>
     <string name="catalogue_buttons">Przyciski</string>
     <string name="catalogue_fields">Pola</string>
+    <string name="catalogue_text_area">Pole wielowierszowe</string>
     <string name="catalogue_tags">Tagi</string>
     <string name="catalogue_card">Karta</string>
     <string name="catalogue_message_detail">Strona wiadomości</string>
@@ -304,4 +305,14 @@
     <string name="topic_delete_keep">Zachowaj</string>
     <string name="topic_gone">Ten temat usunięto na innym urządzeniu.</string>
     <string name="topic_none_open">Wybierz temat, aby zobaczyć jego klucz publikacji.</string>
+    <string name="send_title">Wyślij test do %1$s</string>
+    <string name="send_intro">Zapieczętowane na tym telefonie, tak jak zrobiłby to whsp pub. Serwer widzi priorytet, nigdy tytułu ani wiadomości.</string>
+    <string name="send_title_label">Tytuł (opcjonalnie)</string>
+    <string name="send_body_label">Wiadomość</string>
+    <string name="send_priority_label">Priorytet</string>
+    <string name="priority_default">domyślny</string>
+    <string name="send_submit">Wyślij</string>
+    <string name="send_sending">Pieczętowanie tutaj, a potem wysyłanie…</string>
+    <string name="send_sent">Wysłano</string>
+    <string name="send_sent_alert">Zapieczętowano na tym telefonie i wysłano. Jest w twojej skrzynce.</string>
 </resources>

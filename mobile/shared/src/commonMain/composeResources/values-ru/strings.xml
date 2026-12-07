@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Заголовок страницы</string>
     <string name="catalogue_buttons">Кнопки</string>
     <string name="catalogue_fields">Поля</string>
+    <string name="catalogue_text_area">Многострочное поле</string>
     <string name="catalogue_tags">Теги</string>
     <string name="catalogue_card">Карточка</string>
     <string name="catalogue_message_detail">Страница сообщения</string>
@@ -304,4 +305,14 @@
     <string name="topic_delete_keep">Оставить</string>
     <string name="topic_gone">Эта тема удалена на другом устройстве.</string>
     <string name="topic_none_open">Выберите тему, чтобы увидеть её ключ публикации.</string>
+    <string name="send_title">Отправить тест в %1$s</string>
+    <string name="send_intro">Запечатывается на этом телефоне, как это сделал бы whsp pub. Сервер видит приоритет, но не заголовок и не сообщение.</string>
+    <string name="send_title_label">Заголовок (необязательно)</string>
+    <string name="send_body_label">Сообщение</string>
+    <string name="send_priority_label">Приоритет</string>
+    <string name="priority_default">обычный</string>
+    <string name="send_submit">Отправить</string>
+    <string name="send_sending">Запечатываем здесь, затем отправляем…</string>
+    <string name="send_sent">Отправлено</string>
+    <string name="send_sent_alert">Запечатано на этом телефоне и отправлено. Оно во входящих.</string>
 </resources>

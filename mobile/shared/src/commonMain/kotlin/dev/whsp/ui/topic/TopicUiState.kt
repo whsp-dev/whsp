@@ -4,13 +4,15 @@ import androidx.compose.runtime.Immutable
 import dev.whsp.ui.common.UiMessage
 
 /** What a press on the topic's screen is waiting for: its button shows the spinner, and the others wait. */
-enum class TopicWork { Rename, Delete }
+enum class TopicWork { Rename, Delete, Send }
 
 /**
  * One topic (docs/MOBILE.md, A5): its [name], when it was added, its [publicKey] (never the secret key, which the web keeps) and
  * whether it's [muted]. [editable] false for a vault a newer whsp saved. [gone] when it left the vault on another device;
  * [deleted] once this phone deleted it, so the screen closes. [renaming] while the Rename sheet is up, with what went wrong there;
- * [confirmingDelete] while Delete asks first; [error] for a failure of mute or delete, under the heading.
+ * [confirmingDelete] while Delete asks first; [error] for a failure of mute or delete, under the heading. [sending] while the Send
+ * a test sheet is up, at [priority]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
+ * [sendError] for one that didn't.
  */
 @Immutable
 data class TopicUiState(
@@ -27,4 +29,12 @@ data class TopicUiState(
     val nameError: UiMessage? = null,
     val sheetError: UiMessage? = null,
     val confirmingDelete: Boolean = false,
+    val sending: Boolean = false,
+    val priority: Int = DEFAULT_PRIORITY,
+    val sent: Boolean = false,
+    val justSent: Boolean = false,
+    val sendError: UiMessage? = null,
 )
+
+/** A message's priority unless the sender picks another (docs/PROTOCOL.md). */
+const val DEFAULT_PRIORITY = 3

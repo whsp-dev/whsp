@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.frame
@@ -21,9 +23,12 @@ internal val ShowIcon = 14.dp
 internal const val PLACEHOLDER = 0.7f
 internal const val DISABLED = 0.5f
 
-/** The well's border: danger when refused, phosphor with a 1 px ring while focused (2 px in all), else the strong hairline. */
+/**
+ * The well's border: danger when refused, phosphor with a 1 px ring while focused (2 px in all), else the strong hairline. A line
+ * tall, or at least [minHeight] and growing with what it holds.
+ */
 @Composable
-internal fun Modifier.well(focused: Boolean, isError: Boolean): Modifier {
+internal fun Modifier.well(focused: Boolean, isError: Boolean, minHeight: Dp? = null): Modifier {
     val colors = WhspTheme.colors
     val border =
         when {
@@ -32,7 +37,7 @@ internal fun Modifier.well(focused: Boolean, isError: Boolean): Modifier {
             else -> colors.borderStrong
         }
     return fillMaxWidth()
-        .height(FieldHeight)
+        .then(if (minHeight == null) Modifier.height(FieldHeight) else Modifier.heightIn(min = minHeight))
         .then(if (focused && !isError) Modifier.ring(colors.accent) else Modifier)
         .frame(border)
         .background(colors.bgSubtle)

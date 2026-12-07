@@ -24,6 +24,7 @@ import dev.whsp.ui.components.overlay.Dialog
 import dev.whsp.ui.components.selection.Toggle
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.PageHeading
+import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.inbox.shellWord
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.back
@@ -51,6 +52,7 @@ import dev.whsp.ui.resources.topic_send_copy
 import dev.whsp.ui.resources.topic_send_label
 import dev.whsp.ui.resources.topic_send_note
 import dev.whsp.ui.resources.topic_send_share
+import dev.whsp.ui.resources.topic_send_test
 import dev.whsp.ui.resources.topics_read_only
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.topics.TopicNameSheet
@@ -73,6 +75,7 @@ fun TopicScreen(
     onDelete: () -> Unit,
     onConfirmDelete: () -> Unit,
     onKeep: () -> Unit,
+    send: SendActions,
     modifier: Modifier = Modifier,
     besideList: Boolean = false,
 ) {
@@ -104,6 +107,12 @@ fun TopicScreen(
                 label = stringResource(Res.string.topic_send_copy, uiState.name),
                 shareLabel = stringResource(Res.string.topic_send_share, uiState.name),
             )
+            Button(
+                stringResource(Res.string.topic_send_test),
+                onClick = send.onOpen,
+                modifier = Modifier.fillMaxWidth().padding(top = WhspTheme.spacing.three),
+                icon = Lucide.Send,
+            )
         }
         if (uiState.editable) {
             Card(stringResource(Res.string.topic_actions_label), padded = false, active = false) {
@@ -120,6 +129,24 @@ fun TopicScreen(
             FieldHint(stringResource(Res.string.topic_mute_help))
         }
     }
+    RenameSheet(uiState, name, onSubmitRename, onDismissRename)
+    DeleteConfirm(uiState, onConfirmDelete, onKeep)
+    SendSheet(uiState, send)
+}
+
+/** The Send a test sheet's text, and what its controls do: opened from the topic, a priority picked, sent, or closed. */
+class SendActions(
+    val title: TextFieldState,
+    val body: TextFieldState,
+    val onOpen: () -> Unit,
+    val onPriority: (Int) -> Unit,
+    val onSubmit: () -> Unit,
+    val onDismiss: () -> Unit,
+)
+
+/** The Add sheet, filled in with the topic's name, saving with Save. */
+@Composable
+private fun RenameSheet(uiState: TopicUiState, name: TextFieldState, onSubmitRename: () -> Unit, onDismissRename: () -> Unit) {
     TopicNameSheet(
         visible = uiState.renaming,
         title = stringResource(Res.string.topic_rename_title, uiState.name),
@@ -134,7 +161,25 @@ fun TopicScreen(
         onSubmit = onSubmitRename,
         onDismiss = onDismissRename,
     )
-    DeleteConfirm(uiState, onConfirmDelete, onKeep)
+}
+
+/** Send a test, as [send] fills and handles it, with how it's going from [uiState]. */
+@Composable
+private fun SendSheet(uiState: TopicUiState, send: SendActions) {
+    SendTestSheet(
+        visible = uiState.sending,
+        name = uiState.name,
+        title = send.title,
+        body = send.body,
+        priority = uiState.priority,
+        busy = uiState.working == TopicWork.Send,
+        sent = uiState.sent,
+        justSent = uiState.justSent,
+        error = uiState.sendError?.text(),
+        onPriority = send.onPriority,
+        onSubmit = send.onSubmit,
+        onDismiss = send.onDismiss,
+    )
 }
 
 /** Delete asks first, with the web's words: what goes, and that it can't come back. */

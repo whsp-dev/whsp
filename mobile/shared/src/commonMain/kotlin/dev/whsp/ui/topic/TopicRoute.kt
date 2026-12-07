@@ -9,7 +9,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.topic_example_message
 import kotlinx.coroutines.flow.drop
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -24,6 +27,9 @@ fun TopicRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val name = rememberTextFieldState()
+    val title = rememberTextFieldState()
+    val body = rememberTextFieldState()
+    val example = stringResource(Res.string.topic_example_message, uiState.name)
     LaunchedEffect(name) { snapshotFlow { name.text.toString() }.drop(1).collect { viewModel.onNameEdited() } }
     val back by rememberUpdatedState(onBack)
     LaunchedEffect(uiState.deleted) { if (uiState.deleted) back() }
@@ -41,6 +47,17 @@ fun TopicRoute(
         onDelete = viewModel::onDelete,
         onConfirmDelete = viewModel::onConfirmDelete,
         onKeep = viewModel::onKeep,
+        send = SendActions(
+            title = title,
+            body = body,
+            onOpen = {
+                if (body.text.isEmpty()) body.setTextAndPlaceCursorAtEnd(example)
+                viewModel.onSend()
+            },
+            onPriority = viewModel::onPriority,
+            onSubmit = { viewModel.onSubmitSend(title.text.toString(), body.text.toString()) },
+            onDismiss = viewModel::onDismissSend,
+        ),
         modifier = modifier,
         besideList = besideList,
     )

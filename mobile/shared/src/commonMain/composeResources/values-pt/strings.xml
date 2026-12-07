@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">Título de página</string>
     <string name="catalogue_buttons">Botões</string>
     <string name="catalogue_fields">Campos</string>
+    <string name="catalogue_text_area">Área de texto</string>
     <string name="catalogue_tags">Etiquetas</string>
     <string name="catalogue_card">Cartão</string>
     <string name="catalogue_message_detail">Página da mensagem</string>
@@ -301,4 +302,14 @@
     <string name="topic_delete_keep">Manter</string>
     <string name="topic_gone">Este tópico foi excluído em outro dispositivo.</string>
     <string name="topic_none_open">Escolha um tópico para ver a chave de publicação dele.</string>
+    <string name="send_title">Enviar um teste para %1$s</string>
+    <string name="send_intro">Selada neste celular, como o whsp pub faria. O servidor vê a prioridade, nunca o título nem a mensagem.</string>
+    <string name="send_title_label">Título (opcional)</string>
+    <string name="send_body_label">Mensagem</string>
+    <string name="send_priority_label">Prioridade</string>
+    <string name="priority_default">normal</string>
+    <string name="send_submit">Enviar</string>
+    <string name="send_sending">Selando aqui e depois enviando…</string>
+    <string name="send_sent">Enviada</string>
+    <string name="send_sent_alert">Selada neste celular e enviada. Ela está na sua caixa de entrada.</string>
 </resources>

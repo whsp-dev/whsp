@@ -124,6 +124,7 @@
     <string name="catalogue_page_heading">页面标题</string>
     <string name="catalogue_buttons">按钮</string>
     <string name="catalogue_fields">输入框</string>
+    <string name="catalogue_text_area">多行输入框</string>
     <string name="catalogue_tags">标签</string>
     <string name="catalogue_card">卡片</string>
     <string name="catalogue_message_detail">消息页面</string>
@@ -295,4 +296,14 @@
     <string name="topic_delete_keep">保留</string>
     <string name="topic_gone">此主题已在另一台设备上删除。</string>
     <string name="topic_none_open">选择一个主题以查看其发送密钥。</string>
+    <string name="send_title">向 %1$s 发送测试</string>
+    <string name="send_intro">在这部手机上封装，与 whsp pub 一样。服务器只能看到优先级，看不到标题和消息。</string>
+    <string name="send_title_label">标题（可选）</string>
+    <string name="send_body_label">消息</string>
+    <string name="send_priority_label">优先级</string>
+    <string name="priority_default">默认</string>
+    <string name="send_submit">发送</string>
+    <string name="send_sending">正在本地封装并发送…</string>
+    <string name="send_sent">已发送</string>
+    <string name="send_sent_alert">已在这部手机上封装并发送。消息已在你的收件箱中。</string>
 </resources>

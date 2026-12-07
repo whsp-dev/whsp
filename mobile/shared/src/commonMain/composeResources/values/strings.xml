@@ -143,6 +143,7 @@
     <string name="catalogue_page_heading">Page heading</string>
     <string name="catalogue_buttons">Buttons</string>
     <string name="catalogue_fields">Fields</string>
+    <string name="catalogue_text_area">Text area</string>
     <string name="catalogue_tags">Tags</string>
     <string name="catalogue_card">Card</string>
     <string name="catalogue_message_detail">Message page</string>
@@ -236,6 +237,11 @@
 
     <string name="sample_alert_danger">That email and password don’t match an account.</string>
     <string name="sample_alert_warning">The server no longer carries alerts: it was removed on another device.</string>
+    <string name="sample_alert_success">Sealed on this phone and sent.</string>
+    <string name="sample_priority">Priority</string>
+    <string name="sample_text_area_label">Message</string>
+    <string name="sample_text_area">Disk 3 on the NAS reports reallocated sectors.
+The nightly backup still finished.</string>
     <string name="sample_busy">Opening your vault…</string>
 
     <string name="sample_empty_title">No messages yet.</string>
@@ -393,6 +399,18 @@
     <string name="topic_delete_keep">Keep it</string>
     <string name="topic_gone">This topic was deleted on another device.</string>
     <string name="topic_none_open">Pick a topic to see its publish key.</string>
+
+    <!-- Send a test (docs/MOBILE.md, A5): a sheet on the topic's screen, and the priority it goes at. -->
+    <string name="send_title">Send a test to %1$s</string>
+    <string name="send_intro">Sealed on this phone, as whsp pub would. The server sees the priority, never the title or the message.</string>
+    <string name="send_title_label">Title (optional)</string>
+    <string name="send_body_label">Message</string>
+    <string name="send_priority_label">Priority</string>
+    <string name="priority_default">default</string>
+    <string name="send_submit">Send</string>
+    <string name="send_sending">Sealing it here, then sending…</string>
+    <string name="send_sent">Sent</string>
+    <string name="send_sent_alert">Sealed on this phone and sent. It’s in your inbox.</string>
 
     <!-- Settings (docs/MOBILE.md, A7). A card's label is lower case, as every card's strip. -->
     <string name="settings_title">Settings</string>
