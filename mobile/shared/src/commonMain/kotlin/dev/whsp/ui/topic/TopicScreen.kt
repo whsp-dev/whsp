@@ -1,5 +1,7 @@
 package dev.whsp.ui.topic
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
@@ -115,18 +117,7 @@ fun TopicScreen(
             )
         }
         if (uiState.editable) {
-            Card(stringResource(Res.string.topic_actions_label), padded = false, active = false) {
-                // The switch is a row of its own (the whole row toggles, at least a touch target tall), set in as a setting row is.
-                Toggle(
-                    uiState.muted,
-                    onCheckedChange = onMute,
-                    label = stringResource(Res.string.topic_mute),
-                    modifier = Modifier.padding(horizontal = WhspTheme.spacing.four),
-                )
-                SettingRow(stringResource(Res.string.topic_rename), divider = true, onClick = onRename.takeIf { uiState.working == null })
-                SettingRow(stringResource(Res.string.topic_delete), danger = true, divider = true, onClick = onDelete.takeIf { uiState.working == null })
-            }
-            FieldHint(stringResource(Res.string.topic_mute_help))
+            ManageCard(uiState, onMute, onRename, onDelete)
         }
     }
     RenameSheet(uiState, name, onSubmitRename, onDismissRename)
@@ -143,6 +134,25 @@ class SendActions(
     val onSubmit: () -> Unit,
     val onDismiss: () -> Unit,
 )
+
+/** Mute, Rename and Delete, with what muting does just under them, as a field's hint sits under its field. */
+@Composable
+private fun ManageCard(uiState: TopicUiState, onMute: (Boolean) -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.oneHalf)) {
+        Card(stringResource(Res.string.topic_actions_label), padded = false, active = false) {
+            // The switch is a row of its own (the whole row toggles, at least a touch target tall), set in as a setting row is.
+            Toggle(
+                uiState.muted,
+                onCheckedChange = onMute,
+                label = stringResource(Res.string.topic_mute),
+                modifier = Modifier.padding(horizontal = WhspTheme.spacing.four),
+            )
+            SettingRow(stringResource(Res.string.topic_rename), divider = true, onClick = onRename.takeIf { uiState.working == null })
+            SettingRow(stringResource(Res.string.topic_delete), danger = true, divider = true, onClick = onDelete.takeIf { uiState.working == null })
+        }
+        FieldHint(stringResource(Res.string.topic_mute_help))
+    }
+}
 
 /** The Add sheet, filled in with the topic's name, saving with Save. */
 @Composable
