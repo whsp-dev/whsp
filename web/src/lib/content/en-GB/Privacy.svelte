@@ -169,8 +169,11 @@
 		a reload asks for your password again.
 	</li>
 	<li>
-		<strong>Local storage</strong> keeps your email address (to name the account on the lock screen) and your light or dark
-		theme. Neither is sent to us, and signing out forgets the email address.
+		<strong>Local storage</strong> keeps your email address (to name the account on the lock screen), your light or dark theme,
+		and your chosen language if you pick one. None of them is sent to us, and signing out forgets the email address. If you
+		turn notifications on in a browser, its IndexedDB also keeps your chosen language (and, if you enable message content,
+		the topic names and non-exportable keys needed to open push notifications); turning notifications off or signing out deletes
+		it.
 	</li>
 	<li>
 		<strong>The Android app</strong> keeps its sign-in token and vault key encrypted under a key in the phone’s Keystore,
