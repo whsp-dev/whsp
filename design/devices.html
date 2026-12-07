@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: devices getting notifications (app and web)</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Colours from design/tokens.json (as web/src/lib/styles/tokens.css has them). */
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-quiet: #74887a; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-quiet: #516557; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro, .notes { max-width: 1100px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.intro b, .notes b, .notes code, .intro code { font-family: var(--mono); }
+.notes li { margin: 4px 0 4px 20px; }
+h1.part { font-size: 20px; letter-spacing: .08em; text-transform: uppercase; margin: 56px 0 0; padding-top: 16px; border-top: 2px solid #fff; }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 32px 0 6px; }
+p.why { font-family: var(--sans); font-size: 13px; line-height: 1.5; max-width: 820px; margin-bottom: 12px; opacity: .9; }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.new { outline: 2px dotted #ff5fd2; outline-offset: 3px; }
+pre.wire { background: #1d221f; color: #e8f0ea; font-size: 12px; line-height: 1.55; padding: 14px 16px; max-width: 1100px; overflow-x: auto; margin: 8px 0 4px; }
+
+/* ================= Frames ================= */
+.phone-a { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+/* A Pixel Tablet, 1280 x 800 dp, as design/mobile/tablet-forms.html: phone screens in a centred 512 dp column. */
+.tablet { width: 1280px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+.tablet .status { height: 24px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-family: var(--sans); font-size: 12px; }
+.tablet .status i { display: inline-block; width: 18px; height: 9px; border-radius: 2px; background: currentColor; }
+.tablet .column { width: 512px; margin: 0 auto; }
+.tablet .screen { padding: 16px 0; }
+
+/* ================= App pieces ================= */
+.screen { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.backbar { display: flex; align-items: center; height: 32px; margin: 0 -10px; }
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); margin-top: 8px; }
+.a-btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); white-space: nowrap; }
+.a-btn.wide { width: 100%; }
+.a-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.a-btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+.a-btn svg { width: 14px; height: 14px; }
+
+.card { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); }
+.card.lit { border-top-color: var(--accent); }
+.card .strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; line-height: 20px; color: var(--fg-muted); }
+.card .strip .meta { color: var(--fg-quiet); display: inline-flex; align-items: center; gap: 8px; }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-size: 15px; }
+.srow + .srow, .drow + .drow, .srow + .drow { border-top: 1px solid var(--border); }
+.srow .val { margin-left: auto; color: var(--fg-muted); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.srow .chev { color: var(--fg-muted); }
+.srow.danger { color: var(--danger); }
+.srow.danger .chev { margin-left: auto; }
+.toggle { margin-left: auto; width: 40px; height: 22px; border: 1px solid var(--border-strong); background: var(--bg-elevated); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--fg-subtle); }
+.toggle.on { border-color: var(--accent); background: var(--accent-muted); }
+.toggle.on::after { left: 21px; background: var(--accent); }
+
+/* Slots: one square per place the server allows. Filled = taken, hairline = free; amber when full. */
+.pips { display: inline-flex; gap: 4px; }
+.pips i { width: 8px; height: 8px; border: 1px solid var(--border-strong); }
+.pips i.on { background: var(--accent); border-color: var(--accent); }
+.pips.full i.on { background: var(--warning); border-color: var(--warning); }
+/* The password meter's segments, one per place. */
+.meter { display: grid; gap: 8px; padding: 12px 16px; }
+.meter .segs { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; }
+.meter .segs i { height: 4px; background: var(--border); }
+.meter .segs i.on { background: var(--accent); }
+.meter.full .segs i.on { background: var(--warning); }
+.meter .lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--fg-muted); }
+.meter .lbl b { color: var(--fg-primary); font-weight: 500; }
+
+/* A device row: platform glyph, name, two meta lines, remove. */
+.drow { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.drow .glyph { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--fg-muted); flex: none; align-self: flex-start; }
+.drow.me .glyph { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-muted); color: var(--accent); }
+.drow.idle .glyph { border-style: dashed; border-color: var(--border-strong); background: none; }
+.drow .txt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.drow .nm { font-size: 15px; line-height: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.drow .mt { font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.drow .mt.warn { color: var(--warning); }
+.drow .rm { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-muted); margin-right: -10px; flex: none; }
+.drow .rm svg { width: 18px; height: 18px; }
+.drow .rm.text { width: auto; height: 32px; padding: 0 12px; margin: 0; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); font-size: 13px; }
+.tag { border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); color: var(--accent); padding: 0 6px; font-size: 11px; line-height: 16px; white-space: nowrap; }
+.slot-free { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--fg-quiet); font-family: var(--sans); font-size: 13px; line-height: 18px; border-top: 1px dashed var(--border); }
+.slot-free .glyph { width: 36px; height: 36px; border: 1px dashed var(--border-strong); flex: none; }
+
+.footnote { display: flex; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.footnote svg { width: 14px; height: 14px; margin-top: 1px; color: var(--fg-subtle); }
+.footnote code { font-family: var(--mono); }
+
+.notice { display: flex; gap: 8px; border: 1px solid; padding: 10px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.notice svg { margin-top: 2px; }
+.notice.warn { border-color: color-mix(in srgb, var(--warning) 60%, transparent); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+.notice.warn svg { color: var(--warning); }
+
+/* Overlays: the scrim, the dialog and the bottom sheet. */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.7); }
+.dialog { position: absolute; left: 16px; right: 16px; top: 240px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-top: 2px solid var(--danger); padding: 20px; display: grid; gap: 16px; }
+.tablet .dialog, .web .dialog { left: 50%; right: auto; width: 448px; transform: translateX(-50%); }
+.dialog .t, .sheet .t { font-size: 18px; line-height: 24px; font-weight: 600; }
+.dialog p, .sheet p.s { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.dialog .btns { display: grid; gap: 8px; }
+.web .dialog .btns { display: flex; justify-content: flex-end; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg-elevated); border-top: 2px solid var(--warning); padding: 20px 16px 24px; display: grid; gap: 16px; }
+.tablet .sheet { left: 50%; right: auto; width: 512px; transform: translateX(-50%); border: 1px solid var(--border-strong); border-top: 2px solid var(--warning); border-bottom: 0; }
+.sheet .grab { width: 32px; height: 4px; background: var(--border-strong); margin: -8px auto 0; }
+.sheet .card { background: var(--bg-surface); }
+
+/* ================= Web pieces: the app's layout, PageHeading, Panel ================= */
+.web { background: var(--bg-canvas); color: var(--fg-primary); position: relative; overflow: hidden; }
+.web.desk { width: 1024px; height: 1180px; }
+.web.phone { width: 375px; height: 1200px; }
+.w-head { border-bottom: 1px solid var(--border); }
+.w-head .in { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; max-width: 1024px; margin: 0 auto; }
+.web.phone .w-head .in { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
+.w-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.w-logo svg { color: var(--accent); width: 22px; height: 18px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.w-nav { display: flex; margin-left: 24px; margin-right: auto; }
+.web.phone .w-nav { order: 9; width: 100%; margin: 0; border-top: 1px dashed var(--border); padding-top: 6px; gap: 4px; }
+.w-nav a { padding: 4px 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); border-bottom: 2px solid transparent; }
+.web.phone .w-nav a { padding: 4px 6px; }
+.w-right { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.web.phone .w-right { margin-left: auto; gap: 8px; }
+.w-right .on { color: var(--fg-primary); border-bottom: 2px solid var(--accent); padding: 4px 0; }
+.w-btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); font-size: 14px; font-weight: 500; letter-spacing: .025em; text-transform: none; white-space: nowrap; }
+.w-btn.icon { width: 32px; padding: 0; justify-content: center; }
+.w-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.w-btn.danger { background: var(--danger); color: #fff; border-color: transparent; }
+.w-btn svg { width: 14px; height: 14px; }
+.w-theme { display: flex; border: 1px solid var(--border); }
+.w-theme span { width: 28px; height: 28px; display: grid; place-items: center; color: var(--fg-muted); }
+.w-theme span.on { background: var(--bg-elevated); color: var(--fg-primary); }
+.w-theme svg { width: 14px; height: 14px; }
+.w-main { padding: 56px 16px 32px; max-width: 512px; margin: 0 auto; display: grid; gap: 24px; }
+.web.phone .w-main { padding-top: 40px; }
+.w-h1 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+.web.phone .w-h1 { font-size: 24px; line-height: 32px; }
+.w-lead { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); margin-top: 12px; }
+.w-lead span { font-family: var(--mono); color: var(--fg-primary); }
+.panel { border: 1px solid var(--border); border-top: 2px solid var(--accent); background: var(--bg-surface); }
+.panel.rest { border-top-color: var(--border-strong); }
+.panel .strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; color: var(--fg-muted); }
+.panel .strip .meta { color: var(--fg-quiet); display: inline-flex; align-items: center; gap: 8px; }
+.panel .body { padding: 20px; display: grid; gap: 16px; }
+.web.phone .panel .body { padding: 16px; }
+.panel .body.flush { padding: 0; gap: 0; }
+.panel h2 { font-size: 14px; font-weight: 600; }
+.panel p { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); }
+.panel .body .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.panel .foot { border-top: 1px dashed var(--border); padding: 12px 20px; }
+.panel .foot .footnote { border: 0; padding: 0; }
+.panel .faded { opacity: .5; }
+</style>
+</head>
+<body>
+
+<p class="intro">
+  <b>Mock: the devices getting notifications, in the app (phone, tablet) and on the web (desktop, phone).</b> For PLAN.md
+  <b>L5</b>: see what holds your account's places (<code>max_device_count</code>: 3 on whsp.dev's Free plan) and free one. Built
+  from the shipped pieces (app: <b>Card</b>, <b>SettingRow</b>, <b>BackBar</b>, <b>Tag</b>, <b>Footnote</b>, <b>Dialog</b>,
+  <b>BottomSheet</b>, <b>FormAlert</b>; web: <b>PageHeading</b>, <b>Panel</b>, <b>Notice</b>, <b>Tag</b>, <b>Footnote</b>,
+  the alert dialog; the password meter's segments). What's new is ringed in
+  <span style="outline:2px dotted #ff5fd2;padding:0 4px">pink dots</span>. Each frame dark, then light.
+</p>
+
+<h1 class="part">What the server has to give</h1>
+<p class="why" style="margin-top:12px">Everything on these screens comes from what the server already stores in its <b>device</b> table
+  (<code>name</code>, <code>platform</code>, <code>created_at_ms</code>, <code>registered_at_ms</code>, the session it's tied to)
+  and from <code>GET /v1/config</code>. Two route changes and two client changes, nothing the server can't already see:</p>
+<pre class="wire">GET /v1/account/devices                                   new · Bearer
+  200 {"devices":[{"id":"k3…","platform":"android","name":"Pixel 8",
+                   "created_at_ms":1764806400000,"registered_at_ms":1765065600000}, …]}
+  The account's devices, oldest first. No push_token, no keys. The client marks its own by the device id it keeps.
+
+DELETE /v1/account/devices/{deviceId}                     changed
+  Another device of the account: also ends the session it's tied to (it's signed out there), so it can't register
+  itself back on its next start. The caller's own device: as today, the device only (turning notifications off).
+
+max   = GET /v1/config → max_device_count        (3 on whsp.dev, 20 by default, 1–100)
+idle  = now − registered_at_ms ≥ 14 days          (the app registers on start at most once a day; a browser on unlock)
+gone  = registered_at_ms + 60 days                (the sweep already deletes it then: say when)
+
+Client changes:  web names a browser "Chrome on macOS", not "Chrome" (name is free text, no wire change);
+                 the app's name stays Build.MODEL / UIDevice.model ("Pixel 8", "iPhone": two iPhones look alike, so
+                 every row also says when it was added).</pre>
+
+<div id="out"></div>
+
+<h2 class="section">Notes and open questions</h2>
+<ul class="notes">
+  <li><b>Remove = sign out there.</b> Without it the phone comes straight back: it registers on start (at most once a day) and
+    the server can't tell a removed phone from a new one. Ending its session is also what you want for a lost phone. The copy
+    says so; the dialog's button is <b>Remove device</b>. Your terminals (<code>whsp login</code>) aren't devices and don't count.</li>
+  <li><b>This device</b> has no remove: turning notifications off is the Notifications toggle (app) or the notifications panel
+    (web). It's always listed first.</li>
+  <li><b>Opened, not seen.</b> <code>registered_at_ms</code> moves when the app starts or the web app unlocks, not when a push
+    arrives, so the meta says “opened”. 14 days unopened reads idle (dashed glyph, amber); the line also says when the sweep
+    removes it, which is already the server's rule.</li>
+  <li><b>The limit comes from the server</b> (<code>max_device_count</code>), never hard-coded. The footnote names whsp.dev's
+    Free plan only on whsp.dev; a self-hosted server says “This server allows notifications on up to N devices.” A Pro line waits
+    for L4. Segments draw up to 20 places; above that, text only.</li>
+  <li><b>Hitting the limit</b> (<code>403 device_limit</code>, with its <code>limit</code>): the app opens a sheet with the
+    other devices; removing one retries the registration, so the toggle ends up on. The web keeps the browser's subscription,
+    shows the notice in its notifications panel and lights the devices panel under it; a removal there retries too.</li>
+  <li><b>Tablet</b> follows the tablet-forms decision: phone screens in a centred 512 dp column, sheets held to it, dialogs 448.
+    The web account page is the same 512 px column, so the panel is the screen's twin.</li>
+  <li><b>The inline-in-Settings variant</b> from the first round is dropped: it doesn't scale to 20, and the web would then differ.</li>
+</ul>
+
+<script>
+const I = {
+  logo: '<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  phone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  tablet: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  belloff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+};
+const svg = (k) => `<svg viewBox="${k === 'logo' ? '2 4 28 22' : '0 0 24 24'}">${I[k]}</svg>`;
+const MAX = 3;
+
+/* What GET /v1/account/devices gives, as each client shows it. Names are what the clients send today (web: proposed). */
+const D = {
+  pixel: { name: 'Pixel 8', icon: 'phone', l1: 'android · added 2 Nov 2026', l2: 'opened today' },
+  iphone: { name: 'iPhone', icon: 'phone', l1: 'ios · added 14 Nov 2026', l2: 'opened 3 days ago' },
+  ipad: { name: 'iPad', icon: 'tablet', l1: 'ios · added 20 Oct 2026', l2: 'opened yesterday' },
+  ff: { name: 'Firefox on macOS', icon: 'globe', l1: 'browser · added 4 Dec 2026', l2: 'opened 2 h ago' },
+  chrome: { name: 'Chrome on Windows', icon: 'globe', l1: 'browser · added 6 Dec 2026', l2: 'opened today' },
+  old: { name: 'Galaxy S21', icon: 'phone', l1: 'android · added 3 Jul 2026', l2: 'not opened for 41 days · goes on 26 Dec', idle: true },
+};
+const me = (d, label = 'this device') => ({ ...d, me: label });
+
+const pips = (n, max = MAX) => `<span class="pips${n >= max ? ' full' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const meter = (n, max = MAX) => `<div class="meter${n >= max ? ' full' : ''}" style="--n:${max}">
+  <div class="segs">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
+  <div class="lbl"><span><b>${n} of ${max}</b> devices</span><span>${n >= max ? 'full' : `${max - n} free`}</span></div></div>`;
+const drow = (d, { textBtn = false } = {}) => `<div class="drow${d.me ? ' me' : ''}${d.idle ? ' idle' : ''}">
+  <span class="glyph">${svg(d.icon)}</span>
+  <div class="txt"><div class="nm">${d.name}${d.me ? `<span class="tag">${d.me}</span>` : ''}</div>
+    <div class="mt">${d.l1}</div><div class="mt${d.idle ? ' warn' : ''}">${d.l2}</div></div>
+  ${d.me ? '' : textBtn ? `<span class="rm text">Remove</span>` : `<span class="rm" aria-label="Remove ${d.name}">${svg('x')}</span>`}</div>`;
+const freeRows = (n) => Array.from({ length: n }, () => `<div class="slot-free"><span class="glyph"></span>Free: sign in and turn on notifications on another phone or browser.</div>`).join('');
+const footnote = () => `<div class="footnote new">${svg('info')}<span>whsp.dev’s free plan sends notifications to ${MAX} devices. Terminals signed in with <code>whsp login</code> don’t count. A device unopened for 60 days leaves on its own.</span></div>`;
+const back = () => `<div class="backbar"><span class="icon-btn">${svg('back')}</span></div>`;
+const themeSeg = () => `<span class="val" style="border:1px solid var(--border-strong);gap:0">${['monitor', 'sun', 'moon'].map((k, i) => `<span style="width:32px;height:30px;display:grid;place-items:center;${i === 0 ? 'background:var(--bg-elevated);color:var(--fg-primary)' : ''}">${svg(k)}</span>`).join('')}</span>`;
+
+/* ================= App screens (phone and tablet share them) ================= */
+const A = {};
+A.settings = (n, on = true) => `<div class="screen">${back()}<div class="h1">Settings<span class="cursor"></span></div>
+  <div class="card lit"><div class="strip">this device</div>
+    <div class="srow">Server<span class="val">whsp.dev</span><span class="chev">${svg('chev')}</span></div>
+    <div class="srow">Notifications<span class="toggle${on ? ' on' : ''}"></span></div>
+    <div class="srow">Theme${themeSeg()}</div></div>
+  <div class="card"><div class="strip">account</div>
+    <div class="srow new">Devices<span class="val">${pips(n)}${n} of ${MAX}</span><span class="chev">${svg('chev')}</span></div>
+    <div class="srow">Lock</div>
+    <div class="srow">Sign out</div>
+    <div class="srow danger">Delete account<span class="chev">${svg('chev')}</span></div></div></div>`;
+A.devices = (list) => {
+  const n = list.length;
+  return `<div class="screen">${back()}
+  <div><div class="h1">Devices<span class="cursor"></span></div>
+  <p class="sentence">The phones and browsers that get a notification when a message arrives. Remove one you no longer use to make room.</p></div>
+  ${n >= MAX ? `<div class="notice warn new">${svg('alert')}<span>Every place is taken. Remove a device to get notifications on a new one.</span></div>` : ''}
+  <div class="card lit new">${meter(n)}${list.map((d) => drow(d)).join('')}${freeRows(MAX - n)}</div>
+  ${footnote()}</div>`;
+};
+const FULL = [me(D.pixel), D.ff, D.old];
+const removeDialog = () => `<div class="scrim"></div>
+  <div class="dialog new"><div class="t">Remove “Galaxy S21”?</div>
+  <p>It’s signed out of whsp and gets no more notifications. Your topics and messages stay. To use it again, sign in there.</p>
+  <div class="btns"><span class="a-btn danger">Remove device</span><span class="a-btn">Keep it</span></div></div>`;
+const limitSheet = (others) => `<div class="scrim"></div>
+  <div class="sheet new"><div class="grab"></div>
+  <div><div class="t">No room for this device</div>
+  <p class="s" style="margin-top:6px">Your account sends notifications to ${MAX} devices and all ${MAX} are taken. Remove one to turn them on here: it’s signed out there.</p></div>
+  <div class="card">${others.map((d) => drow(d)).join('')}</div>
+  <span class="a-btn wide">Not now</span></div>`;
+
+/* ================= Web: the account page ================= */
+const wHead = (phone) => `<div class="w-head"><div class="in">
+  <span class="w-logo">${svg('logo')}whsp</span>
+  <nav class="w-nav"><a>Inbox</a><a>Topics</a></nav>
+  <div class="w-right">${phone ? `<span class="icon-btn" style="width:28px;height:28px;color:var(--fg-primary)">${svg('user')}</span><span class="w-btn icon">${svg('logout')}</span>` : `<span class="on">Account</span><span class="w-btn">${svg('logout')}Sign out</span>`}
+  <span class="w-theme"><span>${svg('sun')}</span><span class="on">${svg('monitor')}</span><span>${svg('moon')}</span></span></div></div></div>`;
+const wHeading = () => `<div><div class="w-h1">Account<span class="cursor"></span></div><p class="w-lead">Signed in as <span>sam@example.com</span>.</p></div>`;
+const pushPanel = (state) => `<div class="panel${state === 'on' ? '' : ' rest'}"><div class="strip"><span>notifications</span><span class="meta">this browser</span></div>
+  <div class="body"><h2>Notifications on this browser</h2>
+  <p>Get a notification here when a message arrives, even with every whsp tab closed. Your browser’s push service carries it, encrypted so it can’t read it. Muted topics send none.</p>
+  ${state === 'on' ? `<p style="color:var(--fg-primary)">Notifications are on for this browser.</p><div class="actions"><span class="w-btn">${svg('belloff')}Turn off notifications</span></div>`
+    : state === 'full' ? `<div class="notice warn new">${svg('alert')}<span>All ${MAX} places for notifications are taken. Remove a device below and they turn on here.</span></div>
+      <div class="actions faded"><span class="w-btn primary">${svg('bell')}Turn on notifications</span></div>`
+    : `<div class="actions"><span class="w-btn primary">${svg('bell')}Turn on notifications</span></div>`}</div></div>`;
+const devicesPanel = (list, { lit = false, icon = false } = {}) => {
+  const n = list.length;
+  return `<div class="panel new${lit || n >= MAX ? '' : ' rest'}" style="${n >= MAX ? 'border-top-color:var(--warning)' : ''}"><div class="strip"><span>devices</span><span class="meta">this account</span></div>
+  <div class="body flush">${meter(n)}${list.map((d) => drow(d, { textBtn: !icon })).join('')}${freeRows(MAX - n)}</div>
+  <div class="foot">${footnote()}</div></div>`;
+};
+const languagePanel = () => `<div class="panel rest"><div class="strip"><span>language</span><span class="meta">this browser</span></div><div class="body"><h2>Display language</h2><p>English (UK)</p></div></div>`;
+const web = (theme, phone, body, overlay = '') => `<div class="web ${phone ? 'phone' : 'desk'}" data-theme="${theme}">${wHead(phone)}<div class="w-main">${wHeading()}${body}</div>${overlay}</div>`;
+const WEB_ROOM = [me(D.ff, 'this browser'), D.pixel];
+const WEB_FULL = [D.pixel, D.iphone, D.old];
+
+/* ================= Layout ================= */
+const out = document.getElementById('out');
+let h = '';
+const part = (t) => { h += `<h1 class="part">${t}</h1>`; };
+const both = (fn) => ['dark', 'light'].map((t) => `<figure><figcaption>${t}</figcaption>${fn(t)}</figure>`).join('');
+const sec = (title, why, fn) => { h += `<h2 class="section">${title}</h2><p class="why">${why}</p><div class="row">${both(fn)}</div>`; };
+const phone = (t, inner) => `<div class="phone-a" data-theme="${t}">${inner}</div>`;
+const tablet = (t, inner, overlay = '') => `<div class="tablet" data-theme="${t}"><div class="status"><span>11:40</span><i></i></div><div class="column">${inner}</div>${overlay}</div>`;
+
+part('App · phone (360 dp)');
+sec('P1 · Settings: a Devices row under account', 'The count where people already look; the row opens the list. Pips draw the limit without words.', (t) => phone(t, A.settings(2)));
+sec('P2 · Devices, room left', 'Two meta lines: platform and when it was added (two “iPhone”s look alike otherwise), then when it was last opened.', (t) => phone(t, A.devices([me(D.pixel), D.iphone])));
+sec('P3 · Devices, full, one idle', 'Full turns the meter amber and adds a notice. Unopened for 14+ days reads idle and says when the server removes it anyway.', (t) => phone(t, A.devices(FULL)));
+sec('P4 · Remove a device', 'Says what removing does on the server: that device is signed out, so it can’t come back on its own.', (t) => phone(t, A.devices(FULL) + removeDialog()));
+sec('P5 · Turning notifications on with no room', 'Instead of the device_limit error: the other devices, Remove on each. Removing one retries, and the toggle turns on.', (t) => phone(t, A.settings(MAX, false) + limitSheet([D.ff, D.iphone, D.old])));
+
+part('App · tablet (1280 × 800 dp)');
+sec('T1 · Devices, full, in the centred column', 'Tablet-forms rule: the phone screen in a 512 dp column. The iPad is this device here.', (t) => tablet(t, A.devices([me(D.ipad), D.pixel, D.old])));
+sec('T2 · Remove a device', 'The dialog, 448 dp and centred over the column.', (t) => tablet(t, A.devices([me(D.ipad), D.pixel, D.old]), removeDialog()));
+sec('T3 · Turning notifications on with no room', 'The sheet held to the 512 dp column, as the server sheet is.', (t) => tablet(t, A.settings(MAX, false), limitSheet([D.pixel, D.ff, D.old])));
+
+part('Web · desktop (1024 px)');
+sec('W1 · Account: a devices panel under notifications', 'The page is already a 512 px column of panels, like the app’s screen. Rows get a text Remove: there’s room, and a mouse.', (t) => web(t, false, pushPanel('on') + devicesPanel(WEB_ROOM, { lit: true }) + languagePanel()));
+sec('W2 · Turning notifications on with no room', 'The refusal shows in the notifications panel; the devices panel under it turns amber. Removing one retries, and this browser turns on.', (t) => web(t, false, pushPanel('full') + devicesPanel(WEB_FULL) + languagePanel()));
+sec('W3 · Remove a device', 'The alert dialog with its danger rule; buttons at the end, as the web’s delete-topic dialog has them.', (t) => web(t, false, pushPanel('full') + devicesPanel(WEB_FULL) + languagePanel(),
+  `<div class="scrim"></div><div class="dialog new" style="top:300px"><div class="t">Remove “Galaxy S21”?</div>
+  <p>It’s signed out of whsp and gets no more notifications. Your topics and messages stay. To use it again, sign in there.</p>
+  <div class="btns"><span class="w-btn">Keep it</span><span class="w-btn danger">Remove device</span></div></div>`));
+
+part('Web · phone (375 px)');
+sec('W4 · Account on a phone', 'The same panels, full width. Remove becomes the app’s × (40 px target, named “Remove Pixel 8”) so the meta keeps its lines.', (t) => web(t, true, pushPanel('on') + devicesPanel(WEB_ROOM, { lit: true, icon: true }) + languagePanel()));
+sec('W5 · No room, on a phone', 'Same as W2: the notice, then the full list right under it.', (t) => web(t, true, pushPanel('full') + devicesPanel(WEB_FULL, { icon: true })));
+out.innerHTML = h;
+</script>
+</body>
+</html>
