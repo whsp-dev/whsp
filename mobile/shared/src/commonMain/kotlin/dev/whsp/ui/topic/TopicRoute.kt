@@ -1,5 +1,6 @@
 package dev.whsp.ui.topic
 
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
@@ -33,6 +34,13 @@ fun TopicRoute(
     LaunchedEffect(name) { snapshotFlow { name.text.toString() }.drop(1).collect { viewModel.onNameEdited() } }
     val back by rememberUpdatedState(onBack)
     LaunchedEffect(uiState.deleted) { if (uiState.deleted) back() }
+    // A test that went clears the sheet, as the web's form does: the next one starts fresh.
+    LaunchedEffect(uiState.justSent) {
+        if (uiState.justSent) {
+            title.clearText()
+            body.clearText()
+        }
+    }
     TopicScreen(
         uiState = uiState,
         name = name,

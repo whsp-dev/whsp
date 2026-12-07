@@ -42,7 +42,8 @@ import org.jetbrains.compose.resources.stringResource
  * Send a test to topic [name] (docs/MOBILE.md, A5): a title, the message and its priority, sealed on the phone as `whsp pub`
  * would, kept for the server's default lifetime. As the web's `SendForm`: the button says what's happening (Sending…, then Sent
  * for a moment, [justSent]) and the status line beside it says it in full (sealing, then sent and where to find it), the fields
- * read-only meanwhile. The text stays, to send again.
+ * read-only meanwhile. Once it went, the fields are cleared ([TopicRoute]), and the button stays at full strength while it says
+ * Sent.
  */
 @Composable
 fun SendTestSheet(
@@ -104,7 +105,8 @@ internal fun SendTestForm(
                 modifier = Modifier.widthIn(min = SendButtonMinWidth),
                 icon = if (justSent) Lucide.Check else Lucide.Send,
                 busy = busy,
-                enabled = body.text.isNotBlank(),
+                // Cleared once it went: Sent still shows at full strength, and a press with nothing to send does nothing.
+                enabled = justSent || body.text.isNotBlank(),
             )
             // As the web's `role="status"` line: words only, the spinner being the button's.
             val status =

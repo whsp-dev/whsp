@@ -127,10 +127,10 @@ private fun sampleSend(body: String = "") = SendActions(
     onDismiss = {},
 )
 
-/** Send a test over the topic: filled in, going, or gone with its button saying so. */
+/** Send a test over the topic: filled in, going, or gone with its button saying so and its fields cleared. */
 @Composable
 internal fun SendSheet(busy: Boolean = false, sent: Boolean = false) = OverSheet({ Topic(topicOpen) }, stringResource(Res.string.send_title, topicOpen.name)) {
-    val send = sampleSend(stringResource(Res.string.topic_example_message, topicOpen.name))
+    val send = sampleSend(if (sent) "" else stringResource(Res.string.topic_example_message, topicOpen.name))
     SendTestForm(send.title, send.body, DEFAULT_PRIORITY, busy, sent = sent, justSent = sent, error = null, onPriority = {}, onSubmit = {})
 }
 
