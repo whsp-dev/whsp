@@ -5,10 +5,12 @@ import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.changelog_app_foreground_notifications
 import dev.whsp.ui.resources.changelog_app_muted_topics_readable
 import dev.whsp.ui.resources.changelog_app_password_manager
+import dev.whsp.ui.resources.changelog_app_priority_labels
 import dev.whsp.ui.resources.changelog_app_send_test
 import dev.whsp.ui.resources.changelog_app_share_topic_key
 import dev.whsp.ui.resources.changelog_app_topics
 import dev.whsp.ui.resources.changelog_recovery_key_check_row
+import dev.whsp.ui.resources.changelog_wording_several_languages
 
 /** The app's releases, newest first, each change with the platforms it reaches. */
 internal val RELEASES: List<Release> = listOf(
@@ -62,6 +64,20 @@ internal val RELEASES: List<Release> = listOf(
                 id = "app-foreground-notifications",
                 kind = ChangeKind.Fixed,
                 text = Res.string.changelog_app_foreground_notifications,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-priority-labels",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_priority_labels,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "wording-several-languages",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_wording_several_languages,
                 notable = false,
                 platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
             ),

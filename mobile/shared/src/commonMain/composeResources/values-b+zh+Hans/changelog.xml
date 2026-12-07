@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">校验恢复密钥只需一个输入框，按钮就在旁边。</string>
     <string name="changelog_app_password_manager">你的密码管理器可以在应用中填写并保存你的 whsp 密码。</string>
     <string name="changelog_app_foreground_notifications">应用打开时，你也会收到新消息的通知，除非收件箱已经显示了这条消息。</string>
+    <string name="changelog_app_priority_labels">发送测试时，优先级名称不会再从词中间换行。</string>
+    <string name="changelog_wording_several_languages">优化了多种语言的表述，例如主题的示例消息和浅色/深色设置的名称。</string>
 </resources>

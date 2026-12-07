@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Je herstelsleutel controleren gaat met één veld, met de knop ernaast.</string>
     <string name="changelog_app_password_manager">Je wachtwoordmanager kan je whsp-wachtwoord in de app invullen en opslaan.</string>
     <string name="changelog_app_foreground_notifications">Met de app open krijg je een melding van een nieuw bericht, tenzij Postvak IN het al toont.</string>
+    <string name="changelog_app_priority_labels">Bij het versturen van een test worden de namen van de prioriteiten niet meer midden in een woord afgebroken.</string>
+    <string name="changelog_wording_several_languages">Duidelijkere teksten in meerdere talen, zoals het voorbeeldbericht van een topic en de naam van de instelling voor licht en donker.</string>
 </resources>

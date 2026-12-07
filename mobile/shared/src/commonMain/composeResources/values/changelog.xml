@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Checking your recovery key takes one field, with its button beside it.</string>
     <string name="changelog_app_password_manager">Your password manager can fill in and save your whsp password in the app.</string>
     <string name="changelog_app_foreground_notifications">With the app open, you’re notified of a new message unless the inbox already shows it.</string>
+    <string name="changelog_app_priority_labels">Priority names no longer break in the middle of a word when you send a test.</string>
+    <string name="changelog_wording_several_languages">Clearer wording in several languages, such as a topic’s example message and the name of the light and dark setting.</string>
 </resources>

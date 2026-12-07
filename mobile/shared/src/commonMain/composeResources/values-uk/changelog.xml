@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Для перевірки ключа відновлення потрібне одне поле з кнопкою поруч.</string>
     <string name="changelog_app_password_manager">Ваш менеджер паролів може заповнити й зберегти ваш пароль whsp у застосунку.</string>
     <string name="changelog_app_foreground_notifications">Коли застосунок відкритий, ви отримуєте сповіщення про нове повідомлення, якщо тільки «Вхідні» вже його не показують.</string>
+    <string name="changelog_app_priority_labels">Під час надсилання тесту назви пріоритетів більше не переносяться посеред слова.</string>
+    <string name="changelog_wording_several_languages">Зрозуміліші формулювання кількома мовами, наприклад у прикладі повідомлення теми та в назві налаштування світлого й темного оформлення.</string>
 </resources>

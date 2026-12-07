@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Zum Prüfen deines Wiederherstellungsschlüssels genügt ein Feld, mit der Taste daneben.</string>
     <string name="changelog_app_password_manager">Dein Passwortmanager kann dein whsp-Passwort in der App ausfüllen und speichern.</string>
     <string name="changelog_app_foreground_notifications">Ist die App geöffnet, wirst du über eine neue Nachricht benachrichtigt, außer der Posteingang zeigt sie schon an.</string>
+    <string name="changelog_app_priority_labels">Beim Senden eines Tests werden die Namen der Prioritäten nicht mehr mitten im Wort umgebrochen.</string>
+    <string name="changelog_wording_several_languages">Klarere Formulierungen in mehreren Sprachen, etwa bei der Beispielnachricht eines Topics und beim Namen der Einstellung für hell und dunkel.</string>
 </resources>

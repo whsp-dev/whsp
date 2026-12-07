@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Per verificare la tua chiave di recupero basta un campo, con il suo pulsante accanto.</string>
     <string name="changelog_app_password_manager">Il tuo gestore di password può compilare e salvare la tua password di whsp nell’app.</string>
     <string name="changelog_app_foreground_notifications">Con l’app aperta ricevi una notifica per un nuovo messaggio, a meno che la posta in arrivo non lo mostri già.</string>
+    <string name="changelog_app_priority_labels">Quando invii una prova, i nomi delle priorità non vanno più a capo a metà parola.</string>
+    <string name="changelog_wording_several_languages">Testi più chiari in diverse lingue, come il messaggio di esempio di un topic e il nome dell’impostazione chiaro e scuro.</string>
 </resources>

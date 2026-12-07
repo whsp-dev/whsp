@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Conferir sua chave de recuperação usa um único campo, com o botão ao lado.</string>
     <string name="changelog_app_password_manager">Seu gerenciador de senhas pode preencher e salvar sua senha do whsp no aplicativo.</string>
     <string name="changelog_app_foreground_notifications">Com o aplicativo aberto, você é notificado de uma nova mensagem, a menos que a caixa de entrada já a mostre.</string>
+    <string name="changelog_app_priority_labels">Ao enviar um teste, os nomes das prioridades não são mais quebrados no meio da palavra.</string>
+    <string name="changelog_wording_several_languages">Textos mais claros em vários idiomas, como a mensagem de exemplo de um tópico e o nome do ajuste de claro e escuro.</string>
 </resources>

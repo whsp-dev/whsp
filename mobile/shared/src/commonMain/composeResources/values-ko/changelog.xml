@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">복구 키 확인은 입력란 하나로 끝나고, 버튼은 바로 옆에 있어요.</string>
     <string name="changelog_app_password_manager">비밀번호 관리자가 앱에서 whsp 비밀번호를 채우고 저장할 수 있어요.</string>
     <string name="changelog_app_foreground_notifications">앱이 열려 있어도 받은 메시지에 이미 보이는 메시지가 아니면 새 메시지 알림을 받아요.</string>
+    <string name="changelog_app_priority_labels">테스트를 보낼 때 우선순위 이름이 단어 중간에서 줄 바꿈되지 않아요.</string>
+    <string name="changelog_wording_several_languages">토픽의 예시 메시지, 밝은/어두운 설정의 이름 등 여러 언어의 표현을 더 알기 쉽게 다듬었어요.</string>
 </resources>

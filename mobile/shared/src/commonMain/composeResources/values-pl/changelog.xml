@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Sprawdzenie klucza odzyskiwania wymaga jednego pola, z przyciskiem obok.</string>
     <string name="changelog_app_password_manager">Twój menedżer haseł może wypełnić i zapisać twoje hasło do whsp w aplikacji.</string>
     <string name="changelog_app_foreground_notifications">Gdy aplikacja jest otwarta, dostajesz powiadomienie o nowej wiadomości, chyba że Odebrane już ją pokazują.</string>
+    <string name="changelog_app_priority_labels">Przy wysyłaniu testu nazwy priorytetów nie łamią się już w środku słowa.</string>
+    <string name="changelog_wording_several_languages">Jaśniejsze teksty w kilku językach, np. przykładowa wiadomość tematu i nazwa ustawienia jasnego i ciemnego wyglądu.</string>
 </resources>

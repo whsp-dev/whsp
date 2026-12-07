@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">復元キーの確認は 1 つの入力欄で済み、ボタンはそのすぐ横にあります。</string>
     <string name="changelog_app_password_manager">パスワードマネージャーで、アプリの whsp のパスワードを入力して保存できます。</string>
     <string name="changelog_app_foreground_notifications">アプリを開いていても、受信トレイにまだ表示されていない新しいメッセージは通知されます。</string>
+    <string name="changelog_app_priority_labels">テストを送信するとき、優先度の名前が単語の途中で改行されなくなりました。</string>
+    <string name="changelog_wording_several_languages">トピックのメッセージ例や、ライト／ダーク設定の名前など、いくつかの言語で表現をわかりやすくしました。</string>
 </resources>

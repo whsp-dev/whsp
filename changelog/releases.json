@@ -15,6 +15,6 @@
 	},
 	"releases": [
 		{ "client": "web", "id": "2026-12-07", "date": "2026-12-07", "items": ["web-muted-topics-readable", "recovery-key-check-row", "web-footer-everywhere", "web-sign-in-returns"] },
-		{ "client": "app", "id": "1.1.0", "date": "2026-12-07", "items": ["app-topics", "app-send-test", "app-share-topic-key", "app-muted-topics-readable", "recovery-key-check-row", "app-password-manager", "app-foreground-notifications"] }
+		{ "client": "app", "id": "1.1.0", "date": "2026-12-07", "items": ["app-topics", "app-send-test", "app-share-topic-key", "app-muted-topics-readable", "recovery-key-check-row", "app-password-manager", "app-foreground-notifications", "app-priority-labels", "wording-several-languages"] }
 	]
 }

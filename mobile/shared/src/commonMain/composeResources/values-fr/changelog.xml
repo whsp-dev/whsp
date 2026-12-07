@@ -8,4 +8,6 @@
     <string name="changelog_recovery_key_check_row">Vérifier votre clé de récupération ne demande qu’un champ, avec son bouton à côté.</string>
     <string name="changelog_app_password_manager">Votre gestionnaire de mots de passe peut remplir et enregistrer votre mot de passe whsp dans l’application.</string>
     <string name="changelog_app_foreground_notifications">Quand l’application est ouverte, vous êtes notifié d’un nouveau message, sauf si la boîte de réception l’affiche déjà.</string>
+    <string name="changelog_app_priority_labels">Lors d’un envoi de test, les noms des priorités ne sont plus coupés au milieu d’un mot.</string>
+    <string name="changelog_wording_several_languages">Des formulations plus claires dans plusieurs langues, comme le message d’exemple d’un sujet et le nom du réglage clair ou sombre.</string>
 </resources>
