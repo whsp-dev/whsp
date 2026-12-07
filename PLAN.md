@@ -146,6 +146,19 @@ The target, decided 2026-12-06:
   `upstream-base-url` does; the relay decides who may use it (free and rate-limited at personal scale). Without it a self-hosted
   phone gets messages only while the app is open (iOS) or through a connection it holds open (Android).
 - **M5** Localised store listings (`mobile/store/listing.md`) and localised store screenshots from `StoreScreenshotTest` for Google Play and the App Store before shipping non-English store releases.
+- **U1** Undo a message delete, web and app: the message leaves the list at once and the `DELETE` goes out after about five
+  seconds unless **Undo** is pressed (a snackbar). The app's swipe deletes at 40% of the row, easy to hit while scrolling.
+- **U2** Change the password while signed in, with the current one, on the web's account page and in the app's settings: today
+  only recovery changes it, which spends the recovery key's flow on someone who knows their password.
+- **U3** In the app, a card that says why before the system's notification prompt, as the web's banner does, rather than asking
+  on the inbox's first open (iOS asks only once). Changes the rule in `docs/MOBILE.md` (A6).
+- **U4** A message's link and action buttons open through the system, so a universal link reaches its app (Home Assistant,
+  GitHub) instead of an in-app browser; whsp's own pages keep the Custom Tab / `SFSafariViewController`.
+- **U5** Polish from the UX review: the web inbox's **Add a topic** as a button and the push banner after it; the web topic card
+  with the publish key before the topic id, folded when there are several; tags and a link in the web's send form; day headers
+  in the web inbox; **Mark all read** in the app; save (not only copy) for the recovery key in the app, as `docs/MOBILE.md`
+  says; a menu for the site's sections on phones; **Get started**'s phone and Windows tabs say to make a topic and send a test;
+  **Lock** beside **Sign out** in the web app, and a warning that signing out turns off this browser's notifications.
 - **P1** Passkeys with the WebAuthn PRF extension (`docs/PASSKEYS.md`): sign in and open the vault with a fingerprint, face or
   passkey, no password typed. The PRF output wraps the same `vault_data_key` as a third wrap beside the password's and the
   recovery key's, so the server still holds nothing that opens a vault, and a lost or flaky passkey costs a password prompt, never
