@@ -1,7 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { HEARTBEAT_INTERVAL_MS, HEARTBEAT_TIMEOUT_MS } from '../../src/lib/app/live';
 import { APP_URL } from '../ports';
 import {
 	accountToken,
@@ -236,8 +235,20 @@ test('a connection that goes quiet without closing is found by the heartbeat and
 
 	silent = true;
 	await publish(request, keys, { body: 'sent while it was quiet' });
-	await page.clock.runFor(HEARTBEAT_INTERVAL_MS + HEARTBEAT_TIMEOUT_MS);
-	await expect(page.getByTestId('live-status')).toHaveText('Reconnecting…');
+	// The heartbeat counts from when the socket opened, before this, so one long run would also cover the reconnect that follows
+	// within a second (the route lets a new socket open even while silent) and the status would be live again. The clock goes in
+	// half seconds instead, shorter than any reconnect's wait, until the status says it's reconnecting.
+	const status = page.getByTestId('live-status');
+	await expect
+		.poll(
+			async () => {
+				await page.clock.runFor(500);
+				return status.getAttribute('data-status');
+			},
+			{ intervals: [0], timeout: 30_000 }
+		)
+		.toBe('reconnecting');
+	await expect(status).toHaveText('Reconnecting…');
 
 	silent = false;
 	await page.clock.runFor(2_000);
