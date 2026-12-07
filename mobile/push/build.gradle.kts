@@ -11,6 +11,8 @@ kotlin {
         target.binaries.framework {
             baseName = "WhspPush"
             isStatic = true
+            // For size, as the app's framework is (mobile/shared).
+            binaryOption("smallBinary", "true")
         }
     }
 

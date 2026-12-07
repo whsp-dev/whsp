@@ -33,6 +33,8 @@ kotlin {
         target.binaries.framework {
             baseName = "WhspShared"
             isStatic = true
+            // Compiled for size rather than speed (experimental in Kotlin): megabytes off the installed app.
+            binaryOption("smallBinary", "true")
             // The keychain items and notification text the app shares with its extension (mobile/push), under their own names in
             // Swift: the app's XCTests read them as the extension does.
             export(project(":mobile:push"))
