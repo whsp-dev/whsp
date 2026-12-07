@@ -63,7 +63,7 @@
 		<FieldHint class="mt-1.5">{m.app_recovery_key_download_hint()}</FieldHint>
 	</Panel>
 
-	<form class="grid max-w-md gap-2" onsubmit={submit} novalidate>
+	<form class="grid gap-2" onsubmit={submit} novalidate>
 		<Label for="confirm-key">{m.app_recovery_key_confirm_label({ count: CONFIRM_CHARS })}</Label>
 		<div class="flex flex-wrap gap-2">
 			<Input
