@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import Logo from '$lib/components/app/Logo.svelte';
 	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
+	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { inbox, limits, session, webPush } from '$lib/app/instance';
 	import { m } from '$lib/paraglide/messages';
@@ -137,7 +138,8 @@
 		{@render children()}
 	</main>
 
-	<footer class="mx-auto w-full max-w-5xl px-4 py-4 text-center text-xs text-fg-muted">
-		{m.app_footer()}
-	</footer>
+	<!-- The site's footer, on every page of the app, signed in or not: the way back to the website, the legal pages and the language
+	stay in one place whatever the session does. The account page has its own language panel, which explains where the choice is
+	kept, so the footer leaves the switcher to it. -->
+	<SiteFooter app languages={page.url.pathname !== accountHref} />
 </div>

@@ -123,6 +123,7 @@ Inspired by borgbackup.org: sharp and terminal-like, not rounded SaaS.
   `CodeBlock` (commands after a `$` prompt in a `KeyField` box, copied without it); the inbox's `Notice` (an alert's frame and tone, under `FormAlert` too), `EmptyState`, `LiveStatus`,
   `FilterSelect` and `LoadOlder` (the end of a paged list).
 - The landing and the app share the header (logo, uppercase section links, outline buttons, the theme switch last), the
-  `max-w-5xl px-4` width and the footer. Only the landing's hero is bigger than the app: its headline and lead, and `lg` buttons.
+  `max-w-5xl px-4` width and the footer (`SiteFooter`; the app's leads back to the website first, and leaves the language
+  switcher to the account page's panel there). Only the landing's hero is bigger than the app: its headline and lead, and `lg` buttons.
 - Buttons: the solid default `Button`, with an icon, submits a form and is the one main action in its area; `outline` is for
   everything else. A terminal-styled prompt, where Enter sends, takes an outline `Send ↵`.
