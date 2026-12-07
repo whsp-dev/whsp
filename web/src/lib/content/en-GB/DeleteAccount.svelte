@@ -16,12 +16,13 @@
 <h2>How to delete your account</h2>
 <ol>
 	<li>Sign in to the web app at <a class="link-quiet" href={resolve('/app/account')}>whsp.dev/app</a>.</li>
-	<li>Open <strong>Account</strong>: your email address at the top right, or the person icon on a phone.</li>
+	<li>Open <strong>Account</strong> at the top right (the person icon on a small screen).</li>
 	<li>
 		Type your password and choose <strong>Delete account</strong>. Your account is deleted at once, and every browser,
 		CLI and phone signed in to it is signed out.
 	</li>
 </ol>
+<p>In the whsp app, <strong>Settings → Delete account</strong> does the same.</p>
 <p>
 	If you can’t sign in because you’ve lost both your password and your recovery key, write to
 	<a class="link-quiet" href={mail}>{legal.contact}</a> from the email address you signed up with. Because we never email

@@ -180,6 +180,13 @@
 		and your messages as the relay sends them, still encrypted. It sends no analytics or crash reports.
 	</li>
 	<li>
+		<strong>The iPhone and iPad app</strong> keeps its sign-in token, vault key and notification keys in the Keychain, shared
+		only with its own notification extension so it can open notifications, and your messages as the relay sends them, still
+		encrypted. Its preferences keep your email address (which signing out forgets), your theme, your answers to its notification
+		prompts and, to register for notifications, a random ID for the device, Apple’s push token and the IDs of your account
+		and muted topics. It sends no analytics or crash reports.
+	</li>
+	<li>
 		<strong>The CLI</strong> keeps its sign-in and topic keys on your machine and talks only to the server you point it at.
 		It sends no analytics or crash reports.
 	</li>
