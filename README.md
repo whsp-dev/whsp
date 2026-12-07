@@ -279,7 +279,9 @@ ssh -t user@host 'sudoedit /etc/whsp.env && sudo systemctl start whsp'
 The first install only enables the service: fill in `/etc/whsp.env` first (made from `deploy/whsp.env.example`; every setting is
 in [docs/PROTOCOL.md](docs/PROTOCOL.md) §6). It runs as user `whsp` with its database in `/var/lib/whsp`, listening on
 `127.0.0.1` for a tunnel or reverse proxy on the same machine (`WHSP_TRUSTED_PROXIES=127.0.0.1` then gives each client its own
-rate limits). Each deploy is tagged `server/<UTC date>.<n>`. Running `deploy/push.sh` again updates the binary and the web app
+rate limits). Each deploy is tagged `server/<UTC date>.<n>`. Before a deploy that ships what people notice, `node
+scripts/sync-changelog.mjs cut web` moves the web's unreleased change log items into today's release; commit it, then deploy
+([design/changelog.md](design/changelog.md)). Running `deploy/push.sh` again updates the binary and the web app
 and keeps the settings and data. It builds the web app on the Mac, so a server on its own domain runs it with
 `WHSP_SITE_ORIGIN=https://whsp.example.com` ([Web app](#web-app)).
 

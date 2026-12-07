@@ -62,6 +62,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
             onTheme = {},
             onNotifications = {},
             onAbout = {},
+            onChanges = {},
             onLock = {},
             onSignOut = {},
             onDeleteAccount = {},

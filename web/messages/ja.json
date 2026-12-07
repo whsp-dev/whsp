@@ -213,6 +213,7 @@
 	"app_sign_out": "サインアウト",
 	"app_footer_nav_label": "ウェブサイト、法的情報とソース",
 	"app_footer_site": "ウェブサイト",
+	"app_footer_changes": "新機能",
 	"app_theme_system": "システム",
 	"app_theme_light": "ライト",
 	"app_theme_dark": "ダーク",
@@ -677,5 +678,27 @@
 	"cli_read_these": "端末でこれらを読み取る:",
 	"cli_show_steps": "手順を表示",
 	"cli_hide_steps": "手順を隠す",
-	"cli_heading": "端末で読み取る"
+	"cli_heading": "端末で読み取る",
+	"changes_title": "新機能",
+	"changes_intro": "ウェブ版 whsp の変更点を新しい順に表示します。アプリと CLI にはそれぞれ別の一覧があります。",
+	"changes_kind_new": "新規",
+	"changes_kind_better": "改善",
+	"changes_kind_fixed": "修正",
+	"changes_unseen": "未確認",
+	"changes_empty_title": "まだ項目はありません。",
+	"changes_empty_body": "ウェブ版 whsp の変更点は、次回の更新からここに表示されます。",
+	"changes_footnote": "この一覧は whsp 自体に含まれています。確認済みの項目はこのブラウザーだけに記録され、サーバーには伝わりません。",
+	"changes_popup_title": "whsp が更新されました",
+	"changes_popup_description": "前回開いてからの新しい変更点です。",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=*": "ほか {count} 件の変更"
+			}
+		}
+	],
+	"changes_popup_ok": "OK",
+	"changes_popup_all": "すべての変更を見る"
 }

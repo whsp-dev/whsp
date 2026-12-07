@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Un sujet en sourdine reste lisible : choisissez-le dans le filtre par sujet de la boîte de réception pour voir ses messages, toujours sans notifications.",
+	"app-topics": "Ajoutez, renommez, mettez en sourdine et supprimez vos sujets dans l’application, depuis Sujets dans la boîte de réception.",
+	"app-send-test": "Envoyez un message de test depuis l’écran d’un sujet, scellé sur votre téléphone avant qu’il ne parte.",
+	"app-share-topic-key": "Partagez la clé de publication d’un sujet et sa commande directement avec une autre application.",
+	"app-muted-topics-readable": "Un sujet en sourdine reste lisible : choisissez sa puce dans la boîte de réception pour voir ses messages, toujours sans notifications.",
+	"recovery-key-check-row": "Vérifier votre clé de récupération ne demande qu’un champ, avec son bouton à côté.",
+	"web-footer-everywhere": "Chaque page de l’application web affiche le pied de page du site, avec le sélecteur de langue, même lorsque vous êtes déconnecté.",
+	"app-password-manager": "Votre gestionnaire de mots de passe peut remplir et enregistrer votre mot de passe whsp dans l’application.",
+	"web-sign-in-returns": "Une fois connecté, vous revenez à la page qui vous l’a demandé, et pas toujours à la boîte de réception.",
+	"app-foreground-notifications": "Quand l’application est ouverte, vous êtes notifié d’un nouveau message, sauf si la boîte de réception l’affiche déjà."
+}

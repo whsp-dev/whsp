@@ -12,6 +12,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsRoute(
     onBack: () -> Unit,
     onAbout: () -> Unit,
+    onChanges: () -> Unit,
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
@@ -25,6 +26,7 @@ fun SettingsRoute(
         onTheme = viewModel::onTheme,
         onNotifications = notifications::open,
         onAbout = onAbout,
+        onChanges = onChanges,
         onLock = viewModel::onLock,
         onSignOut = viewModel::onSignOut,
         onDeleteAccount = onDeleteAccount,

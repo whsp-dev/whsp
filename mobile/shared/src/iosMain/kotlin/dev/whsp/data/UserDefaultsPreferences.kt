@@ -23,6 +23,10 @@ class UserDefaultsPreferences : Preferences {
         get() = defaults.boolForKey(NOTIFICATIONS_CARD_HIDDEN)
         set(value) = defaults.setBool(value, NOTIFICATIONS_CARD_HIDDEN)
 
+    override var changesSeen: String?
+        get() = defaults.stringForKey(CHANGES_SEEN)
+        set(value) = if (value == null) defaults.removeObjectForKey(CHANGES_SEEN) else defaults.setObject(value, CHANGES_SEEN)
+
     override var deviceId: String?
         get() = defaults.stringForKey(DEVICE_ID)
         set(value) = if (value == null) defaults.removeObjectForKey(DEVICE_ID) else defaults.setObject(value, DEVICE_ID)
@@ -44,6 +48,7 @@ class UserDefaultsPreferences : Preferences {
         const val THEME = "whsp.theme"
         const val NOTIFICATIONS_ASKED = "whsp.notifications_asked"
         const val NOTIFICATIONS_CARD_HIDDEN = "whsp.notifications_card_hidden"
+        const val CHANGES_SEEN = "whsp.changes_seen"
         const val DEVICE_ID = "whsp.device_id"
         const val PUSH_REGISTERED_FOR = "whsp.push_registered_for"
         const val PUSH_REGISTERED_AT_MS = "whsp.push_registered_at_ms"

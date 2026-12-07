@@ -221,6 +221,7 @@
 	"app_sign_out": "Se déconnecter",
 	"app_footer_nav_label": "Site web, mentions légales et code source",
 	"app_footer_site": "Site web",
+	"app_footer_changes": "Nouveautés",
 	"app_theme_system": "Système",
 	"app_theme_light": "Clair",
 	"app_theme_dark": "Sombre",
@@ -725,5 +726,29 @@
 	"cli_read_these": "Lire dans un terminal :",
 	"cli_show_steps": "Afficher les étapes",
 	"cli_hide_steps": "Masquer les étapes",
-	"cli_heading": "Lire dans un terminal"
+	"cli_heading": "Lire dans un terminal",
+	"changes_title": "Nouveautés",
+	"changes_intro": "Ce qui a changé dans whsp sur le web, du plus récent au plus ancien. L’application et la CLI ont leurs propres listes.",
+	"changes_kind_new": "nouveau",
+	"changes_kind_better": "amélioré",
+	"changes_kind_fixed": "corrigé",
+	"changes_unseen": "nouveau pour vous",
+	"changes_empty_title": "Rien pour l’instant.",
+	"changes_empty_body": "Les changements de whsp sur le web s’afficheront ici à partir de sa prochaine mise à jour.",
+	"changes_footnote": "Cette liste est fournie avec whsp. Ce que vous avez déjà vu n’est retenu que dans ce navigateur : le serveur n’en sait rien.",
+	"changes_popup_title": "whsp a été mis à jour",
+	"changes_popup_description": "Voici les nouveautés depuis votre dernière visite.",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "et {count} autre changement",
+				"countPlural=many": "et {count} de changements de plus",
+				"countPlural=*": "et {count} autres changements"
+			}
+		}
+	],
+	"changes_popup_ok": "Compris",
+	"changes_popup_all": "Voir tous les changements"
 }

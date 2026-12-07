@@ -228,6 +228,27 @@
     <string name="settings_delete_account">Account verwijderen</string>
     <string name="settings_about_group">over</string>
     <string name="settings_about">Over</string>
+    <string name="settings_changes">Wat is er nieuw</string>
+
+    <string name="changes_title">Wat is er nieuw</string>
+    <string name="changes_intro">Wat er in de app is veranderd, het nieuwste eerst.</string>
+    <string name="changes_kind_new">nieuw</string>
+    <string name="changes_kind_better">beter</string>
+    <string name="changes_kind_fixed">opgelost</string>
+    <string name="changes_unseen">nieuw voor jou</string>
+    <string name="changes_release_unseen">%1$s · nieuw voor jou</string>
+    <string name="changes_empty_title">Nog niets vermeld.</string>
+    <string name="changes_empty_body">Wijzigingen in de app staan hier vanaf de volgende update.</string>
+    <string name="changes_footnote">Deze lijst komt met whsp zelf mee. Wat je hebt gezien, wordt alleen op dit apparaat onthouden: de server hoort er niets van.</string>
+    <string name="changes_sheet">wat is er nieuw</string>
+    <string name="changes_popup_title">Bijgewerkt naar %1$s</string>
+    <string name="changes_popup_description">Dit is er nieuw sinds je de app de vorige keer opende.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">en %1$d andere wijziging</item>
+        <item quantity="other">en %1$d andere wijzigingen</item>
+    </plurals>
+    <string name="changes_popup_ok">Begrepen</string>
+    <string name="changes_popup_all">Alle wijzigingen bekijken</string>
 
     <string name="about_title">Over</string>
     <string name="about_version">Versie</string>

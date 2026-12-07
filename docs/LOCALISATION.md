@@ -14,6 +14,7 @@ The rules for words across whsp: the site (`/`, `/privacy`, `/terms`, `/delete-a
 | Locale matching, dates, storage, switcher | `web/src/lib/locale.ts` (`negotiateLocale`), `web/src/lib/i18n.ts` (`dateLocale`, `chooseLocale`, `localized`, `Markup`), `web/src/lib/components/app/LanguageSwitcher.svelte` |
 | Service worker locale hand-off | `web/src/lib/app/pushKeys.ts` (`whsp-push` IndexedDB `locale`), `web/src/service-worker/index.ts` |
 | Documents kept whole per locale | `web/src/lib/content/<locale>/` (the legal pages), rendered in `LegalPage.svelte` |
+| The change log ("What's new") | `changelog/<locale>.json`, one sentence per item, translated in every locale with no English fallback; `changelog/releases.json` holds the releases. `scripts/sync-changelog.mjs` writes the web's and the app's copies and fails on a missing sentence (`design/changelog.md`) |
 | Mobile strings & parity | `mobile/shared/src/commonMain/composeResources/values*/strings.xml` (`values-pt` for Brazilian Portuguese, `values-b+zh+Hans` for Simplified Chinese), `mobile/androidApp/src/main/res/xml/locales_config.xml`, `mobile/iosApp/Whsp/*.lproj/Localizable.strings`, `mobile/iosApp/WhspNotifications/*.lproj/Localizable.{strings,stringsdict}`, `Info.plist` (`CFBundleLocalizations`) |
 | The checks | `web/src/lib/hardcodedText.test.ts`, `web/src/lib/i18n.test.ts`, and `TranslationParityTest` in `mobile/shared/src/androidHostTest/` |
 

@@ -213,6 +213,7 @@
 	"app_sign_out": "退出登录",
 	"app_footer_nav_label": "网站、法律声明与源代码",
 	"app_footer_site": "网站",
+	"app_footer_changes": "新功能",
 	"app_theme_system": "跟随系统",
 	"app_theme_light": "浅色",
 	"app_theme_dark": "深色",
@@ -677,5 +678,27 @@
 	"cli_read_these": "在终端中阅读这些主题：",
 	"cli_show_steps": "显示步骤",
 	"cli_hide_steps": "隐藏步骤",
-	"cli_heading": "在终端中阅读"
+	"cli_heading": "在终端中阅读",
+	"changes_title": "新功能",
+	"changes_intro": "网页版 whsp 的更新内容，最新的在前。应用和 CLI 各有自己的列表。",
+	"changes_kind_new": "新增",
+	"changes_kind_better": "改进",
+	"changes_kind_fixed": "修复",
+	"changes_unseen": "未读",
+	"changes_empty_title": "暂无内容。",
+	"changes_empty_body": "从下次更新起，网页版 whsp 的更新内容会列在这里。",
+	"changes_footnote": "此列表随 whsp 本身提供。你看过哪些内容只记录在此浏览器中，不会告知服务器。",
+	"changes_popup_title": "whsp 已更新",
+	"changes_popup_description": "以下是你上次打开以来的新内容。",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=*": "以及另外 {count} 项更新"
+			}
+		}
+	],
+	"changes_popup_ok": "知道了",
+	"changes_popup_all": "查看全部更新"
 }

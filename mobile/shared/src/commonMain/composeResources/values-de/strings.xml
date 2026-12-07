@@ -228,6 +228,27 @@
     <string name="settings_delete_account">Konto löschen</string>
     <string name="settings_about_group">Über</string>
     <string name="settings_about">Über</string>
+    <string name="settings_changes">Neuigkeiten</string>
+
+    <string name="changes_title">Neuigkeiten</string>
+    <string name="changes_intro">Was sich in der App geändert hat, das Neueste zuerst.</string>
+    <string name="changes_kind_new">neu</string>
+    <string name="changes_kind_better">besser</string>
+    <string name="changes_kind_fixed">behoben</string>
+    <string name="changes_unseen">neu für dich</string>
+    <string name="changes_release_unseen">%1$s · neu für dich</string>
+    <string name="changes_empty_title">Noch nichts aufgeführt.</string>
+    <string name="changes_empty_body">Änderungen an der App stehen hier ab dem nächsten Update.</string>
+    <string name="changes_footnote">Diese Liste kommt mit whsp selbst. Was du gesehen hast, merkt sich nur dieses Gerät: Der Server erfährt davon nichts.</string>
+    <string name="changes_sheet">neuigkeiten</string>
+    <string name="changes_popup_title">Aktualisiert auf %1$s</string>
+    <string name="changes_popup_description">Das ist neu, seit du es zuletzt geöffnet hast.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">und %1$d weitere Änderung</item>
+        <item quantity="other">und %1$d weitere Änderungen</item>
+    </plurals>
+    <string name="changes_popup_ok">Verstanden</string>
+    <string name="changes_popup_all">Alle Änderungen ansehen</string>
 
     <string name="about_title">Über</string>
     <string name="about_version">Version</string>

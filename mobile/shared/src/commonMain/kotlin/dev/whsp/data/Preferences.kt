@@ -17,6 +17,9 @@ interface Preferences {
     /** "Not now" on the inbox's notifications card: it isn't shown again. */
     var notificationsCardHidden: Boolean
 
+    /** The newest change log release this phone has shown (design/changelog.md); "" before the first, null when never set. */
+    var changesSeen: String?
+
     /** This install's device id (docs/PROTOCOL.md §4, Devices), made once and kept. */
     var deviceId: String?
 

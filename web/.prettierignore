@@ -11,3 +11,5 @@ src/lib/paraglide/
 project.inlang/cache/
 # Written by scripts/sync-tokens.mjs from design/tokens.json.
 src/lib/styles/tokens.css
+# Written by scripts/sync-changelog.mjs from changelog/.
+src/lib/changelog/releases.ts

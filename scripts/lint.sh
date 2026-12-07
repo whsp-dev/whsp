@@ -21,6 +21,7 @@ for arg in "$@"; do
 done
 if [ $fix -eq 1 ]; then
     node scripts/sync-tokens.mjs > /dev/null
+    node scripts/sync-changelog.mjs > /dev/null
     if [ -d web/node_modules ]; then node scripts/sync-icons.mjs > /dev/null; fi
     ./gradlew formatKotlin --console=plain -q 2>&1 | grep -v "^WARNING" | sed "s|$PWD/||"
     if [ $check_web -eq 1 ] && [ -d web/node_modules ]; then (cd web && npm run fix --silent > /dev/null); fi
@@ -55,9 +56,11 @@ if [ $check_web -eq 1 ] && [ -f web/package.json ]; then
     fi
 fi
 
-# The generated files: tokens.css and Tokens.kt from design/tokens.json, the app's Lucide icons from the web's package.
+# The generated files: tokens.css and Tokens.kt from design/tokens.json, the change log's from changelog/ (which also checks every
+# locale has every sentence), the app's Lucide icons from the web's package.
 generated=0
 node scripts/sync-tokens.mjs --check || generated=1
+node scripts/sync-changelog.mjs --check || generated=1
 if [ -d web/node_modules ]; then
     node scripts/sync-icons.mjs --check || generated=1
 else

@@ -217,6 +217,7 @@
 	"app_sign_out": "Oturumu kapat",
 	"app_footer_nav_label": "Web sitesi, yasal ve kaynak",
 	"app_footer_site": "Web sitesi",
+	"app_footer_changes": "Yenilikler",
 	"app_theme_system": "Sistem",
 	"app_theme_light": "Açık",
 	"app_theme_dark": "Koyu",
@@ -699,5 +700,28 @@
 	"cli_read_these": "Bunları bir terminalde oku:",
 	"cli_show_steps": "Adımları göster",
 	"cli_hide_steps": "Adımları gizle",
-	"cli_heading": "Terminalde oku"
+	"cli_heading": "Terminalde oku",
+	"changes_title": "Yenilikler",
+	"changes_intro": "Web’deki whsp’de nelerin değiştiği, en yenisi önce. Uygulama ve CLI kendi listelerini tutar.",
+	"changes_kind_new": "yeni",
+	"changes_kind_better": "iyileştirme",
+	"changes_kind_fixed": "düzeltme",
+	"changes_unseen": "senin için yeni",
+	"changes_empty_title": "Henüz listelenen bir şey yok.",
+	"changes_empty_body": "Web’deki whsp’nin değişiklikleri bir sonraki güncellemeden itibaren burada listelenir.",
+	"changes_footnote": "Bu liste whsp’nin kendisiyle gelir. Neleri gördüğün yalnızca bu tarayıcıda hatırlanır: sunucuya bildirilmez.",
+	"changes_popup_title": "whsp güncellendi",
+	"changes_popup_description": "Son açışından bu yana yenilikler burada.",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "ve {count} değişiklik daha",
+				"countPlural=*": "ve {count} değişiklik daha"
+			}
+		}
+	],
+	"changes_popup_ok": "Anladım",
+	"changes_popup_all": "Tüm değişiklikleri gör"
 }

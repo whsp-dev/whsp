@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "A muted topic stays readable: pick it in the inbox’s topic filter to see its messages, still without notifications.",
+	"app-topics": "Add, rename, mute and delete your topics in the app, from Topics in the inbox.",
+	"app-send-test": "Send a test message from a topic’s screen, sealed on your phone before it leaves.",
+	"app-share-topic-key": "Share a topic’s publish key and its command straight into another app.",
+	"app-muted-topics-readable": "A muted topic stays readable: pick its chip in the inbox to see its messages, still without notifications.",
+	"recovery-key-check-row": "Checking your recovery key takes one field, with its button beside it.",
+	"web-footer-everywhere": "Every page of the web app has the website’s footer, with the language switcher, even when you’re signed out.",
+	"app-password-manager": "Your password manager can fill in and save your whsp password in the app.",
+	"web-sign-in-returns": "Signing in takes you back to the page that asked you to, not always to the inbox.",
+	"app-foreground-notifications": "With the app open, you’re notified of a new message unless the inbox already shows it."
+}

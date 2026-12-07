@@ -67,6 +67,12 @@ test('sign in sign up and recover have no axe violations', async ({ page }) => {
 	await check(page, 'recover with an error');
 });
 
+test('what is new has no axe violations', async ({ page }) => {
+	await page.goto('/app/changes');
+	await expect(page.getByRole('heading', { level: 1, name: 'What’s new' })).toBeVisible();
+	await check(page, 'what is new');
+});
+
 test('the recovery key step the topics and the lock screen have no axe violations', async ({ page }) => {
 	await page.goto('/app/sign-up');
 	await page.getByLabel('Email').fill(`a11y-${Date.now()}@example.com`);

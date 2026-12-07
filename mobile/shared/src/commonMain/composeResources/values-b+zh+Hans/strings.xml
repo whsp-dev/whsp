@@ -226,6 +226,26 @@
     <string name="settings_delete_account">删除账户</string>
     <string name="settings_about_group">关于</string>
     <string name="settings_about">关于</string>
+    <string name="settings_changes">新功能</string>
+
+    <string name="changes_title">新功能</string>
+    <string name="changes_intro">应用的更新内容，最新的在前。</string>
+    <string name="changes_kind_new">新增</string>
+    <string name="changes_kind_better">改进</string>
+    <string name="changes_kind_fixed">修复</string>
+    <string name="changes_unseen">未读</string>
+    <string name="changes_release_unseen">%1$s · 未读</string>
+    <string name="changes_empty_title">暂无内容。</string>
+    <string name="changes_empty_body">从下次更新起，应用的更新内容会列在这里。</string>
+    <string name="changes_footnote">此列表随 whsp 本身提供。你看过哪些内容只记录在此设备上，不会告知服务器。</string>
+    <string name="changes_sheet">新功能</string>
+    <string name="changes_popup_title">已更新至 %1$s</string>
+    <string name="changes_popup_description">以下是你上次打开以来的新内容。</string>
+    <plurals name="changes_popup_more">
+        <item quantity="other">以及另外 %1$d 项更新</item>
+    </plurals>
+    <string name="changes_popup_ok">知道了</string>
+    <string name="changes_popup_all">查看全部更新</string>
 
     <string name="about_title">关于</string>
     <string name="about_version">版本</string>

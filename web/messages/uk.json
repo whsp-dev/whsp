@@ -225,6 +225,7 @@
 	"app_sign_out": "Вийти",
 	"app_footer_nav_label": "Сайт, правова інформація та код",
 	"app_footer_site": "Сайт",
+	"app_footer_changes": "Що нового",
 	"app_theme_system": "Системна",
 	"app_theme_light": "Світла",
 	"app_theme_dark": "Темна",
@@ -755,5 +756,30 @@
 	"cli_read_these": "Читайте це в терміналі:",
 	"cli_show_steps": "Показати кроки",
 	"cli_hide_steps": "Сховати кроки",
-	"cli_heading": "Читання в терміналі"
+	"cli_heading": "Читання в терміналі",
+	"changes_title": "Що нового",
+	"changes_intro": "Що змінилося у вебверсії whsp, спочатку найновіше. Застосунок і CLI мають власні списки.",
+	"changes_kind_new": "нове",
+	"changes_kind_better": "краще",
+	"changes_kind_fixed": "виправлено",
+	"changes_unseen": "нове для вас",
+	"changes_empty_title": "Поки що тут порожньо.",
+	"changes_empty_body": "Зміни вебверсії whsp з’являтимуться тут починаючи з наступного оновлення.",
+	"changes_footnote": "Цей список постачається разом із whsp. Те, що ви вже бачили, запам’ятовується лише в цьому браузері: сервер про це не дізнається.",
+	"changes_popup_title": "whsp оновлено",
+	"changes_popup_description": "Ось що нового відтоді, як ви відкривали його востаннє.",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "і ще {count} зміна",
+				"countPlural=few": "і ще {count} зміни",
+				"countPlural=many": "і ще {count} змін",
+				"countPlural=*": "і ще {count} зміни"
+			}
+		}
+	],
+	"changes_popup_ok": "Зрозуміло",
+	"changes_popup_all": "Усі зміни"
 }

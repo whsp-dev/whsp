@@ -217,6 +217,7 @@
 	"app_sign_out": "Uitloggen",
 	"app_footer_nav_label": "Website, juridisch en broncode",
 	"app_footer_site": "Website",
+	"app_footer_changes": "Wat is er nieuw",
 	"app_theme_system": "Systeem",
 	"app_theme_light": "Licht",
 	"app_theme_dark": "Donker",
@@ -699,5 +700,28 @@
 	"cli_read_these": "Lees deze in een terminal:",
 	"cli_show_steps": "Stappen tonen",
 	"cli_hide_steps": "Stappen verbergen",
-	"cli_heading": "Lezen in een terminal"
+	"cli_heading": "Lezen in een terminal",
+	"changes_title": "Wat is er nieuw",
+	"changes_intro": "Wat er in whsp op het web is veranderd, het nieuwste eerst. De app en de CLI hebben hun eigen lijsten.",
+	"changes_kind_new": "nieuw",
+	"changes_kind_better": "beter",
+	"changes_kind_fixed": "opgelost",
+	"changes_unseen": "nieuw voor jou",
+	"changes_empty_title": "Nog niets vermeld.",
+	"changes_empty_body": "Wijzigingen in whsp op het web staan hier vanaf de volgende update.",
+	"changes_footnote": "Deze lijst komt met whsp zelf mee. Wat je hebt gezien, wordt alleen in deze browser onthouden: de server hoort er niets van.",
+	"changes_popup_title": "whsp is bijgewerkt",
+	"changes_popup_description": "Dit is er nieuw sinds je het de vorige keer opende.",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "en {count} andere wijziging",
+				"countPlural=*": "en {count} andere wijzigingen"
+			}
+		}
+	],
+	"changes_popup_ok": "Begrepen",
+	"changes_popup_all": "Alle wijzigingen bekijken"
 }

@@ -17,10 +17,12 @@ import dev.whsp.ui.components.selection.ThemeToggle
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.changes_unseen
 import dev.whsp.ui.resources.close
 import dev.whsp.ui.resources.settings_about
 import dev.whsp.ui.resources.settings_about_group
 import dev.whsp.ui.resources.settings_account_group
+import dev.whsp.ui.resources.settings_changes
 import dev.whsp.ui.resources.settings_delete_account
 import dev.whsp.ui.resources.settings_device_group
 import dev.whsp.ui.resources.settings_lock
@@ -39,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Settings (docs/MOBILE.md, A7) as ordinary rows: this phone's (the server, notifications, the theme), the account's (Lock, Sign
- * out, Delete account) and About. The Server row looks like the rest; opening it says choosing a server is coming soon.
+ * out, Delete account), What's new and About. The Server row looks like the rest; opening it says choosing a server is coming soon.
  */
 @Composable
 fun SettingsScreen(
@@ -49,6 +51,7 @@ fun SettingsScreen(
     onTheme: (ThemeChoice) -> Unit,
     onNotifications: () -> Unit,
     onAbout: () -> Unit,
+    onChanges: () -> Unit,
     onLock: () -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
@@ -78,7 +81,13 @@ fun SettingsScreen(
             SettingRow(stringResource(Res.string.settings_delete_account), danger = true, divider = true, onClick = onDeleteAccount)
         }
         Card(label = stringResource(Res.string.settings_about_group), padded = false) {
-            SettingRow(stringResource(Res.string.settings_about), value = uiState.version, onClick = onAbout)
+            SettingRow(
+                stringResource(Res.string.settings_changes),
+                value = uiState.version,
+                unread = stringResource(Res.string.changes_unseen).takeIf { uiState.changesUnseen },
+                onClick = onChanges,
+            )
+            SettingRow(stringResource(Res.string.settings_about), divider = true, onClick = onAbout)
         }
     }
     BottomSheet(visible = serverSheet, onDismiss = { serverSheet = false }, label = stringResource(Res.string.settings_server_sheet)) {

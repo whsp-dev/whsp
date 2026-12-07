@@ -232,6 +232,29 @@
     <string name="settings_delete_account">Usuń konto</string>
     <string name="settings_about_group">o aplikacji</string>
     <string name="settings_about">O aplikacji</string>
+    <string name="settings_changes">Co nowego</string>
+
+    <string name="changes_title">Co nowego</string>
+    <string name="changes_intro">Co zmieniło się w aplikacji, od najnowszych.</string>
+    <string name="changes_kind_new">nowe</string>
+    <string name="changes_kind_better">lepsze</string>
+    <string name="changes_kind_fixed">naprawione</string>
+    <string name="changes_unseen">nowe dla ciebie</string>
+    <string name="changes_release_unseen">%1$s · nowe dla ciebie</string>
+    <string name="changes_empty_title">Na razie nic tu nie ma.</string>
+    <string name="changes_empty_body">Zmiany w aplikacji pojawią się tutaj od następnej aktualizacji.</string>
+    <string name="changes_footnote">Ta lista jest dostarczana razem z whsp. To, co już widziałeś, jest zapamiętywane tylko na tym urządzeniu: serwer się o tym nie dowiaduje.</string>
+    <string name="changes_sheet">co nowego</string>
+    <string name="changes_popup_title">Zaktualizowano do %1$s</string>
+    <string name="changes_popup_description">Oto co nowego od ostatniego otwarcia.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">i %1$d inna zmiana</item>
+        <item quantity="few">i %1$d inne zmiany</item>
+        <item quantity="many">i %1$d innych zmian</item>
+        <item quantity="other">i %1$d innej zmiany</item>
+    </plurals>
+    <string name="changes_popup_ok">Rozumiem</string>
+    <string name="changes_popup_all">Zobacz wszystkie zmiany</string>
 
     <string name="about_title">O aplikacji</string>
     <string name="about_version">Wersja</string>

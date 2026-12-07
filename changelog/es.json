@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Un tema silenciado sigue siendo legible: elígelo en el filtro de temas de la bandeja de entrada para ver sus mensajes, todavía sin notificaciones.",
+	"app-topics": "Añade, renombra, silencia y elimina tus temas en la aplicación, desde Temas en la bandeja de entrada.",
+	"app-send-test": "Envía un mensaje de prueba desde la pantalla de un tema, sellado en tu teléfono antes de salir.",
+	"app-share-topic-key": "Comparte la clave de publicación de un tema y su comando directamente con otra aplicación.",
+	"app-muted-topics-readable": "Un tema silenciado sigue siendo legible: elige su chip en la bandeja de entrada para ver sus mensajes, todavía sin notificaciones.",
+	"recovery-key-check-row": "Comprobar tu clave de recuperación requiere un solo campo, con su botón al lado.",
+	"web-footer-everywhere": "Todas las páginas de la aplicación web tienen el pie de página del sitio web, con el selector de idioma, incluso cuando no has iniciado sesión.",
+	"app-password-manager": "Tu gestor de contraseñas puede rellenar y guardar tu contraseña de whsp en la aplicación.",
+	"web-sign-in-returns": "Al iniciar sesión vuelves a la página que te lo pidió, no siempre a la bandeja de entrada.",
+	"app-foreground-notifications": "Con la aplicación abierta, recibes una notificación de cada mensaje nuevo, salvo que la bandeja de entrada ya lo muestre."
+}

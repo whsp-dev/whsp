@@ -427,6 +427,30 @@ The nightly backup still finished.</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_about_group">about</string>
     <string name="settings_about">About</string>
+    <string name="settings_changes">What’s new</string>
+
+    <!-- What's new: the change log (design/changelog.md). The changes' own sentences are in changelog.xml, from changelog/. -->
+    <string name="changes_title">What’s new</string>
+    <string name="changes_intro">What changed in the app, newest first.</string>
+    <string name="changes_kind_new">new</string>
+    <string name="changes_kind_better">better</string>
+    <string name="changes_kind_fixed">fixed</string>
+    <string name="changes_unseen">new to you</string>
+    <!-- A release's strip when it hasn't been seen: its date, then the words above (6 Dec 2026 · new to you). -->
+    <string name="changes_release_unseen">%1$s · new to you</string>
+    <string name="changes_empty_title">Nothing listed yet.</string>
+    <string name="changes_empty_body">Changes to the app are listed here from its next update.</string>
+    <string name="changes_footnote">This list comes with whsp itself. What you’ve seen is remembered on this device only: the server isn’t told.</string>
+    <!-- The pop-up after an update: the sheet's label, then its title with the version (Updated to 1.1.0). -->
+    <string name="changes_sheet">what’s new</string>
+    <string name="changes_popup_title">Updated to %1$s</string>
+    <string name="changes_popup_description">Here’s what’s new since you last opened it.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">and %1$d other change</item>
+        <item quantity="other">and %1$d other changes</item>
+    </plurals>
+    <string name="changes_popup_ok">Got it</string>
+    <string name="changes_popup_all">See every change</string>
 
     <!-- About. -->
     <string name="about_title">About</string>

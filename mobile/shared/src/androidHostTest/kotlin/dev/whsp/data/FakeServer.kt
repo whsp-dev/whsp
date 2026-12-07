@@ -244,6 +244,7 @@ class MemoryPreferences(
     override var theme: ThemeChoice = ThemeChoice.System,
     override var notificationsAsked: Boolean = false,
     override var notificationsCardHidden: Boolean = false,
+    override var changesSeen: String? = null,
     override var deviceId: String? = null,
     override var pushRegisteredFor: String? = null,
     override var pushAddress: String? = null,

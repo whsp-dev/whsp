@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Een gedempt topic blijft leesbaar: kies het in het topicfilter van Postvak IN om de berichten te zien, nog steeds zonder meldingen.",
+	"app-topics": "Voeg je topics toe in de app, geef ze een andere naam, demp en verwijder ze, via Topics in Postvak IN.",
+	"app-send-test": "Verzend een testbericht vanaf het scherm van een topic, verzegeld op je telefoon voordat het vertrekt.",
+	"app-share-topic-key": "Deel de publicatiesleutel van een topic en de bijbehorende opdracht direct met een andere app.",
+	"app-muted-topics-readable": "Een gedempt topic blijft leesbaar: kies de chip ervan in Postvak IN om de berichten te zien, nog steeds zonder meldingen.",
+	"recovery-key-check-row": "Je herstelsleutel controleren gaat met één veld, met de knop ernaast.",
+	"web-footer-everywhere": "Elke pagina van de webapp heeft de footer van de website, met de taalkeuze, ook als je bent uitgelogd.",
+	"app-password-manager": "Je wachtwoordmanager kan je whsp-wachtwoord in de app invullen en opslaan.",
+	"web-sign-in-returns": "Na het inloggen kom je terug op de pagina die erom vroeg, niet altijd in Postvak IN.",
+	"app-foreground-notifications": "Met de app open krijg je een melding van een nieuw bericht, tenzij Postvak IN het al toont."
+}

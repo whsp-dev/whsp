@@ -230,6 +230,28 @@
     <string name="settings_delete_account">Supprimer le compte</string>
     <string name="settings_about_group">à propos</string>
     <string name="settings_about">À propos</string>
+    <string name="settings_changes">Nouveautés</string>
+
+    <string name="changes_title">Nouveautés</string>
+    <string name="changes_intro">Ce qui a changé dans l’application, du plus récent au plus ancien.</string>
+    <string name="changes_kind_new">nouveau</string>
+    <string name="changes_kind_better">amélioré</string>
+    <string name="changes_kind_fixed">corrigé</string>
+    <string name="changes_unseen">nouveau pour vous</string>
+    <string name="changes_release_unseen">%1$s · nouveau pour vous</string>
+    <string name="changes_empty_title">Rien pour l’instant.</string>
+    <string name="changes_empty_body">Les changements de l’application s’afficheront ici à partir de sa prochaine mise à jour.</string>
+    <string name="changes_footnote">Cette liste est fournie avec whsp. Ce que vous avez déjà vu n’est retenu que sur cet appareil : le serveur n’en sait rien.</string>
+    <string name="changes_sheet">nouveautés</string>
+    <string name="changes_popup_title">Mis à jour vers la version %1$s</string>
+    <string name="changes_popup_description">Voici les nouveautés depuis votre dernière visite.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">et %1$d autre changement</item>
+        <item quantity="many">et %1$d de changements de plus</item>
+        <item quantity="other">et %1$d autres changements</item>
+    </plurals>
+    <string name="changes_popup_ok">Compris</string>
+    <string name="changes_popup_all">Voir tous les changements</string>
 
     <string name="about_title">À propos</string>
     <string name="about_version">Version</string>

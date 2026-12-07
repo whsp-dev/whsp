@@ -225,6 +225,7 @@
 	"app_sign_out": "Выйти",
 	"app_footer_nav_label": "Сайт, правовая информация и код",
 	"app_footer_site": "Сайт",
+	"app_footer_changes": "Что нового",
 	"app_theme_system": "Системная",
 	"app_theme_light": "Светлая",
 	"app_theme_dark": "Тёмная",
@@ -755,5 +756,30 @@
 	"cli_read_these": "Читайте в терминале:",
 	"cli_show_steps": "Показать шаги",
 	"cli_hide_steps": "Скрыть шаги",
-	"cli_heading": "Чтение в терминале"
+	"cli_heading": "Чтение в терминале",
+	"changes_title": "Что нового",
+	"changes_intro": "Что изменилось в веб-версии whsp, сначала самое новое. У приложения и CLI свои списки.",
+	"changes_kind_new": "новое",
+	"changes_kind_better": "лучше",
+	"changes_kind_fixed": "исправлено",
+	"changes_unseen": "новое для вас",
+	"changes_empty_title": "Пока здесь пусто.",
+	"changes_empty_body": "Изменения веб-версии whsp будут появляться здесь начиная со следующего обновления.",
+	"changes_footnote": "Этот список поставляется вместе с whsp. То, что вы уже видели, запоминается только в этом браузере: сервер об этом не знает.",
+	"changes_popup_title": "whsp обновлён",
+	"changes_popup_description": "Вот что нового с тех пор, как вы открывали его в последний раз.",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "и ещё {count} изменение",
+				"countPlural=few": "и ещё {count} изменения",
+				"countPlural=many": "и ещё {count} изменений",
+				"countPlural=*": "и ещё {count} изменения"
+			}
+		}
+	],
+	"changes_popup_ok": "Понятно",
+	"changes_popup_all": "Все изменения"
 }

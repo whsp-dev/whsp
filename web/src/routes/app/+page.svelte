@@ -22,6 +22,7 @@
 	import MessageCard from '$lib/components/app/MessageCard.svelte';
 	import Notice from '$lib/components/app/Notice.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
+	import WhatsNewDialog from '$lib/components/app/WhatsNewDialog.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
@@ -298,6 +299,7 @@
 {/snippet}
 
 {#if session.status === 'unlocked'}
+	<WhatsNewDialog />
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-8">
 		<PageHeading title={m.inbox_title()}>
 			{m.inbox_intro()}

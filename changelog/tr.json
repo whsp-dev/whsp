@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Sessize alınan bir konu okunabilir kalır: iletilerini görmek için onu gelen kutusunun konu filtresinde seç, yine bildirim olmadan.",
+	"app-topics": "Konularını uygulamada ekle, yeniden adlandır, sessize al ve sil; gelen kutusundaki Konular’dan.",
+	"app-send-test": "Bir konunun ekranından test iletisi gönder; telefonundan çıkmadan önce orada mühürlenir.",
+	"app-share-topic-key": "Bir konunun yayınlama anahtarını ve komutunu doğrudan başka bir uygulamayla paylaş.",
+	"app-muted-topics-readable": "Sessize alınan bir konu okunabilir kalır: iletilerini görmek için gelen kutusunda onun çipini seç, yine bildirim olmadan.",
+	"recovery-key-check-row": "Kurtarma anahtarını doğrulamak tek bir alanla olur, düğmesi hemen yanında.",
+	"web-footer-everywhere": "Web uygulamasının her sayfasında, oturumun kapalıyken bile, dil seçiciyle birlikte web sitesinin alt bilgisi var.",
+	"app-password-manager": "Parola yöneticin whsp parolanı uygulamada doldurabilir ve kaydedebilir.",
+	"web-sign-in-returns": "Oturum açtıktan sonra bunu isteyen sayfaya dönersin, her zaman gelen kutusuna değil.",
+	"app-foreground-notifications": "Uygulama açıkken, gelen kutusu zaten göstermiyorsa yeni bir iletiden haberdar edilirsin."
+}

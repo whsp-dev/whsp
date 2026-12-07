@@ -24,6 +24,8 @@ import dev.whsp.data.reportServerTime
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.app.OpenRequests
+import dev.whsp.ui.changes.ChangesViewModel
+import dev.whsp.ui.changes.WhatsNew
 import dev.whsp.ui.inbox.InboxViewModel
 import dev.whsp.ui.licence.LicenceViewModel
 import dev.whsp.ui.message.MessageViewModel
@@ -64,6 +66,8 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
+    // Made as the app starts, before any sign-in, so it can tell a phone new to whsp from one that came before the change log.
+    single(createdAtStart = true) { WhatsNew(get()) }
     single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
     single { WakeUps() }
@@ -76,6 +80,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
     viewModelOf(::SettingsViewModel)
     viewModel { AboutViewModel(get(), get()) }
+    viewModel { ChangesViewModel(get()) }
     viewModel { (id: String) -> LicenceViewModel(id, get()) }
     viewModel { DeleteAccountViewModel(get()) }
     viewModel { (startAdding: Boolean) -> TopicsViewModel(get(), get(), startAdding) }

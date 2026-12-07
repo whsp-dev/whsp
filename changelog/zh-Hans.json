@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "已静音的主题仍可阅读：在收件箱的主题筛选中选择它即可查看其消息，依然不会通知。",
+	"app-topics": "在收件箱中打开“主题”，即可在应用中添加、重命名、静音和删除你的主题。",
+	"app-send-test": "从主题页面发送测试消息，它会在离开你的手机前完成封装。",
+	"app-share-topic-key": "将主题的发送密钥及其命令直接分享到其他应用。",
+	"app-muted-topics-readable": "已静音的主题仍可阅读：在收件箱中点选它的筛选项即可查看其消息，依然不会通知。",
+	"recovery-key-check-row": "校验恢复密钥只需一个输入框，按钮就在旁边。",
+	"web-footer-everywhere": "Web 应用的每个页面都带有网站页脚和语言切换器，即使你未登录也是如此。",
+	"app-password-manager": "你的密码管理器可以在应用中填写并保存你的 whsp 密码。",
+	"web-sign-in-returns": "登录后会回到要求你登录的页面，而不总是回到收件箱。",
+	"app-foreground-notifications": "应用打开时，你也会收到新消息的通知，除非收件箱已经显示了这条消息。"
+}

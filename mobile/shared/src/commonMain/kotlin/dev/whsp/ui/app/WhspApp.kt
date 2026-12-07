@@ -33,6 +33,7 @@ import dev.whsp.data.InboxSync
 import dev.whsp.data.Session
 import dev.whsp.ui.about.AboutRoute
 import dev.whsp.ui.account.DeleteAccountRoute
+import dev.whsp.ui.changes.ChangesRoute
 import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberVerticalFold
 import dev.whsp.ui.components.platform.rememberWebUriHandler
@@ -123,6 +124,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                             onSettings = { backStack.add(AppKey.Settings) },
                             onTopics = { add -> backStack.add(AppKey.Topics(add)) },
                             onOpen = { backStack.openMessage(it, besideList) },
+                            onChanges = { backStack.add(AppKey.Changes) },
                             selected = if (besideList) (backStack.lastOrNull() as? AppKey.Message)?.id else null,
                         )
                     }
@@ -130,22 +132,29 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                 entry<AppKey.Message>(metadata = detailPane) { key ->
                     Opaque { MessageRoute(key.id, onBack = { backStack.pop() }, besideList = besideList) }
                 }
-                entry<AppKey.Settings> {
-                    Opaque {
-                        SettingsRoute(
-                            onBack = { backStack.pop() },
-                            onAbout = { backStack.add(AppKey.About) },
-                            onDeleteAccount = { backStack.add(AppKey.DeleteAccount) },
-                        )
-                    }
-                }
-                entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }, onLibrary = { backStack.add(AppKey.Licence(it)) }) } }
-                entry<AppKey.Licence> { key -> Opaque { LicenceRoute(key.id, onBack = { backStack.pop() }) } }
-                entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
+                settingsEntries(backStack)
                 topicEntries(backStack) { besideList }
             },
         )
     }
+}
+
+/** Settings and what opens from it: What's new, About and its licences, and deleting the account. */
+private fun EntryProviderScope<NavKey>.settingsEntries(backStack: NavBackStack<NavKey>) {
+    entry<AppKey.Settings> {
+        Opaque {
+            SettingsRoute(
+                onBack = { backStack.pop() },
+                onAbout = { backStack.add(AppKey.About) },
+                onChanges = { backStack.add(AppKey.Changes) },
+                onDeleteAccount = { backStack.add(AppKey.DeleteAccount) },
+            )
+        }
+    }
+    entry<AppKey.Changes> { Opaque { ChangesRoute(onBack = { backStack.pop() }) } }
+    entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }, onLibrary = { backStack.add(AppKey.Licence(it)) }) } }
+    entry<AppKey.Licence> { key -> Opaque { LicenceRoute(key.id, onBack = { backStack.pop() }) } }
+    entry<AppKey.DeleteAccount> { Opaque { DeleteAccountRoute(onBack = { backStack.pop() }) } }
 }
 
 /** Topics and a topic, which share the screen on a wide window as the inbox and a message do. */

@@ -213,6 +213,7 @@
 	"app_sign_out": "로그아웃",
 	"app_footer_nav_label": "웹사이트, 법적 고지 및 소스",
 	"app_footer_site": "웹사이트",
+	"app_footer_changes": "새로운 기능",
 	"app_theme_system": "시스템",
 	"app_theme_light": "라이트",
 	"app_theme_dark": "다크",
@@ -677,5 +678,27 @@
 	"cli_read_these": "터미널에서 읽기:",
 	"cli_show_steps": "단계 보기",
 	"cli_hide_steps": "단계 숨기기",
-	"cli_heading": "터미널에서 읽기"
+	"cli_heading": "터미널에서 읽기",
+	"changes_title": "새로운 기능",
+	"changes_intro": "웹용 whsp에서 바뀐 점을 최신순으로 보여 드려요. 앱과 CLI는 각자 목록이 따로 있어요.",
+	"changes_kind_new": "새 기능",
+	"changes_kind_better": "개선",
+	"changes_kind_fixed": "수정",
+	"changes_unseen": "새 소식",
+	"changes_empty_title": "아직 항목이 없어요.",
+	"changes_empty_body": "웹용 whsp의 변경 사항은 다음 업데이트부터 여기에 표시돼요.",
+	"changes_footnote": "이 목록은 whsp에 함께 들어 있어요. 확인한 항목은 이 브라우저에만 기억되고 서버에는 알리지 않아요.",
+	"changes_popup_title": "whsp가 업데이트되었어요",
+	"changes_popup_description": "마지막으로 연 뒤 새로 바뀐 점이에요.",
+	"changes_popup_more": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=*": "외 {count}개의 변경 사항"
+			}
+		}
+	],
+	"changes_popup_ok": "확인",
+	"changes_popup_all": "모든 변경 사항 보기"
 }

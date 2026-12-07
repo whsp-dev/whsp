@@ -228,6 +228,27 @@
     <string name="settings_delete_account">Hesabı sil</string>
     <string name="settings_about_group">hakkında</string>
     <string name="settings_about">Hakkında</string>
+    <string name="settings_changes">Yenilikler</string>
+
+    <string name="changes_title">Yenilikler</string>
+    <string name="changes_intro">Uygulamada nelerin değiştiği, en yenisi önce.</string>
+    <string name="changes_kind_new">yeni</string>
+    <string name="changes_kind_better">iyileştirme</string>
+    <string name="changes_kind_fixed">düzeltme</string>
+    <string name="changes_unseen">senin için yeni</string>
+    <string name="changes_release_unseen">%1$s · senin için yeni</string>
+    <string name="changes_empty_title">Henüz listelenen bir şey yok.</string>
+    <string name="changes_empty_body">Uygulamadaki değişiklikler bir sonraki güncellemeden itibaren burada listelenir.</string>
+    <string name="changes_footnote">Bu liste whsp’nin kendisiyle gelir. Neleri gördüğün yalnızca bu cihazda hatırlanır: sunucuya bildirilmez.</string>
+    <string name="changes_sheet">yenilikler</string>
+    <string name="changes_popup_title">%1$s sürümüne güncellendi</string>
+    <string name="changes_popup_description">Son açışından bu yana yenilikler burada.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">ve %1$d değişiklik daha</item>
+        <item quantity="other">ve %1$d değişiklik daha</item>
+    </plurals>
+    <string name="changes_popup_ok">Anladım</string>
+    <string name="changes_popup_all">Tüm değişiklikleri gör</string>
 
     <string name="about_title">Hakkında</string>
     <string name="about_version">Sürüm</string>

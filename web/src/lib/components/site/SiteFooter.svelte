@@ -1,6 +1,7 @@
 <script lang="ts">
 	import LanguageSwitcher from '$lib/components/app/LanguageSwitcher.svelte';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
+	import { resolve } from '$app/paths';
 	import { m } from '$lib/paraglide/messages';
 	import { siteHref } from '$lib/site/href';
 
@@ -19,6 +20,7 @@
 		>
 			{#if app}
 				<a class="inline-block py-1 link-quiet" href={siteHref('/')}>{m.app_footer_site()}</a>
+				<a class="inline-block py-1 link-quiet" href={resolve('/app/changes')}>{m.app_footer_changes()}</a>
 			{/if}
 			<a class="inline-block py-1 link-quiet" href={siteHref('/privacy')}>{m.site_footer_privacy()}</a>
 			<a class="inline-block py-1 link-quiet" href={siteHref('/terms')}>{m.site_footer_terms()}</a>

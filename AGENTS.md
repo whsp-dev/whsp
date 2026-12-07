@@ -56,6 +56,8 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 - A finished `PLAN.md` item is ticked or removed in the same commit as the code; new work found along the way goes in as an item.
 - Behaviour changes update the doc that owns the fact (`PROTOCOL.md` for the wire, `README.md` for running it) in the same commit.
+- A change a person notices adds its What's new item in the same commit: `changelog/releases.json` and a sentence in every
+  `changelog/<locale>.json`, then `node scripts/sync-changelog.mjs` (`design/changelog.md`).
 - Before ending a session with unfinished work, rewrite `HANDOFF.md` (never `git add` it; under 4 KB): what isn't done or wasn't
   checked, and hazards. Not a history: that's `git log`.
 

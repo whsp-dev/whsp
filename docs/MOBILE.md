@@ -321,7 +321,8 @@ Considered for the app and agreed, but not in v1.
   ship. Not dates: a date makes a quiet few months look abandoned. It lives in `gradle.properties` (`whsp.version`), read by the
   Android build, fastlane, the CLI and the iPhone app (`scripts/ios.sh generate` copies it into Xcode's `MARKETING_VERSION`:
   `docs/IOS.md` §1, The Xcode project). Play's version code, a separate counter, goes up with every upload (R-A1), as the
-  iPhone app's build number does on App Store Connect. Still to do: a tag per release.
+  iPhone app's build number does on App Store Connect. Still to do: a tag per release. Raising the version cuts the app's change log in
+  the same commit: `node scripts/sync-changelog.mjs cut app` (What's new, `design/changelog.md`).
 - **R-A4** The listing's screenshots. The phone set is drawn by `StoreScreenshotTest` from the real screens and the sample account
   in `StoreSamples.kt`, in listing order, into `mobile/store/screenshots/phone` (1080 x 2400; local and git-ignored, drawn only
   with `-Proborazzi.test.record=true`, never verified). Still to do: a notification-shade shot captured on an emulator, the captions and backgrounds laid over the set (9:16 at

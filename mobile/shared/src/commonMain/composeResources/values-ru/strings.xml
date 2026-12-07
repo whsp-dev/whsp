@@ -232,6 +232,29 @@
     <string name="settings_delete_account">Удалить аккаунт</string>
     <string name="settings_about_group">о приложении</string>
     <string name="settings_about">О приложении</string>
+    <string name="settings_changes">Что нового</string>
+
+    <string name="changes_title">Что нового</string>
+    <string name="changes_intro">Что изменилось в приложении, сначала самое новое.</string>
+    <string name="changes_kind_new">новое</string>
+    <string name="changes_kind_better">лучше</string>
+    <string name="changes_kind_fixed">исправлено</string>
+    <string name="changes_unseen">новое для вас</string>
+    <string name="changes_release_unseen">%1$s · новое для вас</string>
+    <string name="changes_empty_title">Пока здесь пусто.</string>
+    <string name="changes_empty_body">Изменения приложения будут появляться здесь начиная со следующего обновления.</string>
+    <string name="changes_footnote">Этот список поставляется вместе с whsp. То, что вы уже видели, запоминается только на этом устройстве: сервер об этом не знает.</string>
+    <string name="changes_sheet">что нового</string>
+    <string name="changes_popup_title">Обновлено до %1$s</string>
+    <string name="changes_popup_description">Вот что нового с тех пор, как вы открывали его в последний раз.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">и ещё %1$d изменение</item>
+        <item quantity="few">и ещё %1$d изменения</item>
+        <item quantity="many">и ещё %1$d изменений</item>
+        <item quantity="other">и ещё %1$d изменения</item>
+    </plurals>
+    <string name="changes_popup_ok">Понятно</string>
+    <string name="changes_popup_all">Все изменения</string>
 
     <string name="about_title">О приложении</string>
     <string name="about_version">Версия</string>

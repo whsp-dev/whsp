@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Wyciszony temat da się czytać: wybierz go w filtrze tematów w Odebranych, aby zobaczyć jego wiadomości, nadal bez powiadomień.",
+	"app-topics": "Dodawaj, zmieniaj nazwy, wyciszaj i usuwaj swoje tematy w aplikacji, przez Tematy w Odebranych.",
+	"app-send-test": "Wyślij wiadomość testową z ekranu tematu, zapieczętowaną na twoim telefonie, zanim go opuści.",
+	"app-share-topic-key": "Udostępnij klucz publikacji tematu i jego polecenie bezpośrednio w innej aplikacji.",
+	"app-muted-topics-readable": "Wyciszony temat da się czytać: wybierz jego chip w Odebranych, aby zobaczyć jego wiadomości, nadal bez powiadomień.",
+	"recovery-key-check-row": "Sprawdzenie klucza odzyskiwania wymaga jednego pola, z przyciskiem obok.",
+	"web-footer-everywhere": "Każda strona aplikacji webowej ma stopkę strony internetowej z przełącznikiem języka, nawet gdy jesteś wylogowany.",
+	"app-password-manager": "Twój menedżer haseł może wypełnić i zapisać twoje hasło do whsp w aplikacji.",
+	"web-sign-in-returns": "Po zalogowaniu wracasz na stronę, która o to poprosiła, nie zawsze do Odebranych.",
+	"app-foreground-notifications": "Gdy aplikacja jest otwarta, dostajesz powiadomienie o nowej wiadomości, chyba że Odebrane już ją pokazują."
+}

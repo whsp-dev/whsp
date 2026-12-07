@@ -226,6 +226,26 @@
     <string name="settings_delete_account">アカウントを削除</string>
     <string name="settings_about_group">このアプリについて</string>
     <string name="settings_about">このアプリについて</string>
+    <string name="settings_changes">新機能</string>
+
+    <string name="changes_title">新機能</string>
+    <string name="changes_intro">アプリの変更点を新しい順に表示します。</string>
+    <string name="changes_kind_new">新規</string>
+    <string name="changes_kind_better">改善</string>
+    <string name="changes_kind_fixed">修正</string>
+    <string name="changes_unseen">未確認</string>
+    <string name="changes_release_unseen">%1$s · 未確認</string>
+    <string name="changes_empty_title">まだ項目はありません。</string>
+    <string name="changes_empty_body">アプリの変更点は、次回の更新からここに表示されます。</string>
+    <string name="changes_footnote">この一覧は whsp 自体に含まれています。確認済みの項目はこのデバイスだけに記録され、サーバーには伝わりません。</string>
+    <string name="changes_sheet">新機能</string>
+    <string name="changes_popup_title">%1$s に更新されました</string>
+    <string name="changes_popup_description">前回開いてからの新しい変更点です。</string>
+    <plurals name="changes_popup_more">
+        <item quantity="other">ほか %1$d 件の変更</item>
+    </plurals>
+    <string name="changes_popup_ok">OK</string>
+    <string name="changes_popup_all">すべての変更を見る</string>
 
     <string name="about_title">このアプリについて</string>
     <string name="about_version">バージョン</string>

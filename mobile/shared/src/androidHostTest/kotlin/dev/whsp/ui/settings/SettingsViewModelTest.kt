@@ -7,6 +7,7 @@ import dev.whsp.data.FakeSession
 import dev.whsp.data.MemoryPreferences
 import dev.whsp.data.SessionState
 import dev.whsp.ui.MainDispatcherRule
+import dev.whsp.ui.changes.WhatsNew
 import dev.whsp.ui.theme.ThemeChoice
 import org.junit.Rule
 import kotlin.test.Test
@@ -20,7 +21,7 @@ class SettingsViewModelTest {
     private val preferences = MemoryPreferences()
     private val config = AppConfig(ServerUrl.parse("https://whsp.example.com"), "0.1.0", "abc123")
 
-    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config)
+    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()))
 
     @Test
     fun `settings show the account the server and the version`() {

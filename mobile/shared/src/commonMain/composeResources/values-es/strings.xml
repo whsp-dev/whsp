@@ -230,6 +230,28 @@
     <string name="settings_delete_account">Eliminar cuenta</string>
     <string name="settings_about_group">acerca de</string>
     <string name="settings_about">Acerca de</string>
+    <string name="settings_changes">Novedades</string>
+
+    <string name="changes_title">Novedades</string>
+    <string name="changes_intro">Lo que ha cambiado en la aplicación, lo más reciente primero.</string>
+    <string name="changes_kind_new">nuevo</string>
+    <string name="changes_kind_better">mejor</string>
+    <string name="changes_kind_fixed">corregido</string>
+    <string name="changes_unseen">nuevo para ti</string>
+    <string name="changes_release_unseen">%1$s · nuevo para ti</string>
+    <string name="changes_empty_title">Aún no hay nada.</string>
+    <string name="changes_empty_body">Los cambios de la aplicación aparecerán aquí a partir de su próxima actualización.</string>
+    <string name="changes_footnote">Esta lista viene con el propio whsp. Lo que ya has visto se recuerda solo en este dispositivo: el servidor no se entera.</string>
+    <string name="changes_sheet">novedades</string>
+    <string name="changes_popup_title">Actualizado a %1$s</string>
+    <string name="changes_popup_description">Esto es lo nuevo desde la última vez que lo abriste.</string>
+    <plurals name="changes_popup_more">
+        <item quantity="one">y %1$d cambio más</item>
+        <item quantity="many">y %1$d de cambios más</item>
+        <item quantity="other">y %1$d cambios más</item>
+    </plurals>
+    <string name="changes_popup_ok">Entendido</string>
+    <string name="changes_popup_all">Ver todos los cambios</string>
 
     <string name="about_title">Acerca de</string>
     <string name="about_version">Versión</string>

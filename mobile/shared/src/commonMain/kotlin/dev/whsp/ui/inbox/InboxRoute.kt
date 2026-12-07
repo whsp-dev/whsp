@@ -13,6 +13,8 @@ import dev.whsp.data.AppSettings
 import dev.whsp.data.InboxShown
 import dev.whsp.data.InboxVisibility
 import dev.whsp.data.searchTerms
+import dev.whsp.ui.changes.WhatsNew
+import dev.whsp.ui.changes.WhatsNewSheet
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
@@ -20,18 +22,21 @@ import kotlin.time.Clock
 /**
  * The inbox with its [InboxViewModel]; [onTopics] opens Topics, its Add sheet up when asked. [selected] is the message open beside
  * it on a wide window, if any. While it's on screen it tells [visibility] what it shows (its filters and search), so those
- * messages arrive here rather than as notifications.
+ * messages arrive here rather than as notifications. After an update, What's new pops up over it once ([onChanges] opens the
+ * whole list).
  */
 @Composable
 fun InboxRoute(
     onSettings: () -> Unit,
     onTopics: (add: Boolean) -> Unit,
     onOpen: (String) -> Unit,
+    onChanges: () -> Unit,
     modifier: Modifier = Modifier,
     selected: String? = null,
     viewModel: InboxViewModel = koinViewModel(),
     settings: AppSettings = koinInject(),
     visibility: InboxVisibility = koinInject(),
+    whatsNew: WhatsNew = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val owner = remember { Any() }
@@ -64,5 +69,14 @@ fun InboxRoute(
         notificationAsk = notifications.ask,
         onTurnOnNotifications = notifications::turnOn,
         onNotNow = settings::hideNotificationsCard,
+    )
+    val seen by whatsNew.seen.collectAsStateWithLifecycle()
+    WhatsNewSheet(
+        popup = whatsNew.popup(seen),
+        onDismiss = whatsNew::markSeen,
+        onSeeAll = {
+            whatsNew.markSeen()
+            onChanges()
+        },
     )
 }

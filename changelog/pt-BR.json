@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Um tópico silenciado continua legível: escolha-o no filtro de tópicos da caixa de entrada para ver as mensagens dele, ainda sem notificações.",
+	"app-topics": "Adicione, renomeie, silencie e exclua seus tópicos no aplicativo, em Tópicos na caixa de entrada.",
+	"app-send-test": "Envie uma mensagem de teste pela tela de um tópico, selada no seu celular antes de sair.",
+	"app-share-topic-key": "Compartilhe a chave de publicação de um tópico e o comando dele direto com outro aplicativo.",
+	"app-muted-topics-readable": "Um tópico silenciado continua legível: escolha o chip dele na caixa de entrada para ver as mensagens dele, ainda sem notificações.",
+	"recovery-key-check-row": "Conferir sua chave de recuperação usa um único campo, com o botão ao lado.",
+	"web-footer-everywhere": "Todas as páginas do aplicativo web têm o rodapé do site, com o seletor de idioma, mesmo quando você não entrou na conta.",
+	"app-password-manager": "Seu gerenciador de senhas pode preencher e salvar sua senha do whsp no aplicativo.",
+	"web-sign-in-returns": "Ao entrar, você volta para a página que pediu isso, e nem sempre para a caixa de entrada.",
+	"app-foreground-notifications": "Com o aplicativo aberto, você é notificado de uma nova mensagem, a menos que a caixa de entrada já a mostre."
+}

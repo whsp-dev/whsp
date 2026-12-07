@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Ein stummgeschaltetes Topic bleibt lesbar: Wähle es im Topic-Filter des Posteingangs aus, um seine Nachrichten zu sehen, weiterhin ohne Benachrichtigungen.",
+	"app-topics": "Füge deine Topics in der App hinzu, benenne sie um, schalte sie stumm und lösche sie, über Topics im Posteingang.",
+	"app-send-test": "Sende eine Testnachricht vom Bildschirm eines Topics, versiegelt auf deinem Handy, bevor sie es verlässt.",
+	"app-share-topic-key": "Teile den Sendeschlüssel eines Topics und seinen Befehl direkt mit einer anderen App.",
+	"app-muted-topics-readable": "Ein stummgeschaltetes Topic bleibt lesbar: Wähle seinen Chip im Posteingang aus, um seine Nachrichten zu sehen, weiterhin ohne Benachrichtigungen.",
+	"recovery-key-check-row": "Zum Prüfen deines Wiederherstellungsschlüssels genügt ein Feld, mit der Taste daneben.",
+	"web-footer-everywhere": "Jede Seite der Web-App zeigt die Fußzeile der Website mit der Sprachauswahl, auch wenn du abgemeldet bist.",
+	"app-password-manager": "Dein Passwortmanager kann dein whsp-Passwort in der App ausfüllen und speichern.",
+	"web-sign-in-returns": "Nach dem Anmelden kommst du zurück auf die Seite, die danach gefragt hat, nicht immer in den Posteingang.",
+	"app-foreground-notifications": "Ist die App geöffnet, wirst du über eine neue Nachricht benachrichtigt, außer der Posteingang zeigt sie schon an."
+}

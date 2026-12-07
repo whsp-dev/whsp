@@ -1,0 +1,12 @@
+{
+	"web-muted-topics-readable": "Un topic silenziato resta leggibile: sceglilo nel filtro per topic della posta in arrivo per vederne i messaggi, sempre senza notifiche.",
+	"app-topics": "Aggiungi, rinomina, silenzia ed elimina i tuoi topic nell’app, da Topic nella posta in arrivo.",
+	"app-send-test": "Invia un messaggio di prova dalla schermata di un topic, sigillato sul tuo telefono prima che parta.",
+	"app-share-topic-key": "Condividi la chiave di pubblicazione di un topic e il suo comando direttamente con un’altra app.",
+	"app-muted-topics-readable": "Un topic silenziato resta leggibile: scegli il suo chip nella posta in arrivo per vederne i messaggi, sempre senza notifiche.",
+	"recovery-key-check-row": "Per verificare la tua chiave di recupero basta un campo, con il suo pulsante accanto.",
+	"web-footer-everywhere": "Ogni pagina dell’app web ha il piè di pagina del sito, con il selettore della lingua, anche quando non hai effettuato l’accesso.",
+	"app-password-manager": "Il tuo gestore di password può compilare e salvare la tua password di whsp nell’app.",
+	"web-sign-in-returns": "Dopo l’accesso torni alla pagina che te lo ha chiesto, non sempre alla posta in arrivo.",
+	"app-foreground-notifications": "Con l’app aperta ricevi una notifica per un nuovo messaggio, a meno che la posta in arrivo non lo mostri già."
+}

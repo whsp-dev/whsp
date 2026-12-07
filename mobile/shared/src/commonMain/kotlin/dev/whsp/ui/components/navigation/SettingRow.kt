@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,12 +34,14 @@ import dev.whsp.ui.theme.WhspTheme
 // A row at least the 48 dp touch target tall, `px-4 py-3`, its chevron 16 px.
 private val MinHeight = 48.dp
 private val Chevron = 16.dp
+private val UnreadSquare = 6.dp
 
 /**
  * One setting in a list (docs/MOBILE.md, Settings): its [label] with an optional [detail] line under it, its [value] at the end
  * in muted type, and a chevron when it opens something ([onClick]; no [chevron] for a row that acts at once, such as Lock).
  * [trailing] puts a control there instead, such as the theme toggle; [danger] colours the label for what can't be undone. Rows
- * after the first in a card draw a hairline above them ([divider]); a pressed row takes the subtle background.
+ * after the first in a card draw a hairline above them ([divider]); a pressed row takes the subtle background. [unread] puts the
+ * message row's phosphor square before the value, and is what a screen reader says of it (What's new, until opened).
  */
 @Composable
 fun SettingRow(
@@ -47,6 +52,7 @@ fun SettingRow(
     danger: Boolean = false,
     divider: Boolean = false,
     chevron: Boolean = true,
+    unread: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -81,6 +87,7 @@ fun SettingRow(
             Text(label, style = WhspTheme.type.small, color = if (danger) colors.danger else colors.fgPrimary)
             if (detail != null) Text(detail, style = WhspTheme.type.caption, color = colors.fgMuted)
         }
+        if (unread != null) Box(Modifier.size(UnreadSquare).background(colors.accent).semantics { stateDescription = unread })
         if (value != null) {
             Text(
                 value,

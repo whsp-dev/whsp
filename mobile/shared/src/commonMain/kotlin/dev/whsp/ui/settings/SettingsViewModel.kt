@@ -6,6 +6,7 @@ import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
+import dev.whsp.ui.changes.WhatsNew
 import dev.whsp.ui.theme.ThemeChoice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,17 +19,18 @@ import kotlinx.coroutines.launch
  * Settings (docs/MOBILE.md, A7): the theme, saved on this phone and followed at once, and Lock and Sign out, both of which end
  * here whatever the server says (the session forgets the keys first).
  */
-class SettingsViewModel(private val session: Session, private val settings: AppSettings, config: AppConfig) : ViewModel() {
+class SettingsViewModel(private val session: Session, private val settings: AppSettings, config: AppConfig, whatsNew: WhatsNew) : ViewModel() {
     private val busy = MutableStateFlow(false)
     private val server = config.server.http.substringAfter("://")
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(session.state, settings.theme, busy) { state, theme, working ->
+        combine(session.state, settings.theme, busy, whatsNew.seen) { state, theme, working, seen ->
             SettingsUiState(
                 email = (state as? SessionState.Unlocked)?.email.orEmpty(),
                 server = server,
                 theme = theme,
                 version = config.version,
+                changesUnseen = whatsNew.unseen(seen).isNotEmpty(),
                 busy = working,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState(server = server, theme = settings.theme.value, version = config.version))

@@ -15,6 +15,8 @@ import dev.whsp.ui.about.AboutScreen
 import dev.whsp.ui.about.AboutUiState
 import dev.whsp.ui.account.DeleteAccountScreen
 import dev.whsp.ui.account.DeleteAccountUiState
+import dev.whsp.ui.changes.ChangesScreen
+import dev.whsp.ui.changes.ChangesUiState
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.inbox.NotificationAsk
 import dev.whsp.ui.licence.LicenceScreen
@@ -78,7 +80,9 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "message-deleting" to { Message(messageDeleting) },
     "message-refused" to { Message(messageRefused) },
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
+    "settings-changes-unseen" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0", changesUnseen = true)) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
+    "changes-empty" to { ChangesScreen(ChangesUiState(emptyList(), emptySet()), onBack = {}) },
     "about-reading" to { About(AboutUiState("0.1.0", "b1f5c85a0e")) },
     "licence" to { LicencePage(LicenceUiState(unstyled, listOf(LicenceText("MIT", MIT_NOTICE)))) },
     "licence-notice" to { LicencePage(LicenceUiState(stdlib, listOf(LicenceText(null, KOTLIN_NOTICE), LicenceText(apache.name, APACHE_START)))) },
@@ -151,6 +155,7 @@ internal fun Settings(state: SettingsUiState) = SettingsScreen(
     onTheme = {},
     onNotifications = {},
     onAbout = {},
+    onChanges = {},
     onLock = {},
     onSignOut = {},
     onDeleteAccount = {},

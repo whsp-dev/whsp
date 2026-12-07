@@ -10,6 +10,8 @@
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { inbox, limits, session, webPush } from '$lib/app/instance';
+	import { localEmailMemory } from '$lib/app/session.svelte';
+	import { startSeen } from '$lib/changelog/changelog';
 	import { m } from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import type { LayoutProps } from './$types';
@@ -21,6 +23,9 @@
 		{ href: resolve('/app/topics'), label: m.app_nav_topics, badge: false }
 	];
 	const accountHref = resolve('/app/account');
+
+	// What's new: a browser that signed in before this list existed still gets its first pop-up (design/changelog.md).
+	startSeen(localEmailMemory().get() !== null);
 
 	// What arrived since the inbox was last open, from topics that aren't muted: the badge on its link.
 	const followed = $derived(new Set((session.vault?.topics ?? []).filter((t) => !t.muted).map((t) => t.topic_id)));
