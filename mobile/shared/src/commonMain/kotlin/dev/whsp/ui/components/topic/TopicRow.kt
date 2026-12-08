@@ -29,10 +29,10 @@ import dev.whsp.ui.components.modifier.dashedFrame
 import dev.whsp.ui.components.modifier.frame
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
-import dev.whsp.ui.resources.topic_row_sealed
-import dev.whsp.ui.resources.topic_row_sealed_muted
-import dev.whsp.ui.resources.topic_row_webhook
-import dev.whsp.ui.resources.topic_row_webhook_muted
+import dev.whsp.ui.resources.topic_added_sealed
+import dev.whsp.ui.resources.topic_added_sealed_muted
+import dev.whsp.ui.resources.topic_added_webhook
+import dev.whsp.ui.resources.topic_added_webhook_muted
 import dev.whsp.ui.theme.WhspGeometry
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
@@ -44,8 +44,8 @@ private const val BADGE_BORDER = 0.4f
 
 /**
  * A topic in a list (the header of the web's `TopicCard.svelte`): its badge (how it receives messages in phosphor, a lock, or
- * Lucide's webhook when [webhook]; a crossed-out bell when [muted]), its [name], then that way's word ("sealed" or "webhook")
- * and when it was [added], and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
+ * Lucide's webhook when [webhook]; a crossed-out bell when [muted]), its [name], then when it was [added] and that way's word
+ * ("sealed" or "webhook"), the topic page's line, and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
  * muted topic's frame is dashed. The top rule turns phosphor while the row is pressed or focused, as the web's on hover.
  * [selected] marks the row whose topic is open beside the list: the elevated surface in a strong frame, as a message row's.
  */
@@ -102,10 +102,10 @@ fun TopicRow(
             Text(
                 stringResource(
                     when {
-                        webhook && muted -> Res.string.topic_row_webhook_muted
-                        webhook -> Res.string.topic_row_webhook
-                        muted -> Res.string.topic_row_sealed_muted
-                        else -> Res.string.topic_row_sealed
+                        webhook && muted -> Res.string.topic_added_webhook_muted
+                        webhook -> Res.string.topic_added_webhook
+                        muted -> Res.string.topic_added_sealed_muted
+                        else -> Res.string.topic_added_sealed
                     },
                     added,
                 ),

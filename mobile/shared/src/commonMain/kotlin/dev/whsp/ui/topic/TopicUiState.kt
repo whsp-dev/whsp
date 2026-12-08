@@ -13,7 +13,8 @@ enum class TopicWork { Rename, Delete, Send, NewUrl }
  * [confirmingDelete] while Delete asks first; [error] for a failure of mute or delete, under the heading. [sending] while the Send
  * a test sheet is up, at [priority]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
  * [sendError] for one that didn't. A [webhook] topic has its [webhookUrl] in place of the publish key (null when this vault has
- * no token for it), shown only up to [webhookUrlShown] characters; [newUrl] once New URL made one here.
+ * no token for it), shown only up to [webhookUrlShown] characters until revealed; [confirmingNewUrl] while New URL asks first,
+ * and [newUrl] once it made one here.
  */
 @Immutable
 data class TopicUiState(
@@ -39,6 +40,7 @@ data class TopicUiState(
     val webhookUrl: String? = null,
     val webhookUrlShown: Int = 0,
     val newUrl: Boolean = false,
+    val confirmingNewUrl: Boolean = false,
 )
 
 /** A message's priority unless the sender picks another (docs/PROTOCOL.md). */

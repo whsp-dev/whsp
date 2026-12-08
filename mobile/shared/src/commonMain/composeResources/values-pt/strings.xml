@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Chegou por webhook e foi selada ao chegar. Aberta neste dispositivo.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">selado · desde %1$s</string>
-    <string name="topic_row_webhook">webhook · desde %1$s</string>
-    <string name="topic_row_sealed_muted">selado · desde %1$s · silenciado</string>
-    <string name="topic_row_webhook_muted">webhook · desde %1$s · silenciado</string>
     <string name="topic_added_sealed">desde %1$s · selado</string>
     <string name="topic_added_webhook">desde %1$s · webhook</string>
     <string name="topic_added_sealed_muted">desde %1$s · selado · silenciado</string>
@@ -403,8 +399,14 @@
     <string name="topic_webhook_url_label">URL do webhook</string>
     <string name="topic_webhook_url_help">Cole onde um app pedir uma URL de webhook. Quem tiver pode publicar aqui.</string>
     <string name="topic_webhook_url_copy">Copiar URL do webhook de %1$s</string>
+    <string name="topic_webhook_url_reveal">Revelar a URL do webhook de %1$s</string>
+    <string name="topic_webhook_url_hide">Ocultar a URL do webhook de %1$s</string>
     <string name="topic_webhook_new_url">Nova URL</string>
     <string name="topic_webhook_new_url_done">Nova URL criada. A antiga não funciona mais.</string>
+    <string name="topic_webhook_new_url_title">Criar uma nova URL para “%1$s”?</string>
+    <string name="topic_webhook_new_url_text">A URL antiga para de funcionar na hora. Tudo o que ainda envia para ela precisa receber a nova.</string>
+    <string name="topic_webhook_new_url_confirm">Criar nova URL</string>
+    <string name="topic_webhook_new_url_keep">Manter esta URL</string>
     <string name="topic_webhook_url_missing">Este dispositivo não tem URL para este tópico. Crie uma nova para publicar aqui.</string>
     <string name="topic_actions_label">gerenciar</string>
     <string name="topic_mute">Silenciar</string>

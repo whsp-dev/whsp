@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Надійшло через вебхук і запечатано після надходження. Відкрито на цьому пристрої.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">запечатана · додано %1$s</string>
-    <string name="topic_row_webhook">вебхук · додано %1$s</string>
-    <string name="topic_row_sealed_muted">запечатана · додано %1$s · заглушена</string>
-    <string name="topic_row_webhook_muted">вебхук · додано %1$s · заглушена</string>
     <string name="topic_added_sealed">додано %1$s · запечатана</string>
     <string name="topic_added_webhook">додано %1$s · вебхук</string>
     <string name="topic_added_sealed_muted">додано %1$s · запечатана · заглушена</string>
@@ -412,8 +408,14 @@
     <string name="topic_webhook_url_label">URL вебхука</string>
     <string name="topic_webhook_url_help">Вставте його туди, де застосунок просить URL вебхука. Будь-хто, у кого він є, може надсилати сюди.</string>
     <string name="topic_webhook_url_copy">Скопіювати URL вебхука теми %1$s</string>
+    <string name="topic_webhook_url_reveal">Показати URL вебхука теми %1$s</string>
+    <string name="topic_webhook_url_hide">Приховати URL вебхука теми %1$s</string>
     <string name="topic_webhook_new_url">Новий URL</string>
     <string name="topic_webhook_new_url_done">Новий URL створено. Старий більше не працює.</string>
+    <string name="topic_webhook_new_url_title">Створити новий URL для «%1$s»?</string>
+    <string name="topic_webhook_new_url_text">Старий URL одразу перестане працювати. Усьому, що ще надсилає на нього, треба буде дати новий.</string>
+    <string name="topic_webhook_new_url_confirm">Створити новий URL</string>
+    <string name="topic_webhook_new_url_keep">Залишити цей URL</string>
     <string name="topic_webhook_url_missing">На цьому пристрої немає URL для цієї теми. Створіть новий, щоб надсилати сюди.</string>
     <string name="topic_actions_label">керування</string>
     <string name="topic_mute">Заглушити</string>

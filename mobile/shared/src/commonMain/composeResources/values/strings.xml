@@ -38,10 +38,6 @@
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <!-- A topic in the list: the day it was added. -->
-    <string name="topic_row_sealed">sealed · added %1$s</string>
-    <string name="topic_row_webhook">webhook · added %1$s</string>
-    <string name="topic_row_sealed_muted">sealed · added %1$s · muted</string>
-    <string name="topic_row_webhook_muted">webhook · added %1$s · muted</string>
     <string name="topic_added_sealed">added %1$s · sealed</string>
     <string name="topic_added_webhook">added %1$s · webhook</string>
     <string name="topic_added_sealed_muted">added %1$s · sealed · muted</string>
@@ -430,8 +426,14 @@ The nightly backup still finished.</string>
     <string name="topic_webhook_url_label">webhook URL</string>
     <string name="topic_webhook_url_help">Paste it where an app asks for a webhook URL. Anyone with it can post here.</string>
     <string name="topic_webhook_url_copy">Copy webhook URL of %1$s</string>
+    <string name="topic_webhook_url_reveal">Reveal webhook URL of %1$s</string>
+    <string name="topic_webhook_url_hide">Hide webhook URL of %1$s</string>
     <string name="topic_webhook_new_url">New URL</string>
     <string name="topic_webhook_new_url_done">New URL made. The old one no longer works.</string>
+    <string name="topic_webhook_new_url_title">Make a new URL for “%1$s”?</string>
+    <string name="topic_webhook_new_url_text">The old URL stops working at once. Anything still posting to it has to be given the new one.</string>
+    <string name="topic_webhook_new_url_confirm">Make new URL</string>
+    <string name="topic_webhook_new_url_keep">Keep this URL</string>
     <string name="topic_webhook_url_missing">This device has no URL for this topic. Make a new one to post here.</string>
     <string name="topic_actions_label">manage</string>
     <string name="topic_mute">Mute</string>

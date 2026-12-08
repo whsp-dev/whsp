@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Przyszła przez webhook i została zapieczętowana po dotarciu. Otwarto na tym urządzeniu.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">zapieczętowany · dodano %1$s</string>
-    <string name="topic_row_webhook">webhook · dodano %1$s</string>
-    <string name="topic_row_sealed_muted">zapieczętowany · dodano %1$s · wyciszony</string>
-    <string name="topic_row_webhook_muted">webhook · dodano %1$s · wyciszony</string>
     <string name="topic_added_sealed">dodano %1$s · zapieczętowany</string>
     <string name="topic_added_webhook">dodano %1$s · webhook</string>
     <string name="topic_added_sealed_muted">dodano %1$s · zapieczętowany · wyciszony</string>
@@ -412,8 +408,14 @@
     <string name="topic_webhook_url_label">URL webhooka</string>
     <string name="topic_webhook_url_help">Wklej go tam, gdzie aplikacja prosi o URL webhooka. Każdy, kto go ma, może tu wysyłać.</string>
     <string name="topic_webhook_url_copy">Kopiuj URL webhooka tematu %1$s</string>
+    <string name="topic_webhook_url_reveal">Odkryj URL webhooka tematu %1$s</string>
+    <string name="topic_webhook_url_hide">Ukryj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_new_url">Nowy URL</string>
     <string name="topic_webhook_new_url_done">Utworzono nowy URL. Stary już nie działa.</string>
+    <string name="topic_webhook_new_url_title">Utworzyć nowy URL dla „%1$s”?</string>
+    <string name="topic_webhook_new_url_text">Stary URL od razu przestaje działać. Wszystko, co jeszcze na niego wysyła, musi dostać nowy.</string>
+    <string name="topic_webhook_new_url_confirm">Utwórz nowy URL</string>
+    <string name="topic_webhook_new_url_keep">Zostaw ten URL</string>
     <string name="topic_webhook_url_missing">To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.</string>
     <string name="topic_actions_label">zarządzaj</string>
     <string name="topic_mute">Wycisz</string>

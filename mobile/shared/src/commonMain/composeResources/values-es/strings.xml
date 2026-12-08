@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Llegó por webhook y se selló al llegar. Abierto en este dispositivo.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">sellado · añadido el %1$s</string>
-    <string name="topic_row_webhook">webhook · añadido el %1$s</string>
-    <string name="topic_row_sealed_muted">sellado · añadido el %1$s · silenciado</string>
-    <string name="topic_row_webhook_muted">webhook · añadido el %1$s · silenciado</string>
     <string name="topic_added_sealed">añadido el %1$s · sellado</string>
     <string name="topic_added_webhook">añadido el %1$s · webhook</string>
     <string name="topic_added_sealed_muted">añadido el %1$s · sellado · silenciado</string>
@@ -403,8 +399,14 @@
     <string name="topic_webhook_url_label">URL del webhook</string>
     <string name="topic_webhook_url_help">Pégala donde una app pida una URL de webhook. Quien la tenga puede publicar aquí.</string>
     <string name="topic_webhook_url_copy">Copiar la URL del webhook de %1$s</string>
+    <string name="topic_webhook_url_reveal">Mostrar la URL del webhook de %1$s</string>
+    <string name="topic_webhook_url_hide">Ocultar la URL del webhook de %1$s</string>
     <string name="topic_webhook_new_url">Nueva URL</string>
     <string name="topic_webhook_new_url_done">Nueva URL creada. La anterior ya no funciona.</string>
+    <string name="topic_webhook_new_url_title">¿Crear una URL nueva para “%1$s”?</string>
+    <string name="topic_webhook_new_url_text">La URL anterior deja de funcionar al instante. Todo lo que siga publicando en ella necesitará la nueva.</string>
+    <string name="topic_webhook_new_url_confirm">Crear URL nueva</string>
+    <string name="topic_webhook_new_url_keep">Mantener esta URL</string>
     <string name="topic_webhook_url_missing">Este dispositivo no tiene URL para este tema. Crea una nueva para publicar aquí.</string>
     <string name="topic_actions_label">gestionar</string>
     <string name="topic_mute">Silenciar</string>

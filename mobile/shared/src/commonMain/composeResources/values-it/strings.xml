@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Arrivato tramite webhook e sigillato all’arrivo. Aperto su questo dispositivo.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">sigillato · aggiunto il %1$s</string>
-    <string name="topic_row_webhook">webhook · aggiunto il %1$s</string>
-    <string name="topic_row_sealed_muted">sigillato · aggiunto il %1$s · silenziato</string>
-    <string name="topic_row_webhook_muted">webhook · aggiunto il %1$s · silenziato</string>
     <string name="topic_added_sealed">aggiunto il %1$s · sigillato</string>
     <string name="topic_added_webhook">aggiunto il %1$s · webhook</string>
     <string name="topic_added_sealed_muted">aggiunto il %1$s · sigillato · silenziato</string>
@@ -403,8 +399,14 @@
     <string name="topic_webhook_url_label">URL del webhook</string>
     <string name="topic_webhook_url_help">Incollalo dove un’app chiede un URL di webhook. Chiunque lo abbia può pubblicare qui.</string>
     <string name="topic_webhook_url_copy">Copia l’URL del webhook di %1$s</string>
+    <string name="topic_webhook_url_reveal">Mostra l’URL del webhook di %1$s</string>
+    <string name="topic_webhook_url_hide">Nascondi l’URL del webhook di %1$s</string>
     <string name="topic_webhook_new_url">Nuovo URL</string>
     <string name="topic_webhook_new_url_done">Nuovo URL creato. Quello vecchio non funziona più.</string>
+    <string name="topic_webhook_new_url_title">Creare un nuovo URL per “%1$s”?</string>
+    <string name="topic_webhook_new_url_text">Il vecchio URL smette subito di funzionare. Tutto ciò che ci pubblica ancora dovrà ricevere quello nuovo.</string>
+    <string name="topic_webhook_new_url_confirm">Crea nuovo URL</string>
+    <string name="topic_webhook_new_url_keep">Tieni questo URL</string>
     <string name="topic_webhook_url_missing">Questo dispositivo non ha un URL per questo topic. Creane uno nuovo per pubblicare qui.</string>
     <string name="topic_actions_label">gestisci</string>
     <string name="topic_mute">Silenzia</string>

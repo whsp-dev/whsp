@@ -22,10 +22,21 @@ import dev.whsp.ui.theme.WhspTheme
  * A key or id in a hairline well, with one button flush at the end (`KeyField.svelte`), named by [label]; [accent] shows it in phosphor.
  * The button copies, or with [share] hands the value to the system's share sheet, which has Copy too: for a value meant to leave
  * the app (a topic's publish key). A phone has no room for both. [concealFrom] shows only that many characters, then dots in the
- * muted colour (a webhook URL's token, which anyone holding can post with); the button still copies the whole value.
+ * muted colour (a webhook URL's token, which anyone holding can post with); the button still copies the whole value. With
+ * [onReveal], an eye before the copy button shows it whole while [revealed], named by [revealLabel] for what it does now.
  */
 @Composable
-fun KeyField(value: String, label: String, modifier: Modifier = Modifier, accent: Boolean = false, share: Boolean = false, concealFrom: Int? = null) {
+fun KeyField(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
+    share: Boolean = false,
+    concealFrom: Int? = null,
+    revealed: Boolean = false,
+    revealLabel: String = "",
+    onReveal: (() -> Unit)? = null,
+) {
     val colors = WhspTheme.colors
     Row(
         modifier
@@ -34,7 +45,7 @@ fun KeyField(value: String, label: String, modifier: Modifier = Modifier, accent
             .frame(colors.border)
             .background(colors.bgSubtle),
     ) {
-        val shown = if (concealFrom == null) {
+        val shown = if (concealFrom == null || revealed) {
             AnnotatedString(value)
         } else {
             buildAnnotatedString {
@@ -51,6 +62,7 @@ fun KeyField(value: String, label: String, modifier: Modifier = Modifier, accent
                 .align(Alignment.CenterVertically)
                 .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two),
         )
+        if (concealFrom != null && onReveal != null) RevealButton(revealed, revealLabel, onReveal)
         if (share) ShareButton(value, label) else CopyButton(value, label, attached = true)
     }
 }

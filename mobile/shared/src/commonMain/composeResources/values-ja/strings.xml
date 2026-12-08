@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Webhook で届き、到着時に封印されました。このデバイスで開きました。</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">封印済み · %1$s に追加</string>
-    <string name="topic_row_webhook">Webhook · %1$s に追加</string>
-    <string name="topic_row_sealed_muted">封印済み · %1$s に追加 · ミュート中</string>
-    <string name="topic_row_webhook_muted">Webhook · %1$s に追加 · ミュート中</string>
     <string name="topic_added_sealed">%1$s に追加 · 封印済み</string>
     <string name="topic_added_webhook">%1$s に追加 · Webhook</string>
     <string name="topic_added_sealed_muted">%1$s に追加 · 封印済み · ミュート中</string>
@@ -385,8 +381,14 @@
     <string name="topic_webhook_url_label">Webhook URL</string>
     <string name="topic_webhook_url_help">アプリが Webhook URL を求める場所に貼り付けてください。知っている人は誰でもここに送信できます。</string>
     <string name="topic_webhook_url_copy">%1$s の Webhook URL をコピー</string>
+    <string name="topic_webhook_url_reveal">%1$s の Webhook URL を表示</string>
+    <string name="topic_webhook_url_hide">%1$s の Webhook URL を隠す</string>
     <string name="topic_webhook_new_url">新しい URL</string>
     <string name="topic_webhook_new_url_done">新しい URL を作成しました。古い URL はもう使えません。</string>
+    <string name="topic_webhook_new_url_title">「%1$s」の新しい URL を作りますか？</string>
+    <string name="topic_webhook_new_url_text">古い URL はすぐに使えなくなります。まだそこへ送信しているものには、新しい URL を設定し直す必要があります。</string>
+    <string name="topic_webhook_new_url_confirm">新しい URL を作る</string>
+    <string name="topic_webhook_new_url_keep">この URL のままにする</string>
     <string name="topic_webhook_url_missing">このデバイスにはこのトピックの URL がありません。ここに送信するには新しい URL を作成してください。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">ミュート</string>

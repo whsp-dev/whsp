@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Via webhook gekomen en bij aankomst verzegeld. Geopend op dit apparaat.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">verzegeld · toegevoegd op %1$s</string>
-    <string name="topic_row_webhook">webhook · toegevoegd op %1$s</string>
-    <string name="topic_row_sealed_muted">verzegeld · toegevoegd op %1$s · gedempt</string>
-    <string name="topic_row_webhook_muted">webhook · toegevoegd op %1$s · gedempt</string>
     <string name="topic_added_sealed">toegevoegd op %1$s · verzegeld</string>
     <string name="topic_added_webhook">toegevoegd op %1$s · webhook</string>
     <string name="topic_added_sealed_muted">toegevoegd op %1$s · verzegeld · gedempt</string>
@@ -394,8 +390,14 @@
     <string name="topic_webhook_url_label">Webhook-URL</string>
     <string name="topic_webhook_url_help">Plak hem waar een app om een webhook-URL vraagt. Iedereen die hem heeft, kan hierheen posten.</string>
     <string name="topic_webhook_url_copy">Webhook-URL van %1$s kopiëren</string>
+    <string name="topic_webhook_url_reveal">Webhook-URL van %1$s tonen</string>
+    <string name="topic_webhook_url_hide">Webhook-URL van %1$s verbergen</string>
     <string name="topic_webhook_new_url">Nieuwe URL</string>
     <string name="topic_webhook_new_url_done">Nieuwe URL gemaakt. De oude werkt niet meer.</string>
+    <string name="topic_webhook_new_url_title">Nieuwe URL maken voor “%1$s”?</string>
+    <string name="topic_webhook_new_url_text">De oude URL werkt meteen niet meer. Alles wat er nog naartoe post, moet de nieuwe krijgen.</string>
+    <string name="topic_webhook_new_url_confirm">Nieuwe URL maken</string>
+    <string name="topic_webhook_new_url_keep">Deze URL houden</string>
     <string name="topic_webhook_url_missing">Dit apparaat heeft geen URL voor dit topic. Maak een nieuwe om hierheen te posten.</string>
     <string name="topic_actions_label">beheren</string>
     <string name="topic_mute">Dempen</string>

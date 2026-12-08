@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Arrivé par webhook et scellé à son arrivée. Ouvert sur cet appareil.</string>
     <string name="message_action_unsafe">%1$s : %2$s</string>
 
-    <string name="topic_row_sealed">scellé · ajouté le %1$s</string>
-    <string name="topic_row_webhook">webhook · ajouté le %1$s</string>
-    <string name="topic_row_sealed_muted">scellé · ajouté le %1$s · en sourdine</string>
-    <string name="topic_row_webhook_muted">webhook · ajouté le %1$s · en sourdine</string>
     <string name="topic_added_sealed">ajouté le %1$s · scellé</string>
     <string name="topic_added_webhook">ajouté le %1$s · webhook</string>
     <string name="topic_added_sealed_muted">ajouté le %1$s · scellé · en sourdine</string>
@@ -403,8 +399,14 @@
     <string name="topic_webhook_url_label">URL du webhook</string>
     <string name="topic_webhook_url_help">Collez-la là où une app demande une URL de webhook. Quiconque l’a peut publier ici.</string>
     <string name="topic_webhook_url_copy">Copier l’URL du webhook de %1$s</string>
+    <string name="topic_webhook_url_reveal">Afficher l’URL du webhook de %1$s</string>
+    <string name="topic_webhook_url_hide">Masquer l’URL du webhook de %1$s</string>
     <string name="topic_webhook_new_url">Nouvelle URL</string>
     <string name="topic_webhook_new_url_done">Nouvelle URL créée. L’ancienne ne fonctionne plus.</string>
+    <string name="topic_webhook_new_url_title">Créer une nouvelle URL pour « %1$s » ?</string>
+    <string name="topic_webhook_new_url_text">L’ancienne URL cesse de fonctionner aussitôt. Tout ce qui y publie encore devra recevoir la nouvelle.</string>
+    <string name="topic_webhook_new_url_confirm">Créer une nouvelle URL</string>
+    <string name="topic_webhook_new_url_keep">Garder cette URL</string>
     <string name="topic_webhook_url_missing">Cet appareil n’a pas d’URL pour ce sujet. Créez-en une nouvelle pour publier ici.</string>
     <string name="topic_actions_label">gérer</string>
     <string name="topic_mute">Mettre en sourdine</string>

@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Per Webhook gekommen und bei der Ankunft versiegelt. Auf diesem Gerät geöffnet.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">versiegelt · seit %1$s</string>
-    <string name="topic_row_webhook">Webhook · seit %1$s</string>
-    <string name="topic_row_sealed_muted">versiegelt · seit %1$s · stummgeschaltet</string>
-    <string name="topic_row_webhook_muted">Webhook · seit %1$s · stummgeschaltet</string>
     <string name="topic_added_sealed">seit %1$s · versiegelt</string>
     <string name="topic_added_webhook">seit %1$s · Webhook</string>
     <string name="topic_added_sealed_muted">seit %1$s · versiegelt · stummgeschaltet</string>
@@ -394,8 +390,14 @@
     <string name="topic_webhook_url_label">Webhook-URL</string>
     <string name="topic_webhook_url_help">Füge sie dort ein, wo eine App nach einer Webhook-URL fragt. Wer sie hat, kann hierher senden.</string>
     <string name="topic_webhook_url_copy">Webhook-URL von %1$s kopieren</string>
+    <string name="topic_webhook_url_reveal">Webhook-URL von %1$s anzeigen</string>
+    <string name="topic_webhook_url_hide">Webhook-URL von %1$s verbergen</string>
     <string name="topic_webhook_new_url">Neue URL</string>
     <string name="topic_webhook_new_url_done">Neue URL erstellt. Die alte funktioniert nicht mehr.</string>
+    <string name="topic_webhook_new_url_title">Neue URL für „%1$s“ erstellen?</string>
+    <string name="topic_webhook_new_url_text">Die alte URL funktioniert sofort nicht mehr. Alles, was noch an sie sendet, braucht die neue.</string>
+    <string name="topic_webhook_new_url_confirm">Neue URL erstellen</string>
+    <string name="topic_webhook_new_url_keep">Diese URL behalten</string>
     <string name="topic_webhook_url_missing">Dieses Gerät hat keine URL für dieses Topic. Erstelle eine neue, um hierher zu senden.</string>
     <string name="topic_actions_label">Verwalten</string>
     <string name="topic_mute">Stummschalten</string>

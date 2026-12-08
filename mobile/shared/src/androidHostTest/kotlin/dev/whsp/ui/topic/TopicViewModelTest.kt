@@ -198,13 +198,28 @@ class TopicViewModelTest {
     }
 
     @Test
-    fun `new url replaces the url and says the old one stopped`() {
+    fun `new url asks first and keeping the url changes nothing`() {
+        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        model.onNewUrl()
+        assertTrue(model.uiState.value.confirmingNewUrl)
+        assertNull(model.uiState.value.working)
+        model.onKeepUrl()
+        assertFalse(model.uiState.value.confirmingNewUrl)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", model.uiState.value.webhookUrl)
+    }
+
+    @Test
+    fun `new url replaces the url once confirmed and says the old one stopped`() {
         val hold = CompletableDeferred<Unit>().also { hooks.hold = it }
         val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
         model.onNewUrl()
+        model.onConfirmNewUrl()
         assertEquals(TopicWork.NewUrl, model.uiState.value.working)
+        model.onKeepUrl()
+        assertTrue(model.uiState.value.confirmingNewUrl)
         hold.complete(Unit)
         assertNull(model.uiState.value.working)
+        assertFalse(model.uiState.value.confirmingNewUrl)
         assertTrue(model.uiState.value.newUrl)
         assertEquals(FakeTopics.HOOKS + "whsp_hook_new1", model.uiState.value.webhookUrl)
     }
@@ -214,6 +229,7 @@ class TopicViewModelTest {
         hooks.fails = Unreachable("whsp.test", "connection refused")
         val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
         model.onNewUrl()
+        model.onConfirmNewUrl()
         assertFalse(model.uiState.value.newUrl)
         assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", model.uiState.value.webhookUrl)
         assertEquals(UiMessage(Res.string.error_unreachable), model.uiState.value.error)
@@ -225,5 +241,22 @@ class TopicViewModelTest {
         val state = TopicViewModel("t9", lost, SavedStateHandle(), minBusyMs = 0).uiState.value
         assertTrue(state.webhook)
         assertNull(state.webhookUrl)
+    }
+
+    @Test
+    fun `new url makes one at once when there's no url to lose`() {
+        val lost = FakeTopics(listOf(FakeTopics.hook("t9", "door", token = null)))
+        val model = TopicViewModel("t9", lost, SavedStateHandle(), minBusyMs = 0)
+        model.onNewUrl()
+        assertFalse(model.uiState.value.confirmingNewUrl)
+        assertTrue(model.uiState.value.newUrl)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_new1", model.uiState.value.webhookUrl)
+    }
+
+    @Test
+    fun `the new url confirm survives a restart`() {
+        val saved = SavedStateHandle()
+        TopicViewModel("t3", hooks, saved, minBusyMs = 0).onNewUrl()
+        assertTrue(TopicViewModel("t3", hooks, saved, minBusyMs = 0).uiState.value.confirmingNewUrl)
     }
 }
