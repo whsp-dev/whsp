@@ -47,7 +47,8 @@ export function homeAssistantName(topicName: string): string {
 
 /**
  * Home Assistant's `rest_command` that posts to [url], for `configuration.yaml`: an automation then calls it with a `title` and
- * a `message`, which `to_json` turns into the documented shape whatever they hold.
+ * a `message`, which `to_json` turns into the documented shape whatever they hold. Either may be left out: `to_json` refuses an
+ * undefined value, so each defaults to blank, which the server reads as absent (a title alone, or a message alone).
  */
 export function homeAssistantConfig(topicName: string, url: string): string {
 	return [
@@ -56,6 +57,6 @@ export function homeAssistantConfig(topicName: string, url: string): string {
 		`    url: "${url}"`,
 		'    method: post',
 		'    content_type: "application/json"',
-		`    payload: '{{ {"title": title, "body": message} | to_json }}'`
+		`    payload: '{{ {"title": title | default(""), "body": message | default("")} | to_json }}'`
 	].join('\n');
 }

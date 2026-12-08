@@ -49,7 +49,7 @@ describe('ways to post', () => {
 				'    url: "https://whsp.dev/v1/hook/whsp_hook_a"',
 				'    method: post',
 				'    content_type: "application/json"',
-				`    payload: '{{ {"title": title, "body": message} | to_json }}'`
+				`    payload: '{{ {"title": title | default(""), "body": message | default("")} | to_json }}'`
 			].join('\n')
 		);
 	});
