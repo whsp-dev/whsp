@@ -107,10 +107,9 @@
     <string name="error_daily_limit">你的主题今日已发送 %1$s 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_daily_limit_any">你的主题今日已发送此服务器每日允许的全部消息。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>
-    <string name="error_webhooks_disabled">此服务器不接受 Webhook 主题。请改为创建已封装的主题。</string>
     <string name="error_wrong_topic_kind">此主题不以这种方式接收消息。它的接收方式在创建时就已确定。</string>
     <string name="error_bad_payload">Webhook 拒绝了这条消息。它需要标题或正文。</string>
-    <string name="error_webhook_url_stopped">此 URL 已不再接收消息：可能已在另一台设备上生成了新的 URL，或此服务器已停止接收 Webhook。</string>
+    <string name="error_webhook_url_stopped">此 URL 已不再接收消息：已在另一台设备上生成了新的 URL。</string>
     <string name="error_payload_too_large_send">此消息过大，无法发送：请将其控制在约 48 KB 以内。</string>
     <string name="error_payload_too_large_vault">你的保险库过大，无法保存。</string>
     <string name="error_rate_limited">尝试次数过多。请稍等片刻后再试。</string>

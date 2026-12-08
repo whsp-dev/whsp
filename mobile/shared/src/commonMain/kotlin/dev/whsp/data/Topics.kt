@@ -44,7 +44,10 @@ interface Topics {
      */
     suspend fun add(name: String, webhook: Boolean = false): VaultTopic
 
-    /** Whether the server makes webhook topics (`/v1/config`'s `allow_webhooks`); false when it can't be asked. Never throws. */
+    /**
+     * Whether the server makes webhook topics (`/v1/config`'s `allow_webhooks`, absent from a server older than them); false when it
+     * can't be asked. Never throws.
+     */
     suspend fun allowsWebhooks(): Boolean
 
     /** Webhook topic [topicId]'s URL for its [webhookToken], on this server: what an app posts to. */

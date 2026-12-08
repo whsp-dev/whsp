@@ -107,10 +107,9 @@
     <string name="error_daily_limit">Vos sujets ont envoyé leurs %1$s messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra au début du jour suivant (UTC).</string>
     <string name="error_daily_limit_any">Vos sujets ont envoyé tous les messages acceptés par ce serveur en une journée. L’envoi reprendra au début du jour suivant (UTC).</string>
     <string name="error_topic_taken">Ce sujet appartient à un autre compte. Essayez de l’ajouter à nouveau.</string>
-    <string name="error_webhooks_disabled">Ce serveur n’accepte pas les sujets webhook. Créez plutôt un sujet scellé.</string>
     <string name="error_wrong_topic_kind">Ce sujet ne reçoit pas de messages de cette façon. Sa façon de les recevoir a été fixée à sa création.</string>
     <string name="error_bad_payload">Le webhook a refusé ce message. Il lui faut un titre ou un texte.</string>
-    <string name="error_webhook_url_stopped">Cette URL n’accepte plus de messages : une nouvelle a été créée sur un autre appareil, ou ce serveur n’accepte plus les webhooks.</string>
+    <string name="error_webhook_url_stopped">Cette URL n’accepte plus de messages : une nouvelle a été créée sur un autre appareil.</string>
     <string name="error_payload_too_large_send">Ce message est trop volumineux pour être envoyé : gardez-le sous environ 48 ko.</string>
     <string name="error_payload_too_large_vault">Votre coffre est trop volumineux pour être enregistré.</string>
     <string name="error_rate_limited">Trop de tentatives. Patientez un instant et réessayez.</string>

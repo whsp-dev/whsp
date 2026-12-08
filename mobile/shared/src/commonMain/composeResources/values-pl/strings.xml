@@ -107,10 +107,9 @@
     <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
-    <string name="error_webhooks_disabled">Ten serwer nie przyjmuje tematów webhook. Utwórz zamiast tego zapieczętowany temat.</string>
     <string name="error_wrong_topic_kind">Ten temat nie odbiera wiadomości w ten sposób. Sposób ich odbierania ustalono przy jego tworzeniu.</string>
     <string name="error_bad_payload">Webhook odrzucił tę wiadomość. Potrzebuje tytułu lub treści.</string>
-    <string name="error_webhook_url_stopped">Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy albo ten serwer przestał przyjmować webhooki.</string>
+    <string name="error_webhook_url_stopped">Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy.</string>
     <string name="error_payload_too_large_send">Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.</string>
     <string name="error_payload_too_large_vault">Twój sejf jest za duży do zapisania.</string>
     <string name="error_rate_limited">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>

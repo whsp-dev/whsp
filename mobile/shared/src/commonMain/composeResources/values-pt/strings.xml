@@ -107,10 +107,9 @@
     <string name="error_daily_limit">Seus tópicos já enviaram suas %1$s mensagens de hoje, o máximo que este servidor aceita. Os envios voltam a funcionar quando o próximo dia começar (UTC).</string>
     <string name="error_daily_limit_any">Seus tópicos já enviaram todas as mensagens que este servidor aceita em um dia. Os envios voltam a funcionar quando o próximo dia começar (UTC).</string>
     <string name="error_topic_taken">Esse tópico pertence a outra conta. Tente adicioná-lo novamente.</string>
-    <string name="error_webhooks_disabled">Este servidor não aceita tópicos de webhook. Crie um tópico selado no lugar.</string>
     <string name="error_wrong_topic_kind">Este tópico não recebe mensagens dessa forma. Como ele as recebe foi definido quando ele foi criado.</string>
     <string name="error_bad_payload">O webhook recusou esta mensagem. Ela precisa de um título ou de um texto.</string>
-    <string name="error_webhook_url_stopped">Esta URL não aceita mais mensagens: uma nova foi criada em outro dispositivo, ou este servidor deixou de aceitar webhooks.</string>
+    <string name="error_webhook_url_stopped">Esta URL não aceita mais mensagens: uma nova foi criada em outro dispositivo.</string>
     <string name="error_payload_too_large_send">Esta mensagem é grande demais para enviar: mantenha abaixo de cerca de 48 KB.</string>
     <string name="error_payload_too_large_vault">Seu cofre é grande demais para salvar.</string>
     <string name="error_rate_limited">Muitas tentativas. Aguarde um momento e tente novamente.</string>

@@ -204,7 +204,6 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
         val held = topics.getOrPut(tokens.getValue(token)) { mutableSetOf() }
         val cap = topicCap
         if (id !in held && cap != null && held.size >= cap) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_LIMIT, cap)
-        if (webhook && !allowWebhooks) return refuse(HttpStatusCode.Forbidden, ErrorCode.WEBHOOKS_DISABLED)
         val known = !held.add(id)
         if (known) return respond("", HttpStatusCode.NoContent)
         return if (webhook) newHook(id, HttpStatusCode.Created) else respond("", HttpStatusCode.Created)

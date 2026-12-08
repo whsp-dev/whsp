@@ -151,11 +151,11 @@ class AccountTopicsTest {
     }
 
     @Test
-    fun `a server that makes no webhook topics refuses one and nothing is saved`() = runTest {
-        val (session, topics) = backgroundScope.signedUp()
+    fun `a server older than webhook topics doesn't say it makes them`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
         assertFalse(topics.allowsWebhooks())
-        assertEquals(ErrorCode.WEBHOOKS_DISABLED, assertFailsWith<ServerRefusal> { topics.add("front-door", webhook = true) }.code)
-        assertEquals(emptyList(), session.saved())
+        server.allowWebhooks = true
+        assertTrue(topics.allowsWebhooks())
     }
 
     @Test

@@ -107,10 +107,9 @@
     <string name="error_daily_limit">このサーバーが 1 日に受け付ける上限である %1$s 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_daily_limit_any">このサーバーが 1 日に受け付けるすべてのメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_topic_taken">そのトピックは別のアカウントに属しています。もう一度追加をお試しください。</string>
-    <string name="error_webhooks_disabled">このサーバーは Webhook トピックを受け付けていません。代わりに封印済みのトピックを作成してください。</string>
     <string name="error_wrong_topic_kind">このトピックはその方法ではメッセージを受け取りません。受け取り方はトピックの作成時に決まっています。</string>
     <string name="error_bad_payload">Webhook がこのメッセージを拒否しました。タイトルか本文が必要です。</string>
-    <string name="error_webhook_url_stopped">この URL はもうメッセージを受け付けません。別のデバイスで新しい URL が作られたか、このサーバーが Webhook の受け付けをやめました。</string>
+    <string name="error_webhook_url_stopped">この URL はもうメッセージを受け付けません。別のデバイスで新しい URL が作られました。</string>
     <string name="error_payload_too_large_send">メッセージが大きすぎて送信できません。約 48 KB 未満に収めてください。</string>
     <string name="error_payload_too_large_vault">保管庫が大きすぎて保存できません。</string>
     <string name="error_rate_limited">試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>

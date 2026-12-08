@@ -107,10 +107,9 @@
     <string name="error_daily_limit">Tus temas han enviado sus %1$s mensajes hoy, el máximo que acepta este servidor. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_daily_limit_any">Tus temas han enviado todos los mensajes que acepta este servidor en un día. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_topic_taken">Ese tema pertenece a otra cuenta. Intenta añadirlo de nuevo.</string>
-    <string name="error_webhooks_disabled">Este servidor no admite temas webhook. Crea un tema sellado en su lugar.</string>
     <string name="error_wrong_topic_kind">Este tema no recibe mensajes de esa forma. Cómo los recibe se fijó al crearlo.</string>
     <string name="error_bad_payload">El webhook rechazó este mensaje. Necesita un título o un texto.</string>
-    <string name="error_webhook_url_stopped">Esta URL ya no acepta mensajes: se creó una nueva en otro dispositivo o este servidor dejó de aceptar webhooks.</string>
+    <string name="error_webhook_url_stopped">Esta URL ya no acepta mensajes: se creó una nueva en otro dispositivo.</string>
     <string name="error_payload_too_large_send">Este mensaje es demasiado grande para enviarlo: mantenlo por debajo de unos 48 KB.</string>
     <string name="error_payload_too_large_vault">Tu bóveda es demasiado grande para guardarla.</string>
     <string name="error_rate_limited">Demasiados intentos. Espera un momento e inténtalo de nuevo.</string>
