@@ -22,6 +22,7 @@ import dev.whsp.core.LivePingFrame
 import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
 import dev.whsp.core.MessagePage
+import dev.whsp.core.MinVersions
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PongEvent
@@ -83,6 +84,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     WebPushKeys.serializer(), WebPushPayload.serializer(), AccountDevice.serializer(), AccountDeviceList.serializer(),
     TopicRegistration.serializer(), WebhookTokenUpdate.serializer(), AccountTopic.serializer(), AccountTopicsResponse.serializer(),
     WebhookReceipt.serializer(),
+    MinVersions.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -112,9 +114,10 @@ private val OWN_IDS_BY_NAME = mapOf(
 
 /**
  * Fields that end in s and are not lists. `web_push_keys` is one object holding a browser subscription's two keys, the `keys` of
- * `PushSubscription.toJSON()`, and `push_keys` an iPhone's two in the same format.
+ * `PushSubscription.toJSON()`, and `push_keys` an iPhone's two in the same format. `min_versions` is one object holding a
+ * version per platform, and `ios` is a platform's name.
  */
-private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys")
+private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys", "min_versions", "ios")
 
 /** Error codes outside the bad_ / invalid_ / _limit families, with the one status each has. */
 private val NAMED_CODES = mapOf(

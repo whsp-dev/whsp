@@ -67,7 +67,7 @@ For every published `NotificationPayload`:
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /.well-known/apple-app-site-association` | The iOS apps this domain's passwords may be filled in | `{"webcredentials":{"apps":["TEAMID.bundle.id",…]}}` from `WHSP_APPLE_APP_IDS` (§6), as JSON; `404 not_found` when unset |
 | `GET /.well-known/assetlinks.json` | The Android apps this domain's logins are shared with | Digital Asset Links: one `delegate_permission/common.get_login_creds` statement per package, with every certificate fingerprint `WHSP_ANDROID_APPS` (§6) gives it; `404 not_found` when unset |
-| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int\|null,"max_daily_message_count":int\|null,"max_ttl_seconds":int}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push (`null`: no cap), messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers. |
+| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int\|null,"max_daily_message_count":int\|null,"max_ttl_seconds":int,"min_versions":{"android":string\|null,"ios":string\|null,"cli":string\|null,"bridge":string\|null}}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push (`null`: no cap), messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers. `min_versions` is the oldest version of each platform's client the server takes, `null` where it has none ([Client versions](#client-versions)); absent from an older server, it has none |
 | `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), a webhook topic (`409 wrong_topic_kind`), `> 64 KB` ciphertext or a body over `68 KB` (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) is at least `3600` (1 h), under that `400 bad_ttl`; one over the server's longest (`max_ttl_seconds`, `604800` or 7 d unless `WHSP_MAX_TTL` changes it) is shortened to it, which `expires_at_ms` shows: a sender holding only a publish key can't know the server's longest. Each message counts against the day of the account holding the topic: past `max_daily_message_count` it's `403 daily_limit`, stored nowhere. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
 | `POST /v1/hook/{token}` | Post to a webhook topic | No session: the token is the credential. The body is JSON or text ([Webhooks](#webhooks)); the server seals it with the topic's public key and stores it exactly as a sealed publish, so the ciphertext cap, `ttl_seconds` (from the JSON; absent, `259200`), `bad_ttl`, `daily_limit`, the `200`-message cap, sync, live events and push all apply as above. `202 Accepted` with `{"id":"…","expires_at_ms":…}`: the stored message's id and when it runs out (a `ttl_seconds` over `max_ttl_seconds` shows here shortened), and nothing else of it. An unknown or replaced token is `404 unknown_topic`; a body over `32 KB` is `413 payload_too_large`; a body that doesn't fit is `400 bad_payload` |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
@@ -266,6 +266,23 @@ end up in proxies' access logs.
 
 [protocol/webhook-cases.json](../protocol/webhook-cases.json) holds what bodies become and which are refused; `core`'s
 `WebhookPayload` passes it.
+
+### Client versions
+
+Every first-party client names itself on every request and on both WebSocket handshakes:
+
+```
+Whsp-Client: <platform>/<version>
+```
+
+`<platform>` is `android`, `ios`, `cli`, `bridge` (`whsp bridge`: the CLI's binary, released as an image on its own schedule)
+or `web`; `<version>` is `whsp.version`, `major.minor.patch` with no suffix, the one About and `whsp --version` show
+(`android/1.3.0`, `cli/1.3.0`). The iOS notification extension sends `ios/` with the app's version. Versions compare part by
+part as numbers (`1.10.0` is newer than `1.9.3`). A header the server can't read counts as absent; it's never refused for its
+shape. It's a convenience, not a credential: a client can claim any version.
+
+An app reads `/v1/config`'s `min_versions` at launch, before anyone signs in, and asks to be updated when its own version is
+under its platform's (the web has none: the server serves the current web).
 
 ### Errors
 

@@ -267,7 +267,7 @@ class AccountEndToEndTest {
 
             // The browser writes the vault between the cli's read and its write, once: the cli's first write meets 409.
             var raced = 0
-            val racing = HttpClient { configureWhsp() }
+            val racing = HttpClient { configureWhsp(clientFor(emptyList())) }
             racing.plugin(HttpSend).intercept { request ->
                 if (raced == 0 && request.method == HttpMethod.Put && request.url.buildString().substringBefore('?').endsWith("/v1/account/vault")) {
                     raced++
@@ -294,7 +294,7 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
 
             var raced = 0
-            val racing = HttpClient { configureWhsp() }
+            val racing = HttpClient { configureWhsp(clientFor(emptyList())) }
             racing.plugin(HttpSend).intercept { request ->
                 if (request.method == HttpMethod.Put &&
                     request.url.buildString().substringBefore('?').endsWith("/v1/account/vault")
@@ -483,7 +483,7 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
 
             // The server takes the registration, but its answer never arrives.
-            val cut = HttpClient { configureWhsp() }
+            val cut = HttpClient { configureWhsp(clientFor(emptyList())) }
             cut.plugin(HttpSend).intercept { request ->
                 val call = execute(request)
                 val path = request.url.buildString().substringBefore('?')

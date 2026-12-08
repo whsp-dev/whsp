@@ -74,7 +74,7 @@ class SessionFileTest {
     fun `logout deletes the file even when the server cannot be reached and says so`() = withTempDir { dir ->
         runTest {
             SessionFile("$dir/whsp").write(Session("http://relay.invalid", "acct", "alice@example.com", "laptop", session.token, session.vaultDataKey))
-            HttpClient { configureWhsp() }.use { http ->
+            HttpClient { configureWhsp(clientFor(emptyList())) }.use { http ->
                 val run = runCli(http, "logout", env = mapOf("XDG_CONFIG_HOME" to dir))
                 assertEquals(ExitCode.REFUSED, run.code)
                 assertEquals(listOf("Signed out of http://relay.invalid"), run.out)

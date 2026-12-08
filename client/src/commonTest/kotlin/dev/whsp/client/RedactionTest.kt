@@ -53,7 +53,7 @@ class RedactionTest {
         val lines = mutableListOf<String>()
         WhspLog.start(Severity.Debug, Capture(lines))
         try {
-            HttpClient(engine) { configureWhsp() }.use { http ->
+            HttpClient(engine) { configureWhsp(TEST_CLIENT) }.use { http ->
                 assertFailsWith<Unreachable> { AccountClient(http, ServerUrl.parse("https://relay.example.com")).logIn(LoginRequest(email, authKey)) }
             }
         } finally {

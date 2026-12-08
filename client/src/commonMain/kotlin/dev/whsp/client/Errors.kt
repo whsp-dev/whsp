@@ -8,7 +8,18 @@ import io.ktor.http.HttpStatusCode
  * and `403 daily_limit`), and [limit] the cap a `*_limit` refusal reached, when the server named it. A client acts on [code], never
  * on the sentence, which may change; on a code it doesn't know, on [status].
  */
-class ServerRefusal(val status: Int, val code: String?, message: String, val retryAfterSeconds: Long? = null, val limit: Int? = null) : Exception(message)
+open class ServerRefusal(val status: Int, val code: String?, message: String, val retryAfterSeconds: Long? = null, val limit: Int? = null) :
+    Exception(message)
+
+/**
+ * `426 update_required`: this client is older than the server takes for its platform. [minVersion] is the version it needs (null
+ * when the refusal came as a socket's close, which carries only the code: `/v1/config`'s `min_versions` has it), [platform] the
+ * platform the server read from `Whsp-Client`. A client stops and asks to be updated, rather than half-working.
+ */
+class UpdateRequired(message: String, val platform: String? = null, val minVersion: String? = null) :
+    ServerRefusal(UPDATE_REQUIRED_STATUS, ErrorCode.UPDATE_REQUIRED, message)
+
+private const val UPDATE_REQUIRED_STATUS = 426
 
 /** The server couldn't be reached, or the connection failed before it answered, or what answered isn't a whsp server. */
 class Unreachable(server: String, reason: String, cause: Throwable? = null) : Exception("can't reach $server: $reason", cause)
@@ -17,8 +28,11 @@ class Unreachable(server: String, reason: String, cause: Throwable? = null) : Ex
 internal expect fun networkReason(e: Throwable): String?
 
 /** The refusal an account WebSocket closed with `1008` and the error code [code] stands for, with the status the Errors table gives. */
-internal fun socketRefusal(code: String) =
-    ServerRefusal(ErrorCode.STATUS[code] ?: HttpStatusCode.BadRequest.value, code, "the server closed the connection ($code)")
+internal fun socketRefusal(code: String): ServerRefusal {
+    val message = "the server closed the connection ($code)"
+    if (code == ErrorCode.UPDATE_REQUIRED) return UpdateRequired(message)
+    return ServerRefusal(ErrorCode.STATUS[code] ?: HttpStatusCode.BadRequest.value, code, message)
+}
 
 /** The stable error codes of docs/PROTOCOL.md (Errors), which [ServerRefusal.code] carries. A newer server may add codes. */
 object ErrorCode {
@@ -59,6 +73,9 @@ object ErrorCode {
     const val SERVER_ERROR = "server_error"
     const val CAPTCHA_UNAVAILABLE = "captcha_unavailable"
     const val SERVER_BUSY = "server_busy"
+
+    /** `426`: this client is too old for the server ([UpdateRequired]). */
+    const val UPDATE_REQUIRED = "update_required"
 
     /** Every code above with its HTTP status, as the Errors table pairs them; a socket closed with one is refused with that status. */
     val STATUS: Map<String, Int> = mapOf(

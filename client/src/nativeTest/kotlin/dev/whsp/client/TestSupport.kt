@@ -89,7 +89,7 @@ fun withRelay(clock: Clock = Clock.System, block: suspend (TestRelay) -> Unit) =
             }
         },
     ) { whspModule(services) }
-    val http = whspHttpClient()
+    val http = whspHttpClient(TEST_CLIENT)
     try {
         engine.startSuspend(wait = false)
         val port = engine.engine.resolvedConnectors().first().port

@@ -1,6 +1,8 @@
 package dev.whsp.cli
 
 import dev.whsp.client.whspHttpClient
+import dev.whsp.core.ClientPlatform
+import dev.whsp.core.WhspClient
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
@@ -25,7 +27,7 @@ fun main(args: Array<String>) {
     val env = { name: String -> getenv(name)?.toKString() }
     startLogging(env, StdConsole)
     val code = runBlocking {
-        whspHttpClient().use { http ->
+        whspHttpClient(clientFor(args.toList())).use { http ->
             Cli(
                 http = http,
                 env = env,
@@ -41,6 +43,12 @@ fun main(args: Array<String>) {
     }
     exitProcess(code)
 }
+
+/**
+ * What this run names itself on the wire: `whsp bridge` is its own platform, released as an image with a minimum of its own; every
+ * other command is the CLI.
+ */
+internal fun clientFor(args: List<String>): WhspClient = WhspClient(if (args.firstOrNull() == "bridge") ClientPlatform.BRIDGE else ClientPlatform.CLI, VERSION)
 
 /** `2026-12-05 16:49:03` in this machine's time zone. */
 private fun localTime(epochMs: Long): String = memScoped {

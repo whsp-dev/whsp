@@ -146,7 +146,7 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
 fun withRelay(clock: Clock = Clock.System, config: ServerConfig = ServerConfig(), block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
     val database = WhspDatabase.inMemory()
     val relay = LocalRelay(database, clock, config)
-    val http = HttpClient { configureWhsp() }
+    val http = HttpClient { configureWhsp(clientFor(emptyList())) }
     try {
         relay.start()
         block(http, relay)

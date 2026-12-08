@@ -40,7 +40,7 @@ private fun withDroppingServer(syncStatus: HttpStatusCode, syncBody: String, blo
             get("/v1/account/sync") { call.respondText(syncBody, ContentType.Application.Json, syncStatus) }
         }
     }
-    val http = whspHttpClient()
+    val http = whspHttpClient(TEST_CLIENT)
     try {
         engine.startSuspend(wait = false)
         val port = engine.engine.resolvedConnectors().first().port

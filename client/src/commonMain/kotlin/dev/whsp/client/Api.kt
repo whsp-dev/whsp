@@ -1,6 +1,7 @@
 package dev.whsp.client
 
 import dev.whsp.core.RelayError
+import dev.whsp.core.WhspClient
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
@@ -43,14 +44,20 @@ internal const val REQUEST_TIMEOUT_MS = 30_000L
 internal const val CLOSED_WITHOUT_REASON = "the connection closed without saying why"
 
 /**
- * What a whsp HTTP client needs: WebSockets with keep-alive pings, timeouts set per request, refusals read, not thrown, and each
- * request that fails or is refused logged ([RequestLogging]).
+ * What a whsp HTTP client needs: [client] named on every request and WebSocket handshake (`Whsp-Client`, docs/PROTOCOL.md §3), so
+ * a server with a minimum for its platform can say it's too old; WebSockets with keep-alive pings, timeouts set per request,
+ * refusals read, not thrown, and each request that fails or is refused logged ([RequestLogging]).
  */
-fun HttpClientConfig<*>.configureWhsp() {
+fun HttpClientConfig<*>.configureWhsp(client: WhspClient) {
     install(HttpTimeout)
     install(WebSockets) { pingIntervalMillis = PING_INTERVAL_MS }
+    install(clientHeader(client))
     install(RequestLogging)
     expectSuccess = false
+}
+
+private fun clientHeader(client: WhspClient) = createClientPlugin("WhspClientHeader") {
+    onRequest { request, _ -> request.headers[WhspClient.HEADER] = client.header }
 }
 
 private val apiLog = WhspLog.logger(LogTag.API)
@@ -87,8 +94,11 @@ internal fun pathShape(path: String): String = path.split('/').joinToString("/")
 
 private val routeWord = Regex("[a-z]+|v[0-9]+")
 
-/** An HTTP client on this platform's engine (OkHttp on Android, Darwin on Apple, curl on Linux), set up by [configureWhsp]. */
-expect fun whspHttpClient(): HttpClient
+/**
+ * An HTTP client on this platform's engine (OkHttp on Android, Darwin on Apple, curl on Linux), set up by [configureWhsp] for
+ * [client]: the caller says which it is (the CLI and the iPhone app share the Apple engine).
+ */
+expect fun whspHttpClient(client: WhspClient): HttpClient
 
 /** A server's answer to one request, read whole. */
 internal class Answer(val status: HttpStatusCode, val body: String, val retryAfter: String? = null)
@@ -152,7 +162,9 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         }
         // The whsp server sends whole seconds; an HTTP date, which it never sends, is left out.
         val seconds = retryAfter?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
-        return ServerRefusal(status, error?.error, error?.message ?: "the server answered HTTP $status", seconds, error?.limit)
+        val message = error?.message ?: "the server answered HTTP $status"
+        if (error?.error == ErrorCode.UPDATE_REQUIRED) return UpdateRequired(message, error.platform, error.minVersion)
+        return ServerRefusal(status, error?.error, message, seconds, error?.limit)
     }
 }
 

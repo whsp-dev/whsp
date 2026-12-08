@@ -266,6 +266,7 @@ data class EncryptedVaultRecord(
  * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
  * registered, devices getting push (null: no cap), messages stored across its topics in a UTC day (null: no cap), and the
  * longest a message is kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
+ * [minVersions] is the oldest version of each platform's client the server takes; a server from before minimums leaves it out.
  */
 @Serializable
 data class ServerPublicConfig(
@@ -277,7 +278,24 @@ data class ServerPublicConfig(
     @SerialName("max_device_count") val maxDeviceCount: Int? = null,
     @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
     @SerialName("max_ttl_seconds") val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
+    @SerialName("min_versions") val minVersions: MinVersions = MinVersions(),
 )
+
+/**
+ * The oldest version of each platform's client a server takes (`/v1/config`'s `min_versions`), null where it has none. An app
+ * compares its own with [forPlatform] at launch, before anyone signs in, and shows Update whsp when it's older.
+ */
+@Serializable
+data class MinVersions(val android: String? = null, val ios: String? = null, val cli: String? = null, val bridge: String? = null) {
+    /** The minimum for [platform] (a [ClientPlatform]), or null: none, or a platform with no minimum (the web). */
+    fun forPlatform(platform: String): String? = when (platform) {
+        ClientPlatform.ANDROID -> android
+        ClientPlatform.IOS -> ios
+        ClientPlatform.CLI -> cli
+        ClientPlatform.BRIDGE -> bridge
+        else -> null
+    }
+}
 
 @Serializable
 data class SignupRequest(
@@ -453,11 +471,19 @@ data class DevicePairPollResponse(val status: String, @SerialName("sealed_bundle
 
 /**
  * Every refusal from the HTTP API: [error] is a stable `snake_case` code a client acts on (listed in `docs/PROTOCOL.md`, Errors),
- * [message] a sentence for people that may change, and on a `*_limit` refusal [limit], the cap that was reached.
+ * [message] a sentence for people that may change, and on a `*_limit` refusal [limit], the cap that was reached. On
+ * `426 update_required`, [minVersion] is the version the client needs and [platform] the platform it named (absent when it named
+ * none: a client from before the header).
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class RelayError(val error: String, val message: String, @EncodeDefault(EncodeDefault.Mode.NEVER) val limit: Int? = null)
+data class RelayError(
+    val error: String,
+    val message: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val limit: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val platform: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("min_version") val minVersion: String? = null,
+)
 
 /** Simple health check response from `GET /health`. */
 @Serializable
