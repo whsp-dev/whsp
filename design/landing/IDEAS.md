@@ -140,8 +140,8 @@ difference.
    "Free and open source" and its `LICENCE-TBD` become "Source available" and "PolyForm Strict".
 2. **Repo URL.** Settled (2026-12-06): `https://github.com/whsp-dev/whsp`, private until launch. The site links to it with GitHub's
    mark, and no longer marks it as a placeholder.
-3. **Headline.** The prototype uses *Push notifications the server can't read.* Alternatives: *Encrypted push for your scripts
-   and servers.* / *One line from any script. Only your devices can read it.*
+3. **Headline.** Settled (2026-12-08): *Private alerts from everything you run.*, in line with the store listings. The
+   prototype's *Push notifications the server can't read.* stopped being true of every topic once webhook topics came.
 4. **Retention numbers.** `main` keeps messages 24 hours by default, with 1 minute to 7 days allowed. The `web-inbox` branch moves
    to 3 days by default, with 1 hour to 7 days. The prototype uses the new numbers; the real page waits for that merge.
 5. **Install command on macOS.** Show `brew install` labelled planned, as the prototype does, or show only the binary download

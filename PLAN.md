@@ -34,9 +34,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   test it, or let one tab own the socket (a `BroadcastChannel` or Web Locks).
 - [ ] **W14** A search keeps every match's plaintext for as long as it runs: one that matches nearly everything holds the whole
   history decrypted. Cap the matches it holds (release the oldest, as the list releases far pages) or stop at a limit and say so.
-- [ ] **W8** The landing's headline, the last open decision (`design/landing/IDEAS.md`). Settled: the licence (PolyForm Strict,
-  `LICENSE`; the site says source-available, never open source) and the repository (`github.com/whsp-dev/whsp`, public since
-  2026-12-06).
 - [ ] **W10** The legal pages (`/privacy`, `/terms`, details in `web/src/lib/site/legal.ts`): the operator is named on request only
   (as on Wireway's pages); the owner confirms the country, whose law applies, and that `support@whsp.dev` receives mail; then a legal review
   before sign-up asks anyone to agree. Sign-up then says that creating an account accepts both, with links, on the web and in
@@ -50,7 +47,7 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [ ] **W16** Search engines (the sitemap, `robots.txt` and each page's head are done, `web/src/lib/site/pages.ts`): the app's
   `noindex` is set by its script, since `200.html` is one file for every page; `whsp-server` could send `X-Robots-Tag: noindex`
   with the fallback and `/human-check` instead. A link-preview image larger than the 180 px touch icon (1200 × 630 for
-  `summary_large_image`) waits on the landing's branding (W8). JSON-LD `SoftwareApplication` on the landing once the price and
+  `summary_large_image`) waits on someone drawing one. JSON-LD `SoftwareApplication` on the landing once the price and
   platforms are settled.
 
 - [x] **W15** Multi-language infrastructure and all 14 languages (`en-GB`, `de`, `fr`, `es`, `pt-BR`, `it`, `nl`, `pl`, `tr`, `ru`, `uk`, `ja`, `ko`, `zh-Hans`) across the site, web app, Android and iPhone apps, and iOS push extension (`docs/LOCALISATION.md`, `docs/GLOSSARY.md`): locale-prefixed site URLs, `LanguageSwitcher` with `whsp.locale` persistence and `whsp-push` service worker hand-off, `negotiateLocale`, per-app language declarations (`locales_config.xml`, `CFBundleLocalizations`), CJK system font fallbacks and line breaking, parity tests (`i18n.test.ts`, `TranslationParityTest`), e2e checks, and full-resolution screenshots. Remaining before release: fluent human review (Phase 6).
@@ -93,8 +90,8 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   (en-GB; other locales keep W17's English-only note), the terms checked for any end-to-end promise about every message,
   `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles). Done on the web: the
   landing line (the site has no FAQ), the privacy section and table, the terms' §7 and the footer's promise, now for sealed
-  topics; `README.md`'s claims, likewise. Left: the store forms, and whether the landing page's and README's headline
-  ("Push notifications the server can’t read.") stays as it is.
+  topics; `README.md`'s claims, likewise. The headline is now
+  "Private alerts from everything you run." on the landing page and in `README.md`. Left: the store forms.
 - [ ] **H7** Later, after H6: integrations, made obvious. Start from what ntfy supports (its integrations list and its
   pre-defined templates, such as GitHub, Grafana and Alertmanager) and support each one fully: a named template on the webhook
   URL (`?template=github`; the name is the only thing the URL carries) that maps the service's own JSON onto the strict shape,
@@ -109,8 +106,8 @@ it's for people who want that guarantee; B2 and B3 shrink accordingly once H4 sh
 
 - [ ] **B1** The rest of `whsp bridge` (docs/BRIDGE.md; the command and its image are in): run the image on a NAS next to the apps
   it's for and send from each (Uptime Kuma, Grafana, Home Assistant, Proxmox), checking they take a publish key where they want
-  an ntfy topic, which is longer than ntfy's 64 characters; then push the image for both architectures once the repository and
-  its registry are settled (W8). The image ran on linux/arm64 under Colima, sealing to whsp.dev over TLS; linux/amd64 hasn't run.
+  an ntfy topic, which is longer than ntfy's 64 characters; then push the image for both architectures once its
+  registry is settled. The image ran on linux/arm64 under Colima, sealing to whsp.dev over TLS; linux/amd64 hasn't run.
 - [ ] **B2** The bridge as the person's own Cloudflare Worker, for services that need a public HTTPS URL (GitHub, Stripe): the
   same input and the same key-in-the-path URL, sealed with `web/src/lib/crypto` (WebCrypto runs in Workers), deployed with a
   Deploy to Cloudflare button from its own folder. It takes the same templates as webhook topics (H7, shared through

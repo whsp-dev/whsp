@@ -8,7 +8,7 @@
 <h1 align="center">whsp</h1>
 
 <p align="center">
-  <strong>Push notifications the server can’t read.</strong><br>
+  <strong>Private alerts from everything you run.</strong><br>
   Send an alert from any script, server or CI job with one line. It’s sealed on your machine, the relay carries only
   ciphertext, and only your devices can open it.
 </p>
