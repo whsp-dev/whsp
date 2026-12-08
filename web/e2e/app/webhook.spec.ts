@@ -1,0 +1,149 @@
+import type { Page } from '@playwright/test';
+import { m } from '../../src/lib/paraglide/messages';
+import { expect, inboxMessage, openInbox, openTopics, signUp, test, topic } from './fixtures';
+
+// Webhook topics in the app: the add form's choice of how a topic receives messages, the card's Webhook URL with New URL, and
+// the ways to post to it, against the real whsp-server (which allows webhooks by default).
+
+const HIDDEN = '••••';
+
+/** Adds [name] as a webhook topic from the form, the way a person picks it. */
+async function addWebhookTopic(page: Page, name: string): Promise<void> {
+	await openTopics(page);
+	await page.getByLabel('New topic').fill(name);
+	await page.getByRole('radio', { name: /^Webhook/ }).check();
+	await page.getByRole('button', { name: 'Add topic' }).click();
+	await expect(topic(page, name)).toBeVisible();
+}
+
+/** The topic's webhook URL, revealed on its card. */
+async function revealedUrl(page: Page, name: string): Promise<string> {
+	const card = topic(page, name);
+	const reveal = card.getByRole('button', { name: `Reveal webhook URL of ${name}` });
+	if (await reveal.isVisible()) await reveal.click();
+	const url = (await card.getByTestId('webhook-url').innerText()).trim();
+	expect(url).toMatch(/\/v1\/hook\/whsp_hook_[A-Za-z0-9_-]+$/);
+	return url;
+}
+
+test('the form offers both ways with sealed picked and says the choice is fixed', async ({ page }) => {
+	await signUp(page);
+	await openTopics(page);
+	const ways = page.getByRole('group', { name: 'How it receives messages' });
+	await expect(ways).toBeVisible();
+	await expect(ways).toHaveAccessibleDescription(m.topics_kind_fixed());
+	await expect(ways.getByRole('radio', { name: /^Sealed/ })).toBeChecked();
+	await expect(ways.getByRole('radio', { name: /^Webhook/ })).not.toBeChecked();
+
+	// A topic added without touching the choice is sealed, as before.
+	await page.getByLabel('New topic').fill('backups');
+	await page.getByRole('button', { name: 'Add topic' }).click();
+	const backups = topic(page, 'backups');
+	await expect(backups.getByTestId('topic-kind')).toHaveText('sealed');
+	await expect(backups.getByTestId('topic-kind')).toHaveAttribute('title', m.topic_kind_fixed_hint());
+	await expect(backups.getByTestId('publish-key')).toBeVisible();
+	await expect(backups.getByTestId('webhook-url')).toHaveCount(0);
+	await expect(backups.getByRole('tab', { name: 'Terminal' })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('the way is picked from the keyboard', async ({ page }) => {
+	await signUp(page);
+	await openTopics(page);
+	await page.getByLabel('New topic').fill('front-door');
+	const sealed = page.getByRole('radio', { name: /^Sealed/ });
+	await sealed.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByRole('radio', { name: /^Webhook/ })).toBeChecked();
+	await expect(page.getByRole('radio', { name: /^Webhook/ })).toBeFocused();
+	await page.getByLabel('New topic').press('Enter');
+	await expect(topic(page, 'front-door').getByTestId('topic-kind')).toHaveText('webhook');
+
+	// The form goes back to sealed for the next topic.
+	await expect(sealed).toBeChecked();
+});
+
+test('a webhook topic shows its url masked and takes a post at it', async ({ page, request }) => {
+	await signUp(page);
+	await addWebhookTopic(page, 'front-door');
+	const card = topic(page, 'front-door');
+	await expect(card.getByTestId('topic-kind')).toHaveText('webhook');
+	await expect(card.getByTestId('publish-key')).toHaveCount(0);
+	await expect(card.getByTestId('webhook-url')).toContainText(HIDDEN);
+	await expect(card.getByTestId('webhook-curl')).toContainText(HIDDEN);
+
+	const url = await revealedUrl(page, 'front-door');
+	await expect(card.getByRole('button', { name: 'Hide webhook URL of front-door' })).toBeVisible();
+	await expect(card.getByTestId('webhook-curl')).toContainText(url);
+
+	const posted = await request.post(url, { data: { title: 'Door', body: 'Someone is at the door.' } });
+	expect(posted.status()).toBe(202);
+	await openInbox(page);
+	await expect(inboxMessage(page, 'Door')).toContainText('Someone is at the door.');
+
+	// Plain text is the body alone; anything else is refused with what to fix.
+	const text = await request.post(url, { data: 'The door opened.', headers: { 'content-type': 'text/plain' } });
+	expect(text.status()).toBe(202);
+	const refused = await request.post(url, { data: { priority: 4 } });
+	expect(refused.status()).toBe(400);
+	expect(((await refused.json()) as { error: string }).error).toBe('bad_payload');
+});
+
+test('new url makes a new one and the old one stops working', async ({ page, request }) => {
+	await signUp(page);
+	await addWebhookTopic(page, 'front-door');
+	const before = await revealedUrl(page, 'front-door');
+	const card = topic(page, 'front-door');
+	await card.getByRole('button', { name: 'New URL' }).click();
+	await expect(card.getByRole('status').filter({ hasText: m.topic_webhook_new_url_done() })).toBeVisible();
+	const after = await revealedUrl(page, 'front-door');
+	expect(after).not.toBe(before);
+
+	expect((await request.post(before, { data: { body: 'old' } })).status()).toBe(404);
+	expect((await request.post(after, { data: { body: 'new' } })).status()).toBe(202);
+});
+
+test('the send tabs show curl without a content type home assistant and a test from here', async ({ page }) => {
+	await signUp(page);
+	await addWebhookTopic(page, 'front-door');
+	const card = topic(page, 'front-door');
+	const url = await revealedUrl(page, 'front-door');
+
+	await expect(card.getByRole('tab', { name: 'curl' })).toHaveAttribute('aria-selected', 'true');
+	const curl = card.getByTestId('webhook-curl');
+	await expect(curl).toContainText(`curl ${url}`);
+	await expect(curl).toContainText('"priority": 4');
+	await expect(curl).not.toContainText(/content-type/i);
+	await expect(card.getByText(m.topic_webhook_shape_note())).toBeVisible();
+
+	await card.getByRole('tab', { name: 'Home Assistant' }).click();
+	const homeAssistant = card.getByTestId('webhook-home-assistant');
+	await expect(homeAssistant).toContainText('rest_command:');
+	await expect(homeAssistant).toContainText('whsp_front_door:');
+	await expect(homeAssistant).toContainText(`url: "${url}"`);
+
+	await card.getByRole('tab', { name: 'Test from here' }).click();
+	await expect(card.getByText(m.send_intro_webhook({ name: 'front-door' }))).toBeVisible();
+	await card.getByLabel('Title').fill('Test');
+	await card.getByLabel('Message', { exact: true }).fill('Posted from the browser.');
+	await card.getByRole('button', { name: /^Send/ }).click();
+	await expect(
+		card.getByRole('status').filter({ hasText: 'Posted to the webhook URL and sealed by the server.' })
+	).toBeVisible();
+	await openInbox(page);
+	await expect(inboxMessage(page, 'Test')).toContainText('Posted from the browser.');
+});
+
+test.describe('on a 375 px phone', () => {
+	test.use({ viewport: { width: 375, height: 812 } });
+
+	test('a webhook topic scrolls nothing sideways on any tab', async ({ page }) => {
+		await signUp(page);
+		await addWebhookTopic(page, 'front-door');
+		await revealedUrl(page, 'front-door');
+		const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+		for (const name of ['curl', 'Home Assistant', 'Test from here']) {
+			await topic(page, 'front-door').getByRole('tab', { name }).click();
+			expect(await overflow(), name).toBeLessThanOrEqual(0);
+		}
+	});
+});

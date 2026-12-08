@@ -100,6 +100,22 @@ test('topics with a revealed secret and the delete dialog have no axe violations
 	await check(page, 'lock screen');
 });
 
+test('a webhook topic with its url revealed and the way choice have no axe violations', async ({ page }) => {
+	await signUp(page);
+	await openTopics(page);
+	await page.getByLabel('New topic').fill('front-door');
+	await page.getByRole('radio', { name: /^Webhook/ }).check();
+	await check(page, 'way choice');
+	await page.getByRole('button', { name: 'Add topic' }).click();
+	const card = topic(page, 'front-door');
+	await card.getByRole('button', { name: 'Reveal webhook URL of front-door' }).click();
+	await card.getByRole('button', { name: 'New URL' }).click();
+	await expect(card.getByTestId('webhook-url')).toContainText('/v1/hook/whsp_hook_');
+	await check(page, 'webhook topic');
+	await card.getByRole('tab', { name: 'Home Assistant' }).click();
+	await check(page, 'webhook topic home assistant');
+});
+
 test('the account page with a refused password and the note after deleting have no axe violations', async ({
 	page
 }) => {

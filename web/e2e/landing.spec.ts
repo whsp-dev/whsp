@@ -101,6 +101,13 @@ test.describe('get started on a phone', () => {
 	});
 });
 
+test('the hero offers a webhook topic as the way without setup', async ({ page }) => {
+	await open(page);
+	const line = page.getByTestId('hero-webhook');
+	await expect(line).toContainText('Or skip the setup with a webhook topic.');
+	await expect(line).toContainText('Home Assistant');
+});
+
 test.describe('on a 375 px phone', () => {
 	test.use({ viewport: { width: 375, height: 812 } });
 
