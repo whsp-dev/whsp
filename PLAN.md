@@ -113,11 +113,6 @@ The target, decided 2026-12-06:
 - [x] **R7** Homebrew: tap `whsp-dev/homebrew-whsp` (public), formula `whsp`, the CLI only (`whsp-server` isn't packaged
   anywhere: self-hosters build it), for Apple silicon and Linux (x64, arm64), from whsp's GitHub releases. The macOS binary is
   signed with the Developer ID and notarised (`scripts/dist.sh`). A desktop app, if there is one, is the cask `whsp-app`.
-- [ ] **R11** The x64 CLI can't reach any server on RHEL 9, Rocky and Alma: the curl it bundles reads only Debian's
-  `/etc/ssl/certs/ca-certificates.crt` (and the hashed `/etc/ssl/certs/` that Fedora has), so every request fails with
-  `CURLE_SSL_CACERT_BADFILE`. The arm64 build falls back to `/etc/ssl/cert.pem` and works. Give the curl engine `caInfo`: the
-  first that exists of `SSL_CERT_FILE`, Debian's, `/etc/pki/tls/certs/ca-bundle.crt`, `/etc/ssl/ca-bundle.pem` and
-  `/etc/ssl/cert.pem`, in the client and the server; then replace the Linux archives everywhere (AGENTS.md, Releasing the CLI).
 
 ## Later
 
