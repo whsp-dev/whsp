@@ -56,11 +56,50 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 - [x] **W15** Multi-language infrastructure and all 14 languages (`en-GB`, `de`, `fr`, `es`, `pt-BR`, `it`, `nl`, `pl`, `tr`, `ru`, `uk`, `ja`, `ko`, `zh-Hans`) across the site, web app, Android and iPhone apps, and iOS push extension (`docs/LOCALISATION.md`, `docs/GLOSSARY.md`): locale-prefixed site URLs, `LanguageSwitcher` with `whsp.locale` persistence and `whsp-push` service worker hand-off, `negotiateLocale`, per-app language declarations (`locales_config.xml`, `CFBundleLocalizations`), CJK system font fallbacks and line breaking, parity tests (`i18n.test.ts`, `TranslationParityTest`), e2e checks, and full-resolution screenshots. Remaining before release: fluent human review (Phase 6).
 - [ ] **W17** Translated legal documents (`/privacy`, `/terms`, `/delete-account` in `web/src/lib/content/<locale>/`), legally reviewed per shipped locale, with a "which language binds" line; until then non-English pages show `legal_english_only` above `<div lang="en-GB">`.
 
-### Webhooks: publishing from services that can't seal
+### Webhook topics: a second way in, sealed on arrival
 
-Anything that only calls a URL (Home Assistant, Uptime Kuma, Grafana, Proxmox, GitHub, Stripe) can't seal a message, and the
-relay never takes plain text (docs/ARCHITECTURE.md, Security model 11). So it reaches whsp through a bridge the person runs: it
-seals with the topic's publish key and posts to the existing `POST /v1/topics/{topicId}`, so the relay and its wire don't change.
+Decided 2026-12-08; design in `design/webhooks.md` and `design/webhooks.html`. A topic receives messages one of two ways,
+picked when it's made and fixed for its life: **Sealed** (as today, end-to-end) or **Webhook** (anything posts JSON or text
+to a private URL; the server seals each message with the topic's public key as it arrives and stores only that). This
+reverses Security model 11 and AGENTS.md's first rule for webhook topics only. In order, each item one commit or a few:
+
+- [ ] **H1** Docs and `core`, the wire's source of truth. `docs/ARCHITECTURE.md` (Security model 3, 4, 11, and a rule for
+  webhook topics), `AGENTS.md` (the first rule becomes "for a sealed topic"), `docs/PROTOCOL.md`: §1 the two ways; §2 the
+  payload's `via` (`"webhook"`, set by the server); §3 `POST /v1/hook/{token}` and its body rules; §4 registering a topic
+  with its way (a webhook topic sends its public key and gets the token once) and `POST .../webhook/rotate`; errors
+  (`bad_payload`, and a webhook topic refusing sealed envelopes); §6 `WHSP_ALLOW_WEBHOOKS` and `/v1/config`'s
+  `allow_webhooks`; the rate limits table. `core`: `NotificationPayload.via`, `VaultTopic.way` and `webhook_token` (unknown
+  to older clients, which ignore them), and the strict body parser (the one documented JSON shape, found by type or by
+  sniffing, or plain text; anything else `400 bad_payload` naming the field) with its cases in
+  `protocol/webhook-cases.json`, so the bridge (B1) can share it. Vectors: a payload with `via`.
+- [ ] **H2** Server: migration 8 (the topic's way, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
+  registration with a way; `POST /v1/hook/{token}` sealing with `core` through the same store path, so limits, TTL, the
+  daily count, sync and push are unchanged; rotate; the sealed route refusing webhook topics; the setting. Logs carry no
+  token, body or header. Tests in `testApplication` and the client's `withRelay`.
+- [ ] **H3** `client` and the CLI: `whsp topics add <name> --webhook`, the way in `whsp topics`, `whsp topics url <name>
+  [--rotate]`. A CLI release follows (AGENTS.md, Releasing the CLI).
+- [ ] **H4** Web: the two-card choice in the add form (one new component, the cards), `TopicCard`'s badge (lock or webhook
+  icon) and its "sealed" / "webhook" word with the can't-switch title, the Webhook URL row with New URL, Send tabs for a
+  webhook topic (curl, Home Assistant, Browser posting to the URL). Every word in `en-GB.json` and the 13 other locales;
+  `design/LANGUAGE.md`'s inventory; e2e and a11y for the form and the card; a What's new item.
+- [ ] **H5** Mobile (Android and iOS): the sheet's choice, the topic list's icons and way, the topic page's Webhook URL with
+  Send a test and New URL, the message page's line for `via` ("Came by webhook and sealed when it arrived."). Strings in all
+  locales, Roborazzi screenshots recorded after the change, a What's new item. An app older than this shows a webhook topic
+  as sealed (it ignores the vault's new fields); its publish key is refused, nothing worse.
+- [ ] **H6** Site, legal and listings: the landing line and FAQ, the privacy policy's Webhook topics section and table
+  (en-GB; other locales keep W17's English-only note), the terms checked for any end-to-end promise about every message,
+  `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles).
+- [ ] **H7** Later, after H6: integrations, made obvious. Start from what ntfy supports (its integrations list and its
+  pre-defined templates, such as GitHub, Grafana and Alertmanager) and support each one fully: a named template on the webhook
+  URL (`?template=github`; the name is the only thing the URL carries) that maps the service's own JSON onto the strict shape,
+  cases from real payloads in `protocol/webhook-cases.json`, and a per-service setup guide the topic card links to (a picker
+  of services on its Send tabs). Until then the webhook takes only its own shape.
+
+### Bridge: posting to a sealed topic from services that can't seal
+
+The end-to-end way to do what a webhook topic does: a bridge the person runs seals with the topic's publish key and posts to
+the existing `POST /v1/topics/{topicId}`, so nothing it sends is ever readable on the server. With webhook topics (above)
+it's for people who want that guarantee; B2 and B3 shrink accordingly once H4 ships.
 
 - [ ] **B1** The rest of `whsp bridge` (docs/BRIDGE.md; the command and its image are in): run the image on a NAS next to the apps
   it's for and send from each (Uptime Kuma, Grafana, Home Assistant, Proxmox), checking they take a publish key where they want
@@ -68,12 +107,12 @@ seals with the topic's publish key and posts to the existing `POST /v1/topics/{t
   its registry are settled (W8). The image ran on linux/arm64 under Colima, sealing to whsp.dev over TLS; linux/amd64 hasn't run.
 - [ ] **B2** The bridge as the person's own Cloudflare Worker, for services that need a public HTTPS URL (GitHub, Stripe): the
   same input and the same key-in-the-path URL, sealed with `web/src/lib/crypto` (WebCrypto runs in Workers), deployed with a
-  Deploy to Cloudflare button from its own folder. Templates turn a service's JSON into a title and body
-  (`?template=github|grafana|alertmanager`, as ntfy names them); B1 takes them too, with their cases in
-  `protocol/bridge-cases.json`.
+  Deploy to Cloudflare button from its own folder. It takes the same templates as webhook topics (H7, shared through
+  `core`), and so does B1.
 - [ ] **B3** Say it where people look: a Publishing section in `/docs` (W5) covering `whsp pub`, the bridge, the Worker, and the
-  raw route with short seal-it-yourself examples (JS, Python, Go) checked against `protocol/test-vectors.json`; a Webhook tab on
-  `TopicCard` beside Terminal and Test, with the Docker line and the deploy button, the key filled in.
+  raw route with short seal-it-yourself examples (JS, Python, Go) checked against `protocol/test-vectors.json`, and webhook
+  topics; on a sealed topic's `TopicCard`, a Bridge tab beside Terminal and Browser, with the Docker line and the deploy
+  button, the key filled in.
 
 ### Limits: free and paid accounts on whsp.dev
 
