@@ -64,9 +64,11 @@ export function homeAssistantConfig(topicName: string, url: string): string {
 
 /**
  * The line under New URL: with no URL on this device, how to get one (New URL, or a newer whsp where this vault is read only);
- * just after one was made, that the old one stopped; otherwise, that making one stops the old.
+ * just after one was made, that the old one stopped; otherwise, that making one stops the old. Null on a read-only vault that has
+ * its URL: New URL isn't there, so there is nothing to say.
  */
-export function newUrlHint(state: { hasUrl: boolean; editable: boolean; rotated: boolean }): string {
+export function newUrlHint(state: { hasUrl: boolean; editable: boolean; rotated: boolean }): string | null {
 	if (!state.hasUrl) return state.editable ? m.topic_webhook_url_missing() : m.topic_webhook_url_missing_read_only();
+	if (!state.editable) return null;
 	return state.rotated ? m.topic_webhook_new_url_done() : m.topic_webhook_new_url_note();
 }

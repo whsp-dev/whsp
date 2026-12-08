@@ -364,50 +364,52 @@
 					/>
 				{/if}
 				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-					<AlertDialog.Root bind:open={confirmingUrl}>
-						<Button
-							variant="outline"
-							size="sm"
-							onclick={askNewUrl}
-							disabled={!session.editable}
-							aria-busy={working === 'rotate' && !confirmingUrl}
-							aria-describedby={`new-url-${topic.topic_id}`}
-						>
-							{#if working === 'rotate' && !confirmingUrl}
-								<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-							{:else}
-								<RotateCcw strokeWidth={1.5} aria-hidden="true" />
-							{/if}
-							{m.topic_webhook_new_url()}
-						</Button>
-						<AlertDialog.Content>
-							<AlertDialog.Title class="text-sm font-semibold">
-								{m.topic_webhook_new_url_title({ name: topic.name })}
-							</AlertDialog.Title>
-							<AlertDialog.Description class="font-sans text-sm text-fg-muted">
-								{m.topic_webhook_new_url_text()}
-							</AlertDialog.Description>
-							<div class="flex justify-end gap-2">
-								<AlertDialog.Cancel disabled={busy}>
-									{#snippet child({ props })}<Button variant="outline" {...props}>
-											{m.topic_webhook_new_url_keep()}
-										</Button>{/snippet}
-								</AlertDialog.Cancel>
-								<AlertDialog.Action onclick={newUrl} disabled={busy}>
-									{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
-											{#if working === 'rotate'}<LoaderCircle
-													class="motion-safe:animate-spin"
-													strokeWidth={1.5}
-													aria-hidden="true"
-												/>{/if}
-											{m.topic_webhook_new_url_confirm()}
-										</Button>{/snippet}
-								</AlertDialog.Action>
-							</div>
-						</AlertDialog.Content>
-					</AlertDialog.Root>
+					<!-- A vault a newer whsp saved is read only here: no New URL, as the app leaves it out. -->
+					{#if session.editable}
+						<AlertDialog.Root bind:open={confirmingUrl}>
+							<Button
+								variant="outline"
+								size="sm"
+								onclick={askNewUrl}
+								aria-busy={working === 'rotate' && !confirmingUrl}
+								aria-describedby={`new-url-${topic.topic_id}`}
+							>
+								{#if working === 'rotate' && !confirmingUrl}
+									<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+								{:else}
+									<RotateCcw strokeWidth={1.5} aria-hidden="true" />
+								{/if}
+								{m.topic_webhook_new_url()}
+							</Button>
+							<AlertDialog.Content>
+								<AlertDialog.Title class="text-sm font-semibold">
+									{m.topic_webhook_new_url_title({ name: topic.name })}
+								</AlertDialog.Title>
+								<AlertDialog.Description class="font-sans text-sm text-fg-muted">
+									{m.topic_webhook_new_url_text()}
+								</AlertDialog.Description>
+								<div class="flex justify-end gap-2">
+									<AlertDialog.Cancel disabled={busy}>
+										{#snippet child({ props })}<Button variant="outline" {...props}>
+												{m.topic_webhook_new_url_keep()}
+											</Button>{/snippet}
+									</AlertDialog.Cancel>
+									<AlertDialog.Action onclick={newUrl} disabled={busy}>
+										{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
+												{#if working === 'rotate'}<LoaderCircle
+														class="motion-safe:animate-spin"
+														strokeWidth={1.5}
+														aria-hidden="true"
+													/>{/if}
+												{m.topic_webhook_new_url_confirm()}
+											</Button>{/snippet}
+									</AlertDialog.Action>
+								</div>
+							</AlertDialog.Content>
+						</AlertDialog.Root>
+					{/if}
 					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
-						{newUrlHint({ hasUrl: hookUrl !== null, editable: session.editable, rotated })}
+						{newUrlHint({ hasUrl: hookUrl !== null, editable: session.editable, rotated }) ?? ''}
 					</FieldHint>
 				</div>
 			</dd>

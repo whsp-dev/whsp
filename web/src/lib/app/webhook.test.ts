@@ -66,6 +66,10 @@ describe('the line under new url', () => {
 		);
 	});
 
+	test('a read-only vault with its url says nothing as it has no new url', () => {
+		expect(newUrlHint({ hasUrl: true, editable: false, rotated: false })).toBeNull();
+	});
+
 	test('with a url it says the old one stops or stopped', () => {
 		expect(newUrlHint({ hasUrl: true, editable: true, rotated: false })).toBe('The old one stops working.');
 		expect(newUrlHint({ hasUrl: true, editable: true, rotated: true })).toBe(
