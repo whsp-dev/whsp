@@ -76,7 +76,7 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   registration with a kind; `POST /v1/hook/{token}` sealing with `core` through the same store path, so limits, TTL, the
   daily count, sync and push are unchanged; rotate; the sealed route refusing webhook topics; the setting. Logs carry no
   token, body or header. Tests in `testApplication` and the client's `withRelay`.
-- [ ] **H3** `client` and the CLI: `whsp topics add <name> --webhook`, the kind in `whsp topics`, `whsp topics url <name>
+- [x] **H3** `client` and the CLI: `whsp topics add <name> --webhook`, the kind in `whsp topics`, `whsp topics url <name>
   [--rotate]`. A CLI release follows (AGENTS.md, Releasing the CLI).
 - [ ] **H4** Web: the two-card choice in the add form (one new component, the cards), `TopicCard`'s badge (lock or webhook
   icon) and its "sealed" / "webhook" word with the can't-switch title, the Webhook URL row with New URL, Send tabs for a

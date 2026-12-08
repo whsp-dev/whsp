@@ -32,11 +32,13 @@ object ErrorCode {
     const val BAD_BUNDLE = "bad_bundle"
     const val BAD_DEVICE = "bad_device"
     const val BAD_TTL = "bad_ttl"
+    const val BAD_PAYLOAD = "bad_payload"
     const val INVALID_TOKEN = "invalid_token"
     const val INVALID_CREDENTIALS = "invalid_credentials"
     const val INVALID_RECOVERY_KEY = "invalid_recovery_key"
     const val SIGNUP_CLOSED = "signup_closed"
     const val CAPTCHA_FAILED = "captcha_failed"
+    const val WEBHOOKS_DISABLED = "webhooks_disabled"
     const val TOPIC_LIMIT = "topic_limit"
     const val DEVICE_LIMIT = "device_limit"
     const val DAILY_LIMIT = "daily_limit"
@@ -48,6 +50,7 @@ object ErrorCode {
     const val TOPIC_TAKEN = "topic_taken"
     const val PAIRING_TAKEN = "pairing_taken"
     const val PAIRING_NOT_MINTED = "pairing_not_minted"
+    const val WRONG_TOPIC_KIND = "wrong_topic_kind"
     const val CURSOR_EXPIRED = "cursor_expired"
     const val PAYLOAD_TOO_LARGE = "payload_too_large"
     const val RATE_LIMITED = "rate_limited"
@@ -58,12 +61,12 @@ object ErrorCode {
     /** Every code above with its HTTP status, as the Errors table pairs them; a socket closed with one is refused with that status. */
     val STATUS: Map<String, Int> = mapOf(
         BAD_REQUEST to 400, BAD_TOPIC_ID to 400, BAD_VERSION to 400, BAD_CIPHERTEXT to 400, BAD_EMAIL to 400, BAD_KEY to 400,
-        BAD_VAULT to 400, BAD_BUNDLE to 400, BAD_DEVICE to 400, BAD_TTL to 400,
+        BAD_VAULT to 400, BAD_BUNDLE to 400, BAD_DEVICE to 400, BAD_TTL to 400, BAD_PAYLOAD to 400,
         INVALID_TOKEN to 401, INVALID_CREDENTIALS to 401, INVALID_RECOVERY_KEY to 401,
-        SIGNUP_CLOSED to 403, CAPTCHA_FAILED to 403, TOPIC_LIMIT to 403, DEVICE_LIMIT to 403, DAILY_LIMIT to 403,
+        SIGNUP_CLOSED to 403, CAPTCHA_FAILED to 403, TOPIC_LIMIT to 403, DEVICE_LIMIT to 403, DAILY_LIMIT to 403, WEBHOOKS_DISABLED to 403,
         NOT_FOUND to 404, UNKNOWN_TOPIC to 404,
         METHOD_NOT_ALLOWED to 405,
-        EMAIL_TAKEN to 409, VAULT_CONFLICT to 409, TOPIC_TAKEN to 409, PAIRING_TAKEN to 409, PAIRING_NOT_MINTED to 409,
+        EMAIL_TAKEN to 409, VAULT_CONFLICT to 409, TOPIC_TAKEN to 409, PAIRING_TAKEN to 409, PAIRING_NOT_MINTED to 409, WRONG_TOPIC_KIND to 409,
         CURSOR_EXPIRED to 410,
         PAYLOAD_TOO_LARGE to 413,
         RATE_LIMITED to 429,

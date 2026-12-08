@@ -147,6 +147,47 @@ class AccountEndToEndTest {
     }
 
     @Test
+    fun `a webhook topic added from the cli prints its url which rotate replaces`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            val add = runCli(http, "topics", "add", "door", "--webhook", env = env)
+            assertEquals(ExitCode.OK, add.code, add.err.joinToString("\n"))
+            val url = add.out.last()
+            assertTrue(url.startsWith("${relay.url}/v1/hook/whsp_hook_"), url)
+            val stored = web.vault().second.topics.single()
+            assertEquals("webhook" to url.substringAfterLast('/'), stored.kind to stored.webhookToken, "the browser sees its kind and token")
+
+            val list = runCli(http, "topics", env = env)
+            assertTrue(list.out[0].startsWith("NAME") && "KIND" in list.out[0], list.out[0])
+            assertTrue(list.out[1].split(Regex(" +")).let { it[1] == "webhook" && it.last() == "-" }, list.out[1])
+            assertEquals(listOf(url), runCli(http, "topics", "url", "door", env = env).out)
+            val posted = http.post(url) { setBody(TextContent("""{"title":"Door","body":"Opened"}""", ContentType.Application.Json)) }
+            assertEquals(202, posted.status.value)
+            val sub = runCli(http, "sub", "door", "--once", "--json", env = env)
+            assertEquals("Opened", Json.parseToJsonElement(sub.out.single()).jsonObject.getValue("body").jsonPrimitive.content)
+
+            val rotated = runCli(http, "topics", "url", "door", "--rotate", env = env)
+            assertEquals(ExitCode.OK, rotated.code, rotated.err.joinToString("\n"))
+            val newUrl = rotated.out.single()
+            assertTrue(newUrl != url && newUrl.startsWith("${relay.url}/v1/hook/whsp_hook_"), newUrl)
+            assertEquals(newUrl.substringAfterLast('/'), web.vault().second.topics.single().webhookToken, "kept in the vault")
+            assertEquals(404, http.post(url) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+
+            val pub = runCli(http, "pub", "door", "hi", env = env)
+            assertEquals(ExitCode.REFUSED, pub.code)
+            assertTrue(pub.err.single().contains("is a webhook topic"), pub.err.single())
+            assertEquals(ExitCode.REFUSED, runCli(http, "topics", "key", "door", env = env).code)
+            assertEquals(ExitCode.OK, runCli(http, "topics", "add", "alerts", env = env).code)
+            val sealedUrl = runCli(http, "topics", "url", "alerts", env = env)
+            assertEquals(ExitCode.REFUSED, sealedUrl.code)
+            assertTrue(sealedUrl.err.single().contains("is a sealed topic"), sealedUrl.err.single())
+        }
+    }
+
+    @Test
     fun `sub with no topic follows every unmuted topic and says which each message is from`() = withRelay { http, relay ->
         withTempDir { dir ->
             val env = configEnv(dir)

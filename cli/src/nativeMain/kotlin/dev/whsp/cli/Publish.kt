@@ -56,6 +56,11 @@ class Publish(private val relay: (ServerUrl) -> RelayClient, private val console
             val name = args.positionals.firstOrNull() ?: throw UsageException("name the topic: whsp pub <topic> [message]; 'whsp topics' lists them")
             val payload = payload(args, args.positionals.drop(1), input, nowMs)
             val topic = topics.read(session).require(name)
+            if (topic.isWebhook) {
+                throw CommandFailure(
+                    "'${printable(topic.name)}' is a webhook topic: post to its URL ('whsp topics url ${shellQuoted(topic.name)}') instead",
+                )
+            }
             return PublishRequest(session.serverUrl, topic.publicKey, topic.topicId, payload, ttl)
         }
 

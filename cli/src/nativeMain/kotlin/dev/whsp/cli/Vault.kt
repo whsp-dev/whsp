@@ -47,6 +47,15 @@ class Vault(private val account: AccountClient, private val session: Session, pr
     /** Registers a new topic id to the account: the relay carries only registered topics (docs/PROTOCOL.md §4). */
     suspend fun registerTopic(topicId: String) = account.registerTopic(session.token, topicId)
 
+    /** Registers a new webhook topic with its public key: its first token, or null when the account already held it so. */
+    suspend fun registerWebhookTopic(topicId: String, publicKey: String): String? = account.registerWebhookTopic(session.token, topicId, publicKey)
+
+    /** Gives a webhook topic a new token; the old URL stops at once. */
+    suspend fun rotateWebhookToken(topicId: String): String = account.rotateWebhookToken(session.token, topicId)
+
+    /** A webhook topic's URL on the signed-in server. */
+    fun webhookUrl(webhookToken: String): String = account.webhookUrl(webhookToken)
+
     /** Unregisters a topic, deleting its stored messages; false when the account didn't hold it. */
     suspend fun unregisterTopic(topicId: String): Boolean = account.unregisterTopic(session.token, topicId)
 

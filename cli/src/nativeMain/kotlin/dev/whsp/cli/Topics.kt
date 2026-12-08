@@ -6,13 +6,15 @@ import dev.whsp.client.TopicNames
 import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultChange
 import dev.whsp.client.VaultSnapshot
+import dev.whsp.core.TopicKind
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * `whsp topics`: lists, adds, removes, mutes and unmutes the topics in the signed-in account's vault, and hands one topic's key to a
- * machine that should only send to it or only read it (`key`). A change is written with `expected_revision`, so one made on another device at
+ * machine that should only send to it or only read it (`key`). A topic is sealed (senders seal with its publish key) or, made with
+ * `--webhook`, a webhook topic, which takes posts to its URL (`url`, which `--rotate` replaces) and is sealed by the server. A change is written with `expected_revision`, so one made on another device at
  * the same time is kept, not overwritten ([Vault]).
  *
  * A new topic is registered to the account before it goes into the vault, and leaves the vault before it's unregistered, so every
@@ -28,11 +30,14 @@ class Topics(private val vault: Vault, private val server: String, private val c
                 list()
             }
             "key" -> key(nameArgument(rest, "key"), args.has("secret"))
-            "add" -> add(nameArgument(rest, "add"))
+            "add" -> add(nameArgument(rest, "add"), webhook = args.has("webhook"))
+            "url" -> url(nameArgument(rest, "url"), rotate = args.has("rotate"))
             "rm", "remove" -> remove(nameArgument(rest, "rm"), args.has("yes"))
             "mute" -> setMuted(nameArgument(rest, "mute"), muted = true)
             "unmute" -> setMuted(nameArgument(rest, "unmute"), muted = false)
-            else -> throw UsageException("topics takes list, key <name>, add <name>, rm <name>, mute <name> or unmute <name>, not '$action'")
+            else -> throw UsageException(
+                "topics takes list, key <name>, add <name>, url <name>, rm <name>, mute <name> or unmute <name>, not '$action'",
+            )
         }
     }
 
@@ -42,8 +47,12 @@ class Topics(private val vault: Vault, private val server: String, private val c
             console.err("No topics yet: add one with 'whsp topics add <name>'.")
             return ExitCode.OK
         }
-        val header = listOf("NAME", "TOPIC ID", "PUBLISH KEY")
-        val rows = topics.map { topic -> listOf(printable(topic.name) + if (topic.muted) " (muted)" else "", topic.topicId, topic.publicKey) }
+        // A webhook topic's senders use its URL ('topics url'), never a publish key.
+        val header = listOf("NAME", "KIND", "TOPIC ID", "PUBLISH KEY")
+        val rows = topics.map { topic ->
+            val name = printable(topic.name) + if (topic.muted) " (muted)" else ""
+            listOf(name, topic.kind, topic.topicId, if (topic.isWebhook) "-" else topic.publicKey)
+        }
         val widths = header.indices.map { column -> (rows + listOf(header)).maxOf { it[column].length } }
         (listOf(header) + rows).forEach { row ->
             console.out(row.mapIndexed { i, cell -> if (i == row.lastIndex) cell else cell.padEnd(widths[i]) }.joinToString("  "))
@@ -58,6 +67,9 @@ class Topics(private val vault: Vault, private val server: String, private val c
     private suspend fun key(name: String, secret: Boolean): Int {
         val topic = vault.read().require(name)
         val label = printable(topic.name)
+        if (topic.isWebhook && !secret) {
+            throw CommandFailure("'$label' is a webhook topic: whatever sends to it posts to its URL ('whsp topics url ${shellQuoted(topic.name)}')")
+        }
         console.out("# whsp topic $label (${topic.topicId})")
         console.out("$ENV_SERVER=$server")
         if (secret) {
@@ -70,11 +82,18 @@ class Topics(private val vault: Vault, private val server: String, private val c
         return ExitCode.OK
     }
 
-    private suspend fun add(name: String): Int {
+    private suspend fun add(name: String, webhook: Boolean): Int {
         checkNameFree(vault.read().requireEditable(), name)
         val keys = WhspCrypto.generateTopicKeyPair()
-        val topic = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
-        vault.registerTopic(topic.topicId)
+        val sealed = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
+        val topic = if (webhook) {
+            // A new topic id is never held already, so the server gives its first token.
+            val token = vault.registerWebhookTopic(keys.topicId, keys.publicKey) ?: throw CommandFailure("the server gave no webhook token")
+            sealed.copy(kind = TopicKind.WEBHOOK, webhookToken = token)
+        } else {
+            vault.registerTopic(keys.topicId)
+            sealed
+        }
         try {
             vault.update { current ->
                 checkNameFree(current, name)
@@ -91,7 +110,41 @@ class Topics(private val vault: Vault, private val server: String, private val c
             throw e
         }
         console.out("Added '$name' (topic ${topic.topicId})")
-        console.err("For whatever sends to it: whsp topics key ${shellQuoted(name)} > $ENV_FILE_HINT")
+        val token = topic.webhookToken
+        if (token != null) {
+            console.out(vault.webhookUrl(token))
+            console.err("Post JSON or text to that URL; whoever holds it can send to '$name'. 'whsp topics url ${shellQuoted(name)}' shows it again.")
+        } else {
+            console.err("For whatever sends to it: whsp topics key ${shellQuoted(name)} > $ENV_FILE_HINT")
+        }
+        return ExitCode.OK
+    }
+
+    /**
+     * A webhook topic's URL, from the vault; with [rotate], a new one, which stops the old one at once and is kept in the vault for
+     * every device. A sealed topic has none.
+     */
+    private suspend fun url(name: String, rotate: Boolean): Int {
+        val snapshot = vault.read()
+        val topic = snapshot.require(name)
+        val label = printable(topic.name)
+        if (!topic.isWebhook) {
+            throw CommandFailure("'$label' is a sealed topic, with no URL: send with 'whsp pub ${shellQuoted(topic.name)}' or its publish key")
+        }
+        val token = if (rotate) {
+            snapshot.requireEditable()
+            val token = vault.rotateWebhookToken(topic.topicId)
+            vault.update { current ->
+                current.topics.firstOrNull { it.topicId == topic.topicId } ?: throw CommandFailure("'$label' was removed on another device")
+                VaultChange.SetWebhookToken(topic.topicId, token)
+            }
+            console.err("The old URL for '$label' no longer works: give this one to whatever sends to it.")
+            token
+        } else {
+            topic.webhookToken
+                ?: throw CommandFailure("your vault has no URL for '$label': make a new one with 'whsp topics url ${shellQuoted(topic.name)} --rotate'")
+        }
+        console.out(vault.webhookUrl(token))
         return ExitCode.OK
     }
 
@@ -161,7 +214,7 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     companion object {
-        val FLAGS = setOf("secret", "yes")
+        val FLAGS = setOf("secret", "yes", "webhook", "rotate")
         private const val ENV_FILE_HINT = "publisher.env"
         private const val MAX_NAME = 64
         private const val KEY_PREFIX = "whsp_"

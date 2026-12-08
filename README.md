@@ -231,8 +231,9 @@ tar -xzf whsp-1.2.0-linux-$arch.tar.gz && sudo install whsp-1.2.0-linux-$arch/bi
 whsp login [--server <url>] [--name <device>] [--force]  Sign this device in, approving it in your browser
 whsp whoami [--check]                                    The email, server and device this one is signed in as
 whsp logout                                              Revoke this device's token and delete its session
-whsp topics [list]                                       Your topics: names, topic ids, publish keys
-whsp topics add <name> | rm <name> [--yes]               Add a topic (with new keys) or remove one
+whsp topics [list]                                       Your topics: names, kinds, topic ids, publish keys
+whsp topics add <name> [--webhook] | rm <name> [--yes]   Add a topic (with new keys) or remove one
+whsp topics url <name> [--rotate]                        A webhook topic's URL, or a new one in its place
 whsp topics key <name> [--secret]                        One topic's key as an env file, for a machine to use
 whsp topics mute <name> | unmute <name>                  Leave a topic out of 'whsp sub' with no topic, or bring it back
 whsp pub <topic> [msg]                                   Seal and send a notification; no msg reads stdin
@@ -258,7 +259,16 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
   reads a topic (a box showing alerts) gets its secret key: `whsp topics key alerts --secret > reader.env`. Neither needs a
   session, which would open everything; the topic is still your account's. Use the file as a systemd `EnvironmentFile`, a Docker
   `--env-file` or a CI secret, or in a shell: `set -a; . ./publisher.env; set +a`.
-- **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) send to
+- **Two kinds of topic,** picked when one is made and fixed for its life. A sealed topic (the default) takes messages sealed
+  before they leave, by `whsp pub`, a script or the bridge, so only your devices can read them. A webhook topic
+  (`whsp topics add door --webhook`) takes JSON or plain text posted to its private URL, which `add` prints, from anything that
+  can call one: `curl -d '{"title": "Door", "body": "Opened"}' https://whsp.dev/v1/hook/whsp_hook_...`. The server seals each
+  message with the topic's public key as it arrives and keeps only the sealed copy, so it sees what a webhook topic's messages
+  say on their way in, never a sealed topic's. Whoever holds the URL can send to the topic: `whsp topics url door` shows it
+  again, and `--rotate` replaces it, stopping the old one at once. The body's shape is in
+  [docs/PROTOCOL.md](docs/PROTOCOL.md) (§3, Webhooks).
+- **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) post to
+  a webhook topic, or, to keep a topic sealed end to end, send to
   `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key in the request's
   path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
   unless `--listen 0.0.0.0:8090` opens it to the network, which then carries plain text to it: keep it on a network you trust.

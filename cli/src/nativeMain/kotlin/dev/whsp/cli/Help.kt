@@ -18,7 +18,8 @@ object Help {
     private const val EXIT_CODES = """Exit codes: 0 done, 1 refused (by the server, or not signed in) or unreachable, 2 a usage error."""
 
     val MAIN = """
-        whsp: end-to-end encrypted push notifications. The server only ever sees ciphertext.
+        whsp: end-to-end encrypted push notifications. The server only ever sees ciphertext, except a webhook topic's messages,
+        which it seals as they arrive ('whsp topics --help').
 
         Every topic belongs to your account, and there are two ways to use one.
 
@@ -172,15 +173,22 @@ object Help {
     val TOPICS = """
         Usage: whsp topics [list]
                whsp topics key <name> [--secret]
-               whsp topics add <name>
+               whsp topics add <name> [--webhook]
+               whsp topics url <name> [--rotate]
                whsp topics rm <name> [--yes]
                whsp topics mute <name>
                whsp topics unmute <name>
 
         Your topics, kept in your encrypted vault and synced to your other devices. 'list' (the default) shows each one's name,
-        topic id and publish key. 'add' makes a topic: its keys on this device, and its id registered to your account so the
+        kind, topic id and publish key. 'add' makes a topic: its keys on this device, and its id registered to your account so the
         server carries it. 'rm' removes one, asking first: the server forgets it and deletes its stored messages, and its keys stop
         working everywhere.
+
+        A topic receives messages one of two ways, picked when it's made and fixed for its life. Sealed (the default): send with
+        'whsp pub', a script or the bridge, and each message is sealed before it leaves, so only your devices can read it. Webhook
+        ('add <name> --webhook'): anything that can call a URL (Home Assistant, Uptime Kuma) posts JSON or text to the topic's
+        private URL, and the server seals each message as it arrives. 'add' prints that URL and 'url' prints it again; 'url
+        --rotate' makes a new one, and the old one stops at once. Whoever holds the URL can send to the topic.
 
         'mute' leaves a topic out of 'whsp sub' with no topic, on every device; 'unmute' brings it back. Its messages still arrive
         and 'whsp sub <name>' still reads them. Muting is kept in your vault, so the server never knows.
@@ -192,8 +200,10 @@ object Help {
         Use the file as a systemd EnvironmentFile, a Docker --env-file or a CI secret, or in a shell: set -a; . ./publisher.env
 
         Options:
-          --secret  With key: the secret key instead of the publish key
-          --yes     With rm: remove without asking
+          --secret   With key: the secret key instead of the publish key
+          --webhook  With add: a webhook topic, posted to at a URL and sealed by the server
+          --rotate   With url: a new URL, stopping the old one
+          --yes      With rm: remove without asking
 
         $EXIT_CODES
     """.trimIndent()

@@ -17,6 +17,9 @@ import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.SyncPage
 import dev.whsp.core.SyncedEvent
+import dev.whsp.core.TopicKind
+import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WebhookTokenResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.delete
@@ -107,6 +110,34 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
 
     /** Registers a new topic id to the account, so the relay carries it; registering one the account holds again is fine. */
     suspend fun registerTopic(token: String, topicId: String) = api.check(api.send { put(api.url("/v1/account/topics/$topicId")) { bearer(token) } })
+
+    /**
+     * Registers a new webhook topic (docs/PROTOCOL.md §1, §4) with [publicKey], its own `whsp_pub_` key, which the server seals its
+     * messages with: its first webhook token, or null when the account already held it as a webhook topic (the token was given then
+     * and is never given again: [rotateWebhookToken] makes a new one). Refused with `409` [ErrorCode.WRONG_TOPIC_KIND] when the
+     * account holds it as a sealed topic, `403` [ErrorCode.WEBHOOKS_DISABLED] when the server makes none.
+     */
+    suspend fun registerWebhookTopic(token: String, topicId: String, publicKey: String): String? {
+        val answer = api.send {
+            put(api.url("/v1/account/topics/$topicId")) {
+                bearer(token)
+                json(whspJson.encodeToString(TopicRegistration(TopicKind.WEBHOOK, publicKey)))
+            }
+        }
+        if (answer.status == HttpStatusCode.NoContent) {
+            api.check(answer)
+            return null
+        }
+        return api.decode<WebhookTokenResponse>(answer).webhookToken
+    }
+
+    /** Gives a webhook topic a new token, which it returns; the old URL stops at once. `409` [ErrorCode.WRONG_TOPIC_KIND] on a sealed topic. */
+    suspend fun rotateWebhookToken(token: String, topicId: String): String = api.decode<WebhookTokenResponse>(
+        api.send { post(api.url("/v1/account/topics/$topicId/webhook-token")) { bearer(token) } },
+    ).webhookToken
+
+    /** A webhook topic's URL on this server, for its [webhookToken]: what a service posts to. */
+    fun webhookUrl(webhookToken: String): String = api.url("/v1/hook/$webhookToken")
 
     /** Unregisters a topic, deleting its stored messages; false when the account didn't hold it. */
     suspend fun unregisterTopic(token: String, topicId: String): Boolean {

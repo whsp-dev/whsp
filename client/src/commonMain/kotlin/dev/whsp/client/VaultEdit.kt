@@ -36,6 +36,9 @@ sealed interface VaultChange {
     /** Names topic [topicId] [name], trimmed; [TopicNames] says whether the vault takes it. */
     class Rename(val topicId: String, val name: String) : VaultChange
 
+    /** Keeps [webhookToken] as webhook topic [topicId]'s token, after the server made a new one. */
+    class SetWebhookToken(val topicId: String, val webhookToken: String) : VaultChange
+
     /** [vault] with this change made and `updated_at_ms` set to [nowMs]. */
     fun applyTo(vault: JsonObject, nowMs: Long): JsonObject {
         val topics = (vault[TOPICS] as? JsonArray).orEmpty()
@@ -45,6 +48,7 @@ sealed interface VaultChange {
             // The topic's other fields, known or not, stay as they were.
             is SetMuted -> topics.map { it.withField(topicId, "muted", JsonPrimitive(muted)) }
             is Rename -> topics.map { it.withField(topicId, "name", JsonPrimitive(name.trim())) }
+            is SetWebhookToken -> topics.map { it.withField(topicId, "webhook_token", JsonPrimitive(webhookToken)) }
         }
         return JsonObject(vault + mapOf(TOPICS to JsonArray(changed), "updated_at_ms" to JsonPrimitive(nowMs)))
     }
