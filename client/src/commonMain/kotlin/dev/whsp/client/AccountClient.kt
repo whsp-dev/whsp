@@ -2,6 +2,8 @@ package dev.whsp.client
 
 import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AccountMeResponse
+import dev.whsp.core.AccountTopic
+import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DevicePairPollResponse
@@ -19,7 +21,7 @@ import dev.whsp.core.SyncPage
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicRegistration
-import dev.whsp.core.WebhookTokenResponse
+import dev.whsp.core.WebhookTokenUpdate
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.delete
@@ -112,29 +114,44 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
     suspend fun registerTopic(token: String, topicId: String) = api.check(api.send { put(api.url("/v1/account/topics/$topicId")) { bearer(token) } })
 
     /**
-     * Registers a new webhook topic (docs/PROTOCOL.md §1, §4) with [publicKey], its own `whsp_pub_` key, which the server seals its
-     * messages with: its first webhook token, or null when the account already held it as a webhook topic (the token was given then
-     * and is never given again: [rotateWebhookToken] makes a new one). Refused with `409` [ErrorCode.WRONG_TOPIC_KIND] when the
-     * account holds it as a sealed topic.
+     * Registers a webhook topic (docs/PROTOCOL.md §1, §4) with [publicKey], its own `whsp_pub_` key, which the server seals its
+     * messages with, and [webhookToken], made with [dev.whsp.core.WhspCrypto.newWebhookToken] and saved in the vault first, read
+     * from the vault at [vaultRevision]: true when it's new, false when the account already held it so. Refused with `409`
+     * [ErrorCode.VAULT_CONFLICT] when the vault has changed since (read it again and send what it holds),
+     * [ErrorCode.WEBHOOK_TOKEN_DIFFERS] when the topic has another token ([setWebhookToken] changes it),
+     * [ErrorCode.WEBHOOK_TOKEN_TAKEN] or [ErrorCode.WRONG_TOPIC_KIND].
      */
-    suspend fun registerWebhookTopic(token: String, topicId: String, publicKey: String): String? {
+    suspend fun registerWebhookTopic(token: String, topicId: String, publicKey: String, webhookToken: String, vaultRevision: Long): Boolean {
         val answer = api.send {
             put(api.url("/v1/account/topics/$topicId")) {
                 bearer(token)
-                json(whspJson.encodeToString(TopicRegistration(TopicKind.WEBHOOK, publicKey)))
+                json(whspJson.encodeToString(TopicRegistration(TopicKind.WEBHOOK, publicKey, webhookToken, vaultRevision)))
             }
         }
-        if (answer.status == HttpStatusCode.NoContent) {
-            api.check(answer)
-            return null
-        }
-        return api.decode<WebhookTokenResponse>(answer).webhookToken
+        api.check(answer)
+        return answer.status == HttpStatusCode.Created
     }
 
-    /** Gives a webhook topic a new token, which it returns; the old URL stops at once. `409` [ErrorCode.WRONG_TOPIC_KIND] on a sealed topic. */
-    suspend fun rotateWebhookToken(token: String, topicId: String): String = api.decode<WebhookTokenResponse>(
-        api.send { post(api.url("/v1/account/topics/$topicId/webhook-token")) { bearer(token) } },
-    ).webhookToken
+    /**
+     * Makes [webhookToken], saved in the vault first and read from it at [vaultRevision], a webhook topic's token: the old URL stops
+     * at once. Sending the token the topic has already changes nothing, so it's safe to send again. Refused with `409`
+     * [ErrorCode.VAULT_CONFLICT], [ErrorCode.WEBHOOK_TOKEN_TAKEN] or [ErrorCode.WRONG_TOPIC_KIND], `404` [ErrorCode.UNKNOWN_TOPIC].
+     */
+    suspend fun setWebhookToken(token: String, topicId: String, webhookToken: String, vaultRevision: Long) = api.check(
+        api.send {
+            post(api.url("/v1/account/topics/$topicId/webhook-token")) {
+                bearer(token)
+                json(whspJson.encodeToString(WebhookTokenUpdate(webhookToken, vaultRevision)))
+            }
+        },
+    )
+
+    /**
+     * Every topic the account registered, with its kind and, for a webhook topic, its token's hash: a client whose vault holds a
+     * token with another hash ([dev.whsp.core.WhspCrypto.webhookTokenHash]), or a topic not listed, sends it again.
+     */
+    suspend fun topics(token: String): List<AccountTopic> =
+        api.decode<AccountTopicsResponse>(api.send { get(api.url("/v1/account/topics")) { bearer(token) } }).topics
 
     /** A webhook topic's URL on this server, for its [webhookToken]: what a service posts to. */
     fun webhookUrl(webhookToken: String): String = api.url("/v1/hook/$webhookToken")

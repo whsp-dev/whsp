@@ -206,7 +206,7 @@ insertTopic:
 INSERT INTO topic(id, account_id, created_at_ms, kind, public_key, webhook_token_hash) VALUES (?, ?, ?, ?, ?, ?);
 
 topicById:
-SELECT account_id, kind, public_key FROM topic WHERE id = ?;
+SELECT account_id, kind, public_key, webhook_token_hash FROM topic WHERE id = ?;
 
 topicByWebhookToken:
 SELECT id, account_id, public_key FROM topic WHERE webhook_token_hash = ? AND kind = 'webhook';
@@ -219,6 +219,10 @@ SELECT account_id FROM topic WHERE id = ?;
 
 topicsForAccount:
 SELECT id FROM topic WHERE account_id = ?;
+
+-- GET /v1/account/topics: each topic's kind and, for a webhook topic, its token's hash.
+topicListForAccount:
+SELECT id, kind, webhook_token_hash FROM topic WHERE account_id = ? ORDER BY created_at_ms, id;
 
 countTopicsForAccount:
 SELECT count(*) FROM topic WHERE account_id = ?;

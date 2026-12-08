@@ -2,7 +2,10 @@ package dev.whsp.cli
 
 import dev.whsp.client.AccountClient
 import dev.whsp.client.configureWhsp
+import dev.whsp.core.TopicKind
+import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspCrypto
 import dev.whsp.server.Clock
 import dev.whsp.server.RateLimit
 import dev.whsp.server.ServerConfig
@@ -192,6 +195,42 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.USAGE, runCli(http, "topics", "url", "door", "--webhook", env = env).code)
             assertEquals(ExitCode.USAGE, runCli(http, "topics", "rm", "door", "--secret", env = env).code)
             assertEquals(listOf("door", "alerts"), web.vault().second.topics.map { it.name }, "nothing was added")
+        }
+    }
+
+    @Test
+    fun `a url the vault holds and the server never heard of is given to it by topics url`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            val first = runCli(http, "topics", "add", "door", "--webhook", env = env).out.last()
+
+            // A new URL saved in the vault whose call to the server failed, as a rotate cut off between the two leaves it; and a topic
+            // saved whose registration never arrived.
+            val saved = WhspCrypto.newWebhookToken()
+            val unregistered = WhspCrypto.generateTopicKeyPair()
+            val orphan = WhspCrypto.newWebhookToken()
+            val (_, vault) = web.vault()
+            val changed = vault.copy(
+                topics = vault.topics.map { it.copy(webhookToken = saved) } + VaultTopic(
+                    topicId = unregistered.topicId,
+                    name = "garage",
+                    publicKey = unregistered.publicKey,
+                    privateKey = unregistered.privateKey,
+                    createdAtMs = 1,
+                    kind = TopicKind.WEBHOOK,
+                    webhookToken = orphan,
+                ),
+            )
+            web.putVaultJson(cliJson.encodeToString(changed))
+            assertEquals(404, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+
+            assertEquals(listOf(hookUrl(relay, saved)), runCli(http, "topics", "url", "door", env = env).out)
+            assertEquals(202, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+            assertEquals(404, http.post(first) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value, "the old one stopped")
+            assertEquals(listOf(hookUrl(relay, orphan)), runCli(http, "topics", "url", "garage", env = env).out)
+            assertEquals(202, http.post(hookUrl(relay, orphan)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
         }
     }
 
@@ -621,4 +660,6 @@ class AccountEndToEndTest {
             assertTrue(after.err.single().endsWith("(unknown_topic)"), after.err.single())
         }
     }
+
+    private fun hookUrl(relay: LocalRelay, token: String) = "${relay.url}/v1/hook/$token"
 }
