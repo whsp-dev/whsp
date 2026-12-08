@@ -113,7 +113,7 @@
 	"site_start_step_install": "Instalar la CLI",
 	"site_start_distro_label": "Tu distribución",
 	"site_start_distro_debian": "Debian, Ubuntu",
-	"site_start_distro_fedora": "Fedora",
+	"site_start_distro_fedora": "Fedora, RHEL",
 	"site_start_distro_arch": "Arch Linux",
 	"site_start_distro_other": "Otra",
 	"site_start_repo_text": "Añade el repositorio firmado de whsp e instala: las actualizaciones llegan con el resto de tu sistema. x86-64 y arm64.",

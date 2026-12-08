@@ -210,7 +210,7 @@ whsp pub "backup finished"`;
 									{#if d === 'debian'}
 										<DistroMark distro="debian" /><DistroMark distro="ubuntu" />
 									{:else if d === 'fedora'}
-										<DistroMark distro="fedora" />
+										<DistroMark distro="fedora" /><DistroMark distro="redhat" />
 									{:else if d === 'arch'}
 										<DistroMark distro="arch" />
 									{:else}

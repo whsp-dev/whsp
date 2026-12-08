@@ -111,7 +111,7 @@
 	"site_start_step_install": "CLI をインストール",
 	"site_start_distro_label": "お使いのディストリビューション",
 	"site_start_distro_debian": "Debian、Ubuntu",
-	"site_start_distro_fedora": "Fedora",
+	"site_start_distro_fedora": "Fedora、RHEL",
 	"site_start_distro_arch": "Arch Linux",
 	"site_start_distro_other": "その他",
 	"site_start_repo_text": "whsp の署名付きリポジトリを追加してインストールします。更新はシステムの他のパッケージと一緒に届きます。x86-64 および arm64 対応。",

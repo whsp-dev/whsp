@@ -112,7 +112,7 @@
 	"site_start_step_install": "CLI’yı yükle",
 	"site_start_distro_label": "Dağıtımın",
 	"site_start_distro_debian": "Debian, Ubuntu",
-	"site_start_distro_fedora": "Fedora",
+	"site_start_distro_fedora": "Fedora, RHEL",
 	"site_start_distro_arch": "Arch Linux",
 	"site_start_distro_other": "Diğer",
 	"site_start_repo_text": "whsp’nin imzalı deposunu ekle, sonra kur: güncellemeler sistemin geri kalanıyla birlikte gelir. x86-64 ve arm64.",

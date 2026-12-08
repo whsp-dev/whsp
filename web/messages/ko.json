@@ -111,7 +111,7 @@
 	"site_start_step_install": "CLI 설치",
 	"site_start_distro_label": "내 배포판",
 	"site_start_distro_debian": "Debian, Ubuntu",
-	"site_start_distro_fedora": "Fedora",
+	"site_start_distro_fedora": "Fedora, RHEL",
 	"site_start_distro_arch": "Arch Linux",
 	"site_start_distro_other": "기타",
 	"site_start_repo_text": "whsp의 서명된 저장소를 추가하고 설치하세요. 업데이트는 시스템의 다른 패키지와 함께 받아요. x86-64 및 arm64용이에요.",

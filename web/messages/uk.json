@@ -114,7 +114,7 @@
 	"site_start_step_install": "Встановіть CLI",
 	"site_start_distro_label": "Ваш дистрибутив",
 	"site_start_distro_debian": "Debian, Ubuntu",
-	"site_start_distro_fedora": "Fedora",
+	"site_start_distro_fedora": "Fedora, RHEL",
 	"site_start_distro_arch": "Arch Linux",
 	"site_start_distro_other": "Інший",
 	"site_start_repo_text": "Додайте підписаний репозиторій whsp і встановіть: оновлення надходять разом з рештою системи. x86-64 і arm64.",

@@ -112,7 +112,7 @@
 	"site_start_step_install": "CLI installeren",
 	"site_start_distro_label": "Jouw distributie",
 	"site_start_distro_debian": "Debian, Ubuntu",
-	"site_start_distro_fedora": "Fedora",
+	"site_start_distro_fedora": "Fedora, RHEL",
 	"site_start_distro_arch": "Arch Linux",
 	"site_start_distro_other": "Overige",
 	"site_start_repo_text": "Voeg de ondertekende repository van whsp toe en installeer: updates komen mee met de rest van je systeem. x86-64 en arm64.",

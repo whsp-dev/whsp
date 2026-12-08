@@ -70,9 +70,9 @@ Send from the machines that do the work. Read on the devices you carry.
 - **iPhone and iPad:** [App Store](https://apps.apple.com/app/id6843646378). Notifications, decrypted on the device.
 - **Web:** [whsp.dev/app](https://whsp.dev/app). Sign up, manage topics and read them in any modern browser, with notifications
   even when its tab is closed.
-- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64): Homebrew, apt (Debian, Ubuntu), dnf (Fedora), the AUR (Arch Linux)
-  or [the releases](https://github.com/whsp-dev/whsp/releases) (see [CLI](#cli)). `whsp pub` sends, `whsp sub` reads, and
-  `whsp bridge` takes ntfy-style notifications from apps that only call a URL.
+- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64): Homebrew, apt (Debian, Ubuntu), dnf (Fedora, RHEL, Rocky, Alma),
+  the AUR (Arch Linux) or [the releases](https://github.com/whsp-dev/whsp/releases) (see [CLI](#cli)). `whsp pub` sends,
+  `whsp sub` reads, and `whsp bridge` takes ntfy-style notifications from apps that only call a URL.
 
 <p align="center">
   <img alt="The mobile app: the inbox in the dark theme, an urgent message opened on the device, and the inbox in the light theme." src="docs/readme/mobile.png" width="720">
@@ -172,8 +172,8 @@ echo "deb [signed-by=/etc/apt/keyrings/whsp.asc] https://pkg.whsp.dev/deb stable
 sudo apt update && sudo apt install whsp-cli
 ```
 
-**Fedora** (dnf), from the same repository. dnf shows the key's fingerprint on the first install
-(`6DE8 7760 FF80 5C40 24E6 ACD8 2CD9 08C5 44FB F1BB`):
+**Fedora, RHEL, Rocky Linux and AlmaLinux** (dnf), from the same repository. dnf shows the key's fingerprint on the first
+install (`6DE8 7760 FF80 5C40 24E6 ACD8 2CD9 08C5 44FB F1BB`):
 
 ```bash
 sudo curl -fsSL -o /etc/yum.repos.d/whsp.repo https://pkg.whsp.dev/whsp.repo
