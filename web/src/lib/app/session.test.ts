@@ -490,11 +490,19 @@ describe('webhook topics', () => {
 		expect(await session.publish(topic?.topic_id ?? '', { body: 'opened' }, 3_600)).toMatchObject({ priority: 3 });
 	});
 
-	test('a webhook topic the server refuses leaves the vault again', async () => {
+	test('a webhook topic the server refuses leaves the vault and the server again', async () => {
 		const { server, session } = await signedUp();
 		server.topicLimit = 0;
+		server.calls.length = 0;
 		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({ code: 'topic_limit' });
 		expect(session.vault?.topics).toEqual([]);
+		const id = /^PUT \/v1\/account\/topics\/(.+)$/.exec(server.calls[1] ?? '')?.[1] ?? '';
+		expect(server.calls).toEqual([
+			'PUT /v1/account/vault',
+			`PUT /v1/account/topics/${id}`,
+			'PUT /v1/account/vault',
+			`DELETE /v1/account/topics/${id}`
+		]);
 		const other = device(server);
 		await other.signIn(EMAIL, PASSWORD);
 		expect(other.vault?.topics).toEqual([]);

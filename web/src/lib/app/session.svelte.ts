@@ -334,10 +334,13 @@ export class Session {
 		try {
 			await this.#sendWebhookToken(keys.topicId, 'register');
 		} catch (error) {
-			// Refused outright (the topic cap, say): the server never took the topic, so it leaves the vault again. Without an answer
-			// it stays, and the next unlock registers it.
-			if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.code !== 'invalid_token')
+			// Refused outright (the topic cap, say): it leaves the vault again, and its id the server, should an earlier attempt have
+			// reached it. Without an answer it stays, and the next unlock registers it.
+			if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.code !== 'invalid_token') {
 				await this.#edit((vault) => removeTopic(vault, keys.topicId)).catch(() => undefined);
+				const secrets = this.#secrets;
+				if (secrets !== null) await this.#api.unregisterTopic(secrets.token, keys.topicId).catch(() => undefined);
+			}
 			throw error;
 		}
 	}
