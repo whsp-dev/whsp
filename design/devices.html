@@ -108,6 +108,8 @@ pre.wire { background: #1d221f; color: #e8f0ea; font-size: 12px; line-height: 1.
 .footnote { display: flex; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
 .footnote svg { width: 14px; height: 14px; margin-top: 1px; color: var(--fg-subtle); }
 .footnote code { font-family: var(--mono); }
+.footnote .two { display: grid; gap: 6px; }
+.footnote .two b { font-weight: 600; color: var(--fg-muted); }
 
 .notice { display: flex; gap: 8px; border: 1px solid; padding: 10px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; }
 .notice svg { margin-top: 2px; }
@@ -129,8 +131,8 @@ pre.wire { background: #1d221f; color: #e8f0ea; font-size: 12px; line-height: 1.
 
 /* ================= Web pieces: the app's layout, PageHeading, Panel ================= */
 .web { background: var(--bg-canvas); color: var(--fg-primary); position: relative; overflow: hidden; }
-.web.desk { width: 1024px; height: 1180px; }
-.web.phone { width: 375px; height: 1200px; }
+.web.desk { width: 1024px; height: 1400px; }
+.web.phone { width: 375px; height: 1400px; }
 .w-head { border-bottom: 1px solid var(--border); }
 .w-head .in { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; max-width: 1024px; margin: 0 auto; }
 .web.phone .w-head .in { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
@@ -171,13 +173,47 @@ pre.wire { background: #1d221f; color: #e8f0ea; font-size: 12px; line-height: 1.
 .panel .foot { border-top: 1px dashed var(--border); padding: 12px 20px; }
 .panel .foot .footnote { border: 0; padding: 0; }
 .panel .faded { opacity: .5; }
+/* The suggested replacement: a card with a warning rule, its row, then the one button. */
+.card.suggest { border-top-color: var(--warning); }
+.suggest-act { padding: 0 16px 16px; display: flex; }
+.suggest-act .w-btn { width: 100%; justify-content: center; }
+.or { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); margin-bottom: -8px; }
+.web .help, .sheet .help { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.meta.sealed { display: inline-flex; align-items: center; gap: 6px; }
+.meta.sealed svg { width: 12px; height: 12px; color: var(--accent); }
+.footnote + .footnote { margin-top: -12px; }
+.panel .foot { display: grid; gap: 12px; }
+.panel .foot .footnote + .footnote { margin-top: 0; }
+/* The inbox, as design/muted-topics.html draws it. */
+.topbar { display: flex; align-items: center; height: 32px; }
+.topbar .grow { flex: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.topbar .ghost { font-size: 14px; font-weight: 500; padding: 0 10px; }
+.topbar .icon-btn { margin-right: -10px; }
+.count { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); margin-top: 12px; }
+.count b { color: var(--accent); font-weight: 400; margin-left: 8px; }
+.count .live { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; }
+.count .live i { width: 8px; height: 8px; background: var(--accent); }
+.mrow { border: 1px solid var(--border); border-left: 2px solid var(--border-strong); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 8px; }
+.mrow .top { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
+.mrow .mtag { border: 1px solid var(--border); padding: 1px 6px; }
+.mrow .time { margin-left: auto; color: var(--fg-muted); }
+.mrow .title { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mrow .text { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cbody { padding: 16px; display: grid; gap: 16px; }
+.csent { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.cbtns { display: flex; gap: 8px; }
+.a-btn.sm { height: 32px; padding: 0 12px; }
+.a-btn.ghost { border-color: transparent; background: none; }
+.card.full { border-top-color: var(--warning); }
 </style>
 </head>
 <body>
 
 <p class="intro">
-  <b>Mock: the devices getting notifications, in the app (phone, tablet) and on the web (desktop, phone).</b> For PLAN.md
-  <b>L5</b>: see what holds your account's places (<code>max_device_count</code>: 3 on whsp.dev's Free plan) and free one. Built
+  <b>Mock: the devices getting notifications, in the app (mobile, tablet) and on the web (desktop, mobile).</b> For PLAN.md
+  <b>L5</b>: see what holds your account's places (<code>max_device_count</code>, from the server: 3 on whsp.dev, any number or none when self-hosted) and free one. Built
   from the shipped pieces (app: <b>Card</b>, <b>SettingRow</b>, <b>BackBar</b>, <b>Tag</b>, <b>Footnote</b>, <b>Dialog</b>,
   <b>BottomSheet</b>, <b>FormAlert</b>; web: <b>PageHeading</b>, <b>Panel</b>, <b>Notice</b>, <b>Tag</b>, <b>Footnote</b>,
   the alert dialog; the password meter's segments). What's new is ringed in
@@ -185,23 +221,48 @@ pre.wire { background: #1d221f; color: #e8f0ea; font-size: 12px; line-height: 1.
 </p>
 
 <h1 class="part">What the server has to give</h1>
-<p class="why" style="margin-top:12px">Everything on these screens comes from what the server already stores in its <b>device</b> table
-  (<code>name</code>, <code>platform</code>, <code>created_at_ms</code>, <code>registered_at_ms</code>, the session it's tied to)
-  and from <code>GET /v1/config</code>. Two route changes and two client changes, nothing the server can't already see:</p>
+<p class="why" style="margin-top:12px">Everything on these screens comes from the server's <b>device</b> table (<code>platform</code>,
+  <code>created_at_ms</code>, <code>registered_at_ms</code>, the session it's tied to) and <code>GET /v1/config</code>, except
+  the name: <b>a device's name is sealed with the vault key before it leaves the device</b> (decided 2026-12-08), so the server
+  stores a name it can't read. It still sees what it needs to deliver: the kind (android, ios, browser; a push address shows that
+  anyway) and its own timestamps.</p>
 <pre class="wire">GET /v1/account/devices                                   new · Bearer
-  200 {"devices":[{"id":"k3…","platform":"android","name":"Pixel 8",
+  200 {"devices":[{"id":"k3…","platform":"android","sealed_name":"q0Zk…",
                    "created_at_ms":1764806400000,"registered_at_ms":1765065600000}, …]}
   The account's devices, oldest first. No push_token, no keys. The client marks its own by the device id it keeps.
+
+PUT /v1/account/devices/{deviceId}                        changed
+  { platform, push_token, sealed_name, muted_topic_ids, … }: sealed_name replaces name. A plaintext name from an older
+  client is accepted and thrown away, never stored; that device shows as "Unnamed device" until it updates.
+
+sealed_name = base64url(iv(12 B) ‖ AES-256-GCM(key = vault_data_key, data = UTF-8 name, 1–100 characters,
+                        aad = "whsp-device-name-v1:" + deviceId) ‖ tag(16 B))
+  Bound to the device id, so the server can't swap two devices' names. The vault key outlives a password change, so the
+  names do too. Sealed whenever the device registers: both clients register only while the account is unlocked
+  (they need the vault for the muted topics already), so the key is always at hand and nothing is kept.
+  A name that won't open shows as "Unnamed device". New test vectors in protocol/test-vectors.json; core and web both pass them.
+
+Migration: the device table's plaintext names are erased (a new sealed_name column; name emptied). Each device fills its
+sealed name on its next registration: the next time the app or the web app is unlocked.
 
 DELETE /v1/account/devices/{deviceId}                     changed
   Another device of the account: also ends the session it's tied to (it's signed out there), so it can't register
   itself back on its next start. The caller's own device: as today, the device only (turning notifications off).
 
-max   = GET /v1/config → max_device_count        (3 on whsp.dev, 20 by default, 1–100)
-idle  = now − registered_at_ms ≥ 14 days          (the app registers on start at most once a day; a browser on unlock)
+max   = the account's own cap, from the server, never a client constant:
+        GET /v1/account/devices → {"max_device_count": 3 | null, "devices": [...]}   null = no cap
+        (per account, so L4's Free and Pro need no client change; GET /v1/config keeps the server's default)
+        WHSP_MAX_DEVICES: unset → 20 (kept, decided 2026-12-08); 1–100 → that; none → no cap (null), new
+        whsp.dev sets 3. The clients follow it and never put in a number of their own: a field the server leaves out,
+        or null, is ∞ ("5 of ∞"): no pips, no meter segments, no free rows, never full. Today both fall back to 20
+        when it's missing (web numOr, the app's Int default): that fallback goes.
+        Shipped clients reject a null max_device_count (web: num(); app: a non-null Int), so both learn to read it
+        first; the published app only talks to whsp.dev (which always sends a number) until M4 lets it take any server.
+idle  = now − registered_at_ms ≥ 14 days          (both register when unlocked, the app at most once a day)
 gone  = registered_at_ms + 60 days                (the sweep already deletes it then: say when)
 
-Client changes:  web names a browser "Chrome on macOS", not "Chrome" (name is free text, no wire change);
+Shown as:        android, ios → "device"; web → "browser" (the copy never says phone).
+Client changes:  web names a browser "Chrome on macOS", not "Chrome" (inside the sealed name);
                  the app's name stays Build.MODEL / UIDevice.model ("Pixel 8", "iPhone": two iPhones look alike, so
                  every row also says when it was added).</pre>
 
@@ -209,21 +270,44 @@ Client changes:  web names a browser "Chrome on macOS", not "Chrome" (name is fr
 
 <h2 class="section">Notes and open questions</h2>
 <ul class="notes">
-  <li><b>Remove = sign out there.</b> Without it the phone comes straight back: it registers on start (at most once a day) and
-    the server can't tell a removed phone from a new one. Ending its session is also what you want for a lost phone. The copy
+  <li><b>Remove = sign out there</b> (decided 2026-12-08). Without it the device comes straight back: it registers itself when unlocked (at most once a day) and
+    the server can't tell a removed device from a new one. Ending its session is also what you want for a lost device. The copy
     says so; the dialog's button is <b>Remove device</b>. Your terminals (<code>whsp login</code>) aren't devices and don't count.</li>
+  <li><b>Device versus browser</b> (decided 2026-12-08): the copy never says phone. An install of the app is a <b>device</b>,
+    whatever it runs on (a phone, a tablet, a desktop app later), with one glyph; a browser is a <b>browser</b>, with the globe.
+    Its name (“Pixel 8”, “iPad”, “Chrome on macOS”) says the rest. The wire keeps <code>platform</code> (android, ios, web) for
+    routing; the clients show android and ios as device, web as browser. The shipped <code>error_device_limit</code> and
+    <code>WHSP_MAX_DEVICES</code>'s description now say so too.</li>
+  <li><b>Names are sealed</b> (decided 2026-12-08) with the vault key, as topic names are. The screens say so twice, quietly:
+    a lock and <b>names sealed</b> in the list's strip, and a two-part footnote under it: what's sealed (the name), then what
+    the server sees (device or browser, when it was added and last active) and why. Saying what the server can see is what makes
+    the first part believable, as the send screen's “The server sees the priority, never the title or the message” does. No lock
+    per row, no banner, no sheet: a device's name is the least sensitive thing whsp seals. The CLI's pairing still sends its
+    name in the clear (<code>device_pairing.device_name</code>, deleted once picked up): a separate item.</li>
   <li><b>This device</b> has no remove: turning notifications off is the Notifications toggle (app) or the notifications panel
     (web). It's always listed first.</li>
-  <li><b>Opened, not seen.</b> <code>registered_at_ms</code> moves when the app starts or the web app unlocks, not when a push
-    arrives, so the meta says “opened”. 14 days unopened reads idle (dashed glyph, amber); the line also says when the sweep
-    removes it, which is already the server's rule.</li>
-  <li><b>The limit comes from the server</b> (<code>max_device_count</code>), never hard-coded. The footnote names whsp.dev's
-    Free plan only on whsp.dev; a self-hosted server says “This server allows notifications on up to N devices.” A Pro line waits
-    for L4. Segments draw up to 20 places; above that, text only.</li>
-  <li><b>Hitting the limit</b> (<code>403 device_limit</code>, with its <code>limit</code>): the app opens a sheet with the
-    other devices; removing one retries the registration, so the toggle ends up on. The web keeps the browser's subscription,
-    shows the notice in its notifications panel and lights the devices panel under it; a removal there retries too.</li>
-  <li><b>Tablet</b> follows the tablet-forms decision: phone screens in a centred 512 dp column, sheets held to it, dialogs 448.
+  <li><b>Active, not opened.</b> <code>registered_at_ms</code> moves when the app or the web app registers, which it does
+    only while unlocked, the app at most once a day; a push that starts the app may count. So the meta says “active”, not
+    “opened” or “seen”. 14 days inactive reads idle (dashed glyph, amber); the line also says when the sweep removes it, which
+    is already the server's rule.</li>
+  <li><b>The limit comes from the server</b> (<code>max_device_count</code>), never from the app or the web: they show
+    whatever it gives, and when it gives none (left out or <code>null</code>) they show ∞ (S1–S4). The copy never names whsp.dev
+    or a plan: “This server sends notifications to up to N devices per account.” Segments draw up to 20 places; above that,
+    text only. When L4 brings plans, the account's limit comes with its device list, so a Pro account just gets a bigger
+    number.</li>
+  <li><b>Hitting the limit</b> (<code>403 device_limit</code>, with its <code>limit</code>): the app opens a sheet, the web
+    shows it in its notifications panel. First the suggestion (decided 2026-12-08): the other device registered longest ago
+    (<code>registered_at_ms</code>, then <code>created_at_ms</code>), with <b>Replace “name”</b>; then the others. Replacing is
+    the <code>DELETE</code> (that device is signed out) and the registration retried, so notifications end up on here; the
+    sheet's words are the confirmation, so no dialog follows. Never automatic: a device is only signed out when the person picks
+    it. The web keeps the browser's subscription while it waits.</li>
+  <li><b>The inbox's card when the account is full</b> (P7, P8): while this device isn't registered, the app reads the
+    list on opening; at <code>max_device_count</code> the notifications card says so and opens Devices, and the system's
+    permission question waits until there's room, so nobody grants a permission that then does nothing. A
+    <code>device_limit</code> that still happens (the list filled in between) shows the same card, replacing today's amber
+    warning. Devices opened from it leaves this device out (it holds no place), puts the suggestion first, and after a
+    Replace asks the system and registers. The web's account page does the same in its notifications panel (W2).</li>
+  <li><b>Tablet</b> follows the tablet-forms decision: mobile screens in a centred 512 dp column, sheets held to it, dialogs 448.
     The web account page is the same 512 px column, so the panel is the screen's twin.</li>
   <li><b>The inline-in-Settings variant</b> from the first round is dropped: it doesn't scale to 20, and the web would then differ.</li>
 </ul>
@@ -233,9 +317,13 @@ const I = {
   logo: '<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5"/>',
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   chev: '<path d="m9 18 6-6-6-6"/>',
+  device: '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/>',
   phone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
   tablet: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
@@ -248,30 +336,43 @@ const I = {
   belloff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
 };
 const svg = (k) => `<svg viewBox="${k === 'logo' ? '2 4 28 22' : '0 0 24 24'}">${I[k]}</svg>`;
-const MAX = 3;
+/* The account's cap, as the server gives it (max_device_count): a number, or null for no cap. Never a constant in a client. */
+let MAX = 3;
+const SEGMENTS_UP_TO = 20; /* past this the meter is text only */
+const full = (n) => MAX !== null && n >= MAX;
+/* Draws [fn] as an account whose server says [cap]. */
+const withCap = (cap, fn) => { const was = MAX; MAX = cap; try { return fn(); } finally { MAX = was; } };
 
 /* What GET /v1/account/devices gives, as each client shows it. Names are what the clients send today (web: proposed). */
 const D = {
-  pixel: { name: 'Pixel 8', icon: 'phone', l1: 'android · added 2 Nov 2026', l2: 'opened today' },
-  iphone: { name: 'iPhone', icon: 'phone', l1: 'ios · added 14 Nov 2026', l2: 'opened 3 days ago' },
-  ipad: { name: 'iPad', icon: 'tablet', l1: 'ios · added 20 Oct 2026', l2: 'opened yesterday' },
-  ff: { name: 'Firefox on macOS', icon: 'globe', l1: 'browser · added 4 Dec 2026', l2: 'opened 2 h ago' },
-  chrome: { name: 'Chrome on Windows', icon: 'globe', l1: 'browser · added 6 Dec 2026', l2: 'opened today' },
-  old: { name: 'Galaxy S21', icon: 'phone', l1: 'android · added 3 Jul 2026', l2: 'not opened for 41 days · goes on 26 Dec', idle: true },
+  pixel: { name: 'Pixel 8', icon: 'device', l1: 'device · added 2 Nov 2026', l2: 'active today' },
+  iphone: { name: 'iPhone', icon: 'device', l1: 'device · added 14 Nov 2026', l2: 'active 3 days ago' },
+  ipad: { name: 'iPad', icon: 'device', l1: 'device · added 20 Oct 2026', l2: 'active yesterday' },
+  ff: { name: 'Firefox on macOS', icon: 'globe', l1: 'browser · added 4 Dec 2026', l2: 'active 2 h ago' },
+  chrome: { name: 'Chrome on Windows', icon: 'globe', l1: 'browser · added 6 Dec 2026', l2: 'active today' },
+  old: { name: 'Galaxy S21', icon: 'device', l1: 'device · added 3 Jul 2026', l2: 'inactive for 41 days · goes on 26 Dec', idle: true },
 };
 const me = (d, label = 'this device') => ({ ...d, me: label });
 
-const pips = (n, max = MAX) => `<span class="pips${n >= max ? ' full' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-const meter = (n, max = MAX) => `<div class="meter${n >= max ? ' full' : ''}" style="--n:${max}">
-  <div class="segs">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>
+const pips = (n, max = MAX) => max === null || max > SEGMENTS_UP_TO ? '' : `<span class="pips${n >= max ? ' full' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+/* "n of max", or "n devices" with no cap. */
+const countText = (n) => `${n} of ${MAX === null ? '∞' : MAX}`;
+const meter = (n, max = MAX) => max === null
+  ? `<div class="meter"><div class="lbl"><span><b>${n} of ∞</b> devices</span><span>no limit</span></div></div>`
+  : `<div class="meter${n >= max ? ' full' : ''}" style="--n:${max}">
+  ${max <= SEGMENTS_UP_TO ? `<div class="segs">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>` : ''}
   <div class="lbl"><span><b>${n} of ${max}</b> devices</span><span>${n >= max ? 'full' : `${max - n} free`}</span></div></div>`;
-const drow = (d, { textBtn = false } = {}) => `<div class="drow${d.me ? ' me' : ''}${d.idle ? ' idle' : ''}">
+const drow = (d, { textBtn = false, none = false } = {}) => `<div class="drow${d.me ? ' me' : ''}${d.idle ? ' idle' : ''}">
   <span class="glyph">${svg(d.icon)}</span>
   <div class="txt"><div class="nm">${d.name}${d.me ? `<span class="tag">${d.me}</span>` : ''}</div>
     <div class="mt">${d.l1}</div><div class="mt${d.idle ? ' warn' : ''}">${d.l2}</div></div>
-  ${d.me ? '' : textBtn ? `<span class="rm text">Remove</span>` : `<span class="rm" aria-label="Remove ${d.name}">${svg('x')}</span>`}</div>`;
-const freeRows = (n) => Array.from({ length: n }, () => `<div class="slot-free"><span class="glyph"></span>Free: sign in and turn on notifications on another phone or browser.</div>`).join('');
-const footnote = () => `<div class="footnote new">${svg('info')}<span>whsp.dev’s free plan sends notifications to ${MAX} devices. Terminals signed in with <code>whsp login</code> don’t count. A device unopened for 60 days leaves on its own.</span></div>`;
+  ${d.me || none ? '' : textBtn ? `<span class="rm text">Remove</span>` : `<span class="rm" aria-label="Remove ${d.name}">${svg('x')}</span>`}</div>`;
+const freeRows = (n) => MAX === null || n > 3 ? '' : Array.from({ length: n }, () => `<div class="slot-free"><span class="glyph"></span>Free: sign in and turn on notifications on another device or browser.</div>`).join('');
+/* What's sealed, then what the server sees: the second makes the first believable. */
+const sealedNote = () => `<div class="footnote new">${svg('lock')}<div class="two">
+  <p><b>Sealed:</b> each device’s name. It’s sealed on the device before it’s saved, and only your devices can read it.</p>
+  <p><b>The server sees:</b> whether it’s a device or a browser, and when it was added and last active. It needs these to deliver notifications and to clear out devices nobody uses.</p></div></div>`;
+const footnote = () => `${sealedNote()}<div class="footnote new">${svg('info')}<span>${MAX === null ? 'This server sends notifications to any number of devices.' : `This server sends notifications to up to ${MAX} devices per account.`} Terminals signed in with <code>whsp login</code> don’t count. A device inactive for 60 days leaves on its own.</span></div>`;
 const back = () => `<div class="backbar"><span class="icon-btn">${svg('back')}</span></div>`;
 const themeSeg = () => `<span class="val" style="border:1px solid var(--border-strong);gap:0">${['monitor', 'sun', 'moon'].map((k, i) => `<span style="width:32px;height:30px;display:grid;place-items:center;${i === 0 ? 'background:var(--bg-elevated);color:var(--fg-primary)' : ''}">${svg(k)}</span>`).join('')}</span>`;
 
@@ -279,11 +380,11 @@ const themeSeg = () => `<span class="val" style="border:1px solid var(--border-s
 const A = {};
 A.settings = (n, on = true) => `<div class="screen">${back()}<div class="h1">Settings<span class="cursor"></span></div>
   <div class="card lit"><div class="strip">this device</div>
-    <div class="srow">Server<span class="val">whsp.dev</span><span class="chev">${svg('chev')}</span></div>
+    <div class="srow">Server<span class="val">${MAX === null ? 'whsp.example.com' : 'whsp.dev'}</span><span class="chev">${svg('chev')}</span></div>
     <div class="srow">Notifications<span class="toggle${on ? ' on' : ''}"></span></div>
     <div class="srow">Theme${themeSeg()}</div></div>
   <div class="card"><div class="strip">account</div>
-    <div class="srow new">Devices<span class="val">${pips(n)}${n} of ${MAX}</span><span class="chev">${svg('chev')}</span></div>
+    <div class="srow new">Devices<span class="val">${pips(n)}${countText(n)}</span><span class="chev">${svg('chev')}</span></div>
     <div class="srow">Lock</div>
     <div class="srow">Sign out</div>
     <div class="srow danger">Delete account<span class="chev">${svg('chev')}</span></div></div></div>`;
@@ -291,20 +392,47 @@ A.devices = (list) => {
   const n = list.length;
   return `<div class="screen">${back()}
   <div><div class="h1">Devices<span class="cursor"></span></div>
-  <p class="sentence">The phones and browsers that get a notification when a message arrives. Remove one you no longer use to make room.</p></div>
-  ${n >= MAX ? `<div class="notice warn new">${svg('alert')}<span>Every place is taken. Remove a device to get notifications on a new one.</span></div>` : ''}
-  <div class="card lit new">${meter(n)}${list.map((d) => drow(d)).join('')}${freeRows(MAX - n)}</div>
+  <p class="sentence">The devices and browsers that get a notification when a message arrives. Remove one you no longer use${MAX === null ? '' : ' to make room'}.</p></div>
+  ${full(n) ? `<div class="notice warn new">${svg('alert')}<span>Every place is taken. Remove a device to get notifications on a new one.</span></div>` : ''}
+  <div class="card lit new"><div class="strip"><span>devices</span><span class="meta sealed">${svg('lock')}names sealed</span></div>${meter(n)}${list.map((d) => drow(d)).join('')}${freeRows(MAX === null ? 0 : MAX - n)}</div>
   ${footnote()}</div>`;
 };
 const FULL = [me(D.pixel), D.ff, D.old];
+/* The inbox's notifications card. Today: the ask (the system's question was refused) and, after a device_limit, a separate
+   warning. With the list: when the account is full the card says so before the system asks, and opens Devices. */
+const inbox = (card) => `<div class="screen" style="gap:12px"><div class="topbar"><span class="brand">${svg('logo')}whsp</span><span class="grow"></span>
+  <span class="ghost">Topics</span><span class="icon-btn">${svg('gear')}</span></div>
+  <div class="h1">Inbox<span class="cursor"></span></div>${card}
+  <div class="count"><span>Messages<b>3</b></span><span class="live"><i></i>Live</span></div>
+  <div class="mrow"><div class="top"><span class="mtag">ci</span><span class="time">11:20</span></div><div class="title">Deploy failed</div><div class="text">main: 3 tests failed in auth/session.</div></div>
+  <div class="mrow"><div class="top"><span class="mtag">backups</span><span class="time">09:20</span></div><div class="title">Backup finished</div><div class="text">nas-01: 412 GB in 38 min. Next run at 02:00.</div></div></div>`;
+const askCard = () => `<div class="card"><div class="strip">notifications</div><div class="cbody">
+  <p class="csent">Turn on notifications to hear about messages while whsp is closed. They’re opened on this device: the server never sees what they say.</p>
+  <div class="cbtns"><span class="a-btn sm primary">${svg('bell')}Turn on notifications</span><span class="a-btn sm ghost">Not now</span></div></div></div>`;
+const fullCard = () => `<div class="card full new"><div class="strip"><span>notifications</span><span class="meta">${pips(MAX)}${MAX} of ${MAX}</span></div><div class="cbody">
+  <p class="csent">This device gets no notifications yet: your account already sends them to ${MAX} devices, the most this server allows. Replace one to turn them on here.</p>
+  <div class="cbtns"><span class="a-btn sm primary">${svg('device')}Open devices</span><span class="a-btn sm ghost">Not now</span></div></div></div>`;
+/* Devices opened from that card: this device isn't in the list (it isn't registered), the suggestion comes first. */
+A.devicesWaiting = (suggested, others) => `<div class="screen">${back()}
+  <div><div class="h1">Devices<span class="cursor"></span></div>
+  <p class="sentence">The devices and browsers that get a notification when a message arrives. Remove one you no longer use to make room.</p></div>
+  <div class="notice warn new">${svg('alert')}<span>This device isn’t getting notifications: every place is taken. Replace one and they turn on here.</span></div>
+  ${suggestion(suggested, (label) => `<span class="a-btn primary wide">${label}</span>`)}
+  <div class="card lit"><div class="strip"><span>devices</span><span class="meta sealed">${svg('lock')}names sealed</span></div>${meter(MAX)}${[...others, suggested].map((d) => drow(d)).join('')}</div>
+  ${footnote()}</div>`;
 const removeDialog = () => `<div class="scrim"></div>
   <div class="dialog new"><div class="t">Remove “Galaxy S21”?</div>
   <p>It’s signed out of whsp and gets no more notifications. Your topics and messages stay. To use it again, sign in there.</p>
   <div class="btns"><span class="a-btn danger">Remove device</span><span class="a-btn">Keep it</span></div></div>`;
-const limitSheet = (others) => `<div class="scrim"></div>
+/* The suggestion: the other device registered longest ago (registered_at_ms, then created_at_ms), with one tap to replace it. */
+const suggestion = (d, btn) => `<div class="card suggest new"><div class="strip">inactive the longest</div>${drow(d, { none: true })}
+  <div class="suggest-act">${btn(`${svg('repeat')}Replace ${d.name}`)}</div></div>`;
+const limitSheet = (suggested, others) => `<div class="scrim"></div>
   <div class="sheet new"><div class="grab"></div>
   <div><div class="t">No room for this device</div>
-  <p class="s" style="margin-top:6px">Your account sends notifications to ${MAX} devices and all ${MAX} are taken. Remove one to turn them on here: it’s signed out there.</p></div>
+  <p class="s" style="margin-top:6px">Your account sends notifications to ${MAX} devices and all ${MAX} are taken. Replace one to turn them on here: it’s signed out there.</p></div>
+  ${suggestion(suggested, (label) => `<span class="a-btn primary wide">${label}</span>`)}
+  <div class="or">or replace another</div>
   <div class="card">${others.map((d) => drow(d)).join('')}</div>
   <span class="a-btn wide">Not now</span></div>`;
 
@@ -319,13 +447,14 @@ const pushPanel = (state) => `<div class="panel${state === 'on' ? '' : ' rest'}"
   <div class="body"><h2>Notifications on this browser</h2>
   <p>Get a notification here when a message arrives, even with every whsp tab closed. Your browser’s push service carries it, encrypted so it can’t read it. Muted topics send none.</p>
   ${state === 'on' ? `<p style="color:var(--fg-primary)">Notifications are on for this browser.</p><div class="actions"><span class="w-btn">${svg('belloff')}Turn off notifications</span></div>`
-    : state === 'full' ? `<div class="notice warn new">${svg('alert')}<span>All ${MAX} places for notifications are taken. Remove a device below and they turn on here.</span></div>
-      <div class="actions faded"><span class="w-btn primary">${svg('bell')}Turn on notifications</span></div>`
+    : state === 'full' ? `<div class="notice warn new">${svg('alert')}<span>All ${MAX} places for notifications are taken. Replace one and they turn on here: it’s signed out there.</span></div>
+      ${suggestion(D.old, (label) => `<span class="w-btn primary">${label}</span>`)}
+      <p class="help">Or remove another device below.</p>`
     : `<div class="actions"><span class="w-btn primary">${svg('bell')}Turn on notifications</span></div>`}</div></div>`;
 const devicesPanel = (list, { lit = false, icon = false } = {}) => {
   const n = list.length;
-  return `<div class="panel new${lit || n >= MAX ? '' : ' rest'}" style="${n >= MAX ? 'border-top-color:var(--warning)' : ''}"><div class="strip"><span>devices</span><span class="meta">this account</span></div>
-  <div class="body flush">${meter(n)}${list.map((d) => drow(d, { textBtn: !icon })).join('')}${freeRows(MAX - n)}</div>
+  return `<div class="panel new${lit || full(n) ? '' : ' rest'}" style="${full(n) ? 'border-top-color:var(--warning)' : ''}"><div class="strip"><span>devices</span><span class="meta sealed">${svg('lock')}names sealed</span></div>
+  <div class="body flush">${meter(n)}${list.map((d) => drow(d, { textBtn: !icon })).join('')}${freeRows(MAX === null ? 0 : MAX - n)}</div>
   <div class="foot">${footnote()}</div></div>`;
 };
 const languagePanel = () => `<div class="panel rest"><div class="strip"><span>language</span><span class="meta">this browser</span></div><div class="body"><h2>Display language</h2><p>English (UK)</p></div></div>`;
@@ -342,29 +471,38 @@ const sec = (title, why, fn) => { h += `<h2 class="section">${title}</h2><p clas
 const phone = (t, inner) => `<div class="phone-a" data-theme="${t}">${inner}</div>`;
 const tablet = (t, inner, overlay = '') => `<div class="tablet" data-theme="${t}"><div class="status"><span>11:40</span><i></i></div><div class="column">${inner}</div>${overlay}</div>`;
 
-part('App · phone (360 dp)');
+part('App · mobile (360 dp)');
 sec('P1 · Settings: a Devices row under account', 'The count where people already look; the row opens the list. Pips draw the limit without words.', (t) => phone(t, A.settings(2)));
-sec('P2 · Devices, room left', 'Two meta lines: platform and when it was added (two “iPhone”s look alike otherwise), then when it was last opened.', (t) => phone(t, A.devices([me(D.pixel), D.iphone])));
-sec('P3 · Devices, full, one idle', 'Full turns the meter amber and adds a notice. Unopened for 14+ days reads idle and says when the server removes it anyway.', (t) => phone(t, A.devices(FULL)));
+sec('P2 · Devices, room left', 'Two meta lines: device or browser and when it was added (two “iPhone”s look alike otherwise), then when it was last active.', (t) => phone(t, A.devices([me(D.pixel), D.iphone])));
+sec('P3 · Devices, full, one idle', 'Full turns the meter amber and adds a notice. Inactive for 14+ days reads idle and says when the server removes it anyway.', (t) => phone(t, A.devices(FULL)));
 sec('P4 · Remove a device', 'Says what removing does on the server: that device is signed out, so it can’t come back on its own.', (t) => phone(t, A.devices(FULL) + removeDialog()));
-sec('P5 · Turning notifications on with no room', 'Instead of the device_limit error: the other devices, Remove on each. Removing one retries, and the toggle turns on.', (t) => phone(t, A.settings(MAX, false) + limitSheet([D.ff, D.iphone, D.old])));
+sec('P5 · Turning notifications on with no room', 'Instead of the device_limit error: the device inactive the longest, one tap to replace it, then the others. Replacing signs that one out and retries here, so the toggle turns on.', (t) => phone(t, A.settings(MAX, false) + limitSheet(D.old, [D.ff, D.iphone])));
 
+sec('P6 · Inbox: the notifications card, room left (today’s card, unchanged)', 'For comparison: the card the inbox shows when the system’s question was refused. With room, nothing changes.', (t) => phone(t, inbox(askCard())));
+sec('P7 · Inbox: the notifications card when the account is full', 'The app reads the list on opening while this device isn’t registered. Full: the card says so, with the pips, and Open devices; the system isn’t asked yet (no permission for nothing). It also replaces today’s amber warning after a device_limit refusal.', (t) => phone(t, inbox(fullCard())));
+sec('P8 · Devices, opened from that card', 'This device isn’t listed: it has no place yet. The suggestion comes first; Replace signs that one out, then the system asks for permission and this device registers.', (t) => phone(t, A.devicesWaiting(D.old, [D.ff, D.iphone])));
 part('App · tablet (1280 × 800 dp)');
-sec('T1 · Devices, full, in the centred column', 'Tablet-forms rule: the phone screen in a 512 dp column. The iPad is this device here.', (t) => tablet(t, A.devices([me(D.ipad), D.pixel, D.old])));
+sec('T1 · Devices, full, in the centred column', 'Tablet-forms rule: the mobile screen in a 512 dp column. The iPad is this device here.', (t) => tablet(t, A.devices([me(D.ipad), D.pixel, D.old])));
 sec('T2 · Remove a device', 'The dialog, 448 dp and centred over the column.', (t) => tablet(t, A.devices([me(D.ipad), D.pixel, D.old]), removeDialog()));
-sec('T3 · Turning notifications on with no room', 'The sheet held to the 512 dp column, as the server sheet is.', (t) => tablet(t, A.settings(MAX, false), limitSheet([D.pixel, D.ff, D.old])));
+sec('T3 · Turning notifications on with no room', 'The same sheet, held to the 512 dp column as the server sheet is.', (t) => tablet(t, A.settings(MAX, false), limitSheet(D.old, [D.pixel, D.ff])));
 
 part('Web · desktop (1024 px)');
 sec('W1 · Account: a devices panel under notifications', 'The page is already a 512 px column of panels, like the app’s screen. Rows get a text Remove: there’s room, and a mouse.', (t) => web(t, false, pushPanel('on') + devicesPanel(WEB_ROOM, { lit: true }) + languagePanel()));
-sec('W2 · Turning notifications on with no room', 'The refusal shows in the notifications panel; the devices panel under it turns amber. Removing one retries, and this browser turns on.', (t) => web(t, false, pushPanel('full') + devicesPanel(WEB_FULL) + languagePanel()));
+sec('W2 · Turning notifications on with no room', 'The refusal shows in the notifications panel with the same suggestion and one button; the devices panel under it turns amber for any other pick. Either retries, and this browser turns on.', (t) => web(t, false, pushPanel('full') + devicesPanel(WEB_FULL) + languagePanel()));
 sec('W3 · Remove a device', 'The alert dialog with its danger rule; buttons at the end, as the web’s delete-topic dialog has them.', (t) => web(t, false, pushPanel('full') + devicesPanel(WEB_FULL) + languagePanel(),
   `<div class="scrim"></div><div class="dialog new" style="top:300px"><div class="t">Remove “Galaxy S21”?</div>
   <p>It’s signed out of whsp and gets no more notifications. Your topics and messages stay. To use it again, sign in there.</p>
   <div class="btns"><span class="w-btn">Keep it</span><span class="w-btn danger">Remove device</span></div></div>`));
 
-part('Web · phone (375 px)');
-sec('W4 · Account on a phone', 'The same panels, full width. Remove becomes the app’s × (40 px target, named “Remove Pixel 8”) so the meta keeps its lines.', (t) => web(t, true, pushPanel('on') + devicesPanel(WEB_ROOM, { lit: true, icon: true }) + languagePanel()));
-sec('W5 · No room, on a phone', 'Same as W2: the notice, then the full list right under it.', (t) => web(t, true, pushPanel('full') + devicesPanel(WEB_FULL, { icon: true })));
+part('Web · mobile (375 px)');
+sec('W4 · Account on mobile', 'The same panels, full width. Remove becomes the app’s × (40 px target, named “Remove Pixel 8”) so the meta keeps its lines.', (t) => web(t, true, pushPanel('on') + devicesPanel(WEB_ROOM, { lit: true, icon: true }) + languagePanel()));
+sec('W5 · No room, on mobile', 'Same as W2: the notice and the suggestion, then the full list under them.', (t) => web(t, true, pushPanel('full') + devicesPanel(WEB_FULL, { icon: true })));
+part('Self-hosted: the cap is whatever the server says');
+const MANY = [me(D.pixel), D.ff, D.iphone, D.ipad, D.chrome];
+sec('S1 · Settings with no cap', 'The server gives no limit (WHSP_MAX_DEVICES=none, or no max_device_count at all): the row says “5 of ∞”, with no pips and nothing to run out of.', (t) => withCap(null, () => phone(t, A.settings(5))));
+sec('S2 · Devices with no cap', 'No meter segments, no free rows, never full: the list is for seeing and removing. The footnote says this server has no limit.', (t) => withCap(null, () => phone(t, A.devices(MANY))));
+sec('S3 · Devices with a large cap (50)', 'Past 20 places the meter is text only: “5 of 50 devices · 45 free”. Free rows are left out past a few.', (t) => withCap(50, () => phone(t, A.devices(MANY))));
+sec('S4 · Web account with no cap', 'The same panel; the no-room states (W2, P5, P7) never happen.', (t) => withCap(null, () => web(t, false, pushPanel('on') + devicesPanel([me(D.ff, 'this browser'), D.pixel, D.iphone, D.ipad], { lit: true }) + languagePanel())));
 out.innerHTML = h;
 </script>
 </body>

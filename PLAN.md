@@ -99,12 +99,31 @@ The target, decided 2026-12-06:
 - [ ] **L4** The paid plan, Pro at €3 a month (a yearly price is open), billing through a payment
   provider that the server never hands card details to, and a plan per account the limits read. Its own design first: what
   happens to messages and topics over the free caps when a plan lapses, refunds, and what the privacy policy then adds.
-- [ ] **L5** A device list, in a later release (decided 2026-12-06: the caps went live without it). The account page in the web
-  app and the phone app's settings list the account's phones and browsers getting notifications (name, platform, when it last
-  registered), and removing one frees its slot under `max_device_count`: a route to delete a device of the account's own, in
-  `docs/PROTOCOL.md`. Until then a slot frees itself on signing out there, an uninstall or cleared browser data (the push service
-  says the address is gone), and the `device_limit` error says to sign out there; a lost device that never signed out holds its
-  slot until the recovery key ends every session.
+- [ ] **L5** A device list, in a later release (decided 2026-12-06: the caps went live without it). The web app's account page
+  and the app's settings list the account's devices and browsers getting notifications, and removing one frees its place. Design:
+  `design/devices.html` (mobile, tablet, web). Decided 2026-12-08:
+  - **Wire** (`docs/PROTOCOL.md`): a new `GET /v1/account/devices` gives each device's id, platform, `sealed_name`,
+    `created_at_ms` and `registered_at_ms` (no push token or keys), and the account's own `max_device_count`.
+  - **Sealed names:** a device's name is sealed with `vault_data_key` (AES-256-GCM, AAD bound to the device id, test vectors in
+    `protocol/test-vectors.json`) before it leaves the device; a plaintext name is never stored, and a migration erases the
+    stored ones. The server never reads a device's name. The web names a browser "Chrome on macOS", not "Chrome". The CLI's
+    pairing still sends its name in the clear (`device_pairing.device_name`, for the approval page): seal or drop it too.
+  - **The limit is the server's:** the clients show whatever `max_device_count` it gives and never put in their own; one it
+    leaves out, or `null`, shows as ∞ ("5 of ∞", never full; today's fallback to `20` in both clients goes, and both learn to
+    read `null`). `WHSP_MAX_DEVICES=none` gives `null`; unset stays `20`, a number stays `1` to `100` (`docs/PROTOCOL.md` §6,
+    `deploy/whsp.env.example`). Per account, so L4's plans need no client change. The copy names no server or plan.
+  - **Removing signs it out:** `DELETE` of another device of the account also ends the session it's tied to, so it can't
+    register itself back the next time it's unlocked.
+  - **No room:** `device_limit` in the app and the web opens the list instead of only refusing, the device inactive the longest
+    first with one tap to replace it. Never automatic: a device is signed out only when the person picks it.
+  - **The app's inbox:** while this device isn't registered it reads the list; when the account is full its notifications card
+    says so and opens Devices (this device left out, the suggestion first) before the system asks for permission, and it
+    replaces the amber warning a `device_limit` shows today.
+  - **Words:** device (any install of the app) versus browser, never phone; "active", not "opened", for `registered_at_ms`.
+
+  Until then a place frees itself on signing out there, an uninstall or cleared browser data (the push service says the address
+  is gone), and the `device_limit` error says to sign out there; a lost device that never signed out holds its place until the
+  recovery key ends every session.
 
 ### Release readiness
 
