@@ -7,6 +7,7 @@ import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultKeptChanging
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -231,6 +232,52 @@ class AccountTopicsTest {
         assertEquals(emptyList(), session.saved())
         assertEquals(emptyList(), session.topics())
         assertEquals(emptySet(), server.topics[EMAIL].orEmpty())
+    }
+
+    @Test
+    fun `a new webhook topic the server can't be asked about stays in the vault and goes to it as topics load`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        // The vault save gets through; what follows it doesn't.
+        server.afterVaultPut = { server.unreachable = true }
+        assertFailsWith<Unreachable> { topics.add("front-door", webhook = true) }
+        server.afterVaultPut = {}
+        server.unreachable = false
+        val topic = session.saved().single()
+        assertEquals(listOf(topic), session.topics())
+        assertTrue(server.hooks.isEmpty())
+        topics.refresh()
+        assertEquals(topic.webhookToken, server.hooks.getValue(topic.topicId))
+    }
+
+    @Test
+    fun `a new webhook topic refused as the app is too old stays in the vault`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        server.hookRefusal = "update_required"
+        server.hookRefusalStatus = HttpStatusCode.fromValue(426)
+        val refused = assertFailsWith<ServerRefusal> { topics.add("front-door", webhook = true) }
+        assertEquals("update_required", refused.code)
+        val topic = session.saved().single()
+        assertEquals(listOf(topic), session.topics())
+
+        server.hookRefusal = null
+        topics.refresh()
+        assertEquals(topic.webhookToken, server.hooks.getValue(topic.topicId))
+    }
+
+    @Test
+    fun `a new webhook topic whose session ended stays in the vault and locks`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        // A copy: locking wipes the session's own.
+        val key = checkNotNull(session.account).vaultDataKey.copyOf()
+        server.afterVaultPut = { server.revokeAll() }
+        val refused = assertFailsWith<ServerRefusal> { topics.add("front-door", webhook = true) }
+        assertEquals(ErrorCode.INVALID_TOKEN, refused.code)
+        assertEquals(SessionState.Locked(EMAIL, expired = true), session.state.value)
+        val kept = WhspAccountCrypto.decryptVault(key, server.vaultOf(EMAIL).encryptedVault).topics
+        assertEquals(listOf("front-door"), kept.map { it.name })
     }
 
     @Test

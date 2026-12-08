@@ -87,6 +87,17 @@ interface Topics {
 
 private val log = WhspLog.logger(LogTag.SESSION)
 
+/** The statuses that refuse a request as asked: asking again gets the same answer. */
+private val CLIENT_ERRORS = 400..499
+
+/**
+ * The 4xx refusals that aren't about a topic: a session the server no longer accepts, a vault another device moved on, and an app
+ * too old for the server (`update_required`, written out until this branch has `ErrorCode.UPDATE_REQUIRED`).
+ */
+private val NOT_ABOUT_THE_TOPIC = setOf(ErrorCode.INVALID_TOKEN, ErrorCode.VAULT_CONFLICT, UPDATE_REQUIRED)
+
+private const val UPDATE_REQUIRED = "update_required"
+
 /** [Topics] for the account open in [session], over [api]; tests are sent through [relay]. */
 class AccountTopics(
     private val session: AccountSession,
@@ -109,7 +120,9 @@ class AccountTopics(
      * A sealed topic's id is registered to the account before the topic goes into the vault, as the CLI and the web do, so every
      * topic in the vault is one the relay carries; if the vault isn't saved, the registration goes again. A webhook topic is the
      * other way round: its token, made here, is saved in the vault before the server hears of it, so the URL is never the server's
-     * alone; if the server won't take it, it comes out of the vault again.
+     * alone. Only a refusal of the topic itself ([refusesTopic]: a cap reached, a token taken) takes it out of the vault again;
+     * anything else (no connection, a server error, a session ended, an app too old) leaves it there for the next [refresh] to
+     * give the server, as every client does.
      */
     override suspend fun add(name: String, webhook: Boolean): VaultTopic {
         val trimmed = name.trim()
@@ -127,14 +140,12 @@ class AccountTopics(
             saveNew(topic)
             try {
                 syncWebhook(topic.topicId)
-            } catch (
-                // Whatever kept the server from taking it (a cap reached, no connection), no URL was given out yet, so the topic comes
-                // out of the vault rather than stay there without the server carrying it.
-                @Suppress("TooGenericExceptionCaught") e: Exception,
-            ) {
-                if (e is CancellationException) throw e
-                removeQuietly(topic.topicId)
-                unregisterQuietly(token(), topic.topicId)
+            } catch (e: ServerRefusal) {
+                // No URL was given out yet, so a topic the server won't carry comes out of the vault rather than stay there.
+                if (refusesTopic(e)) {
+                    removeQuietly(topic.topicId)
+                    unregisterQuietly(token(), topic.topicId)
+                }
                 throw e
             }
             return topic
@@ -295,6 +306,9 @@ class AccountTopics(
     private fun checkName(topics: List<VaultTopic>, name: String, exceptId: String?) {
         TopicNames.problem(topics, name, exceptId)?.let { throw TopicNameRefused(it) }
     }
+
+    /** Whether [e] refuses the topic itself, so asking again gets the same answer: a 4xx not about the session or the app. */
+    private fun refusesTopic(e: ServerRefusal): Boolean = e.status in CLIENT_ERRORS && e.code !in NOT_ABOUT_THE_TOPIC
 
     /** Takes a new topic the server wouldn't carry out of the vault again; what brought this about is what gets reported. */
     private suspend fun removeQuietly(topicId: String) {

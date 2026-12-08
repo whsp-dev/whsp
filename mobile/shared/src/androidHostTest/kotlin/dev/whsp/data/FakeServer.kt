@@ -145,6 +145,9 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
     /** Refuses the next webhook tokens sent with `409` and this code while set (`webhook_token_taken`, say). */
     var hookRefusal: String? = null
 
+    /** The status [hookRefusal] is sent with. */
+    var hookRefusalStatus = HttpStatusCode.Conflict
+
     /** What was posted to webhook URLs, by topic id, as the JSON body arrived. */
     val hooked = mutableListOf<Pair<String, String>>()
 
@@ -290,7 +293,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
     private fun MockRequestHandleScope.checkHook(email: String, id: String, hook: String, revision: Long): HttpResponseData? {
         hookSent += id to hook
         beforeHookSent(email)
-        hookRefusal?.let { return refuse(HttpStatusCode.Conflict, it) }
+        hookRefusal?.let { return refuse(hookRefusalStatus, it) }
         return when {
             !WhspCrypto.isValidWebhookToken(hook) -> refuse(HttpStatusCode.BadRequest, ErrorCode.BAD_WEBHOOK_TOKEN)
             hooks.any { (other, its) -> other != id && its == hook } -> refuse(HttpStatusCode.Conflict, ErrorCode.WEBHOOK_TOKEN_TAKEN)
