@@ -490,6 +490,20 @@ describe('webhook topics', () => {
 		expect(await session.publish(topic?.topic_id ?? '', { body: 'opened' }, 3_600)).toMatchObject({ priority: 3 });
 	});
 
+	test('a webhook topic refused for an outdated client keeps its url and the next load registers it', async () => {
+		const { server, session } = await signedUp();
+		server.outdatedTokenSets = 1;
+		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({
+			status: 426,
+			code: 'update_required'
+		});
+		const topic = session.vault?.topics[0];
+		expect(topic?.webhook_token).toBeTruthy();
+		expect(server.calls.some((call) => call.startsWith('DELETE '))).toBe(false);
+		await session.checkWebhookTokens();
+		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
+	});
+
 	test('a webhook topic the server refuses leaves the vault and the server again', async () => {
 		const { server, session } = await signedUp();
 		server.topicLimit = 0;
