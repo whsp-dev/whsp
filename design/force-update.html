@@ -135,11 +135,26 @@ goes in all 14 locales.</p>
 whsp: this whsp (1.2.1) is too old for https://whsp.dev, which needs 1.3.0 or later: update it with 'brew upgrade whsp'
 <span class="p">$</span> whsp sub
 whsp: this whsp (1.2.1) is too old for https://whsp.dev, which needs 1.3.0 or later: update it with 'sudo apt update &amp;&amp; sudo apt install --only-upgrade whsp-cli'
-<span class="p">$</span> whsp pub --pub whsp_pub_… "backup finished"   <span class="m"># a key alone is never stopped</span>
-sent
+<span class="p">$</span> whsp pub --pub whsp_pub_… "backup finished"   <span class="m"># key routes are checked too</span>
+whsp: this whsp (1.3.0) is too old for https://whsp.dev, which needs 1.4.0 or later: update it with 'brew upgrade whsp'
 <span class="p">$</span> whsp topics   <span class="m"># 1.2.0, from before this release: the server's message and the code</span>
 whsp: This version of whsp is too old for this server. Update to 1.3.0 or later: https://whsp.dev/update (update_required)</div>
     <figcaption>Homebrew, apt, a key in a cron job, and a CLI that predates the code</figcaption>
+  </figure>
+</div>
+
+<h2 class="section">The bridge: keeps running, says it once an hour, passes the refusal on</h2>
+<div class="row">
+  <figure>
+<div class="term"><span class="p">$</span> docker logs whsp-bridge
+whsp bridge: listening on http://0.0.0.0:8090, sealing for https://whsp.dev
+update required: this bridge (1.3.0) is too old for https://whsp.dev, which needs 1.4.0 or later: pull the new image and recreate the container
+refused 426 update_required
+refused 426 update_required
+<span class="m"># and to the app that posted (Uptime Kuma, Grafana):</span>
+HTTP/1.1 426
+{"error": "update_required", "message": "This whsp bridge is too old for this server. Update to 1.4.0 or later: https://whsp.dev/update", "platform": "bridge", "min_version": "1.4.0"}</div>
+    <figcaption>Never one log line per message for the reason; one per refusal, as today</figcaption>
   </figure>
 </div>
 

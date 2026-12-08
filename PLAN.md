@@ -102,27 +102,29 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
 
 ### Forced updates: a minimum version per platform
 
-Proposed 2026-12-08, for the owner's review before any of it is built; design in `design/force-update.md` and
-`design/force-update.html`. Each client sends `Whsp-Client: <platform>/<version>`; a server with a minimum for that
-platform (`WHSP_MIN_ANDROID_VERSION`, `WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION`, unset by default) refuses what needs a
-session with `426 update_required`, and the client shows Update whsp instead of half-working. F1–F5 ship in the same
+Decided 2026-12-08; design in `design/force-update.md` and `design/force-update.html`. Each client sends
+`Whsp-Client: <platform>/<version>`; a server with a minimum for that platform (`WHSP_MIN_ANDROID_VERSION`,
+`WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION`, `WHSP_MIN_BRIDGE_VERSION`, unset by default) refuses it with
+`426 update_required` on every `/v1` route but the config and the webhook, key routes included, and the client shows
+Update whsp instead of half-working. F1–F5 ship in the same
 release as webhook topics, which sets no minimum; F6 follows once that release is fully live everywhere.
 
-- [ ] **F1** Docs and server. `docs/PROTOCOL.md`: §3 the header, which routes are checked (Bearer routes, the account socket,
-  `/v1/auth/*`, sign-up, recovery, pairing) and which never are (health, `.well-known`, `/v1/config`, the hook and the key
-  routes), `/v1/config`'s `min_versions`, the socket's `1008 update_required`; §4's newer vault, refused with a request to
+- [ ] **F1** Docs and server. `docs/PROTOCOL.md`: §3 the header, which routes are checked (every `/v1` route and both
+  sockets, key routes included) and which never are (health, `.well-known`, `/v1/config`, the hook); a request without the
+  header refused only on session routes, once the Android, iOS and CLI minimums are all set; `/v1/config`'s `min_versions`, the socket's `1008 update_required`; §4's newer vault, refused with a request to
   update instead of read only; Errors, `426 update_required` with
   `platform` and `min_version`; §6 the three settings. Server: the settings in `ServerConfig.fromEnvironment` (a bad version
-  stops startup), one check before routing, header-less session requests refused only once all three are set, the header in
-  CORS's allowed headers, logs naming platform and version. Tests in `testApplication`; `deploy/whsp.env.example`.
+  stops startup), one check before routing, the header in CORS's allowed headers, logs naming platform and version. Tests in `testApplication`; `deploy/whsp.env.example`.
 - [ ] **F2** `client` and the CLI. The header from `configureWhsp`, with the platform and version passed in by each caller
   (macOS's CLI and the iPhone app share the Apple engine); `update_required` as its own exception carrying `min_version`;
   `min_versions` in the config model. The CLI's one line with the upgrade command found from how it was installed
   (Homebrew prefix, pacman's and dpkg's databases, `/etc/os-release`), and a newer vault saying the same. Tests with
-  `withRelay`. A CLI release follows with the webhook release.
+  `withRelay`. `whsp bridge` sends `bridge/<version>`, checks `/v1/config` at start, keeps running when outdated (a log line
+  at start and hourly naming the image to pull) and passes `426 update_required` to its callers; docs/BRIDGE.md's Answers
+  and Running it. A CLI release follows with the webhook release.
 - [ ] **F3** Mobile (Android and iOS). The Update whsp screen at the root (shipped components only), opened by `/v1/config`
   at launch and on resume, by any `update_required`, and by a newer vault; Google Play, the App Store, or
-  `whsp.dev/update` for an APK not installed by Play. The push path's one replaced "Update whsp to read new messages."
+  `whsp.dev/update` for an APK not installed by Play. No Play in-app update library: the GitHub APK must work without Play. The push path's one replaced "Update whsp to read new messages."
   notification (Android and the iOS extension). The read-only mode goes: a newer vault opens the Update screen, and its
   strings and `editable` state are removed. Strings in all 14 locales, Roborazzi screenshots recorded after the change.
 - [ ] **F4** Web. The header (`web/<version>`); SvelteKit's version check with the inbox's Reload `Notice`; a reload on a
@@ -130,9 +132,9 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
   update) in all 14 locales, with its a11y entry. `npm run check`; e2e for the notice and the page.
 - [ ] **F5** The release checklists, each a step done by hand: AGENTS.md's Releasing the CLI (step 7, after the checks),
   docs/MOBILE.md Phase R and docs/IOS.md's App Store review (24 h after 100 % or released, the OS floor unchanged, only
-  when the release needs it). `README.md`'s running section names the settings.
-- [ ] **F6** Once the webhook release is fully live on Play, the App Store, Homebrew, AUR and pkg.whsp.dev: set all three
-  minimums to it on whsp.dev, then retire what was kept for older clients: H5's note about older apps showing webhook
+  when the release needs it), and docs/BRIDGE.md's In Docker for the bridge (once its image is pushed under the version's tag). `README.md`'s running section names the settings.
+- [ ] **F6** Once the webhook release is fully live on Play, the App Store, Homebrew, AUR and pkg.whsp.dev: set the Android,
+  iOS and CLI minimums to it on whsp.dev (the bridge's once its first image is published), then retire what was kept for older clients: H5's note about older apps showing webhook
   topics as sealed, and anything else for clients before it.
 
 ### Bridge: posting to a sealed topic from services that can't seal

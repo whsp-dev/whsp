@@ -1,7 +1,8 @@
 # Forced updates: a minimum version per platform
 
-Mockups: `force-update.html` (same folder). Proposed 2026-12-08 for the owner's review (PLAN.md, Forced updates). It ships
-in the same release as webhook topics. Nothing in it is built yet.
+Mockups: `force-update.html` (same folder). Decided 2026-12-08 (PLAN.md, Forced updates): the owner took every
+recommendation below, with the key routes and the bridge checked and versioned like the CLI. It ships in the same release
+as webhook topics.
 
 ## Why
 
@@ -14,21 +15,23 @@ It's a convenience, not a security boundary: a client can claim any version. Not
 
 ## Behaviour
 
-- **Each platform has its own minimum:** Android, iOS and the CLI. Android and iOS ship at different times (Play's review
-  and rollout, App Store review), so each minimum goes up on its own, by hand, once that platform's version is fully live
-  (Release steps, below). The web has no minimum: the server serves the current web.
+- **Each platform has its own minimum:** Android, iOS, the CLI and the bridge. Android and iOS ship at different times
+  (Play's review and rollout, App Store review), and the bridge's image is pushed on its own (B1), so each minimum goes up on
+  its own, by hand, once that platform's version is fully live (Release steps, below). The web has no minimum: the server
+  serves the current web.
 - **A client too old for the server stops and says what to do.** The apps show one full-screen Update whsp screen with
-  the store's button; the CLI prints one line naming the upgrade command for how it was installed. Nothing half-works
+  the store's button; the CLI prints one line naming the upgrade command for how it was installed; the bridge passes the refusal to the app that called it and logs how to update its image. Nothing half-works
   behind it: an outdated app shows no inbox, no topics and no keys until it's updated.
 - **Nothing is lost.** Updating keeps the account, the topics and the keys on the device. Messages sent meanwhile wait on
   the server for their lifetime, as they do for a phone that's off, and arrive after the update.
 - **Notifications keep coming, as one prompt.** The server keeps pushing to an outdated phone (it doesn't know a device's
   version, and the push is what brings the person back). The app can't fetch the message, so it shows one notification,
   replaced rather than stacked: "Update whsp to read new messages." Tapping it opens the Update screen.
-- **Machines holding only a key are never stopped.** Publishing, reading and following a topic by its keys (`whsp pub
-  --pub` in a cron job, the bridge, `curl` to a webhook URL) don't depend on the account's formats, and the envelope's own
-  `version` already refuses what a server can't take (`bad_version`). An old `whsp pub --pub` in a script keeps working.
-  Only what needs a session is checked.
+- **Key routes are checked too.** Publishing, reading and following a topic by its keys (`whsp pub --pub`, `whsp sub
+  --sec`, the bridge) are checked like everything else, so a payload or envelope change can retire old senders as well.
+  What can't send the header isn't: a webhook URL's callers, and the seal-it-yourself scripts of B3 (Wire, below). A CLI
+  or bridge minimum therefore stops unattended senders (a cron job's `whsp pub`), which is one more reason a minimum goes
+  up only when a release needs it.
 - **A self-hosted server sets no minimum** unless its owner wants one: unset, nothing is ever refused for its version.
 - **A newer vault means "update", not "read only".** A client that opens a vault whose `version` it doesn't know shows the
   same Update screen (the CLI the same line) instead of today's read-only mode, and the web reloads itself. That retires the
@@ -39,29 +42,34 @@ It's a convenience, not a security boundary: a client can claim any version. Not
 PROTOCOL.md becomes the source of truth once F1 lands; until then this section is.
 
 - **The header:** every first-party client sends `Whsp-Client: <platform>/<version>` on every request and on the
-  WebSocket handshakes: `android/1.3.0`, `ios/1.3.0`, `cli/1.3.0`, `web/1.3.0`. The version is `whsp.version`
+  WebSocket handshakes: `android/1.3.0`, `ios/1.3.0`, `cli/1.3.0`, `bridge/1.3.0`, `web/1.3.0`. The version is `whsp.version`
   (`major.minor.patch`, docs/MOBILE.md R-A3), the one About and `whsp --version` show. The iOS notification extension sends
-  `ios/` with the app's version. No `X-` prefix (RFC 6648); not `User-Agent`, which browsers won't let a page set and which
+  `ios/` with the app's version. `whsp bridge` is the CLI's binary but its own platform: it ships as an image, on its own
+  schedule, and runs unattended, so raising the CLI's minimum mustn't stop a bridge whose new image isn't out yet. A later
+  first-party sender (B2's Worker) gets a platform of its own the same way. No `X-` prefix (RFC 6648); not `User-Agent`, which browsers won't let a page set and which
   engines fill with their own words. `WHSP_CORS_ORIGINS` adds it to the allowed headers. A header the server can't read is
   treated as absent, never refused.
-- **What's checked:** the routes that need a session (Bearer), the account socket (`WS /v1/account/ws`), and the routes
-  that make one: `/v1/auth/*`, sign-up, recovery and pairing, so an outdated app is told before anyone types a password.
+- **What's checked, for a request with the header:** every `/v1` route and both sockets, including the key routes
+  (`POST /v1/topics/{topicId}`, `GET .../messages`, `WS /v1/topics/{topicId}/ws`) and the routes that make a session
+  (`/v1/auth/*`, sign-up, recovery, pairing), so an outdated app is told before anyone types a password.
 - **Never checked:** `GET /health`, `/.well-known/*`, `GET /v1/config` (an outdated client must still read why),
-  `POST /v1/hook/{token}`, the key routes (`POST /v1/topics/{topicId}`, `GET .../messages`, `WS /v1/topics/{topicId}/ws`)
-  and the web's files.
+  `POST /v1/hook/{token}` (its callers are other people's apps) and the web's files.
 - **The refusal:** `426 update_required`, `{"error": "update_required", "message": "...", "platform": "android",
   "min_version": "1.3.0"}`. `message` names the version and `https://whsp.dev/update` (below), because it's what clients
   from before this release print. The account socket is accepted and closed at once with `1008` and `update_required` as
   the reason, as a refused topic is today. RFC 9110 asks a 426 to carry `Upgrade`; there's no protocol to switch to, so
   the server sends none and clients go by `error`. 426 rather than 403 so an access log or Cloudflare's analytics, which
   see only the status, count the outdated clients.
-- **A client from before this release** (no `Whsp-Client` header) on a checked route is refused once all three minimums are
-  set, with the lowest of them as `min_version` and no `platform`. Not before: the server can't tell an old Android app from
-  an old iPhone app or CLI without guessing from engine user agents, and a wrong guess cuts off the platform whose update
-  is still in review. All three get raised together after the webhook release anyway (F6).
-- **`GET /v1/config`** gains `"min_versions": {"android": "1.3.0" | null, "ios": ... , "cli": ...}`, so an app checks at
+- **No header** is a client from before this release, or someone's own code sealing with a key. On the routes that need
+  a session (Bearer, the account socket) it's refused once the Android, iOS and CLI minimums are all set, with the lowest
+  of them as `min_version` and no `platform`: only whsp's own clients ever hold a session, and the server can't tell an old
+  Android app from an old iPhone app or CLI without guessing from engine user agents, where a wrong guess cuts off the
+  platform whose update is still in review. On the key routes it's never refused: an old `whsp pub --pub` there can't be
+  told from a script, and stopping the scripts would break B3's examples. All get raised together after the webhook
+  release anyway (F6). No bridge image was ever published, so there's no header-less bridge to stop.
+- **`GET /v1/config`** gains `"min_versions": {"android": "1.3.0" | null, "ios": ..., "cli": ..., "bridge": ...}`, so an app checks at
   launch, before signing in, and never needs a refusal to find out.
-- **Settings:** `WHSP_MIN_ANDROID_VERSION`, `WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION`, each `major.minor.patch`, read once
+- **Settings:** `WHSP_MIN_ANDROID_VERSION`, `WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION`, `WHSP_MIN_BRIDGE_VERSION`, each `major.minor.patch`, read once
   in `ServerConfig.fromEnvironment`. Unset (the default): no minimum. One that isn't a version stops the server at startup.
   Raising one is an edit of whsp.dev's environment file and a restart (`deploy/whsp.env.example` lists them).
 - **Comparison** is numeric, part by part (`1.10.0` > `1.9.3`). No pre-release suffixes: whsp doesn't ship any.
@@ -92,9 +100,9 @@ and on a vault newer than the app knows.
 - Opened for a newer vault, with no minimum from the server, the sentence says "Your topics were saved by a newer whsp.
   Update to read and change them." and there's no meta line.
 
-**Android: the screen, not Play's in-app update flow.** Play Core's immediate update is one tap shorter but adds Google's
-library, does nothing for the APK installs, and draws a screen unlike the iPhone's. The listing's own Update button is one
-tap away.
+**Android: the screen, never Play's in-app update API.** Play Core's immediate update is one tap shorter, but the APK on
+GitHub releases must keep working without Play, so the app takes no Play update library. The listing's own Update button is
+one tap away, and the screen is the iPhone's too.
 
 **Push.** Android's FCM wake-up and the iOS notification extension both fetch the message with the session; refused with
 `update_required`, they post the one "Update whsp to read new messages." notification (one id, replaced each time) in
@@ -121,6 +129,20 @@ The command comes from how it was installed, found from the files, with no subpr
 `whsp --version` and everything offline keep working. A newer vault prints the same line with "this vault was saved by a
 newer whsp" in place of the minimum.
 
+### Bridge
+
+`whsp bridge` sends `bridge/<version>` and checks `/v1/config` when it starts. Below the minimum it keeps running, so a
+container doesn't restart in a loop, and:
+
+- logs one line at start and once an hour while it lasts, never per message: `update required: this bridge (1.3.0) is too
+  old for https://whsp.dev, which needs 1.4.0 or later: pull the new image and recreate the container`;
+- answers each app that posts to it with the relay's `426 update_required`, passed on with its status and code like any
+  other refusal (docs/BRIDGE.md, Answers), so Uptime Kuma or Grafana shows the reason in its own log;
+- logs `refused 426 update_required` per message, as it logs every refusal.
+
+docs/BRIDGE.md's Answers table gains the line, and its Running it says how to update the image once B1 settles the
+registry.
+
 ### Web
 
 No minimum: whsp-server serves the current web, so a fresh load is always current. A tab left open across a deploy is the
@@ -141,13 +163,15 @@ refusal's `message` gives, so clients from before this release, which print or s
 
 ## Clients already shipped (1.2.x and older)
 
-They send no header and don't know the code, so they're refused only once all three minimums are set, and then:
+They send no header and don't know the code, so they're refused only on session routes, once the Android, iOS and CLI
+minimums are all set, and then:
 
 - **The apps** show their generic refusal, "The server refused this: update_required." (`error_refused`, which names the
   code): plain enough to act on. Their push wake-ups fail to fetch, so iPhones show the extension's fallback text and
   Android shows nothing new.
 - **The CLI** prints the server's `message` and the code: "This version of whsp is too old for this server. Update to 1.3.0
-  or later: https://whsp.dev/update (update_required)". `whsp pub --pub` in scripts is never stopped.
+  or later: https://whsp.dev/update (update_required)". Its `whsp pub --pub` sends no header either, so it is never
+  stopped: only CLIs from this release on are checked on the key routes.
 - **An old web tab** shows the same refusal as the apps; a reload fixes it.
 
 That's why the code's name is a sentence in itself and why `message` carries the URL: it's all these clients can show.
@@ -160,7 +184,10 @@ That's why the code's name is a sentence in itself and why `message` carries the
 - **iOS:** likewise once the App Store shows it (Ready for Distribution and released) for 24 h, with the deployment target
   unchanged: `WHSP_MIN_IOS_VERSION`. docs/IOS.md, App Store review.
 - **CLI:** a step 7 in AGENTS.md's Releasing the CLI, after step 6's checks: once the GitHub release, Homebrew, both AUR
-  packages and pkg.whsp.dev carry it, `WHSP_MIN_CLI_VERSION`.
+  packages and pkg.whsp.dev carry it, `WHSP_MIN_CLI_VERSION`. A CLI minimum also stops cron jobs running `whsp pub`: say so in
+  the release's notes when it goes up.
+- **Bridge:** once the image is pushed for both architectures under the version's tag and `latest` (B1's registry),
+  `WHSP_MIN_BRIDGE_VERSION`. A step in docs/BRIDGE.md's In Docker, where pushing the image is described.
 - **Only when the release needs it:** a minimum goes up when older clients would get something wrong (a format, a kind, a
   route they misuse), said in that release's PLAN.md item, not on every release.
 
@@ -168,7 +195,8 @@ That's why the code's name is a sentence in itself and why `message` carries the
 
 - **The release that ships webhook topics (1.3.0) sets no minimum.** It's the first version that sends the header and
   knows `update_required`, so no client could be told usefully before it's out.
-- **After it's fully live on all three (F6),** all three minimums go to 1.3.0 on whsp.dev. Then every client knows webhook
+- **After it's fully live on Android, iOS and the CLI (F6),** those three minimums go to 1.3.0 on whsp.dev, and the bridge's
+  once its first image is published (no older image exists, so it has nothing to retire). Then every client knows webhook
   topics, the old ones are told to update, and the workarounds go (Retiring).
 - **Afterwards, webhook-like changes ship in two steps:** a release that understands the new thing, then, once its minimum is
   set everywhere, the feature turned on. A server setting can wait for that: a new kind of topic is offered only when
@@ -184,26 +212,19 @@ That's why the code's name is a sentence in itself and why `message` carries the
 - **Once every minimum is 1.3.0 (F6):** H5's note that an older app shows a webhook topic as sealed, and anything else kept
   for clients older than 1.3.0 (F6 greps for them).
 
-## Open questions, one recommendation each
+## Decisions (2026-12-08)
 
-1. **Status code.** 426 or 403? *Recommendation: 426*, for the logs and analytics that see only the status; clients go by
-   the code either way.
-2. **Header-less clients from before this release.** Guess their platform from engine user agents (OkHttp, CFNetwork) or
-   refuse them only once all three minimums are set? *Recommendation: all three set*, with no sniffing. It costs only
-   waiting for the slowest store, which F6 does anyway.
-3. **Do the key routes (`whsp pub --pub`, the bridge, topic sockets) get checked?** *Recommendation: no.* They don't touch the
-   account's formats, the envelope version guards the rest, and stopping a cron job's alerts for a version is the worst
-   way to learn about an update.
-4. **Android: Play's in-app immediate update, or our screen?** *Recommendation: our screen* with the listing's link: one
-   design on both phones, no Google library, and it works for the APK installs.
-5. **Do outdated phones still show pushes?** *Recommendation: one replaced "Update whsp to read new messages."
-   notification*, not the messages (it can't fetch them) and not silence (the push is what brings people back).
-6. **The web's old tabs.** *Recommendation: no minimum;* the SvelteKit version check with a Reload notice, and a reload on a
-   newer vault or a refusal.
-7. **When a minimum goes up.** *Recommendation: only when a release needs it,* 24 h after it's fully live in its store,
-   with the OS floor unchanged, by hand.
-8. **A soft "an update is available" nudge before forcing?** *Recommendation: none;* the stores already nudge, and a second
-   level of urgency is one more thing to keep consistent.
-9. **The other way round, a new app on an old self-hosted server** (`/v1/config`'s `version`, absent fields).
-   *Recommendation: out of scope here;* clients keep treating absent fields as "the server doesn't do this", as
-   `allow_webhooks` does.
+1. **Status code:** `426`, for the logs and analytics that see only the status; clients go by the code either way.
+2. **Clients without the header:** no user-agent guessing. On session routes they're refused once the Android, iOS and CLI
+   minimums are all set; on key routes never, since they can't be told from people's own scripts.
+3. **Key routes and the bridge:** checked, for every client that sends the header. The bridge is its own platform with its
+   own minimum, released with its image. Webhook URLs and header-less scripts aren't checked.
+4. **Android:** our own Update screen with the store link, never Play's in-app update API, so the APK from GitHub keeps
+   working without Play.
+5. **Pushes on an outdated phone:** one replaced "Update whsp to read new messages." notification.
+6. **Old web tabs:** no minimum; SvelteKit's version check with a Reload notice, and a reload on a newer vault or a refusal.
+7. **When a minimum goes up:** only when a release needs it, by hand, 24 h after it's fully live in its store (for the
+   bridge, its image pushed), with the OS floor unchanged.
+8. **A soft "update available" nudge:** none; the stores already nudge.
+9. **A new app on an old self-hosted server:** out of scope; clients keep treating absent fields as "the server doesn't do
+   this", as `allow_webhooks` does.
