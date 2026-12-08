@@ -53,8 +53,54 @@ describe('api client', () => {
 			max_topic_count: 100,
 			max_device_count: null,
 			max_daily_message_count: null,
-			max_ttl_seconds: 604_800
+			max_ttl_seconds: 604_800,
+			allow_webhooks: false
 		});
+	});
+
+	test('a server says whether it takes webhooks', async () => {
+		const client = new ApiClient(answering(200, { version: 1, allow_signup: true, allow_webhooks: true }));
+		expect((await client.config()).allow_webhooks).toBe(true);
+	});
+
+	test('a webhook topic is registered with its kind and public key and gets its token', async () => {
+		const seen: { url: string; init: RequestInit | undefined }[] = [];
+		const client = new ApiClient((url, init) => {
+			seen.push({ url, init });
+			return answering(201, { webhook_token: 'whsp_hook_a' })(url, init);
+		});
+		expect(await client.registerWebhookTopic('tok', 'topic-1', 'whsp_pub_x')).toBe('whsp_hook_a');
+		expect(seen[0]?.url).toBe('/v1/account/topics/topic-1');
+		expect(seen[0]?.init?.method).toBe('PUT');
+		expect(seen[0]?.init?.body).toBe('{"kind":"webhook","public_key":"whsp_pub_x"}');
+	});
+
+	test('a webhook topic the account already held gets no token', async () => {
+		const client = new ApiClient(() => Promise.resolve(new Response(null, { status: 204 })));
+		expect(await client.registerWebhookTopic('tok', 'topic-1', 'whsp_pub_x')).toBeNull();
+	});
+
+	test('a new webhook token comes from its own route', async () => {
+		const urls: string[] = [];
+		const client = new ApiClient((url, init) => {
+			urls.push(`${init?.method ?? ''} ${url}`);
+			return answering(200, { webhook_token: 'whsp_hook_b' })(url, init);
+		});
+		expect(await client.rotateWebhookToken('tok', 'topic-1')).toBe('whsp_hook_b');
+		expect(urls).toEqual(['POST /v1/account/topics/topic-1/webhook-token']);
+	});
+
+	test('a webhook message is posted to the topic url without a session', async () => {
+		const sent = { id: 'm1', topic_id: 't', version: 1, ciphertext: 'c', created_at_ms: 5, priority: 4 };
+		const seen: RequestInit[] = [];
+		const client = new ApiClient((url, init) => {
+			expect(url).toBe('/v1/hook/whsp_hook_a');
+			if (init !== undefined) seen.push(init);
+			return answering(202, sent)(url, init);
+		});
+		expect(await client.publishWebhook('whsp_hook_a', { title: 'Door', priority: 4 })).toEqual(sent);
+		expect(seen[0]?.headers).not.toHaveProperty('authorization');
+		expect(seen[0]?.body).toBe('{"title":"Door","priority":4}');
 	});
 
 	test('the config carries the caps a server sets', async () => {

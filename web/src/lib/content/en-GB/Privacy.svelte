@@ -23,8 +23,9 @@
 <h2>The short version</h2>
 <ul>
 	<li>
-		<strong>Messages are encrypted on the machine that sends them</strong> and opened only on your devices. The relay stores
-		ciphertext it can’t read, and deletes it when it expires (24 hours at most).
+		<strong>Messages are encrypted on the machine that sends them</strong> and opened only on your devices, unless you make
+		a webhook topic: its messages reach us as they are sent, and we seal them as they arrive (see Webhook topics). Either
+		way the relay stores ciphertext it can’t read, and deletes it when it expires (24 hours at most).
 	</li>
 	<li>
 		<strong>Your password never leaves your device.</strong> Topic names and keys live in an encrypted vault that only you
@@ -42,10 +43,50 @@
 
 <h2>What we can’t see</h2>
 <p>
-	By design, and not only by promise: the relay never receives what your messages say, your topic names or icons, your
-	topics’ secret keys, your password, or the keys that unlock your vault and recovery key. Nobody can make us hand over
-	what we don’t have, and nobody who breaks into the server finds it there.
+	By design, and not only by promise: the relay never receives what your sealed topics’ messages say, your topic names
+	or icons, your topics’ secret keys, your password, or the keys that unlock your vault and recovery key. Nobody can
+	make us hand over what we don’t have, and nobody who breaks into the server finds it there.
 </p>
+
+<h2>Webhook topics</h2>
+<p>When you make a topic, you choose how it receives messages. For a <strong>webhook</strong> topic:</p>
+<ul>
+	<li>
+		Each message (its <strong>title, text, tags, links and priority</strong>) reaches us over HTTPS, as with any web
+		service.
+	</li>
+	<li>
+		We seal it with the topic’s public key <strong>as soon as it arrives</strong> and store only the sealed copy. The original
+		isn’t saved, logged, analysed or shared.
+	</li>
+	<li>
+		We keep the topic’s <strong>public key</strong> (to seal with) and a <strong>fingerprint of its URL</strong> (to recognise
+		it). Neither can open a message.
+	</li>
+	<li>
+		Because we do the sealing, these messages aren’t end-to-end encrypted the way a sealed topic’s are. Once stored,
+		they’re as unreadable to us as any other.
+	</li>
+</ul>
+<p>Sealed topics stay end-to-end encrypted (What we can’t see, above).</p>
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div class="table-scroll" role="region" aria-label="Sealed and webhook topics compared" tabindex="0">
+	<table>
+		<thead>
+			<tr><td></td><th scope="col">Sealed</th><th scope="col">Webhook</th></tr>
+		</thead>
+		<tbody>
+			<tr><th scope="row">Who seals it</th><td>The sender</td><td>whsp.dev, on arrival</td></tr>
+			<tr><th scope="row">End-to-end</th><td>Yes</td><td>No</td></tr>
+			<tr><th scope="row">Stored as</th><td>Sealed</td><td>Sealed</td></tr>
+			<tr>
+				<th scope="row">Sender needs</th>
+				<td><code>whsp pub</code>, the bridge or a publish key</td>
+				<td>The URL</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
 
 <h2>What the relay stores</h2>
 <!-- A table wider than a phone scrolls sideways, so the keyboard has to reach it. -->
@@ -102,7 +143,8 @@
 				<td>Topics</td>
 				<td>
 					Each topic’s ID (a hash of its public key, not its name), which account holds it and when it was added, to
-					route messages and to apply the limit of 5 topics per account.
+					route messages and to apply the limit of 5 topics per account. For a webhook topic, also its public key, to
+					seal its messages with, and a fingerprint of its URL, to recognise it.
 				</td>
 				<td>Until you remove the topic</td>
 			</tr>
@@ -154,6 +196,9 @@
 	<li>
 		<strong>When your devices connect</strong> and which of your topics they follow, while they are connected.
 	</li>
+	<li>
+		<strong>A webhook topic’s messages</strong>, in memory, for the moment it takes to seal them (see Webhook topics).
+	</li>
 </ul>
 
 <h3>Logs</h3>
@@ -196,8 +241,9 @@
 	whsp.dev runs on hardware we operate ourselves, in {legal.country}, and reaches the internet through Cloudflare, which
 	handles DNS and HTTPS for it. That means Cloudflare processes your IP address and every request to whsp.dev. It can
 	see the parts of a request that aren’t end-to-end encrypted: your email address and the sign-in key your device
-	derives when you sign up or sign in (not your password, and it can’t open your vault), and the metadata above. Message
-	contents, your vault and your topic keys stay encrypted end to end, so Cloudflare can’t read them either.
+	derives when you sign up or sign in (not your password, and it can’t open your vault), the messages sent to a webhook
+	topic, and the metadata above. A sealed topic’s messages, your vault and your topic keys stay encrypted end to end, so
+	Cloudflare can’t read them either.
 </p>
 <p>
 	Signing up on whsp.dev also runs Cloudflare Turnstile, a check that you are a person. It processes signals from your
@@ -293,10 +339,10 @@
 
 <h2>Security</h2>
 <p>
-	End-to-end encryption is the main protection: what matters most never reaches us. Beyond that we use HTTPS, store
-	sign-in checks and tokens only as hashes, and encrypt backups. No system is perfectly secure, so we can’t guarantee
-	the safety of data. If a breach affects you, we’ll say so on whsp.dev and in the source repository, since we have no
-	other way to reach you.
+	End-to-end encryption is the main protection: on a sealed topic, what matters most never reaches us, and every message
+	is stored only sealed. Beyond that we use HTTPS, store sign-in checks and tokens only as hashes, and encrypt backups.
+	No system is perfectly secure, so we can’t guarantee the safety of data. If a breach affects you, we’ll say so on
+	whsp.dev and in the source repository, since we have no other way to reach you.
 </p>
 
 <h2>Children</h2>

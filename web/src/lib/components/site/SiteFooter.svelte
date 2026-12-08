@@ -12,7 +12,7 @@
 
 <!-- The footer of the site and the app: what whsp promises, then the legal pages, the source, and the language switcher. -->
 <footer class="mx-auto grid w-full max-w-5xl gap-2 px-4 py-4 text-center text-xs text-fg-muted">
-	<p>{m.site_footer_promise()}</p>
+	<p>{m.site_footer_promise_sealed()}</p>
 	<div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
 		<nav
 			aria-label={app ? m.app_footer_nav_label() : m.site_footer_nav_label()}

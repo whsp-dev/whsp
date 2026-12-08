@@ -8,13 +8,14 @@ export type {
 	NotificationAction,
 	NotificationInput,
 	NotificationPayload,
+	TopicKind,
 	TopicVault,
 	TopicVaultInput,
 	VaultJson,
 	VaultTopic,
 	VaultTopicInput
 } from './models';
-export { isVaultEditable, readVault, vaultVersion } from './models';
+export { isVaultEditable, readVault, topicKind, vaultVersion } from './models';
 export {
 	decodeKeyBase64Url,
 	deriveTopicIdFromPublic,

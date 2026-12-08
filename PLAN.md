@@ -81,14 +81,17 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
 - [ ] **H4** Web: the two-card choice in the add form (one new component, the cards), `TopicCard`'s badge (lock or webhook
   icon) and its "sealed" / "webhook" word with the can't-switch title, the Webhook URL row with New URL, Send tabs for a
   webhook topic (curl, Home Assistant, Browser posting to the URL). Every word in `en-GB.json` and the 13 other locales;
-  `design/LANGUAGE.md`'s inventory; e2e and a11y for the form and the card; a What's new item.
+  `design/LANGUAGE.md`'s inventory; e2e and a11y for the form and the card; a What's new item. Built; left: the What's
+  new item and the e2e run against the server. The Browser tab shipped as the existing "Test from here", posting to the URL.
 - [ ] **H5** Mobile (Android and iOS): the sheet's choice, the topic list's icons and way, the topic page's Webhook URL with
   Send a test and New URL, the message page's line for `via` ("Came by webhook and sealed when it arrived."). Strings in all
   locales, Roborazzi screenshots recorded after the change, a What's new item. An app older than this shows a webhook topic
   as sealed (it ignores the vault's new fields); its publish key is refused, nothing worse.
 - [ ] **H6** Site, legal and listings: the landing line and FAQ, the privacy policy's Webhook topics section and table
   (en-GB; other locales keep W17's English-only note), the terms checked for any end-to-end promise about every message,
-  `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles).
+  `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles). Done on the web: the
+  landing line (the site has no FAQ), the privacy section and table, the terms' §7 and the footer's promise, now for sealed
+  topics. Left: `README.md` and the store forms.
 - [ ] **H7** Later, after H6: integrations, made obvious. Start from what ntfy supports (its integrations list and its
   pre-defined templates, such as GitHub, Grafana and Alertmanager) and support each one fully: a named template on the webhook
   URL (`?template=github`; the name is the only thing the URL carries) that maps the service's own JSON onto the strict shape,

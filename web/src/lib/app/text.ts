@@ -4,3 +4,6 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 export function graphemes(text: string): string[] {
 	return Array.from(segmenter.segment(text), (s) => s.segment);
 }
+
+/** What stands for a concealed value (a webhook URL's token): the same length whatever it hides. */
+export const MASK = '••••••••••••••••••••';

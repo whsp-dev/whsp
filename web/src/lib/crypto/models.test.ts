@@ -6,6 +6,7 @@ import {
 	encodePayload,
 	encodeVault,
 	isVaultEditable,
+	topicKind,
 	vaultVersion
 } from './models';
 
@@ -50,6 +51,23 @@ describe('vault json', () => {
 			'{"version":1,"updated_at_ms":2,"topics":[{"topic_id":"t","name":"n","icon":"terminal","public_key":"p","private_key":"s","created_at_ms":1,"muted":false}]}'
 		);
 		expect(decodeVault('{"updated_at_ms":2}')).toEqual({ version: 1, updated_at_ms: 2, topics: [] });
+	});
+
+	test('a topic keeps its kind and webhook token only when the vault has them', () => {
+		const topic = { topic_id: 't', name: 'n', public_key: 'p', private_key: 's', created_at_ms: 1 };
+		const hook = { ...topic, kind: 'webhook', webhook_token: 'whsp_hook_x' };
+		const json = encodeVault({ updated_at_ms: 2, topics: [hook] });
+		expect(json).toContain('"muted":false,"kind":"webhook","webhook_token":"whsp_hook_x"}');
+		expect(decodeVault(json).topics[0]).toEqual({ ...hook, icon: 'terminal', muted: false });
+		expect(decodeVault(encodeVault({ updated_at_ms: 2, topics: [topic] })).topics[0]).not.toHaveProperty('kind');
+		expect(() => decodeVault(json.replace('"whsp_hook_x"', '1'))).toThrow('Expected a string for webhook_token');
+	});
+
+	test('a topic is sealed unless it says webhook', () => {
+		expect(topicKind({})).toBe('sealed');
+		expect(topicKind({ kind: 'sealed' })).toBe('sealed');
+		expect(topicKind({ kind: 'webhook' })).toBe('webhook');
+		expect(topicKind({ kind: 'carrier-pigeon' })).toBe('sealed');
 	});
 
 	test('a vault without its update time is refused', () => {

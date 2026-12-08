@@ -1,14 +1,29 @@
 <script lang="ts">
+	import Eye from '@lucide/svelte/icons/eye';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import { MASK } from '$lib/app/text';
+	import { Button } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
 	import CopyButton from './CopyButton.svelte';
 
-	// A key or id in a hairline well, with its copy button flush at the end.
+	// A key or id in a hairline well, with its copy button flush at the end. [conceal] hides what follows its first [conceal.from]
+	// characters behind dots (a webhook URL's token) until its eye, flush before the copy button, shows it; [revealed] is bindable,
+	// so what repeats the value elsewhere can follow it. Copy always copies the whole value.
 	let {
 		value,
 		copyLabel,
 		tone = 'plain',
-		testid
-	}: { value: string; copyLabel: string; tone?: 'plain' | 'accent'; testid?: string } = $props();
+		testid,
+		conceal,
+		revealed = $bindable(false)
+	}: {
+		value: string;
+		copyLabel: string;
+		tone?: 'plain' | 'accent';
+		testid?: string;
+		conceal?: { from: number; reveal: string; hide: string };
+		revealed?: boolean;
+	} = $props();
 </script>
 
 <div class="flex min-w-0 items-stretch border border-hairline bg-subtle">
@@ -16,7 +31,27 @@
 		class={cn('min-w-0 flex-1 px-3 py-2 text-xs break-all', tone === 'accent' && 'text-phosphor')}
 		data-testid={testid}
 	>
-		{value}
+		{#if conceal === undefined || revealed}{value}{:else}{value.slice(0, conceal.from)}<span
+				class="text-fg-muted"
+				aria-hidden="true"
+			>
+				{MASK}
+			</span>{/if}
 	</code>
+	{#if conceal !== undefined}
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			class="h-full min-h-8 border-l border-hairline"
+			onclick={() => (revealed = !revealed)}
+			aria-label={revealed ? conceal.hide : conceal.reveal}
+			title={revealed ? conceal.hide : conceal.reveal}
+		>
+			{#if revealed}<EyeOff strokeWidth={1.5} aria-hidden="true" />{:else}<Eye
+					strokeWidth={1.5}
+					aria-hidden="true"
+				/>{/if}
+		</Button>
+	{/if}
 	<CopyButton {value} label={copyLabel} attached />
 </div>

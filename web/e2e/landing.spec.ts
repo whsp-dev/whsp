@@ -71,9 +71,9 @@ test.describe('get started on linux', () => {
 
 	test('opens on the linux tab', async ({ page }) => {
 		await page.goto('/');
-		await expect(page.getByRole('tab', { name: 'Linux' })).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByRole('tab', { name: 'Linux', exact: true })).toHaveAttribute('aria-selected', 'true');
 		await expect(page.getByTestId('detected-platform')).toHaveText('Detected Linux. Not right? Pick another.');
-		await expect(page.getByRole('tabpanel', { name: 'Linux' })).toContainText('sudo apt install whsp-cli');
+		await expect(page.getByRole('tabpanel', { name: 'Linux', exact: true })).toContainText('sudo apt install whsp-cli');
 		await expect(page.getByRole('link', { name: 'Install the CLI' })).toBeVisible();
 	});
 });
@@ -101,6 +101,13 @@ test.describe('get started on a phone', () => {
 	});
 });
 
+test('the hero offers a webhook topic as the way without setup', async ({ page }) => {
+	await open(page);
+	const line = page.getByTestId('hero-webhook');
+	await expect(line).toContainText('Or skip the setup with a webhook topic.');
+	await expect(line).toContainText('Home Assistant');
+});
+
 test.describe('on a 375 px phone', () => {
 	test.use({ viewport: { width: 375, height: 812 } });
 
@@ -109,7 +116,7 @@ test.describe('on a 375 px phone', () => {
 		const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 		expect(await overflow()).toBeLessThanOrEqual(0);
 		for (const name of ['macOS', 'Linux', 'Windows', 'Mobile']) {
-			await page.getByRole('tab', { name }).click();
+			await page.getByRole('tab', { name, exact: true }).click();
 			expect(await overflow(), name).toBeLessThanOrEqual(0);
 		}
 	});
@@ -153,7 +160,7 @@ test.describe('from the keyboard', () => {
 
 	test('the platform tabs move with the arrow keys home and end', async ({ page }) => {
 		await page.goto('/');
-		const linux = page.getByRole('tab', { name: 'Linux' });
+		const linux = page.getByRole('tab', { name: 'Linux', exact: true });
 		await expect(linux).toHaveAttribute('aria-selected', 'true');
 		await tabTo(page, linux);
 
@@ -172,7 +179,7 @@ test.describe('from the keyboard', () => {
 		const mac = page.getByRole('tab', { name: 'macOS' });
 		await expect(mac).toBeFocused();
 		await expect(page.getByRole('tabpanel', { name: 'macOS' })).toBeVisible();
-		await expect(page.getByRole('tabpanel', { name: 'Linux' })).toBeHidden();
+		await expect(page.getByRole('tabpanel', { name: 'Linux', exact: true })).toBeHidden();
 
 		// One Tab stop for the whole list: the next Tab leaves it for the panel.
 		await page.keyboard.press('Tab');

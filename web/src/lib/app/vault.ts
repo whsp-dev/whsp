@@ -2,6 +2,7 @@ import { graphemes } from './text';
 import {
 	isVaultEditable,
 	readVault,
+	topicKind,
 	type TopicKeyPair,
 	type TopicVault,
 	type VaultJson,
@@ -63,8 +64,22 @@ function checkName(vault: TopicVault, name: string, exceptId: string | null): st
 	return name.trim();
 }
 
-/** [vault] with a new topic named [name] on [keys], last in the list. Already there (a retried save): unchanged. */
-export function addTopic(vault: VaultJson, name: string, keys: TopicKeyPair, nowMs: number): VaultJson {
+/** How a new topic receives messages: sealed, or by webhook with the token the server gave when it was registered. */
+export type NewTopicKind = { kind: 'sealed' } | { kind: 'webhook'; token: string };
+
+const SEALED: NewTopicKind = { kind: 'sealed' };
+
+/**
+ * [vault] with a new topic named [name] on [keys], receiving messages the way [how] says, last in the list. Already there (a retried
+ * save): unchanged.
+ */
+export function addTopic(
+	vault: VaultJson,
+	name: string,
+	keys: TopicKeyPair,
+	nowMs: number,
+	how: NewTopicKind = SEALED
+): VaultJson {
 	const known = editable(vault);
 	if (known.topics.some((t) => t.topic_id === keys.topicId)) return vault;
 	const topic: VaultTopic = {
@@ -74,7 +89,9 @@ export function addTopic(vault: VaultJson, name: string, keys: TopicKeyPair, now
 		public_key: keys.publicKey,
 		private_key: keys.privateKey,
 		created_at_ms: nowMs,
-		muted: false
+		muted: false,
+		// A sealed topic is written without `kind`, as core writes it: sealed is the default.
+		...(how.kind === 'webhook' ? { kind: how.kind, webhook_token: how.token } : {})
 	};
 	return { ...vault, topics: [...topicsOf(vault), topic] };
 }
@@ -102,6 +119,19 @@ export function setTopicMuted(vault: VaultJson, topicId: string, muted: boolean)
 	const topic = editable(vault).topics.find((t) => t.topic_id === topicId);
 	if (topic === undefined || topic.muted === muted) return vault;
 	return { ...vault, topics: topicsOf(vault).map((t) => (t.topic_id === topicId ? { ...t, muted } : t)) };
+}
+
+/**
+ * [vault] with webhook topic [topicId]'s URL ending in [token], after the server rotated it. Gone (deleted elsewhere), a sealed topic
+ * or already so: unchanged.
+ */
+export function setWebhookToken(vault: VaultJson, topicId: string, token: string): VaultJson {
+	const topic = editable(vault).topics.find((t) => t.topic_id === topicId);
+	if (topic === undefined || topicKind(topic) !== 'webhook' || topic.webhook_token === token) return vault;
+	return {
+		...vault,
+		topics: topicsOf(vault).map((t) => (t.topic_id === topicId ? { ...t, webhook_token: token } : t))
+	};
 }
 
 /** The topic objects of [vault] as they are; [readVault] has already checked each is one. */

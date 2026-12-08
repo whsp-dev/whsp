@@ -61,6 +61,7 @@ interface Vectors {
 	newer_vault_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
 	unknown_payload_vector: { payload_json: Record<string, unknown>; payload: NotificationPayload; ciphertext: string };
 	device_name_vector: { device_id: string; name: string; sealed_name: string };
+	webhook_payload_vector: { payload: NotificationPayload; ciphertext: string };
 }
 
 const vectors = JSON.parse(vectorsJson) as Vectors;
@@ -71,7 +72,8 @@ const {
 	unknown_fields_vector: unknownFields,
 	newer_vault_vector: newerVault,
 	unknown_payload_vector: unknownPayload,
-	device_name_vector: deviceName
+	device_name_vector: deviceName,
+	webhook_payload_vector: webhookPayload
 } = vectors;
 
 test('the vectors are protocol version 1', () => {
@@ -220,6 +222,19 @@ describe('unknown payload vector', () => {
 		const opened = await open(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext);
 		expect(opened).toEqual(unknownPayload.payload);
 		expect(opened).not.toHaveProperty('attachments');
+	});
+});
+
+describe('webhook payload vector', () => {
+	test('what the server seals for a webhook post opens with its via kept', async () => {
+		const opened = await open(topic.keypair.privateKey, topic.keypair.topicId, webhookPayload.ciphertext);
+		expect(opened).toEqual(webhookPayload.payload);
+		expect(opened.via).toBe('webhook');
+	});
+
+	test('the payload encodes back to the bytes kotlin sealed', async () => {
+		const plaintext = await openText(topic.keypair.privateKey, topic.keypair.topicId, webhookPayload.ciphertext);
+		expect(encodePayload(webhookPayload.payload)).toBe(plaintext);
 	});
 });
 

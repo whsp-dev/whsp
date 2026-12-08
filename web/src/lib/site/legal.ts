@@ -7,5 +7,5 @@ export const legal = {
 	contact: 'support@whsp.dev',
 	country: 'Romania',
 	/** When the documents last changed, an ISO date; LegalPage writes it in the page's locale. */
-	updated: '2026-12-07'
+	updated: '2026-12-08'
 } as const;
