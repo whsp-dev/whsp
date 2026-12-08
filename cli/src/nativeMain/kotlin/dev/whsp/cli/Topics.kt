@@ -1,5 +1,6 @@
 package dev.whsp.cli
 
+import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.TopicNameProblem
 import dev.whsp.client.TopicNames
@@ -132,23 +133,35 @@ class Topics(private val vault: Vault, private val server: String, private val c
 
     /**
      * Saves [topic], with the token made here, in the vault, then registers it: the vault first, so the URL is never only on the
-     * server. Its token, which is its URL.
+     * server. Its token, which is its URL. Refused for certain (a cap reached, a server that won't: [refusedForCertain]), it comes
+     * out of the vault again. Any other failure (no answer, a `5xx`, a CLI too old) may have left it on the server, or says nothing
+     * about it, so it stays in the vault, and 'topics url' (or the next load on another device) registers it from there.
      */
     private suspend fun addWebhook(topic: VaultTopic): String {
         saveNew(topic)
         return try {
             vault.syncWebhook(topic)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (
-            // Whatever kept the server from taking it (a cap reached, the server gone), no URL was given out yet, so the topic comes out
-            // of the vault again rather than stay there without the server carrying it.
-            @Suppress("TooGenericExceptionCaught") e: Exception,
-        ) {
+        } catch (e: ServerRefusal) {
+            if (!refusedForCertain(e)) throw keptForLater(topic, e)
             removeQuietly(topic.topicId)
             unregisterQuietly(topic.topicId)
             throw e
+        } catch (e: Unreachable) {
+            throw keptForLater(topic, e)
         }
+    }
+
+    /**
+     * A refusal that says the server won't take the topic: a `4xx` but these, which say nothing about it. `invalid_token` a new
+     * sign-in may undo; a `vault_conflict` left after the retries means the vault kept changing; `update_required`, that this
+     * CLI is too old. The same rule as the app's.
+     */
+    private fun refusedForCertain(e: ServerRefusal) = e.status in HTTP_CLIENT_ERRORS && e.code !in NOT_ABOUT_THE_TOPIC
+
+    private fun keptForLater(topic: VaultTopic, cause: Exception): CommandFailure {
+        val why = (cause as? ServerRefusal)?.let(::refusalMessage) ?: cause.message.orEmpty()
+        val finish = "'whsp topics url ${shellQuoted(topic.name)}' finishes adding it"
+        return CommandFailure("$why: '${printable(topic.name)}' is saved in your vault; $finish", cause)
     }
 
     private suspend fun saveNew(topic: VaultTopic) {
@@ -275,6 +288,15 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     companion object {
+        /** The statuses of a refusal that says the request was not taken. */
+        private val HTTP_CLIENT_ERRORS = 400..499
+
+        // ErrorCode.UPDATE_REQUIRED once forced updates are merged: the code is theirs.
+        private const val UPDATE_REQUIRED = "update_required"
+
+        /** The `4xx` codes that don't say the server refused a topic, see [refusedForCertain]. */
+        private val NOT_ABOUT_THE_TOPIC = setOf(ErrorCode.INVALID_TOKEN, ErrorCode.VAULT_CONFLICT, UPDATE_REQUIRED)
+
         /** Each flag and the actions that take it, the first as help names it. */
         private val FLAG_ACTIONS = mapOf(
             "secret" to setOf("key"),
