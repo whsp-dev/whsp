@@ -1,3 +1,4 @@
+import { WHSP_CLIENT } from '$lib/api/client';
 import { numberedMessage, obj, seq, str, type NumberedMessage } from '$lib/api/client';
 
 // The account connection, `WS /v1/account/ws` (docs/PROTOCOL.md §3, Live events and Sync), following the whole account from a
@@ -36,9 +37,12 @@ export function parseLiveEvent(text: string): LiveEvent | null {
 	}
 }
 
-/** Follow the whole account from [since], the cursor of the last change applied (`0` for an account with none). */
+/**
+ * Follow the whole account from [since], the cursor of the last change applied (`0` for an account with none). It names this web
+ * as `client`, what every request's `Whsp-Client` says: a browser can't set a header on a WebSocket.
+ */
 export function followFrame(token: string, since: number): string {
-	return JSON.stringify({ type: 'subscribe', token, since });
+	return JSON.stringify({ type: 'subscribe', token, since, client: WHSP_CLIENT });
 }
 
 /** The heartbeat: the relay answers it with `pong`, after whatever it already had waiting for this connection. */

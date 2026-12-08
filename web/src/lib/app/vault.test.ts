@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { readVault, type TopicKeyPair, type VaultJson } from '$lib/crypto';
+import { NewerVaultError, readVault, type TopicKeyPair, type VaultJson } from '$lib/crypto';
 import vectorsJson from '../../../../protocol/test-vectors.json?raw';
 import {
 	addTopic,
@@ -143,7 +143,7 @@ describe('fields a newer client wrote', () => {
 });
 
 describe('a vault a newer client wrote', () => {
-	// The shared vector (protocol/test-vectors.json): `version` one past this app's, which it reads but never writes.
+	// The shared vector (protocol/test-vectors.json): `version` one past this app's, which it never writes.
 	const newerVersion = (JSON.parse(vectorsJson) as { newer_vault_vector: { vault: VaultJson } }).newer_vault_vector
 		.vault;
 	const id = topics(newerVersion)[0]?.topic_id ?? '';
@@ -152,18 +152,18 @@ describe('a vault a newer client wrote', () => {
 		expect(topics(newerVersion).map((t) => t.name)).toEqual(['prod-deploys']);
 	});
 
-	test('refuses every edit with newer_vault', () => {
+	test('refuses every edit', () => {
 		const edits = [
 			() => addTopic(newerVersion, 'ci', keys(3), 9),
 			() => renameTopic(newerVersion, id, 'staging'),
 			() => removeTopic(newerVersion, id),
 			() => setTopicMuted(newerVersion, id, true)
 		];
-		for (const edit of edits) expect(edit).toThrow(new VaultEditError('newer_vault'));
+		for (const edit of edits) expect(edit).toThrow(NewerVaultError);
 	});
 
 	test('refuses even an edit that would change nothing', () => {
-		expect(() => removeTopic(newerVersion, 'gone')).toThrow(VaultEditError);
-		expect(() => setTopicMuted(newerVersion, id, false)).toThrow(VaultEditError);
+		expect(() => removeTopic(newerVersion, 'gone')).toThrow(NewerVaultError);
+		expect(() => setTopicMuted(newerVersion, id, false)).toThrow(NewerVaultError);
 	});
 });

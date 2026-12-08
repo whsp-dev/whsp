@@ -105,6 +105,16 @@ describe('api client', () => {
 		]);
 	});
 
+	test('an update required refusal is told to the page and still thrown', async () => {
+		const client = new ApiClient(
+			answering(426, { error: 'update_required', message: 'Update', platform: 'web', min_version: '9.0.0' })
+		);
+		let told = 0;
+		client.onUpdateRequired = () => told++;
+		expect(await refusal(client)).toMatchObject({ status: 426, code: 'update_required' });
+		expect(told).toBe(1);
+	});
+
 	test('a webhook message is posted to the topic url without a session', async () => {
 		const sent = { id: 'm1', expires_at_ms: 5 };
 		const seen: RequestInit[] = [];
@@ -224,6 +234,7 @@ describe('api client', () => {
 		expect(init?.cache).toBe('no-store');
 		expect(headers.get('authorization')).toBe('Bearer whsp_tok_x');
 		expect(headers.get('content-type')).toBe('application/json');
+		expect(headers.get('whsp-client')).toMatch(/^web\/\d+\.\d+\.\d+$/);
 		expect(JSON.parse(typeof init?.body === 'string' ? init.body : '')).toEqual({
 			expected_revision: 1,
 			encrypted_vault: 'v'

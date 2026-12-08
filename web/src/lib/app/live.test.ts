@@ -1,3 +1,4 @@
+import { WHSP_CLIENT } from '$lib/api/client';
 import { expect, test } from 'vitest';
 import {
 	backoffMs,
@@ -36,7 +37,12 @@ test('each event type the relay sends is read and an unknown one is skipped', ()
 });
 
 test('the subscribe frame carries the token and the cursor', () => {
-	expect(JSON.parse(followFrame('whsp_tok_x', 42))).toEqual({ type: 'subscribe', token: 'whsp_tok_x', since: 42 });
+	expect(JSON.parse(followFrame('whsp_tok_x', 42))).toEqual({
+		type: 'subscribe',
+		token: 'whsp_tok_x',
+		since: 42,
+		client: WHSP_CLIENT
+	});
 });
 
 test('the ping frame is only its type', () => {

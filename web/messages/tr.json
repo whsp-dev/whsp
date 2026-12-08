@@ -495,7 +495,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Kasan whsp’nin daha yeni bir sürümüyle kaydedilmiş. Konularını ve anahtarlarını buradan okuyup kopyalayabilirsin ama değiştirmek için o yeni sürüm gerekir: whsp’yi güncelle, sonra sayfayı yenile.",
+	"error_newer_vault": "Konuların bu sunucunun web sürümünden daha yeni bir whsp ile kaydedildi. Sunucu güncellenene kadar uygulamayı kullan.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -593,6 +593,8 @@
 	"inbox_intro": "Konularından gelen iletiler, burada kasandaki anahtarlarla açılır; sessizdeki bir konununkiler yalnızca onu seçtiğinde. Her ileti gönderenin seçtiği süre kadar kalır, ardından her ekrandan silinir; tıpkı senin sildiğin iletiler gibi.",
 	"inbox_reconnecting": "Bağlantı koptu. Yeniden bağlanıyor; o zamana kadar aşağıdakiler güncel olmayabilir.",
 	"inbox_retry_now": "Şimdi tekrar dene",
+	"inbox_web_updated": "whsp güncellendi. Yeni sürümü almak için yeniden yükle.",
+	"inbox_web_updated_reload": "Yeniden yükle",
 	"inbox_connection_refused": "Sunucu canlı bağlantıyı reddetti ({reason}). Tekrar denemek için sayfayı yenile.",
 	"inbox_topics_gone": "Sunucu artık şunları tutmuyor: {topics}; başka bir cihazda kaldırılmış. Bunları {#link}konularından{/link} da kaldır.",
 	"inbox_no_topics_title": "Henüz konu yok.",
@@ -689,7 +691,6 @@
 	"topics_title": "Konular",
 	"topics_intro": "Her konunun kendi anahtarları vardır. Uyarı gönderen her şeye bir yayınlama anahtarı ver: yalnızca o konuya gönderebilir, başka hiçbir şeye. Gizli anahtar ise bunları okur ve kasanda kalır.",
 	"topics_vault_sealed": "Kasa mühürlü",
-	"topics_vault_read_only": "Salt okunur",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -752,7 +753,6 @@
 	"topic_webhook_new_url_confirm": "Yeni URL oluştur",
 	"topic_webhook_new_url_keep": "Bu URL kalsın",
 	"topic_webhook_url_missing": "Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.",
-	"topic_webhook_url_missing_read_only": "Bu cihazda bu konu için URL yok. Yenisini oluşturmak için whsp’yi güncelle.",
 	"topic_send_label": "Gönder",
 	"topic_send_note": "bir betikten veya buradan bir testle",
 	"topic_send_note_webhook": "bir URL çağırabilen herhangi bir uygulamadan veya buradan bir testle",

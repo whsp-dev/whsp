@@ -1,3 +1,4 @@
+import { WHSP_CLIENT } from '$lib/api/client';
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
 import { generateTopicKeyPair } from '$lib/crypto';
@@ -28,7 +29,7 @@ test('a first start reads only the newest page then follows the account from its
 
 	const socket = await connect('whsp_tok_x', 'acct-1', [keys.topicId]);
 	expect(relay.asked).toEqual([{ before: null, limit: PAGE_SIZE, topic: null, minPriority: 1 }]);
-	expect(socket.sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: relay.seq }]);
+	expect(socket.sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: relay.seq, client: WHSP_CLIENT }]);
 	expect(inbox.ready).toBe(true);
 	expect(heard(events)).toEqual(['reset']);
 	// The newest page is cached and known to be complete down to its oldest message; nothing older was fetched.
@@ -52,7 +53,7 @@ test('a start with a cache asks the server for nothing and follows from the save
 	const again = harness(relay, cache);
 	const socket = await again.connect();
 	expect(relay.asked).toHaveLength(1);
-	expect(socket.sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: 1 }]);
+	expect(socket.sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: 1, client: WHSP_CLIENT }]);
 });
 
 test('the replay is cached with its cursor and told at synced and live changes one by one', async () => {
@@ -117,7 +118,7 @@ test('a dropped connection waits longer each time and resumes from the cursor', 
 	waits[1]?.run();
 	expect(waits.map((w) => w.ms)).toEqual([1000, 2000]);
 	last().handlers.open();
-	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: one.seq }]);
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: one.seq, client: WHSP_CLIENT }]);
 	await replay();
 	expect(inbox.status).toBe('live');
 	expect(sockets).toHaveLength(3);
@@ -165,7 +166,7 @@ test('a connection that stops answering the heartbeat is dropped and reconnected
 	await inbox.settled();
 	waits[0]?.run();
 	last().handlers.open();
-	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: 0 }]);
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: 0, client: WHSP_CLIENT }]);
 });
 
 test('an expired cursor drops the cache and starts over from the newest page', async () => {
@@ -187,7 +188,16 @@ test('an expired cursor drops the cache and starts over from the newest page', a
 	expect((await cache.page(EVERYTHING, null, 50)).messages.map((m) => m.id)).toEqual([fresh.id]);
 	expect(sockets).toHaveLength(2);
 	last().handlers.open();
-	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: relay.seq }]);
+	expect(last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: relay.seq, client: WHSP_CLIENT }]);
+});
+
+test('a relay that wants a newer page asks for a reload and stops retrying', async () => {
+	const old = harness();
+	await old.connect();
+	old.last().handlers.close(1008, 'update_required');
+	expect(old.outdated()).toBe(1);
+	expect(old.inbox.status).toBe('failed');
+	expect(old.waits).toEqual([]);
 });
 
 test('a refused token ends the session and a refused frame stops retrying', async () => {

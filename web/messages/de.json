@@ -495,7 +495,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Dein Tresor wurde mit einer neueren Version von whsp gespeichert. Du kannst deine Topics und Schlüssel hier lesen und kopieren, aber zum Ändern brauchst du diese neuere Version: Aktualisiere whsp und lade die Seite dann neu.",
+	"error_newer_vault": "Deine Topics wurden von einem neueren whsp gespeichert, als dieser Server im Web anbietet. Nutze die App, bis der Server aktualisiert ist.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -593,6 +593,8 @@
 	"inbox_intro": "Nachrichten aus deinen Topics, hier mit den Schlüsseln aus deinem Tresor geöffnet; die eines stummgeschalteten nur, wenn du es auswählst. Jede bleibt so lange, wie der Absender gewählt hat, und verschwindet dann von jedem Gerät – genau wie eine gelöschte Nachricht.",
 	"inbox_reconnecting": "Die Verbindung wurde unterbrochen. Stelle Verbindung wieder her; die Liste unten ist bis dahin eventuell veraltet.",
 	"inbox_retry_now": "Jetzt erneut versuchen",
+	"inbox_web_updated": "whsp wurde aktualisiert. Lade neu, um die neue Version zu bekommen.",
+	"inbox_web_updated_reload": "Neu laden",
 	"inbox_connection_refused": "Der Server hat die Live-Verbindung abgelehnt ({reason}). Lade die Seite neu, um es erneut zu versuchen.",
 	"inbox_topics_gone": "Der Server führt {topics} nicht mehr: Es wurde auf einem anderen Gerät entfernt. Entferne es auch aus {#link}deinen Topics{/link}.",
 	"inbox_no_topics_title": "Noch keine Topics.",
@@ -689,7 +691,6 @@
 	"topics_title": "Topics",
 	"topics_intro": "Jedes Topic hat eigene Schlüssel. Gib einen Sendeschlüssel an alles, was Hinweise sendet: Er kann an dieses Topic senden und sonst nichts. Der Geheimschlüssel liest sie und bleibt in deinem Tresor.",
 	"topics_vault_sealed": "Tresor versiegelt",
-	"topics_vault_read_only": "Nur lesen",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -752,7 +753,6 @@
 	"topic_webhook_new_url_confirm": "Neue URL erstellen",
 	"topic_webhook_new_url_keep": "Diese URL behalten",
 	"topic_webhook_url_missing": "Dieses Gerät hat keine URL für dieses Topic. Erstelle eine neue, um hierher zu senden.",
-	"topic_webhook_url_missing_read_only": "Dieses Gerät hat keine URL für dieses Topic. Aktualisiere whsp, um eine neue zu erstellen.",
 	"topic_send_label": "Senden",
 	"topic_send_note": "aus einem Skript oder als Test von hier",
 	"topic_send_note_webhook": "aus jeder App, die eine URL aufrufen kann, oder als Test von hier",

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { ApiClient, ApiError, type Fetch } from '$lib/api/client';
 import {
 	decodeKeyBase64Url,
@@ -8,6 +8,7 @@ import {
 	deriveMasterKeys,
 	encryptVaultJson,
 	generatePairingKeyPair,
+	NewerVaultError,
 	open,
 	openDeviceBundle,
 	seal,
@@ -36,9 +37,17 @@ let clock = 1_800_000_000_000;
 function device(
 	server: FakeWhspServer,
 	remembered: EmailMemory = memoryEmailMemory(),
-	forget?: () => Promise<void>
+	forget?: () => Promise<void>,
+	reloadForUpdate?: () => boolean
 ): Session {
-	return new Session({ api: new ApiClient(server.fetch), remembered, forget, iterations: 1000, now: () => clock++ });
+	return new Session({
+		api: new ApiClient(server.fetch),
+		remembered,
+		forget,
+		iterations: 1000,
+		now: () => clock++,
+		reloadForUpdate
+	});
 }
 
 async function signedUp(): Promise<{ server: FakeWhspServer; session: Session; recoveryKey: string }> {
@@ -876,44 +885,34 @@ describe('a vault a newer version wrote', () => {
 		const { server, session } = await signedUp();
 		await session.addTopic('alerts');
 		await (await newerClient(server)).upgrade();
-		const other = device(server);
-		await other.signIn(EMAIL, PASSWORD);
-		return { server, session, other, id: other.vault?.topics[0]?.topic_id ?? '' };
+		return { server, session, id: session.vault?.topics[0]?.topic_id ?? '' };
 	}
 
-	test('opens with its topics and keys to read', async () => {
-		const { other } = await upgraded();
-		expect(other.status).toBe('unlocked');
-		expect(other.vault?.version).toBe(2);
-		expect(names(other)).toEqual(['alerts']);
-		expect(other.vault?.topics[0]?.private_key).toMatch(/^whsp_sec_/);
-		expect(other.editable).toBe(false);
+	test('signing in to it reloads the page for the current web and opens nothing', async () => {
+		const { server } = await upgraded();
+		let reloads = 0;
+		const other = device(server, memoryEmailMemory(), undefined, () => ++reloads > 0);
+		void other.signIn(EMAIL, PASSWORD);
+		await vi.waitFor(() => {
+			expect(reloads).toBe(1);
+		});
+		expect(other.status).toBe('signed-out');
+		expect(other.vault).toBeNull();
 	});
 
-	test('refuses every edit and never saves or registers anything', async () => {
-		const { server, other, id } = await upgraded();
-		const before = server.accounts.get(EMAIL)?.vault;
-		const calls = server.calls.length;
-		const edits = [
-			() => other.addTopic('ci'),
-			() => other.renameTopic(id, 'pager'),
-			() => other.deleteTopic(id),
-			() => other.setTopicMuted(id, true)
-		];
-		for (const edit of edits)
-			expect(await refusal(edit())).toMatchObject({ name: 'VaultEditError', problem: 'newer_vault' });
-		expect(server.calls.slice(calls)).toEqual([]);
-		expect(server.accounts.get(EMAIL)?.vault).toEqual(before);
-		expect(other.status).toBe('unlocked');
+	test('a page that already reloaded for it says so and keeps no session', async () => {
+		const { server } = await upgraded();
+		const other = device(server, memoryEmailMemory(), undefined, () => false);
+		expect(await refusal(other.signIn(EMAIL, PASSWORD))).toBeInstanceOf(NewerVaultError);
+		expect(other.status).toBe('signed-out');
+		expect(server.calls.at(-1)).toBe('POST /v1/auth/logout');
 	});
 
-	test('upgraded on another device during a save is refused after the re-read', async () => {
+	test('upgraded on another device during a save is refused and saves nothing', async () => {
 		const { server, session, id } = await upgraded();
-		expect(session.editable).toBe(true);
 		const before = server.accounts.get(EMAIL)?.vault;
-		expect(await refusal(session.renameTopic(id, 'pager'))).toMatchObject({ problem: 'newer_vault' });
+		expect(await refusal(session.renameTopic(id, 'pager'))).toBeInstanceOf(NewerVaultError);
 		expect(server.accounts.get(EMAIL)?.vault).toEqual(before);
-		expect(session.editable).toBe(false);
 	});
 });
 

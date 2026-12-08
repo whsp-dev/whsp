@@ -5,6 +5,7 @@ import { Inbox } from './inbox.svelte';
 import { Limits } from './limits.svelte';
 import { browserConnect, liveUrl } from './live';
 import { localEmailMemory, Session } from './session.svelte';
+import { reloadForUpdate } from './update';
 import { WebPush } from './webPush.svelte';
 
 /** The server's time as its answers tell it, which a message's expiry is judged by (docs/PROTOCOL.md §3, Sync). */
@@ -12,6 +13,8 @@ export const serverClock = new ServerClock();
 
 /** The client for the origin the app was served from. */
 export const api = new ApiClient(undefined, '', serverClock);
+// A server that wants a newer page than this one (design/force-update.md): the server serves the current web, so reload for it.
+api.onUpdateRequired = () => void reloadForUpdate();
 
 /**
  * The page's one session, made when /app first loads; a reload makes a new one, locked if an email is remembered. Signing out, or
@@ -23,7 +26,8 @@ export const session = new Session({
 	forget: async () => {
 		await inbox.forget();
 		await webPush.forget();
-	}
+	},
+	reloadForUpdate: () => reloadForUpdate()
 });
 
 /** The caps every account on this server has, asked for once the session unlocks (the app's layout). */
@@ -41,7 +45,8 @@ export const inbox = new Inbox({
 	history: (token, query) => api.history(token, query),
 	cache: browserCache(),
 	clock: serverClock,
-	onSessionEnded: () => session.sessionEnded()
+	onSessionEnded: () => session.sessionEnded(),
+	onUpdateRequired: () => void reloadForUpdate()
 });
 
 // When the inbox drops messages (expired, or removed by the relay), a notification still showing an expired one comes down too.

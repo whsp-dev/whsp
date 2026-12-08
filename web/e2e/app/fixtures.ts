@@ -293,6 +293,13 @@ export function inboxMessage(page: Page, label: string) {
 }
 
 /** From the lock screen a reload leaves: types the password, waits for the inbox it lands on, then opens [then]. */
+/** Types the password on the lock screen and unlocks, without waiting for where that leads. */
+export async function submitUnlock(page: Page): Promise<void> {
+	await expect(page.getByRole('heading', { level: 1, name: m.signin_heading_unlock() })).toBeVisible();
+	await page.getByLabel(m.signin_password_label(), { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: m.signin_submit_unlock() }).click();
+}
+
 export async function unlock(page: Page, then: 'topics' | 'inbox' = 'topics', locale: Locale = 'en-GB'): Promise<void> {
 	await expect(page.getByRole('heading', { level: 1, name: m.signin_heading_unlock({}, { locale }) })).toBeVisible();
 	await page.getByLabel(m.signin_password_label({}, { locale }), { exact: true }).fill(PASSWORD);

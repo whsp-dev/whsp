@@ -495,7 +495,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Your vault was saved by a newer version of whsp. Your topics and keys are here to read and copy, but changing them needs that newer version: update whsp, then reload.",
+	"error_newer_vault": "Your topics were saved by a newer whsp than this server’s web. Use the app until the server is updated.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -593,6 +593,8 @@
 	"inbox_intro": "Messages from your topics, opened here with the keys in your vault; a muted one’s only when you pick it. Each stays as long as its sender chose, then leaves every screen, as does one you delete.",
 	"inbox_reconnecting": "The connection dropped. Reconnecting; what’s below may be out of date until then.",
 	"inbox_retry_now": "Retry now",
+	"inbox_web_updated": "whsp was updated. Reload to get the new version.",
+	"inbox_web_updated_reload": "Reload",
 	"inbox_connection_refused": "The server refused the live connection ({reason}). Reload the page to try again.",
 	"inbox_topics_gone": "The server no longer carries {topics}: it was removed on another device. Remove it from {#link}your topics{/link} too.",
 	"inbox_no_topics_title": "No topics yet.",
@@ -689,7 +691,6 @@
 	"topics_title": "Topics",
 	"topics_intro": "Each topic has its own keys. Give a publish key to whatever sends alerts: it can send to that topic and nothing else. The secret key reads them, and stays in your vault.",
 	"topics_vault_sealed": "Vault sealed",
-	"topics_vault_read_only": "Read only",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -752,7 +753,6 @@
 	"topic_webhook_new_url_confirm": "Make new URL",
 	"topic_webhook_new_url_keep": "Keep this URL",
 	"topic_webhook_url_missing": "This device has no URL for this topic. Make a new one to post here.",
-	"topic_webhook_url_missing_read_only": "This device has no URL for this topic. Update whsp to make a new one.",
 	"topic_send_label": "Send",
 	"topic_send_note": "from a script, or a test from here",
 	"topic_send_note_webhook": "from any app that can call a URL, or a test from here",

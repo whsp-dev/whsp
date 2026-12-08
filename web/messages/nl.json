@@ -495,7 +495,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Je kluis is opgeslagen door een nieuwere versie van whsp. Je topics en sleutels zijn hier om te lezen en te kopiëren, maar om ze te wijzigen is die nieuwere versie nodig: werk whsp bij en laad opnieuw.",
+	"error_newer_vault": "Je topics zijn opgeslagen door een nieuwere whsp dan de web-versie van deze server. Gebruik de app tot de server is bijgewerkt.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -593,6 +593,8 @@
 	"inbox_intro": "Berichten uit je topics, hier geopend met de sleutels in je kluis; die van een gedempt topic alleen als je het kiest. Elk bericht blijft zo lang als de afzender koos en verdwijnt dan van elk scherm, net als een bericht dat je verwijdert.",
 	"inbox_reconnecting": "De verbinding is verbroken. Opnieuw verbinden; wat hieronder staat kan verouderd zijn tot het weer werkt.",
 	"inbox_retry_now": "Nu opnieuw proberen",
+	"inbox_web_updated": "whsp is bijgewerkt. Herlaad om de nieuwe versie te krijgen.",
+	"inbox_web_updated_reload": "Herladen",
 	"inbox_connection_refused": "De server weigerde de liveverbinding ({reason}). Laad de pagina opnieuw om het nog eens te proberen.",
 	"inbox_topics_gone": "De server heeft {topics} niet meer: het is op een ander apparaat verwijderd. Verwijder het ook uit {#link}je topics{/link}.",
 	"inbox_no_topics_title": "Nog geen topics.",
@@ -689,7 +691,6 @@
 	"topics_title": "Topics",
 	"topics_intro": "Elk topic heeft zijn eigen sleutels. Geef een publicatiesleutel aan wat meldingen verstuurt: die kan naar dat topic verzenden en niets anders. De geheime sleutel leest ze en blijft in je kluis.",
 	"topics_vault_sealed": "Kluis verzegeld",
-	"topics_vault_read_only": "Alleen-lezen",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -752,7 +753,6 @@
 	"topic_webhook_new_url_confirm": "Nieuwe URL maken",
 	"topic_webhook_new_url_keep": "Deze URL houden",
 	"topic_webhook_url_missing": "Dit apparaat heeft geen URL voor dit topic. Maak een nieuwe om hierheen te posten.",
-	"topic_webhook_url_missing_read_only": "Dit apparaat heeft geen URL voor dit topic. Werk whsp bij om een nieuwe te maken.",
 	"topic_send_label": "Verzenden",
 	"topic_send_note": "vanuit een script, of als test vanaf hier",
 	"topic_send_note_webhook": "vanuit elke app die een URL kan aanroepen, of als test vanaf hier",

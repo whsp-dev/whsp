@@ -506,7 +506,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Tu bóveda fue guardada por una versión más reciente de whsp. Puedes leer y copiar tus temas y claves aquí, pero modificarlos requiere esa versión más reciente: actualiza whsp y recarga la página.",
+	"error_newer_vault": "Tus temas los guardó un whsp más reciente que la web de este servidor. Usa la app hasta que se actualice el servidor.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -608,6 +608,8 @@
 	"inbox_intro": "Mensajes de tus temas, abiertos aquí con las claves de tu bóveda; los de uno silenciado, solo cuando lo eliges. Cada uno permanece el tiempo que eligió quien lo envió y luego desaparece de todas las pantallas, igual que cualquiera que elimines.",
 	"inbox_reconnecting": "Se perdió la conexión. Reconectando; lo que aparece debajo puede estar desactualizado hasta entonces.",
 	"inbox_retry_now": "Reintentar ahora",
+	"inbox_web_updated": "whsp se ha actualizado. Recarga para obtener la nueva versión.",
+	"inbox_web_updated_reload": "Recargar",
 	"inbox_connection_refused": "El servidor rechazó la conexión en vivo ({reason}). Recarga la página para intentarlo de nuevo.",
 	"inbox_topics_gone": "El servidor ya no tiene {topics}: se eliminó en otro dispositivo. Elimínalo también de {#link}tus temas{/link}.",
 	"inbox_no_topics_title": "Aún no hay temas.",
@@ -715,7 +717,6 @@
 	"topics_title": "Temas",
 	"topics_intro": "Cada tema tiene sus propias claves. Entrega una clave de publicación a lo que envíe alertas: puede enviar a ese tema y nada más. La clave secreta los lee y permanece en tu bóveda.",
 	"topics_vault_sealed": "Bóveda sellada",
-	"topics_vault_read_only": "Solo lectura",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -779,7 +780,6 @@
 	"topic_webhook_new_url_confirm": "Crear URL nueva",
 	"topic_webhook_new_url_keep": "Mantener esta URL",
 	"topic_webhook_url_missing": "Este dispositivo no tiene URL para este tema. Crea una nueva para publicar aquí.",
-	"topic_webhook_url_missing_read_only": "Este dispositivo no tiene URL para este tema. Actualiza whsp para crear una nueva.",
 	"topic_send_label": "Enviar",
 	"topic_send_note": "desde un script o una prueba desde aquí",
 	"topic_send_note_webhook": "desde cualquier app que pueda llamar a una URL o una prueba desde aquí",

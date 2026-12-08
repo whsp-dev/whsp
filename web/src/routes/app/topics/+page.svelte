@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Lock from '@lucide/svelte/icons/lock';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
@@ -14,7 +13,6 @@
 	import Cursor from '$lib/components/app/Cursor.svelte';
 	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
-	import Notice from '$lib/components/app/Notice.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import TopicCard from '$lib/components/app/TopicCard.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -23,7 +21,7 @@
 	import { limits, session } from '$lib/app/instance';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
-	import { errorMessage, isAboutTopicName, newerVault } from '$lib/app/messages';
+	import { errorMessage, isAboutTopicName } from '$lib/app/messages';
 	import { signInHref } from '$lib/app/returnTo';
 	import type { TopicKind } from '$lib/crypto';
 
@@ -77,25 +75,17 @@
 			<PageHeading title={m.topics_title()}>
 				{m.topics_intro()}
 			</PageHeading>
-			<!-- One quiet line, as the inbox shows its connection: what the vault holds and whether it can change. -->
+			<!-- One quiet line, as the inbox shows its connection: what the vault holds. -->
 			<p
 				class="flex items-center gap-2 border border-hairline bg-surface px-3 py-1.5 text-xs text-fg-muted"
 				data-testid="vault-status"
 			>
-				<LockKeyhole
-					class="size-3.5 shrink-0 {session.editable ? 'text-phosphor' : 'text-warning'}"
-					strokeWidth={1.5}
-					aria-hidden="true"
-				/>
-				<span class="text-fg">{session.editable ? m.topics_vault_sealed() : m.topics_vault_read_only()}</span>
+				<LockKeyhole class="size-3.5 shrink-0 text-phosphor" strokeWidth={1.5} aria-hidden="true" />
+				<span class="text-fg">{m.topics_vault_sealed()}</span>
 				<span aria-hidden="true">·</span>
 				<span>{m.topics_count({ count: topics.length, max: limits.topics })}</span>
 			</p>
 		</div>
-
-		{#if !session.editable}
-			<Notice tone="warning" icon={Info} data-testid="newer-vault">{newerVault()}</Notice>
-		{/if}
 
 		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null} novalidate>
 			<Label for="new-topic">{m.topics_new_label()}</Label>
@@ -116,12 +106,12 @@
 						spellcheck={false}
 						placeholder={m.topics_new_placeholder()}
 						required
-						disabled={busy !== null || !session.editable}
+						disabled={busy !== null}
 						aria-invalid={nameError !== null}
 						aria-describedby={nameError !== null ? 'new-topic-error' : undefined}
 					/>
 				</div>
-				<Button type="submit" disabled={busy !== null || !session.editable}>
+				<Button type="submit" disabled={busy !== null}>
 					{#if busy === null}
 						<Plus strokeWidth={1.5} aria-hidden="true" />
 					{:else}
@@ -147,7 +137,7 @@
 				legend={m.topics_kind_label()}
 				name="new-topic-kind"
 				bind:value={kind}
-				disabled={busy !== null || !session.editable}
+				disabled={busy !== null}
 				options={[
 					{ value: 'sealed', label: m.topics_kind_sealed(), icon: Lock, description: sealedNote },
 					{ value: 'webhook', label: m.topics_kind_webhook(), icon: Webhook, description: webhookNote }

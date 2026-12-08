@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError } from '$lib/crypto';
-import { errorMessage, newerVault, pairingMismatch, pairingTaken, waitFor } from './messages';
+import { errorMessage, pairingMismatch, pairingTaken, waitFor } from './messages';
 import { PairingKeyMismatchError } from './pairing';
 import { VaultEditError, WebhookUrlMissingError, WebhookUrlStoppedError, WebhookUrlUnsentError } from './vault';
 
@@ -73,10 +73,10 @@ test('a busy server says to try again', () => {
 	);
 });
 
-test('a vault a newer version wrote says to update whsp', () => {
-	expect(errorMessage(new VaultEditError('newer_vault'), 'vault')).toBe(newerVault());
-	expect(errorMessage(new NewerVaultError(2), 'vault')).toBe(newerVault());
-	expect(newerVault()).toMatch(/update whsp/);
+test('a vault newer than this server’s web says to use the app', () => {
+	expect(errorMessage(new NewerVaultError(2), 'sign-in')).toBe(
+		'Your topics were saved by a newer whsp than this server’s web. Use the app until the server is updated.'
+	);
 });
 
 test('an unknown code falls back to its status with the request id', () => {

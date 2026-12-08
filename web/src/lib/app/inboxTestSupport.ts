@@ -131,6 +131,7 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 	const beats: Timer[] = [];
 	const clock = { now: 0 };
 	let ended = 0;
+	let outdated = 0;
 	const inbox: Inbox = new Inbox({
 		connect: (handlers) => {
 			const socket = new FakeSocket(handlers);
@@ -155,7 +156,8 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 		now: () => clock.now,
 		...(serverClock === undefined ? {} : { clock: serverClock }),
 		random: () => 0.5,
-		onSessionEnded: () => ended++
+		onSessionEnded: () => ended++,
+		onUpdateRequired: () => outdated++
 	});
 	const last = () => {
 		const socket = sockets.at(-1);
@@ -179,6 +181,7 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 			timer.run();
 		},
 		ended: () => ended,
+		outdated: () => outdated,
 		last,
 		/** Starts the inbox and waits for its connection, then opens it: the relay has the subscribe frame. */
 		connect: async (token = 'whsp_tok_x', account = 'acct-1', topics: readonly string[] = []) => {

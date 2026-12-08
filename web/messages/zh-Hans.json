@@ -484,7 +484,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "你的保险库是由更新版本的 whsp 保存的。你仍可在此读取和复制主题与密钥，但修改它们需要该更新版本：请更新 whsp 后再刷新页面。",
+	"error_newer_vault": "你的主题由比此服务器网页版更新的 whsp 保存。在服务器更新之前，请使用应用。",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -578,6 +578,8 @@
 	"inbox_intro": "来自你主题的消息，在此使用你保险库中的密钥打开；已静音主题的消息仅在你选择它时显示。每条消息会按发送者选定的时长保留，到期后将从所有屏幕消失；你手动删除的消息也会如此。",
 	"inbox_reconnecting": "连接已断开。正在重新连接；在此之前，下方显示的内容可能不是最新的。",
 	"inbox_retry_now": "立即重试",
+	"inbox_web_updated": "whsp 已更新。重新加载以获取新版本。",
+	"inbox_web_updated_reload": "重新加载",
 	"inbox_connection_refused": "服务器拒绝了实时连接（{reason}）。请刷新页面重试。",
 	"inbox_topics_gone": "服务器已不再保存 {topics}：它已在另一台设备上被移除。请也从{#link}你的主题{/link}中将其移除。",
 	"inbox_no_topics_title": "还没有主题。",
@@ -667,7 +669,6 @@
 	"topics_title": "主题",
 	"topics_intro": "每个主题都有自己的密钥。将发送密钥提供给需要发送提醒的程序：它只能向该主题发送消息，无法做其他操作。秘密密钥用于读取消息，并保留在你的保险库中。",
 	"topics_vault_sealed": "保险库已封装",
-	"topics_vault_read_only": "只读",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -729,7 +730,6 @@
 	"topic_webhook_new_url_confirm": "生成新 URL",
 	"topic_webhook_new_url_keep": "保留此 URL",
 	"topic_webhook_url_missing": "此设备没有这个主题的 URL。新建一个即可向这里发送。",
-	"topic_webhook_url_missing_read_only": "此设备没有这个主题的 URL。请更新 whsp 后再新建。",
 	"topic_send_label": "发送",
 	"topic_send_note": "从脚本发送，或在此测试",
 	"topic_send_note_webhook": "从任何能调用 URL 的应用发送，或在此测试",

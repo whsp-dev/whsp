@@ -68,6 +68,12 @@ export interface AccountDeviceList {
 }
 
 /**
+ * What this web is, for the server (`Whsp-Client`, docs/PROTOCOL.md §3): `web/` and whsp's version. Sent on every request, so the
+ * server can tell it from a client older than the header; the web has no minimum of its own.
+ */
+export const WHSP_CLIENT = `web/${__WHSP_VERSION__}`;
+
+/**
  * A topic the account registered (`GET /v1/account/topics`): a webhook topic with what the server keeps of its token, the hash a
  * client compares with its vault's (docs/PROTOCOL.md §1). A kind this client doesn't know reads as sealed: it has no token to check.
  */
@@ -218,6 +224,12 @@ export class ApiClient {
 	 * [fetcher] defaults to the browser's own (a test passes a fake server); [base] is empty for the origin the app was served from,
 	 * which is how whsp-server serves it and how the dev server proxies `/v1`. Every answer's `Date` tells [clock] the server's time.
 	 */
+	/**
+	 * Told of every `426 update_required` (docs/PROTOCOL.md, Errors): this page is older than the server wants. The app reloads,
+	 * since the server always serves the current web; the refusal is thrown as well.
+	 */
+	onUpdateRequired: (() => void) | null = null;
+
 	constructor(
 		private readonly fetcher: Fetch = (input, init) => fetch(input, init),
 		private readonly base = '',
@@ -453,7 +465,7 @@ export class ApiClient {
 
 	/** Sends a request and gives the answer when it is a success, whatever its body; a refusal becomes an [ApiError]. */
 	private async request(method: string, path: string, body: unknown, token: string | null): Promise<Response> {
-		const headers: Record<string, string> = { accept: 'application/json' };
+		const headers: Record<string, string> = { accept: 'application/json', 'whsp-client': WHSP_CLIENT };
 		if (body !== null) headers['content-type'] = 'application/json';
 		if (token !== null) headers.authorization = `Bearer ${token}`;
 		let response: Response;
@@ -468,7 +480,11 @@ export class ApiClient {
 			throw new ApiError(0, 'unreachable', 'The server could not be reached', null, null, { cause });
 		}
 		this.clock?.heard(response.headers.get('date'));
-		if (!response.ok) throw await refusal(response, response.headers.get('x-request-id'));
+		if (!response.ok) {
+			const refused = await refusal(response, response.headers.get('x-request-id'));
+			if (refused.code === 'update_required') this.onUpdateRequired?.();
+			throw refused;
+		}
 		return response;
 	}
 }

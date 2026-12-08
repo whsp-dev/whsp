@@ -19,6 +19,7 @@ import {
 	topicKeys,
 	uniqueEmail,
 	unlock,
+	submitUnlock,
 	upgradeVault
 } from './fixtures';
 
@@ -246,21 +247,22 @@ test('a topic is muted and unmuted and stays so after a reload', async ({ page }
 	await expect(mute).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('a vault a newer version saved is read here but never changed', async ({ page, request }) => {
+test('a vault a newer version saved reloads the page once then says to use the app', async ({ page, request }) => {
 	const { email } = await signUp(page);
 	await addTopic(page, 'alerts');
 	await upgradeVault(request, email);
 	await page.reload();
-	await unlock(page);
+	let loads = 0;
+	page.on('load', () => loads++);
 
-	await expect(page.getByTestId('newer-vault')).toContainText('update whsp');
-	const card = topic(page, 'alerts');
-	await expect(card.getByTestId('publish-key')).toHaveText(/^whsp_pub_/);
-	await card.getByRole('button', { name: 'Reveal secret key' }).click();
-	await expect(card.getByTestId('secret-key')).toHaveText(/^whsp_sec_/);
-	for (const name of ['Mute alerts', 'Rename alerts', 'Delete alerts', 'Add topic'])
-		await expect(page.getByRole('button', { name })).toBeDisabled();
-	await expect(page.getByLabel('New topic')).toBeDisabled();
+	// The server serves the current web, so a reload is the update: the lock screen again, nothing opened.
+	await Promise.all([page.waitForEvent('load'), submitUnlock(page)]);
+	expect(loads).toBe(1);
+	// Still too old after a reload (the server's web is older than the vault): it says so rather than reload again.
+	await submitUnlock(page);
+	await expect(page.getByRole('alert')).toContainText(m.error_newer_vault());
+	expect(loads).toBe(1);
+	await expect(page.getByText('alerts')).toHaveCount(0);
 });
 
 test('a topic made here takes messages sealed with its publish key until it is deleted', async ({ page, request }) => {

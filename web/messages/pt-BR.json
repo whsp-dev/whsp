@@ -506,7 +506,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Seu cofre foi salvo por uma versão mais nova do whsp. Seus tópicos e chaves estão aqui para ler e copiar, mas alterá-los exige essa versão mais nova: atualize o whsp e recarregue.",
+	"error_newer_vault": "Seus tópicos foram salvos por um whsp mais novo que a versão web deste servidor. Use o app até o servidor ser atualizado.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -608,6 +608,8 @@
 	"inbox_intro": "Mensagens dos seus tópicos, abertas aqui com as chaves do seu cofre; as de um silenciado, só quando você o escolhe. Cada uma fica pelo tempo escolhido pelo remetente e depois sai de todas as telas, assim como qualquer mensagem que você excluir.",
 	"inbox_reconnecting": "A conexão caiu. Reconectando; o que está abaixo pode estar desatualizado até voltar.",
 	"inbox_retry_now": "Tentar agora",
+	"inbox_web_updated": "O whsp foi atualizado. Recarregue para usar a nova versão.",
+	"inbox_web_updated_reload": "Recarregar",
 	"inbox_connection_refused": "O servidor recusou a conexão ao vivo ({reason}). Recarregue a página para tentar novamente.",
 	"inbox_topics_gone": "O servidor não mantém mais {topics}: foi removido em outro dispositivo. Remova também dos {#link}seus tópicos{/link}.",
 	"inbox_no_topics_title": "Nenhum tópico ainda.",
@@ -715,7 +717,6 @@
 	"topics_title": "Tópicos",
 	"topics_intro": "Cada tópico tem suas próprias chaves. Dê uma chave de publicação a quem envia alertas: ela pode enviar para esse tópico e nada mais. A chave secreta lê as mensagens e fica no seu cofre.",
 	"topics_vault_sealed": "Cofre selado",
-	"topics_vault_read_only": "Somente leitura",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -779,7 +780,6 @@
 	"topic_webhook_new_url_confirm": "Criar nova URL",
 	"topic_webhook_new_url_keep": "Manter esta URL",
 	"topic_webhook_url_missing": "Este dispositivo não tem URL para este tópico. Crie uma nova para publicar aqui.",
-	"topic_webhook_url_missing_read_only": "Este dispositivo não tem URL para este tópico. Atualize o whsp para criar uma nova.",
 	"topic_send_label": "Enviar",
 	"topic_send_note": "de um script ou como teste por aqui",
 	"topic_send_note_webhook": "de qualquer app que possa chamar uma URL ou como teste por aqui",

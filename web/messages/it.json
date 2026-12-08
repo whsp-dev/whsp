@@ -506,7 +506,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "La tua cassaforte è stata salvata da una versione più recente di whsp. I tuoi topic e le tue chiavi sono qui per essere letti e copiati, ma modificarli richiede quella versione più recente: aggiorna whsp, poi ricarica.",
+	"error_newer_vault": "I tuoi topic sono stati salvati da un whsp più recente della versione web di questo server. Usa l’app finché il server non viene aggiornato.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -608,6 +608,8 @@
 	"inbox_intro": "Messaggi dai tuoi topic, aperti qui con le chiavi della tua cassaforte; quelli di uno silenziato solo quando lo scegli. Ognuno resta per il tempo scelto dal mittente, poi sparisce da ogni schermo, proprio come quelli che elimini.",
 	"inbox_reconnecting": "La connessione è caduta. Riconnessione in corso; ciò che vedi sotto potrebbe non essere aggiornato fino ad allora.",
 	"inbox_retry_now": "Riprova ora",
+	"inbox_web_updated": "whsp è stato aggiornato. Ricarica per avere la nuova versione.",
+	"inbox_web_updated_reload": "Ricarica",
 	"inbox_connection_refused": "Il server ha rifiutato la connessione in diretta ({reason}). Ricarica la pagina per riprovare.",
 	"inbox_topics_gone": "Il server non conserva più {topics}: è stato rimosso su un altro dispositivo. Rimuovilo anche {#link}dai tuoi topic{/link}.",
 	"inbox_no_topics_title": "Ancora nessun topic.",
@@ -715,7 +717,6 @@
 	"topics_title": "Topic",
 	"topics_intro": "Ogni topic ha le proprie chiavi. Dai una chiave di pubblicazione a ciò che invia avvisi: può inviare a quel topic e a nient’altro. La chiave segreta li legge e resta nella tua cassaforte.",
 	"topics_vault_sealed": "Cassaforte sigillata",
-	"topics_vault_read_only": "Sola lettura",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -779,7 +780,6 @@
 	"topic_webhook_new_url_confirm": "Crea nuovo URL",
 	"topic_webhook_new_url_keep": "Tieni questo URL",
 	"topic_webhook_url_missing": "Questo dispositivo non ha un URL per questo topic. Creane uno nuovo per pubblicare qui.",
-	"topic_webhook_url_missing_read_only": "Questo dispositivo non ha un URL per questo topic. Aggiorna whsp per crearne uno nuovo.",
 	"topic_send_label": "Invia",
 	"topic_send_note": "da uno script, o una prova da qui",
 	"topic_send_note_webhook": "da qualsiasi app che possa chiamare un URL, o una prova da qui",

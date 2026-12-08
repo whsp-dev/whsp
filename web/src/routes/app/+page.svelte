@@ -11,7 +11,7 @@
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
+	import { page, updated } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import CliPanel from '$lib/components/app/CliPanel.svelte';
 	import EmptyState from '$lib/components/app/EmptyState.svelte';
@@ -310,6 +310,16 @@
 		<PageHeading title={m.inbox_title()}>
 			{m.inbox_intro()}
 		</PageHeading>
+
+		{#if updated.current}
+			<!-- A deploy since this tab loaded (svelte.config.js, version): offered, never done by itself. -->
+			<Notice tone="accent" icon={RefreshCw} data-testid="web-updated">
+				{m.inbox_web_updated()}
+				{#snippet action()}
+					<Button variant="outline" size="sm" onclick={() => location.reload()}>{m.inbox_web_updated_reload()}</Button>
+				{/snippet}
+			</Notice>
+		{/if}
 
 		{#if inbox.status === 'reconnecting'}
 			<Notice tone="warning" dashed>

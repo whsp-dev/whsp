@@ -19,6 +19,9 @@ const config = {
 		// with the fallback, which boots the app in the browser.
 		adapter: adapter({ fallback: '200.html' }),
 		prerender: { entries: ['*', ...localizedEntries] },
+		// A tab left open across a deploy hears of it within 15 minutes: its next navigation loads the page afresh, and the inbox
+		// offers a reload (design/force-update.md). Never reloaded by itself, which would lose a half-typed form.
+		version: { pollInterval: 15 * 60 * 1000 },
 		// The service worker only shows web pushes: the app registers it when the person turns notifications on, never on its own.
 		serviceWorker: { register: false },
 		typescript: {

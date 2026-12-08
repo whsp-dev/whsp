@@ -74,6 +74,8 @@ export interface InboxOptions {
 	random?: () => number;
 	/** The relay refused the token: the session has ended (revoked, or the account recovered elsewhere). */
 	onSessionEnded?: () => void;
+	/** The relay closed the connection with `update_required`: this page is older than the server wants. */
+	onUpdateRequired?: () => void;
 }
 
 const defaultSchedule = (run: () => void, ms: number) => {
@@ -113,6 +115,7 @@ export class Inbox {
 	readonly #clock: ServerClock;
 	readonly #random: () => number;
 	readonly #onSessionEnded: () => void;
+	readonly #onUpdateRequired: () => void;
 
 	#token: string | null = null;
 	#account: string | null = null;
@@ -154,6 +157,7 @@ export class Inbox {
 		this.#clock = options.clock ?? new ServerClock();
 		this.#random = options.random ?? Math.random;
 		this.#onSessionEnded = options.onSessionEnded ?? (() => undefined);
+		this.#onUpdateRequired = options.onUpdateRequired ?? (() => undefined);
 	}
 
 	/** Opens [accountId]'s cache and follows the account with [token]. With the token it already has, only the topics change. */
@@ -424,6 +428,8 @@ export class Inbox {
 			void this.#write(() => 'clear').then(() => this.#begin(generation));
 			return;
 		}
+		// An old page: the app reloads it. Were that not possible, it's a refusal like the one below.
+		if (code === POLICY && reason === 'update_required') this.#onUpdateRequired();
 		if (code === POLICY) {
 			// Refused as sent (a frame the relay doesn't take): the same frame would be refused again.
 			this.status = 'failed';

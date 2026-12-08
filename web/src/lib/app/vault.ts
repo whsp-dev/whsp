@@ -1,6 +1,7 @@
 import { graphemes } from './text';
 import {
 	isVaultEditable,
+	NewerVaultError,
 	readVault,
 	topicKind,
 	type TopicKeyPair,
@@ -17,16 +18,17 @@ import {
 // field, top level or per topic, goes back as it was read, so a field a newer client added survives (docs/PROTOCOL.md §4). The
 // checks read the typed view, which also refuses a vault that isn't one.
 //
-// A vault a newer client wrote (its `version` past the one this app knows) is read, never written: every edit refuses it, so nothing
-// that newer client keeps in it can be damaged (§4).
+// A vault a newer client wrote (its `version` past the one this app knows) is never opened (the page reloads for the current web),
+// and never written either: every edit refuses it with a [NewerVaultError], so nothing that newer client keeps in it can be damaged
+// (§4).
 
 export const TOPIC_NAME_MAX = 64;
 
 /** Why a topic name can't be used. */
 export type TopicNameProblem = 'blank' | 'too_long' | 'taken';
 
-/** Why the vault, as it now stands, refuses an edit: a name it can't take, or a vault a newer client wrote. */
-export type VaultEditProblem = TopicNameProblem | 'newer_vault';
+/** Why the vault, as it now stands, refuses an edit: a name it can't take. */
+export type VaultEditProblem = TopicNameProblem;
 
 /** An edit the person asked for that the vault, as it now stands, refuses. */
 export class VaultEditError extends Error {
@@ -76,10 +78,10 @@ export class WebhookUrlUnsentError extends Error {
 	}
 }
 
-/** The typed view of [vault], when this app may change it; a [VaultEditError] for a vault a newer client wrote. */
+/** The typed view of [vault], when this app may change it; a [NewerVaultError] for a vault a newer client wrote. */
 function editable(vault: VaultJson): TopicVault {
 	const known = readVault(vault);
-	if (!isVaultEditable(known)) throw new VaultEditError('newer_vault');
+	if (!isVaultEditable(known)) throw new NewerVaultError(known.version);
 	return known;
 }
 

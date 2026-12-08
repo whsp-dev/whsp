@@ -47,7 +47,7 @@
 	import SendForm from './SendForm.svelte';
 
 	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
-	// a test from this browser), the secret key behind a reveal, and mute, rename and delete. A vault a newer whsp wrote is only read here, so those three are off for it ([Session.editable]).
+	// a test from this browser), the secret key behind a reveal, and mute, rename and delete.
 	// A webhook topic (design/webhooks.md) has its URL where a sealed one has its publish key, with New URL, and its ways to send
 	// are curl, Home Assistant and a test from here, all posting the documented JSON to the URL. The badge and the added line say
 	// which way the topic receives messages, the same way for both.
@@ -287,7 +287,6 @@
 					variant="ghost"
 					size="icon"
 					onclick={toggleMuted}
-					disabled={!session.editable}
 					aria-busy={busy}
 					aria-pressed={topic.muted}
 					aria-label={m.topic_mute_label({ name: topic.name })}
@@ -305,7 +304,6 @@
 					variant="ghost"
 					size="icon"
 					onclick={startRename}
-					disabled={!session.editable}
 					aria-label={m.topic_rename_button_label({ name: topic.name })}
 					title={m.topic_rename_hint()}
 				>
@@ -316,7 +314,6 @@
 						variant="ghost"
 						size="icon"
 						onclick={() => (confirming = true)}
-						disabled={!session.editable}
 						aria-label={m.topic_delete_button_label({ name: topic.name })}
 						title={m.topic_delete_hint()}
 						class="hover:text-danger"
@@ -378,52 +375,49 @@
 					/>
 				{/if}
 				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-					<!-- A vault a newer whsp saved is read only here: no New URL, as the app leaves it out. -->
-					{#if session.editable}
-						<AlertDialog.Root bind:open={confirmingUrl}>
-							<Button
-								variant="outline"
-								size="sm"
-								onclick={askNewUrl}
-								aria-busy={working === 'rotate' && !confirmingUrl}
-								aria-describedby={`new-url-${topic.topic_id}`}
-							>
-								{#if working === 'rotate' && !confirmingUrl}
-									<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-								{:else}
-									<RotateCcw strokeWidth={1.5} aria-hidden="true" />
-								{/if}
-								{m.topic_webhook_new_url()}
-							</Button>
-							<AlertDialog.Content>
-								<AlertDialog.Title class="text-sm font-semibold">
-									{m.topic_webhook_new_url_title({ name: topic.name })}
-								</AlertDialog.Title>
-								<AlertDialog.Description class="font-sans text-sm text-fg-muted">
-									{m.topic_webhook_new_url_text()}
-								</AlertDialog.Description>
-								<div class="flex justify-end gap-2">
-									<AlertDialog.Cancel disabled={busy}>
-										{#snippet child({ props })}<Button variant="outline" {...props}>
-												{m.topic_webhook_new_url_keep()}
-											</Button>{/snippet}
-									</AlertDialog.Cancel>
-									<AlertDialog.Action onclick={newUrl} disabled={busy}>
-										{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
-												{#if working === 'rotate'}<LoaderCircle
-														class="motion-safe:animate-spin"
-														strokeWidth={1.5}
-														aria-hidden="true"
-													/>{/if}
-												{m.topic_webhook_new_url_confirm()}
-											</Button>{/snippet}
-									</AlertDialog.Action>
-								</div>
-							</AlertDialog.Content>
-						</AlertDialog.Root>
-					{/if}
+					<AlertDialog.Root bind:open={confirmingUrl}>
+						<Button
+							variant="outline"
+							size="sm"
+							onclick={askNewUrl}
+							aria-busy={working === 'rotate' && !confirmingUrl}
+							aria-describedby={`new-url-${topic.topic_id}`}
+						>
+							{#if working === 'rotate' && !confirmingUrl}
+								<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+							{:else}
+								<RotateCcw strokeWidth={1.5} aria-hidden="true" />
+							{/if}
+							{m.topic_webhook_new_url()}
+						</Button>
+						<AlertDialog.Content>
+							<AlertDialog.Title class="text-sm font-semibold">
+								{m.topic_webhook_new_url_title({ name: topic.name })}
+							</AlertDialog.Title>
+							<AlertDialog.Description class="font-sans text-sm text-fg-muted">
+								{m.topic_webhook_new_url_text()}
+							</AlertDialog.Description>
+							<div class="flex justify-end gap-2">
+								<AlertDialog.Cancel disabled={busy}>
+									{#snippet child({ props })}<Button variant="outline" {...props}>
+											{m.topic_webhook_new_url_keep()}
+										</Button>{/snippet}
+								</AlertDialog.Cancel>
+								<AlertDialog.Action onclick={newUrl} disabled={busy}>
+									{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
+											{#if working === 'rotate'}<LoaderCircle
+													class="motion-safe:animate-spin"
+													strokeWidth={1.5}
+													aria-hidden="true"
+												/>{/if}
+											{m.topic_webhook_new_url_confirm()}
+										</Button>{/snippet}
+								</AlertDialog.Action>
+							</div>
+						</AlertDialog.Content>
+					</AlertDialog.Root>
 					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
-						{newUrlHint({ hasUrl: hookUrl !== null, editable: session.editable, rotated }) ?? ''}
+						{newUrlHint({ hasUrl: hookUrl !== null, rotated })}
 					</FieldHint>
 				</div>
 			</dd>

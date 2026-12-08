@@ -9,8 +9,7 @@ import {
 	signUp,
 	test,
 	topic,
-	unlock,
-	upgradeVault
+	unlock
 } from './fixtures';
 
 // Webhook topics in the app: the add form's choice of how a topic receives messages, the card's Webhook URL with New URL, and
@@ -137,20 +136,6 @@ test('new url asks first then makes a new one and the old one stops working', as
 
 	expect((await request.post(before, { data: { body: 'old' } })).status()).toBe(404);
 	expect((await request.post(after, { data: { body: 'new' } })).status()).toBe(202);
-});
-
-test('a vault a newer whsp saved shows the url but no new url', async ({ page, request }) => {
-	const { email } = await signUp(page);
-	await addWebhookTopic(page, 'front-door');
-	const before = await revealedUrl(page, 'front-door');
-	await upgradeVault(request, email);
-	await page.reload();
-	await unlock(page);
-
-	const card = topic(page, 'front-door');
-	expect(await revealedUrl(page, 'front-door')).toBe(before);
-	await expect(card.getByRole('button', { name: 'New URL' })).toHaveCount(0);
-	await expect(card.getByText(m.topic_webhook_new_url_note())).toHaveCount(0);
 });
 
 test('a webhook topic with no url offers no test from here', async ({ page, request }) => {

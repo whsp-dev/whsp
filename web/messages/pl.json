@@ -517,7 +517,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Twój sejf został zapisany przez nowszą wersję whsp. Tematy i klucze są tu dostępne do odczytu i kopiowania, ale ich zmiana wymaga nowszej wersji: zaktualizuj whsp, a potem odśwież stronę.",
+	"error_newer_vault": "Twoje tematy zapisała nowsza wersja whsp niż wersja webowa tego serwera. Korzystaj z aplikacji, dopóki serwer nie zostanie zaktualizowany.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -623,6 +623,8 @@
 	"inbox_intro": "Wiadomości z twoich tematów, otwierane tutaj kluczami z twojego sejfu; z wyciszonego tylko wtedy, gdy go wybierzesz. Każda zostaje tak długo, jak wybrał nadawca, po czym znika z każdego ekranu – tak samo jak ta, którą usuniesz.",
 	"inbox_reconnecting": "Połączenie zostało przerwane. Ponowne łączenie; lista poniżej może być do tego czasu nieaktualna.",
 	"inbox_retry_now": "Spróbuj teraz",
+	"inbox_web_updated": "whsp został zaktualizowany. Odśwież, aby pobrać nową wersję.",
+	"inbox_web_updated_reload": "Odśwież",
 	"inbox_connection_refused": "Serwer odrzucił połączenie na żywo ({reason}). Odśwież stronę, aby spróbować ponownie.",
 	"inbox_topics_gone": "Na serwerze nie ma już {topics}: usunięto na innym urządzeniu. Usuń także ze {#link}swoich tematów{/link}.",
 	"inbox_no_topics_title": "Jeszcze brak tematów.",
@@ -745,7 +747,6 @@
 	"topics_title": "Tematy",
 	"topics_intro": "Każdy temat ma własne klucze. Podaj klucz publikacji wszystkiemu, co wysyła powiadomienia: może wysyłać tylko na ten temat i nic więcej. Klucz tajny je odczytuje i zostaje w twoim sejfie.",
 	"topics_vault_sealed": "Sejf zapieczętowany",
-	"topics_vault_read_only": "Tylko do odczytu",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -810,7 +811,6 @@
 	"topic_webhook_new_url_confirm": "Utwórz nowy URL",
 	"topic_webhook_new_url_keep": "Zostaw ten URL",
 	"topic_webhook_url_missing": "To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.",
-	"topic_webhook_url_missing_read_only": "To urządzenie nie ma URL dla tego tematu. Zaktualizuj whsp, aby utworzyć nowy.",
 	"topic_send_label": "Wyślij",
 	"topic_send_note": "ze skryptu lub testowo stąd",
 	"topic_send_note_webhook": "z dowolnej aplikacji, która potrafi wywołać URL, lub testowo stąd",

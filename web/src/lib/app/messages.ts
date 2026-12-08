@@ -28,24 +28,17 @@ export type Doing =
 	| 'load'
 	| 'notifications';
 
-/** What the app says about a vault a newer whsp wrote, which it reads but never saves. */
-export function newerVault(): string {
-	return m.error_newer_vault();
-}
-
 /**
  * Whether a refused topic edit is about the name, so it goes under the name field rather than in the form's alert: a name that
  * won't do, one that's taken, or an account with no room for another topic (the app's `isAboutTheName`).
  */
 export function isAboutTopicName(error: unknown): boolean {
-	if (error instanceof VaultEditError) return error.problem !== 'newer_vault';
+	if (error instanceof VaultEditError) return true;
 	return error instanceof ApiError && (error.code === 'topic_limit' || error.code === 'topic_taken');
 }
 
 export function vaultEditMessage(problem: VaultEditProblem): string {
 	switch (problem) {
-		case 'newer_vault':
-			return newerVault();
 		case 'blank':
 			return m.error_topic_name_blank();
 		case 'too_long':
@@ -68,7 +61,7 @@ export function pairingTaken(): string {
 
 export function errorMessage(error: unknown, doing: Doing): string {
 	if (error instanceof VaultEditError) return vaultEditMessage(error.problem);
-	if (error instanceof NewerVaultError) return newerVault();
+	if (error instanceof NewerVaultError) return m.error_newer_vault();
 	if (error instanceof PairingKeyMismatchError) return pairingMismatch();
 	if (error instanceof WebhookUrlMissingError) return m.topic_webhook_url_missing();
 	if (error instanceof WebhookUrlStoppedError) return m.error_webhook_url_stopped();

@@ -7,7 +7,6 @@ import {
 	type WebhookReceipt
 } from '$lib/api/client';
 import {
-	decryptVault,
 	decryptVaultJson,
 	deriveMasterKeys,
 	deriveRecoveryKeys,
@@ -19,7 +18,7 @@ import {
 	newWebhookToken,
 	normalizeEmail,
 	normalizeUserCode,
-	isVaultEditable,
+	NewerVaultError,
 	openDeviceName,
 	readVault,
 	seal,
@@ -27,6 +26,7 @@ import {
 	topicKind,
 	sealDeviceName,
 	unwrapVaultDataKey,
+	vaultVersion,
 	webhookTokenHash,
 	wrapVaultDataKey,
 	WhspProtocol,
@@ -71,6 +71,11 @@ export interface SessionOptions {
 	now?: () => number;
 	/** PBKDF2 rounds. Only a test changes it, to run faster; the server can't tell, the account just needs the same number. */
 	iterations?: number;
+	/**
+	 * Reloads the page for a vault newer than it knows (update.ts): true when it reloads, false when it won't (it already did once
+	 * for this build), so the vault's [NewerVaultError] is shown instead. Never reloads unless given.
+	 */
+	reloadForUpdate?: () => boolean;
 }
 
 /** What a recovery key opened (step one of recovery), kept until a new password is chosen. */
@@ -126,9 +131,14 @@ interface OpenedVault {
 	view: TopicVault;
 }
 
-/** Opens [encryptedVault]; throws if it doesn't decrypt or isn't a vault. */
+/**
+ * Opens [encryptedVault]; throws if it doesn't decrypt or isn't a vault, and a [NewerVaultError] for one a newer whsp saved, which
+ * this page never opens: it reloads for the current web instead ([Session.reloadForUpdate]).
+ */
 async function openVault(vaultDataKey: Bytes, encryptedVault: string): Promise<OpenedVault> {
 	const json = await decryptVaultJson(vaultDataKey, encryptedVault);
+	const version = vaultVersion(json);
+	if (version > WhspProtocol.VAULT_VERSION) throw new NewerVaultError(version);
 	return { json, view: readVault(json) };
 }
 
@@ -145,14 +155,6 @@ export class Session {
 	expired = $state(false);
 	/** Set once this tab deleted the account, until the next sign-in or sign-up, so sign-in can say it's done. */
 	deleted = $state(false);
-
-	/**
-	 * Whether this app may change the vault: false for one a newer client wrote, which it reads (topics, keys) but never saves, so
-	 * nothing that client keeps in it is damaged (docs/PROTOCOL.md §4). Every edit refuses such a vault in any case.
-	 */
-	get editable(): boolean {
-		return this.vault !== null && isVaultEditable(this.vault);
-	}
 
 	/**
 	 * Settles once the latest check (an unlock, a load of the topics) has sent the server any webhook token the vault holds that it
@@ -174,6 +176,7 @@ export class Session {
 	readonly #forget: () => Promise<void>;
 	readonly #now: () => number;
 	readonly #iterations: number;
+	readonly #reloadForUpdate: () => boolean;
 
 	constructor(options: SessionOptions) {
 		this.#api = options.api;
@@ -181,6 +184,7 @@ export class Session {
 		this.#forget = options.forget ?? (() => Promise.resolve());
 		this.#now = options.now ?? Date.now;
 		this.#iterations = options.iterations ?? WhspProtocol.PBKDF2_ITERATIONS;
+		this.#reloadForUpdate = options.reloadForUpdate ?? (() => false);
 		const email = this.#remembered.get();
 		if (email !== null) {
 			this.email = email;
@@ -226,7 +230,7 @@ export class Session {
 			challenge.vault.recovery_wrapped_key,
 			'recovery'
 		);
-		await decryptVault(vaultDataKey, challenge.vault.encrypted_vault);
+		await this.#openVault(vaultDataKey, challenge.vault.encrypted_vault);
 		return {
 			email: challenge.email,
 			recoveryAuthKey: keys.recoveryAuthKey,
@@ -254,7 +258,7 @@ export class Session {
 			new_recovery_wrapped_key: await wrapVaultDataKey(recovery.recoveryUnlockKey, ticket.vaultDataKey, 'recovery')
 		});
 		const vaultDataKey = ticket.vaultDataKey.slice();
-		this.#open(response, vaultDataKey, await openVault(vaultDataKey, response.vault.encrypted_vault));
+		this.#open(response, vaultDataKey, await this.#openVault(vaultDataKey, response.vault.encrypted_vault));
 		return recoveryKey;
 	}
 
@@ -624,7 +628,7 @@ export class Session {
 	async #reload(secrets: Secrets): Promise<void> {
 		try {
 			const record = await this.#api.vault(secrets.token);
-			const opened = await openVault(secrets.vaultDataKey, record.encrypted_vault);
+			const opened = await this.#openVault(secrets.vaultDataKey, record.encrypted_vault);
 			if (this.#secrets !== secrets) return;
 			secrets.revision = record.revision;
 			secrets.vault = opened.json;
@@ -713,6 +717,19 @@ export class Session {
 		}
 	}
 
+	/**
+	 * [openVault], reloading the page for a vault a newer whsp saved: the page then goes, so this waits for it, and nothing behind it
+	 * goes on. Where it won't reload, the [NewerVaultError] is thrown to be shown.
+	 */
+	async #openVault(vaultDataKey: Bytes, encryptedVault: string): Promise<OpenedVault> {
+		try {
+			return await openVault(vaultDataKey, encryptedVault);
+		} catch (error) {
+			if (error instanceof NewerVaultError && this.#reloadForUpdate()) return new Promise<never>(() => undefined);
+			throw error;
+		}
+	}
+
 	/** A revoked or unknown token locks the app: the keys go, the email stays for the password prompt. */
 	#refused(error: unknown): void {
 		if (error instanceof ApiError && error.code === 'invalid_token') {
@@ -727,7 +744,7 @@ export class Session {
 	): Promise<{ vaultDataKey: Bytes; vault: OpenedVault }> {
 		try {
 			const vaultDataKey = await unwrap();
-			return { vaultDataKey, vault: await openVault(vaultDataKey, response.vault.encrypted_vault) };
+			return { vaultDataKey, vault: await this.#openVault(vaultDataKey, response.vault.encrypted_vault) };
 		} catch (error) {
 			// Signed in but the vault won't open (it was written wrong): don't leave a live token behind.
 			await this.#api.logout(response.token).catch(() => undefined);

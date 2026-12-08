@@ -24,6 +24,7 @@ import {
 	topicKeys,
 	uniqueEmail,
 	unlock,
+	submitUnlock,
 	upgradeVault
 } from './fixtures';
 
@@ -143,14 +144,16 @@ test('the account page with a refused password and the note after deleting have 
 	await check(page, 'sign in after deleting');
 });
 
-test('a vault a newer version saved has no axe violations', async ({ page, request }) => {
+test('a vault newer than the web has no axe violations once it says so', async ({ page, request }) => {
 	const { email } = await signUp(page);
 	await addTopic(page, 'alerts');
 	await upgradeVault(request, email);
 	await page.reload();
-	await unlock(page);
-	await expect(page.getByTestId('newer-vault')).toBeVisible();
-	await check(page, 'newer vault read only');
+	// The first unlock reloads the page for the current web; the second says the vault is newer still.
+	await Promise.all([page.waitForEvent('load'), submitUnlock(page)]);
+	await submitUnlock(page);
+	await expect(page.getByRole('alert')).toContainText(m.error_newer_vault());
+	await check(page, 'newer vault');
 });
 
 test('the pairing page has no axe violations in any state', async ({ page, request }) => {

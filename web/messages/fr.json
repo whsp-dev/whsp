@@ -506,7 +506,7 @@
 			}
 		}
 	],
-	"error_newer_vault": "Votre coffre a été enregistré par une version plus récente de whsp. Vous pouvez lire et copier vos sujets et vos clés ici, mais pour les modifier il faut cette version plus récente : mettez whsp à jour, puis rechargez la page.",
+	"error_newer_vault": "Vos sujets ont été enregistrés par un whsp plus récent que la version web de ce serveur. Utilisez l’application jusqu’à la mise à jour du serveur.",
 	"error_device_limit": [
 		{
 			"declarations": ["input max", "local maxPlural = max: plural"],
@@ -608,6 +608,8 @@
 	"inbox_intro": "Messages de vos sujets, ouverts ici avec les clés de votre coffre ; ceux d’un sujet en sourdine seulement quand vous le choisissez. Chacun reste aussi longtemps que son expéditeur l’a choisi, puis disparaît de tous les écrans, tout comme ceux que vous supprimez.",
 	"inbox_reconnecting": "La connexion a été perdue. Reconnexion en cours ; la liste ci-dessous peut être obsolète d’ici là.",
 	"inbox_retry_now": "Réessayer maintenant",
+	"inbox_web_updated": "whsp a été mis à jour. Rechargez pour obtenir la nouvelle version.",
+	"inbox_web_updated_reload": "Recharger",
 	"inbox_connection_refused": "Le serveur a refusé la connexion en direct ({reason}). Rechargez la page pour réessayer.",
 	"inbox_topics_gone": "Le serveur ne connaît plus {topics} : cela a été supprimé sur un autre appareil. Supprimez-le aussi de {#link}vos sujets{/link}.",
 	"inbox_no_topics_title": "Aucun sujet pour l’instant.",
@@ -715,7 +717,6 @@
 	"topics_title": "Sujets",
 	"topics_intro": "Chaque sujet possède ses propres clés. Donnez une clé de publication à ce qui envoie des alertes : elle permet d’envoyer vers ce sujet et rien d’autre. La clé secrète permet de les lire et reste dans votre coffre.",
 	"topics_vault_sealed": "Coffre scellé",
-	"topics_vault_read_only": "Lecture seule",
 	"topics_count": [
 		{
 			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
@@ -779,7 +780,6 @@
 	"topic_webhook_new_url_confirm": "Créer une nouvelle URL",
 	"topic_webhook_new_url_keep": "Garder cette URL",
 	"topic_webhook_url_missing": "Cet appareil n’a pas d’URL pour ce sujet. Créez-en une nouvelle pour publier ici.",
-	"topic_webhook_url_missing_read_only": "Cet appareil n’a pas d’URL pour ce sujet. Mettez whsp à jour pour en créer une nouvelle.",
 	"topic_send_label": "Envoyer",
 	"topic_send_note": "depuis un script, ou en test depuis ici",
 	"topic_send_note_webhook": "depuis toute app qui peut appeler une URL, ou en test depuis ici",
