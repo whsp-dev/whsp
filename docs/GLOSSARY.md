@@ -54,6 +54,8 @@ The terminology tables are split across language groups for readability (`de` is
 | `inbox` | View showing decrypted messages: from every unmuted topic under All, or from the one topic picked, muted or not | `Posteingang` | `Boîte de réception` | `Bandeja de entrada` | `Caixa de entrada` | `Posta in arrivo` | `Postvak IN` |
 | `send` | Encrypt and submit a message to a topic | `senden` / `Senden` | `envoyer` / `Envoyer` | `enviar` / `Enviar` | `enviar` / `Enviar` | `inviare` / `Invia` | `verzenden` / `Verzenden` |
 | `seal` / `sealed` | Encrypt locally so the relay never sees plaintext (`Vault sealed`) | `versiegeln` / `versiegelt` | `sceller` / `scellé` | `sellar` / `sellado` | `selar` / `selado` | `sigillare` / `sigillato` | `verzegelen` / `verzegeld` |
+| `sealed topic` | A topic whose senders seal each message before it leaves, end to end; the default way a topic receives messages, fixed when it's made | `versiegeltes Topic` (label `Versiegelt`) | `sujet scellé` (label `Scellé`) | `tema sellado` (label `Sellado`) | `tópico selado` (label `Selado`) | `topic sigillato` (label `Sigillato`) | `verzegeld topic` (label `Verzegeld`) |
+| `webhook` / `webhook topic` | A topic anything can post to at a private URL; the server seals each message as it arrives and stores only that. `Webhook URL` is that address | `Webhook` (m.), `Webhook-Topic`, `Webhook-URL` | `webhook` (m.), `sujet webhook`, `URL du webhook` | `webhook` (m.), `tema webhook`, `URL del webhook` | `webhook` (m.), `tópico webhook`, `URL do webhook` | `webhook` (m.), `topic webhook`, `URL del webhook` | `webhook`, `webhook-topic`, `webhook-URL` |
 | `ciphertext` | Encrypted payload carried by the relay | `Geheimtext` | `texte chiffré` | `texto cifrado` | `texto cifrado` | `testo cifrato` | `cijfertekst` |
 | `plaintext` | Unencrypted message text before sealing or after opening | `Klartext` | `texte en clair` | `texto plano` | `texto simples` | `testo in chiaro` | `platte tekst` |
 | `envelope` | Sealed binary/base64url message package sent to the relay | `Umschlag` | `enveloppe` (f.) | `sobre` (m.) | `envelope` (m.) | `busta` (f.) | `envelop` |
@@ -117,6 +119,8 @@ The terminology tables are split across language groups for readability (`de` is
 | `inbox` | `Odebrane` | `Gelen kutusu` | `Входящие` | `Вхідні` |
 | `send` | `wysłać` / `Wyślij` | `gönder` / `Gönder` | `отправить` / `Отправить` | `надіслати` / `Надіслати` |
 | `seal` / `sealed` | `zapieczętować` / `zapieczętowany` | `mühürle` / `mühürlü` | `запечатать` / `запечатано` | `запечатати` / `запечатане` |
+| `sealed topic` | `zapieczętowany temat` (label `Zapieczętowany`) | `mühürlü konu` (label `Mühürlü`) | `запечатанная тема` (label `Запечатанная`) | `запечатана тема` (label `Запечатана`) |
+| `webhook` / `webhook topic` | `webhook` (m.), `temat webhook`, `URL webhooka` | `webhook`, `webhook konusu`, `webhook URL’si` | `вебхук` (m.), `тема-вебхук`, `URL вебхука` | `вебхук` (m.), `тема-вебхук`, `URL вебхука` |
 | `ciphertext` | `szyfrogram` | `şifreli metin` | `шифротекст` | `шифротекст` |
 | `plaintext` | `tekst jawny` | `düz metin` | `открытый текст` | `відкритий текст` |
 | `envelope` | `koperta` (f.) | `zarf` | `конверт` (m.) | `конверт` (m.) |
@@ -180,6 +184,8 @@ The terminology tables are split across language groups for readability (`de` is
 | `inbox` | `受信トレイ` | `받은 메시지` | `收件箱` |
 | `send` | `送信` | `보내기` | `发送` |
 | `seal` / `sealed` | `封印する` / `封印済み` | `봉인` / `봉인됨` | `封装` / `已封装` |
+| `sealed topic` | `封印済みトピック` (label `封印済み`) | `봉인된 토픽` (label `봉인됨`) | `已封装主题` (label `已封装`) |
+| `webhook` / `webhook topic` | `Webhook`, `Webhook トピック`, `Webhook URL` | `웹훅`, `웹훅 토픽`, `웹훅 URL` | `Webhook`, `Webhook 主题`, `Webhook URL` |
 | `ciphertext` | `暗号文` | `암호문` | `密文` |
 | `plaintext` | `平文` | `평문` | `明文` |
 | `envelope` | `エンベロープ` | `봉투` | `信封` |
