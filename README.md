@@ -361,6 +361,11 @@ and keeps the settings and data. It builds the web app on the Mac, so a server o
 
 Point the CLI at it with `whsp login --server https://whsp.example.com`.
 
+A server takes every version of the apps, the CLI and the bridge unless it's told otherwise. `WHSP_MIN_ANDROID_VERSION`,
+`WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION` and `WHSP_MIN_BRIDGE_VERSION` (like `1.3.0`) each refuse what's older, which then
+asks to be updated; a self-hosted server rarely needs them. whsp.dev raises one only once that release has reached everyone
+(AGENTS.md, Releasing the CLI; docs/MOBILE.md, R-A6; docs/IOS.md, App Store review; docs/BRIDGE.md, In Docker).
+
 Back up `/etc/whsp.env` and a copy of the database taken while it is open, never the live file (it is in WAL mode):
 `sqlite3 /var/lib/whsp/whsp.db "VACUUM INTO '/path/to/copy.db'"`, run as user `whsp`.
 

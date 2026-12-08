@@ -77,6 +77,9 @@ the CLI is installed from, all in the same session; a release without CLI change
 5. apt and dnf: in `whsp-dev/packages`, `deb-rpm/build.sh <version>` then `deb-rpm/deploy.sh` (`pkg.whsp.dev`).
 6. Check what people get: the release's files against `SHA256SUMS`, each AUR page's version, and an install from
    `pkg.whsp.dev` on Debian, Ubuntu, Fedora and Rocky Linux.
+7. Only for a release that needs it (older CLIs would get something wrong; its PLAN.md item says so), once steps 2 to 6 all carry
+   it: set `WHSP_MIN_CLI_VERSION` to it on whsp.dev and restart. That also stops cron jobs running an older `whsp pub`: say so in
+   the release's notes.
 
 Replacing a release's files instead (a fix to one platform's build) updates `SHA256SUMS`, the formula's sha256s and the AUR
 packages' checksums (`pkgrel` + 1) the same way, and rebuilds and deploys `pkg.whsp.dev`.

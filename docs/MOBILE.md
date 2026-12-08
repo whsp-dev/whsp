@@ -356,6 +356,11 @@ Considered for the app and agreed, but not in v1.
   `play_apk` downloads the universal APK Play makes from the newest production build (signed with Play's key) into
   `build/dist/whsp-<version>-android.apk`, for the release beside the CLI's archives (`scripts/dist.sh`). The service account (`play-publisher` in the Firebase project) has its key at
   `~/.config/whsp/play/service-account.json`, or wherever `SUPPLY_JSON_KEY` says.
+- **R-A6** The Android minimum, only for a release that needs it (older apps would get something wrong: a format, a kind, a route
+  they misuse; its PLAN.md item says so). Once the version has been at 100 % in production on Play for 24 h, and its `minSdk`
+  is no higher than the version it replaces (a raised floor would strand phones that can't update), set
+  `WHSP_MIN_ANDROID_VERSION` to it on whsp.dev and restart: older apps then show Update whsp (docs/PROTOCOL.md §3, Client
+  versions). Never automatic.
 
 ## What the owner provides
 

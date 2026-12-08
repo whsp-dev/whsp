@@ -619,6 +619,10 @@ All from the [App Review Guidelines](https://developer.apple.com/app-store/revie
   removed from EU storefronts since 17 February 2025, and a trader's phone number and email are shown on the product page
   ([Apple: DSA trader requirements](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/),
   [Apple news](https://developer.apple.com/news/?id=einwn76m)). Whether whsp's owner is a trader is a legal question (§5).
+- **The iOS minimum after release**, only for a release that needs it (older apps would get something wrong; its PLAN.md item
+  says so). Once the App Store has shown the version (Ready for Distribution and released) for 24 h, with the deployment target
+  unchanged from the version it replaces (a raised one would strand phones that can't update), set `WHSP_MIN_IOS_VERSION` to it
+  on whsp.dev and restart: older apps then show Update whsp (docs/PROTOCOL.md §3, Client versions). Never automatic.
 - **SDK and Xcode floor.** Since 28 April 2026 uploads must be built with Xcode 26 and the iOS 26 SDK or later; this machine has
   Xcode 27.2 ([Apple: upcoming requirements](https://developer.apple.com/news/upcoming-requirements/)). Apple raises it each
   spring.

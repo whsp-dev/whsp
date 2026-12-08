@@ -130,7 +130,7 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
 - [ ] **F4** Web. The header (`web/<version>`); SvelteKit's version check with the inbox's Reload `Notice`; a reload on a
   newer vault or `update_required` in place of the read-only mode; the site's `/update` page (each platform's way to
   update) in all 14 locales, with its a11y entry. `npm run check`; e2e for the notice and the page.
-- [ ] **F5** The release checklists, each a step done by hand: AGENTS.md's Releasing the CLI (step 7, after the checks),
+- [x] **F5** The release checklists, each a step done by hand: AGENTS.md's Releasing the CLI (step 7, after the checks),
   docs/MOBILE.md Phase R and docs/IOS.md's App Store review (24 h after 100 % or released, the OS floor unchanged, only
   when the release needs it), and docs/BRIDGE.md's In Docker for the bridge (once its image is pushed under the version's tag). `README.md`'s running section names the settings.
 - [ ] **F6** Once the webhook release is fully live on Play, the App Store, Homebrew, AUR and pkg.whsp.dev: set the Android,

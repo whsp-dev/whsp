@@ -27,6 +27,10 @@ docker run -d --name whsp-bridge --restart unless-stopped -p 127.0.0.1:8090:8090
 docker run -d --name whsp-bridge --restart unless-stopped -p 8090:8090 whsp-bridge:dev             # the whole network
 ```
 
+A release that needs it (older bridges would get something wrong; its PLAN.md item says so) raises the bridge's minimum once
+the image is pushed for both architectures under the version's tag and `latest`: set `WHSP_MIN_BRIDGE_VERSION` to it on whsp.dev
+and restart. Never before, or every bridge is refused with nothing to update to.
+
 Arguments after the image go to `whsp bridge` (`--server https://whsp.example.com`), or set `WHSP_SERVER`. It runs as `nobody`
 under `tini`, so `docker stop` ends it at once, and has no `HEALTHCHECK` (the image has no HTTP client): point an orchestrator's
 check at `GET /health`.
