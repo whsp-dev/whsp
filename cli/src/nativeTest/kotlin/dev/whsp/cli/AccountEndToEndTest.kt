@@ -664,6 +664,10 @@ class AccountEndToEndTest {
         val pub = runCli(http, "pub", "--server", relay.url, "--pub", keys.publicKey, "hi", upgradeAdvice = advice)
         assertEquals(ExitCode.REFUSED, pub.code)
         assertEquals(listOf("whsp: this whsp ($VERSION) is too old for ${relay.url}, which needs 99.0.0 or later: $advice"), pub.err)
+        // The topic socket's handshake names it too: its close carries no version, and `sub` ends rather than reconnecting.
+        val sub = runCli(http, "sub", "--server", relay.url, "--sec", keys.privateKey, upgradeAdvice = advice)
+        assertEquals(ExitCode.REFUSED, sub.code)
+        assertEquals(listOf("whsp: this whsp ($VERSION) is too old for ${relay.url}: $advice"), sub.err)
         val version = runCli(http, "--version")
         assertEquals(ExitCode.OK to listOf("whsp $VERSION"), version.code to version.out, "what needs no server keeps working")
     }

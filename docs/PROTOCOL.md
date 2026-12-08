@@ -304,6 +304,9 @@ no `Upgrade` header, which RFC 9110 asks a `426` to carry: there's no protocol t
 accepted and then closed with `1008` and `update_required` as the reason, the account socket at once for a header and at the
 subscribe frame for a frame's `client`, before its token is read.
 
+A socket is checked only when it opens. Raising a minimum takes a restart, which closes every socket, so each is checked again
+as it reconnects.
+
 A request that names no client (one from before this check, or someone's own code) is refused only where it needs a session
 (`Authorization: Bearer`, the account socket), and only once the Android, iOS and CLI minimums are all set: then with the lowest
 of the three as `min_version` and no `platform`, since only whsp's own clients hold a session and which one it is can't be told.

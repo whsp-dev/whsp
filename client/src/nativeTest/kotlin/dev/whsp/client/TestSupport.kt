@@ -76,9 +76,9 @@ class TestRelay(val http: HttpClient, val server: ServerUrl, val services: WhspS
  * Runs [block] against a fresh whsp server on a local port, over an in-memory database, with [whspHttpClient]. A real server, not
  * Ktor's test engine: that has no WebSockets on Kotlin/Native.
  */
-fun withRelay(clock: Clock = Clock.System, block: suspend (TestRelay) -> Unit) = runBlocking {
+fun withRelay(clock: Clock = Clock.System, config: ServerConfig = ServerConfig(), block: suspend (TestRelay) -> Unit) = runBlocking {
     val database = WhspDatabase.inMemory()
-    val services = WhspServices(ServerConfig(), database, clock)
+    val services = WhspServices(config, database, clock)
     val engine = embeddedServer(
         CIO,
         configure = {
