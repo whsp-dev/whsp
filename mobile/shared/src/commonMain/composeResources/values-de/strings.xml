@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">Deine Topics wurden gleichzeitig auf einem anderen Gerät geändert. Versuche es erneut.</string>
     <string name="error_topic_limit">Dieses Konto hat %1$s Topics, das Maximum dieses Servers. Lösche eines, um ein weiteres hinzuzufügen.</string>
     <string name="error_device_limit">Dieses Gerät erhält keine Benachrichtigungen: Dein Konto hat bereits %1$s Geräte und Browser für sie angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
+    <string name="error_device_limit_any">Dieses Gerät erhält keine Benachrichtigungen: Dein Konto hat bereits so viele Geräte und Browser für sie angemeldet, wie dieser Server erlaubt. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
     <string name="error_daily_limit">Deine Topics haben ihre %1$s Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_daily_limit_any">Deine Topics haben alle Nachrichten gesendet, die dieser Server an einem Tag annimmt. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_topic_taken">Dieses Topic gehört zu einem anderen Konto. Versuche noch einmal, es hinzuzufügen.</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">Posteingang: Live-Punkt, Filter, Suche, Zeilen</string>
     <string name="catalogue_topic_row">Topic-Zeile</string>
     <string name="catalogue_settings">Einstellungszeilen und Zurück</string>
+    <string name="catalogue_devices">Geräte</string>
     <string name="catalogue_alerts_and_busy">Hinweise und Ladestatus</string>
     <string name="catalogue_empty_state">Leerer Zustand</string>
     <string name="catalogue_tabs">Tabs</string>
@@ -169,6 +171,12 @@
     <string name="notifications_turn_on">Benachrichtigungen einschalten</string>
     <string name="notifications_open_settings">Einstellungen öffnen</string>
     <string name="notifications_not_now">Jetzt nicht</string>
+    <plurals name="notifications_card_full">
+        <item quantity="one">Dieses Gerät erhält noch keine Benachrichtigungen: Dein Konto sendet sie bereits an %1$d Gerät, das Maximum dieses Servers. Ersetze es, um sie hier einzuschalten.</item>
+        <item quantity="other">Dieses Gerät erhält noch keine Benachrichtigungen: Dein Konto sendet sie bereits an %1$d Geräte, das Maximum dieses Servers. Ersetze eines, um sie hier einzuschalten.</item>
+    </plurals>
+    <string name="notifications_card_full_any">Dieses Gerät erhält noch keine Benachrichtigungen: Dein Konto sendet sie bereits an so viele Geräte, wie dieser Server erlaubt. Ersetze eines, um sie hier einzuschalten.</string>
+    <string name="notifications_open_devices">Geräte öffnen</string>
     <string name="inbox_title">Posteingang</string>
     <string name="inbox_search_label">Nachrichten durchsuchen</string>
     <string name="inbox_search_hint">Wörter oder %1$s. Gesucht wird hier auf deinem Gerät: Der Server kann sie nicht lesen.</string>
@@ -225,10 +233,65 @@
     <string name="settings_account_group">Konto</string>
     <string name="settings_lock">Sperren</string>
     <string name="settings_sign_out">Abmelden</string>
+    <string name="settings_devices">Geräte</string>
     <string name="settings_delete_account">Konto löschen</string>
     <string name="settings_about_group">Über</string>
     <string name="settings_about">Über</string>
     <string name="settings_changes">Neuigkeiten</string>
+
+    <string name="devices_count">%1$s von %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Geräte</string>
+    <string name="devices_sentence">Die Geräte und Browser, die eine Benachrichtigung erhalten, wenn eine Nachricht eintrifft. Entferne eines, das du nicht mehr nutzt, um Platz zu schaffen.</string>
+    <string name="devices_sentence_no_limit">Die Geräte und Browser, die eine Benachrichtigung erhalten, wenn eine Nachricht eintrifft. Entferne eines, das du nicht mehr nutzt.</string>
+    <string name="devices_full">Alle Plätze sind belegt. Entferne ein Gerät, um auf einem neuen Benachrichtigungen zu erhalten.</string>
+    <string name="devices_waiting">Dieses Gerät erhält keine Benachrichtigungen: Alle Plätze sind belegt. Ersetze eines, dann werden sie hier eingeschaltet.</string>
+    <string name="devices_label">Geräte</string>
+    <string name="devices_names_sealed">Namen versiegelt</string>
+    <string name="devices_meter">%1$s von %2$s Geräten</string>
+    <string name="devices_meter_free">%1$s frei</string>
+    <string name="devices_meter_full">voll</string>
+    <string name="devices_meter_no_limit">kein Limit</string>
+    <string name="devices_reading">Deine Geräte werden gelesen…</string>
+    <string name="devices_unnamed">Unbenanntes Gerät</string>
+    <string name="devices_this_device">Dieses Gerät</string>
+    <string name="devices_device_added">Gerät · hinzugefügt am %1$s</string>
+    <string name="devices_browser_added">Browser · hinzugefügt am %1$s</string>
+    <string name="devices_active_today">heute aktiv</string>
+    <string name="devices_active_yesterday">gestern aktiv</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">vor %1$d Tag aktiv</item>
+        <item quantity="other">vor %1$d Tagen aktiv</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="one">seit %1$d Tag inaktiv · entfällt am %2$s</item>
+        <item quantity="other">seit %1$d Tagen inaktiv · entfällt am %2$s</item>
+    </plurals>
+    <string name="devices_remove">%1$s entfernen</string>
+    <string name="devices_free_place">Frei: Melde dich auf einem anderen Gerät oder Browser an und schalte dort Benachrichtigungen ein.</string>
+    <string name="devices_sealed_title">Versiegelt:</string>
+    <string name="devices_sealed_text">der Name jedes Geräts. Er wird auf dem Gerät versiegelt, bevor er gespeichert wird, und nur deine Geräte können ihn lesen.</string>
+    <string name="devices_server_sees_title">Der Server sieht:</string>
+    <string name="devices_server_sees_text">ob es ein Gerät oder ein Browser ist und wann es hinzugefügt wurde und zuletzt aktiv war. Das braucht er, um Benachrichtigungen zuzustellen und ungenutzte Geräte zu entfernen.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">Dieser Server sendet Benachrichtigungen an bis zu %1$d Gerät pro Konto. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, entfällt von selbst.</item>
+        <item quantity="other">Dieser Server sendet Benachrichtigungen an bis zu %1$d Geräte pro Konto. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, entfällt von selbst.</item>
+    </plurals>
+    <string name="devices_limit_note_none">Dieser Server sendet Benachrichtigungen an beliebig viele Geräte. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, entfällt von selbst.</string>
+    <string name="devices_remove_title">„%1$s“ entfernen?</string>
+    <string name="devices_remove_text">Es wird von whsp abgemeldet und erhält keine Benachrichtigungen mehr. Deine Topics und Nachrichten bleiben. Um es wieder zu nutzen, melde dich dort an.</string>
+    <string name="devices_remove_confirm">Gerät entfernen</string>
+    <string name="devices_keep">Behalten</string>
+    <string name="devices_suggestion">Am längsten inaktiv</string>
+    <string name="devices_replace">%1$s ersetzen</string>
+    <string name="devices_no_room_label">Kein Platz</string>
+    <string name="devices_no_room_title">Kein Platz für dieses Gerät</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Dein Konto sendet Benachrichtigungen an %1$d Gerät, und es ist belegt. Ersetze es, um sie hier einzuschalten: Es wird dort abgemeldet.</item>
+        <item quantity="other">Dein Konto sendet Benachrichtigungen an %1$d Geräte, und alle %1$d sind belegt. Ersetze eines, um sie hier einzuschalten: Es wird dort abgemeldet.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Dein Konto sendet Benachrichtigungen an so viele Geräte, wie dieser Server erlaubt. Ersetze eines, um sie hier einzuschalten: Es wird dort abgemeldet.</string>
+    <string name="devices_or_replace_another">oder ein anderes ersetzen</string>
 
     <string name="changes_title">Neuigkeiten</string>
     <string name="changes_intro">Was sich in der App geändert hat, das Neueste zuerst.</string>

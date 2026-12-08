@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -24,7 +25,8 @@ import dev.whsp.ui.theme.WhspTheme
  * The hairline frame (`Panel.svelte`): a 1 px border with a 2 px top rule, phosphor when [active] (the default) and the strong
  * hairline at rest, then a dashed strip naming what's inside ([label], with [meta] at its end), the body (inset unless not
  * [padded], for rows that run edge to edge), and an optional [footer] behind a dashed divider. The strip is decoration unless
- * [labelled], when it names the card for screen readers too.
+ * [labelled], when it names the card for screen readers too. [warning] draws the top rule amber instead (no room left), and
+ * [metaLead] puts something before [meta]: a lock, the pips of a count.
  */
 @Composable
 fun Card(
@@ -34,6 +36,8 @@ fun Card(
     active: Boolean = true,
     labelled: Boolean = false,
     padded: Boolean = true,
+    warning: Boolean = false,
+    metaLead: (@Composable () -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -43,7 +47,11 @@ fun Card(
         modifier
             .frame(
                 color = colors.border,
-                top = if (active) colors.accent else colors.borderStrong,
+                top = when {
+                    warning -> colors.warning
+                    active -> colors.accent
+                    else -> colors.borderStrong
+                },
                 topWidth = WhspGeometry.accentWidth,
             ).background(colors.bgSurface),
     ) {
@@ -65,7 +73,10 @@ fun Card(
                 modifier = if (meta != null) Modifier.padding(end = spacing.three) else Modifier,
             )
             if (meta != null) {
-                Text(meta, style = WhspTheme.type.caption, color = colors.fgQuiet)
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.two), verticalAlignment = Alignment.CenterVertically) {
+                    metaLead?.invoke()
+                    Text(meta, style = WhspTheme.type.caption, color = colors.fgQuiet)
+                }
             }
         }
         Column(Modifier.fillMaxWidth().then(if (padded) Modifier.padding(spacing.four) else Modifier), content = content)

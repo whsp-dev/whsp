@@ -44,6 +44,10 @@ enum class SearchState { Running, Done, Stopped }
 @Immutable
 data class SearchProgress(val state: SearchState, val searched: Int, val oldestMs: Long?)
 
+/** The account already has as many devices getting notifications as the server allows, [max] (null when it didn't say). */
+@Immutable
+data class DevicesFull(val max: Int?)
+
 /** Why the list is empty, which says what it teaches. */
 enum class InboxEmpty { NoTopics, AllMuted, NoMessages, NothingUnread, NoMatches }
 
@@ -67,8 +71,8 @@ data class InboxUiState(
     /** Whether the picked muted topic is being unmuted, and why it couldn't be. */
     val unmuting: Boolean = false,
     val unmuteError: UiMessage? = null,
-    /** Why the server won't wake this phone for new messages (`device_limit`), when it refused. */
-    val notificationsRefused: UiMessage? = null,
+    /** The server refused to wake this device because every place is taken (`device_limit`): the card that says so. */
+    val devicesFull: DevicesFull? = null,
     val live: LiveState = LiveState.Connecting,
     val search: SearchProgress? = null,
     val empty: InboxEmpty? = null,

@@ -2,6 +2,7 @@ package dev.whsp.ui.inbox
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.whsp.client.ErrorCode
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.VaultTopic
 import dev.whsp.data.CachedMessage
@@ -20,7 +21,6 @@ import dev.whsp.data.searchTerms
 import dev.whsp.ui.common.Doing
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.errorMessage
-import dev.whsp.ui.common.wakeUpsMessage
 import dev.whsp.ui.components.feedback.LiveState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -106,6 +106,7 @@ class InboxViewModel(
     private var matches: List<OpenedMessage> = emptyList()
     private val searched = mutableSetOf<String>()
     private var search: SearchProgress? = null
+    private var fullHidden = false
     private var searchJob: Job? = null
 
     init {
@@ -115,7 +116,10 @@ class InboxViewModel(
         viewModelScope.launch { session.state.map(::vaultOf).distinctUntilChanged().collect(::onVault) }
         viewModelScope.launch {
             wakeUps.refusal.collect { refusal ->
-                mutableState.value = mutableState.value.copy(notificationsRefused = refusal?.let(::wakeUpsMessage))
+                // A new refusal shows the card again after Not now; a registration that went through hides it for good.
+                if (refusal == null) fullHidden = false
+                val full = refusal?.takeIf { it.code == ErrorCode.DEVICE_LIMIT && !fullHidden }?.let { DevicesFull(it.limit) }
+                mutableState.value = mutableState.value.copy(devicesFull = full)
             }
         }
         viewModelScope.launch {
@@ -168,6 +172,12 @@ class InboxViewModel(
                 publish()
             }
         }
+    }
+
+    /** Not now on the card that says every place is taken: hidden until the server refuses this device again. */
+    fun onHideDevicesFull() {
+        fullHidden = true
+        mutableState.value = mutableState.value.copy(devicesFull = null)
     }
 
     /** Unmutes the picked topic: it stays picked, its note goes and its chip moves up among the others. */

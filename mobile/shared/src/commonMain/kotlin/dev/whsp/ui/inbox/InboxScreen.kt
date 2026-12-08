@@ -116,6 +116,8 @@ fun InboxScreen(
     notificationAsk: NotificationAsk? = null,
     onTurnOnNotifications: () -> Unit = {},
     onNotNow: () -> Unit = {},
+    onOpenDevices: () -> Unit = {},
+    onHideDevicesFull: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     selected: String? = null,
 ) {
@@ -159,9 +161,11 @@ fun InboxScreen(
                 }
             }
             item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title), cursor = selected == null) }
-            notificationAsk?.let { ask -> item(key = NOTIFICATIONS) { NotificationCard(ask, onTurnOnNotifications, onNotNow) } }
-            uiState.notificationsRefused?.let { refused ->
-                item(key = NOTIFICATIONS_REFUSED) { FormAlert(refused.text(), tone = AlertTone.Warning) }
+            // No room for this device: that card instead of asking, as a permission then would do nothing (design/devices.html, P7).
+            val full = uiState.devicesFull
+            when {
+                full != null -> item(key = NOTIFICATIONS) { NoRoomCard(full, onOpenDevices, onHideDevicesFull) }
+                notificationAsk != null -> item(key = NOTIFICATIONS) { NotificationCard(notificationAsk, onTurnOnNotifications, onNotNow) }
             }
             when (uiState.empty) {
                 InboxEmpty.NoTopics -> item(key = EMPTY) { InboxEmptyState(uiState, onTopics) }
@@ -361,7 +365,6 @@ private const val DIM_MS = 150
 private const val DIM_LABEL = "stale"
 private const val HEADING = "heading"
 private const val NOTIFICATIONS = "notifications"
-private const val NOTIFICATIONS_REFUSED = "notifications-refused"
 private const val SEARCH = "search"
 private const val FILTERS = "filters"
 private const val COUNT = "count"

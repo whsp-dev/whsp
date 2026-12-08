@@ -21,6 +21,7 @@ import dev.whsp.ui.resources.error_captcha_unavailable
 import dev.whsp.ui.resources.error_daily_limit
 import dev.whsp.ui.resources.error_daily_limit_any
 import dev.whsp.ui.resources.error_device_limit
+import dev.whsp.ui.resources.error_device_limit_any
 import dev.whsp.ui.resources.error_email_taken
 import dev.whsp.ui.resources.error_invalid_credentials
 import dev.whsp.ui.resources.error_invalid_password
@@ -110,14 +111,9 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     else -> byStatus(error)
 }
 
-/**
- * What the inbox says when the server won't wake this phone ([dev.whsp.data.WakeUps]): only a refusal the person can do something
- * about, the device cap; anything else is logged where it happened and isn't theirs to fix.
- */
-fun wakeUpsMessage(refusal: ServerRefusal): UiMessage? = if (refusal.code == ErrorCode.DEVICE_LIMIT) deviceLimit(refusal) else null
-
+/** The device cap is the server's: it names its number, and a refusal without one says so without a number of the app's. */
 private fun deviceLimit(error: ServerRefusal): UiMessage =
-    UiMessage(Res.string.error_device_limit, listOf((error.limit ?: WhspProtocol.MAX_DEVICES_PER_ACCOUNT).toString()))
+    error.limit?.let { UiMessage(Res.string.error_device_limit, listOf(it.toString())) } ?: UiMessage(Res.string.error_device_limit_any)
 
 private fun rateLimited(seconds: Long?, sending: Boolean): UiMessage = when {
     seconds == null -> UiMessage(if (sending) Res.string.error_rate_limited_send else Res.string.error_rate_limited)

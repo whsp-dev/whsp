@@ -49,6 +49,10 @@ sealed interface AppKey : NavKey {
     @Serializable
     data object DeleteAccount : AppKey
 
+    /** The account's devices getting notifications. */
+    @Serializable
+    data object Devices : AppKey
+
     /** The account's topics; [add] opens the Add sheet as it first shows (the inbox's Add topic). */
     @Serializable
     data class Topics(val add: Boolean = false) : AppKey
@@ -70,6 +74,7 @@ internal val appKeys = SerializersModule {
         subclass(AppKey.About::class)
         subclass(AppKey.Licence::class)
         subclass(AppKey.DeleteAccount::class)
+        subclass(AppKey.Devices::class)
         subclass(AppKey.Topics::class)
         subclass(AppKey.Topic::class)
     }

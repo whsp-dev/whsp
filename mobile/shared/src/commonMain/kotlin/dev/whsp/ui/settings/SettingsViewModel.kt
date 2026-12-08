@@ -2,44 +2,111 @@ package dev.whsp.ui.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
+import dev.whsp.data.Devices
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
+import dev.whsp.data.WakeUps
 import dev.whsp.ui.changes.WhatsNew
+import dev.whsp.ui.common.Doing
+import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.theme.ThemeChoice
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 /**
  * Settings (docs/MOBILE.md, A7): the theme, saved on this phone and followed at once, and Lock and Sign out, both of which end
- * here whatever the server says (the session forgets the keys first).
+ * here whatever the server says (the session forgets the keys first). The Devices row counts the account's devices, read as it
+ * opens and again whenever this device's registration goes through or is refused; when there was no room for this device,
+ * Replace frees one for it (design/devices.html, P5).
  */
-class SettingsViewModel(private val session: Session, private val settings: AppSettings, config: AppConfig, whatsNew: WhatsNew) : ViewModel() {
+class SettingsViewModel(
+    private val session: Session,
+    private val settings: AppSettings,
+    config: AppConfig,
+    whatsNew: WhatsNew,
+    private val devices: Devices,
+    wakeUps: WakeUps,
+    private val clock: Clock = Clock.System,
+) : ViewModel() {
     private val busy = MutableStateFlow(false)
+    private val replace = MutableStateFlow(Replace())
     private val server = config.server.http.substringAfter("://")
 
+    private val base = combine(session.state, settings.theme, busy, whatsNew.seen) { state, theme, working, seen ->
+        SettingsUiState(
+            email = (state as? SessionState.Unlocked)?.email.orEmpty(),
+            server = server,
+            theme = theme,
+            version = config.version,
+            changesUnseen = whatsNew.unseen(seen).isNotEmpty(),
+            busy = working,
+        )
+    }
+
     val uiState: StateFlow<SettingsUiState> =
-        combine(session.state, settings.theme, busy, whatsNew.seen) { state, theme, working, seen ->
-            SettingsUiState(
-                email = (state as? SessionState.Unlocked)?.email.orEmpty(),
-                server = server,
-                theme = theme,
-                version = config.version,
-                changesUnseen = whatsNew.unseen(seen).isNotEmpty(),
-                busy = working,
+        combine(base, devices.list, wakeUps.refusal, replace) { state, list, refusal, replacing ->
+            state.copy(
+                devices = list,
+                nowMs = clock.now().toEpochMilliseconds(),
+                noRoom = refusal?.code == ErrorCode.DEVICE_LIMIT,
+                replacing = replacing.id,
+                replaceError = replacing.error,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsUiState(server = server, theme = settings.theme.value, version = config.version))
+
+    init {
+        viewModelScope.launch { wakeUps.refusal.collect { refreshDevices() } }
+    }
 
     fun onTheme(choice: ThemeChoice) = settings.setTheme(choice)
 
     fun onLock() = act { session.lock() }
 
     fun onSignOut() = act { session.signOut() }
+
+    /** Frees device [id]'s place for this one (the no-room sheet): it's signed out there, and this device registers again. */
+    fun onReplace(id: String) {
+        if (replace.value.id != null) return
+        replace.value = Replace(id)
+        viewModelScope.launch {
+            replace.value = try {
+                devices.replace(id)
+                Replace()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                // No connection or the server's refusal: said in the sheet, which stays open to try again.
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                Replace(error = errorMessage(e, Doing.RemoveDevice))
+            }
+        }
+    }
+
+    private suspend fun refreshDevices() {
+        try {
+            devices.refresh()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // Only the row's count waits on it: without the list the row shows no count, and the screen says why when opened.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            log.i { "the device list wasn't read for Settings (${e::class.simpleName})" }
+        }
+    }
 
     private fun act(block: suspend () -> Unit) {
         if (busy.value) return
@@ -51,5 +118,12 @@ class SettingsViewModel(private val session: Session, private val settings: AppS
                 busy.value = false
             }
         }
+    }
+
+    /** The device being replaced to make room, or why that failed. */
+    private data class Replace(val id: String? = null, val error: UiMessage? = null)
+
+    private companion object {
+        val log = WhspLog.logger(LogTag.UI)
     }
 }

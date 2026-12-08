@@ -117,6 +117,7 @@
     <string name="error_vault_conflict">Your topics kept changing on another device. Try again.</string>
     <string name="error_topic_limit">This account has %1$s topics, the most this server allows. Delete one to add another.</string>
     <string name="error_device_limit">This device gets no notifications: your account already has %1$s devices and browsers getting them, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then open whsp here again.</string>
+    <string name="error_device_limit_any">This device gets no notifications: your account already has as many devices and browsers getting them as this server allows. Sign out of whsp on one of them, or turn its notifications off, then open whsp here again.</string>
     <string name="error_daily_limit">Your topics have sent their %1$s messages for today, the most this server takes. Sending works again when the next day starts (UTC).</string>
     <string name="error_daily_limit_any">Your topics have sent all the messages this server takes in a day. Sending works again when the next day starts (UTC).</string>
     <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
@@ -152,6 +153,7 @@
     <string name="catalogue_inbox">Inbox: live dot, filters, search, rows</string>
     <string name="catalogue_topic_row">Topic row</string>
     <string name="catalogue_settings">Setting rows and back</string>
+    <string name="catalogue_devices">Devices</string>
     <string name="catalogue_alerts_and_busy">Alerts and busy</string>
     <string name="catalogue_empty_state">Empty state</string>
     <string name="catalogue_tabs">Tabs</string>
@@ -198,6 +200,20 @@
         <item quantity="one">%1$d device</item>
         <item quantity="other">%1$d devices</item>
     </plurals>
+    <string name="sample_device_name">Pixel 8</string>
+    <string name="sample_device_kind">device · added 2 Nov 2026</string>
+    <string name="sample_device_active">active today</string>
+    <string name="sample_browser_name">Firefox on macOS</string>
+    <string name="sample_browser_kind">browser · added 4 Dec 2026</string>
+    <string name="sample_browser_active">active yesterday</string>
+    <string name="sample_idle_name">Galaxy S21</string>
+    <string name="sample_idle_kind">device · added 3 Jul 2026</string>
+    <string name="sample_idle_active">inactive for 41 days · goes on 26 Dec</string>
+    <string name="sample_meter_count">2 of 3 devices</string>
+    <string name="sample_meter_state">1 free</string>
+    <string name="sample_meter_full_count">3 of 3 devices</string>
+    <string name="sample_meter_full_state">full</string>
+    <string name="sample_replace">Replace Galaxy S21</string>
     <string name="sample_setting_group">this device</string>
     <string name="sample_setting_opens">Server</string>
     <string name="sample_setting_value">whsp.dev</string>
@@ -310,6 +326,13 @@ The nightly backup still finished.</string>
     <string name="notifications_turn_on">Turn on notifications</string>
     <string name="notifications_open_settings">Open settings</string>
     <string name="notifications_not_now">Not now</string>
+    <!-- The card when the account already has as many devices getting notifications as the server allows (design/devices.html, P7). -->
+    <plurals name="notifications_card_full">
+        <item quantity="one">This device gets no notifications yet: your account already sends them to %1$d device, the most this server allows. Replace it to turn them on here.</item>
+        <item quantity="other">This device gets no notifications yet: your account already sends them to %1$d devices, the most this server allows. Replace one to turn them on here.</item>
+    </plurals>
+    <string name="notifications_card_full_any">This device gets no notifications yet: your account already sends them to as many devices as this server allows. Replace one to turn them on here.</string>
+    <string name="notifications_open_devices">Open devices</string>
     <string name="inbox_title">Inbox</string>
     <string name="inbox_search_label">Search messages</string>
     <string name="inbox_search_hint">Words, or %1$s. Searched here on your device: the server can’t read them.</string>
@@ -424,10 +447,75 @@ The nightly backup still finished.</string>
     <string name="settings_account_group">account</string>
     <string name="settings_lock">Lock</string>
     <string name="settings_sign_out">Sign out</string>
+    <string name="settings_devices">Devices</string>
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_about_group">about</string>
     <string name="settings_about">About</string>
     <string name="settings_changes">What’s new</string>
+
+    <!-- The devices and browsers getting notifications (design/devices.html). An install of the app is a device, whatever it runs on; never a phone. -->
+    <!-- How many places are taken of how many the server allows: 2 of 3, or 5 of ∞ with no limit. -->
+    <string name="devices_count">%1$s of %2$s</string>
+    <!-- The count when the server sets no limit. -->
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Devices</string>
+    <string name="devices_sentence">The devices and browsers that get a notification when a message arrives. Remove one you no longer use to make room.</string>
+    <string name="devices_sentence_no_limit">The devices and browsers that get a notification when a message arrives. Remove one you no longer use.</string>
+    <string name="devices_full">Every place is taken. Remove a device to get notifications on a new one.</string>
+    <string name="devices_waiting">This device isn’t getting notifications: every place is taken. Replace one and they turn on here.</string>
+    <string name="devices_label">devices</string>
+    <string name="devices_names_sealed">names sealed</string>
+    <!-- The meter over the list: 2 of 3 devices, then how many places are free. -->
+    <string name="devices_meter">%1$s of %2$s devices</string>
+    <string name="devices_meter_free">%1$s free</string>
+    <string name="devices_meter_full">full</string>
+    <string name="devices_meter_no_limit">no limit</string>
+    <string name="devices_reading">Reading your devices…</string>
+    <string name="devices_unnamed">Unnamed device</string>
+    <string name="devices_this_device">this device</string>
+    <!-- A device's first line: what it is and the day it was added. -->
+    <string name="devices_device_added">device · added %1$s</string>
+    <string name="devices_browser_added">browser · added %1$s</string>
+    <!-- A device's second line: when it last registered while unlocked. Active, never opened. -->
+    <string name="devices_active_today">active today</string>
+    <string name="devices_active_yesterday">active yesterday</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">active %1$d day ago</item>
+        <item quantity="other">active %1$d days ago</item>
+    </plurals>
+    <!-- Inactive for 14 days or more: the server deletes it on that day unless it's active again. -->
+    <plurals name="devices_inactive">
+        <item quantity="one">inactive for %1$d day · goes on %2$s</item>
+        <item quantity="other">inactive for %1$d days · goes on %2$s</item>
+    </plurals>
+    <!-- The × on a device's row, read out by screen readers. -->
+    <string name="devices_remove">Remove %1$s</string>
+    <string name="devices_free_place">Free: sign in and turn on notifications on another device or browser.</string>
+    <string name="devices_sealed_title">Sealed:</string>
+    <string name="devices_sealed_text">each device’s name. It’s sealed on the device before it’s saved, and only your devices can read it.</string>
+    <string name="devices_server_sees_title">The server sees:</string>
+    <string name="devices_server_sees_text">whether it’s a device or a browser, and when it was added and last active. It needs these to deliver notifications and to clear out devices nobody uses.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">This server sends notifications to up to %1$d device per account. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</item>
+        <item quantity="other">This server sends notifications to up to %1$d devices per account. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</item>
+    </plurals>
+    <string name="devices_limit_note_none">This server sends notifications to any number of devices. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</string>
+    <string name="devices_remove_title">Remove “%1$s”?</string>
+    <string name="devices_remove_text">It’s signed out of whsp and gets no more notifications. Your topics and messages stay. To use it again, sign in there.</string>
+    <string name="devices_remove_confirm">Remove device</string>
+    <string name="devices_keep">Keep it</string>
+    <!-- The device inactive the longest, suggested when there's no room: replacing it signs it out and turns notifications on here. -->
+    <string name="devices_suggestion">inactive the longest</string>
+    <string name="devices_replace">Replace %1$s</string>
+    <!-- The sheet when this device was refused for want of room (design/devices.html, P5). -->
+    <string name="devices_no_room_label">no room</string>
+    <string name="devices_no_room_title">No room for this device</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Your account sends notifications to %1$d device and it’s taken. Replace it to turn them on here: it’s signed out there.</item>
+        <item quantity="other">Your account sends notifications to %1$d devices and all %1$d are taken. Replace one to turn them on here: it’s signed out there.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Your account sends notifications to as many devices as this server allows. Replace one to turn them on here: it’s signed out there.</string>
+    <string name="devices_or_replace_another">or replace another</string>
 
     <!-- What's new: the change log (design/changelog.md). The changes' own sentences are in changelog.xml, from changelog/. -->
     <string name="changes_title">What’s new</string>

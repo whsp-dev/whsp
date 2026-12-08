@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">別のデバイスでトピックが変更されました。もう一度お試しください。</string>
     <string name="error_topic_limit">このアカウントのトピック数は、このサーバーの上限である %1$s 件に達しています。新しく追加するには、いずれかを削除してください。</string>
     <string name="error_device_limit">このデバイスでは通知を受け取れません。このアカウントでは、すでにこのサーバーの上限である %1$s 台のデバイスとブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、ここでもう一度 whsp を開いてください。</string>
+    <string name="error_device_limit_any">このデバイスでは通知を受け取れません。このアカウントでは、すでにこのサーバーの上限までデバイスとブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、ここでもう一度 whsp を開いてください。</string>
     <string name="error_daily_limit">このサーバーが 1 日に受け付ける上限である %1$s 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_daily_limit_any">このサーバーが 1 日に受け付けるすべてのメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_topic_taken">そのトピックは別のアカウントに属しています。もう一度追加をお試しください。</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">受信トレイ: ライブドット、フィルター、検索、行</string>
     <string name="catalogue_topic_row">トピック行</string>
     <string name="catalogue_settings">設定行と戻るバー</string>
+    <string name="catalogue_devices">デバイス</string>
     <string name="catalogue_alerts_and_busy">アラートと処理中表示</string>
     <string name="catalogue_empty_state">空の状態</string>
     <string name="catalogue_tabs">タブ</string>
@@ -169,6 +171,11 @@
     <string name="notifications_turn_on">通知をオンにする</string>
     <string name="notifications_open_settings">設定を開く</string>
     <string name="notifications_not_now">今はしない</string>
+    <plurals name="notifications_card_full">
+        <item quantity="other">このデバイスではまだ通知を受け取れません。このアカウントはすでにサーバーの上限である %1$d 台のデバイスに通知を送っています。ここでオンにするには、いずれかを置き換えてください。</item>
+    </plurals>
+    <string name="notifications_card_full_any">このデバイスではまだ通知を受け取れません。このアカウントはすでにサーバーの上限までデバイスに通知を送っています。ここでオンにするには、いずれかを置き換えてください。</string>
+    <string name="notifications_open_devices">デバイスを開く</string>
     <string name="inbox_title">受信トレイ</string>
     <string name="inbox_search_label">メッセージを検索</string>
     <string name="inbox_search_hint">語句、または %1$s。デバイス内で検索されるため、サーバーに内容は見えません。</string>
@@ -223,10 +230,61 @@
     <string name="settings_account_group">アカウント</string>
     <string name="settings_lock">ロック</string>
     <string name="settings_sign_out">サインアウト</string>
+    <string name="settings_devices">デバイス</string>
     <string name="settings_delete_account">アカウントを削除</string>
     <string name="settings_about_group">このアプリについて</string>
     <string name="settings_about">このアプリについて</string>
     <string name="settings_changes">新機能</string>
+
+    <string name="devices_count">%1$s / %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">デバイス</string>
+    <string name="devices_sentence">メッセージが届いたときに通知を受け取るデバイスとブラウザーです。使わなくなったものを削除すると空きができます。</string>
+    <string name="devices_sentence_no_limit">メッセージが届いたときに通知を受け取るデバイスとブラウザーです。使わなくなったものは削除してください。</string>
+    <string name="devices_full">空きがありません。新しいデバイスで通知を受け取るには、デバイスを削除してください。</string>
+    <string name="devices_waiting">このデバイスは通知を受け取っていません。空きがありません。いずれかを置き換えると、ここで通知がオンになります。</string>
+    <string name="devices_label">デバイス</string>
+    <string name="devices_names_sealed">名前は封印済み</string>
+    <string name="devices_meter">%1$s / %2$s 台のデバイス</string>
+    <string name="devices_meter_free">空き %1$s</string>
+    <string name="devices_meter_full">満杯</string>
+    <string name="devices_meter_no_limit">上限なし</string>
+    <string name="devices_reading">デバイスを読み込んでいます…</string>
+    <string name="devices_unnamed">名前のないデバイス</string>
+    <string name="devices_this_device">このデバイス</string>
+    <string name="devices_device_added">デバイス · %1$s に追加</string>
+    <string name="devices_browser_added">ブラウザー · %1$s に追加</string>
+    <string name="devices_active_today">今日アクティブ</string>
+    <string name="devices_active_yesterday">昨日アクティブ</string>
+    <plurals name="devices_active_days">
+        <item quantity="other">%1$d 日前にアクティブ</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="other">%1$d 日間非アクティブ · %2$s に削除</item>
+    </plurals>
+    <string name="devices_remove">%1$s を削除</string>
+    <string name="devices_free_place">空き: 別のデバイスかブラウザーでサインインして、通知をオンにしてください。</string>
+    <string name="devices_sealed_title">封印済み:</string>
+    <string name="devices_sealed_text">各デバイスの名前。保存する前にデバイス上で封印され、読めるのはあなたのデバイスだけです。</string>
+    <string name="devices_server_sees_title">サーバーに見えるもの:</string>
+    <string name="devices_server_sees_text">デバイスかブラウザーか、追加された日時と最後にアクティブだった日時。通知を届け、誰も使っていないデバイスを片付けるために必要です。</string>
+    <plurals name="devices_limit_note">
+        <item quantity="other">このサーバーは、アカウントごとに最大 %1$d 台のデバイスに通知を送ります。whsp login でサインインしたターミナルは数えません。60 日間非アクティブなデバイスは自動的に外れます。</item>
+    </plurals>
+    <string name="devices_limit_note_none">このサーバーは、何台のデバイスにでも通知を送ります。whsp login でサインインしたターミナルは数えません。60 日間非アクティブなデバイスは自動的に外れます。</string>
+    <string name="devices_remove_title">「%1$s」を削除しますか？</string>
+    <string name="devices_remove_text">whsp からサインアウトされ、通知は届かなくなります。トピックとメッセージは残ります。もう一度使うには、そこでサインインしてください。</string>
+    <string name="devices_remove_confirm">デバイスを削除</string>
+    <string name="devices_keep">残す</string>
+    <string name="devices_suggestion">最も長く非アクティブ</string>
+    <string name="devices_replace">%1$s を置き換える</string>
+    <string name="devices_no_room_label">空きなし</string>
+    <string name="devices_no_room_title">このデバイスの空きがありません</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="other">このアカウントは %1$d 台のデバイスに通知を送っていて、%1$d 台すべてが使用中です。ここでオンにするには、いずれかを置き換えてください。置き換えたデバイスはサインアウトされます。</item>
+    </plurals>
+    <string name="devices_no_room_text_any">このアカウントは、サーバーの上限までデバイスに通知を送っています。ここでオンにするには、いずれかを置き換えてください。置き換えたデバイスはサインアウトされます。</string>
+    <string name="devices_or_replace_another">または別のものを置き換える</string>
 
     <string name="changes_title">新機能</string>
     <string name="changes_intro">アプリの変更点を新しい順に表示します。</string>

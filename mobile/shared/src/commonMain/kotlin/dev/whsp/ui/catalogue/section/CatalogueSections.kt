@@ -6,6 +6,7 @@ import dev.whsp.ui.resources.catalogue_alerts_and_busy
 import dev.whsp.ui.resources.catalogue_buttons
 import dev.whsp.ui.resources.catalogue_card
 import dev.whsp.ui.resources.catalogue_code_and_keys
+import dev.whsp.ui.resources.catalogue_devices
 import dev.whsp.ui.resources.catalogue_dialog_and_sheet
 import dev.whsp.ui.resources.catalogue_empty_state
 import dev.whsp.ui.resources.catalogue_field_with_button
@@ -46,6 +47,7 @@ val catalogueSections: List<CatalogueSection> =
         CatalogueSection(Res.string.catalogue_inbox) { InboxParts() },
         CatalogueSection(Res.string.catalogue_topic_row) { Topics() },
         CatalogueSection(Res.string.catalogue_settings) { Settings() },
+        CatalogueSection(Res.string.catalogue_devices) { DevicesParts() },
         CatalogueSection(Res.string.catalogue_alerts_and_busy) { Alerts() },
         CatalogueSection(Res.string.catalogue_empty_state) { Empty() },
         CatalogueSection(Res.string.catalogue_tabs) { TabsDemo() },

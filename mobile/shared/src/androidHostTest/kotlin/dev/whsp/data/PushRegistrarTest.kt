@@ -1,11 +1,14 @@
 package dev.whsp.data
 
 import dev.whsp.client.ErrorCode
+import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.WebPushKeys
+import dev.whsp.core.WhspAccountCrypto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -60,6 +63,9 @@ class PushRegistrarTest {
         return session to registrar
     }
 
+    private suspend fun AccountSession.openName(id: String, device: DeviceRegistration) =
+        WhspAccountCrypto.openDeviceName(checkNotNull(account).vaultDataKey, id, checkNotNull(device.sealedName))
+
     private suspend fun registeredWith(token: String) = server.devices.first { held -> held.values.any { it.second.pushToken == token } }
 
     @Test
@@ -69,7 +75,8 @@ class PushRegistrarTest {
         val (id, device) = registeredWith("fcm-1").entries.single()
         assertEquals(id, preferences.deviceId)
         assertEquals("android", device.second.platform)
-        assertEquals("Pixel 9", device.second.name)
+        // The name is sealed with the vault key, bound to this device's id: the server can't read it.
+        assertEquals("Pixel 9", session.openName(id, device.second))
         assertEquals(emptyList(), device.second.mutedTopicIds)
         // An Android phone has no push keys and no APNs environment, and its registration carries neither.
         assertNull(device.second.pushKeys)
@@ -82,9 +89,10 @@ class PushRegistrarTest {
         val iphone = FakePush("0a1b2c", platform = "ios", deviceName = "iPhone", apnsEnvironment = "development", keys = keys)
         val (session) = backgroundScope.start(iphone)
         session.signUp(EMAIL, PASSWORD, captchaToken = null)
-        val device = registeredWith("0a1b2c").values.single().second
+        val (id, held) = registeredWith("0a1b2c").entries.single()
+        val device = held.second
         assertEquals("ios", device.platform)
-        assertEquals("iPhone", device.name)
+        assertEquals("iPhone", session.openName(id, device))
         assertEquals(keys, device.pushKeys)
         assertEquals("development", device.apnsEnvironment)
         assertNull(device.webPushKeys)
@@ -145,6 +153,20 @@ class PushRegistrarTest {
         server.deviceCap = 1
         registrar.addressSeen("fcm-2")
         registeredWith("fcm-2")
+        wakeUps.refusal.first { it == null }
+    }
+
+    @Test
+    fun `a place freed for this device registers it again at once`() = runTest {
+        server.deviceCap = 1
+        val (session) = backgroundScope.start()
+        server.addDevice(EMAIL, "elsewhere")
+        session.signUp(EMAIL, PASSWORD, captchaToken = null)
+        assertEquals(ErrorCode.DEVICE_LIMIT, wakeUps.refusal.filterNotNull().first().code)
+        // Replace: the other device goes, and this one is registered without waiting for a new address or the next day.
+        server.devices.update { it - "elsewhere" }
+        wakeUps.retry()
+        registeredWith("fcm-1")
         wakeUps.refusal.first { it == null }
     }
 }

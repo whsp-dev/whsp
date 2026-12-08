@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">Vos sujets ont été modifiés entre-temps sur un autre appareil. Réessayez.</string>
     <string name="error_topic_limit">Ce compte a %1$s sujets, le maximum autorisé par ce serveur. Supprimez-en un pour en ajouter un autre.</string>
     <string name="error_device_limit">Cet appareil ne reçoit pas de notifications : votre compte a déjà %1$s appareils et navigateurs qui les reçoivent, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis rouvrez whsp ici.</string>
+    <string name="error_device_limit_any">Cet appareil ne reçoit pas de notifications : votre compte a déjà autant d’appareils et de navigateurs qui les reçoivent que ce serveur en autorise. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis rouvrez whsp ici.</string>
     <string name="error_daily_limit">Vos sujets ont envoyé leurs %1$s messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra au début du jour suivant (UTC).</string>
     <string name="error_daily_limit_any">Vos sujets ont envoyé tous les messages acceptés par ce serveur en une journée. L’envoi reprendra au début du jour suivant (UTC).</string>
     <string name="error_topic_taken">Ce sujet appartient à un autre compte. Essayez de l’ajouter à nouveau.</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">Boîte de réception : point en direct, filtres, recherche, lignes</string>
     <string name="catalogue_topic_row">Ligne de sujet</string>
     <string name="catalogue_settings">Lignes de réglages et retour</string>
+    <string name="catalogue_devices">Appareils</string>
     <string name="catalogue_alerts_and_busy">Alertes et chargement</string>
     <string name="catalogue_empty_state">État vide</string>
     <string name="catalogue_tabs">Onglets</string>
@@ -169,6 +171,13 @@
     <string name="notifications_turn_on">Activer les notifications</string>
     <string name="notifications_open_settings">Ouvrir les réglages</string>
     <string name="notifications_not_now">Pas maintenant</string>
+    <plurals name="notifications_card_full">
+        <item quantity="one">Cet appareil ne reçoit pas encore de notifications : votre compte les envoie déjà à %1$d appareil, le maximum autorisé par ce serveur. Remplacez-le pour les activer ici.</item>
+        <item quantity="many">Cet appareil ne reçoit pas encore de notifications : votre compte les envoie déjà à %1$d d’appareils, le maximum autorisé par ce serveur. Remplacez-en un pour les activer ici.</item>
+        <item quantity="other">Cet appareil ne reçoit pas encore de notifications : votre compte les envoie déjà à %1$d appareils, le maximum autorisé par ce serveur. Remplacez-en un pour les activer ici.</item>
+    </plurals>
+    <string name="notifications_card_full_any">Cet appareil ne reçoit pas encore de notifications : votre compte les envoie déjà à autant d’appareils que ce serveur en autorise. Remplacez-en un pour les activer ici.</string>
+    <string name="notifications_open_devices">Ouvrir les appareils</string>
     <string name="inbox_title">Boîte de réception</string>
     <string name="inbox_search_label">Rechercher dans les messages</string>
     <string name="inbox_search_hint">Des mots, ou %1$s. Recherche effectuée ici sur votre appareil : le serveur ne peut pas les lire.</string>
@@ -227,10 +236,69 @@
     <string name="settings_account_group">compte</string>
     <string name="settings_lock">Verrouiller</string>
     <string name="settings_sign_out">Se déconnecter</string>
+    <string name="settings_devices">Appareils</string>
     <string name="settings_delete_account">Supprimer le compte</string>
     <string name="settings_about_group">à propos</string>
     <string name="settings_about">À propos</string>
     <string name="settings_changes">Nouveautés</string>
+
+    <string name="devices_count">%1$s sur %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Appareils</string>
+    <string name="devices_sentence">Les appareils et navigateurs qui reçoivent une notification quand un message arrive. Retirez-en un que vous n’utilisez plus pour faire de la place.</string>
+    <string name="devices_sentence_no_limit">Les appareils et navigateurs qui reçoivent une notification quand un message arrive. Retirez-en un que vous n’utilisez plus.</string>
+    <string name="devices_full">Toutes les places sont prises. Retirez un appareil pour recevoir les notifications sur un nouveau.</string>
+    <string name="devices_waiting">Cet appareil ne reçoit pas de notifications : toutes les places sont prises. Remplacez-en un et elles s’activeront ici.</string>
+    <string name="devices_label">appareils</string>
+    <string name="devices_names_sealed">noms scellés</string>
+    <string name="devices_meter">%1$s appareils sur %2$s</string>
+    <string name="devices_meter_free">%1$s libres</string>
+    <string name="devices_meter_full">complet</string>
+    <string name="devices_meter_no_limit">sans limite</string>
+    <string name="devices_reading">Lecture de vos appareils…</string>
+    <string name="devices_unnamed">Appareil sans nom</string>
+    <string name="devices_this_device">cet appareil</string>
+    <string name="devices_device_added">appareil · ajouté le %1$s</string>
+    <string name="devices_browser_added">navigateur · ajouté le %1$s</string>
+    <string name="devices_active_today">actif aujourd’hui</string>
+    <string name="devices_active_yesterday">actif hier</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">actif il y a %1$d jour</item>
+        <item quantity="many">actif il y a %1$d de jours</item>
+        <item quantity="other">actif il y a %1$d jours</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="one">inactif depuis %1$d jour · retiré le %2$s</item>
+        <item quantity="many">inactif depuis %1$d de jours · retiré le %2$s</item>
+        <item quantity="other">inactif depuis %1$d jours · retiré le %2$s</item>
+    </plurals>
+    <string name="devices_remove">Retirer %1$s</string>
+    <string name="devices_free_place">Libre : connectez-vous et activez les notifications sur un autre appareil ou navigateur.</string>
+    <string name="devices_sealed_title">Scellé :</string>
+    <string name="devices_sealed_text">le nom de chaque appareil. Il est scellé sur l’appareil avant d’être enregistré, et seuls vos appareils peuvent le lire.</string>
+    <string name="devices_server_sees_title">Le serveur voit :</string>
+    <string name="devices_server_sees_text">s’il s’agit d’un appareil ou d’un navigateur, et quand il a été ajouté et actif pour la dernière fois. Il en a besoin pour livrer les notifications et retirer les appareils que personne n’utilise.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">Ce serveur envoie les notifications à %1$d appareil au plus par compte. Les terminaux connectés avec whsp login ne comptent pas. Un appareil inactif pendant 60 jours part de lui-même.</item>
+        <item quantity="many">Ce serveur envoie les notifications à %1$d d’appareils au plus par compte. Les terminaux connectés avec whsp login ne comptent pas. Un appareil inactif pendant 60 jours part de lui-même.</item>
+        <item quantity="other">Ce serveur envoie les notifications à %1$d appareils au plus par compte. Les terminaux connectés avec whsp login ne comptent pas. Un appareil inactif pendant 60 jours part de lui-même.</item>
+    </plurals>
+    <string name="devices_limit_note_none">Ce serveur envoie les notifications à autant d’appareils que vous voulez. Les terminaux connectés avec whsp login ne comptent pas. Un appareil inactif pendant 60 jours part de lui-même.</string>
+    <string name="devices_remove_title">Retirer « %1$s » ?</string>
+    <string name="devices_remove_text">Il est déconnecté de whsp et ne reçoit plus de notifications. Vos sujets et messages restent. Pour l’utiliser à nouveau, connectez-vous dessus.</string>
+    <string name="devices_remove_confirm">Retirer l’appareil</string>
+    <string name="devices_keep">Le garder</string>
+    <string name="devices_suggestion">inactif depuis le plus longtemps</string>
+    <string name="devices_replace">Remplacer %1$s</string>
+    <string name="devices_no_room_label">plus de place</string>
+    <string name="devices_no_room_title">Pas de place pour cet appareil</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Votre compte envoie les notifications à %1$d appareil et il est pris. Remplacez-le pour les activer ici : il y sera déconnecté.</item>
+        <item quantity="many">Votre compte envoie les notifications à %1$d d’appareils et les %1$d sont pris. Remplacez-en un pour les activer ici : il y sera déconnecté.</item>
+        <item quantity="other">Votre compte envoie les notifications à %1$d appareils et les %1$d sont pris. Remplacez-en un pour les activer ici : il y sera déconnecté.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Votre compte envoie les notifications à autant d’appareils que ce serveur en autorise. Remplacez-en un pour les activer ici : il y sera déconnecté.</string>
+    <string name="devices_or_replace_another">ou en remplacer un autre</string>
 
     <string name="changes_title">Nouveautés</string>
     <string name="changes_intro">Ce qui a changé dans l’application, du plus récent au plus ancien.</string>

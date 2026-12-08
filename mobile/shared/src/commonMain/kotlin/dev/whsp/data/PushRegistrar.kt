@@ -35,6 +35,7 @@ class PushRegistrar(
 
     init {
         scope.launch { follow() }
+        scope.launch { wakeUps.retries.collect { register(seen = null, force = true) } }
     }
 
     /** The push service gave this install's [address] (FCM calls this on its own syncs too): registered when it's new. */
@@ -58,8 +59,11 @@ class PushRegistrar(
         }
     }
 
-    /** Registers the open account's device; [seen] is an address the push service gave, else it's asked for one when due. */
-    private suspend fun register(seen: String?) = lock.withLock {
+    /**
+     * Registers the open account's device; [seen] is an address the push service gave, else it's asked for one when due, or at once
+     * when [force]d (a place was freed for it).
+     */
+    private suspend fun register(seen: String?, force: Boolean = false) = lock.withLock {
         val account = session.account ?: return@withLock
         val vault = (session.state.value as? SessionState.Unlocked)?.vault ?: return@withLock
         val muted = vault.topics.filter { it.muted }.map { it.topicId }.sorted()
@@ -67,7 +71,8 @@ class PushRegistrar(
         val now = clock.now().toEpochMilliseconds()
         val due = purpose != preferences.pushRegisteredFor ||
             now - preferences.pushRegisteredAtMs >= REGISTER_EVERY.inWholeMilliseconds
-        if (!due && (seen == null || seen == preferences.pushAddress)) return@withLock
+        val newAddress = seen != null && seen != preferences.pushAddress
+        if (!due && !force && !newAddress) return@withLock
         val address = seen ?: push.register()
         if (address == null) {
             log.i { "no push address: this phone gets no wake-ups for now" }
