@@ -22,7 +22,10 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
+import io.ktor.utils.io.ByteWriteChannel
+import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.runBlocking
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
@@ -90,6 +93,16 @@ class WebhookTest {
         }.assertError(HttpStatusCode.BadRequest, "bad_ttl")
         client.post("/v1/hook/$hook") { setBody("x".repeat(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1)) }
             .assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
+        // Streamed with no Content-Length, as a chunked body comes: refused all the same, after reading only past the cap.
+        client.post("/v1/hook/$hook") {
+            setBody(
+                object : OutgoingContent.WriteChannelContent() {
+                    override suspend fun writeTo(channel: ByteWriteChannel) {
+                        repeat(64) { channel.writeFully(ByteArray(16 * 1024) { 'x'.code.toByte() }) }
+                    }
+                },
+            )
+        }.assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
         assertEquals(emptyList(), client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>())
     }
 

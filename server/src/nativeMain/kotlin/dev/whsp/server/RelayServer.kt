@@ -42,6 +42,7 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receive
+import io.ktor.server.request.receiveChannel
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.cacheControl
 import io.ktor.server.response.header
@@ -60,6 +61,7 @@ import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.server.websocket.WebSockets
 import io.ktor.server.websocket.pingPeriod
 import io.ktor.server.websocket.webSocket
+import io.ktor.utils.io.readBuffer
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
@@ -68,6 +70,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.io.readByteArray
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -563,7 +566,8 @@ private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: Ra
     // the body.
     post("/v1/hook/{token}") {
         limits.check(call, RateLimit.PUBLISH)
-        val body = call.receive<ByteArray>()
+        // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: the store refuses it.
+        val body = call.receiveChannel().readBuffer(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1L).readByteArray()
         val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, call.request.headers[HttpHeaders.ContentType])
         call.respond(HttpStatusCode.Accepted, message)
     }
