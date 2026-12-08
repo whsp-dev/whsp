@@ -1,11 +1,16 @@
 <script lang="ts">
 	import Info from '@lucide/svelte/icons/info';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Lock from '@lucide/svelte/icons/lock';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Webhook from '@lucide/svelte/icons/webhook';
+	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
+	import type { Markup } from '$lib/i18n';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import ChoiceCards from '$lib/components/app/ChoiceCards.svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
 	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
@@ -20,9 +25,12 @@
 	import { m } from '$lib/paraglide/messages';
 	import { errorMessage, isAboutTopicName, newerVault } from '$lib/app/messages';
 	import { signInHref } from '$lib/app/returnTo';
+	import type { TopicKind } from '$lib/crypto';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
+	/** How the new topic receives messages: sealed when the form opens, and the only way where the server takes no webhooks. */
+	let kind = $state<TopicKind>('sealed');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
 	let nameError = $state<string | null>(null);
@@ -44,8 +52,9 @@
 		nameError = null;
 		busy = m.topics_adding();
 		try {
-			await atLeast(session.addTopic(name));
+			await atLeast(session.addTopic(name, limits.webhooks ? kind : 'sealed'));
 			name = '';
+			kind = 'sealed';
 		} catch (caught) {
 			if (isAboutTopicName(caught)) nameError = errorMessage(caught, 'vault');
 			else error = errorMessage(caught, 'vault');
@@ -118,6 +127,28 @@
 			</div>
 			{#if nameError !== null}
 				<FieldHint id="new-topic-error" danger class="-mt-1.5">{nameError}</FieldHint>
+			{/if}
+			{#if limits.webhooks}
+				<!-- Two equal ways in, fixed for the topic's life (design/webhooks.md); a server without webhooks offers only one. -->
+				{#snippet sealedNote()}
+					<ParaglideMessage message={m.topics_kind_sealed_note} inputs={{ command: 'whsp pub' }}>
+						{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+					</ParaglideMessage>
+				{/snippet}
+				{#snippet webhookNote()}{m.topics_kind_webhook_note({ server: page.url.host })}{/snippet}
+				{#snippet fixed()}{m.topics_kind_fixed()}{/snippet}
+				<ChoiceCards
+					legend={m.topics_kind_label()}
+					name="new-topic-kind"
+					bind:value={kind}
+					disabled={busy !== null || !session.editable}
+					options={[
+						{ value: 'sealed', label: m.topics_kind_sealed(), icon: Lock, description: sealedNote },
+						{ value: 'webhook', label: m.topics_kind_webhook(), icon: Webhook, description: webhookNote }
+					]}
+					hint={fixed}
+					class="mt-1"
+				/>
 			{/if}
 			<FormAlert message={error} />
 			<!-- Out of the layout, so an idle form has no gap where the status would be. -->

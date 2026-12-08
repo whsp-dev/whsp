@@ -4,24 +4,39 @@
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import House from '@lucide/svelte/icons/house';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Lock from '@lucide/svelte/icons/lock';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import Send from '@lucide/svelte/icons/send';
 	import Terminal from '@lucide/svelte/icons/terminal';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
+	import Webhook from '@lucide/svelte/icons/webhook';
 	import { tick } from 'svelte';
 	import { Tabs } from 'bits-ui';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
+	import { page } from '$app/state';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { errorMessage, isAboutTopicName } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
-	import type { VaultTopic } from '$lib/crypto';
+	import { topicKind, type VaultTopic } from '$lib/crypto';
+	import {
+		curlLines,
+		exampleJson,
+		homeAssistantConfig,
+		singleQuoted,
+		WEBHOOK_TOKEN_PREFIX,
+		webhookUrl,
+		webhookUrlShown
+	} from '$lib/app/webhook';
 	import { dateLocale } from '$lib/i18n';
 	import { atLeast } from '$lib/app/busy';
+	import { MASK } from '$lib/app/text';
 	import { m } from '$lib/paraglide/messages';
 	import CopyButton from './CopyButton.svelte';
 	import FieldHint from './FieldHint.svelte';
@@ -31,6 +46,9 @@
 
 	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
 	// a test from this browser), the secret key behind a reveal, and mute, rename and delete. A vault a newer whsp wrote is only read here, so those three are off for it ([Session.editable]).
+	// A webhook topic (design/webhooks.md) has its URL where a sealed one has its publish key, with New URL, and its ways to send
+	// are curl, Home Assistant and a test from here, all posting the documented JSON to the URL. The badge and the added line say
+	// which way the topic receives messages, the same way for both.
 	// [maxTtlSeconds] is the longest this server keeps a message, which the send form offers lifetimes up to.
 	let {
 		topic,
@@ -42,10 +60,17 @@
 	let renaming = $state(false);
 	let newName = $state('');
 	let revealed = $state(false);
-	let sendWay = $state<'terminal' | 'browser'>('terminal');
+	const kind = $derived(topicKind(topic));
+	/** The send tab picked; until one is, the first: the terminal line, or curl for a webhook topic. */
+	let picked = $state<string | null>(null);
+	const sendWay = $derived(picked ?? (kind === 'webhook' ? 'curl' : 'terminal'));
+	/** Whether the webhook URL shows its token, there and in the lines that post to it. */
+	let urlRevealed = $state(false);
+	/** Set once this card made a new URL, until the next action: the hint under New URL says the old one stopped. */
+	let rotated = $state(false);
 	let confirming = $state(false);
 	/** The action saving now, if any: its button shows a spinner and the others wait. */
-	let working = $state<'rename' | 'mute' | 'delete' | null>(null);
+	let working = $state<'rename' | 'mute' | 'delete' | 'rotate' | null>(null);
 	const busy = $derived(working !== null);
 	let error = $state<string | null>(null);
 	let nameError = $state<string | null>(null);
@@ -56,6 +81,16 @@
 	// One line with the key in it, not an exported variable: a second topic's export would quietly replace the first's.
 	const snippet = $derived(`whsp pub --pub ${topic.public_key} "${message}"`);
 	const secretId = $derived(`secret-${topic.topic_id}`);
+	const origin = $derived(page.url.origin);
+	const hookToken = $derived(topic.webhook_token ?? null);
+	const hookUrl = $derived(hookToken === null ? null : webhookUrl(origin, hookToken));
+	// What the lines show of the URL while it's concealed: its start, the token's prefix and a few dots.
+	const shownUrl = $derived(
+		hookUrl !== null && urlRevealed ? hookUrl : webhookUrl(origin, WEBHOOK_TOKEN_PREFIX) + MASK.slice(0, 4)
+	);
+	const json = $derived(exampleJson(message, m.topic_webhook_example_body()));
+	const curl = $derived(curlLines(hookUrl ?? '', json));
+	const homeAssistant = $derived(homeAssistantConfig(topic.name, hookUrl ?? ''));
 	const tab =
 		'flex items-center gap-1.5 border-b-2 border-transparent px-3 py-1.5 text-fg-muted outline-none hover:text-fg focus-visible:ring-1 focus-visible:ring-phosphor focus-visible:ring-inset data-[state=active]:border-phosphor data-[state=active]:text-fg';
 	const added = $derived(
@@ -106,6 +141,21 @@
 			// No minimum here: the bell itself flips as soon as it's saved, which is the feedback, and a quick second press
 			// (muting by mistake, then unmuting) must not be ignored while a spinner shows.
 			await session.setTopicMuted(topic.topic_id, !topic.muted);
+		} catch (caught) {
+			error = errorMessage(caught, 'vault');
+		} finally {
+			working = null;
+		}
+	}
+
+	async function newUrl() {
+		if (busy) return;
+		working = 'rotate';
+		error = null;
+		rotated = false;
+		try {
+			await atLeast(session.rotateWebhookToken(topic.topic_id));
+			rotated = true;
 		} catch (caught) {
 			error = errorMessage(caught, 'vault');
 		} finally {
@@ -172,10 +222,10 @@
 					]}
 					aria-hidden="true"
 				>
-					{#if topic.muted}<BellOff class="size-4" strokeWidth={1.5} />{:else}<Terminal
+					{#if topic.muted}<BellOff class="size-4" strokeWidth={1.5} />{:else if kind === 'webhook'}<Webhook
 							class="size-4"
 							strokeWidth={1.5}
-						/>{/if}
+						/>{:else}<Lock class="size-4" strokeWidth={1.5} />{/if}
 				</span>
 				<div class="min-w-0">
 					<h2
@@ -185,14 +235,26 @@
 						{topic.name}
 					</h2>
 					<p class="text-xs text-fg-muted">
+						<!-- The way the topic receives messages, which can't change: its title says so on hover. -->
+						{#snippet way({ children }: Markup)}<span title={m.topic_kind_fixed_hint()} data-testid="topic-kind">
+								{@render children?.()}
+							</span>{/snippet}
+						{#snippet muted({ children }: Markup)}<span data-testid="muted-label">
+								{@render children?.()}
+							</span>{/snippet}
 						{#if topic.muted}
-							<ParaglideMessage message={m.topic_added_muted} inputs={{ date: added }}>
-								{#snippet muted({ children }: Markup)}<span data-testid="muted-label">
-										{@render children?.()}
-									</span>{/snippet}
-							</ParaglideMessage>
+							<ParaglideMessage
+								message={kind === 'webhook' ? m.topic_added_webhook_muted : m.topic_added_sealed_muted}
+								inputs={{ date: added }}
+								{way}
+								{muted}
+							/>
 						{:else}
-							{m.topic_added({ date: added })}
+							<ParaglideMessage
+								message={kind === 'webhook' ? m.topic_added_webhook : m.topic_added_sealed}
+								inputs={{ date: added }}
+								{way}
+							/>
 						{/if}
 					</p>
 				</div>
@@ -272,32 +334,94 @@
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">{m.topic_id_label()}</dt>
 		<dd class="min-w-0"><KeyField value={topic.topic_id} copyLabel={m.topic_id_copy({ name: topic.name })} /></dd>
 
-		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
-			{m.topic_publish_key_label()}
-			<span class="block font-sans tracking-normal text-fg-quiet normal-case">{m.topic_publish_key_note()}</span>
-		</dt>
-		<dd class="min-w-0">
-			<KeyField
-				value={topic.public_key}
-				copyLabel={m.topic_publish_key_copy({ name: topic.name })}
-				tone="accent"
-				testid="publish-key"
-			/>
-		</dd>
+		{#if kind === 'webhook'}
+			<dt class="pt-2 tracking-widest text-fg-muted uppercase">
+				{m.topic_webhook_url_label()}
+				<span class="block font-sans tracking-normal text-fg-quiet normal-case">{m.topic_webhook_url_note()}</span>
+			</dt>
+			<dd class="grid min-w-0 gap-2">
+				{#if hookUrl !== null}
+					<KeyField
+						value={hookUrl}
+						copyLabel={m.topic_webhook_url_copy({ name: topic.name })}
+						testid="webhook-url"
+						conceal={{
+							from: webhookUrlShown(origin),
+							reveal: m.topic_webhook_url_reveal({ name: topic.name }),
+							hide: m.topic_webhook_url_hide({ name: topic.name })
+						}}
+						bind:revealed={urlRevealed}
+					/>
+				{/if}
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={newUrl}
+						disabled={!session.editable}
+						aria-busy={working === 'rotate'}
+						aria-describedby={`new-url-${topic.topic_id}`}
+					>
+						{#if working === 'rotate'}
+							<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+						{:else}
+							<RotateCcw strokeWidth={1.5} aria-hidden="true" />
+						{/if}
+						{m.topic_webhook_new_url()}
+					</Button>
+					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
+						{#if hookUrl === null}
+							{m.topic_webhook_url_missing()}
+						{:else if rotated}
+							{m.topic_webhook_new_url_done()}
+						{:else}
+							{m.topic_webhook_new_url_note()}
+						{/if}
+					</FieldHint>
+				</div>
+			</dd>
+		{:else}
+			<dt class="pt-2 tracking-widest text-fg-muted uppercase">
+				{m.topic_publish_key_label()}
+				<span class="block font-sans tracking-normal text-fg-quiet normal-case">{m.topic_publish_key_note()}</span>
+			</dt>
+			<dd class="min-w-0">
+				<KeyField
+					value={topic.public_key}
+					copyLabel={m.topic_publish_key_copy({ name: topic.name })}
+					tone="accent"
+					testid="publish-key"
+				/>
+			</dd>
+		{/if}
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">
 			{m.topic_send_label()}
-			<span class="block font-sans tracking-normal text-fg-quiet normal-case">{m.topic_send_note()}</span>
+			<span class="block font-sans tracking-normal text-fg-quiet normal-case">
+				{kind === 'webhook' ? m.topic_send_note_webhook() : m.topic_send_note()}
+			</span>
 		</dt>
-		<dd class="min-w-0">
-			<!-- Two ways to send, one at a time: the terminal by default, the browser form only when asked for. -->
-			<Tabs.Root bind:value={sendWay} class="border border-hairline bg-canvas">
+		<dd class="grid min-w-0 gap-2">
+			<!-- The ways to send, one at a time: a line for a terminal (or an app's settings) by default, the browser form only when
+			asked for. -->
+			<Tabs.Root bind:value={() => sendWay, (way) => (picked = way)} class="min-w-0 border border-hairline bg-canvas">
 				<div class="flex items-stretch justify-between border-b border-dashed border-hairline">
-					<Tabs.List class="flex" aria-label={m.topic_send_ways({ name: topic.name })}>
-						<Tabs.Trigger value="terminal" class={tab}>
-							<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-							{m.topic_send_terminal()}
-						</Tabs.Trigger>
+					<Tabs.List class="flex flex-wrap" aria-label={m.topic_send_ways({ name: topic.name })}>
+						{#if kind === 'webhook'}
+							<Tabs.Trigger value="curl" class={tab}>
+								<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+								<span translate="no">curl</span>
+							</Tabs.Trigger>
+							<Tabs.Trigger value="home-assistant" class={tab}>
+								<House class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+								<span translate="no">Home Assistant</span>
+							</Tabs.Trigger>
+						{:else}
+							<Tabs.Trigger value="terminal" class={tab}>
+								<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+								{m.topic_send_terminal()}
+							</Tabs.Trigger>
+						{/if}
 						<Tabs.Trigger value="browser" class={tab}>
 							<Send class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
 							{m.topic_send_browser()}
@@ -305,19 +429,44 @@
 					</Tabs.List>
 					{#if sendWay === 'terminal'}
 						<CopyButton value={snippet} label={m.topic_send_copy({ command: 'whsp pub', name: topic.name })} attached />
+					{:else if sendWay === 'curl' && hookUrl !== null}
+						<CopyButton value={curl} label={m.topic_send_copy({ command: 'curl', name: topic.name })} attached />
+					{:else if sendWay === 'home-assistant' && hookUrl !== null}
+						<CopyButton
+							value={homeAssistant}
+							label={m.topic_send_copy_settings({ app: 'Home Assistant', name: topic.name })}
+							attached
+						/>
 					{/if}
 				</div>
-				<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
-					<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
-							><span class="text-fg-muted" aria-hidden="true">$ </span>whsp pub --pub <span class="text-phosphor"
-								>{topic.public_key}</span
-							> "{message}"</code
-						></pre>
-				</Tabs.Content>
+				{#if kind === 'webhook'}
+					<Tabs.Content value="curl" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
+						<pre class="px-3 py-2 break-all whitespace-pre-wrap" data-testid="webhook-curl"><code
+								><span class="text-fg-muted" aria-hidden="true">$ </span>curl {shownUrl} \
+  -d <span class="text-phosphor">{singleQuoted(json)}</span></code
+							></pre>
+					</Tabs.Content>
+					<Tabs.Content value="home-assistant" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
+						<pre class="px-3 py-2 break-all whitespace-pre-wrap" data-testid="webhook-home-assistant"><code
+								>{homeAssistantConfig(topic.name, shownUrl)}</code
+							></pre>
+					</Tabs.Content>
+				{:else}
+					<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
+						<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
+								><span class="text-fg-muted" aria-hidden="true">$ </span>whsp pub --pub <span class="text-phosphor"
+									>{topic.public_key}</span
+								> "{message}"</code
+							></pre>
+					</Tabs.Content>
+				{/if}
 				<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
 					<SendForm {session} {topic} {maxTtlSeconds} />
 				</Tabs.Content>
 			</Tabs.Root>
+			{#if kind === 'webhook'}
+				<FieldHint>{m.topic_webhook_shape_note()}</FieldHint>
+			{/if}
 		</dd>
 
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">{m.topic_secret_key_label()}</dt>

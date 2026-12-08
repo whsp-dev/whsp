@@ -14,7 +14,7 @@
 	import { PRIORITIES, defaultLifetime, lifetimesUpTo, priorityLabel } from '$lib/app/compose';
 	import { errorMessage } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
-	import { WhspProtocol, type VaultTopic } from '$lib/crypto';
+	import { topicKind, WhspProtocol, type VaultTopic } from '$lib/crypto';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import FieldHint from './FieldHint.svelte';
@@ -22,7 +22,8 @@
 
 	// Sends a message to [topic] from this browser, as `whsp pub` would: sealed here with the topic's publish key, so the relay gets
 	// only ciphertext, plus the priority and how long to keep it, which it needs to read. It shows up in the inbox like any other.
-	// It offers lifetimes up to [maxTtlSeconds], the longest this server keeps one.
+	// It offers lifetimes up to [maxTtlSeconds], the longest this server keeps one. To a webhook topic it posts the documented JSON
+	// to the topic's URL instead, as any app would, and the server seals it as it arrives ([Session.publish]).
 	let { session, topic, maxTtlSeconds }: { session: Session; topic: VaultTopic; maxTtlSeconds: number } = $props();
 
 	const field =
@@ -50,6 +51,7 @@
 	$effect(() => () => clearTimeout(settle));
 
 	const id = $derived(topic.topic_id);
+	const webhook = $derived(topicKind(topic) === 'webhook');
 	const lifetimes = $derived(lifetimesUpTo(maxTtlSeconds));
 	const keptFor = $derived(lifetimes.find((option) => option.seconds === ttl)?.label ?? '');
 
@@ -90,9 +92,13 @@
 
 <form class="grid gap-3" onsubmit={send} aria-busy={busy} aria-label={m.send_form_label({ name: topic.name })}>
 	<p class="font-sans leading-relaxed text-fg-muted">
-		<ParaglideMessage message={m.send_intro} inputs={{ name: topic.name, command: 'whsp pub' }}>
-			{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
-		</ParaglideMessage>
+		{#if webhook}
+			{m.send_intro_webhook({ name: topic.name })}
+		{:else}
+			<ParaglideMessage message={m.send_intro} inputs={{ name: topic.name, command: 'whsp pub' }}>
+				{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+			</ParaglideMessage>
+		{/if}
 	</p>
 	<div class="grid gap-1.5">
 		<Label for={`send-title-${id}`}>
@@ -141,7 +147,7 @@
 					{/each}
 				</select>
 			</div>
-			<FieldHint class="sm:col-span-2">{m.send_options_note()}</FieldHint>
+			<FieldHint class="sm:col-span-2">{webhook ? m.send_options_note_webhook() : m.send_options_note()}</FieldHint>
 		</div>
 	</details>
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -168,7 +174,7 @@
 				<span in:fade={fadeIn}>{m.send_status_sending()}</span>
 			{:else if sent}
 				<span in:fly={rise}>
-					<ParaglideMessage message={m.send_status_sent} inputs={{}}>
+					<ParaglideMessage message={webhook ? m.send_status_sent_webhook : m.send_status_sent} inputs={{}}>
 						{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app')}>
 								{@render children?.()}
 							</a>{/snippet}
