@@ -111,8 +111,6 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return dailyLimit(error);
 		case 'topic_taken':
 			return m.error_topic_taken();
-		case 'webhooks_disabled':
-			return m.error_webhooks_disabled();
 		case 'wrong_topic_kind':
 			return m.error_wrong_topic_kind();
 		case 'bad_payload':

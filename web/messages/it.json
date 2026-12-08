@@ -576,10 +576,9 @@
 		}
 	],
 	"error_topic_taken": "Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.",
-	"error_webhooks_disabled": "Questo server non accetta topic webhook. Crea invece un topic sigillato.",
 	"error_wrong_topic_kind": "Questo topic non riceve messaggi in questo modo. Come li riceve è stato deciso quando è stato creato.",
 	"error_bad_payload": "Il webhook ha rifiutato questo messaggio. Serve un titolo o un testo.",
-	"error_webhook_url_stopped": "Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo, oppure questo server non accetta più webhook.",
+	"error_webhook_url_stopped": "Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo.",
 	"error_message_too_large": "Questo messaggio è troppo grande per essere inviato: mantienilo sotto circa 48 KB.",
 	"error_vault_too_large": "La tua cassaforte è troppo grande per essere salvata.",
 	"error_rate_limited_send": "Troppi messaggi inviati da qui. Attendi un momento e riprova.",

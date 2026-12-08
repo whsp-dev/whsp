@@ -21,8 +21,8 @@ export interface ServerConfig {
 	max_daily_message_count: number | null;
 	max_ttl_seconds: number;
 	/**
-	 * Whether topics may receive messages by webhook (docs/PROTOCOL.md §6, `WHSP_ALLOW_WEBHOOKS`). An older server that doesn't say
-	 * has no webhooks at all, so false.
+	 * Whether topics may receive messages by webhook (docs/PROTOCOL.md §6): always true on a server that has webhook topics. An older
+	 * server doesn't say, and has none, so false.
 	 */
 	allow_webhooks: boolean;
 }
@@ -312,7 +312,7 @@ export class ApiClient {
 	/**
 	 * Registers [topicId] as a webhook topic, with the public key the server seals its messages with (docs/PROTOCOL.md §4): the
 	 * topic's token, which only this answer carries. Null when the account already held it (a retry), which then needs a new token.
-	 * `403 webhooks_disabled` on a server that takes none; `409 wrong_topic_kind` when the account holds it as a sealed topic.
+	 * `409 wrong_topic_kind` when the account holds it as a sealed topic.
 	 */
 	async registerWebhookTopic(token: string, topicId: string, publicKey: string): Promise<string | null> {
 		const body = { kind: 'webhook', public_key: publicKey };

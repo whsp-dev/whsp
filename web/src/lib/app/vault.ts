@@ -50,8 +50,8 @@ export class WebhookUrlMissingError extends Error {
 }
 
 /**
- * A webhook topic's URL the server no longer takes (`404 unknown_topic` on a post): most likely replaced on another device, or the
- * server stopped taking webhooks. The topic itself may well still be there.
+ * A webhook topic's URL the server no longer takes (`404 unknown_topic` on a post): most likely replaced on another device. The
+ * topic itself may well still be there.
  */
 export class WebhookUrlStoppedError extends Error {
 	override readonly name = 'WebhookUrlStoppedError';

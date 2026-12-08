@@ -561,10 +561,9 @@
 		}
 	],
 	"error_topic_taken": "Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.",
-	"error_webhooks_disabled": "Deze server neemt geen webhook-topics aan. Maak in plaats daarvan een verzegeld topic.",
 	"error_wrong_topic_kind": "Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.",
 	"error_bad_payload": "De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.",
-	"error_webhook_url_stopped": "Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt, of deze server neemt geen webhooks meer aan.",
+	"error_webhook_url_stopped": "Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt.",
 	"error_message_too_large": "Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.",
 	"error_vault_too_large": "Je kluis is te groot om op te slaan.",
 	"error_rate_limited_send": "Te veel berichten vanaf hier verzonden. Wacht even en probeer het opnieuw.",

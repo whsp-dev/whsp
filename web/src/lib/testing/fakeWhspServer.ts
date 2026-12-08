@@ -42,7 +42,7 @@ export class FakeWhspServer {
 	readonly topics = new Map<string, string>();
 	/** Webhook topics' current tokens, by topic id; a topic not here is sealed. The real server keeps only each token's hash. */
 	readonly webhooks = new Map<string, string>();
-	/** `allow_webhooks`. */
+	/** `allow_webhooks`: false stands for a server older than webhook topics, whose config doesn't offer them. */
 	allowWebhooks = true;
 	topicLimit = 100;
 	/** `max_device_count`: null is no cap. */
@@ -117,7 +117,7 @@ export class FakeWhspServer {
 			// The real server seals the body with the topic's public key; this one only records it.
 			const hookToken = decodeURIComponent(hook[1] ?? '');
 			const topicId = [...this.webhooks].find(([, t]) => t === hookToken)?.[0];
-			if (topicId === undefined || !this.allowWebhooks) return refuse(404, 'unknown_topic', 'No such webhook');
+			if (topicId === undefined) return refuse(404, 'unknown_topic', 'No such webhook');
 			if (typeof body.title !== 'string' && typeof body.body !== 'string')
 				return refuse(400, 'bad_payload', 'A message needs a title or a body');
 			return this.#store(topicId, body, 'sealed-by-the-server');
@@ -317,7 +317,6 @@ export class FakeWhspServer {
 			return new Response(null, { status: 204 });
 		}
 		const webhook = body.kind === 'webhook';
-		if (webhook && !this.allowWebhooks) return refuse(403, 'webhooks_disabled', 'This server takes no webhooks');
 		if (holder === account.id) {
 			if (webhook !== this.webhooks.has(topicId)) return refuse(409, 'wrong_topic_kind', 'Held as the other kind');
 			return new Response(null, { status: 204 });
