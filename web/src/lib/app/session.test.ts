@@ -22,7 +22,7 @@ import { utf8 } from '$lib/crypto/bytes';
 import { gcmSeal } from '$lib/crypto/primitives';
 import { FakeWhspServer } from '$lib/testing/fakeWhspServer';
 import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './session.svelte';
-import { WebhookUrlMissingError, WebhookUrlStoppedError } from './vault';
+import { WebhookUrlMissingError, WebhookUrlStoppedError, WebhookUrlUnsentError } from './vault';
 
 // Each session runs the real crypto against an in-memory server through the real ApiClient. PBKDF2 runs 1,000 rounds instead of
 // 600,000 to keep the suite quick; the account only has to use the same number throughout.
@@ -531,7 +531,9 @@ describe('webhook topics', () => {
 		const id = session.vault?.topics[0]?.topic_id ?? '';
 		const old = session.vault?.topics[0]?.webhook_token ?? '';
 		server.failingTokenSets = 1;
-		expect(await refusal(session.rotateWebhookToken(id))).toMatchObject({ status: 503 });
+		const unsent = await refusal(session.rotateWebhookToken(id));
+		expect(unsent).toBeInstanceOf(WebhookUrlUnsentError);
+		expect(unsent).toMatchObject({ topicId: id, cause: { status: 503 } });
 		const fresh = session.vault?.topics[0]?.webhook_token ?? '';
 		expect(fresh).not.toBe(old);
 		expect(server.webhooks.get(id)).toBe(old);

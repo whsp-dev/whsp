@@ -39,7 +39,8 @@ import {
 	setWebhookToken,
 	VaultEditError,
 	WebhookUrlMissingError,
-	WebhookUrlStoppedError
+	WebhookUrlStoppedError,
+	WebhookUrlUnsentError
 } from './vault';
 
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
@@ -357,7 +358,13 @@ export class Session {
 	async rotateWebhookToken(topicId: string): Promise<void> {
 		const token = newWebhookToken();
 		await this.#edit((vault) => setWebhookToken(vault, topicId, token));
-		await this.#sendWebhookToken(topicId, 'set');
+		try {
+			await this.#sendWebhookToken(topicId, 'set');
+		} catch (error) {
+			// A refused session has locked the app, which says so itself; anything else leaves the new URL saved but not yet live.
+			if (error instanceof ApiError && error.code === 'invalid_token') throw error;
+			throw new WebhookUrlUnsentError(topicId, error);
+		}
 	}
 
 	/** Removes the topic from the vault, then unregisters it, which deletes its stored messages; in that order (§4). */

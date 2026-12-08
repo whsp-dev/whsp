@@ -7,6 +7,7 @@ import {
 	VaultEditError,
 	WebhookUrlMissingError,
 	WebhookUrlStoppedError,
+	WebhookUrlUnsentError,
 	type VaultEditProblem
 } from './vault';
 
@@ -70,6 +71,7 @@ export function errorMessage(error: unknown, doing: Doing): string {
 	if (error instanceof PairingKeyMismatchError) return pairingMismatch();
 	if (error instanceof WebhookUrlMissingError) return m.topic_webhook_url_missing();
 	if (error instanceof WebhookUrlStoppedError) return m.error_webhook_url_stopped();
+	if (error instanceof WebhookUrlUnsentError) return m.error_webhook_new_url_unsent();
 	if (error instanceof WhspCryptoError) {
 		return doing === 'recover'
 			? m.error_recovery_key_malformed({ prefix: WhspProtocol.REC_PREFIX })

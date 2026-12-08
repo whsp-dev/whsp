@@ -564,6 +564,7 @@
 	"error_wrong_topic_kind": "This topic doesn’t receive messages that way. How it receives them was set when it was made.",
 	"error_bad_payload": "The webhook refused this message. It needs a title or a message.",
 	"error_webhook_url_stopped": "This URL no longer takes messages: a new one was made on another device.",
+	"error_webhook_new_url_unsent": "The new URL is saved, but the server hasn’t switched to it yet, so the old one still works. It’s sent again when your topics next load.",
 	"error_message_too_large": "This message is too large to send: keep it under about 48 KB.",
 	"error_vault_too_large": "Your vault is too large to save.",
 	"error_rate_limited_send": "Too many messages sent from here. Wait a moment and try again.",

@@ -61,6 +61,21 @@ export class WebhookUrlStoppedError extends Error {
 	}
 }
 
+/**
+ * A new webhook URL saved in the vault that the server hasn't taken (the call failed after the save): the old URL still works until
+ * the next unlock sends the new one again. [cause] is why.
+ */
+export class WebhookUrlUnsentError extends Error {
+	override readonly name = 'WebhookUrlUnsentError';
+
+	constructor(
+		readonly topicId: string,
+		override readonly cause: unknown
+	) {
+		super('The new webhook URL is saved but the server has not taken it');
+	}
+}
+
 /** The typed view of [vault], when this app may change it; a [VaultEditError] for a vault a newer client wrote. */
 function editable(vault: VaultJson): TopicVault {
 	const known = readVault(vault);

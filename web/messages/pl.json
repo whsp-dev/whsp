@@ -594,6 +594,7 @@
 	"error_wrong_topic_kind": "Ten temat nie odbiera wiadomości w ten sposób. Sposób ich odbierania ustalono przy jego tworzeniu.",
 	"error_bad_payload": "Webhook odrzucił tę wiadomość. Potrzebuje tytułu lub treści.",
 	"error_webhook_url_stopped": "Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy.",
+	"error_webhook_new_url_unsent": "Nowy URL jest zapisany, ale serwer jeszcze go nie używa, więc stary nadal działa. Zostanie wysłany ponownie przy następnym wczytaniu twoich tematów.",
 	"error_message_too_large": "Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.",
 	"error_vault_too_large": "Twój sejf jest za duży do zapisania.",
 	"error_rate_limited_send": "Wysłano stąd za dużo wiadomości. Poczekaj chwilę i spróbuj ponownie.",

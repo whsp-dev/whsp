@@ -3,7 +3,7 @@ import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError } from '$lib/crypto';
 import { errorMessage, newerVault, pairingMismatch, pairingTaken, waitFor } from './messages';
 import { PairingKeyMismatchError } from './pairing';
-import { VaultEditError, WebhookUrlMissingError, WebhookUrlStoppedError } from './vault';
+import { VaultEditError, WebhookUrlMissingError, WebhookUrlStoppedError, WebhookUrlUnsentError } from './vault';
 
 test('the message comes from the code and never from the server text', () => {
 	const error = new ApiError(401, 'invalid_credentials', 'anything the server says');
@@ -124,5 +124,12 @@ test('a webhook topic with no url on this device says how to make one', () => {
 test('a webhook url the server no longer takes says so and not that the topic went', () => {
 	expect(errorMessage(new WebhookUrlStoppedError('topic-1'), 'vault')).toBe(
 		'This URL no longer takes messages: a new one was made on another device.'
+	);
+});
+
+test('a new url the server has not taken says it is saved and the old one still works', () => {
+	const unsent = new WebhookUrlUnsentError('topic-1', new ApiError(503, 'unavailable', 'down'));
+	expect(errorMessage(unsent, 'vault')).toBe(
+		'The new URL is saved, but the server hasn’t switched to it yet, so the old one still works. It’s sent again when your topics next load.'
 	);
 });
