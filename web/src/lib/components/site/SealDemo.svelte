@@ -430,7 +430,10 @@
 			{/each}
 		</div>
 		<p class="text-xs leading-relaxed text-fg-muted">
-			{m.site_demo_note()}
+			<!-- Says which kind of topic this is: a webhook topic is sealed by the server, not in the page (#ways). -->
+			<ParaglideMessage message={m.site_demo_note} inputs={{}}>
+				{#snippet link({ children }: Markup)}<a class="link-quiet" href="#ways">{@render children?.()}</a>{/snippet}
+			</ParaglideMessage>
 		</p>
 	</div>
 </section>

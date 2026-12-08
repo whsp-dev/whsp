@@ -154,7 +154,6 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 	<main id="top" class="flex-1">
 		<div class={['py-10 sm:py-14', wrap]}>
 			<div class="grid items-end gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
-				<!-- The headline wording is still open (IDEAS.md, decision 3). -->
 				<h1
 					class="max-w-[19ch] min-w-0 text-[clamp(1.875rem,3.6vw,3.5rem)] leading-[1.05] font-semibold tracking-tight text-balance wrap-break-word hyphens-auto"
 				>
@@ -168,17 +167,6 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 				<div class="grid gap-6">
 					<p class="max-w-prose font-sans text-base leading-relaxed text-fg-muted sm:text-lg">
 						<ParaglideMessage message={m.site_hero_lead} inputs={{ command: 'whsp pub "backup finished"' }} {code} />
-					</p>
-					<!-- The other way in (design/webhooks.md): said once, calmly, under the sealed way it sits beside. -->
-					<p
-						class="max-w-[64ch] border-l-2 border-hairline-strong pl-3 font-sans text-sm leading-relaxed text-fg-muted"
-						data-testid="hero-webhook"
-					>
-						<ParaglideMessage message={m.site_hero_webhook} inputs={{ server: 'whsp.dev' }}>
-							{#snippet strong({ children }: Markup)}<strong class="font-semibold text-fg">
-									{@render children?.()}
-								</strong>{/snippet}
-						</ParaglideMessage>
 					</p>
 					<div class="flex flex-wrap items-center gap-3">
 						<Button href={appHref} size="lg">{m.site_hero_open_app()}</Button>
@@ -202,6 +190,17 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 				<SealDemo />
 			</div>
 		</div>
+
+		<!-- The two kinds of topic (design/webhooks.md), as equals: the demo above is the sealed one. -->
+		<Section id="ways" title={m.site_ways_title()} intro={m.site_ways_intro()}>
+			<ul class="grid border border-hairline bg-surface md:grid-cols-2">
+				{#snippet sealedText()}
+					<ParaglideMessage message={m.site_ways_sealed_text} inputs={{ command: 'whsp pub' }} {code} />
+				{/snippet}
+				{@render keyCard(m.site_ways_sealed_title(), 'whsp pub', sealedText)}
+				{@render keyCard(m.site_ways_webhook_title(), '/v1/hook/…', m.site_ways_webhook_text())}
+			</ul>
+		</Section>
 
 		<Section id="runs" title={m.site_runs_title()} intro={m.site_runs_intro()}>
 			<ul class="grid border border-hairline sm:grid-cols-2 lg:grid-cols-4">

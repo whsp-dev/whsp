@@ -89,8 +89,8 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
 - [ ] **H6** Site, legal and listings: the landing line and FAQ, the privacy policy's Webhook topics section and table
   (en-GB; other locales keep W17's English-only note), the terms checked for any end-to-end promise about every message,
   `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles). Done on the web: the
-  landing line (the site has no FAQ), the privacy section and table, the terms' §7 and the footer's promise, now for sealed
-  topics; `README.md`'s claims, likewise. The headline is now
+  landing's Two ways in section under the demo, which now says it shows a sealed topic (the site has no FAQ), the privacy section and table, the terms' §7 and the footer's promise, now for sealed
+  topics, and Pricing's promise for every topic; `README.md`'s claims, likewise. The headline is now
   "Private alerts from everything you run." on the landing page and in `README.md`. Left: the store forms.
 - [ ] **H7** Later, after H6: integrations, made obvious. Start from what ntfy supports (its integrations list and its
   pre-defined templates, such as GitHub, Grafana and Alertmanager) and support each one fully: a named template on the webhook
