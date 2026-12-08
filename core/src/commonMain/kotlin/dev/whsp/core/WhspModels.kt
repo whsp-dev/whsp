@@ -189,19 +189,42 @@ object TopicKind {
 }
 
 /**
- * The body of `PUT /v1/account/topics/{topicId}`: none, or `{"kind":"sealed"}`, registers a sealed topic; a webhook topic sends
- * `{"kind":"webhook","public_key":"whsp_pub_..."}`, the key whose topic id is `{topicId}`, which the server seals with.
+ * The body of `PUT /v1/account/topics/{topicId}`: none, or `{"kind":"sealed"}`, registers a sealed topic. A webhook topic sends
+ * `{"kind":"webhook","public_key":"whsp_pub_...","webhook_token":"whsp_hook_...","vault_revision":n}`: the key whose topic id is
+ * `{topicId}`, which the server seals with; the token the client made and saved in the vault; and the revision of the vault it
+ * read the token from, so a device holding an older vault can't put back what another replaced (docs/PROTOCOL.md §4).
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class TopicRegistration(
     val kind: String = TopicKind.SEALED,
     @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("public_key") val publicKey: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("webhook_token") val webhookToken: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("vault_revision") val vaultRevision: Long? = null,
 )
 
-/** A webhook topic's token, `whsp_hook_...`: on registering one (`201`) and on rotating it. Its URL is `<server>/v1/hook/<token>`. */
+/**
+ * The body of `POST /v1/account/topics/{topicId}/webhook-token`: the webhook topic's token now, which the client made and saved in
+ * the vault first, and the revision of the vault it read it from. Its URL is `<server>/v1/hook/<token>`.
+ */
 @Serializable
-data class WebhookTokenResponse(@SerialName("webhook_token") val webhookToken: String)
+data class WebhookTokenUpdate(@SerialName("webhook_token") val webhookToken: String, @SerialName("vault_revision") val vaultRevision: Long)
+
+/** `GET /v1/account/topics`: every topic the account registered. */
+@Serializable
+data class AccountTopicsResponse(val topics: List<AccountTopic>)
+
+/**
+ * A topic as the server holds it: its kind and, for a webhook topic, [webhookTokenHash], [WhspCrypto.webhookTokenHash] of its token,
+ * which a client compares with its vault's.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class AccountTopic(
+    @SerialName("topic_id") val topicId: String,
+    val kind: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("webhook_token_hash") val webhookTokenHash: String? = null,
+)
 
 /**
  * Decrypted Topic Vault synced opaquely as AES-256-GCM ciphertext through `whsp-server`. A vault whose [version] is newer than
@@ -236,7 +259,7 @@ data class EncryptedVaultRecord(
  * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
  * registered, devices getting push (null: no cap), messages stored across its topics in a UTC day (null: no cap), and the
  * longest a message is kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
- * [allowWebhooks] says whether it makes webhook topics (false from a server older than them).
+ * [allowWebhooks] is true from every server that makes webhook topics; a server older than them leaves it out, read as false.
  */
 @Serializable
 data class ServerPublicConfig(
@@ -458,8 +481,9 @@ object WhspProtocol {
     const val PAIR_SEC_PREFIX: String = "whsp_pair_sec_"
     const val TOKEN_PREFIX: String = "whsp_tok_"
 
-    /** A webhook topic's token: this, then Base64URL (no padding) of 32 random bytes the server makes. */
+    /** A webhook topic's token: this, then Base64URL (no padding) of [WEBHOOK_TOKEN_BYTES] random bytes the client makes. */
     const val HOOK_PREFIX: String = "whsp_hook_"
+    const val WEBHOOK_TOKEN_BYTES: Int = 32
 
     /** The largest body `POST /v1/hook/{token}` takes, in bytes (`413 payload_too_large` past it). */
     const val MAX_WEBHOOK_BODY_BYTES: Int = 32_768

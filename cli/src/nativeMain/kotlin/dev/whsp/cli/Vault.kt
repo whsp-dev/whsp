@@ -1,6 +1,8 @@
 package dev.whsp.cli
 
 import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import dev.whsp.client.VAULT_EDIT_TRIES
 import dev.whsp.client.VaultChange
 import dev.whsp.client.VaultKeptChanging
@@ -10,6 +12,7 @@ import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -47,14 +50,42 @@ class Vault(private val account: AccountClient, private val session: Session, pr
     /** Registers a new topic id to the account: the relay carries only registered topics (docs/PROTOCOL.md §4). */
     suspend fun registerTopic(topicId: String) = account.registerTopic(session.token, topicId)
 
-    /** Whether the signed-in server makes webhook topics (`allow_webhooks`; an older server doesn't say, and doesn't). */
+    /** Whether the signed-in server makes webhook topics (`allow_webhooks`, true on every server that does; an older one leaves it out). */
     suspend fun allowsWebhooks(): Boolean = account.config().allowWebhooks
 
-    /** Registers a new webhook topic with its public key: its first token, or null when the account already held it so. */
-    suspend fun registerWebhookTopic(topicId: String, publicKey: String): String? = account.registerWebhookTopic(session.token, topicId, publicKey)
+    /**
+     * Gives the server the token webhook topic [topic] has in the newest vault, registering the topic when the server doesn't hold
+     * it: a token is saved in the vault before the server is told, so one whose call failed is sent again here. Sends nothing when
+     * the server has it already. The token. When the vault changes meanwhile (`409 vault_conflict`), it's read again, up to
+     * [MAX_TRIES] times.
+     */
+    suspend fun syncWebhook(topic: VaultTopic): String {
+        repeat(MAX_TRIES) {
+            val snapshot = read()
+            val (now, token) = webhookIn(snapshot, topic)
+            try {
+                val held = account.topics(session.token).firstOrNull { it.topicId == now.topicId }
+                when {
+                    held == null -> account.registerWebhookTopic(session.token, now.topicId, now.publicKey, token, snapshot.revision)
+                    held.webhookTokenHash != WhspCrypto.webhookTokenHash(token) ->
+                        account.setWebhookToken(session.token, now.topicId, token, snapshot.revision)
+                }
+                return token
+            } catch (e: ServerRefusal) {
+                if (e.code != ErrorCode.VAULT_CONFLICT) throw e
+            }
+        }
+        throw CommandFailure("${VaultKeptChanging(MAX_TRIES).message}: try again")
+    }
 
-    /** Gives a webhook topic a new token; the old URL stops at once. */
-    suspend fun rotateWebhookToken(topicId: String): String = account.rotateWebhookToken(session.token, topicId)
+    /** Webhook topic [topic] as [snapshot] has it, with its token. */
+    private fun webhookIn(snapshot: VaultSnapshot, topic: VaultTopic): Pair<VaultTopic, String> {
+        val label = printable(topic.name)
+        val now = snapshot.topics.firstOrNull { it.topicId == topic.topicId } ?: throw CommandFailure("'$label' was removed on another device")
+        val token = now.webhookToken
+            ?: throw CommandFailure("your vault has no URL for '$label': make one with 'whsp topics url ${shellQuoted(now.name)} --rotate'")
+        return now to token
+    }
 
     /** A webhook topic's URL on the signed-in server. */
     fun webhookUrl(webhookToken: String): String = account.webhookUrl(webhookToken)

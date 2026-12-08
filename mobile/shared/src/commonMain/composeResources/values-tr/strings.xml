@@ -107,7 +107,6 @@
     <string name="error_daily_limit">Konuların bugünlük %1$s iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_daily_limit_any">Konuların bu sunucunun bir günde kabul ettiği tüm iletileri gönderdi. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_topic_taken">Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.</string>
-    <string name="error_webhooks_disabled">Bu sunucu webhook konularını kabul etmiyor. Bunun yerine mühürlü bir konu oluştur.</string>
     <string name="error_wrong_topic_kind">Bu konu iletileri bu yolla almıyor. İletileri nasıl alacağı, oluşturulduğunda belirlendi.</string>
     <string name="error_bad_payload">Webhook bu iletiyi reddetti. Bir başlık ya da metin gerekiyor.</string>
     <string name="error_webhook_url_stopped">Bu URL artık ileti almıyor: başka bir cihazda yenisi oluşturuldu ya da bu sunucu webhook almayı bıraktı.</string>

@@ -3,6 +3,8 @@ package dev.whsp.server
 import dev.whsp.core.AccountDevice
 import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AccountMeResponse
+import dev.whsp.core.AccountTopic
+import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceBundlePayload
@@ -42,7 +44,7 @@ import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WebPushPayload
-import dev.whsp.core.WebhookTokenResponse
+import dev.whsp.core.WebhookTokenUpdate
 import io.ktor.http.HttpStatusCode
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -78,7 +80,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
     TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(), DeviceRegistration.serializer(),
     WebPushKeys.serializer(), WebPushPayload.serializer(), AccountDevice.serializer(), AccountDeviceList.serializer(),
-    TopicRegistration.serializer(), WebhookTokenResponse.serializer(),
+    TopicRegistration.serializer(), WebhookTokenUpdate.serializer(), AccountTopic.serializer(), AccountTopicsResponse.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -93,6 +95,7 @@ private val PLAIN_NUMBERS = mapOf(
     "priority" to "a level from 1 to 5, as ntfy has it",
     "revision" to "the vault's optimistic-lock counter, which only goes up",
     "expected_revision" to "the vault revision a client last read, sent back to lock against",
+    "vault_revision" to "the vault revision a webhook token was read from, sent back to lock against",
     "seq" to "a change's number among its account's changes, which only goes up",
     "cursor" to "the seq a client asks for changes after",
     "since" to "a cursor, sent back",
@@ -102,6 +105,7 @@ private val PLAIN_NUMBERS = mapOf(
 /** Fields named `<thing>_id` inside that thing, where its own id would be `id`. */
 private val OWN_IDS_BY_NAME = mapOf(
     "VaultTopic.topic_id" to "the topic id derived from its key, named topic_id everywhere it appears (paths, RelayMessage)",
+    "AccountTopic.topic_id" to "the same topic id as VaultTopic's, which a client matches the vault's topics by",
 )
 
 /**
@@ -115,7 +119,6 @@ private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys", "allow_w
 private val NAMED_CODES = mapOf(
     "signup_closed" to 403,
     "captcha_failed" to 403,
-    "webhooks_disabled" to 403,
     "not_found" to 404,
     "unknown_topic" to 404,
     "cursor_expired" to 410,
@@ -126,6 +129,8 @@ private val NAMED_CODES = mapOf(
     "pairing_taken" to 409,
     "pairing_not_minted" to 409,
     "wrong_topic_kind" to 409,
+    "webhook_token_differs" to 409,
+    "webhook_token_taken" to 409,
     "payload_too_large" to 413,
     "rate_limited" to 429,
     "server_error" to 500,

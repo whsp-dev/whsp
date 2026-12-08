@@ -7,6 +7,7 @@ import dev.whyoleg.cryptography.algorithms.EC
 import dev.whyoleg.cryptography.algorithms.ECDH
 import dev.whyoleg.cryptography.algorithms.HKDF
 import dev.whyoleg.cryptography.algorithms.SHA256
+import dev.whyoleg.cryptography.random.CryptographyRandom
 import kotlinx.serialization.json.Json
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
@@ -23,6 +24,7 @@ object WhspCrypto {
     private const val TOPIC_ID_BYTES = 16
     private const val AES_KEY_BYTES = 32
     private const val SEC_FORMAT_VERSION: Byte = 1
+    private const val WEBHOOK_TOKEN_CHARS = 43
 
     private val b64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val json = Json {
@@ -90,6 +92,31 @@ object WhspCrypto {
             false
         }
     }
+
+    /**
+     * A new webhook token (docs/PROTOCOL.md §1): [WhspProtocol.HOOK_PREFIX] and Base64URL of [WhspProtocol.WEBHOOK_TOKEN_BYTES] random
+     * bytes. The client makes it and keeps it in the vault before the server hears of it, so a failed call never loses a URL.
+     */
+    fun newWebhookToken(): String = WhspProtocol.HOOK_PREFIX + b64.encode(CryptographyRandom.nextBytes(WhspProtocol.WEBHOOK_TOKEN_BYTES))
+
+    /** Whether [token] is a webhook token as [newWebhookToken] makes them: the prefix, then exactly 32 bytes in Base64URL. */
+    fun isValidWebhookToken(token: String): Boolean {
+        val encoded = token.removePrefix(WhspProtocol.HOOK_PREFIX)
+        if (encoded.length == token.length || encoded.length != WEBHOOK_TOKEN_CHARS) return false
+        // Decoding refuses anything outside Base64URL; encoding again refuses a last character with stray bits, so each token has
+        // one spelling.
+        return try {
+            b64.encode(b64.decode(encoded)) == encoded
+        } catch (_: IllegalArgumentException) {
+            false
+        }
+    }
+
+    /**
+     * What the server keeps of a webhook token, and shows the account in its topic list: Base64URL (no padding) of SHA-256 of
+     * [token]'s UTF-8 bytes. A client compares it with its vault's token to find one the server never heard of.
+     */
+    suspend fun webhookTokenHash(token: String): String = b64.encode(sha256.hasher().hash(token.encodeToByteArray()))
 
     /** Encrypts [payload] into a Base64URL sealed envelope for holders of [publicKey]. */
     suspend fun seal(publicKey: String, payload: NotificationPayload): String = sealText(publicKey, json.encodeToString(payload))

@@ -2,7 +2,10 @@ package dev.whsp.cli
 
 import dev.whsp.client.AccountClient
 import dev.whsp.client.configureWhsp
+import dev.whsp.core.TopicKind
+import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspCrypto
 import dev.whsp.server.Clock
 import dev.whsp.server.RateLimit
 import dev.whsp.server.ServerConfig
@@ -196,18 +199,53 @@ class AccountEndToEndTest {
     }
 
     @Test
-    fun `a webhook topic is refused before anything is registered when the server makes none`() =
-        withRelay(config = ServerConfig(allowWebhooks = false)) { http, relay ->
-            withTempDir { dir ->
-                val env = configEnv(dir)
-                val web = WebAccount.signUp(http, relay.url)
-                assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
-                val add = runCli(http, "topics", "add", "door", "--webhook", env = env)
-                assertEquals(ExitCode.REFUSED, add.code)
-                assertTrue(add.err.single().contains("doesn't make webhook topics"), add.err.single())
-                assertEquals(emptyList(), web.vault().second.topics)
-            }
+    fun `a url the vault holds and the server never heard of is given to it by topics url`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            val first = runCli(http, "topics", "add", "door", "--webhook", env = env).out.last()
+
+            // A new URL saved in the vault whose call to the server failed, as a rotate cut off between the two leaves it; and a topic
+            // saved whose registration never arrived.
+            val saved = WhspCrypto.newWebhookToken()
+            val unregistered = WhspCrypto.generateTopicKeyPair()
+            val orphan = WhspCrypto.newWebhookToken()
+            val (_, vault) = web.vault()
+            val changed = vault.copy(
+                topics = vault.topics.map { it.copy(webhookToken = saved) } + VaultTopic(
+                    topicId = unregistered.topicId,
+                    name = "garage",
+                    publicKey = unregistered.publicKey,
+                    privateKey = unregistered.privateKey,
+                    createdAtMs = 1,
+                    kind = TopicKind.WEBHOOK,
+                    webhookToken = orphan,
+                ),
+            )
+            web.putVaultJson(cliJson.encodeToString(changed))
+            assertEquals(404, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+
+            assertEquals(listOf(hookUrl(relay, saved)), runCli(http, "topics", "url", "door", env = env).out)
+            assertEquals(202, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+            assertEquals(404, http.post(first) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value, "the old one stopped")
+            assertEquals(listOf(hookUrl(relay, orphan)), runCli(http, "topics", "url", "garage", env = env).out)
+            assertEquals(202, http.post(hookUrl(relay, orphan)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
         }
+    }
+
+    @Test
+    fun `a webhook topic is refused before anything is registered on a server older than them`() = withRelay(olderThanWebhooks = true) { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+            val add = runCli(http, "topics", "add", "door", "--webhook", env = env)
+            assertEquals(ExitCode.REFUSED, add.code)
+            assertTrue(add.err.single().contains("doesn't make webhook topics"), add.err.single())
+            assertEquals(emptyList(), web.vault().second.topics)
+        }
+    }
 
     @Test
     fun `sub with no topic follows every unmuted topic and says which each message is from`() = withRelay { http, relay ->
@@ -622,4 +660,6 @@ class AccountEndToEndTest {
             assertTrue(after.err.single().endsWith("(unknown_topic)"), after.err.single())
         }
     }
+
+    private fun hookUrl(relay: LocalRelay, token: String) = "${relay.url}/v1/hook/$token"
 }

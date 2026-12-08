@@ -36,7 +36,7 @@ sealed interface VaultChange {
     /** Names topic [topicId] [name], trimmed; [TopicNames] says whether the vault takes it. */
     class Rename(val topicId: String, val name: String) : VaultChange
 
-    /** Keeps [webhookToken] as webhook topic [topicId]'s token, after the server made a new one. */
+    /** Keeps [webhookToken], a new token this client made, as webhook topic [topicId]'s: saved here before the server is told. */
     class SetWebhookToken(val topicId: String, val webhookToken: String) : VaultChange
 
     /** [vault] with this change made and `updated_at_ms` set to [nowMs]. */

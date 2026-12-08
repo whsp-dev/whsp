@@ -15,6 +15,9 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
+import io.ktor.utils.io.ByteWriteChannel
+import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,6 +100,25 @@ class RelayServerTest {
             setBody(PublishEnvelope(ciphertext = "A".repeat(WhspProtocol.MAX_CIPHERTEXT_CHARS + 1)))
         }
         huge.assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
+    }
+
+    @Test
+    fun `a publish streamed past the cap is refused without reading it all`() = withServer { _, client ->
+        val kp = client.ownedTopic().keys
+        // Streamed with no Content-Length, as a chunked body comes, and far longer than any envelope.
+        client.post("/v1/topics/${kp.topicId}") {
+            json()
+            setBody(
+                object : OutgoingContent.WriteChannelContent() {
+                    override suspend fun writeTo(channel: ByteWriteChannel) {
+                        channel.writeFully("""{"version":1,"ciphertext":"""".encodeToByteArray())
+                        repeat(64) { channel.writeFully(ByteArray(16 * 1024) { 'A'.code.toByte() }) }
+                        channel.writeFully(""""}""".encodeToByteArray())
+                    }
+                },
+            )
+        }.assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
+        assertEquals(emptyList(), client.get("/v1/topics/${kp.topicId}/messages").body<List<RelayMessage>>())
     }
 
     @Test
