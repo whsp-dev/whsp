@@ -4,11 +4,12 @@ export const WhspProtocol = {
 	/** The Topic Vault format this client reads and writes; a vault with a higher `version` it only reads (§4). */
 	VAULT_VERSION: 1,
 	/**
-	 * The most topics a server registers to one account (`403 topic_limit` past it) and devices it registers for push
-	 * (`403 device_limit`), unless its operator lowers them: `GET /v1/config` says what it allows.
+	 * The most topics a server registers to one account (`403 topic_limit` past it), unless its operator lowers it: `GET /v1/config`
+	 * says what it allows. The devices' cap has no default here: only the server says it (`max_device_count`, null for none).
 	 */
 	MAX_TOPICS_PER_ACCOUNT: 100,
-	MAX_DEVICES_PER_ACCOUNT: 20,
+	/** A device not registered again for this many days is deleted by the server's sweep (docs/PROTOCOL.md §4, Devices). */
+	DEVICE_INACTIVE_DAYS: 60,
 	/** The longest device name a client seals (`sealDeviceName`), in UTF-16 code units. */
 	MAX_DEVICE_NAME_LENGTH: 100,
 	PUB_PREFIX: 'whsp_pub_',

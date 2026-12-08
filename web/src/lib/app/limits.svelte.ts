@@ -8,7 +8,8 @@ import { WhspProtocol } from '$lib/crypto';
  */
 export class Limits {
 	topics = $state<number>(WhspProtocol.MAX_TOPICS_PER_ACCOUNT);
-	devices = $state<number>(WhspProtocol.MAX_DEVICES_PER_ACCOUNT);
+	/** Only ever the server's: null until it says, and when it has no cap. */
+	devices = $state<number | null>(null);
 	messagesPerDay = $state<number | null>(null);
 	maxTtlSeconds = $state<number>(WhspProtocol.MAX_TTL_SECONDS);
 

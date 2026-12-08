@@ -12,22 +12,45 @@ export interface ServerConfig {
 	/** The server's VAPID public key, which a browser subscribes to web push with (docs/PROTOCOL.md §4, Push); null from an older one. */
 	web_push_key: string | null;
 	/**
-	 * The caps every account here has (docs/PROTOCOL.md §3): topics, devices getting push, messages a UTC day (null: none), and the
-	 * longest a message is kept. An older server that doesn't say has the protocol's defaults.
+	 * The caps every account here has (docs/PROTOCOL.md §3): topics, devices getting push (null: none), messages a UTC day (null:
+	 * none), and the longest a message is kept. An older server that doesn't say has the protocol's defaults, except for devices:
+	 * that cap is only ever the server's, and one it doesn't give is none.
 	 */
 	max_topic_count: number;
-	max_device_count: number;
+	max_device_count: number | null;
 	max_daily_message_count: number | null;
 	max_ttl_seconds: number;
 }
 
-/** `PUT /v1/account/devices/{deviceId}` for a browser: its push subscription, and the topics it wants no push for. */
+/**
+ * `PUT /v1/account/devices/{deviceId}` for a browser: its push subscription, its name sealed with the vault key (`sealDeviceName`),
+ * and the topics it wants no push for.
+ */
 export interface BrowserDevice {
 	platform: 'web';
 	push_token: string;
-	name: string;
+	sealed_name: string;
 	muted_topic_ids: string[];
 	web_push_keys: { p256dh: string; auth: string };
+}
+
+/**
+ * One of the account's devices in `GET /v1/account/devices` (docs/PROTOCOL.md §4, Devices): `android`, `ios` or `web`, its sealed
+ * name (null when it has none), when it was first registered, last registered again (last active) and when the sweep deletes it.
+ */
+export interface AccountDevice {
+	id: string;
+	platform: string;
+	sealed_name: string | null;
+	created_at_ms: number;
+	registered_at_ms: number;
+	expires_at_ms: number;
+}
+
+/** `GET /v1/account/devices`: the devices, most recently active first, and the most the account may register (null: no cap). */
+export interface AccountDeviceList {
+	devices: AccountDevice[];
+	max_device_count: number | null;
 }
 
 /** The server's copy of a vault: ciphertext and both wrapped keys, with the revision a save must name. */
@@ -178,8 +201,8 @@ export class ApiClient {
 			turnstile_site_key: nullableStr(o, 'turnstile_site_key'),
 			web_push_key: nullableStr(o, 'web_push_key'),
 			max_topic_count: numOr(o, 'max_topic_count', WhspProtocol.MAX_TOPICS_PER_ACCOUNT),
-			max_device_count: numOr(o, 'max_device_count', WhspProtocol.MAX_DEVICES_PER_ACCOUNT),
-			max_daily_message_count: o.max_daily_message_count == null ? null : num(o, 'max_daily_message_count'),
+			max_device_count: nullableNum(o, 'max_device_count'),
+			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
 			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS)
 		}));
 	}
@@ -280,7 +303,21 @@ export class ApiClient {
 		return response.status === 201;
 	}
 
-	/** Removes this browser's registration; false when the account didn't have it (already gone, say with an earlier session). */
+	/** The account's devices and browsers getting push, with its cap (docs/PROTOCOL.md §4, Devices). Never a push token or key. */
+	async devices(token: string): Promise<AccountDeviceList> {
+		return this.call('GET', '/v1/account/devices', null, token, (o) => {
+			if (!Array.isArray(o.devices)) throw new Malformed('expected an array for devices');
+			return {
+				devices: o.devices.map((d) => accountDevice(obj(d))),
+				max_device_count: nullableNum(o, 'max_device_count')
+			};
+		});
+	}
+
+	/**
+	 * Removes a device of the account; false when the account didn't have it (already gone, say with an earlier session). This
+	 * browser's own is only unregistered; another one is also signed out.
+	 */
 	async removeDevice(token: string, deviceId: string): Promise<boolean> {
 		try {
 			await this.request('DELETE', `/v1/account/devices/${encodeURIComponent(deviceId)}`, null, token);
@@ -416,10 +453,26 @@ function numOr(o: Json, key: string, fallback: number): number {
 	return o[key] === undefined ? fallback : num(o, key);
 }
 
+/** [key]'s whole number, or null when it's null or left out. */
+function nullableNum(o: Json, key: string): number | null {
+	return o[key] === null || o[key] === undefined ? null : num(o, key);
+}
+
 function bool(o: Json, key: string): boolean {
 	const value = o[key];
 	if (typeof value !== 'boolean') throw new Malformed(`expected a boolean for ${key}`);
 	return value;
+}
+
+function accountDevice(o: Json): AccountDevice {
+	return {
+		id: str(o, 'id'),
+		platform: str(o, 'platform'),
+		sealed_name: nullableStr(o, 'sealed_name'),
+		created_at_ms: num(o, 'created_at_ms'),
+		registered_at_ms: num(o, 'registered_at_ms'),
+		expires_at_ms: num(o, 'expires_at_ms')
+	};
 }
 
 function vaultRecord(o: Json): EncryptedVaultRecord {

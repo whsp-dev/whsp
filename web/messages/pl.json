@@ -378,6 +378,122 @@
 	"account_push_content_enable": "Pokazuj treść wiadomości",
 	"account_push_content_disable": "Przestań pokazywać treść wiadomości",
 	"account_push_busy_content": "Zapisywanie…",
+	"account_push_device_name_on": "{browser} w systemie {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Jedyne miejsce na powiadomienia jest zajęte. Zastąp je, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
+				"maxPlural=few": "Wszystkie {max} miejsca na powiadomienia są zajęte. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
+				"maxPlural=many": "Wszystkich {max} miejsc na powiadomienia jest zajętych. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
+				"maxPlural=*": "Wszystkie {max} miejsca na powiadomienia są zajęte. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie."
+			}
+		}
+	],
+	"account_push_suggest_strip": "najdłużej bez aktywności",
+	"account_push_replace": "Zastąp {name}",
+	"account_push_busy_replace": "Zastępowanie…",
+	"account_push_full_other": "Albo usuń poniżej inne urządzenie.",
+	"account_devices_panel": "urządzenia",
+	"account_devices_panel_meta": "nazwy zapieczętowane",
+	"account_devices_heading": "Urządzenia otrzymujące powiadomienia",
+	"account_devices_explainer": "Urządzenia i przeglądarki, które dostają powiadomienie, gdy nadejdzie wiadomość. Usuń te, których już nie używasz, aby zwolnić miejsce.",
+	"account_devices_explainer_unlimited": "Urządzenia i przeglądarki, które dostają powiadomienie, gdy nadejdzie wiadomość. Usuń te, których już nie używasz.",
+	"account_devices_loading": "Wczytywanie twoich urządzeń…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} z {max}{/strong} urządzenia",
+				"maxPlural=few": "{#strong}{count} z {max}{/strong} urządzeń",
+				"maxPlural=many": "{#strong}{count} z {max}{/strong} urządzeń",
+				"maxPlural=*": "{#strong}{count} z {max}{/strong} urządzenia"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} z ∞{/strong} urządzeń",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} wolne",
+				"freePlural=few": "{free} wolne",
+				"freePlural=many": "{free} wolnych",
+				"freePlural=*": "{free} wolnego"
+			}
+		}
+	],
+	"account_devices_full": "komplet",
+	"account_devices_no_limit": "bez limitu",
+	"account_devices_this_browser": "ta przeglądarka",
+	"account_devices_unnamed": "Urządzenie bez nazwy",
+	"account_devices_added_device": "urządzenie · dodane {date}",
+	"account_devices_added_browser": "przeglądarka · dodana {date}",
+	"account_devices_active_now": "aktywność przed chwilą",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "aktywność {hours} godz. temu",
+				"hoursPlural=few": "aktywność {hours} godz. temu",
+				"hoursPlural=many": "aktywność {hours} godz. temu",
+				"hoursPlural=*": "aktywność {hours} godz. temu"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "aktywność wczoraj",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "aktywność {days} dzień temu",
+				"daysPlural=few": "aktywność {days} dni temu",
+				"daysPlural=many": "aktywność {days} dni temu",
+				"daysPlural=*": "aktywność {days} dnia temu"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "bez aktywności od {days} dnia · zniknie {date}",
+				"daysPlural=few": "bez aktywności od {days} dni · zniknie {date}",
+				"daysPlural=many": "bez aktywności od {days} dni · zniknie {date}",
+				"daysPlural=*": "bez aktywności od {days} dnia · zniknie {date}"
+			}
+		}
+	],
+	"account_devices_free_slot": "Wolne: zaloguj się i włącz powiadomienia na innym urządzeniu lub w innej przeglądarce.",
+	"account_devices_remove": "Usuń",
+	"account_devices_remove_label": "Usuń {name}",
+	"account_devices_remove_title": "Usunąć „{name}”?",
+	"account_devices_remove_description": "Tam nastąpi wylogowanie z whsp i powiadomienia przestaną docierać. Twoje tematy i wiadomości zostaną. Aby znów korzystać tam z whsp, zaloguj się ponownie.",
+	"account_devices_remove_keep": "Zachowaj",
+	"account_devices_remove_confirm_device": "Usuń urządzenie",
+	"account_devices_remove_confirm_browser": "Usuń przeglądarkę",
+	"account_devices_busy_remove": "Usuwanie…",
+	"account_devices_sealed_note": "{#strong}Zapieczętowane:{/strong} nazwa każdego urządzenia. Jest pieczętowana na urządzeniu, zanim zostanie zapisana, i odczytać ją mogą tylko twoje urządzenia.",
+	"account_devices_server_note": "{#strong}Serwer widzi:{/strong} czy to urządzenie, czy przeglądarka, oraz datę dodania i ostatniej aktywności. Potrzebuje tego, aby dostarczać powiadomienia i usuwać urządzenia, których nikt nie używa.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Ten serwer wysyła powiadomienia do {max} urządzenia na konto. Terminale zalogowane przez {#code}{command}{/code} się nie liczą. Urządzenie nieaktywne przez {days} dni znika samo.",
+				"maxPlural=few": "Ten serwer wysyła powiadomienia do maksymalnie {max} urządzeń na konto. Terminale zalogowane przez {#code}{command}{/code} się nie liczą. Urządzenie nieaktywne przez {days} dni znika samo.",
+				"maxPlural=many": "Ten serwer wysyła powiadomienia do maksymalnie {max} urządzeń na konto. Terminale zalogowane przez {#code}{command}{/code} się nie liczą. Urządzenie nieaktywne przez {days} dni znika samo.",
+				"maxPlural=*": "Ten serwer wysyła powiadomienia do maksymalnie {max} urządzenia na konto. Terminale zalogowane przez {#code}{command}{/code} się nie liczą. Urządzenie nieaktywne przez {days} dni znika samo."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Ten serwer wysyła powiadomienia do dowolnej liczby urządzeń. Terminale zalogowane przez {#code}{command}{/code} się nie liczą. Urządzenie nieaktywne przez {days} dni znika samo.",
 	"account_language_panel": "język",
 	"account_language_panel_meta": "ta przeglądarka",
 	"account_language_heading": "Język wyświetlania",
@@ -408,6 +524,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "Twoje konto ma już tyle urządzeń i przeglądarek z powiadomieniami, ile pozwala ten serwer. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
 	"error_push_refused": "Serwer odrzucił powiadomienia tej przeglądarki. Wyłącz je i włącz ponownie.",
 	"error_topic_name_blank": "Nadaj tematowi nazwę.",
 	"error_topic_name_too_long": "Ogranicz nazwę do {max} znaków.",

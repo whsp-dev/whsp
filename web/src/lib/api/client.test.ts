@@ -43,7 +43,7 @@ describe('api client', () => {
 		expect(clock.now()).toBe(Date.parse(sent) + 500);
 	});
 
-	test('the config decodes with a missing site key as null and an older server with the default caps', async () => {
+	test('the config decodes with a missing site key as null and an older server with the default caps and no device cap', async () => {
 		const client = new ApiClient(answering(200, { version: 1, allow_signup: true }));
 		expect(await client.config()).toEqual({
 			version: 1,
@@ -51,7 +51,7 @@ describe('api client', () => {
 			turnstile_site_key: null,
 			web_push_key: null,
 			max_topic_count: 100,
-			max_device_count: 20,
+			max_device_count: null,
 			max_daily_message_count: null,
 			max_ttl_seconds: 604_800
 		});
@@ -61,6 +61,27 @@ describe('api client', () => {
 		const caps = { max_topic_count: 5, max_device_count: 3, max_daily_message_count: 250, max_ttl_seconds: 86_400 };
 		const client = new ApiClient(answering(200, { version: 1, allow_signup: true, ...caps }));
 		expect(await client.config()).toMatchObject(caps);
+	});
+
+	test('a server with no device cap says null', async () => {
+		const client = new ApiClient(answering(200, { version: 1, allow_signup: true, max_device_count: null }));
+		expect((await client.config()).max_device_count).toBeNull();
+	});
+
+	test('the device list decodes each device and the cap', async () => {
+		const device = {
+			id: 'browser-1',
+			platform: 'web',
+			sealed_name: 'c2VhbGVk',
+			created_at_ms: 1,
+			registered_at_ms: 2,
+			expires_at_ms: 3
+		};
+		const unnamed = { ...device, id: 'phone-1', platform: 'android', sealed_name: null };
+		const client = new ApiClient(answering(200, { devices: [device, unnamed], max_device_count: 3 }));
+		expect(await client.devices('t')).toEqual({ devices: [device, unnamed], max_device_count: 3 });
+		const uncapped = new ApiClient(answering(200, { devices: [] }));
+		expect(await uncapped.devices('t')).toEqual({ devices: [], max_device_count: null });
 	});
 
 	test('a refusal at a cap carries the cap and its wait', async () => {
@@ -74,7 +95,7 @@ describe('api client', () => {
 		const device = {
 			platform: 'web' as const,
 			push_token: 'https://fcm.googleapis.com/fcm/send/x',
-			name: 'Firefox',
+			sealed_name: 'c2VhbGVk',
 			muted_topic_ids: [],
 			web_push_keys: { p256dh: 'key', auth: 'auth' }
 		};

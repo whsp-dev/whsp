@@ -5,25 +5,32 @@
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import Repeat from '@lucide/svelte/icons/repeat';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import DeviceRow from '$lib/components/app/DeviceRow.svelte';
+	import DevicesPanel from '$lib/components/app/DevicesPanel.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import LanguageSwitcher from '$lib/components/app/LanguageSwitcher.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
+	import Notice from '$lib/components/app/Notice.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import { session, webPush } from '$lib/app/instance';
-	import { PushUnavailableError } from '$lib/app/webPush.svelte';
+	import { ApiError } from '$lib/api/client';
+	import { isFull, suggestion } from '$lib/app/devices';
+	import { serverClock, session, webPush } from '$lib/app/instance';
+	import type { DeviceEntry, DeviceList } from '$lib/app/session.svelte';
+	import { PushUnavailableError, storedDeviceId } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
 	import { signInHref } from '$lib/app/returnTo';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
 	import { siteHref } from '$lib/site/href';
 
-	// The signed-in account: notifications in this browser, and deleting the account: the password again (its key proves it to the server, which never sees it), then
+	// The signed-in account: notifications in this browser, the account's devices, and deleting the account: the password again (its key proves it to the server, which never sees it), then
 	// everything the server holds for the account goes and every device is signed out. What stays, and for how long, is on the
 	// site's /delete-account page, which the store listings link.
 	let password = $state('');
@@ -45,6 +52,48 @@
 		void webPush.refresh().catch(() => undefined);
 	});
 
+	// The account's devices (docs/PROTOCOL.md §4, Devices): read when the page opens and after every change here, names opened
+	// here. [refused] is a `device_limit` this browser just got: no room, so the notifications panel suggests one to replace.
+	let devices = $state<DeviceList | null>(null);
+	let devicesError = $state<string | null>(null);
+	let devicesBusy = $state<string | null>(null);
+	let refused = $state(false);
+	let now = $state(serverClock.now());
+	let currentId = $state(storedDeviceId());
+	const listed = $derived(devices?.devices.some((d) => d.id === currentId) ?? false);
+	// No room for this browser: refused just now, or off with every place taken by others.
+	const noRoom = $derived(
+		webPush.status === 'off' &&
+			(refused || (devices !== null && !listed && isFull(devices.devices.length, devices.max)))
+	);
+	const suggested = $derived(devices === null ? null : suggestion(devices.devices, currentId));
+
+	async function loadDevices() {
+		try {
+			devices = await session.devices();
+			devicesError = null;
+		} catch (caught) {
+			devicesError = errorMessage(caught, 'notifications');
+		}
+		now = serverClock.now();
+		currentId = storedDeviceId();
+	}
+
+	$effect(() => {
+		if (session.status === 'unlocked') void loadDevices();
+	});
+
+	/** Turns notifications on; a `device_limit` refusal becomes the no-room suggestion rather than an error. */
+	async function enablePush() {
+		try {
+			await webPush.enable();
+			refused = false;
+		} catch (caught) {
+			if (!(caught instanceof ApiError && caught.code === 'device_limit')) throw caught;
+			refused = true;
+		}
+	}
+
 	async function changePush(at: 'switch' | 'content', busyMessage: string, change: () => Promise<void>) {
 		pushError = null;
 		pushBusyAt = at;
@@ -57,6 +106,31 @@
 		} finally {
 			pushBusy = null;
 		}
+		if (at === 'switch') await loadDevices();
+	}
+
+	/** No room: removes [device] (signing it out there) and turns notifications on here in its place. */
+	function replace(device: DeviceEntry) {
+		void changePush('switch', m.account_push_busy_replace(), async () => {
+			await session.removeDevice(device.id);
+			await enablePush();
+		});
+	}
+
+	/** Removes another device from the list; with no room for this browser, turns notifications on here in its place. */
+	async function removeDevice(device: DeviceEntry) {
+		const retry = noRoom;
+		devicesError = null;
+		devicesBusy = m.account_devices_busy_remove();
+		try {
+			await atLeast(session.removeDevice(device.id));
+		} catch (caught) {
+			devicesError = errorMessage(caught, 'notifications');
+		} finally {
+			devicesBusy = null;
+		}
+		if (retry && devicesError === null) await changePush('switch', m.account_push_busy_enable(), enablePush);
+		else await loadDevices();
 	}
 
 	async function remove(event: SubmitEvent) {
@@ -105,12 +179,34 @@
 				{:else if webPush.status === 'on'}
 					<p class="font-sans text-sm leading-relaxed text-fg" data-testid="push-status">{m.account_push_on()}</p>
 				{/if}
-				{#if webPush.status === 'off' || webPush.status === 'on'}
+				{#if noRoom}
+					<Notice tone="warning" data-testid="push-full">
+						{devices?.max == null ? m.error_device_limit_unsaid() : m.account_push_full({ max: devices.max })}
+					</Notice>
+					{#if suggested !== null}
+						<Panel
+							label={m.account_push_suggest_strip()}
+							class="border-t-warning"
+							bodyClass="p-0 sm:p-0"
+							data-testid="push-suggestion"
+						>
+							<DeviceRow device={suggested} {now} />
+							<div class="flex flex-wrap items-center gap-4 px-4 pb-4 sm:px-5">
+								<Button class="w-full" disabled={pushBusy !== null} onclick={() => replace(suggested)}>
+									<Repeat strokeWidth={1.5} aria-hidden="true" />
+									{m.account_push_replace({ name: suggested.name ?? m.account_devices_unnamed() })}
+								</Button>
+								<Busy message={pushBusyAt === 'switch' ? pushBusy : null} />
+							</div>
+						</Panel>
+						<p class="font-sans text-xs text-fg-quiet">{m.account_push_full_other()}</p>
+					{/if}
+				{:else if webPush.status === 'off' || webPush.status === 'on'}
 					<div class="flex flex-wrap items-center gap-4">
 						{#if webPush.status === 'off'}
 							<Button
 								disabled={pushBusy !== null}
-								onclick={() => changePush('switch', m.account_push_busy_enable(), () => webPush.enable())}
+								onclick={() => changePush('switch', m.account_push_busy_enable(), enablePush)}
 							>
 								<Bell strokeWidth={1.5} aria-hidden="true" />
 								{m.account_push_enable()}
@@ -158,6 +254,8 @@
 				<FormAlert message={pushError} />
 			</div>
 		</Panel>
+
+		<DevicesPanel list={devices} {currentId} {now} error={devicesError} busy={devicesBusy} onremove={removeDevice} />
 
 		<Panel
 			label={m.account_language_panel()}

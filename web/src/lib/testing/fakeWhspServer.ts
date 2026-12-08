@@ -14,6 +14,16 @@ interface Account {
 	createdAtMs: number;
 }
 
+interface Device {
+	id: string;
+	accountId: string;
+	token: string;
+	platform: string;
+	body: Record<string, unknown>;
+	createdAtMs: number;
+	registeredAtMs: number;
+}
+
 interface Pairing {
 	id: string;
 	code: string;
@@ -31,6 +41,10 @@ export class FakeWhspServer {
 	/** Registered topic ids, each with the account that holds it. */
 	readonly topics = new Map<string, string>();
 	topicLimit = 100;
+	/** `max_device_count`: null is no cap. */
+	deviceLimit: number | null = 20;
+	/** Registered devices by id, each with the body it last sent. */
+	readonly devices = new Map<string, Device>();
 	/** Live pairings by user code. */
 	readonly pairings = new Map<string, Pairing>();
 	allowSignup = true;
@@ -122,7 +136,11 @@ export class FakeWhspServer {
 			this.messages.delete(id);
 			return new Response(null, { status: 204 });
 		}
+		const device = /^(PUT|DELETE) \/v1\/account\/devices\/([^/]+)$/.exec(route);
+		if (device !== null) return this.#device(device[1] ?? '', decodeURIComponent(device[2] ?? ''), body, token);
 		switch (route) {
+			case 'GET /v1/account/devices':
+				return this.#listDevices(token);
 			case 'POST /v1/auth/device/start':
 				return json(201, { ...this.startPairing(text(body.cli_public_key), text(body.device_name)), expires_at_ms: 0 });
 			case 'GET /v1/auth/device/lookup':
@@ -138,7 +156,8 @@ export class FakeWhspServer {
 					version: 1,
 					allow_signup: this.allowSignup,
 					turnstile_site_key: this.turnstileSiteKey,
-					max_topic_count: this.topicLimit
+					max_topic_count: this.topicLimit,
+					max_device_count: this.deviceLimit
 				});
 			case 'POST /v1/auth/signup':
 				return this.#signup(body);
@@ -170,6 +189,58 @@ export class FakeWhspServer {
 			default:
 				return refuse(404, 'not_found', 'Not found');
 		}
+	}
+
+	/** Adds a device of [accountId]'s, as another phone or browser registering would. */
+	addDevice(accountId: string, id: string, platform: string, sealedName: string | null, registeredAtMs: number): void {
+		const body = sealedName === null ? {} : { sealed_name: sealedName };
+		const token = `tok_other_${this.#next++}`;
+		this.tokens.set(token, accountId);
+		this.devices.set(id, { id, accountId, token, platform, body, createdAtMs: registeredAtMs, registeredAtMs });
+	}
+
+	#device(method: string, id: string, body: Record<string, unknown>, token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined || token === null) return refuse(401, 'invalid_token', 'No session');
+		const existing = this.devices.get(id);
+		if (method === 'DELETE') {
+			if (existing?.accountId !== account.id) return refuse(404, 'not_found', 'This account has no such device');
+			this.devices.delete(id);
+			// Removing another device signs it out (docs/PROTOCOL.md §4, Devices).
+			if (existing.token !== token) this.tokens.delete(existing.token);
+			return new Response(null, { status: 204 });
+		}
+		const held = [...this.devices.values()].filter((d) => d.accountId === account.id).length;
+		if (existing === undefined && this.deviceLimit !== null && held >= this.deviceLimit)
+			return json(403, { error: 'device_limit', message: 'Too many devices', limit: this.deviceLimit });
+		const now = this.#tick();
+		this.devices.set(id, {
+			id,
+			accountId: account.id,
+			token,
+			platform: text(body.platform),
+			body,
+			createdAtMs: existing?.createdAtMs ?? now,
+			registeredAtMs: now
+		});
+		return new Response(null, { status: existing === undefined ? 201 : 204 });
+	}
+
+	#listDevices(token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		const devices = [...this.devices.values()]
+			.filter((d) => d.accountId === account.id)
+			.sort((a, b) => b.registeredAtMs - a.registeredAtMs)
+			.map((d) => ({
+				id: d.id,
+				platform: d.platform,
+				sealed_name: typeof d.body.sealed_name === 'string' ? d.body.sealed_name : null,
+				created_at_ms: d.createdAtMs,
+				registered_at_ms: d.registeredAtMs,
+				expires_at_ms: d.registeredAtMs + 60 * 86_400_000
+			}));
+		return json(200, { devices, max_device_count: this.deviceLimit });
 	}
 
 	#signup(body: Record<string, unknown>): Response {

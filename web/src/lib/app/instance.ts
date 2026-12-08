@@ -8,7 +8,7 @@ import { localEmailMemory, Session } from './session.svelte';
 import { WebPush } from './webPush.svelte';
 
 /** The server's time as its answers tell it, which a message's expiry is judged by (docs/PROTOCOL.md §3, Sync). */
-const serverClock = new ServerClock();
+export const serverClock = new ServerClock();
 
 /** The client for the origin the app was served from. */
 export const api = new ApiClient(undefined, '', serverClock);

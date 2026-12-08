@@ -374,6 +374,115 @@
 	"account_push_content_enable": "Mostrar lo que dicen los mensajes",
 	"account_push_content_disable": "Dejar de mostrar lo que dicen los mensajes",
 	"account_push_busy_content": "Guardando…",
+	"account_push_device_name_on": "{browser} en {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "El único lugar para notificaciones está ocupado. Reemplázalo y se activan aquí: allí se cierra la sesión.",
+				"maxPlural=many": "Los {max} de lugares para notificaciones están ocupados. Reemplaza uno y se activan aquí: allí se cierra la sesión.",
+				"maxPlural=*": "Los {max} lugares para notificaciones están ocupados. Reemplaza uno y se activan aquí: allí se cierra la sesión."
+			}
+		}
+	],
+	"account_push_suggest_strip": "inactivo desde hace más tiempo",
+	"account_push_replace": "Reemplazar {name}",
+	"account_push_busy_replace": "Reemplazando…",
+	"account_push_full_other": "O quita otro dispositivo más abajo.",
+	"account_devices_panel": "dispositivos",
+	"account_devices_panel_meta": "nombres sellados",
+	"account_devices_heading": "Dispositivos que reciben notificaciones",
+	"account_devices_explainer": "Los dispositivos y navegadores que reciben una notificación cuando llega un mensaje. Quita uno que ya no uses para hacer sitio.",
+	"account_devices_explainer_unlimited": "Los dispositivos y navegadores que reciben una notificación cuando llega un mensaje. Quita uno que ya no uses.",
+	"account_devices_loading": "Leyendo tus dispositivos…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} de {max}{/strong} dispositivo",
+				"maxPlural=many": "{#strong}{count} de {max}{/strong} de dispositivos",
+				"maxPlural=*": "{#strong}{count} de {max}{/strong} dispositivos"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} de ∞{/strong} dispositivos",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} libre",
+				"freePlural=many": "{free} libres",
+				"freePlural=*": "{free} libres"
+			}
+		}
+	],
+	"account_devices_full": "completo",
+	"account_devices_no_limit": "sin límite",
+	"account_devices_this_browser": "este navegador",
+	"account_devices_unnamed": "Dispositivo sin nombre",
+	"account_devices_added_device": "dispositivo · añadido el {date}",
+	"account_devices_added_browser": "navegador · añadido el {date}",
+	"account_devices_active_now": "activo hace un momento",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "activo hace {hours} h",
+				"hoursPlural=many": "activo hace {hours} h",
+				"hoursPlural=*": "activo hace {hours} h"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "activo ayer",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "activo hace {days} día",
+				"daysPlural=many": "activo hace {days} de días",
+				"daysPlural=*": "activo hace {days} días"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "inactivo desde hace {days} día · se quitará el {date}",
+				"daysPlural=many": "inactivo desde hace {days} de días · se quitará el {date}",
+				"daysPlural=*": "inactivo desde hace {days} días · se quitará el {date}"
+			}
+		}
+	],
+	"account_devices_free_slot": "Libre: inicia sesión y activa las notificaciones en otro dispositivo o navegador.",
+	"account_devices_remove": "Quitar",
+	"account_devices_remove_label": "Quitar {name}",
+	"account_devices_remove_title": "¿Quitar “{name}”?",
+	"account_devices_remove_description": "Se cierra su sesión en whsp y deja de recibir notificaciones. Tus temas y mensajes se mantienen. Para volver a usarlo, inicia sesión allí.",
+	"account_devices_remove_keep": "Conservarlo",
+	"account_devices_remove_confirm_device": "Quitar dispositivo",
+	"account_devices_remove_confirm_browser": "Quitar navegador",
+	"account_devices_busy_remove": "Quitando…",
+	"account_devices_sealed_note": "{#strong}Sellado:{/strong} el nombre de cada dispositivo. Se sella en el dispositivo antes de guardarse, y solo tus dispositivos pueden leerlo.",
+	"account_devices_server_note": "{#strong}El servidor ve:{/strong} si es un dispositivo o un navegador, y cuándo se añadió y estuvo activo por última vez. Lo necesita para entregar las notificaciones y quitar los dispositivos que nadie usa.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Este servidor envía notificaciones a {max} dispositivo por cuenta. Los terminales con sesión iniciada mediante {#code}{command}{/code} no cuentan. Un dispositivo inactivo durante {days} días se quita solo.",
+				"maxPlural=many": "Este servidor envía notificaciones a hasta {max} de dispositivos por cuenta. Los terminales con sesión iniciada mediante {#code}{command}{/code} no cuentan. Un dispositivo inactivo durante {days} días se quita solo.",
+				"maxPlural=*": "Este servidor envía notificaciones a hasta {max} dispositivos por cuenta. Los terminales con sesión iniciada mediante {#code}{command}{/code} no cuentan. Un dispositivo inactivo durante {days} días se quita solo."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Este servidor envía notificaciones a cualquier número de dispositivos. Los terminales con sesión iniciada mediante {#code}{command}{/code} no cuentan. Un dispositivo inactivo durante {days} días se quita solo.",
 	"account_language_panel": "idioma",
 	"account_language_panel_meta": "este navegador",
 	"account_language_heading": "Idioma de la interfaz",
@@ -402,6 +511,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "Tu cuenta ya tiene tantos dispositivos y navegadores recibiendo notificaciones como permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones e inténtalo de nuevo.",
 	"error_push_refused": "El servidor rechazó las notificaciones de este navegador. Desactívalas y vuelve a activarlas.",
 	"error_topic_name_blank": "Ponle un nombre al tema.",
 	"error_topic_name_too_long": "Limita el nombre a {max} caracteres.",

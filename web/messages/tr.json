@@ -370,6 +370,108 @@
 	"account_push_content_enable": "İletilerin içeriğini göster",
 	"account_push_content_disable": "İletilerin içeriğini göstermeyi durdur",
 	"account_push_busy_content": "Kaydediliyor…",
+	"account_push_device_name_on": "{system} üzerinde {browser}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Bildirimler için tek yer dolu. Onu değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.",
+				"maxPlural=*": "Bildirimler için {max} yerin hepsi dolu. Birini değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır."
+			}
+		}
+	],
+	"account_push_suggest_strip": "en uzun süredir etkin değil",
+	"account_push_replace": "Değiştir: {name}",
+	"account_push_busy_replace": "Değiştiriliyor…",
+	"account_push_full_other": "Ya da aşağıdan başka bir cihazı kaldır.",
+	"account_devices_panel": "cihazlar",
+	"account_devices_panel_meta": "adlar mühürlü",
+	"account_devices_heading": "Bildirim alan cihazlar",
+	"account_devices_explainer": "Bir ileti geldiğinde bildirim alan cihazlar ve tarayıcılar. Yer açmak için artık kullanmadığın birini kaldır.",
+	"account_devices_explainer_unlimited": "Bir ileti geldiğinde bildirim alan cihazlar ve tarayıcılar. Artık kullanmadığın birini kaldır.",
+	"account_devices_loading": "Cihazların okunuyor…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} / {max}{/strong} cihaz",
+				"maxPlural=*": "{#strong}{count} / {max}{/strong} cihaz"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} / ∞{/strong} cihaz",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} boş",
+				"freePlural=*": "{free} boş"
+			}
+		}
+	],
+	"account_devices_full": "dolu",
+	"account_devices_no_limit": "sınırsız",
+	"account_devices_this_browser": "bu tarayıcı",
+	"account_devices_unnamed": "Adsız cihaz",
+	"account_devices_added_device": "cihaz · {date} tarihinde eklendi",
+	"account_devices_added_browser": "tarayıcı · {date} tarihinde eklendi",
+	"account_devices_active_now": "az önce etkindi",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "{hours} sa önce etkindi",
+				"hoursPlural=*": "{hours} sa önce etkindi"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "dün etkindi",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "{days} gün önce etkindi",
+				"daysPlural=*": "{days} gün önce etkindi"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "{days} gündür etkin değil · {date} tarihinde kaldırılır",
+				"daysPlural=*": "{days} gündür etkin değil · {date} tarihinde kaldırılır"
+			}
+		}
+	],
+	"account_devices_free_slot": "Boş: başka bir cihazda veya tarayıcıda oturum aç ve bildirimleri aç.",
+	"account_devices_remove": "Kaldır",
+	"account_devices_remove_label": "Kaldır: {name}",
+	"account_devices_remove_title": "“{name}” kaldırılsın mı?",
+	"account_devices_remove_description": "Oradaki whsp oturumu kapatılır ve artık bildirim gelmez. Konuların ve iletilerin kalır. Yeniden kullanmak için orada oturum aç.",
+	"account_devices_remove_keep": "Kalsın",
+	"account_devices_remove_confirm_device": "Cihazı kaldır",
+	"account_devices_remove_confirm_browser": "Tarayıcıyı kaldır",
+	"account_devices_busy_remove": "Kaldırılıyor…",
+	"account_devices_sealed_note": "{#strong}Mühürlü:{/strong} her cihazın adı. Ad kaydedilmeden önce cihazda mühürlenir ve onu yalnızca senin cihazların okuyabilir.",
+	"account_devices_server_note": "{#strong}Sunucunun gördükleri:{/strong} bunun bir cihaz mı yoksa tarayıcı mı olduğu, ne zaman eklendiği ve en son ne zaman etkin olduğu. Bildirimleri iletmek ve kimsenin kullanmadığı cihazları temizlemek için bunlara ihtiyacı var.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Bu sunucu hesap başına {max} cihaza bildirim gönderir. {#code}{command}{/code} ile oturum açmış terminaller sayılmaz. {days} gün etkin olmayan bir cihaz kendiliğinden ayrılır.",
+				"maxPlural=*": "Bu sunucu hesap başına en fazla {max} cihaza bildirim gönderir. {#code}{command}{/code} ile oturum açmış terminaller sayılmaz. {days} gün etkin olmayan bir cihaz kendiliğinden ayrılır."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Bu sunucu sınırsız sayıda cihaza bildirim gönderir. {#code}{command}{/code} ile oturum açmış terminaller sayılmaz. {days} gün etkin olmayan bir cihaz kendiliğinden ayrılır.",
 	"account_language_panel": "dil",
 	"account_language_panel_meta": "bu tarayıcı",
 	"account_language_heading": "Görüntüleme dili",
@@ -396,6 +498,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "Hesabında zaten bu sunucunun izin verdiği kadar bildirim alan cihaz ve tarayıcı var. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
 	"error_push_refused": "Sunucu bu tarayıcının bildirimlerini reddetti. Bildirimleri kapatıp tekrar aç.",
 	"error_topic_name_blank": "Konuya bir ad ver.",
 	"error_topic_name_too_long": "Adı en fazla {max} karakter tut.",
