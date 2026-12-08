@@ -233,8 +233,9 @@ replay isn't compressed.
 `POST /v1/hook/{token}` takes one documented shape and nothing looser, so every message maps onto a notification. The body is JSON
 when its `Content-Type` is `application/json` (parameters such as `charset` aside), or when the type is anything else but
 `text/plain`, or absent, and the body, trimmed, parses as a JSON object: `curl -d '{"title": "…"}' <url>` works without a header,
-though curl labels it a form. `text/plain` is never parsed, so a sender can send text that starts with `{`. Headers (`Title`,
-`X-Priority`) and query parameters are not read: headers are ASCII only, and query strings end up in proxies' access logs.
+though curl labels it a form. A leading UTF-8 byte order mark is dropped. `text/plain` is never parsed, so a sender can send text
+that starts with `{`. Headers (`Title`, `X-Priority`) and query parameters are not read: headers are ASCII only, and query strings
+end up in proxies' access logs.
 
 - **JSON** uses the sealed payload's field names (§2):
 
