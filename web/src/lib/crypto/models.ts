@@ -18,6 +18,8 @@ export interface NotificationPayload {
 	click_url: string | null;
 	actions: NotificationAction[];
 	sent_at_ms: number | null;
+	/** How it came, set by the server: `webhook` for a message it sealed on arrival; absent on everything else. */
+	via?: string;
 }
 
 /** A payload to seal: only `body` is required, the rest take Kotlin's defaults. */
@@ -89,7 +91,8 @@ export function encodePayload(payload: NotificationInput): string {
 		tags: payload.tags ?? [],
 		click_url: payload.click_url ?? null,
 		actions: (payload.actions ?? []).map(({ label, url }) => ({ label, url })),
-		sent_at_ms: payload.sent_at_ms ?? null
+		sent_at_ms: payload.sent_at_ms ?? null,
+		...(payload.via === undefined ? {} : { via: payload.via })
 	});
 }
 
@@ -134,8 +137,15 @@ export function decodePayload(json: string): NotificationPayload {
 			const action = object(item, 'actions');
 			return { label: string(action, 'label'), url: string(action, 'url') };
 		}),
-		sent_at_ms: nullableInteger(o, 'sent_at_ms')
+		sent_at_ms: nullableInteger(o, 'sent_at_ms'),
+		...viaOf(o)
 	};
+}
+
+/** The payload's `via`, only when the server set one, so a payload without it reads as it did before. */
+function viaOf(o: Record<string, unknown>): { via?: string } {
+	const via = nullableString(o, 'via');
+	return via === null ? {} : { via };
 }
 
 export function decodeVault(json: string): TopicVault {

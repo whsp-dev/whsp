@@ -41,7 +41,7 @@ describe('topic names', () => {
 });
 
 describe('edits', () => {
-	test('an added topic has its keys and a trimmed name and is not muted', () => {
+	test('an added topic has its keys and a trimmed name and is not muted and sealed without saying so', () => {
 		expect(topics(addTopic(empty, '  deploys ', keys(2), 7))).toEqual([
 			{
 				topic_id: 'topic-id-number-2',
@@ -50,8 +50,7 @@ describe('edits', () => {
 				public_key: 'whsp_pub_2',
 				private_key: 'whsp_sec_2',
 				created_at_ms: 7,
-				muted: false,
-				kind: 'sealed'
+				muted: false
 			}
 		]);
 	});

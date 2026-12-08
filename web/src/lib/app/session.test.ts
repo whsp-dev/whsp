@@ -11,6 +11,7 @@ import {
 	open,
 	openDeviceBundle,
 	seal,
+	topicKind,
 	unwrapVaultDataKey,
 	WhspCryptoError,
 	type PairingKeyPair,
@@ -471,11 +472,13 @@ describe('webhook topics', () => {
 		expect(other.vault?.topics[0]?.webhook_token).toBe(topic?.webhook_token);
 	});
 
-	test('a sealed topic says so in the vault and has no token', async () => {
+	test('a sealed topic is written as core writes it with no kind and no token', async () => {
 		const { server, session } = await signedUp();
 		await session.addTopic('backups');
-		expect(session.vault?.topics[0]).toMatchObject({ kind: 'sealed' });
-		expect(session.vault?.topics[0]).not.toHaveProperty('webhook_token');
+		const [topic] = session.vault?.topics ?? [];
+		expect(topic).not.toHaveProperty('kind');
+		expect(topic).not.toHaveProperty('webhook_token');
+		expect(topic && topicKind(topic)).toBe('sealed');
 		expect(server.webhooks.size).toBe(0);
 	});
 

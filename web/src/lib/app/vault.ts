@@ -90,8 +90,8 @@ export function addTopic(
 		private_key: keys.privateKey,
 		created_at_ms: nowMs,
 		muted: false,
-		kind: how.kind,
-		...(how.kind === 'webhook' ? { webhook_token: how.token } : {})
+		// A sealed topic is written without `kind`, as core writes it: sealed is the default.
+		...(how.kind === 'webhook' ? { kind: how.kind, webhook_token: how.token } : {})
 	};
 	return { ...vault, topics: [...topicsOf(vault), topic] };
 }
