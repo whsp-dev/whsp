@@ -1,0 +1,6 @@
+-- Version 7 to 8: device names sealed (docs/PROTOCOL.md §4, Devices). A device's name was stored as sent; now a device sends it
+-- sealed with the account's vault data key, which the server never has. The names stored before are erased, and each device's sealed
+-- name arrives with its next registration (at most a day after it starts).
+
+ALTER TABLE device DROP COLUMN name;
+ALTER TABLE device ADD COLUMN sealed_name TEXT;

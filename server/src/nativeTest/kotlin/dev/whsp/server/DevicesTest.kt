@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
@@ -10,6 +11,7 @@ import dev.whsp.core.WhspCrypto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -18,6 +20,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 // Devices that get wake-ups (docs/PROTOCOL.md §4, Devices): registered by a session, removed with it, one row per push token.
 
@@ -42,11 +46,14 @@ private suspend fun HttpClient.registerDevice(
     webPushKeys: WebPushKeys? = null,
     pushKeys: WebPushKeys? = null,
     apnsEnvironment: String? = null,
+    sealedName: String? = null,
 ): HttpResponse = put("/v1/account/devices/$deviceId") {
     bearer(token)
     json()
-    setBody(DeviceRegistration(platform, pushToken, null, mutedTopicIds, webPushKeys, pushKeys, apnsEnvironment))
+    setBody(DeviceRegistration(platform, pushToken, sealedName, mutedTopicIds, webPushKeys, pushKeys, apnsEnvironment))
 }
+
+private suspend fun HttpClient.devicesOf(token: String): HttpResponse = get("/v1/account/devices") { bearer(token) }
 
 /** An iPhone's registration: its APNs token as hex, the keys it made and the service its build's token belongs to. */
 private suspend fun HttpClient.registerIphone(
@@ -349,6 +356,72 @@ class DevicesTest {
             services.reap()
             assertEquals(listOf("push-kept"), services.tokensOf(ada.accountId))
         }
+    }
+
+    @Test
+    fun `the account's devices are listed with their sealed names and never a push token`() {
+        val clock = MutableClock()
+        withServer(clock = clock) { _, client ->
+            val ada = client.signUp("ada@example.com")
+            val grace = client.signUp("grace@example.com")
+            val vaultDataKey = WhspAccountCrypto.generateVaultDataKey()
+            val sealed = WhspAccountCrypto.sealDeviceName(vaultDataKey, "install-0001", "Pixel 9")
+            assertEquals(HttpStatusCode.Created, client.registerDevice(ada.token, "install-0001", "push-old", sealedName = sealed).status)
+            clock.now += 1_000
+            client.assertRegistered(client.logIn(ada.account), "install-0002", "push-new")
+            client.assertRegistered(grace.token, "install-0003", "push-grace")
+
+            val response = client.devicesOf(ada.token)
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertFalse(response.bodyAsText().contains("push-"), "no push token in the list")
+            val list = response.body<AccountDeviceList>()
+            assertEquals(20, list.maxDeviceCount)
+            assertEquals(listOf("install-0002", "install-0001"), list.devices.map { it.id }, "most recently active first")
+            val named = list.devices.last()
+            assertEquals("Pixel 9", WhspAccountCrypto.openDeviceName(vaultDataKey, named.id, named.sealedName.orEmpty()))
+            assertNull(list.devices.first().sealedName)
+            assertEquals(named.registeredAtMs + DeviceStore.STALE_AFTER_MS, named.expiresAtMs)
+            client.get("/v1/account/devices").assertError(HttpStatusCode.Unauthorized, "invalid_token")
+        }
+    }
+
+    @Test
+    fun `removing another device signs it out and removing its own only unregisters it`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        val phone = client.logIn(ada.account)
+        client.assertRegistered(ada.token, "install-0001", "push-browser")
+        client.assertRegistered(phone, "install-0002", "push-phone")
+
+        assertEquals(HttpStatusCode.NoContent, client.delete("/v1/account/devices/install-0002") { bearer(ada.token) }.status)
+        client.devicesOf(phone).assertError(HttpStatusCode.Unauthorized, "invalid_token")
+        assertEquals(listOf("push-browser"), services.tokensOf(ada.accountId))
+
+        assertEquals(HttpStatusCode.NoContent, client.delete("/v1/account/devices/install-0001") { bearer(ada.token) }.status)
+        assertEquals(HttpStatusCode.OK, client.devicesOf(ada.token).status, "its own device removed, the session stays")
+        assertEquals(emptyList(), services.tokensOf(ada.accountId))
+    }
+
+    @Test
+    fun `a sealed name that isn't one is refused and a plain name is never stored`() = withServer { services, client ->
+        val ada = client.signUp("ada@example.com")
+        listOf("not base64!", "AAAA", "A".repeat(440)).forEach {
+            client.registerDevice(ada.token, "install-0001", "push-a", sealedName = it).assertError(HttpStatusCode.BadRequest, "bad_device")
+        }
+        val older = client.put("/v1/account/devices/install-0001") {
+            bearer(ada.token)
+            json()
+            setBody("""{"platform":"android","push_token":"push-a","name":"Pixel 9"}""")
+        }
+        assertEquals(HttpStatusCode.Created, older.status, older.bodyAsText())
+        assertNull(client.devicesOf(ada.token).body<AccountDeviceList>().devices.single().sealedName)
+        assertEquals(listOf(listOf("0")), services.database.query("SELECT count(*) FROM device WHERE sealed_name IS NOT NULL"))
+    }
+
+    @Test
+    fun `a server with no device cap takes any number and says so`() = withServer(ServerConfig(maxDevices = null)) { _, client ->
+        val ada = client.signUp("ada@example.com")
+        repeat(DeviceStore.MAX_DEVICES_PER_ACCOUNT + 5) { client.assertRegistered(ada.token, "install-$it-000", "push-$it") }
+        assertNull(client.devicesOf(ada.token).body<AccountDeviceList>().maxDeviceCount)
     }
 
     @Test
