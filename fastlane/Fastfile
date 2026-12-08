@@ -91,6 +91,40 @@ platform :ios do
     )
   end
 
+  desc "Build the signed App Store archive with the next build number, upload it with each language's release_notes.txt and send version whsp.version for review, released when Apple approves it"
+  lane :appstore_release do
+    key = app_store_connect_key
+    number = next_build_number
+    # The Info.plist declares no encryption: the export compliance answer the newest build was given is given again.
+    app = Spaceship::ConnectAPI::App.find(IOS_APP)
+    previous = Spaceship::ConnectAPI::Build.all(app_id: app.id, includes: nil, limit: 200).max_by { |build| build.version.to_i }
+    uses_encryption = previous&.uses_non_exempt_encryption
+    UI.user_error!("No earlier build has an export compliance answer: give one in App Store Connect") if uses_encryption.nil?
+    archive_ios(number)
+    # The release notes and no other text: the listing's texts have their own lane.
+    Dir.mktmpdir("whsp-release-notes") do |folder|
+      Dir[File.join(IOS_METADATA, "*", "release_notes.txt")].each do |notes|
+        target = File.join(folder, File.basename(File.dirname(notes)))
+        FileUtils.mkdir_p(target)
+        FileUtils.cp(notes, target)
+      end
+      upload_to_app_store(
+        api_key: key,
+        app_identifier: IOS_APP,
+        app_version: VERSION_NAME,
+        ipa: IOS_IPA,
+        metadata_path: folder,
+        skip_screenshots: true,
+        submit_for_review: true,
+        automatic_release: true,
+        submission_information: { export_compliance_uses_encryption: uses_encryption },
+        run_precheck_before_submit: false,
+        # No preview page to confirm in a browser.
+        force: true,
+      )
+    end
+  end
+
   desc "Upload the App Store listing's texts (mobile/store/metadata/ios): name, subtitle, description, keywords, promotional text"
   lane :appstore_listing do
     upload_to_app_store(

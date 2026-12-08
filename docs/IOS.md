@@ -137,7 +137,9 @@ changes and merges stay readable.
   locale, `LC_ALL=en_GB.UTF-8`). `bundle exec fastlane ios appstore_archive` only builds: the archive and `.ipa` above, build
   number 1 unless `build_number:<n>` is given. `bundle exec fastlane ios appstore_testflight` asks App Store Connect for the
   highest build number the app has, builds with the next, and uploads the `.ipa` to TestFlight, where it waits for the owner to
-  give it to testers. It takes an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
+  give it to testers. `bundle exec fastlane ios appstore_release` is the release, with no TestFlight step: it builds with the
+  next build number, uploads it with each language's `release_notes.txt`, gives it the export compliance answer the previous
+  build had, and sends version `whsp.version` for review, released as soon as Apple approves it. Both take an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
   `ASC_KEY_FILEPATH`). The team already has one such key for its other apps, and it is reused as it is: the `.p8` file stays
   where the owner keeps it, outside this repository, and nothing here copies it. The key is for the build number and the
   upload; signing is Xcode's own. `bundle exec fastlane ios appstore_screenshots` replaces the listing's screenshots with
