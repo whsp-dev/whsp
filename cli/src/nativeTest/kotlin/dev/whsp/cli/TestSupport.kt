@@ -9,12 +9,15 @@ import dev.whsp.server.WhspServices
 import dev.whsp.server.whspModule
 import io.ktor.client.HttpClient
 import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
+import io.ktor.server.request.httpMethod
 import io.ktor.server.request.path
 import io.ktor.server.response.respondText
 import kotlinx.cinterop.ByteVar
@@ -89,7 +92,8 @@ suspend fun runCli(
 
 /**
  * A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. [olderThanWebhooks]
- * answers `GET /v1/config` as a server from before webhook topics did, without `allow_webhooks`.
+ * answers `GET /v1/config` as a server from before webhook topics did, without `allow_webhooks`. While [updateRequired] is set,
+ * it refuses to register a topic as a server that wants a newer client does, `426 update_required`.
  */
 class LocalRelay(
     private val database: WhspDatabase,
@@ -100,6 +104,8 @@ class LocalRelay(
     private var engine: EmbeddedServer<*, *>? = null
     private var port = 0
     private var accounts = 0
+
+    var updateRequired = false
 
     val url: String get() = "http://127.0.0.1:$port"
 
@@ -122,6 +128,13 @@ class LocalRelay(
                         call.respondText("""{"version":1,"allow_signup":true}""", ContentType.Application.Json)
                         finish()
                     }
+                }
+            }
+            intercept(ApplicationCallPipeline.Plugins) {
+                if (updateRequired && call.request.httpMethod == HttpMethod.Put && call.request.path().startsWith("/v1/account/topics/")) {
+                    val body = """{"error":"update_required","message":"This version of whsp is too old for this server: update it"}"""
+                    call.respondText(body, ContentType.Application.Json, HttpStatusCode.UpgradeRequired)
+                    finish()
                 }
             }
             whspModule(WhspServices(config, database, clock))

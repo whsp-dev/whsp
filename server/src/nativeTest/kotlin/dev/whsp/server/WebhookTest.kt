@@ -74,6 +74,23 @@ class WebhookTest {
     }
 
     @Test
+    fun `sending the token a topic already has is fine from a stale vault`() = withServer { _, client ->
+        val (token, keys) = client.signUp()
+        val hook = client.registerWebhook(token, keys)
+        val stale = client.vaultRevision(token)
+        client.bumpVault(token)
+        // A client that isn't sure the server heard sends what it holds again; nothing would change, so nothing is checked.
+        val registered = client.put("/v1/account/topics/${keys.topicId}") { webhookBody(keys, token, hook, stale) }
+        assertEquals(HttpStatusCode.NoContent, registered.status, registered.bodyAsText())
+        val set = client.post("/v1/account/topics/${keys.topicId}/webhook-token") { tokenBody(token, hook, stale) }
+        assertEquals(HttpStatusCode.NoContent, set.status, set.bodyAsText())
+        // Another token from the same stale vault is still refused.
+        client.post("/v1/account/topics/${keys.topicId}/webhook-token") { tokenBody(token, WhspCrypto.newWebhookToken(), stale) }
+            .assertError(HttpStatusCode.Conflict, "vault_conflict")
+        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
+    }
+
+    @Test
     fun `a token is the prefix and 32 bytes and never another topic's`() = withServer { _, client ->
         val (token, keys) = client.signUp()
         val revision = client.vaultRevision(token)

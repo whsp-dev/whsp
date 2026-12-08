@@ -63,7 +63,8 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
 - [x] **H1** Docs and `core`, the wire's source of truth. `docs/ARCHITECTURE.md` (Security model 3, 4, 11, and a rule for
   webhook topics), `AGENTS.md` (the first rule becomes "for a sealed topic"), `docs/PROTOCOL.md`: §1 the two kinds; §2 the
   payload's `via` (`"webhook"`, set by the server); §3 `POST /v1/hook/{token}` and its body rules; §4 registering a topic
-  with its kind (a webhook topic sends its public key and gets the token once) and `POST .../webhook-token`; errors
+  with its kind (a webhook topic registers with its public key and the token its client made and saved in the vault first,
+  with that vault's `vault_revision`) and `POST .../webhook-token`; errors
   (`bad_payload`, and a webhook topic refusing sealed envelopes); §3 `/v1/config`'s
   `allow_webhooks`; the rate limits table. `core`: `NotificationPayload.via`, `VaultTopic.kind` and `webhook_token` (unknown
   to older clients, which ignore them), and the strict body parser (the one documented JSON shape, found by type or by
@@ -71,7 +72,7 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   `protocol/webhook-cases.json`, so the bridge (B1) can share it. Vectors: a payload with `via`.
 - [x] **H2** Server: migration 8 (the topic's kind, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
   registration with a kind; `POST /v1/hook/{token}` sealing with `core` through the same store path, so limits, TTL, the
-  daily count, sync and push are unchanged; rotate; the sealed route refusing webhook topics; the setting. Logs carry no
+  daily count, sync and push are unchanged; rotate; the sealed route refusing webhook topics. Logs carry no
   token, body or header. Tests in `testApplication` and the client's `withRelay`.
 - [x] **H3** `client` and the CLI: `whsp topics add <name> --webhook`, the kind in `whsp topics`, `whsp topics url <name>
   [--rotate]`. A CLI release follows (AGENTS.md, Releasing the CLI).

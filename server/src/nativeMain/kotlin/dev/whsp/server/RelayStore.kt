@@ -116,8 +116,9 @@ class RelayStore(
     /**
      * Registers [topicId] to [accountId] with the kind [registration] names. A webhook topic's `public_key` must be the key of
      * [topicId], and it brings its token, which the client made and saved in its vault first, with that vault's revision: the server
-     * keeps only the token's hash. Registering a topic the account holds with the same kind (and token) changes nothing; with the
-     * other kind it's `409 wrong_topic_kind`, with another token `409 webhook_token_differs`.
+     * keeps only the token's hash. Registering a topic the account holds with the same kind (and token) changes nothing, whatever
+     * the revision, so a client may send it again whenever it isn't sure the server heard; with the other kind it's
+     * `409 wrong_topic_kind`, with another token `409 webhook_token_differs`. The revision is checked only for a new topic.
      */
     suspend fun register(accountId: String, topicId: String, registration: TopicRegistration = TopicRegistration()): Registered {
         if (!WhspCrypto.isValidTopicId(topicId)) badRequest("bad_topic_id", "Invalid topic_id format")
@@ -130,7 +131,6 @@ class RelayStore(
         val hash = if (webhook) webhookTokenHash(registration.webhookToken) else null
         return mutex.withLock {
             database.db.transactionWithResult {
-                if (hash != null) requireVaultRevision(accountId, registration.vaultRevision)
                 val held = q.topicById(topicId).executeAsOneOrNull()
                 when {
                     held?.account_id == accountId && held.kind != registration.kind -> {
@@ -147,7 +147,10 @@ class RelayStore(
                         forbidden("topic_limit", "An account holds at most $maxTopicsPerAccount topics: remove one first", maxTopicsPerAccount)
                     }
                     else -> {
-                        if (hash != null) requireTokenFree(hash, topicId)
+                        if (hash != null) {
+                            requireVaultRevision(accountId, registration.vaultRevision)
+                            requireTokenFree(hash, topicId)
+                        }
                         q.insertTopic(topicId, accountId, clock.nowMs(), registration.kind, publicKey, hash)
                         Registered(created = true)
                     }
@@ -158,7 +161,8 @@ class RelayStore(
 
     /**
      * Makes [update]'s token the one of webhook topic [topicId], which [accountId] holds; the old one stops at once. Sending the
-     * token it has already changes nothing, so a client may send again whenever it isn't sure the server heard.
+     * token it has already changes nothing, whatever the revision, so a client may send again whenever it isn't sure the server
+     * heard; the revision is checked only for a token that would change.
      */
     suspend fun setWebhookToken(accountId: String, topicId: String, update: WebhookTokenUpdate) {
         val hash = webhookTokenHash(update.webhookToken)
@@ -167,6 +171,7 @@ class RelayStore(
                 val held = q.topicById(topicId).executeAsOneOrNull()
                 if (held?.account_id != accountId) unknownTopic()
                 if (held.kind != TopicKind.WEBHOOK) conflict("wrong_topic_kind", "A sealed topic has no webhook URL")
+                if (hash.contentEquals(held.webhook_token_hash)) return@transaction
                 requireVaultRevision(accountId, update.vaultRevision)
                 requireTokenFree(hash, topicId)
                 q.setWebhookToken(hash, topicId, accountId)
@@ -564,5 +569,5 @@ class RelayStore(
     }
 }
 
-/** What registering a topic did: [created] when it's new, and a new webhook topic's [webhookToken], the only time it's given. */
+/** What registering a topic did: [created] when it's new. */
 data class Registered(val created: Boolean)

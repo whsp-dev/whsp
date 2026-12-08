@@ -25,6 +25,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -32,6 +33,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -477,6 +479,66 @@ class AccountEndToEndTest {
             // Refused before it reached the vault: the account still lists only the first.
             val listed = runCli(http, "topics", env = env).out
             assertTrue(listed.any { "alerts" in it } && listed.none { "backups" in it }, listed.joinToString("\n"))
+
+            // A webhook topic is saved first; refused for certain, it comes out of the vault again.
+            val webhook = runCli(http, "topics", "add", "door", "--webhook", env = env)
+            assertEquals(ExitCode.REFUSED, webhook.code)
+            assertTrue(webhook.err.last().endsWith("(topic_limit)"), webhook.err.last())
+            assertEquals(listOf("alerts"), web.vault().second.topics.map { it.name })
+        }
+    }
+
+    @Test
+    fun `a webhook topic whose registration got no answer stays in the vault and topics url finishes it`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            // The server takes the registration, but its answer never arrives.
+            val cut = HttpClient { configureWhsp() }
+            cut.plugin(HttpSend).intercept { request ->
+                val call = execute(request)
+                val path = request.url.buildString().substringBefore('?')
+                if (request.method == HttpMethod.Put && "/v1/account/topics/" in path) throw IOException("connection reset")
+                call
+            }
+            val add = try {
+                runCli(cut, "topics", "add", "door", "--webhook", env = env)
+            } finally {
+                cut.close()
+            }
+            assertEquals(ExitCode.REFUSED, add.code)
+            assertTrue(add.err.last().endsWith("'door' is saved in your vault; 'whsp topics url 'door'' finishes adding it"), add.err.last())
+            val kept = web.vault().second.topics.single()
+            assertEquals("door" to TopicKind.WEBHOOK, kept.name to kept.kind, "never removed while the server may hold it")
+
+            val url = runCli(http, "topics", "url", "door", env = env)
+            assertEquals(ExitCode.OK, url.code, url.err.joinToString("\n"))
+            assertEquals(listOf(hookUrl(relay, assertNotNull(kept.webhookToken))), url.out)
+            assertEquals(202, http.post(url.out.single()) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+        }
+    }
+
+    @Test
+    fun `a webhook topic a server wanting a newer cli refused stays in the vault and topics url finishes it`() = withRelay { http, relay ->
+        withTempDir { dir ->
+            val env = configEnv(dir)
+            val web = WebAccount.signUp(http, relay.url)
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+
+            relay.updateRequired = true
+            val add = runCli(http, "topics", "add", "door", "--webhook", env = env)
+            assertEquals(ExitCode.REFUSED, add.code)
+            assertTrue(add.err.last().endsWith("'door' is saved in your vault; 'whsp topics url 'door'' finishes adding it"), add.err.last())
+            val kept = web.vault().second.topics.single()
+            assertEquals("door" to TopicKind.WEBHOOK, kept.name to kept.kind, "a too old cli says nothing about the topic")
+
+            relay.updateRequired = false
+            val url = runCli(http, "topics", "url", "door", env = env)
+            assertEquals(ExitCode.OK, url.code, url.err.joinToString("\n"))
+            assertEquals(listOf(hookUrl(relay, assertNotNull(kept.webhookToken))), url.out)
+            assertEquals(202, http.post(url.out.single()) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
         }
     }
 
