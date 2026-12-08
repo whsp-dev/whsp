@@ -128,6 +128,8 @@ internal val topicWebhook = TopicUiState(
 )
 internal val topicWebhookRenewed = topicWebhook.copy(newUrl = true)
 internal val topicWebhookNoUrl = topicWebhook.copy(webhookUrl = null)
+internal val topicWebhookNewerVault = topicWebhook.copy(editable = false)
+internal val topicWebhookNewerVaultNoUrl = topicWebhookNoUrl.copy(editable = false)
 
 @Composable
 internal fun Topic(state: TopicUiState, besideList: Boolean = false) = TopicScreen(

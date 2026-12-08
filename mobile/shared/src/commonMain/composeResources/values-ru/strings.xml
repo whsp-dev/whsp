@@ -418,6 +418,7 @@
     <string name="topic_webhook_new_url_confirm">Создать новый URL</string>
     <string name="topic_webhook_new_url_keep">Оставить этот URL</string>
     <string name="topic_webhook_url_missing">На этом устройстве нет URL для этой темы. Создайте новый, чтобы отправлять сюда.</string>
+    <string name="topic_webhook_url_missing_read_only">На этом устройстве нет URL для этой темы. Обновите whsp, чтобы создать новый.</string>
     <string name="topic_actions_label">управление</string>
     <string name="topic_mute">Заглушить</string>
     <string name="topic_mute_help">Заглушена: без уведомлений на всех устройствах, а её сообщения видны во входящих, только когда вы её выберете.</string>

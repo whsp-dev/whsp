@@ -400,6 +400,7 @@
     <string name="topic_webhook_new_url_confirm">Neue URL erstellen</string>
     <string name="topic_webhook_new_url_keep">Diese URL behalten</string>
     <string name="topic_webhook_url_missing">Dieses Gerät hat keine URL für dieses Topic. Erstelle eine neue, um hierher zu senden.</string>
+    <string name="topic_webhook_url_missing_read_only">Dieses Gerät hat keine URL für dieses Topic. Aktualisiere whsp, um eine neue zu erstellen.</string>
     <string name="topic_actions_label">Verwalten</string>
     <string name="topic_mute">Stummschalten</string>
     <string name="topic_mute_help">Stummgeschaltet: keine Benachrichtigungen auf allen Geräten, und seine Nachrichten erscheinen im Posteingang nur, wenn du es auswählst.</string>

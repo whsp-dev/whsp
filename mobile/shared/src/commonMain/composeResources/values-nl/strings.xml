@@ -400,6 +400,7 @@
     <string name="topic_webhook_new_url_confirm">Nieuwe URL maken</string>
     <string name="topic_webhook_new_url_keep">Deze URL houden</string>
     <string name="topic_webhook_url_missing">Dit apparaat heeft geen URL voor dit topic. Maak een nieuwe om hierheen te posten.</string>
+    <string name="topic_webhook_url_missing_read_only">Dit apparaat heeft geen URL voor dit topic. Werk whsp bij om een nieuwe te maken.</string>
     <string name="topic_actions_label">beheren</string>
     <string name="topic_mute">Dempen</string>
     <string name="topic_mute_help">Gedempt: geen meldingen op je apparaten, en de berichten verschijnen alleen in het postvak als je het kiest.</string>

@@ -391,6 +391,7 @@
     <string name="topic_webhook_new_url_confirm">生成新 URL</string>
     <string name="topic_webhook_new_url_keep">保留此 URL</string>
     <string name="topic_webhook_url_missing">此设备没有这个主题的 URL。新建一个即可向这里发送。</string>
+    <string name="topic_webhook_url_missing_read_only">此设备没有这个主题的 URL。请更新 whsp 后再新建。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">静音</string>
     <string name="topic_mute_help">已静音：所有设备都不再通知，其消息仅在你于收件箱中选择它时显示。</string>

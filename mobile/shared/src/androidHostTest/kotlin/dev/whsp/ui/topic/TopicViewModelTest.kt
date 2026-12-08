@@ -271,4 +271,16 @@ class TopicViewModelTest {
         model.onSubmitSend("", "Opened")
         assertEquals(UiMessage(Res.string.error_webhook_url_stopped), model.uiState.value.sendError)
     }
+
+    @Test
+    fun `a vault a newer whsp saved makes no new url`() {
+        val newer = FakeTopics(listOf(FakeTopics.hook("t3", "front-door")), version = 99)
+        val model = TopicViewModel("t3", newer, SavedStateHandle(), minBusyMs = 0)
+        assertFalse(model.uiState.value.editable)
+        model.onNewUrl()
+        model.onConfirmNewUrl()
+        assertFalse(model.uiState.value.confirmingNewUrl)
+        assertNull(model.uiState.value.working)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", model.uiState.value.webhookUrl)
+    }
 }

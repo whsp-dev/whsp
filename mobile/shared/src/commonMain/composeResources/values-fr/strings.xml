@@ -409,6 +409,7 @@
     <string name="topic_webhook_new_url_confirm">Créer une nouvelle URL</string>
     <string name="topic_webhook_new_url_keep">Garder cette URL</string>
     <string name="topic_webhook_url_missing">Cet appareil n’a pas d’URL pour ce sujet. Créez-en une nouvelle pour publier ici.</string>
+    <string name="topic_webhook_url_missing_read_only">Cet appareil n’a pas d’URL pour ce sujet. Mettez whsp à jour pour en créer une nouvelle.</string>
     <string name="topic_actions_label">gérer</string>
     <string name="topic_mute">Mettre en sourdine</string>
     <string name="topic_mute_help">En sourdine : pas de notifications sur vos appareils, et ses messages n’apparaissent dans la boîte de réception que quand vous le choisissez.</string>

@@ -391,6 +391,7 @@
     <string name="topic_webhook_new_url_confirm">新しい URL を作る</string>
     <string name="topic_webhook_new_url_keep">この URL のままにする</string>
     <string name="topic_webhook_url_missing">このデバイスにはこのトピックの URL がありません。ここに送信するには新しい URL を作成してください。</string>
+    <string name="topic_webhook_url_missing_read_only">このデバイスにはこのトピックの URL がありません。新しい URL を作成するには whsp を更新してください。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">ミュート</string>
     <string name="topic_mute_help">ミュート中: どのデバイスにも通知は届かず、メッセージは受信トレイで選択したときだけ表示されます。</string>

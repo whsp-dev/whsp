@@ -409,6 +409,7 @@
     <string name="topic_webhook_new_url_confirm">Criar nova URL</string>
     <string name="topic_webhook_new_url_keep">Manter esta URL</string>
     <string name="topic_webhook_url_missing">Este dispositivo não tem URL para este tópico. Crie uma nova para publicar aqui.</string>
+    <string name="topic_webhook_url_missing_read_only">Este dispositivo não tem URL para este tópico. Atualize o whsp para criar uma nova.</string>
     <string name="topic_actions_label">gerenciar</string>
     <string name="topic_mute">Silenciar</string>
     <string name="topic_mute_help">Silenciado: sem notificações em nenhum dispositivo, e as mensagens dele só aparecem na caixa de entrada quando você o escolhe.</string>

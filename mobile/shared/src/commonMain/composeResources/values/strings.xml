@@ -436,6 +436,7 @@ The nightly backup still finished.</string>
     <string name="topic_webhook_new_url_confirm">Make new URL</string>
     <string name="topic_webhook_new_url_keep">Keep this URL</string>
     <string name="topic_webhook_url_missing">This device has no URL for this topic. Make a new one to post here.</string>
+    <string name="topic_webhook_url_missing_read_only">This device has no URL for this topic. Update whsp to make a new one.</string>
     <string name="topic_actions_label">manage</string>
     <string name="topic_mute">Mute</string>
     <string name="topic_mute_help">Muted: no notifications on any device, and its messages show in the inbox only when you pick it.</string>

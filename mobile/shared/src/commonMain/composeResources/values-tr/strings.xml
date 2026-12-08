@@ -400,6 +400,7 @@
     <string name="topic_webhook_new_url_confirm">Yeni URL oluştur</string>
     <string name="topic_webhook_new_url_keep">Bu URL kalsın</string>
     <string name="topic_webhook_url_missing">Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.</string>
+    <string name="topic_webhook_url_missing_read_only">Bu cihazda bu konu için URL yok. Yenisini oluşturmak için whsp’yi güncelle.</string>
     <string name="topic_actions_label">yönet</string>
     <string name="topic_mute">Sessize al</string>
     <string name="topic_mute_help">Sessizde: hiçbir cihazda bildirim yok ve iletileri gelen kutusunda yalnızca onu seçtiğinde görünür.</string>

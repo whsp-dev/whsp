@@ -418,6 +418,7 @@
     <string name="topic_webhook_new_url_confirm">Utwórz nowy URL</string>
     <string name="topic_webhook_new_url_keep">Zostaw ten URL</string>
     <string name="topic_webhook_url_missing">To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.</string>
+    <string name="topic_webhook_url_missing_read_only">To urządzenie nie ma URL dla tego tematu. Zaktualizuj whsp, aby utworzyć nowy.</string>
     <string name="topic_actions_label">zarządzaj</string>
     <string name="topic_mute">Wycisz</string>
     <string name="topic_mute_help">Wyciszony: bez powiadomień na żadnym urządzeniu, a jego wiadomości widać w skrzynce tylko wtedy, gdy go wybierzesz.</string>
