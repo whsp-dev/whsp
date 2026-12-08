@@ -1,5 +1,7 @@
 package dev.whsp.server
 
+import dev.whsp.core.MinVersions
+import dev.whsp.core.Versions
 import dev.whsp.core.WhspProtocol
 import kotlinx.cinterop.toKString
 import kotlinx.io.IOException
@@ -41,6 +43,8 @@ fun interface Clock {
  *   get nothing
  * - `WHSP_PUSH_CONTACT` (`https://whsp.dev`): a `mailto:` or `https:` URL browsers' push services may use to reach this server's owner
  * - `WHSP_APPLE_APP_IDS`, `WHSP_ANDROID_APPS`: the apps password managers may fill this domain's passwords in ([AppAssociation])
+ * - `WHSP_MIN_ANDROID_VERSION`, `WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION`, `WHSP_MIN_BRIDGE_VERSION` (unset, no minimum): the
+ *   oldest version (`major.minor.patch`) of each platform's client the server takes; an older one is told to update
  */
 data class ServerConfig(
     val host: String = "127.0.0.1",
@@ -60,6 +64,7 @@ data class ServerConfig(
     val apns: ApnsSettings? = null,
     val pushContact: String = DEFAULT_PUSH_CONTACT,
     val appAssociation: AppAssociation = AppAssociation(),
+    val minVersions: MinVersions = MinVersions(),
 ) {
     init {
         require((turnstileSiteKey == null) == (turnstileSecret == null)) {
@@ -119,6 +124,12 @@ data class ServerConfig(
                 apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,
                 appAssociation = AppAssociation.parse(env("WHSP_APPLE_APP_IDS"), env("WHSP_ANDROID_APPS")),
+                minVersions = MinVersions(
+                    android = minVersion("WHSP_MIN_ANDROID_VERSION", env("WHSP_MIN_ANDROID_VERSION")),
+                    ios = minVersion("WHSP_MIN_IOS_VERSION", env("WHSP_MIN_IOS_VERSION")),
+                    cli = minVersion("WHSP_MIN_CLI_VERSION", env("WHSP_MIN_CLI_VERSION")),
+                    bridge = minVersion("WHSP_MIN_BRIDGE_VERSION", env("WHSP_MIN_BRIDGE_VERSION")),
+                ),
             )
         }
 
@@ -176,6 +187,11 @@ data class ServerConfig(
                 throw IllegalArgumentException("WHSP_MAX_TTL: $text is not from 1h to 30d, in hours or days (like 24h or 14d)")
             }
             return seconds.toInt()
+        }
+
+        /** The version [name] is set to (`major.minor.patch`); null, no minimum, when it's unset. */
+        fun minVersion(name: String, text: String?): String? = text?.also {
+            require(Versions.isValid(it)) { "$name: $it is not a version like 1.3.0" }
         }
 
         /** The whole number [name] is set to, from 1 to [max]; null when it's unset. */

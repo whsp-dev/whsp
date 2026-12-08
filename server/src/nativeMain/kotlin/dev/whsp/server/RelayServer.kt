@@ -12,6 +12,7 @@ import dev.whsp.core.LiveEvent
 import dev.whsp.core.LivePingFrame
 import dev.whsp.core.LiveSubscribeFrame
 import dev.whsp.core.LoginRequest
+import dev.whsp.core.MinVersions
 import dev.whsp.core.PongEvent
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
@@ -25,6 +26,7 @@ import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.TopicRegistration
 import dev.whsp.core.WebhookReceipt
 import dev.whsp.core.WebhookTokenUpdate
+import dev.whsp.core.WhspClient
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import io.ktor.http.CacheControl
@@ -180,6 +182,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
             allowMethod(HttpMethod.Delete)
             allowHeader(HttpHeaders.Authorization)
             allowHeader(HttpHeaders.ContentType)
+            allowHeader(WhspClient.HEADER)
             exposeHeader(REQUEST_ID_HEADER)
             exposeHeader(HttpHeaders.RetryAfter)
             exposeHeader(HttpHeaders.Date)
@@ -187,6 +190,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         }
     }
     install(BodyLimit)
+    install(clientVersions(services.config.minVersions))
     services.push.start(this)
 
     if (runReaper) {
@@ -210,7 +214,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
     routing {
         get("/health") { call.respond(HealthStatus(status = "ok", service = "whsp")) }
         configRoute(services)
-        topicRoutes(services.relay, services.auth, services.limits)
+        topicRoutes(services.relay, services.auth, services.limits, services.config.minVersions)
         webhookRoutes(services.relay, services.auth, services.limits)
         accountRoutes(services.auth, services.relay, services.limits)
         deviceRoutes(services.auth, services.devices, services.limits)
@@ -224,7 +228,7 @@ private fun Application.installErrors() {
     install(StatusPages) {
         exception<ApiException> { call, e ->
             e.headers.forEach { (name, value) -> call.response.header(name, value) }
-            call.respond(e.status, RelayError(e.code, e.message, e.limit))
+            call.respond(e.status, RelayError(e.code, e.message, e.limit, e.platform, e.minVersion))
         }
         exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, RelayError("bad_request", "Malformed request")) }
         exception<ContentTransformationException> { call, _ ->
@@ -266,7 +270,7 @@ private fun ApplicationCall.topicId(): String {
     return topicId
 }
 
-private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: RateLimits) {
+private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: RateLimits, minimums: MinVersions) {
     post("/v1/topics/{topicId}") { publishSealed(relay, limits) }
 
     get("/v1/topics/{topicId}/messages") {
@@ -286,6 +290,11 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "bad_topic_id"))
             return@webSocket
         }
+        // A key route: a client that doesn't name itself is never refused here.
+        updateRefusal(minimums, call.whspClient, needsSession = false)?.let {
+            close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, it.code))
+            return@webSocket
+        }
         val sink = Sink()
         try {
             relay.subscribe(topicId, sink, call.request.queryParameters["since"])
@@ -297,7 +306,15 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
     }
 
     webSocket("/v1/account/ws") {
-        val connection = AccountConnection(Sink())
+        // A client that names itself on the handshake is checked now; one that doesn't (the web) may in its subscribe frame.
+        val handshake = call.whspClient
+        if (handshake != null) {
+            updateRefusal(minimums, handshake, needsSession = true)?.let {
+                close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, it.code))
+                return@webSocket
+            }
+        }
+        val connection = AccountConnection(Sink(), handshake, minimums)
         val sink = connection.sink
         val sender = launch { forward(sink, relay) { TopicErrorEvent(it, "unknown_topic", UNREGISTERED) } }
         try {
@@ -390,8 +407,11 @@ private suspend fun DefaultWebSocketServerSession.replay(replay: Delivery.Accoun
     return null
 }
 
-/** One account connection: its queue, and whether a subscribe frame with `since` has it following the whole account. */
-private class AccountConnection(val sink: Sink) {
+/**
+ * One account connection: its queue, the client its handshake named ([handshake], already held to [minimums]), and whether a
+ * subscribe frame with `since` has it following the whole account.
+ */
+private class AccountConnection(val sink: Sink, val handshake: WhspClient?, val minimums: MinVersions) {
     var followsAccount = false
 }
 
@@ -405,7 +425,8 @@ private const val UNREGISTERED = "The topic was removed from its account"
  * connection, and a topic it can't follow gets an `error` event; with `since`, the whole account's changes after it instead. Gives
  * the close reason for a frame that ends the connection: one that is neither (`bad_request`), names too many topics
  * (`bad_request`), names topics on a connection that follows its account (`bad_request`), carries a token the server doesn't know
- * (`invalid_token`) or a cursor it can't serve (`cursor_expired`).
+ * (`invalid_token`), a cursor it can't serve (`cursor_expired`), or comes from a client under its platform's minimum
+ * (`update_required`).
  */
 private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, connection: AccountConnection): String? {
     val sink = connection.sink
@@ -420,11 +441,9 @@ private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, c
     } catch (_: IllegalArgumentException) {
         return "bad_request"
     }
-    if (request.type != LiveSubscribeFrame.TYPE || request.topicIds.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT) return "bad_request"
+    val refusal = refusalOf(request, connection)
+    if (refusal != null) return refusal
     val since = request.since
-    // A list of topics beside the whole account would send their events twice.
-    val topicsBesideAccount = since == null && connection.followsAccount
-    if (topicsBesideAccount || (since ?: 0) < 0) return "bad_request"
     val session = try {
         auth.authenticateLive(request.token, sink)
     } catch (e: ApiException) {
@@ -448,6 +467,22 @@ private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, c
         }
     }
     return null
+}
+
+/** The close reason for a subscribe frame refused before its token is read, or null for one that may go on. */
+private fun refusalOf(request: LiveSubscribeFrame, connection: AccountConnection): String? {
+    // Before anything else, as a request's header is: the frame's `client` counts where the handshake named none.
+    val outdated = connection.handshake == null &&
+        updateRefusal(connection.minimums, WhspClient.parse(request.client), needsSession = true) != null
+    // A list of topics beside the whole account would send their events twice.
+    val topicsBesideAccount = request.since == null && connection.followsAccount
+    val malformed = request.type != LiveSubscribeFrame.TYPE || request.topicIds.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT ||
+        topicsBesideAccount || (request.since ?: 0) < 0
+    return when {
+        outdated -> "update_required"
+        malformed -> "bad_request"
+        else -> null
+    }
 }
 
 /** The `type` of a JSON object frame; null for anything else. */
@@ -552,6 +587,7 @@ private fun Route.configRoute(services: WhspServices) {
                 maxDeviceCount = services.config.maxDevices,
                 maxDailyMessageCount = services.config.dailyMessages,
                 maxTtlSeconds = services.config.maxTtlSeconds,
+                minVersions = services.config.minVersions,
             ),
         )
     }

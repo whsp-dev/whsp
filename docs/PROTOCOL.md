@@ -111,7 +111,9 @@ On `WS /v1/account/ws` the client sends, first and whenever its topics change, a
 {"type":"subscribe","token":"whsp_tok_…","topic_ids":["…","…"]}
 ```
 
-The token is the account's bearer token, sent in the frame because a browser can't set headers on a WebSocket. Each topic must be
+The token is the account's bearer token, sent in the frame because a browser can't set headers on a WebSocket. For the same reason
+a browser may add `"client": "web/1.3.0"`, its `Whsp-Client` ([Client versions](#client-versions)), which the server checks first.
+Each topic must be
 held by that account. Subscribing again to a topic already followed replays it again (ending in `synced`); a topic left out of a
 later frame keeps streaming until the connection closes. A topic unregistered while followed sends its `error` event.
 
@@ -135,6 +137,7 @@ The server closes a connection with:
 | `1008` | `invalid_token` | (account socket) The token in a subscribe frame isn't a live session, or its session was revoked while connected (logout, recovery, an expired pairing): every connection the token opened closes at once, sending nothing more |
 | `1008` | `bad_request` | (account socket) A frame that is neither a subscribe nor a ping frame, more than `100` topics, a negative `since`, or a frame naming topics on a connection that follows its account |
 | `1008` | `cursor_expired` | (account socket) `since` is a cursor the server can't serve ([Sync](#sync)) |
+| `1008` | `update_required` | (both) The client is under its platform's minimum ([Client versions](#client-versions)) |
 | `1013` | `server_busy` | The client fell too far behind (`256` deliveries waiting; a replay counts as one) |
 
 A client that gets `invalid_token` is signed out: it drops what it holds and doesn't reconnect. After any other drop it reloads what
@@ -281,8 +284,34 @@ or `web`; `<version>` is `whsp.version`, `major.minor.patch` with no suffix, the
 part as numbers (`1.10.0` is newer than `1.9.3`). A header the server can't read counts as absent; it's never refused for its
 shape. It's a convenience, not a credential: a client can claim any version.
 
+A browser can't set headers on a WebSocket's handshake, so the web names itself in the account socket's subscribe frames instead,
+as `"client": "web/1.3.0"` (Live events), read like the header. A header on the handshake wins where there is one.
+
+The server holds each platform to its minimum, `WHSP_MIN_<PLATFORM>_VERSION` (§6; unset, none). It checks every `/v1` route and
+both sockets, including the key routes (`POST /v1/topics/{topicId}`, `GET .../messages`, `WS /v1/topics/{topicId}/ws`) and the
+routes that make a session (`/v1/auth/*`, sign-up, recovery, pairing), so an outdated app is told before anyone types a password.
+It never checks `GET /health`, `/.well-known/*`, `GET /v1/config` (an outdated client must still read why),
+`POST /v1/hook/{token}` (its callers are other people's apps), CORS preflights or the web's files.
+
+A client under its platform's minimum is refused with `426 update_required`:
+
+```json
+{"error":"update_required","message":"This version of whsp is too old for this server. Update to 1.3.0 or later: https://whsp.dev/update","platform":"android","min_version":"1.3.0"}
+```
+
+`message` names the version and `https://whsp.dev/update`, because it's all a client from before this check can show. There's
+no `Upgrade` header, which RFC 9110 asks a `426` to carry: there's no protocol to switch to, and clients go by `error`. A socket is
+accepted and then closed with `1008` and `update_required` as the reason, the account socket at once for a header and at the
+subscribe frame for a frame's `client`, before its token is read.
+
+A request that names no client (one from before this check, or someone's own code) is refused only where it needs a session
+(`Authorization: Bearer`, the account socket), and only once the Android, iOS and CLI minimums are all set: then with the lowest
+of the three as `min_version` and no `platform`, since only whsp's own clients hold a session and which one it is can't be told.
+On the key routes it's never refused: an old `whsp pub --pub` there can't be told from a script.
+
 An app reads `/v1/config`'s `min_versions` at launch, before anyone signs in, and asks to be updated when its own version is
-under its platform's (the web has none: the server serves the current web).
+under its platform's (the web has none: the server serves the current web). The server's log names the platform and version of
+each client it refuses, nothing else about the request.
 
 ### Errors
 
@@ -332,6 +361,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
 | 410 | `cursor_expired` | Sync: the cursor is older than the oldest tombstone kept, or newer than the account's newest change ([Sync](#sync)); start over |
 | 413 | `payload_too_large` | A body over `2 MB`, a publish body over `68 KB`, a webhook body over `32 KB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
+| 426 | `update_required` | A client under this server's minimum for its platform ([Client versions](#client-versions), §6); `min_version` names it, and `platform` the client's platform when it named one. Also the close reason for a socket |
 | 429 | `rate_limited` | Too many requests from this address (§6); `Retry-After` gives the seconds to wait |
 | 500 | `server_error` | Anything unexpected; the message carries only the request id |
 | 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
@@ -356,7 +386,7 @@ With `normalizedEmail = lowercase(trim(email))`:
 - On signup, the client generates:
   - A random `32 B` `vault_data_key` (`AES-256-GCM`) used to encrypt `TopicVault` JSON (`AAD = "whsp-vault-v1"`).
     A client that changes the vault writes back every field it doesn't know as it read it (top level and per topic), so an older client never drops what a newer one added.
-    A vault whose `version` is higher than the client knows (`1` today), or isn't a whole number, is **read, never written**: the client uses what it understands (lists topics, subscribes, publishes by name, shows keys) and refuses every edit (add, rename, delete, mute) with a message to update whsp. It never re-encrypts or saves that vault, so a newer client's data can't be damaged. A missing `version` is `1`.
+    A vault whose `version` is higher than the client knows (`1` today), or isn't a whole number, is **refused, and the client asks to be updated** (the apps' Update screen, the CLI's update line, a reload on the web): a newer whsp saved it. It never re-encrypts or saves that vault, so a newer client's data can't be damaged. A missing `version` is `1`.
     A topic's `muted` (default `false`) is a client-side preference: a client following all of an account's topics (`whsp sub` with no topic) leaves muted ones out. The server never sees it, and it doesn't stop delivery, nor a client that names the topic.
   - A random `32 B` Recovery Key encoded as `whsp_rec_<base64url(rawRecovery)>` (displayed once).
 - Derive split recovery subkeys via `HKDF-SHA256(salt = empty)` on the `32 B` raw recovery secret:
@@ -576,6 +606,7 @@ connection it opened).
 | `WHSP_PUSH_CONTACT` | `https://whsp.dev` | A `mailto:` or `https:` URL in every web push's VAPID JWT, where a push service may reach the server's owner (§4, Push) |
 | `WHSP_APPLE_APP_IDS` | unset | Comma-separated iOS apps (`TEAMID.bundle.id`, like `ABCDE12345.dev.whsp.app`) whose password AutoFill may offer this domain's saved passwords: served at `/.well-known/apple-app-site-association` (§3) for apps whose `webcredentials:` entitlement names the domain. The official app names `whsp.dev` only, so it's whsp.dev's to set; a self-hosted server names the apps built for it, or none. One that isn't an app id stops the server at startup |
 | `WHSP_ANDROID_APPS` | unset | Comma-separated Android apps as `package=SHA256`, the SHA-256 fingerprint of a certificate the app is signed with (32 bytes in hex, colon-separated, like `keytool -list` prints it); a package signed with several (an upload key and Google Play's app signing key) comes once for each. Served at `/.well-known/assetlinks.json` (§3), so password managers share this domain's logins with the app. One that isn't a package and a fingerprint stops the server at startup |
+| `WHSP_MIN_ANDROID_VERSION`, `WHSP_MIN_IOS_VERSION`, `WHSP_MIN_CLI_VERSION`, `WHSP_MIN_BRIDGE_VERSION` | unset | The oldest version (`major.minor.patch`) of each platform's client the server takes (`min_versions`); an older one is refused with `426 update_required` ([Client versions](#client-versions)). Unset, no minimum. Once Android, iOS and CLI are all set, a signed-in client that names no version is refused too. One that isn't a version stops the server at startup. Raise one only once that release has reached everyone (the release checklists) |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
 
 Rate limits count requests per client address, in memory, in fixed windows; past one the server answers `429 rate_limited`

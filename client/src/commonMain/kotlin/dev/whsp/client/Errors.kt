@@ -17,9 +17,7 @@ open class ServerRefusal(val status: Int, val code: String?, message: String, va
  * platform the server read from `Whsp-Client`. A client stops and asks to be updated, rather than half-working.
  */
 class UpdateRequired(message: String, val platform: String? = null, val minVersion: String? = null) :
-    ServerRefusal(UPDATE_REQUIRED_STATUS, ErrorCode.UPDATE_REQUIRED, message)
-
-private const val UPDATE_REQUIRED_STATUS = 426
+    ServerRefusal(HttpStatusCode.UpgradeRequired.value, ErrorCode.UPDATE_REQUIRED, message)
 
 /** The server couldn't be reached, or the connection failed before it answered, or what answered isn't a whsp server. */
 class Unreachable(server: String, reason: String, cause: Throwable? = null) : Exception("can't reach $server: $reason", cause)
@@ -89,6 +87,7 @@ object ErrorCode {
         WEBHOOK_TOKEN_DIFFERS to 409, WEBHOOK_TOKEN_TAKEN to 409,
         CURSOR_EXPIRED to 410,
         PAYLOAD_TOO_LARGE to 413,
+        UPDATE_REQUIRED to 426,
         RATE_LIMITED to 429,
         SERVER_ERROR to 500,
         CAPTCHA_UNAVAILABLE to 503, SERVER_BUSY to 503,

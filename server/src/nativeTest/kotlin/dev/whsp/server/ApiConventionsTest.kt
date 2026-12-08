@@ -136,6 +136,7 @@ private val NAMED_CODES = mapOf(
     "webhook_token_differs" to 409,
     "webhook_token_taken" to 409,
     "payload_too_large" to 413,
+    "update_required" to 426,
     "rate_limited" to 429,
     "server_error" to 500,
     "captcha_unavailable" to 503,
@@ -262,7 +263,7 @@ class ApiConventionsTest {
     fun `every refusal names its code as a literal`() {
         val calls = Regex("""\b(${HELPERS.keys.joinToString("|")}|ApiException|RelayError)\(""")
         // The helpers themselves, and StatusPages passing an ApiException's code through, are the only calls without one.
-        val passThrough = setOf("RelayError(e.code, e.message, e.limit)")
+        val passThrough = setOf("RelayError(e.code, e.message, e.limit, e.platform, e.minVersion)")
         val wrong = serverSources.filterKeys { it != "ApiException.kt" }.flatMap { (file, text) ->
             val named = listOf(HELPER_CALL, EXCEPTION_CALL, ERROR_BODY).flatMap { regex -> regex.findAll(text).map { it.range } }
             calls.findAll(text).mapNotNull { call ->

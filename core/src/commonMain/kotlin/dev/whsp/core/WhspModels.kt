@@ -123,7 +123,8 @@ data object PongEvent : LiveEvent
  * The frame a client sends on the account connection (`WS /v1/account/ws`). Without [since] it follows [topicIds], which the account
  * of [token] must hold: each one is replayed (`message` frames, then `synced`) and then streamed live; sending a topic again replays
  * it again. With [since] (a cursor from §3, Sync) it follows the whole account instead, topics added later included: the changes
- * after [since] are replayed, then `synced`, then each change live, every one carrying its `seq`.
+ * after [since] are replayed, then `synced`, then each change live, every one carrying its `seq`. [client] is the `Whsp-Client`
+ * value for a client that can't set headers on a WebSocket's handshake (the web); a header on the handshake wins.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -132,6 +133,7 @@ data class LiveSubscribeFrame(
     val token: String,
     @SerialName("topic_ids") val topicIds: List<String> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER) val since: Long? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val client: String? = null,
 ) {
     companion object {
         const val TYPE = "subscribe"

@@ -109,7 +109,7 @@ Decided 2026-12-08; design in `design/force-update.md` and `design/force-update.
 Update whsp instead of half-working. F1–F5 ship in the same
 release as webhook topics, which sets no minimum; F6 follows once that release is fully live everywhere.
 
-- [ ] **F1** Docs and server. `docs/PROTOCOL.md`: §3 the header, which routes are checked (every `/v1` route and both
+- [x] **F1** Docs and server. `docs/PROTOCOL.md`: §3 the header, which routes are checked (every `/v1` route and both
   sockets, key routes included) and which never are (health, `.well-known`, `/v1/config`, the hook); a request without the
   header refused only on session routes, once the Android, iOS and CLI minimums are all set; `/v1/config`'s `min_versions`, the socket's `1008 update_required`; §4's newer vault, refused with a request to
   update instead of read only; Errors, `426 update_required` with
