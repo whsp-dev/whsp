@@ -9,6 +9,8 @@ export const WhspProtocol = {
 	 */
 	MAX_TOPICS_PER_ACCOUNT: 100,
 	MAX_DEVICES_PER_ACCOUNT: 20,
+	/** The longest device name a client seals (`sealDeviceName`), in UTF-16 code units. */
+	MAX_DEVICE_NAME_LENGTH: 100,
 	PUB_PREFIX: 'whsp_pub_',
 	SEC_PREFIX: 'whsp_sec_',
 	REC_PREFIX: 'whsp_rec_',

@@ -24,6 +24,7 @@ const RECOVERY_AUTH_INFO = 'whsp-recovery-auth-v1';
 const RECOVERY_WRAP_INFO = 'whsp-recovery-wrap-v1';
 const WRAP_AAD_PREFIX = 'whsp-wrap-v1:';
 const VAULT_AAD = 'whsp-vault-v1';
+const DEVICE_NAME_AAD_PREFIX = 'whsp-device-name-v1:';
 const NO_SALT = new Uint8Array(0);
 
 /** What `vault_data_key` is wrapped for: the password's unlock key or the recovery key's. */
@@ -129,4 +130,24 @@ export async function decryptVaultJson(vaultDataKey: Bytes, encryptedVault: stri
 /** [decryptVault] up to the JSON, as it was written. */
 export async function decryptVaultText(vaultDataKey: Bytes, encryptedVault: string): Promise<string> {
 	return fromUtf8(await gcmOpen(vaultDataKey, decodeBase64Url(encryptedVault), utf8(VAULT_AAD)));
+}
+
+/**
+ * Seals a device's [name] under [vaultDataKey] for `sealed_name` (docs/PROTOCOL.md §4, Devices): AES-256-GCM, bound to [deviceId]
+ * by its associated data, so the server can't move one device's name onto another. Only the account's devices read it. [name] is 1
+ * to [WhspProtocol.MAX_DEVICE_NAME_LENGTH] UTF-16 code units, a string's `length`.
+ */
+export async function sealDeviceName(vaultDataKey: Bytes, deviceId: string, name: string): Promise<string> {
+	check(vaultDataKey.length === KEY_BYTES, `Vault data key must be ${KEY_BYTES} bytes`);
+	check(
+		name.length >= 1 && name.length <= WhspProtocol.MAX_DEVICE_NAME_LENGTH,
+		`A device name is 1 to ${WhspProtocol.MAX_DEVICE_NAME_LENGTH} characters`
+	);
+	return encodeBase64Url(await gcmSeal(vaultDataKey, utf8(name), utf8(DEVICE_NAME_AAD_PREFIX + deviceId)));
+}
+
+/** Opens a `sealed_name` [sealDeviceName] made for [deviceId]; throws when it was sealed for another device or another key. */
+export async function openDeviceName(vaultDataKey: Bytes, deviceId: string, sealedName: string): Promise<string> {
+	check(vaultDataKey.length === KEY_BYTES, `Vault data key must be ${KEY_BYTES} bytes`);
+	return fromUtf8(await gcmOpen(vaultDataKey, decodeBase64Url(sealedName), utf8(DEVICE_NAME_AAD_PREFIX + deviceId)));
 }
