@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_devices_list">Strona konta i ustawienia aplikacji pokazują teraz urządzenia i przeglądarki, które dostają powiadomienia, z nazwami zapieczętowanymi tak, że odczytają je tylko twoje urządzenia, a gdy konto jest pełne, możesz zastąpić to nieaktywne najdłużej.</string>
+    <string name="changelog_wording_device_limit">Komunikat o osiągnięciu limitu urządzeń na koncie mówi teraz o urządzeniach, a nie o telefonach, bo tablety też się liczą.</string>
     <string name="changelog_app_topics">Dodawaj, zmieniaj nazwy, wyciszaj i usuwaj swoje tematy w aplikacji, przez Tematy w Odebranych.</string>
     <string name="changelog_app_send_test">Wyślij wiadomość testową z ekranu tematu, zapieczętowaną na twoim telefonie, zanim go opuści.</string>
     <string name="changelog_app_share_topic_key">Udostępnij klucz publikacji tematu i jego polecenie bezpośrednio w innej aplikacji.</string>

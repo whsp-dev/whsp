@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_devices_list">La página de tu cuenta y los ajustes de la app ahora muestran los dispositivos y navegadores que reciben notificaciones, con sus nombres sellados para que solo tus dispositivos puedan leerlos, y cuando tu cuenta está llena puedes reemplazar el que lleva más tiempo inactivo.</string>
+    <string name="changelog_wording_device_limit">El aviso de que tu cuenta alcanzó su límite de dispositivos ahora dice dispositivos, no teléfonos, porque las tabletas también cuentan.</string>
     <string name="changelog_app_topics">Añade, renombra, silencia y elimina tus temas en la aplicación, desde Temas en la bandeja de entrada.</string>
     <string name="changelog_app_send_test">Envía un mensaje de prueba desde la pantalla de un tema, sellado en tu teléfono antes de salir.</string>
     <string name="changelog_app_share_topic_key">Comparte la clave de publicación de un tema y su comando directamente con otra aplicación.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_devices_list">Je accountpagina en de instellingen van de app tonen nu de apparaten en browsers die meldingen krijgen, met hun namen verzegeld zodat alleen jouw apparaten ze kunnen lezen, en als je account vol is, kun je het apparaat vervangen dat het langst inactief is.</string>
+    <string name="changelog_wording_device_limit">De melding dat je account het maximum aantal apparaten heeft bereikt, spreekt nu van apparaten in plaats van telefoons, want tablets tellen ook mee.</string>
     <string name="changelog_app_topics">Voeg je topics toe in de app, geef ze een andere naam, demp en verwijder ze, via Topics in Postvak IN.</string>
     <string name="changelog_app_send_test">Verzend een testbericht vanaf het scherm van een topic, verzegeld op je telefoon voordat het vertrekt.</string>
     <string name="changelog_app_share_topic_key">Deel de publicatiesleutel van een topic en de bijbehorende opdracht direct met een andere app.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_devices_list">La pagina del tuo account e le impostazioni dell’app ora elencano i dispositivi e i browser che ricevono notifiche, con i nomi sigillati perché solo i tuoi dispositivi possano leggerli, e quando l’account è pieno puoi sostituire quello inattivo da più tempo.</string>
+    <string name="changelog_wording_device_limit">L’avviso che il tuo account ha raggiunto il limite di dispositivi ora dice dispositivi, non telefoni, perché contano anche i tablet.</string>
     <string name="changelog_app_topics">Aggiungi, rinomina, silenzia ed elimina i tuoi topic nell’app, da Topic nella posta in arrivo.</string>
     <string name="changelog_app_send_test">Invia un messaggio di prova dalla schermata di un topic, sigillato sul tuo telefono prima che parta.</string>
     <string name="changelog_app_share_topic_key">Condividi la chiave di pubblicazione di un topic e il suo comando direttamente con un’altra app.</string>

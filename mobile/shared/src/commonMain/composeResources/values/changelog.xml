@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_devices_list">Your account page and the app’s settings now list the devices and browsers getting notifications, their names sealed so only your devices can read them, and when your account is full you can replace the one inactive the longest.</string>
+    <string name="changelog_wording_device_limit">The notice that your account has reached its limit of devices now says devices, not phones, since tablets count too.</string>
     <string name="changelog_app_topics">Add, rename, mute and delete your topics in the app, from Topics in the inbox.</string>
     <string name="changelog_app_send_test">Send a test message from a topic’s screen, sealed on your phone before it leaves.</string>
     <string name="changelog_app_share_topic_key">Share a topic’s publish key and its command straight into another app.</string>
