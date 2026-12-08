@@ -36,7 +36,9 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 5. **Accounts without a server backdoor (the Bitwarden model).** Email and password sign in on the web, the CLI and later the apps.
    Keys are derived on the device (PBKDF2-HMAC-SHA256, 600,000 rounds, then HKDF): `auth_key` goes to the server, the unlock key
    never leaves the device. A random `vault_data_key` encrypts the **Topic Vault** (topic names, icons and `whsp_sec_...` keys), so a
-   new device signs in and has every topic, with no keys copied by hand.
+   new device signs in and has every topic, with no keys copied by hand. It also seals each device's name before the device
+   registers, so the account's device list is readable on its devices only: the server sees whether each is a device or a
+   browser and when it was added and last active, which it needs to deliver and to clear out devices nobody uses.
 6. **Recovery key (`whsp_rec_...`).** Made on the device at sign-up and shown once. It wraps the same `vault_data_key`, so a
    forgotten password loses nothing and the server still can't open the vault.
 7. **CLI sign-in by browser approval (`whsp login`).** The CLI prints `/app/pair?code=XXXX-XXXX#pub=<cliPub>`; the signed-in browser

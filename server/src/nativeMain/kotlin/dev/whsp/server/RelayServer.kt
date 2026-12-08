@@ -550,8 +550,15 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
     }
 }
 
-/** `PUT` and `DELETE /v1/account/devices/{deviceId}` (docs/PROTOCOL.md §4, Devices): the account is the session's, never the body's. */
+/**
+ * `GET /v1/account/devices`, and `PUT` and `DELETE /v1/account/devices/{deviceId}` (docs/PROTOCOL.md §4, Devices): the account is the
+ * session's, never the body's.
+ */
 private fun Route.deviceRoutes(auth: AuthService, devices: DeviceStore, limits: RateLimits) {
+    get("/v1/account/devices") {
+        limits.check(call, RateLimit.DEVICES)
+        call.respond(devices.list(call.session(auth).accountId))
+    }
     route("/v1/account/devices/{deviceId}") {
         put {
             limits.check(call, RateLimit.DEVICES)
@@ -562,7 +569,11 @@ private fun Route.deviceRoutes(auth: AuthService, devices: DeviceStore, limits: 
         delete {
             limits.check(call, RateLimit.DEVICES)
             val session = call.session(auth)
-            if (!devices.remove(session.accountId, call.parameters["deviceId"].orEmpty())) notFound("not_found", "This account has no such device")
+            when (val removal = devices.remove(session, call.parameters["deviceId"].orEmpty())) {
+                DeviceRemoval.NotFound -> notFound("not_found", "This account has no such device")
+                is DeviceRemoval.SignOut -> auth.revokeSession(removal.sessionTokenHash)
+                DeviceRemoval.Removed -> Unit
+            }
             call.respond(HttpStatusCode.NoContent)
         }
     }

@@ -32,7 +32,7 @@ fun interface Clock {
  * - `WHSP_MAX_TTL` (`7d`): the longest a message is kept, in hours or days (`24h`, `14d`), from `1h` up to `30d`; a publisher
  *   asking for longer gets this
  * - `WHSP_MAX_TOPICS` (`100`): the most topics one account may register, `1` to `100`
- * - `WHSP_MAX_DEVICES` (`20`): the most devices and browsers one account may register for push, `1` to `100`
+ * - `WHSP_MAX_DEVICES` (`20`): the most devices and browsers one account may register for push, `1` to `100`, or `none` for no cap
  * - `WHSP_DAILY_MESSAGES` (unset, no cap): the most messages one account's topics take in a UTC day
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
@@ -54,7 +54,7 @@ data class ServerConfig(
     val trustedProxies: List<String> = emptyList(),
     val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
     val maxTopics: Int = WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
-    val maxDevices: Int = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
+    val maxDevices: Int? = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
     val dailyMessages: Int? = null,
     val fcm: FcmSettings? = null,
     val apns: ApnsSettings? = null,
@@ -69,7 +69,7 @@ data class ServerConfig(
             "WHSP_MAX_TTL must be from 1h to 30d"
         }
         require(maxTopics in 1..WhspProtocol.MAX_TOPICS_PER_ACCOUNT) { "WHSP_MAX_TOPICS must be from 1 to ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT}" }
-        require(maxDevices in 1..MAX_DEVICES_CEILING) { "WHSP_MAX_DEVICES must be from 1 to $MAX_DEVICES_CEILING" }
+        require(maxDevices == null || maxDevices in 1..MAX_DEVICES_CEILING) { "WHSP_MAX_DEVICES must be from 1 to $MAX_DEVICES_CEILING, or none" }
         require(dailyMessages == null || dailyMessages in 1..MAX_DAILY_MESSAGES) {
             "WHSP_DAILY_MESSAGES must be from 1 to $MAX_DAILY_MESSAGES"
         }
@@ -110,7 +110,7 @@ data class ServerConfig(
                 maxTtlSeconds = parseMaxTtl(env("WHSP_MAX_TTL")),
                 maxTopics = count("WHSP_MAX_TOPICS", env("WHSP_MAX_TOPICS"), WhspProtocol.MAX_TOPICS_PER_ACCOUNT)
                     ?: WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
-                maxDevices = count("WHSP_MAX_DEVICES", env("WHSP_MAX_DEVICES"), MAX_DEVICES_CEILING) ?: WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
+                maxDevices = countOrNone("WHSP_MAX_DEVICES", env("WHSP_MAX_DEVICES"), MAX_DEVICES_CEILING, WhspProtocol.MAX_DEVICES_PER_ACCOUNT),
                 dailyMessages = count("WHSP_DAILY_MESSAGES", env("WHSP_DAILY_MESSAGES"), MAX_DAILY_MESSAGES),
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
                 apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
@@ -179,6 +179,16 @@ data class ServerConfig(
         fun count(name: String, text: String?, max: Int): Int? = text?.let {
             it.toIntOrNull()?.takeIf { n -> n in 1..max } ?: throw IllegalArgumentException("$name: $it is not a whole number from 1 to $max")
         }
+
+        /** [count], with `none` for no cap (null) and [default] when unset. */
+        fun countOrNone(name: String, text: String?, max: Int, default: Int): Int? = when (text?.trim()?.lowercase()) {
+            null -> default
+            NO_CAP -> null
+            else -> count(name, text, max)
+        }
+
+        /** What `WHSP_MAX_DEVICES` takes for no cap. */
+        const val NO_CAP = "none"
 
         /** The most `WHSP_MAX_DEVICES` and `WHSP_DAILY_MESSAGES` take. */
         const val MAX_DEVICES_CEILING = 100

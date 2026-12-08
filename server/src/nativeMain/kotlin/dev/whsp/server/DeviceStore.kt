@@ -1,5 +1,7 @@
 package dev.whsp.server
 
+import dev.whsp.core.AccountDevice
+import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WhspCrypto
@@ -22,6 +24,18 @@ class PushTarget(
     val apnsEnvironment: String? = null,
 )
 
+/** What [DeviceStore.remove] did, or left to do. */
+sealed interface DeviceRemoval {
+    /** The session's own device, removed. */
+    data object Removed : DeviceRemoval
+
+    /** Another session's device: revoke [sessionTokenHash] to sign it out, which removes it. */
+    class SignOut(val sessionTokenHash: ByteArray) : DeviceRemoval
+
+    /** The account has no device by that id. */
+    data object NotFound : DeviceRemoval
+}
+
 /**
  * The devices and browsers that want wake-ups (docs/PROTOCOL.md §4, Devices). Each row belongs to the session that registered it, and the database
  * removes it with that session (`ON DELETE CASCADE`): signing out, a revoked session and a deleted account need no call here. A push
@@ -31,7 +45,7 @@ class PushTarget(
 class DeviceStore(
     private val database: WhspDatabase,
     private val clock: Clock = Clock.System,
-    private val maxDevicesPerAccount: Int = MAX_DEVICES_PER_ACCOUNT,
+    private val maxDevicesPerAccount: Int? = MAX_DEVICES_PER_ACCOUNT,
     private val staleAfterMs: Long = STALE_AFTER_MS,
 ) {
     private val q get() = database.q
@@ -48,7 +62,7 @@ class DeviceStore(
         val platform = registration.platform
         val pushKeys = platformPushKeys(registration)
         val apnsEnvironment = registration.apnsEnvironment.takeIf { platform == DeviceRegistration.PLATFORM_IOS }
-        val name = registration.sealedName.orEmpty()
+        val sealedName = registration.sealedName?.let(::validSealedName)
         val muted = registration.mutedTopicIds.distinct()
         if (muted.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT) {
             badRequest("bad_request", "muted_topic_ids holds at most ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topic ids")
@@ -61,13 +75,16 @@ class DeviceStore(
             q.deleteOtherDeviceWithToken(pushToken = token, accountId = accountId, deviceId = deviceId)
             val exists = q.deviceExists(accountId, deviceId).executeAsOne() > 0
             if (exists) {
-                q.updateDevice(session.tokenHash, platform, token, name, now, pushKeys?.p256dh, pushKeys?.auth, apnsEnvironment, accountId, deviceId)
+                q.updateDevice(
+                    session.tokenHash, platform, token, now, pushKeys?.p256dh, pushKeys?.auth, apnsEnvironment, sealedName, accountId, deviceId,
+                )
             } else {
-                if (q.countOtherDevices(accountId, deviceId).executeAsOne() >= maxDevicesPerAccount) {
-                    forbidden("device_limit", "An account has at most $maxDevicesPerAccount devices: sign one out first", maxDevicesPerAccount)
+                val cap = maxDevicesPerAccount
+                if (cap != null && q.countOtherDevices(accountId, deviceId).executeAsOne() >= cap) {
+                    forbidden("device_limit", "An account has at most $cap devices: sign one out first", cap)
                 }
                 q.insertDevice(
-                    accountId, deviceId, session.tokenHash, platform, token, name, now, now, pushKeys?.p256dh, pushKeys?.auth, apnsEnvironment,
+                    accountId, deviceId, session.tokenHash, platform, token, now, now, pushKeys?.p256dh, pushKeys?.auth, apnsEnvironment, sealedName,
                 )
             }
             q.deleteMutedTopics(accountId, deviceId)
@@ -76,11 +93,28 @@ class DeviceStore(
         }
     }
 
-    /** Removes [deviceId] from [accountId]: true when the account had it. Another account's device id is as unknown as a made-up one. */
-    fun remove(accountId: String, deviceId: String): Boolean {
+    /**
+     * Removes [deviceId] from [session]'s account, or [DeviceRemoval.NotFound] when the account has none by that id (another
+     * account's device id is as unknown as a made-up one). The session's own device is only removed (a browser turning its
+     * notifications off); another session's device is left for the caller to sign out ([DeviceRemoval.SignOut]): revoking its
+     * session removes it, with every device that session registered.
+     */
+    fun remove(session: AuthedSession, deviceId: String): DeviceRemoval {
         validDeviceId(deviceId)
-        return q.deleteDevice(accountId, deviceId).value > 0
+        val accountId = session.accountId
+        val owner = q.deviceSession(accountId, deviceId).executeAsOneOrNull() ?: return DeviceRemoval.NotFound
+        if (!owner.contentEquals(session.tokenHash)) return DeviceRemoval.SignOut(owner)
+        q.deleteDevice(accountId, deviceId)
+        return DeviceRemoval.Removed
     }
+
+    /** The devices of [accountId], most recently active first, as the person sees them: never a push token or key. */
+    fun list(accountId: String): AccountDeviceList = AccountDeviceList(
+        devices = q.listDevices(accountId).executeAsList().map {
+            AccountDevice(it.id, it.platform, it.sealed_name, it.created_at_ms, it.registered_at_ms, it.registered_at_ms + staleAfterMs)
+        },
+        maxDeviceCount = maxDevicesPerAccount,
+    )
 
     /** The devices of [accountId] that a wake-up may go to, with what each muted. */
     fun targets(accountId: String): List<PushTarget> {
@@ -163,6 +197,19 @@ class DeviceStore(
         null
     }
 
+    /** A `sealed_name` as [dev.whsp.core.WhspAccountCrypto.sealDeviceName] makes it: Base64URL of [SEALED_NAME_BYTES]. */
+    private fun validSealedName(sealedName: String): String {
+        val bytes = try {
+            lenientBase64Url.decode(sealedName)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+        if (bytes == null || bytes.size !in SEALED_NAME_BYTES) {
+            badRequest("bad_device", "sealed_name must be a sealed device name: Base64URL of 29 to 328 bytes")
+        }
+        return base64Url.encode(bytes)
+    }
+
     private fun validDeviceId(deviceId: String) {
         if (!DEVICE_ID.matches(deviceId)) badRequest("bad_device", "deviceId must be 8 to 64 of A-Z a-z 0-9 _ -")
     }
@@ -170,7 +217,9 @@ class DeviceStore(
     companion object {
         const val MAX_DEVICES_PER_ACCOUNT = WhspProtocol.MAX_DEVICES_PER_ACCOUNT
         const val STALE_AFTER_MS = 60L * 24 * 60 * 60 * 1000
-        const val MAX_NAME_CHARS = 100
+
+        /** A name sealed with AES-256-GCM: a 12-byte nonce, 1 to 100 UTF-16 units as UTF-8 (at most 3 bytes each), a 16-byte tag. */
+        private val SEALED_NAME_BYTES = 29..328
         const val MAX_PUSH_TOKEN_CHARS = 4096
         private val DEVICE_ID = Regex("^[A-Za-z0-9_-]{8,64}$")
         private const val HTTPS_PORT = 443

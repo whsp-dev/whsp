@@ -1,6 +1,8 @@
 package dev.whsp.client
 
 import dev.whsp.core.DeviceRegistration
+import dev.whsp.core.WhspAccountCrypto
+import dev.whsp.core.WhspProtocol
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -39,6 +41,20 @@ class DevicesTest {
         val accountId = relay.services.auth.authenticate("Bearer $token").accountId
         relay.account.logout(token)
         assertEquals(emptyList(), relay.services.devices.targets(accountId))
+    }
+
+    @Test
+    fun `the device list reads back its sealed names and the cap`() = withRelay { relay ->
+        val token = relay.signUp()
+        val vaultDataKey = WhspAccountCrypto.generateVaultDataKey()
+        val deviceId = AccountClient.newDeviceId()
+        val sealed = WhspAccountCrypto.sealDeviceName(vaultDataKey, deviceId, "Pixel 9")
+        relay.account.registerDevice(token, deviceId, registration("push-1").copy(sealedName = sealed))
+        val list = relay.account.devices(token)
+        assertEquals(WhspProtocol.MAX_DEVICES_PER_ACCOUNT, list.maxDeviceCount)
+        val device = list.devices.single()
+        assertEquals(deviceId, device.id)
+        assertEquals("Pixel 9", WhspAccountCrypto.openDeviceName(vaultDataKey, device.id, device.sealedName.orEmpty()))
     }
 
     @Test

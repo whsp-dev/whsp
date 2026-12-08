@@ -36,6 +36,11 @@ class LimitsTest {
     }
 
     @Test
+    fun `a server with no device cap says null and takes any number of devices`() = withServer(ServerConfig(maxDevices = null)) { _, client ->
+        assertNull(client.get("/v1/config").body<ServerPublicConfig>().maxDeviceCount)
+    }
+
+    @Test
     fun `the caps are whole numbers in range or the server does not start`() {
         assertEquals(5, ServerConfig.count("WHSP_MAX_TOPICS", "5", 100))
         assertNull(ServerConfig.count("WHSP_MAX_TOPICS", null, 100))
@@ -44,6 +49,10 @@ class LimitsTest {
         }
         assertFailsWith<IllegalArgumentException> { ServerConfig(maxTopics = 0) }
         assertFailsWith<IllegalArgumentException> { ServerConfig(maxDevices = ServerConfig.MAX_DEVICES_CEILING + 1) }
+        assertEquals(20, ServerConfig.countOrNone("WHSP_MAX_DEVICES", null, 100, 20))
+        assertEquals(7, ServerConfig.countOrNone("WHSP_MAX_DEVICES", "7", 100, 20))
+        assertNull(ServerConfig.countOrNone("WHSP_MAX_DEVICES", "none", 100, 20))
+        assertFailsWith<IllegalArgumentException> { ServerConfig.countOrNone("WHSP_MAX_DEVICES", "0", 100, 20) }
         assertFailsWith<IllegalArgumentException> { ServerConfig(dailyMessages = 0) }
         assertFailsWith<IllegalArgumentException> { ServerConfig(maxTtlSeconds = 3_599) }
     }

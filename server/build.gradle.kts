@@ -86,6 +86,8 @@ sqldelight {
             packageName.set("dev.whsp.server.db")
             schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
             verifyMigrations.set(true)
+            // 3.35 for ALTER TABLE ... DROP COLUMN (migrations/7.sqm); the system SQLite a server runs on is newer (Debian 12 has 3.40).
+            dialect(libs.sqldelight.sqlite335.dialect)
         }
     }
 }
