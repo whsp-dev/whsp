@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -13,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.text
+import dev.whsp.ui.components.layout.ColumnMax
 import dev.whsp.ui.components.overlay.DialogPanelContent
 import dev.whsp.ui.components.overlay.SCRIM
 import dev.whsp.ui.components.overlay.SheetPanelContent
@@ -68,7 +70,8 @@ internal fun OverSheet(screen: @Composable () -> Unit, label: String, sheet: @Co
     Box(Modifier.fillMaxSize()) {
         screen()
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SCRIM)))
-        SheetPanelContent(label = label, onClose = {}, modifier = Modifier.align(Alignment.BottomCenter)) { sheet() }
+        // As wide as BottomSheet lets it be: the app's column, on a tablet.
+        SheetPanelContent(label = label, onClose = {}, modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = ColumnMax)) { sheet() }
     }
 }
 
