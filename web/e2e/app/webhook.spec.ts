@@ -1,6 +1,17 @@
 import type { Page } from '@playwright/test';
 import { m } from '../../src/lib/paraglide/messages';
-import { expect, inboxMessage, openInbox, openTopics, signUp, test, topic, unlock, upgradeVault } from './fixtures';
+import {
+	dropWebhookTokens,
+	expect,
+	inboxMessage,
+	openInbox,
+	openTopics,
+	signUp,
+	test,
+	topic,
+	unlock,
+	upgradeVault
+} from './fixtures';
 
 // Webhook topics in the app: the add form's choice of how a topic receives messages, the card's Webhook URL with New URL, and
 // the ways to post to it, against the real whsp-server (which allows webhooks by default).
@@ -140,6 +151,20 @@ test('a vault a newer whsp saved shows the url but no new url', async ({ page, r
 	expect(await revealedUrl(page, 'front-door')).toBe(before);
 	await expect(card.getByRole('button', { name: 'New URL' })).toHaveCount(0);
 	await expect(card.getByText(m.topic_webhook_new_url_note())).toHaveCount(0);
+});
+
+test('a webhook topic with no url offers no test from here', async ({ page, request }) => {
+	const { email } = await signUp(page);
+	await addWebhookTopic(page, 'front-door');
+	await dropWebhookTokens(request, email);
+	await page.reload();
+	await unlock(page);
+
+	const card = topic(page, 'front-door');
+	await expect(card.getByText(m.topic_webhook_url_missing())).toBeVisible();
+	await expect(card.getByRole('tab', { name: 'curl' })).toHaveAttribute('aria-selected', 'true');
+	await expect(card.getByRole('tab', { name: 'Test from here' })).toHaveCount(0);
+	await expect(card.getByText(m.send_intro_webhook({ name: 'front-door' }))).toHaveCount(0);
 });
 
 test('the send tabs show curl without a content type home assistant and a test from here', async ({ page }) => {

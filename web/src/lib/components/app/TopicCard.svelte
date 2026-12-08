@@ -65,7 +65,6 @@
 	const kind = $derived(topicKind(topic));
 	/** The send tab picked; until one is, the first: the terminal line, or curl for a webhook topic. */
 	let picked = $state<string | null>(null);
-	const sendWay = $derived(picked ?? (kind === 'webhook' ? 'curl' : 'terminal'));
 	/** Whether the webhook URL shows its token, there and in the lines that post to it. */
 	let urlRevealed = $state(false);
 	/** Set once this card made a new URL, until the next action: the hint under New URL says the old one stopped. */
@@ -88,6 +87,11 @@
 	const origin = $derived(page.url.origin);
 	const hookToken = $derived(topic.webhook_token ?? null);
 	const hookUrl = $derived(hookToken === null ? null : webhookUrl(origin, hookToken));
+	/** Whether this browser can send a test: not to a webhook topic with no URL, which has nowhere to post it (as in the app). */
+	const testable = $derived(kind !== 'webhook' || hookUrl !== null);
+	const sendWay = $derived(
+		picked !== null && (picked !== 'browser' || testable) ? picked : kind === 'webhook' ? 'curl' : 'terminal'
+	);
 	// What the lines show of the URL while it's concealed: its start and the token's prefix, then a few dots (Masked), which a
 	// screen reader hears as "URL hidden".
 	const concealed = $derived(hookUrl === null || !urlRevealed);
@@ -465,10 +469,12 @@
 								{m.topic_send_terminal()}
 							</Tabs.Trigger>
 						{/if}
-						<Tabs.Trigger value="browser" class={tab}>
-							<Send class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-							{m.topic_send_browser()}
-						</Tabs.Trigger>
+						{#if testable}
+							<Tabs.Trigger value="browser" class={tab}>
+								<Send class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+								{m.topic_send_browser()}
+							</Tabs.Trigger>
+						{/if}
 					</Tabs.List>
 					{#if sendWay === 'terminal'}
 						<CopyButton value={snippet} label={m.topic_send_copy({ command: 'whsp pub', name: topic.name })} attached />
@@ -509,9 +515,11 @@
 							></pre>
 					</Tabs.Content>
 				{/if}
-				<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
-					<SendForm {session} {topic} {maxTtlSeconds} />
-				</Tabs.Content>
+				{#if testable}
+					<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
+						<SendForm {session} {topic} {maxTtlSeconds} />
+					</Tabs.Content>
+				{/if}
 			</Tabs.Root>
 			{#if kind === 'webhook'}
 				<FieldHint>{m.topic_webhook_shape_note()}</FieldHint>
