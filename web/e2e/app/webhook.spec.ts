@@ -97,16 +97,23 @@ test('new url asks first then makes a new one and the old one stops working', as
 	const before = await revealedUrl(page, 'front-door');
 	const card = topic(page, 'front-door');
 	// The old URL stops at once, so New URL asks first; keeping it changes nothing.
-	await card.getByRole('button', { name: 'New URL' }).click();
+	// From the keyboard, so focus starts on New URL in every browser (WebKit doesn't focus a clicked button), and goes back to it
+	// when the dialog closes, either way.
+	const newUrl = card.getByRole('button', { name: 'New URL' });
+	await newUrl.focus();
+	await page.keyboard.press('Enter');
 	const dialog = page.getByRole('alertdialog', { name: 'Make a new URL for “front-door”?' });
 	await expect(dialog).toContainText(m.topic_webhook_new_url_text());
 	await dialog.getByRole('button', { name: 'Keep this URL' }).click();
 	await expect(dialog).toBeHidden();
+	await expect(newUrl).toBeFocused();
 	expect(await revealedUrl(page, 'front-door')).toBe(before);
 
-	await card.getByRole('button', { name: 'New URL' }).click();
+	await newUrl.focus();
+	await page.keyboard.press('Enter');
 	await dialog.getByRole('button', { name: 'Make new URL' }).click();
 	await expect(dialog).toBeHidden();
+	await expect(newUrl).toBeFocused();
 	await expect(card.getByRole('status').filter({ hasText: m.topic_webhook_new_url_done() })).toBeVisible();
 	const after = await revealedUrl(page, 'front-door');
 	expect(after).not.toBe(before);
