@@ -236,7 +236,7 @@ data class EncryptedVaultRecord(
  * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
  * registered, devices getting push (null: no cap), messages stored across its topics in a UTC day (null: no cap), and the
  * longest a message is kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
- * [allowWebhooks] says whether it makes webhook topics (false from a server older than them).
+ * [allowWebhooks] is true from every server that makes webhook topics; a server older than them leaves it out, read as false.
  */
 @Serializable
 data class ServerPublicConfig(

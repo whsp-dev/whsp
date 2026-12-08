@@ -8,10 +8,15 @@ import dev.whsp.server.WhspDatabase
 import dev.whsp.server.WhspServices
 import dev.whsp.server.whspModule
 import io.ktor.client.HttpClient
+import io.ktor.http.ContentType
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
+import io.ktor.server.request.path
+import io.ktor.server.response.respondText
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
@@ -82,8 +87,16 @@ suspend fun runCli(
     return CliRun(code, console.out, console.err)
 }
 
-/** A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. */
-class LocalRelay(private val database: WhspDatabase, private val clock: Clock = Clock.System, private val config: ServerConfig = ServerConfig()) {
+/**
+ * A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. [olderThanWebhooks]
+ * answers `GET /v1/config` as a server from before webhook topics did, without `allow_webhooks`.
+ */
+class LocalRelay(
+    private val database: WhspDatabase,
+    private val clock: Clock = Clock.System,
+    private val config: ServerConfig = ServerConfig(),
+    private val olderThanWebhooks: Boolean = false,
+) {
     private var engine: EmbeddedServer<*, *>? = null
     private var port = 0
     private var accounts = 0
@@ -102,7 +115,17 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
                 // A restart binds the port the last run just closed.
                 reuseAddress = true
             },
-        ) { whspModule(WhspServices(config, database, clock)) }
+        ) {
+            if (olderThanWebhooks) {
+                intercept(ApplicationCallPipeline.Plugins) {
+                    if (call.request.path() == "/v1/config") {
+                        call.respondText("""{"version":1,"allow_signup":true}""", ContentType.Application.Json)
+                        finish()
+                    }
+                }
+            }
+            whspModule(WhspServices(config, database, clock))
+        }
         server.startSuspend(wait = false)
         port = server.engine.resolvedConnectors().first().port
         engine = server
@@ -121,9 +144,14 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
  * Runs [block] against a fresh [LocalRelay], with the HTTP client the CLI uses. A real server, not Ktor's test engine: that has no
  * WebSockets on Kotlin/Native.
  */
-fun withRelay(clock: Clock = Clock.System, config: ServerConfig = ServerConfig(), block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
+fun withRelay(
+    clock: Clock = Clock.System,
+    config: ServerConfig = ServerConfig(),
+    olderThanWebhooks: Boolean = false,
+    block: suspend (http: HttpClient, relay: LocalRelay) -> Unit,
+) = runBlocking {
     val database = WhspDatabase.inMemory()
-    val relay = LocalRelay(database, clock, config)
+    val relay = LocalRelay(database, clock, config, olderThanWebhooks)
     val http = HttpClient { configureWhsp() }
     try {
         relay.start()

@@ -115,7 +115,7 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
      * Registers a new webhook topic (docs/PROTOCOL.md §1, §4) with [publicKey], its own `whsp_pub_` key, which the server seals its
      * messages with: its first webhook token, or null when the account already held it as a webhook topic (the token was given then
      * and is never given again: [rotateWebhookToken] makes a new one). Refused with `409` [ErrorCode.WRONG_TOPIC_KIND] when the
-     * account holds it as a sealed topic, `403` [ErrorCode.WEBHOOKS_DISABLED] when the server makes none.
+     * account holds it as a sealed topic.
      */
     suspend fun registerWebhookTopic(token: String, topicId: String, publicKey: String): String? {
         val answer = api.send {

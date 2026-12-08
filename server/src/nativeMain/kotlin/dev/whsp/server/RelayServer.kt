@@ -119,7 +119,6 @@ class WhspServices(
         maxTopicsPerAccount = config.maxTopics,
         maxTtlSeconds = config.maxTtlSeconds,
         maxMessagesPerDay = config.dailyMessages,
-        allowWebhooks = config.allowWebhooks,
         onStored = { push.notify(it) },
     )
     val auth = AuthService(database, config.allowSignup, captcha, clock)
@@ -554,7 +553,8 @@ private fun Route.configRoute(services: WhspServices) {
                 maxDeviceCount = services.config.maxDevices,
                 maxDailyMessageCount = services.config.dailyMessages,
                 maxTtlSeconds = services.config.maxTtlSeconds,
-                allowWebhooks = services.config.allowWebhooks,
+                // Every server with webhook topics says so; an older one leaves it out, which reads as false.
+                allowWebhooks = true,
             ),
         )
     }
