@@ -20,7 +20,7 @@
 	},
 	"releases": [
 		{ "client": "app", "id": "1.2.1", "date": "2026-12-08", "items": ["app-keyboard-tap-away", "form-errors-on-their-field"] },
-		{ "client": "web", "id": "2026-12-08", "date": "2026-12-08", "items": ["devices-list", "wording-device-limit", "site-linux-packages"] },
+		{ "client": "web", "id": "2026-12-08", "date": "2026-12-08", "items": ["devices-list", "wording-device-limit", "site-linux-packages", "form-errors-on-their-field"] },
 		{ "client": "app", "id": "1.2.0", "date": "2026-12-08", "items": ["devices-list", "wording-device-limit"] },
 		{ "client": "web", "id": "2026-12-07", "date": "2026-12-07", "items": ["web-muted-topics-readable", "recovery-key-check-row", "web-footer-everywhere", "web-sign-in-returns", "wording-several-languages"] },
 		{ "client": "app", "id": "1.1.0", "date": "2026-12-07", "items": ["app-topics", "app-send-test", "app-share-topic-key", "app-muted-topics-readable", "recovery-key-check-row", "app-password-manager", "app-foreground-notifications", "app-priority-labels", "wording-several-languages"] }
