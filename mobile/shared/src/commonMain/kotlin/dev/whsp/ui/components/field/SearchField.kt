@@ -44,6 +44,8 @@ fun SearchField(state: TextFieldState, label: String, modifier: Modifier = Modif
                 textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
                 cursorBrush = SolidColor(colors.accent),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                // Search filters as you type, so the key only puts the keyboard away to show the results.
+                onKeyboardAction = closesKeyboard(handler = null, ImeAction.Search),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interaction,
                 modifier = Modifier.well(focused, isError = false).semantics { contentDescription = label },

@@ -29,10 +29,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
+import dev.whsp.ui.components.modifier.keepsKeyboard
 import dev.whsp.ui.components.platform.autofillImeOptions
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
@@ -67,9 +69,10 @@ fun PasswordField(
         enabled = enabled,
         modifier = modifier,
         action = {
+            // Show works on the field, so pressing it keeps the keyboard up.
             Row(
                 modifier =
-                Modifier.clickable(
+                Modifier.keepsKeyboard().clickable(
                     role = Role.Button,
                     onClickLabel = stringResource(if (shown) Res.string.password_hide_action else Res.string.password_show_action),
                 ) { shown = !shown },
@@ -92,7 +95,7 @@ fun PasswordField(
                 autoCorrectEnabled = false,
                 platformImeOptions = autofillImeOptions(contentType),
             ),
-            onKeyboardAction = onKeyboardAction,
+            onKeyboardAction = closesKeyboard(onKeyboardAction, ImeAction.Default),
             textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
             interactionSource = interaction,
             modifier =

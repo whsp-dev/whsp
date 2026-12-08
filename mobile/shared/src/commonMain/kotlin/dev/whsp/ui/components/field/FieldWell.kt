@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.frame
+import dev.whsp.ui.components.modifier.keepsKeyboard
 import dev.whsp.ui.components.modifier.ring
 import dev.whsp.ui.theme.WhspTheme
 
@@ -36,7 +37,8 @@ internal fun Modifier.well(focused: Boolean, isError: Boolean, minHeight: Dp? = 
             focused -> colors.accent
             else -> colors.borderStrong
         }
-    return fillMaxWidth()
+    return keepsKeyboard()
+        .fillMaxWidth()
         .then(if (minHeight == null) Modifier.height(FieldHeight) else Modifier.heightIn(min = minHeight))
         .then(if (focused && !isError) Modifier.ring(colors.accent) else Modifier)
         .frame(border)

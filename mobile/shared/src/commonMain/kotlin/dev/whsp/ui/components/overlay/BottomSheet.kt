@@ -5,7 +5,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -27,8 +30,16 @@ fun BottomSheet(visible: Boolean, onDismiss: () -> Unit, label: String, content:
     LaunchedEffect(visible) { state.targetDetent = if (visible) SheetDetent.FullyExpanded else SheetDetent.Hidden }
     ModalBottomSheet(state = state, onDismiss = onDismiss) {
         Scrim(scrimColor = Color.Black.copy(alpha = SCRIM), enter = fadeIn(tween(FADE_MS)), exit = fadeOut(tween(FADE_MS)))
-        Sheet(Modifier.widthIn(max = ColumnMax).fillMaxWidth()) {
-            SheetPanelContent(label = label, onClose = onDismiss, aboveNavigationBar = true, content = content)
+        // Above the keyboard while it's up (its inset takes in the navigation bar's, which the panel then leaves out), and what
+        // doesn't fit over it scrolls, so a form's button is never under the keyboard.
+        Sheet(Modifier.widthIn(max = ColumnMax).fillMaxWidth().imePadding()) {
+            SheetPanelContent(
+                label = label,
+                onClose = onDismiss,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                aboveNavigationBar = true,
+                content = content,
+            )
         }
     }
 }

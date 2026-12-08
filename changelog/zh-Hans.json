@@ -11,6 +11,7 @@
 	"web-sign-in-returns": "登录后会回到要求你登录的页面，而不总是回到收件箱。",
 	"app-foreground-notifications": "应用打开时，你也会收到新消息的通知，除非收件箱已经显示了这条消息。",
 	"app-priority-labels": "发送测试时，优先级名称不会再从词中间换行。",
+	"app-keyboard-tap-away": "轻点输入框以外的地方或搜索键即可收起键盘；“发送测试”等面板会移到键盘上方，不再被键盘遮住。",
 	"wording-several-languages": "优化了多种语言的表述，例如主题的示例消息和浅色/深色设置的名称。",
 	"wording-device-limit": "账户设备数达到上限时的提示现在写的是“设备”而不是“手机”，因为平板电脑也算在内。",
 	"site-linux-packages": "网站的“开始使用”现在介绍如何在 Debian 和 Ubuntu 上用 apt、在 Fedora 上用 dnf、在 Arch Linux 上从 AUR 安装 CLI。"

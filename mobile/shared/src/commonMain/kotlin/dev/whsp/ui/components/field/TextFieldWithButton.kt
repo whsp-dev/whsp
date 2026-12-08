@@ -45,7 +45,7 @@ fun TextFieldWithButton(
                 textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
                 cursorBrush = SolidColor(colors.accent),
                 keyboardOptions = keyboardOptions,
-                onKeyboardAction = onKeyboardAction,
+                onKeyboardAction = closesKeyboard(onKeyboardAction, keyboardOptions.imeAction),
                 lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interaction,
                 modifier = Modifier.weight(1f).well(focused, isError).semantics { contentDescription = label },

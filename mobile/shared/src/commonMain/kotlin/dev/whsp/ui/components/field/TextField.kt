@@ -49,7 +49,7 @@ fun TextField(
             textStyle = type.small.copy(color = colors.fgPrimary),
             cursorBrush = SolidColor(colors.accent),
             keyboardOptions = options,
-            onKeyboardAction = onKeyboardAction,
+            onKeyboardAction = closesKeyboard(onKeyboardAction, keyboardOptions.imeAction),
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interaction,
             modifier =

@@ -13,6 +13,7 @@
 		"web-sign-in-returns": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"app-foreground-notifications": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"app-priority-labels": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
+		"app-keyboard-tap-away": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"wording-several-languages": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
 		"wording-device-limit": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false }
 	},

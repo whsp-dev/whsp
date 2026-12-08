@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.composeunstyled.Text
 import dev.whsp.ui.components.button.IconButton
+import dev.whsp.ui.components.modifier.ClearFocusOnTap
 import dev.whsp.ui.components.modifier.dashedBottom
 import dev.whsp.ui.components.modifier.frame
 import dev.whsp.ui.icons.Lucide
@@ -36,9 +37,15 @@ fun SheetPanelContent(
     aboveNavigationBar: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // A sheet opens in a window of its own, which the app's ClearFocusOnTap doesn't reach.
+    ClearFocusOnTap(modifier) { SheetColumn(label, onClose, aboveNavigationBar, content) }
+}
+
+@Composable
+private fun SheetColumn(label: String, onClose: () -> Unit, aboveNavigationBar: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val colors = WhspTheme.colors
     Column(
-        modifier
+        Modifier
             .fillMaxWidth()
             .frame(colors.border, top = colors.accent, topWidth = WhspGeometry.accentWidth)
             .background(colors.bgElevated)

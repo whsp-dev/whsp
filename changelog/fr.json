@@ -11,6 +11,7 @@
 	"web-sign-in-returns": "Une fois connecté, vous revenez à la page qui vous l’a demandé, et pas toujours à la boîte de réception.",
 	"app-foreground-notifications": "Quand l’application est ouverte, vous êtes notifié d’un nouveau message, sauf si la boîte de réception l’affiche déjà.",
 	"app-priority-labels": "Lors d’un envoi de test, les noms des priorités ne sont plus coupés au milieu d’un mot.",
+	"app-keyboard-tap-away": "Toucher en dehors d’un champ, ou la touche de recherche, masque le clavier, et les panneaux comme l’envoi d’un test passent au-dessus du clavier au lieu de rester dessous.",
 	"wording-several-languages": "Des formulations plus claires dans plusieurs langues, comme le message d’exemple d’un sujet et le nom du réglage clair ou sombre.",
 	"wording-device-limit": "Le message indiquant que votre compte a atteint sa limite d’appareils parle désormais d’appareils et non de téléphones, car les tablettes comptent aussi.",
 	"site-linux-packages": "La section Commencer du site montre comment installer la CLI sur Debian et Ubuntu avec apt, sur Fedora avec dnf et sur Arch Linux depuis l’AUR."

@@ -34,6 +34,7 @@ import dev.whsp.data.Session
 import dev.whsp.ui.about.AboutRoute
 import dev.whsp.ui.account.DeleteAccountRoute
 import dev.whsp.ui.changes.ChangesRoute
+import dev.whsp.ui.components.modifier.ClearFocusOnTap
 import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberVerticalFold
 import dev.whsp.ui.components.platform.rememberWebUriHandler
@@ -72,13 +73,15 @@ fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), sett
     WhspTheme(theme) {
         CompositionLocalProvider(LocalUriHandler provides rememberWebUriHandler()) {
             val state by session.state.collectAsStateWithLifecycle()
-            AnimatedContent(
-                targetState = state.gate(),
-                modifier = modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas),
-                transitionSpec = { switchPart() },
-            ) { gate ->
-                val root = gate.root
-                if (root == null) Box(Modifier.fillMaxSize()) else GateScreens(root)
+            ClearFocusOnTap(modifier) {
+                AnimatedContent(
+                    targetState = state.gate(),
+                    modifier = Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas),
+                    transitionSpec = { switchPart() },
+                ) { gate ->
+                    val root = gate.root
+                    if (root == null) Box(Modifier.fillMaxSize()) else GateScreens(root)
+                }
             }
         }
     }
