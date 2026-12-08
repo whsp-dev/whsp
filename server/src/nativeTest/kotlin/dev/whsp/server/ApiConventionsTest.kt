@@ -115,7 +115,6 @@ private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys", "allow_w
 private val NAMED_CODES = mapOf(
     "signup_closed" to 403,
     "captcha_failed" to 403,
-    "webhooks_disabled" to 403,
     "not_found" to 404,
     "unknown_topic" to 404,
     "cursor_expired" to 410,

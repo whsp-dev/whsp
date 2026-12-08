@@ -59,7 +59,6 @@ internal fun refusalMessage(e: ServerRefusal): String = when (e.code) {
     }
     ErrorCode.RATE_LIMITED -> "too many requests from this address: try again ${e.retryAfterSeconds?.let { "in ${waitFor(it)}" } ?: "in a minute"} (${e.code})"
     ErrorCode.SERVER_BUSY -> "the server is busy: try again in a moment (${e.code})"
-    ErrorCode.WEBHOOKS_DISABLED -> "this server doesn't make webhook topics: make a sealed one ('whsp topics add <name>') (${e.code})"
     ErrorCode.BAD_TTL -> "this server doesn't take that lifetime: ${e.message} (${e.code})"
     else -> "${e.message}" + (e.code?.let { " ($it)" } ?: " (HTTP ${e.status})")
 }

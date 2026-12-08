@@ -26,11 +26,9 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
-import kotlinx.coroutines.runBlocking
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /** Webhook topics (docs/PROTOCOL.md §1, §3 Webhooks, §4): registering with a kind, posting to the URL, rotating, and the setting. */
@@ -188,34 +186,8 @@ class WebhookTest {
     }
 
     @Test
-    fun `with webhooks off none is made and none takes a message`() {
-        val database = WhspDatabase.inMemory()
-        try {
-            runBlocking {
-                val keys = WhspCrypto.generateTopicKeyPair()
-                val on = RelayStore(database)
-                on.registerForTest(database, WhspCrypto.generateTopicKeyPair().topicId)
-                val hook = assertNotNullToken(on.register("acct-test", keys.topicId, TopicRegistration(TopicKind.WEBHOOK, keys.publicKey)))
-                val off = RelayStore(database, allowWebhooks = false)
-                val unknown = assertFailsWith<ApiException> { off.publishWebhook(hook, "Hi".encodeToByteArray(), null) }
-                assertEquals("unknown_topic", unknown.code)
-                val another = WhspCrypto.generateTopicKeyPair()
-                val refused = assertFailsWith<ApiException> {
-                    off.register("acct-test", another.topicId, TopicRegistration(TopicKind.WEBHOOK, another.publicKey))
-                }
-                assertEquals("webhooks_disabled", refused.code)
-                on.publishWebhook(hook, "Hi".encodeToByteArray(), null)
-            }
-        } finally {
-            database.close()
-        }
-    }
-
-    @Test
-    fun `the config says whether webhooks are on`() = withServer(ServerConfig(allowWebhooks = false)) { _, client ->
-        assertEquals(false, client.get("/v1/config").body<ServerPublicConfig>().allowWebhooks)
-        val (token, keys) = client.signUp()
-        client.put("/v1/account/topics/${keys.topicId}") { webhookBody(keys, token) }.assertError(HttpStatusCode.Forbidden, "webhooks_disabled")
+    fun `the config says this server makes webhook topics`() = withServer { _, client ->
+        assertEquals(true, client.get("/v1/config").body<ServerPublicConfig>().allowWebhooks)
     }
 
     @Test
@@ -224,11 +196,6 @@ class WebhookTest {
         val hook = client.registerWebhook(token, keys)
         assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("one") }.status)
         client.post("/v1/hook/$hook") { setBody("two") }.assertError(HttpStatusCode.Forbidden, "daily_limit")
-    }
-
-    private fun assertNotNullToken(registered: Registered): String {
-        assertTrue(registered.created)
-        return registered.webhookToken ?: error("a new webhook topic gets its token")
     }
 
     private suspend fun HttpClient.signUp(email: String = "owner@example.com"): Pair<String, TopicKeyPair> {

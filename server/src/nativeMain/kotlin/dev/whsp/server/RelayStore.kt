@@ -91,8 +91,7 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  *
  * A topic is sealed or webhook, fixed when it's registered (docs/PROTOCOL.md §1). A sealed topic takes envelopes its senders sealed
  * ([publish]); a webhook topic takes bodies posted to its URL ([publishWebhook]), which are sealed here with its public key and
- * then stored exactly as an envelope is. The server keeps only `SHA-256` of a webhook token. With [allowWebhooks] off, no webhook
- * topic is registered and none takes a message.
+ * then stored exactly as an envelope is. The server keeps only `SHA-256` of a webhook token.
  *
  * Every account has the same caps (docs/PROTOCOL.md §3, `GET /v1/config`): [maxTopicsPerAccount] registered, [maxMessagesPerDay]
  * stored across its topics in a UTC day (none when null), each kept at most [maxTtlSeconds]. An account already over a cap the
@@ -105,7 +104,6 @@ class RelayStore(
     private val maxTopicsPerAccount: Int = MAX_TOPICS_PER_ACCOUNT,
     private val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
     private val maxMessagesPerDay: Int? = null,
-    private val allowWebhooks: Boolean = true,
     private val onStored: (Published) -> Unit = {},
 ) {
     private val q get() = database.q
@@ -160,8 +158,8 @@ class RelayStore(
 
     /**
      * Seals [body] (sent as [contentType]) with the public key of the webhook topic whose token is [token] and stores it as [publish]
-     * stores an envelope, with `via: webhook` in the payload. An unknown or replaced token, or any while webhooks are off, is
-     * `404 unknown_topic`; a body that doesn't fit the shape is `400 bad_payload`. Nothing of the body is kept but the sealed copy.
+     * stores an envelope, with `via: webhook` in the payload. An unknown or replaced token is `404 unknown_topic`; a body that
+     * doesn't fit the shape is `400 bad_payload`. Nothing of the body is kept but the sealed copy.
      */
     suspend fun publishWebhook(token: String, body: ByteArray, contentType: String?): RelayMessage {
         if (body.size > WhspProtocol.MAX_WEBHOOK_BODY_BYTES) {
@@ -189,15 +187,13 @@ class RelayStore(
     }
 
     private suspend fun webhookTopic(hash: ByteArray) = mutex.withLock {
-        q.topicByWebhookToken(hash).executeAsOneOrNull()?.takeIf { allowWebhooks } ?: unknownTopic()
+        q.topicByWebhookToken(hash).executeAsOneOrNull() ?: unknownTopic()
     }
 
     /**
-     * [publicKey] when it's a `whsp_pub_` key, a point on P-256 (or every post would fail to seal), whose topic id is [topicId], and
-     * webhooks are on.
+     * [publicKey] when it's a `whsp_pub_` key, a point on P-256 (or every post would fail to seal), whose topic id is [topicId].
      */
     private suspend fun webhookKey(topicId: String, publicKey: String?): String {
-        if (!allowWebhooks) forbidden("webhooks_disabled", "This server doesn't make webhook topics")
         val derived = publicKey?.takeIf { WhspCrypto.isValidPublicKey(it) }?.let { WhspCrypto.deriveTopicIdFromPublic(it) }
         if (publicKey == null || derived != topicId) badRequest("bad_key", "A webhook topic sends public_key, the whsp_pub_ key whose topic id this is")
         return publicKey
