@@ -86,8 +86,10 @@ Two minutes: an account, then the CLI on the machines that send. You read on you
 1. **Make an account** in the [web app](https://whsp.dev/app) or the mobile app. Keep the recovery key it shows you: it's shown
    once.
 
-2. **Install the CLI** on a Mac (Apple silicon) or Linux: with Homebrew below, or apt, dnf, the AUR or the release archive
-   ([CLI](#cli)).
+2. **Install the CLI** on the machines that send. Pick yours in [Install](#install):
+   [Debian and Ubuntu](#debian-and-ubuntu-apt), [Fedora, RHEL, Rocky and Alma](#fedora-rhel-rocky-linux-and-almalinux-dnf),
+   [Arch Linux](#arch-linux-aur), [macOS](#macos-and-linux-with-homebrew) or
+   [any other Linux](#any-other-linux-the-release-archive). On a Mac:
 
    ```bash
    brew install whsp-dev/whsp/whsp
@@ -148,7 +150,10 @@ and opened only on your devices. We run the server, keep it updated and back it 
 ## Contents
 
 - [Hosted at whsp.dev](#hosted-at-whspdev): the free hosted service and its limits
-- [CLI](#cli): install, commands, keys, options, the bridge
+- [CLI](#cli): [install](#install) ([Debian and Ubuntu](#debian-and-ubuntu-apt),
+  [Fedora, RHEL, Rocky and Alma](#fedora-rhel-rocky-linux-and-almalinux-dnf), [Arch Linux](#arch-linux-aur),
+  [Homebrew](#macos-and-linux-with-homebrew), [the release archive](#any-other-linux-the-release-archive)), commands, keys,
+  options, the bridge
 - [Self-hosting on Linux (systemd)](#self-hosting-on-linux-systemd)
 - [Development](#development): [repository layout](#repository-layout), [build and test](#build-and-test),
   [run the relay and CLI locally](#run-the-relay-and-cli-locally), [web app](#web-app), [Android app](#android-app),
@@ -159,11 +164,14 @@ and opened only on your devices. We run the server, keep it updated and back it 
 
 ## CLI
 
-Every way in installs the same `whsp` binary, for macOS on Apple silicon and Linux on x86-64 and arm64. Linux needs glibc and
-zlib, which every mainstream distribution has.
+### Install
 
-**Debian and Ubuntu** (apt), from the signed repository at [pkg.whsp.dev](https://pkg.whsp.dev/). Updates come with
-`apt upgrade`:
+Every way in installs the same `whsp` binary, for macOS on Apple silicon and Linux on x86-64 and arm64. Linux needs glibc and
+zlib, which every mainstream distribution has. Check it worked with `whsp --version`.
+
+#### Debian and Ubuntu (apt)
+
+From the signed repository at [pkg.whsp.dev](https://pkg.whsp.dev/), so updates come with `apt upgrade`:
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
@@ -172,34 +180,52 @@ echo "deb [signed-by=/etc/apt/keyrings/whsp.asc] https://pkg.whsp.dev/deb stable
 sudo apt update && sudo apt install whsp-cli
 ```
 
-**Fedora, RHEL, Rocky Linux and AlmaLinux** (dnf), from the same repository. dnf shows the key's fingerprint on the first
-install (`6DE8 7760 FF80 5C40 24E6 ACD8 2CD9 08C5 44FB F1BB`):
+#### Fedora, RHEL, Rocky Linux and AlmaLinux (dnf)
+
+From the same repository, so updates come with `dnf upgrade`. dnf shows the key's fingerprint on the first install
+(`6DE8 7760 FF80 5C40 24E6 ACD8 2CD9 08C5 44FB F1BB`):
 
 ```bash
 sudo curl -fsSL -o /etc/yum.repos.d/whsp.repo https://pkg.whsp.dev/whsp.repo
 sudo dnf install whsp-cli
 ```
 
-**Arch Linux**, from the AUR: [`whsp-cli-bin`](https://aur.archlinux.org/packages/whsp-cli-bin) installs the release build,
-[`whsp-cli`](https://aur.archlinux.org/packages/whsp-cli) builds it from source. They conflict, so pick one:
+#### Arch Linux (AUR)
+
+[`whsp-cli-bin`](https://aur.archlinux.org/packages/whsp-cli-bin) installs the release build;
+[`whsp-cli`](https://aur.archlinux.org/packages/whsp-cli) builds it from source (x86-64 only). They conflict, so pick one, with
+your AUR helper:
 
 ```bash
-yay -S whsp-cli-bin
+yay -S whsp-cli-bin    # or: paru -S whsp-cli-bin
 ```
 
-**macOS and Linux with Homebrew.** The macOS binary is signed and notarised by Apple:
+Or without a helper:
+
+```bash
+git clone https://aur.archlinux.org/whsp-cli-bin.git && cd whsp-cli-bin && makepkg -si
+```
+
+#### macOS and Linux with Homebrew
+
+The macOS binary is signed and notarised by Apple:
 
 ```bash
 brew install whsp-dev/whsp/whsp
 ```
 
-**Anywhere else**, from [the releases](https://github.com/whsp-dev/whsp/releases): download the archive for your system, check
-it against `SHA256SUMS`, and put `bin/whsp` on your `PATH`:
+#### Any other Linux: the release archive
+
+From [the releases](https://github.com/whsp-dev/whsp/releases): download the archive for your system (`x64` or `arm64`), check it
+against `SHA256SUMS`, and put `bin/whsp` on your `PATH`:
 
 ```bash
-tar -xzf whsp-1.2.0-linux-x64.tar.gz && sudo install whsp-1.2.0-linux-x64/bin/whsp /usr/local/bin/whsp
-whsp --version
+arch=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')
+curl -fsSLO https://github.com/whsp-dev/whsp/releases/download/v1.2.0/whsp-1.2.0-linux-$arch.tar.gz
+tar -xzf whsp-1.2.0-linux-$arch.tar.gz && sudo install whsp-1.2.0-linux-$arch/bin/whsp /usr/local/bin/whsp
 ```
+
+### Commands
 
 ```text
 whsp login [--server <url>] [--name <device>] [--force]  Sign this device in, approving it in your browser
