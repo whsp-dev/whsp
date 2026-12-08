@@ -26,8 +26,8 @@ import kotlinx.coroutines.launch
  * The topics list and its Add sheet (docs/MOBILE.md, A5). The vault is in memory once unlocked, so the list shows at once; opening
  * it fetches the vault again quietly, for a topic made elsewhere. Whether the sheet is up is kept in [savedState], so it survives the
  * process being stopped, and so is the way picked for the new topic; [startAdding] opens it once, for the inbox's Add topic. Webhook
- * is offered once [server] says it makes webhook topics, asked as the screen opens and again as the sheet does: it may have been
- * offline at first, or changed its mind.
+ * is offered once [server] says it makes webhook topics, asked as the screen opens and again as the sheet does, since it may
+ * have been out of reach at first.
  */
 class TopicsViewModel(
     private val topics: Topics,

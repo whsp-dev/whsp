@@ -49,6 +49,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
             empty = {},
         )
     },
+    "topics-add-sheet-ways" to { AddSheet(ways = true) },
     "topics-nothing-open" to { ListDetail(tabletPanes, list = { Topics(topicsList) }, detail = null, empty = { NoTopicOpen() }) },
     "inbox-alone" to { Inbox(inboxList) },
     "sign-in" to {

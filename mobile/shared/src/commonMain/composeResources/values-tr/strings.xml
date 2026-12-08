@@ -109,7 +109,8 @@
     <string name="error_topic_taken">Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.</string>
     <string name="error_wrong_topic_kind">Bu konu iletileri bu yolla almıyor. İletileri nasıl alacağı, oluşturulduğunda belirlendi.</string>
     <string name="error_bad_payload">Webhook bu iletiyi reddetti. Bir başlık ya da metin gerekiyor.</string>
-    <string name="error_webhook_url_stopped">Bu URL artık ileti almıyor: başka bir cihazda yenisi oluşturuldu ya da bu sunucu webhook almayı bıraktı.</string>
+    <string name="error_webhook_new_url_unsent">Yeni URL kaydedildi ama sunucu henüz ona geçmedi, bu yüzden eskisi hâlâ çalışıyor. Konuların bir sonraki yüklenişinde yeniden gönderilecek.</string>
+    <string name="error_webhook_url_stopped">Bu URL artık ileti almıyor: başka bir cihazda yenisi oluşturuldu.</string>
     <string name="error_payload_too_large_send">Bu ileti gönderilemeyecek kadar büyük: yaklaşık 48 KB’ın altında tut.</string>
     <string name="error_payload_too_large_vault">Kasan kaydedilemeyecek kadar büyük.</string>
     <string name="error_rate_limited">Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene.</string>
@@ -392,6 +393,7 @@
     <string name="topic_webhook_url_copy">%1$s konusunun webhook URL’sini kopyala</string>
     <string name="topic_webhook_url_reveal">%1$s webhook URL’sini göster</string>
     <string name="topic_webhook_url_hide">%1$s webhook URL’sini gizle</string>
+    <string name="topic_webhook_url_hidden">URL gizli</string>
     <string name="topic_webhook_new_url">Yeni URL</string>
     <string name="topic_webhook_new_url_done">Yeni URL oluşturuldu. Eskisi artık çalışmıyor.</string>
     <string name="topic_webhook_new_url_title">“%1$s” için yeni URL oluşturulsun mu?</string>

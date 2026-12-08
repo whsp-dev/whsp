@@ -109,7 +109,8 @@
     <string name="error_topic_taken">そのトピックは別のアカウントに属しています。もう一度追加をお試しください。</string>
     <string name="error_wrong_topic_kind">このトピックはその方法ではメッセージを受け取りません。受け取り方はトピックの作成時に決まっています。</string>
     <string name="error_bad_payload">Webhook がこのメッセージを拒否しました。タイトルか本文が必要です。</string>
-    <string name="error_webhook_url_stopped">この URL はもうメッセージを受け付けません。別のデバイスで新しい URL が作られたか、このサーバーが Webhook の受け付けをやめました。</string>
+    <string name="error_webhook_new_url_unsent">新しい URL は保存されましたが、サーバーはまだ切り替えていないため、古い URL はまだ使えます。次にトピックを読み込むときに再送信されます。</string>
+    <string name="error_webhook_url_stopped">この URL はもうメッセージを受け付けません。別のデバイスで新しい URL が作られました。</string>
     <string name="error_payload_too_large_send">メッセージが大きすぎて送信できません。約 48 KB 未満に収めてください。</string>
     <string name="error_payload_too_large_vault">保管庫が大きすぎて保存できません。</string>
     <string name="error_rate_limited">試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
@@ -383,6 +384,7 @@
     <string name="topic_webhook_url_copy">%1$s の Webhook URL をコピー</string>
     <string name="topic_webhook_url_reveal">%1$s の Webhook URL を表示</string>
     <string name="topic_webhook_url_hide">%1$s の Webhook URL を隠す</string>
+    <string name="topic_webhook_url_hidden">URL は非表示</string>
     <string name="topic_webhook_new_url">新しい URL</string>
     <string name="topic_webhook_new_url_done">新しい URL を作成しました。古い URL はもう使えません。</string>
     <string name="topic_webhook_new_url_title">「%1$s」の新しい URL を作りますか？</string>

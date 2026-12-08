@@ -109,7 +109,8 @@
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>
     <string name="error_wrong_topic_kind">Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.</string>
     <string name="error_bad_payload">De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.</string>
-    <string name="error_webhook_url_stopped">Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt, of deze server neemt geen webhooks meer aan.</string>
+    <string name="error_webhook_new_url_unsent">De nieuwe URL is opgeslagen, maar de server gebruikt hem nog niet, dus de oude werkt nog. Hij wordt opnieuw verstuurd wanneer je topics de volgende keer laden.</string>
+    <string name="error_webhook_url_stopped">Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt.</string>
     <string name="error_payload_too_large_send">Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.</string>
     <string name="error_payload_too_large_vault">Je kluis is te groot om op te slaan.</string>
     <string name="error_rate_limited">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
@@ -392,6 +393,7 @@
     <string name="topic_webhook_url_copy">Webhook-URL van %1$s kopiëren</string>
     <string name="topic_webhook_url_reveal">Webhook-URL van %1$s tonen</string>
     <string name="topic_webhook_url_hide">Webhook-URL van %1$s verbergen</string>
+    <string name="topic_webhook_url_hidden">URL verborgen</string>
     <string name="topic_webhook_new_url">Nieuwe URL</string>
     <string name="topic_webhook_new_url_done">Nieuwe URL gemaakt. De oude werkt niet meer.</string>
     <string name="topic_webhook_new_url_title">Nieuwe URL maken voor “%1$s”?</string>

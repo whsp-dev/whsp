@@ -109,7 +109,8 @@
     <string name="error_topic_taken">해당 토픽은 다른 계정에 속해 있어요. 다시 추가해 보세요.</string>
     <string name="error_wrong_topic_kind">이 토픽은 그 방식으로 메시지를 받지 않아요. 받는 방식은 토픽을 만들 때 정해졌어요.</string>
     <string name="error_bad_payload">웹훅이 이 메시지를 거부했어요. 제목이나 내용이 필요해요.</string>
-    <string name="error_webhook_url_stopped">이 URL은 더 이상 메시지를 받지 않아요. 다른 기기에서 새 URL을 만들었거나 이 서버가 웹훅을 더 이상 받지 않아요.</string>
+    <string name="error_webhook_new_url_unsent">새 URL은 저장됐지만 서버가 아직 바꾸지 않아서 이전 URL이 계속 작동해요. 다음에 토픽을 불러올 때 다시 보내요.</string>
+    <string name="error_webhook_url_stopped">이 URL은 더 이상 메시지를 받지 않아요. 다른 기기에서 새 URL을 만들었어요.</string>
     <string name="error_payload_too_large_send">메시지가 너무 커서 보낼 수 없어요. 약 48 KB 이하로 유지하세요.</string>
     <string name="error_payload_too_large_vault">금고가 너무 커서 저장할 수 없어요.</string>
     <string name="error_rate_limited">시도 횟수가 너무 많아요. 잠시 기다렸다가 다시 시도하세요.</string>
@@ -383,6 +384,7 @@
     <string name="topic_webhook_url_copy">%1$s의 웹훅 URL 복사</string>
     <string name="topic_webhook_url_reveal">%1$s의 웹훅 URL 보기</string>
     <string name="topic_webhook_url_hide">%1$s의 웹훅 URL 숨기기</string>
+    <string name="topic_webhook_url_hidden">URL 숨김</string>
     <string name="topic_webhook_new_url">새 URL</string>
     <string name="topic_webhook_new_url_done">새 URL을 만들었어요. 이전 URL은 더 이상 작동하지 않아요.</string>
     <string name="topic_webhook_new_url_title">“%1$s”의 새 URL을 만들까요?</string>

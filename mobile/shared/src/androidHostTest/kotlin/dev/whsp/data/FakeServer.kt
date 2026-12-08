@@ -6,6 +6,8 @@ import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
 import dev.whsp.core.AccountDevice
 import dev.whsp.core.AccountDeviceList
+import dev.whsp.core.AccountTopic
+import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
@@ -19,7 +21,8 @@ import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicRegistration
-import dev.whsp.core.WebhookTokenResponse
+import dev.whsp.core.WebhookTokenUpdate
+import dev.whsp.core.WhspCrypto
 import dev.whsp.ui.theme.ThemeChoice
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -121,8 +124,20 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
     /** What was published, by topic id, as the relay received it: only ciphertext and a priority. */
     val published = mutableListOf<Pair<String, PublishEnvelope>>()
 
-    /** Each webhook topic's current token, by topic id: an old one stops when a new one is made. */
+    /** Each webhook topic's current token, by topic id, as the app sent it: an old one stops when a new one is set. */
     val hooks = mutableMapOf<String, String>()
+
+    /** Each webhook token the app sent, in order, by topic id, through either route: registering or setting it. */
+    val hookSent = mutableListOf<Pair<String, String>>()
+
+    /** How often `GET /v1/account/topics` was asked. */
+    var topicsListed = 0
+
+    /** Runs as a webhook token arrives, before it's checked: another device saving the vault first, say. */
+    var beforeHookSent: (email: String) -> Unit = {}
+
+    /** Refuses the next webhook tokens sent with `409` and this code while set (`webhook_token_taken`, say). */
+    var hookRefusal: String? = null
 
     /** What was posted to webhook URLs, by topic id, as the JSON body arrived. */
     val hooked = mutableListOf<Pair<String, String>>()
@@ -137,6 +152,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
         if (unreachable) throw IOException("connection refused")
         val path = request.url.encodedPath
         webhookRoute(path, request)?.let { return it }
+        topicRoute(path, request)?.let { return it }
         return when {
             path == "/v1/config" ->
                 ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey, allowWebhooks = allowWebhooks)))
@@ -156,10 +172,6 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultGiven?.let { vault.copy(encryptedVault = it) } ?: vault))
             }
             path == "/v1/account/vault" && request.method == HttpMethod.Put -> putVault(request)
-            path.startsWith(TOPICS) && request.method == HttpMethod.Put -> {
-                val kind = request.text().takeIf { it.isNotEmpty() }?.let { json.decodeFromString(TopicRegistration.serializer(), it).kind }
-                withToken(request) { token -> registerTopic(token, path.removePrefix(TOPICS), kind == TopicKind.WEBHOOK) }
-            }
             path.startsWith(TOPICS) && request.method == HttpMethod.Delete -> withToken(request) { token ->
                 val removed = topics[tokens.getValue(token)]?.remove(path.removePrefix(TOPICS)) == true
                 if (removed) respond("", HttpStatusCode.NoContent) else refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
@@ -200,30 +212,84 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
         }
     }
 
-    private fun MockRequestHandleScope.registerTopic(token: String, id: String, webhook: Boolean): HttpResponseData {
-        val held = topics.getOrPut(tokens.getValue(token)) { mutableSetOf() }
-        val cap = topicCap
-        if (id !in held && cap != null && held.size >= cap) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_LIMIT, cap)
-        val known = !held.add(id)
-        if (known) return respond("", HttpStatusCode.NoContent)
-        return if (webhook) newHook(id, HttpStatusCode.Created) else respond("", HttpStatusCode.Created)
+    /** Listing and registering the account's topics; null for any other route. */
+    private suspend fun MockRequestHandleScope.topicRoute(path: String, request: HttpRequestData): HttpResponseData? = when {
+        path == TOPICS.removeSuffix("/") && request.method == HttpMethod.Get -> withToken(request) { token -> listTopics(token) }
+        path.startsWith(TOPICS) && request.method == HttpMethod.Put -> {
+            val registration = request.text().takeIf { it.isNotEmpty() }?.let { json.decodeFromString(TopicRegistration.serializer(), it) }
+            withToken(request) { token -> registerTopic(token, path.removePrefix(TOPICS), registration?.takeIf { it.kind == TopicKind.WEBHOOK }) }
+        }
+        else -> null
     }
 
-    /** A webhook topic's routes, its new token and its URL; null for any other. */
+    /** Every topic the account holds, oldest first, each webhook topic with its token's hash. */
+    private suspend fun MockRequestHandleScope.listTopics(token: String): HttpResponseData {
+        topicsListed++
+        val listed = topics[tokens.getValue(token)].orEmpty().map { id ->
+            val hook = hooks[id]
+            AccountTopic(id, if (hook == null) TopicKind.SEALED else TopicKind.WEBHOOK, hook?.let { WhspCrypto.webhookTokenHash(it) })
+        }
+        return ok(json.encodeToString(AccountTopicsResponse.serializer(), AccountTopicsResponse(listed)))
+    }
+
+    /** Registers topic [id]; a webhook one with the token in [webhook], checked as [checkHook] checks it. */
+    private fun MockRequestHandleScope.registerTopic(token: String, id: String, webhook: TopicRegistration?): HttpResponseData {
+        val email = tokens.getValue(token)
+        val held = topics.getOrPut(email) { mutableSetOf() }
+        val cap = topicCap
+        if (id !in held && cap != null && held.size >= cap) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_LIMIT, cap)
+        if (webhook == null) {
+            if (id in hooks) return refuse(HttpStatusCode.Conflict, ErrorCode.WRONG_TOPIC_KIND)
+            return respond("", if (held.add(id)) HttpStatusCode.Created else HttpStatusCode.NoContent)
+        }
+        val hook = checkNotNull(webhook.webhookToken)
+        return checkHook(email, id, hook, checkNotNull(webhook.vaultRevision)) ?: when {
+            id !in held -> {
+                held += id
+                hooks[id] = hook
+                respond("", HttpStatusCode.Created)
+            }
+            hooks[id] == null -> refuse(HttpStatusCode.Conflict, ErrorCode.WRONG_TOPIC_KIND)
+            hooks[id] == hook -> respond("", HttpStatusCode.NoContent)
+            else -> refuse(HttpStatusCode.Conflict, ErrorCode.WEBHOOK_TOKEN_DIFFERS)
+        }
+    }
+
+    /** A webhook topic's routes: its token set, and its URL posted to; null for any other. */
     private suspend fun MockRequestHandleScope.webhookRoute(path: String, request: HttpRequestData): HttpResponseData? = when {
         request.method != HttpMethod.Post -> null
-        path.startsWith(TOPICS) && path.endsWith(HOOK_TOKEN) -> withToken(request) { newHook(path.removePrefix(TOPICS).removeSuffix(HOOK_TOKEN)) }
+        path.startsWith(TOPICS) && path.endsWith(HOOK_TOKEN) -> {
+            val update = json.decodeFromString(WebhookTokenUpdate.serializer(), request.text())
+            withToken(request) { token -> setHook(token, path.removePrefix(TOPICS).removeSuffix(HOOK_TOKEN), update) }
+        }
         path.startsWith(HOOK) -> postHook(path.removePrefix(HOOK), request)
         else -> null
     }
 
-    /** A new token for webhook topic [id], which stops the one before. */
-    private fun MockRequestHandleScope.newHook(id: String, status: HttpStatusCode = HttpStatusCode.OK): HttpResponseData {
-        if (id !in hooks && status == HttpStatusCode.OK) return refuse(HttpStatusCode.Conflict, ErrorCode.WRONG_TOPIC_KIND)
-        val hook = "whsp_hook_${++minted}"
-        hooks[id] = hook
-        val body = json.encodeToString(WebhookTokenResponse.serializer(), WebhookTokenResponse(hook))
-        return respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+    /** Makes [update]'s token webhook topic [id]'s, which stops the one before; the same token again changes nothing. */
+    private fun MockRequestHandleScope.setHook(token: String, id: String, update: WebhookTokenUpdate): HttpResponseData {
+        val email = tokens.getValue(token)
+        if (id !in topics[email].orEmpty()) return refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
+        if (id !in hooks) return refuse(HttpStatusCode.Conflict, ErrorCode.WRONG_TOPIC_KIND)
+        checkHook(email, id, update.webhookToken, update.vaultRevision)?.let { return it }
+        hooks[id] = update.webhookToken
+        return respond("", HttpStatusCode.NoContent)
+    }
+
+    /**
+     * Records [hook] as sent for topic [id], then refuses it as the server does: a token not in its shape, [hookRefusal], one another
+     * topic has, or a [revision] that isn't the vault's now. Null when it's taken.
+     */
+    private fun MockRequestHandleScope.checkHook(email: String, id: String, hook: String, revision: Long): HttpResponseData? {
+        hookSent += id to hook
+        beforeHookSent(email)
+        hookRefusal?.let { return refuse(HttpStatusCode.Conflict, it) }
+        return when {
+            !WhspCrypto.isValidWebhookToken(hook) -> refuse(HttpStatusCode.BadRequest, ErrorCode.BAD_WEBHOOK_TOKEN)
+            hooks.any { (other, its) -> other != id && its == hook } -> refuse(HttpStatusCode.Conflict, ErrorCode.WEBHOOK_TOKEN_TAKEN)
+            revision != vaults.getValue(email).revision -> refuse(HttpStatusCode.Conflict, ErrorCode.VAULT_CONFLICT)
+            else -> null
+        }
     }
 
     private suspend fun MockRequestHandleScope.postHook(hook: String, request: HttpRequestData): HttpResponseData {
@@ -297,7 +363,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
         return ok(json.encodeToString(AuthSessionResponse.serializer(), response))
     }
 
-    private fun MockRequestHandleScope.withToken(request: HttpRequestData, block: (String) -> HttpResponseData): HttpResponseData {
+    private inline fun MockRequestHandleScope.withToken(request: HttpRequestData, block: (String) -> HttpResponseData): HttpResponseData {
         val token = request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
         if (token == null || token !in tokens) return refuse(HttpStatusCode.Unauthorized, ErrorCode.INVALID_TOKEN)
         return block(token)

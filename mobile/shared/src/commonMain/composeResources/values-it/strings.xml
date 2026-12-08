@@ -109,7 +109,8 @@
     <string name="error_topic_taken">Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.</string>
     <string name="error_wrong_topic_kind">Questo topic non riceve messaggi in questo modo. Come li riceve è stato deciso quando è stato creato.</string>
     <string name="error_bad_payload">Il webhook ha rifiutato questo messaggio. Serve un titolo o un testo.</string>
-    <string name="error_webhook_url_stopped">Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo, oppure questo server non accetta più webhook.</string>
+    <string name="error_webhook_new_url_unsent">Il nuovo URL è salvato, ma il server non lo usa ancora, quindi quello vecchio funziona ancora. Verrà inviato di nuovo al prossimo caricamento dei tuoi topic.</string>
+    <string name="error_webhook_url_stopped">Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo.</string>
     <string name="error_payload_too_large_send">Questo messaggio è troppo grande per essere inviato: mantienilo sotto circa 48 KB.</string>
     <string name="error_payload_too_large_vault">La tua cassaforte è troppo grande per essere salvata.</string>
     <string name="error_rate_limited">Troppi tentativi. Attendi un momento e riprova.</string>
@@ -401,6 +402,7 @@
     <string name="topic_webhook_url_copy">Copia l’URL del webhook di %1$s</string>
     <string name="topic_webhook_url_reveal">Mostra l’URL del webhook di %1$s</string>
     <string name="topic_webhook_url_hide">Nascondi l’URL del webhook di %1$s</string>
+    <string name="topic_webhook_url_hidden">URL nascosto</string>
     <string name="topic_webhook_new_url">Nuovo URL</string>
     <string name="topic_webhook_new_url_done">Nuovo URL creato. Quello vecchio non funziona più.</string>
     <string name="topic_webhook_new_url_title">Creare un nuovo URL per “%1$s”?</string>

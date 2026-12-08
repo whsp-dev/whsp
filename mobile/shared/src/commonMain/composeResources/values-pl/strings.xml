@@ -109,7 +109,8 @@
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
     <string name="error_wrong_topic_kind">Ten temat nie odbiera wiadomości w ten sposób. Sposób ich odbierania ustalono przy jego tworzeniu.</string>
     <string name="error_bad_payload">Webhook odrzucił tę wiadomość. Potrzebuje tytułu lub treści.</string>
-    <string name="error_webhook_url_stopped">Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy albo ten serwer przestał przyjmować webhooki.</string>
+    <string name="error_webhook_new_url_unsent">Nowy URL jest zapisany, ale serwer jeszcze go nie używa, więc stary nadal działa. Zostanie wysłany ponownie przy następnym wczytaniu twoich tematów.</string>
+    <string name="error_webhook_url_stopped">Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy.</string>
     <string name="error_payload_too_large_send">Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.</string>
     <string name="error_payload_too_large_vault">Twój sejf jest za duży do zapisania.</string>
     <string name="error_rate_limited">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
@@ -410,6 +411,7 @@
     <string name="topic_webhook_url_copy">Kopiuj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_url_reveal">Odkryj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_url_hide">Ukryj URL webhooka tematu %1$s</string>
+    <string name="topic_webhook_url_hidden">URL ukryty</string>
     <string name="topic_webhook_new_url">Nowy URL</string>
     <string name="topic_webhook_new_url_done">Utworzono nowy URL. Stary już nie działa.</string>
     <string name="topic_webhook_new_url_title">Utworzyć nowy URL dla „%1$s”?</string>

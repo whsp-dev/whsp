@@ -109,7 +109,8 @@
     <string name="error_topic_taken">Эта тема принадлежит другому аккаунту. Попробуйте добавить её снова.</string>
     <string name="error_wrong_topic_kind">Эта тема не принимает сообщения таким способом. Способ приёма задан при её создании.</string>
     <string name="error_bad_payload">Вебхук отклонил это сообщение. Нужен заголовок или текст.</string>
-    <string name="error_webhook_url_stopped">Этот URL больше не принимает сообщения: на другом устройстве создали новый, или этот сервер перестал принимать вебхуки.</string>
+    <string name="error_webhook_new_url_unsent">Новый URL сохранён, но сервер ещё не перешёл на него, поэтому старый пока работает. Он будет отправлен снова при следующей загрузке ваших тем.</string>
+    <string name="error_webhook_url_stopped">Этот URL больше не принимает сообщения: на другом устройстве создали новый.</string>
     <string name="error_payload_too_large_send">Это сообщение слишком велико для отправки: размер не должен превышать примерно 48 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше хранилище слишком велико для сохранения.</string>
     <string name="error_rate_limited">Слишком много попыток. Подождите немного и попробуйте снова.</string>
@@ -410,6 +411,7 @@
     <string name="topic_webhook_url_copy">Скопировать URL вебхука темы %1$s</string>
     <string name="topic_webhook_url_reveal">Показать URL вебхука темы %1$s</string>
     <string name="topic_webhook_url_hide">Скрыть URL вебхука темы %1$s</string>
+    <string name="topic_webhook_url_hidden">URL скрыт</string>
     <string name="topic_webhook_new_url">Новый URL</string>
     <string name="topic_webhook_new_url_done">Новый URL создан. Старый больше не работает.</string>
     <string name="topic_webhook_new_url_title">Создать новый URL для «%1$s»?</string>
