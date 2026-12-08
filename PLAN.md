@@ -130,7 +130,7 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
   keychain item the two share, since it opens pushes without the server). A debug-only setting to claim an older version, for trying it
   against a local server. The read-only mode goes: a newer vault opens the Update screen, and its
   strings and `editable` state are removed. Strings in all 14 locales, Roborazzi screenshots recorded after the change.
-- [ ] **F4** Web. The header (`web/<version>`); SvelteKit's version check with the inbox's Reload `Notice`; a reload on a
+- [x] **F4** Web. The header (`web/<version>`); SvelteKit's version check with the inbox's Reload `Notice`; a reload on a
   newer vault or `update_required` in place of the read-only mode; the site's `/update` page (each platform's way to
   update) in all 14 locales, with its a11y entry. `npm run check`; e2e for the notice and the page.
 - [x] **F5** The release checklists, each a step done by hand: AGENTS.md's Releasing the CLI (step 7, after the checks),
