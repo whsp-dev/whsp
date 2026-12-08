@@ -119,22 +119,26 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
   (macOS's CLI and the iPhone app share the Apple engine); `update_required` as its own exception carrying `min_version`;
   `min_versions` in the config model. The CLI's one line with the upgrade command found from how it was installed
   (Homebrew prefix, pacman's and dpkg's databases, `/etc/os-release`), and a newer vault saying the same. Tests with
-  `withRelay`. `whsp bridge` sends `bridge/<version>`, checks `/v1/config` at start, keeps running when outdated (a log line
+  `withRelay`, including the header on WebSocket handshakes. New vault versions and other new formats written only once
+  `/v1/config`'s Android, iOS and CLI minimums are all set and at least the version that reads them. `whsp bridge` sends `bridge/<version>`, checks `/v1/config` at start, keeps running when outdated (a log line
   at start and hourly naming the image to pull) and passes `426 update_required` to its callers; docs/BRIDGE.md's Answers
   and Running it. A CLI release follows with the webhook release.
 - [ ] **F3** Mobile (Android and iOS). The Update whsp screen at the root (shipped components only), opened by `/v1/config`
   at launch and on resume, by any `update_required`, and by a newer vault; Google Play, the App Store, or
   `whsp.dev/update` for an APK not installed by Play. No Play in-app update library: the GitHub APK must work without Play. The push path's one replaced "Update whsp to read new messages."
-  notification (Android and the iOS extension). The read-only mode goes: a newer vault opens the Update screen, and its
+  notification (Android after a refused sync; the iOS extension from an "update required" mark the app keeps in a
+  keychain item the two share, since it opens pushes without the server). A debug-only setting to claim an older version, for trying it
+  against a local server. The read-only mode goes: a newer vault opens the Update screen, and its
   strings and `editable` state are removed. Strings in all 14 locales, Roborazzi screenshots recorded after the change.
 - [ ] **F4** Web. The header (`web/<version>`); SvelteKit's version check with the inbox's Reload `Notice`; a reload on a
   newer vault or `update_required` in place of the read-only mode; the site's `/update` page (each platform's way to
   update) in all 14 locales, with its a11y entry. `npm run check`; e2e for the notice and the page.
 - [x] **F5** The release checklists, each a step done by hand: AGENTS.md's Releasing the CLI (step 7, after the checks),
   docs/MOBILE.md Phase R and docs/IOS.md's App Store review (24 h after 100 % or released, the OS floor unchanged, only
-  when the release needs it), and docs/BRIDGE.md's In Docker for the bridge (once its image is pushed under the version's tag). `README.md`'s running section names the settings.
+  when the release needs it, a version that platform shipped, the CLI's glibc and macOS floors unchanged), and docs/BRIDGE.md's In Docker for the bridge (once its image is pushed under the version's tag). `README.md`'s running section names the settings.
 - [ ] **F6** Once the webhook release is fully live on Play, the App Store, Homebrew, AUR and pkg.whsp.dev: set the Android,
-  iOS and CLI minimums to it on whsp.dev (the bridge's once its first image is published), then retire what was kept for older clients: H5's note about older apps showing webhook
+  iOS and CLI minimums to it on whsp.dev (the bridge's once its first image is published), once whsp.dev's logs show
+  few session requests still without the header (1.2.x Android apps stop showing notifications then), then retire what was kept for older clients: H5's note about older apps showing webhook
   topics as sealed, and anything else for clients before it.
 
 ### Bridge: posting to a sealed topic from services that can't seal

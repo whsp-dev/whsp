@@ -25,17 +25,23 @@ It's a convenience, not a security boundary: a client can claim any version. Not
 - **Nothing is lost.** Updating keeps the account, the topics and the keys on the device. Messages sent meanwhile wait on
   the server for their lifetime, as they do for a phone that's off, and arrive after the update.
 - **Notifications keep coming, as one prompt.** The server keeps pushing to an outdated phone (it doesn't know a device's
-  version, and the push is what brings the person back). The app can't fetch the message, so it shows one notification,
-  replaced rather than stacked: "Update whsp to read new messages." Tapping it opens the Update screen.
+  version, and the push is what brings the person back). An outdated app shows one notification in place of the
+  messages, replaced rather than stacked: "Update whsp to read new messages." Tapping it opens the Update screen. (How each
+  phone learns it's outdated differs: Push, below.)
 - **Key routes are checked too.** Publishing, reading and following a topic by its keys (`whsp pub --pub`, `whsp sub
   --sec`, the bridge) are checked like everything else, so a payload or envelope change can retire old senders as well.
   What can't send the header isn't: a webhook URL's callers, and the seal-it-yourself scripts of B3 (Wire, below). A CLI
   or bridge minimum therefore stops unattended senders (a cron job's `whsp pub`), which is one more reason a minimum goes
   up only when a release needs it.
 - **A self-hosted server sets no minimum** unless its owner wants one: unset, nothing is ever refused for its version.
-- **A newer vault means "update", not "read only".** A client that opens a vault whose `version` it doesn't know shows the
-  same Update screen (the CLI the same line) instead of today's read-only mode, and the web reloads itself. That retires the
-  read-only mode on every client (Retiring, below).
+- **New formats wait for the minimums.** A client writes a new vault `version` (or anything else older clients can't
+  read) only once `/v1/config`'s Android, iOS and CLI minimums are all set and at least the first version that reads it.
+  Otherwise the Android release that writes it, live while the iPhone's is still in review, would put every iPhone on an
+  Update screen with no update to install. On a server where any of them is unset (a self-hosted one, unless its owner
+  sets them), the old format is kept: setting the minimums is what turns new formats on, and the release notes say so.
+- **A newer vault means "update", not "read only".** With that rule, a client that opens a vault whose `version` it doesn't
+  know is outdated and its store has the update, so it shows the same Update screen (the CLI the same line) instead of
+  today's read-only mode, and the web reloads itself. That retires the read-only mode on every client (Retiring, below).
 
 ## Wire
 
@@ -104,9 +110,17 @@ and on a vault newer than the app knows.
 GitHub releases must keep working without Play, so the app takes no Play update library. The listing's own Update button is
 one tap away, and the screen is the iPhone's too.
 
-**Push.** Android's FCM wake-up and the iOS notification extension both fetch the message with the session; refused with
-`update_required`, they post the one "Update whsp to read new messages." notification (one id, replaced each time) in
-place of the message. The extension has its own strings, in all 14 locales like the rest.
+**Push.** The two phones learn it differently (docs/PROTOCOL.md §4, Push):
+
+- **Android:** FCM only says `sync`; the app syncs with the session, is refused with `update_required`, and posts the one
+  "Update whsp to read new messages." notification (one id, replaced each time).
+- **iPhone:** the sealed message comes inside the push and the extension opens it on the phone, usually without asking the
+  server, so a refusal can't tell it. The app keeps "update required, minimum 1.4.0" where the extension reads it: a
+  keychain item the two share, like the kept session the extension already reads (docs/IOS.md §2.2), written whenever it sees `/v1/config` or `update_required`, and
+  cleared once it's current. With that mark, the extension shows the update notice in place of the message; without it
+  (the app not opened since the minimum went up), it shows the message as today, which is harmless: payloads only gain
+  optional fields (PROTOCOL.md §2). Its own fetches (a long message, a topic it doesn't know) set the mark on a refusal.
+  The extension has its own strings, in all 14 locales like the rest.
 
 ### CLI
 
@@ -167,8 +181,11 @@ They send no header and don't know the code, so they're refused only on session 
 minimums are all set, and then:
 
 - **The apps** show their generic refusal, "The server refused this: update_required." (`error_refused`, which names the
-  code): plain enough to act on. Their push wake-ups fail to fetch, so iPhones show the extension's fallback text and
-  Android shows nothing new.
+  code): plain enough to act on, once someone opens the app.
+- **Their notifications differ, and Android's is the cost of this design.** An iPhone's extension keeps opening most
+  pushes itself, so 1.2.x iPhones keep showing messages. A 1.2.x Android app's sync is refused, so it **silently stops
+  showing notifications** until it's opened or updated; Play's auto-update covers most phones. Before F6 sets the
+  minimums, whsp.dev's logs say how many session requests still come without the header: set them when that's few.
 - **The CLI** prints the server's `message` and the code: "This version of whsp is too old for this server. Update to 1.3.0
   or later: https://whsp.dev/update (update_required)". Its `whsp pub --pub` sends no header either, so it is never
   stopped: only CLIs from this release on are checked on the key routes.
@@ -190,6 +207,13 @@ That's why the code's name is a sentence in itself and why `message` carries the
   `WHSP_MIN_BRIDGE_VERSION`. A step in docs/BRIDGE.md's In Docker, where pushing the image is described.
 - **Only when the release needs it:** a minimum goes up when older clients would get something wrong (a format, a kind, a
   route they misuse), said in that release's PLAN.md item, not on every release.
+- **A version that platform shipped.** Android, iOS and the CLI share one version number, but a release can skip a platform
+  (an iPhone-only 1.4.1): each minimum names a version that platform's store or packages actually carry.
+- **The floor stays put.** The CLI's build needs no newer glibc or macOS than the version it replaces, or older systems
+  can't update; the same rule as Android's `minSdk` and iOS's deployment target.
+- **Restarting drops every socket.** Raising a minimum means a restart, so every app, `whsp sub` and bridge reconnects and
+  is checked again; a socket is only checked when it opens. A `whsp sub` run as a service exits with the line each time
+  and its supervisor restarts it: the line in its log is the notice.
 
 ## Shipping with webhook topics
 
@@ -199,18 +223,33 @@ That's why the code's name is a sentence in itself and why `message` carries the
   once its first image is published (no older image exists, so it has nothing to retire). Then every client knows webhook
   topics, the old ones are told to update, and the workarounds go (Retiring).
 - **Afterwards, webhook-like changes ship in two steps:** a release that understands the new thing, then, once its minimum is
-  set everywhere, the feature turned on. A server setting can wait for that: a new kind of topic is offered only when
-  `/v1/config`'s minimums are at least the version that knows it (self-hosters with no minimums turn it on themselves).
+  set everywhere, the feature turned on: the rule under Behaviour, New formats wait for the minimums. A new kind of topic
+  is offered only when `/v1/config`'s minimums are at least the version that knows it.
 
 ## Retiring
 
-- **In this release (F1–F4):** the read-only "newer vault" mode on the web and in the app becomes the Update screen (a reload
-  on the web): `topics_read_only`, `topics_vault_read_only`, `error_newer_vault`, `topic_webhook_url_missing_read_only`, the
+- **In this release (F1–F4):** the rule that new formats wait for the minimums, in `client` (it's where the vault is
+  written) and in the web, and with it the read-only "newer vault" mode on the web and in the app becomes the Update screen
+  (a reload on the web): `topics_read_only`, `topics_vault_read_only`, `error_newer_vault`, `topic_webhook_url_missing_read_only`, the
   `editable` state and its samples go. `core` keeps `NewerVaultException` as the guard that raises it, and
   `newer_vault_vector` stays: every client must still refuse to write such a vault. PROTOCOL.md §4's "read, never written"
   becomes "refuse it and ask to update".
 - **Once every minimum is 1.3.0 (F6):** H5's note that an older app shows a webhook topic as sealed, and anything else kept
   for clients older than 1.3.0 (F6 greps for them).
+
+## Stress test (2026-12-08)
+
+What a walk through releases and the code found, each fixed above:
+
+- **A vault bump would lock out the platform still in review.** Fixed by New formats wait for the minimums.
+- **iPhones open pushes without the server.** Fixed by the mark the extension reads; without it, messages still show.
+- **1.2.x Android apps go quiet once the minimums are set.** Not fixable from the server; F6 waits for the logs.
+- **One version number, several platforms.** A minimum names a version that platform shipped.
+- **A new CLI build on a newer glibc or macOS** would strand older systems: the floor stays put.
+- **Sockets are checked only as they open.** The restart that raising needs reopens them all.
+- **To verify while building:** that Ktor's default request headers reach the WebSocket handshakes on every engine (F2),
+  and a debug-only way to make the app claim an older version, so the Update screen and the push notice can be tried
+  against a local server with a minimum (F3).
 
 ## Decisions (2026-12-08)
 
