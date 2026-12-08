@@ -141,8 +141,10 @@ changes and merges stay readable.
   Connect users only, every build, no beta review; made 2026-12-08; its testers are added in App Store Connect), through the TestFlight
   app. `bundle exec fastlane ios appstore_release` is the release, TestFlight first: the same upload to the Team group, then
   that build, with each language's `release_notes.txt`, sent as version `whsp.version` for review, released as soon as Apple
-  approves it. The phones have it while Apple reviews it. It stops while a version is in review or waiting to be released: deliver would rename that one
-  instead of making a new version. Both take an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
+  approves it. The phones have it while Apple reviews it. `bundle exec fastlane ios appstore_submit` sends a build TestFlight
+  already has for review instead, the newest of `whsp.version` unless `build_number:<n>` is given: the build that was tested
+  is the one that ships. Both stop while a version is in review or waiting to be released: deliver would rename that one
+  instead of making a new version. The lanes take an App Store Connect API key from the environment (`ASC_KEY_ID`, `ASC_ISSUER_ID`,
   `ASC_KEY_FILEPATH`). The team already has one such key for its other apps, and it is reused as it is: the `.p8` file stays
   where the owner keeps it, outside this repository, and nothing here copies it. The key is for the build number and the
   upload; signing is Xcode's own. `bundle exec fastlane ios appstore_screenshots` replaces the listing's screenshots with

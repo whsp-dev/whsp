@@ -99,6 +99,43 @@ def testflight(key, number, uses_encryption)
   UI.success("Build #{number} is on TestFlight for the #{IOS_TESTERS} group")
 end
 
+# deliver renames whichever version isn't live yet to this one, even one Apple is reviewing, and then can't give it the build:
+# a version in review or waiting to be released is withdrawn or released in App Store Connect first.
+def check_no_version_in_review(app)
+  busy = app.get_app_store_versions(filter: { platform: "IOS" }).find do |version|
+    %w[WAITING_FOR_REVIEW IN_REVIEW PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE].include?(version.app_store_state)
+  end
+  UI.user_error!("Version #{busy.version_string} is #{busy.app_store_state}: withdraw or release it first") if busy
+end
+
+# Sends a build App Store Connect already has as version whsp.version for review, with each language's release_notes.txt and
+# no other text (the listing's texts have their own lane), released as soon as Apple approves it.
+def submit_ios(key, number, uses_encryption)
+  Dir.mktmpdir("whsp-release-notes") do |folder|
+    Dir[File.join(IOS_METADATA, "*", "release_notes.txt")].each do |notes|
+      target = File.join(folder, File.basename(File.dirname(notes)))
+      FileUtils.mkdir_p(target)
+      FileUtils.cp(notes, target)
+    end
+    upload_to_app_store(
+      api_key: key,
+      app_identifier: IOS_APP,
+      app_version: VERSION_NAME,
+      # The build TestFlight already has, not a second upload.
+      skip_binary_upload: true,
+      build_number: number.to_s,
+      metadata_path: folder,
+      skip_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      submission_information: { export_compliance_uses_encryption: uses_encryption },
+      run_precheck_before_submit: false,
+      # No preview page to confirm in a browser.
+      force: true,
+    )
+  end
+end
+
 platform :ios do
   desc "Build the signed App Store archive and .ipa (build/ios) without uploading: build_number:<n> (default 1)"
   lane :appstore_archive do |options|
@@ -120,41 +157,26 @@ platform :ios do
   lane :appstore_release do
     key = app_store_connect_key
     app = Spaceship::ConnectAPI::App.find(IOS_APP)
-    # deliver renames whichever version isn't live yet to this one, even one Apple is reviewing, and then can't give it the
-    # build: a version in review or waiting to be released is withdrawn or released in App Store Connect first.
-    busy = app.get_app_store_versions(filter: { platform: "IOS" }).find do |version|
-      %w[WAITING_FOR_REVIEW IN_REVIEW PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE].include?(version.app_store_state)
-    end
-    UI.user_error!("Version #{busy.version_string} is #{busy.app_store_state}: withdraw or release it first") if busy
+    check_no_version_in_review(app)
     uses_encryption = export_compliance_answer(app)
     number = next_build_number
     archive_ios(number)
     # TestFlight first: the Team group has the build on its phones while Apple reviews the same build for the App Store.
     testflight(key, number, uses_encryption)
-    # The release notes and no other text: the listing's texts have their own lane.
-    Dir.mktmpdir("whsp-release-notes") do |folder|
-      Dir[File.join(IOS_METADATA, "*", "release_notes.txt")].each do |notes|
-        target = File.join(folder, File.basename(File.dirname(notes)))
-        FileUtils.mkdir_p(target)
-        FileUtils.cp(notes, target)
-      end
-      upload_to_app_store(
-        api_key: key,
-        app_identifier: IOS_APP,
-        app_version: VERSION_NAME,
-        # The build TestFlight already has, not a second upload.
-        skip_binary_upload: true,
-        build_number: number.to_s,
-        metadata_path: folder,
-        skip_screenshots: true,
-        submit_for_review: true,
-        automatic_release: true,
-        submission_information: { export_compliance_uses_encryption: uses_encryption },
-        run_precheck_before_submit: false,
-        # No preview page to confirm in a browser.
-        force: true,
-      )
-    end
+    submit_ios(key, number, uses_encryption)
+  end
+
+  desc "Send a build TestFlight already has for review as version whsp.version, with each language's release_notes.txt, released when Apple approves it: build_number:<n> (default: the newest of that version)"
+  lane :appstore_submit do |options|
+    key = app_store_connect_key
+    app = Spaceship::ConnectAPI::App.find(IOS_APP)
+    check_no_version_in_review(app)
+    builds = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: VERSION_NAME, processing_states: "VALID", includes: nil, limit: 200)
+    number = options[:build_number] || builds.map { |build| build.version.to_i }.max
+    build = builds.find { |candidate| candidate.version.to_i == number.to_i }
+    UI.user_error!("No processed build #{number || ''} of version #{VERSION_NAME} on App Store Connect: run appstore_testflight first") unless build
+    UI.user_error!("Build #{number} has expired on TestFlight") if build.expired
+    submit_ios(key, number, export_compliance_answer(app))
   end
 
   desc "Upload the App Store listing's texts (mobile/store/metadata/ios): name, subtitle, description, keywords, promotional text"
