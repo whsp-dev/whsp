@@ -83,7 +83,7 @@
 	{#if list !== null}
 		<ul class="border-t border-hairline" data-testid="device-list">
 			{#each devices as device (device.id)}
-				<li class="border-b border-hairline last:border-b-0">
+				<li class="border-t border-hairline first:border-t-0">
 					<DeviceRow {device} current={device.id === currentId} {now}>
 						{#snippet action()}
 							{#if device.id !== currentId}
