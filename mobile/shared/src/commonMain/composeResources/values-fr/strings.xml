@@ -403,7 +403,7 @@
     <string name="topic_webhook_url_hide">Masquer l’URL du webhook de %1$s</string>
     <string name="topic_webhook_new_url">Nouvelle URL</string>
     <string name="topic_webhook_new_url_done">Nouvelle URL créée. L’ancienne ne fonctionne plus.</string>
-    <string name="topic_webhook_new_url_title">Créer une nouvelle URL pour « %1$s » ?</string>
+    <string name="topic_webhook_new_url_title">Créer une nouvelle URL pour « %1$s » ?</string>
     <string name="topic_webhook_new_url_text">L’ancienne URL cesse de fonctionner aussitôt. Tout ce qui y publie encore devra recevoir la nouvelle.</string>
     <string name="topic_webhook_new_url_confirm">Créer une nouvelle URL</string>
     <string name="topic_webhook_new_url_keep">Garder cette URL</string>
