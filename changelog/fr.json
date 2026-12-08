@@ -17,5 +17,6 @@
 	"site-linux-packages": "La section Commencer du site montre comment installer la CLI sur Debian et Ubuntu avec apt, sur Fedora avec dnf et sur Arch Linux depuis l’AUR.",
 	"form-errors-on-their-field": "Quand une saisie ne convient pas, comme une adresse e-mail manquante ou un mot de passe trop court, le message s’affiche désormais sous ce champ, et seul ce champ passe en rouge.",
 	"webhook-topics": "En ajoutant un sujet, vous pouvez désormais choisir Webhook : il reçoit une URL privée à laquelle Home Assistant, Uptime Kuma ou tout ce qui sait appeler une URL peut envoyer, et le serveur scelle chaque message à son arrivée, tandis que les sujets scellés restent chiffrés de bout en bout.",
-	"app-notification-beside-inbox": "Sur une tablette, toucher une notification ouvre son message à côté de la boîte de réception, sa ligne sélectionnée, et un message ou un sujet affiché seul a toujours sa flèche de retour."
+	"app-notification-beside-inbox": "Sur une tablette, toucher une notification ouvre son message à côté de la boîte de réception, sa ligne sélectionnée, et un message ou un sujet affiché seul a toujours sa flèche de retour.",
+	"web-reload-for-updates": "Un onglet resté ouvert propose désormais de recharger dès que whsp est mis à jour, et whsp.dev/update explique comment mettre à jour les applications et la CLI."
 }

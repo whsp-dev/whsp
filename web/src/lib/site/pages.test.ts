@@ -51,7 +51,10 @@ describe('sitemapXml', () => {
 			'/pt-BR/terms',
 			'/delete-account',
 			'/de/delete-account',
-			'/pt-BR/delete-account'
+			'/pt-BR/delete-account',
+			'/update',
+			'/de/update',
+			'/pt-BR/update'
 		]);
 		const locs = [...sitemapXml(ORIGIN, paths).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 		expect(locs).toEqual([
@@ -66,7 +69,10 @@ describe('sitemapXml', () => {
 			'https://example.com/pt-BR/terms',
 			'https://example.com/delete-account',
 			'https://example.com/de/delete-account',
-			'https://example.com/pt-BR/delete-account'
+			'https://example.com/pt-BR/delete-account',
+			'https://example.com/update',
+			'https://example.com/de/update',
+			'https://example.com/pt-BR/update'
 		]);
 	});
 

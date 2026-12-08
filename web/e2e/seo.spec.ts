@@ -14,7 +14,7 @@ const settings = JSON.parse(
 	readFileSync(join(import.meta.dirname, '..', 'project.inlang', 'settings.json'), 'utf8')
 ) as ProjectSettings;
 
-const SITE_ROUTES = ['/', '/privacy', '/terms', '/delete-account'] as const;
+const SITE_ROUTES = ['/', '/privacy', '/terms', '/delete-account', '/update'] as const;
 
 function localizePath(route: string, locale: string): string {
 	if (locale === settings.baseLocale) return route;

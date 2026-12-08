@@ -29,3 +29,21 @@ export const AUR_SOURCE = 'whsp-cli';
 export const PLAY_STORE = 'https://play.google.com/store/apps/details?id=dev.whsp.app';
 /** The iPhone and iPad app on the App Store. */
 export const APP_STORE = 'https://apps.apple.com/app/id6843646378';
+/** The macOS release archive, unpacked and installed: a first install, and an update the same way. */
+export const MAC_ARCHIVE_INSTALL = `curl -fsSLO ${RELEASE_FILES}/whsp-${VERSION}-macos-arm64.tar.gz
+tar -xzf whsp-${VERSION}-macos-arm64.tar.gz
+sudo install whsp-${VERSION}-macos-arm64/bin/whsp /usr/local/bin/`;
+/** The Linux release archive for this machine (x86-64 or arm64), unpacked and installed, likewise. */
+export const LINUX_ARCHIVE_INSTALL = `arch=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')
+curl -fsSLO ${RELEASE_FILES}/whsp-${VERSION}-linux-$arch.tar.gz
+tar -xzf whsp-${VERSION}-linux-$arch.tar.gz
+sudo install whsp-${VERSION}-linux-$arch/bin/whsp /usr/local/bin/`;
+
+// Updating, per way of installing: the same commands as the CLI's own line when the server wants a newer whsp
+// (design/force-update.md, CLI).
+export const BREW_UPGRADE = 'brew upgrade whsp';
+export const APT_UPGRADE = 'sudo apt update && sudo apt install --only-upgrade whsp-cli';
+export const DNF_UPGRADE = 'sudo dnf upgrade whsp-cli';
+export const AUR_UPGRADE = `yay -Syu ${AUR_BINARY}`;
+/** The newest release on GitHub, with the Android APK for a phone that didn't install from Google Play. */
+export const LATEST_RELEASE = `${RELEASES}/latest`;

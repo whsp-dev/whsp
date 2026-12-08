@@ -52,7 +52,7 @@ for (const locale of ['en-GB', 'de'] as const) {
 		});
 	}
 
-	for (const route of ['/', '/privacy', '/terms', '/delete-account'] as const) {
+	for (const route of ['/', '/privacy', '/terms', '/delete-account', '/update'] as const) {
 		const path = localizePath(route, locale);
 		test(`${path} has one main landmark and one h1`, async ({ page }) => {
 			await page.goto(path);
@@ -65,7 +65,8 @@ for (const locale of ['en-GB', 'de'] as const) {
 		for (const [name, route] of [
 			['privacy policy', '/privacy'],
 			['terms of service', '/terms'],
-			['delete account page', '/delete-account']
+			['delete account page', '/delete-account'],
+			['update page', '/update']
 		] as const) {
 			test(`the ${locale} ${name} has no axe violations in the ${theme} theme`, async ({ page }) => {
 				await page.goto(localizePath(route, locale));

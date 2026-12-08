@@ -5,7 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 const { baseLocale, locales } = JSON.parse(
 	readFileSync(new URL('./project.inlang/settings.json', import.meta.url), 'utf8')
 );
-const siteRoutes = ['/', '/privacy', '/terms', '/delete-account'];
+const siteRoutes = ['/', '/privacy', '/terms', '/delete-account', '/update'];
 const localizedEntries = locales.flatMap((locale) =>
 	locale === baseLocale ? siteRoutes : siteRoutes.map((route) => (route === '/' ? `/${locale}` : `/${locale}${route}`))
 );

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const settings = JSON.parse(readFileSync(new URL('./settings.json', import.meta.url), 'utf8'));
 const { baseLocale, locales } = settings;
 const extraLocales = locales.filter((/** @type {string} */ locale) => locale !== baseLocale);
-const siteSubpages = 'privacy|terms|delete-account';
+const siteSubpages = 'privacy|terms|delete-account|update';
 
 // The compiler's options, read by both the Vite plugin (dev, build, Vitest) and `npm run i18n` (the types svelte-check needs).
 export default {

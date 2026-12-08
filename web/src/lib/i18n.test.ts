@@ -592,7 +592,7 @@ describe('site url routing', () => {
 		const locales = ['en-GB', 'de', 'pt-BR', 'zh-Hans'];
 		const baseLocale = 'en-GB';
 		const extraLocales = locales.filter((locale) => locale !== baseLocale);
-		const siteSubpages = 'privacy|terms|delete-account';
+		const siteSubpages = 'privacy|terms|delete-account|update';
 
 		const runtime = await createParaglide({
 			blob: await newProject({ settings: { baseLocale, locales } }),

@@ -13,6 +13,8 @@
 		AUR_SOURCE,
 		BREW_INSTALL,
 		DNF_INSTALL,
+		LINUX_ARCHIVE_INSTALL,
+		MAC_ARCHIVE_INSTALL,
 		RELEASE_FILES,
 		VERSION
 	} from '$lib/site/project';
@@ -42,15 +44,6 @@
 
 	let platform = $state<Platform>('linux');
 	let detected = $state<Platform | null>(null);
-
-	const macInstall = `curl -fsSLO ${RELEASE_FILES}/whsp-${VERSION}-macos-arm64.tar.gz
-tar -xzf whsp-${VERSION}-macos-arm64.tar.gz
-sudo install whsp-${VERSION}-macos-arm64/bin/whsp /usr/local/bin/`;
-
-	const linuxInstall = `arch=$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')
-curl -fsSLO ${RELEASE_FILES}/whsp-${VERSION}-linux-$arch.tar.gz
-tar -xzf whsp-${VERSION}-linux-$arch.tar.gz
-sudo install whsp-${VERSION}-linux-$arch/bin/whsp /usr/local/bin/`;
 
 	const BREW_ON_LINUX = 'https://docs.brew.sh/Homebrew-on-Linux';
 
@@ -188,7 +181,7 @@ whsp pub "backup finished"`;
 					<p class="mt-4 mb-2 font-sans text-sm leading-relaxed text-fg-muted">
 						{m.site_start_mac_archive()}
 					</p>
-					<CodeBlock code={macInstall} label={m.site_start_mac_copy()} />
+					<CodeBlock code={MAC_ARCHIVE_INSTALL} label={m.site_start_mac_copy()} />
 				{/snippet}
 				{@render step(m.site_start_step_install(), mac)}
 				{@render cliSteps()}
@@ -247,7 +240,7 @@ whsp pub "backup finished"`;
 							<p class="mb-2 font-sans text-sm leading-relaxed text-fg-muted">
 								{m.site_start_linux_text()}
 							</p>
-							<CodeBlock code={linuxInstall} label={m.site_start_linux_copy()} />
+							<CodeBlock code={LINUX_ARCHIVE_INSTALL} label={m.site_start_linux_copy()} />
 							<p class="mt-2 font-sans text-sm leading-relaxed text-fg-muted">
 								<!-- eslint-disable svelte/no-navigation-without-resolve -- release files are outside URLs, which resolve() doesn't apply to. -->
 								<ParaglideMessage message={m.site_start_linux_downloads} inputs={{}}>
