@@ -24,10 +24,17 @@
     <string name="message_deleting">Siliniyor…</string>
     <string name="message_open_link">Bağlantıyı aç</string>
     <string name="message_opened_here">Bu cihazda açıldı. Sunucu yalnızca mühürlü kopyayı tutar.</string>
+    <string name="message_opened_webhook">Webhook ile geldi ve ulaştığında mühürlendi. Bu cihazda açıldı.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">%1$s tarihinde eklendi</string>
-    <string name="topic_added_muted">%1$s tarihinde eklendi · sessizde</string>
+    <string name="topic_row_sealed">mühürlü · %1$s tarihinde eklendi</string>
+    <string name="topic_row_webhook">webhook · %1$s tarihinde eklendi</string>
+    <string name="topic_row_sealed_muted">mühürlü · %1$s tarihinde eklendi · sessizde</string>
+    <string name="topic_row_webhook_muted">webhook · %1$s tarihinde eklendi · sessizde</string>
+    <string name="topic_added_sealed">%1$s tarihinde eklendi · mühürlü</string>
+    <string name="topic_added_webhook">%1$s tarihinde eklendi · webhook</string>
+    <string name="topic_added_sealed_muted">%1$s tarihinde eklendi · mühürlü · sessizde</string>
+    <string name="topic_added_webhook_muted">%1$s tarihinde eklendi · webhook · sessizde</string>
 
     <string name="email">E-posta</string>
     <string name="password">Parola</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">Konuların bugünlük %1$s iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_daily_limit_any">Konuların bu sunucunun bir günde kabul ettiği tüm iletileri gönderdi. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_topic_taken">Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.</string>
+    <string name="error_webhooks_disabled">Bu sunucu webhook konularını kabul etmiyor. Bunun yerine mühürlü bir konu oluştur.</string>
+    <string name="error_wrong_topic_kind">Bu konu iletileri bu yolla almıyor. İletileri nasıl alacağı, oluşturulduğunda belirlendi.</string>
+    <string name="error_bad_payload">Webhook bu iletiyi reddetti. Bir başlık ya da metin gerekiyor.</string>
     <string name="error_payload_too_large_send">Bu ileti gönderilemeyecek kadar büyük: yaklaşık 48 KB’ın altında tut.</string>
     <string name="error_payload_too_large_vault">Kasan kaydedilemeyecek kadar büyük.</string>
     <string name="error_rate_limited">Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene.</string>
@@ -355,6 +365,12 @@
     <string name="topics_list_label">Konuların</string>
     <string name="topic_open">%1$s konusunu aç</string>
     <string name="topic_new">yeni konu</string>
+    <string name="topic_kind_label">İletileri nasıl alır</string>
+    <string name="topic_kind_sealed">Mühürlü</string>
+    <string name="topic_kind_sealed_note">whsp pub ya da bir betikle gönder. Çıkmadan önce mühürlenir, böylece yalnızca cihazların okuyabilir.</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">Bir URL çağırabilen herhangi bir uygulamadan gönder. %1$s her iletiyi ulaştığı anda mühürler.</string>
+    <string name="topic_kind_fixed">Bunu sonradan değiştiremezsin. Diğer yola geçmek için yeni bir konu oluştur.</string>
     <string name="topic_rename_title">%1$s konusunu yeniden adlandır</string>
     <string name="topic_name_label">Ad</string>
     <string name="topic_name_placeholder">bir ad, örneğin nas-backups</string>
@@ -375,6 +391,12 @@
     <string name="topic_example_message">%1$s konusundan merhaba</string>
     <string name="topic_send_share">%1$s için whsp pub satırını paylaş</string>
     <string name="topic_send_test">Test iletisi gönder</string>
+    <string name="topic_webhook_url_label">Webhook URL’si</string>
+    <string name="topic_webhook_url_help">Bir uygulamanın webhook URL’si istediği yere yapıştır. Elinde olan herkes buraya gönderebilir.</string>
+    <string name="topic_webhook_url_copy">%1$s konusunun webhook URL’sini kopyala</string>
+    <string name="topic_webhook_new_url">Yeni URL</string>
+    <string name="topic_webhook_new_url_done">Yeni URL oluşturuldu. Eskisi artık çalışmıyor.</string>
+    <string name="topic_webhook_url_missing">Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.</string>
     <string name="topic_actions_label">yönet</string>
     <string name="topic_mute">Sessize al</string>
     <string name="topic_mute_help">Sessizde: hiçbir cihazda bildirim yok ve iletileri gelen kutusunda yalnızca onu seçtiğinde görünür.</string>
@@ -396,4 +418,7 @@
     <string name="send_status_sending">Burada mühürlenip gönderiliyor…</string>
     <string name="send_sent">Gönderildi</string>
     <string name="send_status_sent">Bu cihazda mühürlenip gönderildi. Gelen kutunda.</string>
+    <string name="send_intro_webhook">Herhangi bir uygulamanın yapacağı gibi webhook URL’sine gönderilir. Sunucu başlığı ve iletiyi ulaştıkları anda mühürler.</string>
+    <string name="send_status_sending_webhook">Webhook URL’sine gönderiliyor…</string>
+    <string name="send_status_sent_webhook">Webhook URL’sine gönderildi ve sunucu tarafından mühürlendi. Gelen kutunda.</string>
 </resources>

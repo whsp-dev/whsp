@@ -24,10 +24,17 @@
     <string name="message_deleting">Verwijderen…</string>
     <string name="message_open_link">Link openen</string>
     <string name="message_opened_here">Geopend op dit apparaat. De server bewaart alleen de verzegelde kopie.</string>
+    <string name="message_opened_webhook">Via webhook gekomen en bij aankomst verzegeld. Geopend op dit apparaat.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">toegevoegd op %1$s</string>
-    <string name="topic_added_muted">toegevoegd op %1$s · gedempt</string>
+    <string name="topic_row_sealed">verzegeld · toegevoegd op %1$s</string>
+    <string name="topic_row_webhook">webhook · toegevoegd op %1$s</string>
+    <string name="topic_row_sealed_muted">verzegeld · toegevoegd op %1$s · gedempt</string>
+    <string name="topic_row_webhook_muted">webhook · toegevoegd op %1$s · gedempt</string>
+    <string name="topic_added_sealed">toegevoegd op %1$s · verzegeld</string>
+    <string name="topic_added_webhook">toegevoegd op %1$s · webhook</string>
+    <string name="topic_added_sealed_muted">toegevoegd op %1$s · verzegeld · gedempt</string>
+    <string name="topic_added_webhook_muted">toegevoegd op %1$s · webhook · gedempt</string>
 
     <string name="email">E-mailadres</string>
     <string name="password">Wachtwoord</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">Je topics hebben vandaag hun %1$s berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_daily_limit_any">Je topics hebben alle berichten verstuurd die deze server op één dag accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>
+    <string name="error_webhooks_disabled">Deze server neemt geen webhook-topics aan. Maak in plaats daarvan een verzegeld topic.</string>
+    <string name="error_wrong_topic_kind">Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.</string>
+    <string name="error_bad_payload">De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.</string>
     <string name="error_payload_too_large_send">Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.</string>
     <string name="error_payload_too_large_vault">Je kluis is te groot om op te slaan.</string>
     <string name="error_rate_limited">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
@@ -355,6 +365,12 @@
     <string name="topics_list_label">Je topics</string>
     <string name="topic_open">%1$s openen</string>
     <string name="topic_new">nieuw topic</string>
+    <string name="topic_kind_label">Hoe het berichten ontvangt</string>
+    <string name="topic_kind_sealed">Verzegeld</string>
+    <string name="topic_kind_sealed_note">Verstuur met whsp pub of een script. Verzegeld voordat het vertrekt, dus alleen je apparaten kunnen het lezen.</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">Post vanuit elke app die een URL kan aanroepen. %1$s verzegelt elk bericht zodra het aankomt.</string>
+    <string name="topic_kind_fixed">Je kunt dit later niet wijzigen. Om over te stappen maak je een nieuw topic met de andere manier.</string>
     <string name="topic_rename_title">%1$s hernoemen</string>
     <string name="topic_name_label">Naam</string>
     <string name="topic_name_placeholder">een naam, zoals nas-backups</string>
@@ -375,6 +391,12 @@
     <string name="topic_example_message">Hallo vanaf %1$s</string>
     <string name="topic_send_share">whsp pub-regel voor %1$s delen</string>
     <string name="topic_send_test">Testbericht verzenden</string>
+    <string name="topic_webhook_url_label">Webhook-URL</string>
+    <string name="topic_webhook_url_help">Plak hem waar een app om een webhook-URL vraagt. Iedereen die hem heeft, kan hierheen posten.</string>
+    <string name="topic_webhook_url_copy">Webhook-URL van %1$s kopiëren</string>
+    <string name="topic_webhook_new_url">Nieuwe URL</string>
+    <string name="topic_webhook_new_url_done">Nieuwe URL gemaakt. De oude werkt niet meer.</string>
+    <string name="topic_webhook_url_missing">Dit apparaat heeft geen URL voor dit topic. Maak een nieuwe om hierheen te posten.</string>
     <string name="topic_actions_label">beheren</string>
     <string name="topic_mute">Dempen</string>
     <string name="topic_mute_help">Gedempt: geen meldingen op je apparaten, en de berichten verschijnen alleen in het postvak als je het kiest.</string>
@@ -396,4 +418,7 @@
     <string name="send_status_sending">Hier verzegelen, daarna verzenden…</string>
     <string name="send_sent">Verzonden</string>
     <string name="send_status_sent">Op dit apparaat verzegeld en verzonden. Het staat in je postvak.</string>
+    <string name="send_intro_webhook">Gepost naar de webhook-URL, zoals elke app dat doet. De server verzegelt de titel en het bericht zodra ze aankomen.</string>
+    <string name="send_status_sending_webhook">Posten naar de webhook-URL…</string>
+    <string name="send_status_sent_webhook">Naar de webhook-URL gepost en door de server verzegeld. Het staat in je postvak.</string>
 </resources>

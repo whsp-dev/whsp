@@ -137,4 +137,46 @@ class AccountTopicsTest {
         assertEquals("Hello from backups", opened.body)
         assertEquals(4, opened.priority)
     }
+
+    @Test
+    fun `a webhook topic is registered with its key and saved with its token`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        assertTrue(topics.allowsWebhooks())
+        val topic = topics.add("front-door", webhook = true)
+        assertTrue(topic.isWebhook)
+        assertEquals(server.hooks.getValue(topic.topicId), topic.webhookToken)
+        assertEquals(listOf(topic), session.saved())
+        assertEquals("http://whsp.test/v1/hook/" + topic.webhookToken, topics.webhookUrl(checkNotNull(topic.webhookToken)))
+    }
+
+    @Test
+    fun `a server that makes no webhook topics refuses one and nothing is saved`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        assertFalse(topics.allowsWebhooks())
+        assertEquals(ErrorCode.WEBHOOKS_DISABLED, assertFailsWith<ServerRefusal> { topics.add("front-door", webhook = true) }.code)
+        assertEquals(emptyList(), session.saved())
+    }
+
+    @Test
+    fun `a new url is kept in the vault for every device and the old one stops`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        topics.newWebhookUrl(topic.topicId)
+        val token = server.hooks.getValue(topic.topicId)
+        assertTrue(token != topic.webhookToken)
+        assertEquals(token, session.saved().single().webhookToken)
+        assertEquals(token, session.topics().single().webhookToken)
+    }
+
+    @Test
+    fun `a test to a webhook topic is posted to its url as json`() = runTest {
+        server.allowWebhooks = true
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        topics.send(topic.topicId, title = null, body = "Opened", priority = 4)
+        assertEquals(emptyList(), server.published)
+        assertEquals(topic.topicId to """{"body":"Opened","priority":4}""", server.hooked.single())
+    }
 }

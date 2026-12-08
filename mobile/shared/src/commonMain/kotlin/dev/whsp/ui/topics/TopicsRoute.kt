@@ -40,5 +40,6 @@ fun TopicsRoute(
         onDismissAdd = viewModel::onDismissAdd,
         modifier = modifier,
         selected = selected,
+        onWay = viewModel::onWay,
     )
 }

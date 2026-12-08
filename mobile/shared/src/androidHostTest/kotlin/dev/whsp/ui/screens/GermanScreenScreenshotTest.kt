@@ -47,6 +47,8 @@ private val germanScreens: Map<String, @Composable () -> Unit> = mapOf(
     "message-gone" to { Message(messageGone) },
     "topics" to { Topics(topicsList) },
     "topic" to { Topic(topicOpen) },
+    "topic-webhook" to { Topic(topicWebhook) },
+    "topics-add-sheet-ways" to { AddSheet(ways = true, webhook = true) },
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
     "delete-account" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL)) },

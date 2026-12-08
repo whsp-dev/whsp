@@ -29,8 +29,10 @@ import dev.whsp.ui.components.modifier.dashedFrame
 import dev.whsp.ui.components.modifier.frame
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
-import dev.whsp.ui.resources.topic_added
-import dev.whsp.ui.resources.topic_added_muted
+import dev.whsp.ui.resources.topic_row_sealed
+import dev.whsp.ui.resources.topic_row_sealed_muted
+import dev.whsp.ui.resources.topic_row_webhook
+import dev.whsp.ui.resources.topic_row_webhook_muted
 import dev.whsp.ui.theme.WhspGeometry
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
@@ -41,8 +43,9 @@ private val BadgeIcon = 16.dp
 private const val BADGE_BORDER = 0.4f
 
 /**
- * A topic in a list (the header of the web's `TopicCard.svelte`): its badge (a terminal in phosphor, or a crossed-out bell when
- * [muted]), its [name] and when it was [added], and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
+ * A topic in a list (the header of the web's `TopicCard.svelte`): its badge (how it receives messages in phosphor, a lock, or
+ * Lucide's webhook when [webhook]; a crossed-out bell when [muted]), its [name], then that way's word ("sealed" or "webhook")
+ * and when it was [added], and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
  * muted topic's frame is dashed. The top rule turns phosphor while the row is pressed or focused, as the web's on hover.
  * [selected] marks the row whose topic is open beside the list: the elevated surface in a strong frame, as a message row's.
  */
@@ -51,6 +54,7 @@ fun TopicRow(
     name: String,
     added: String,
     muted: Boolean,
+    webhook: Boolean,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     selected: Boolean = false,
@@ -86,7 +90,7 @@ fun TopicRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.three),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopicBadge(muted)
+        TopicBadge(muted, webhook)
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -96,7 +100,15 @@ fun TopicRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                stringResource(if (muted) Res.string.topic_added_muted else Res.string.topic_added, added),
+                stringResource(
+                    when {
+                        webhook && muted -> Res.string.topic_row_webhook_muted
+                        webhook -> Res.string.topic_row_webhook
+                        muted -> Res.string.topic_row_sealed_muted
+                        else -> Res.string.topic_row_sealed
+                    },
+                    added,
+                ),
                 style = WhspTheme.type.caption,
                 color = colors.fgMuted,
             )
@@ -105,9 +117,9 @@ fun TopicRow(
     }
 }
 
-/** A terminal in phosphor, or a crossed-out bell in grey for a muted topic. */
+/** A lock, or the webhook for a [webhook] topic, in phosphor; a crossed-out bell in grey for a muted topic. */
 @Composable
-private fun TopicBadge(muted: Boolean) {
+private fun TopicBadge(muted: Boolean, webhook: Boolean) {
     val colors = WhspTheme.colors
     Box(
         Modifier
@@ -117,7 +129,11 @@ private fun TopicBadge(muted: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            if (muted) Lucide.BellOff else Lucide.Terminal,
+            when {
+                muted -> Lucide.BellOff
+                webhook -> Lucide.Webhook
+                else -> Lucide.Lock
+            },
             contentDescription = null,
             tint = if (muted) colors.fgMuted else colors.accent,
             modifier = Modifier.size(BadgeIcon),

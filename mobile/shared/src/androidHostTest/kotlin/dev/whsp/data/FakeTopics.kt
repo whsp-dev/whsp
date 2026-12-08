@@ -1,6 +1,7 @@
 package dev.whsp.data
 
 import dev.whsp.client.TopicNames
+import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import kotlinx.coroutines.CompletableDeferred
@@ -10,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * A [Topics] the ViewModel tests drive: the vault set by hand, each change made to it as the real one would, and [fails] thrown
  * instead when set. [hold] keeps the next change waiting until it's completed, to see the screen while it's busy.
  */
-class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Topics {
+class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1, var webhooks: Boolean = false) : Topics {
     override val vault = MutableStateFlow<TopicVault?>(TopicVault(version = version, updatedAtMs = 1, topics = topics))
 
     var fails: Exception? = null
@@ -24,12 +25,25 @@ class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Top
         refreshes++
     }
 
-    override suspend fun add(name: String): VaultTopic {
+    override suspend fun add(name: String, webhook: Boolean): VaultTopic {
         act()
         TopicNames.problem(held, name)?.let { throw TopicNameRefused(it) }
-        val topic = topic("t${++made}", name.trim())
+        val id = "t${++made}"
+        val topic = if (webhook) hook(id, name.trim()) else topic(id, name.trim())
         set(held + topic)
         return topic
+    }
+
+    override suspend fun allowsWebhooks(): Boolean = webhooks
+
+    override fun webhookUrl(webhookToken: String): String = HOOKS + webhookToken
+
+    private var tokens = 0
+
+    override suspend fun newWebhookUrl(topicId: String) {
+        act()
+        val token = "whsp_hook_new${++tokens}"
+        set(held.map { if (it.topicId == topicId) it.copy(webhookToken = token) else it })
     }
 
     override suspend fun rename(topicId: String, name: String) {
@@ -66,7 +80,12 @@ class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Top
     }
 
     companion object {
+        const val HOOKS = "https://whsp.test/v1/hook/"
+
         fun topic(id: String, name: String, muted: Boolean = false) =
             VaultTopic(id, name, publicKey = "BPub$id", privateKey = "sec$id", createdAtMs = 1_796_472_000_000L, muted = muted)
+
+        /** A webhook topic, with [token] as its URL's (none when this vault lost it). */
+        fun hook(id: String, name: String, token: String? = "whsp_hook_$id") = topic(id, name).copy(kind = TopicKind.WEBHOOK, webhookToken = token)
     }
 }

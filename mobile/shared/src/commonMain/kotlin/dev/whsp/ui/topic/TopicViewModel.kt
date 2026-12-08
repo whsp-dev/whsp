@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 
 /**
  * One topic, by [topicId] (docs/MOBILE.md, A5): its publish key and the `whsp pub` line, which need no network, and mute, rename
- * and delete, which save the vault, and a test sent from here. Which sheet or confirm is up (and the priority picked) is kept in
+ * and delete, which save the vault, and a test sent from here. A webhook topic has its URL instead, and New URL, which replaces it. Which sheet or confirm is up (and the priority picked) is kept in
  * [savedState], so it survives the process being stopped.
  */
 class TopicViewModel(
@@ -45,6 +45,7 @@ class TopicViewModel(
         val sent: Boolean = false,
         val justSent: Boolean = false,
         val sendError: UiMessage? = null,
+        val newUrl: Boolean = false,
     )
 
     private data class Sheets(val renaming: Boolean, val confirming: Boolean, val sending: Boolean, val priority: Int)
@@ -59,6 +60,9 @@ class TopicViewModel(
         ),
     )
     private var settle: Job? = null
+
+    // How much of a webhook URL stays shown while it's concealed: up to and including the token's fixed start.
+    private val webhookUrlShown = topics.webhookUrl(WEBHOOK_TOKEN_PREFIX).length
 
     val uiState: StateFlow<TopicUiState> =
         combine(topics.vault, local, sheets) { vault, local, sheets ->
@@ -82,6 +86,10 @@ class TopicViewModel(
                 sent = local.sent,
                 justSent = local.justSent,
                 sendError = local.sendError,
+                webhook = topic?.isWebhook ?: false,
+                webhookUrl = topic?.webhookToken?.let(topics::webhookUrl),
+                webhookUrlShown = webhookUrlShown,
+                newUrl = local.newUrl,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicUiState())
 
@@ -147,6 +155,16 @@ class TopicViewModel(
             val error = attempt { atLeast(minBusyMs) { topics.delete(topicId) } }
             setConfirming(false)
             local.update { it.copy(working = null, error = error, deleted = error == null) }
+        }
+    }
+
+    /** Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said under the heading. */
+    fun onNewUrl() {
+        if (local.value.working != null) return
+        local.update { it.copy(working = TopicWork.NewUrl, error = null, newUrl = false) }
+        viewModelScope.launch {
+            val error = attempt { atLeast(minBusyMs) { topics.newWebhookUrl(topicId) } }
+            local.update { it.copy(working = null, error = error, newUrl = error == null) }
         }
     }
 
@@ -224,5 +242,8 @@ class TopicViewModel(
 
         // How long Send reads Sent after a test went, as on the web.
         const val SENT_MS = 2000L
+
+        // A webhook token's fixed start (docs/PROTOCOL.md §1), which a concealed URL still shows.
+        const val WEBHOOK_TOKEN_PREFIX = "whsp_hook_"
     }
 }

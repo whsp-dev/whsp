@@ -89,6 +89,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "message" to { Message(messageOpen) },
     "message-gone" to { Message(messageGone) },
     "message-untitled" to { Message(messageUntitled) },
+    "message-webhook" to { Message(messageWebhook) },
     "message-deleting" to { Message(messageDeleting) },
     "message-refused" to { Message(messageRefused) },
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
@@ -119,6 +120,8 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topics-add-sheet" to { AddSheet() },
     "topics-add-sheet-busy" to { AddSheet(busy = true) },
     "topics-add-sheet-error" to { AddSheet(error = nameTaken) },
+    "topics-add-sheet-ways" to { AddSheet(ways = true) },
+    "topics-add-sheet-webhook" to { AddSheet(ways = true, webhook = true) },
     "topic" to { Topic(topicOpen) },
     "topic-muted" to { Topic(topicMuted) },
     "topic-newer-vault" to { Topic(topicNewer) },
@@ -127,6 +130,10 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topic-send-sheet" to { SendSheet() },
     "topic-send-sheet-busy" to { SendSheet(busy = true) },
     "topic-send-sheet-sent" to { SendSheet(sent = true) },
+    "topic-webhook" to { Topic(topicWebhook) },
+    "topic-webhook-new-url" to { Topic(topicWebhookRenewed) },
+    "topic-webhook-no-url" to { Topic(topicWebhookNoUrl) },
+    "topic-webhook-send-sheet-sent" to { SendSheet(sent = true, webhook = true) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, passwordError = UiMessage(Res.string.error_invalid_password))) },
 )
 

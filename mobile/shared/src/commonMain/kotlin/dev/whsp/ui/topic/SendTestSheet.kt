@@ -27,11 +27,14 @@ import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.send_body_label
 import dev.whsp.ui.resources.send_intro
+import dev.whsp.ui.resources.send_intro_webhook
 import dev.whsp.ui.resources.send_priority_label
 import dev.whsp.ui.resources.send_sending
 import dev.whsp.ui.resources.send_sent
 import dev.whsp.ui.resources.send_status_sending
+import dev.whsp.ui.resources.send_status_sending_webhook
 import dev.whsp.ui.resources.send_status_sent
+import dev.whsp.ui.resources.send_status_sent_webhook
 import dev.whsp.ui.resources.send_submit
 import dev.whsp.ui.resources.send_title
 import dev.whsp.ui.resources.send_title_label
@@ -43,7 +46,7 @@ import org.jetbrains.compose.resources.stringResource
  * would, kept for the server's default lifetime. As the web's `SendForm`: the button says what's happening (Sending…, then Sent
  * for a moment, [justSent]) and the status line beside it says it in full (sealing, then sent and where to find it), the fields
  * read-only meanwhile. Once it went, the fields are cleared ([TopicRoute]), and the button stays at full strength while it says
- * Sent.
+ * Sent. To a [webhook] topic it's posted to the topic's URL instead, as any app would, and the server seals it; the words say so.
  */
 @Composable
 fun SendTestSheet(
@@ -59,9 +62,10 @@ fun SendTestSheet(
     onPriority: (Int) -> Unit,
     onSubmit: () -> Unit,
     onDismiss: () -> Unit,
+    webhook: Boolean = false,
 ) {
     BottomSheet(visible = visible, onDismiss = onDismiss, label = stringResource(Res.string.send_title, name)) {
-        SendTestForm(title, body, priority, busy, sent, justSent, error, onPriority, onSubmit)
+        SendTestForm(title, body, priority, busy, sent, justSent, error, onPriority, onSubmit, webhook)
     }
 }
 
@@ -77,10 +81,15 @@ internal fun SendTestForm(
     error: String?,
     onPriority: (Int) -> Unit,
     onSubmit: () -> Unit,
+    webhook: Boolean = false,
 ) {
     val spacing = WhspTheme.spacing
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.four)) {
-        Text(stringResource(Res.string.send_intro), style = WhspTheme.type.prose, color = WhspTheme.colors.fgMuted)
+        Text(
+            stringResource(if (webhook) Res.string.send_intro_webhook else Res.string.send_intro),
+            style = WhspTheme.type.prose,
+            color = WhspTheme.colors.fgMuted,
+        )
         FormAlert(error)
         TextField(
             title,
@@ -111,8 +120,8 @@ internal fun SendTestForm(
             // As the web's `role="status"` line: words only, the spinner being the button's.
             val status =
                 when {
-                    busy -> stringResource(Res.string.send_status_sending)
-                    sent -> stringResource(Res.string.send_status_sent)
+                    busy -> stringResource(if (webhook) Res.string.send_status_sending_webhook else Res.string.send_status_sending)
+                    sent -> stringResource(if (webhook) Res.string.send_status_sent_webhook else Res.string.send_status_sent)
                     else -> ""
                 }
             Text(

@@ -89,6 +89,16 @@ internal val inboxSearch =
     )
 internal val messageOpen = MessageUiState(message = deploy.copy(read = true), topicName = "ci")
 internal val messageGone = MessageUiState(gone = true)
+internal val messageWebhook = MessageUiState(
+    message = opened(
+        6,
+        "t5",
+        NOW - HOUR,
+        NotificationPayload("Front door opened", "Opened at 21:04, nobody home.", priority = 4, via = NotificationPayload.VIA_WEBHOOK),
+        read = true,
+    ),
+    topicName = "front-door",
+)
 internal val messageUntitled = MessageUiState(message = disk, topicName = "nas")
 internal val messageDeleting = messageOpen.copy(deleting = true)
 internal val messageRefused = messageOpen.copy(error = UiMessage(Res.string.error_unreachable))

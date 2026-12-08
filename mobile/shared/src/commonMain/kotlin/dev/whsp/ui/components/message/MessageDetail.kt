@@ -26,6 +26,7 @@ import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.message_label
 import dev.whsp.ui.resources.message_opened_here
+import dev.whsp.ui.resources.message_opened_webhook
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -40,8 +41,9 @@ private const val SHORT_BODY = 80
  * One message as a page of its own, under the screen's back bar: a meta line (the topic, the priority unless it's the default, the
  * [time]), then the title as the page's heading, its cursor in the priority's colour. A message without a title is headed by its
  * body when that's short and on one line, otherwise by its topic. Then the body as prose the reader can select and copy, the tags,
- * the link and the actions ([MessageLinks]), and, behind a dashed divider, where it was opened. The web shows messages only in its
- * list (`MessageCard.svelte`); this is the app's page for one.
+ * the link and the actions ([MessageLinks]), and, behind a dashed divider, where it was opened, and for one that came [byWebhook],
+ * that the server sealed it as it arrived. The web shows messages only in its list (`MessageCard.svelte`); this is the app's page
+ * for one.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -55,6 +57,7 @@ fun MessageDetail(
     tags: List<String> = emptyList(),
     clickUrl: String? = null,
     actions: List<MessageAction> = emptyList(),
+    byWebhook: Boolean = false,
 ) {
     val colors = WhspTheme.colors
     val type = WhspTheme.type
@@ -71,7 +74,8 @@ fun MessageDetail(
             PageHeading(heading, cursorColor = priorityColor(priority, colors))
         }
 
-        if (heading != body) {
+        // A webhook message may have a title and no body.
+        if (heading != body && body.isNotBlank()) {
             SelectionContainer {
                 Text(body, style = type.prose, color = colors.fgPrimary)
             }
@@ -87,6 +91,6 @@ fun MessageDetail(
             MessageLinks(clickUrl, actions)
         }
 
-        Footnote(stringResource(Res.string.message_opened_here), Lucide.Lock)
+        Footnote(stringResource(if (byWebhook) Res.string.message_opened_webhook else Res.string.message_opened_here), Lucide.Lock)
     }
 }

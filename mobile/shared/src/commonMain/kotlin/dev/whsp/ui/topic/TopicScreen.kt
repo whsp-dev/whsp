@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.common.formatDate
@@ -32,8 +35,10 @@ import dev.whsp.ui.inbox.shellWord
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.back
 import dev.whsp.ui.resources.topic_actions_label
-import dev.whsp.ui.resources.topic_added
-import dev.whsp.ui.resources.topic_added_muted
+import dev.whsp.ui.resources.topic_added_sealed
+import dev.whsp.ui.resources.topic_added_sealed_muted
+import dev.whsp.ui.resources.topic_added_webhook
+import dev.whsp.ui.resources.topic_added_webhook_muted
 import dev.whsp.ui.resources.topic_delete
 import dev.whsp.ui.resources.topic_delete_keep
 import dev.whsp.ui.resources.topic_delete_text
@@ -54,13 +59,21 @@ import dev.whsp.ui.resources.topic_send_label
 import dev.whsp.ui.resources.topic_send_note
 import dev.whsp.ui.resources.topic_send_share
 import dev.whsp.ui.resources.topic_send_test
+import dev.whsp.ui.resources.topic_webhook_new_url
+import dev.whsp.ui.resources.topic_webhook_new_url_done
+import dev.whsp.ui.resources.topic_webhook_url_copy
+import dev.whsp.ui.resources.topic_webhook_url_help
+import dev.whsp.ui.resources.topic_webhook_url_label
+import dev.whsp.ui.resources.topic_webhook_url_missing
 import dev.whsp.ui.resources.topics_read_only
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.topics.TopicNameSheet
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One topic (docs/MOBILE.md, A5): its publish key and the ready `whsp pub` line, each to copy or share (they work offline), then
+ * One topic (docs/MOBILE.md, A5): its publish key and the ready `whsp pub` line, each to copy or share (they work offline), or for a
+ * webhook topic its URL, concealed, to copy, with Send a test and New URL ([WebhookCard]); then
  * Mute as a switch with its result, Rename and Delete as rows, which a vault a newer whsp saved leaves out. Delete asks first.
  * A topic deleted on another device says so. [besideList], it fills its pane beside Topics, with no back arrow.
  */
@@ -79,6 +92,7 @@ fun TopicScreen(
     send: SendActions,
     modifier: Modifier = Modifier,
     besideList: Boolean = false,
+    onNewUrl: () -> Unit = {},
 ) {
     ScreenColumn(modifier, maxWidth = if (besideList) Dp.Unspecified else ColumnMax) {
         BackBar(onBack = onBack.takeUnless { besideList })
@@ -89,27 +103,13 @@ fun TopicScreen(
             return@ScreenColumn
         }
         val added = formatDate(uiState.addedAtMs)
-        PageHeading(
-            uiState.name,
-            meta = stringResource(if (uiState.muted) Res.string.topic_added_muted else Res.string.topic_added, added),
-        )
+        PageHeading(uiState.name, meta = stringResource(addedLine(uiState.webhook, uiState.muted), added))
         FormAlert(uiState.error?.text())
         if (!uiState.editable) FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning, icon = Lucide.Info)
-        Card(stringResource(Res.string.topic_publish_key_label), meta = stringResource(Res.string.topic_publish_key_note)) {
-            KeyField(
-                uiState.publicKey,
-                label = stringResource(Res.string.topic_publish_key_share, uiState.name),
-                share = true,
-            )
-        }
-        Card(stringResource(Res.string.topic_send_label), meta = stringResource(Res.string.topic_send_note)) {
-            CodeBlock(
-                pubLine(uiState.publicKey, stringResource(Res.string.topic_example_message, uiState.name)),
-                label = stringResource(Res.string.topic_send_share, uiState.name),
-                share = true,
-            )
-            OrDivider(Modifier.padding(vertical = WhspTheme.spacing.four))
-            Button(stringResource(Res.string.topic_send_test), onClick = send.onOpen, modifier = Modifier.fillMaxWidth(), icon = Lucide.Send)
+        if (uiState.webhook) {
+            WebhookCard(uiState, onSend = send.onOpen, onNewUrl = onNewUrl)
+        } else {
+            SealedCards(uiState, onSend = send.onOpen)
         }
         if (uiState.editable) {
             ManageCard(uiState, onMute, onRename, onDelete)
@@ -118,6 +118,85 @@ fun TopicScreen(
     RenameSheet(uiState, name, onSubmitRename, onDismissRename)
     DeleteConfirm(uiState, onConfirmDelete, onKeep)
     SendSheet(uiState, send)
+}
+
+/** A sealed topic's publish key, then the `whsp pub` line that sends to it, or Send a test from here. */
+// Two cards in the screen's column, which spaces them as it spaces the rest; a wrapper here would change that spacing.
+@Suppress("MultipleEmitters")
+@Composable
+private fun SealedCards(uiState: TopicUiState, onSend: () -> Unit) {
+    Card(stringResource(Res.string.topic_publish_key_label), meta = stringResource(Res.string.topic_publish_key_note)) {
+        KeyField(
+            uiState.publicKey,
+            label = stringResource(Res.string.topic_publish_key_share, uiState.name),
+            share = true,
+        )
+    }
+    Card(stringResource(Res.string.topic_send_label), meta = stringResource(Res.string.topic_send_note)) {
+        CodeBlock(
+            pubLine(uiState.publicKey, stringResource(Res.string.topic_example_message, uiState.name)),
+            label = stringResource(Res.string.topic_send_share, uiState.name),
+            share = true,
+        )
+        OrDivider(Modifier.padding(vertical = WhspTheme.spacing.four))
+        Button(stringResource(Res.string.topic_send_test), onClick = onSend, modifier = Modifier.fillMaxWidth(), icon = Lucide.Send)
+    }
+}
+
+/**
+ * A webhook topic's URL (design/webhooks.md), concealed after the token's start, to copy, and where it goes; then Send a test,
+ * which posts to it as any app would, and New URL, which makes another (the old one stops at once). A vault with no token for
+ * it says so, and New URL makes one.
+ */
+@Composable
+private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () -> Unit) {
+    val url = uiState.webhookUrl
+    Card(stringResource(Res.string.topic_webhook_url_label)) {
+        Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
+            if (url != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.oneHalf)) {
+                    KeyField(
+                        url,
+                        label = stringResource(Res.string.topic_webhook_url_copy, uiState.name),
+                        concealFrom = uiState.webhookUrlShown,
+                    )
+                    FieldHint(stringResource(Res.string.topic_webhook_url_help))
+                }
+            } else {
+                FieldHint(stringResource(Res.string.topic_webhook_url_missing))
+            }
+            // Stacked and as wide as the card, as the sealed topic's Send a test: the longer languages never wrap them unevenly.
+            Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+                if (url != null) {
+                    Button(
+                        stringResource(Res.string.topic_send_test),
+                        onClick = onSend,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = Lucide.Send,
+                        enabled = uiState.working == null || uiState.working == TopicWork.Send,
+                    )
+                }
+                Button(
+                    stringResource(Res.string.topic_webhook_new_url),
+                    onClick = onNewUrl,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = ButtonVariant.Secondary,
+                    icon = Lucide.RotateCcw,
+                    busy = uiState.working == TopicWork.NewUrl,
+                    enabled = uiState.editable && (uiState.working == null || uiState.working == TopicWork.NewUrl),
+                )
+            }
+            if (uiState.newUrl) FieldHint(stringResource(Res.string.topic_webhook_new_url_done), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+    }
+}
+
+/** The line under the topic's name: when it was added, how it receives messages, and whether it's muted. */
+private fun addedLine(webhook: Boolean, muted: Boolean): StringResource = when {
+    webhook && muted -> Res.string.topic_added_webhook_muted
+    webhook -> Res.string.topic_added_webhook
+    muted -> Res.string.topic_added_sealed_muted
+    else -> Res.string.topic_added_sealed
 }
 
 /** The Send a test sheet's text, and what its controls do: opened from the topic, a priority picked, sent, or closed. */
@@ -178,6 +257,7 @@ private fun SendSheet(uiState: TopicUiState, send: SendActions) {
         body = send.body,
         priority = uiState.priority,
         busy = uiState.working == TopicWork.Send,
+        webhook = uiState.webhook,
         sent = uiState.sent,
         justSent = uiState.justSent,
         error = uiState.sendError?.text(),

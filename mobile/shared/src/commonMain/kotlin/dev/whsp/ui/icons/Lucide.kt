@@ -231,6 +231,14 @@ object Lucide {
         )
     }
 
+    val RotateCcw: ImageVector by lazy {
+        icon(
+            "rotate-ccw",
+            "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
+            "M3 3v5h5",
+        )
+    }
+
     val Search: ImageVector by lazy {
         icon(
             "search",
@@ -313,6 +321,15 @@ object Lucide {
             "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
             "M12 9v4",
             "M12 17h.01",
+        )
+    }
+
+    val Webhook: ImageVector by lazy {
+        icon(
+            "webhook",
+            "M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2",
+            "m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06",
+            "m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8",
         )
     }
 

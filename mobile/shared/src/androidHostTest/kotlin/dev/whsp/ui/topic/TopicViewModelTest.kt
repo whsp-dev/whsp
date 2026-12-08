@@ -21,6 +21,7 @@ class TopicViewModelTest {
     val main = MainDispatcherRule()
 
     private val topics = FakeTopics(listOf(FakeTopics.topic("t1", "backups"), FakeTopics.topic("t2", "ci")))
+    private val hooks = FakeTopics(listOf(FakeTopics.hook("t3", "front-door")))
 
     private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) = TopicViewModel("t1", topics, saved, minBusyMs = 0)
 
@@ -183,5 +184,46 @@ class TopicViewModelTest {
         model.onSend()
         model.onSubmitSend("", "Hello")
         assertEquals(1, topics.sent.size)
+    }
+
+    @Test
+    fun `a webhook topic shows its url concealed after the token's start`() {
+        val sealed = viewModel().uiState.value
+        assertFalse(sealed.webhook)
+        assertNull(sealed.webhookUrl)
+        val state = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0).uiState.value
+        assertTrue(state.webhook)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", state.webhookUrl)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_", checkNotNull(state.webhookUrl).take(state.webhookUrlShown))
+    }
+
+    @Test
+    fun `new url replaces the url and says the old one stopped`() {
+        val hold = CompletableDeferred<Unit>().also { hooks.hold = it }
+        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        model.onNewUrl()
+        assertEquals(TopicWork.NewUrl, model.uiState.value.working)
+        hold.complete(Unit)
+        assertNull(model.uiState.value.working)
+        assertTrue(model.uiState.value.newUrl)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_new1", model.uiState.value.webhookUrl)
+    }
+
+    @Test
+    fun `a new url that fails keeps the old one and says why`() {
+        hooks.fails = Unreachable("whsp.test", "connection refused")
+        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        model.onNewUrl()
+        assertFalse(model.uiState.value.newUrl)
+        assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", model.uiState.value.webhookUrl)
+        assertEquals(UiMessage(Res.string.error_unreachable), model.uiState.value.error)
+    }
+
+    @Test
+    fun `a webhook topic whose vault lost its token has no url`() {
+        val lost = FakeTopics(listOf(FakeTopics.hook("t9", "door", token = null)))
+        val state = TopicViewModel("t9", lost, SavedStateHandle(), minBusyMs = 0).uiState.value
+        assertTrue(state.webhook)
+        assertNull(state.webhookUrl)
     }
 }
