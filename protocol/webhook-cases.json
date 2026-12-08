@@ -187,6 +187,18 @@
             "field": "actions"
         },
         {
+            "name": "a ttl too large for a whole number type is read as the largest, for the server to shorten",
+            "body": "{\"body\": \"Hi\", \"ttl_seconds\": 99999999999999999999999}",
+            "payload": { "body": "Hi" },
+            "ttl_seconds": 2147483647
+        },
+        {
+            "name": "a ttl with a fraction",
+            "body": "{\"body\": \"Hi\", \"ttl_seconds\": 3600.5}",
+            "error": "bad_payload",
+            "field": "ttl_seconds"
+        },
+        {
             "name": "a ttl as a string",
             "body": "{\"body\": \"Hi\", \"ttl_seconds\": \"1d\"}",
             "error": "bad_payload",

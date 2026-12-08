@@ -293,7 +293,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `sealed_name` isn't Base64URL of 29 to 328 bytes; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |
 | 400 | `bad_webhook_token` | A `webhook_token` that isn't `whsp_hook_` and 32 bytes in Base64URL (§1) |
 | 400 | `bad_payload` | A webhook body that doesn't fit ([Webhooks](#webhooks)): a field of the wrong type or out of range, JSON with neither `title` nor `body`, a blank body, or bytes that aren't UTF-8. The message names the field |
-| 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps is shortened, not refused |
+| 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps, however large, is shortened, not refused |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
 | 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |

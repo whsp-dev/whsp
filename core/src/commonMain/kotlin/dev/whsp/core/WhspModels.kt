@@ -39,7 +39,7 @@ data class NotificationPayload(
 data class PublishEnvelope(
     val version: Int = WhspProtocol.VERSION,
     val ciphertext: String,
-    @SerialName("ttl_seconds") val ttlSeconds: Int = WhspProtocol.DEFAULT_TTL_SECONDS,
+    @Serializable(with = TtlSecondsSerializer::class) @SerialName("ttl_seconds") val ttlSeconds: Int = WhspProtocol.DEFAULT_TTL_SECONDS,
     val priority: Int = 3,
 )
 

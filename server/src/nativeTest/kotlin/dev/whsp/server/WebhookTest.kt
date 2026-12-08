@@ -33,6 +33,7 @@ import io.ktor.utils.io.writeFully
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** Webhook topics (docs/PROTOCOL.md §1, §3 Webhooks, §4): registering with a kind and a client's token, posting to the URL, new tokens. */
@@ -146,6 +147,19 @@ class WebhookTest {
     }
 
     @Test
+    fun `a ttl too large for a whole number type is kept for the longest as on the sealed route`() = withServer { _, client ->
+        val (token, keys) = client.signUp()
+        val hook = client.registerWebhook(token, keys)
+        val posted = client.post("/v1/hook/$hook") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"body":"Hi","ttl_seconds":99999999999999999999999}""")
+        }
+        assertEquals(HttpStatusCode.Accepted, posted.status, posted.bodyAsText())
+        val message = client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>().single()
+        assertEquals(WhspProtocol.MAX_TTL_SECONDS * 1000L, assertNotNull(message.expiresAtMs) - message.createdAtMs)
+    }
+
+    @Test
     fun `a body that doesn't fit is bad_payload and one too large is payload_too_large`() = withServer { _, client ->
         val (token, keys) = client.signUp()
         val hook = client.registerWebhook(token, keys)
@@ -157,6 +171,10 @@ class WebhookTest {
         client.post("/v1/hook/$hook") {
             contentType(ContentType.Application.FormUrlEncoded)
             setBody("""{"body":"Hi","ttl_seconds":60}""")
+        }.assertError(HttpStatusCode.BadRequest, "bad_ttl")
+        client.post("/v1/hook/$hook") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"body":"Hi","ttl_seconds":-99999999999999999999999}""")
         }.assertError(HttpStatusCode.BadRequest, "bad_ttl")
         client.post("/v1/hook/$hook") { setBody("x".repeat(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1)) }
             .assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
