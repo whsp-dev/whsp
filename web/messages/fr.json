@@ -581,6 +581,7 @@
 	"error_webhook_url_stopped": "Cette URL n’accepte plus de messages : une nouvelle a été créée sur un autre appareil.",
 	"error_webhook_new_url_unsent": "La nouvelle URL est enregistrée, mais le serveur ne l’utilise pas encore : l’ancienne fonctionne donc toujours. Elle sera renvoyée au prochain chargement de vos sujets.",
 	"error_message_too_large": "Ce message est trop volumineux pour être envoyé : gardez-le sous environ 48 ko.",
+	"error_message_too_large_webhook": "Ce message est trop volumineux pour être publié sur l’URL du webhook : gardez-le sous 32 ko.",
 	"error_vault_too_large": "Votre coffre est trop volumineux pour être enregistré.",
 	"error_rate_limited_send": "Trop de messages envoyés depuis ici. Patientez un instant et réessayez.",
 	"error_rate_limited": "Trop de tentatives. Patientez un instant et réessayez.",

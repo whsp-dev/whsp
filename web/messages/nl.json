@@ -566,6 +566,7 @@
 	"error_webhook_url_stopped": "Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt.",
 	"error_webhook_new_url_unsent": "De nieuwe URL is opgeslagen, maar de server gebruikt hem nog niet, dus de oude werkt nog. Hij wordt opnieuw verstuurd wanneer je topics de volgende keer laden.",
 	"error_message_too_large": "Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.",
+	"error_message_too_large_webhook": "Dit bericht is te groot om naar de webhook-URL te posten: houd het onder 32 KB.",
 	"error_vault_too_large": "Je kluis is te groot om op te slaan.",
 	"error_rate_limited_send": "Te veel berichten vanaf hier verzonden. Wacht even en probeer het opnieuw.",
 	"error_rate_limited": "Te veel pogingen. Wacht even en probeer het opnieuw.",

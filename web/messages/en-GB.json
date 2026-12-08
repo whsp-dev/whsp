@@ -566,6 +566,7 @@
 	"error_webhook_url_stopped": "This URL no longer takes messages: a new one was made on another device.",
 	"error_webhook_new_url_unsent": "The new URL is saved, but the server hasn’t switched to it yet, so the old one still works. It’s sent again when your topics next load.",
 	"error_message_too_large": "This message is too large to send: keep it under about 48 KB.",
+	"error_message_too_large_webhook": "This message is too large to post to the webhook URL: keep it under 32 KB.",
 	"error_vault_too_large": "Your vault is too large to save.",
 	"error_rate_limited_send": "Too many messages sent from here. Wait a moment and try again.",
 	"error_rate_limited": "Too many attempts. Wait a moment and try again.",

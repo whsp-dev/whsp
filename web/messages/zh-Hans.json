@@ -551,6 +551,7 @@
 	"error_webhook_url_stopped": "此 URL 已不再接收消息：已在另一台设备上生成了新的 URL。",
 	"error_webhook_new_url_unsent": "新 URL 已保存，但服务器尚未切换到它，因此旧 URL 仍然有效。下次加载你的主题时会再次发送。",
 	"error_message_too_large": "此消息过大，无法发送：请将其控制在约 48 KB 以内。",
+	"error_message_too_large_webhook": "此消息过大，无法发布到 webhook URL：请将其控制在 32 KB 以内。",
 	"error_vault_too_large": "你的保险库过大，无法保存。",
 	"error_rate_limited_send": "从此处发送的消息过于频繁。请稍等片刻后再试。",
 	"error_rate_limited": "尝试次数过多。请稍等片刻后再试。",

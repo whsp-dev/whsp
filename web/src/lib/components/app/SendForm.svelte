@@ -79,7 +79,7 @@
 			phase = 'sent';
 			settle = setTimeout(() => (phase = 'idle'), SENT_MS);
 		} catch (caught) {
-			error = errorMessage(caught, 'send');
+			error = errorMessage(caught, webhook ? 'send-webhook' : 'send');
 			phase = 'idle';
 		}
 		// Ready for the next one.
