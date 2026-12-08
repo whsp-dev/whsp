@@ -173,6 +173,7 @@
 		try {
 			await atLeast(session.rotateWebhookToken(topic.topic_id));
 			rotated = true;
+			urlRevealed = false;
 		} catch (caught) {
 			error = errorMessage(caught, 'vault');
 		} finally {

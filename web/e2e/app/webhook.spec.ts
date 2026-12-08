@@ -119,6 +119,8 @@ test('new url asks first then makes a new one and the old one stops working', as
 	await expect(dialog).toBeHidden();
 	await expect(newUrl).toBeFocused();
 	await expect(card.getByRole('status').filter({ hasText: m.topic_webhook_new_url_done() })).toBeVisible();
+	// Shown whole only while asked: the new URL starts hidden again.
+	await expect(card.getByRole('button', { name: 'Reveal webhook URL of front-door' })).toBeVisible();
 	const after = await revealedUrl(page, 'front-door');
 	expect(after).not.toBe(before);
 
