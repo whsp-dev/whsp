@@ -108,17 +108,12 @@ The target, decided 2026-12-06:
 
 ### Release readiness
 
-- [ ] **R9** A CLI release with the Linux fixes: v1.0.1 doesn't start on Fedora or Arch (it needs `libcrypt.so.1`), and
-  with `libxcrypt-compat` installed every request fails with `CURLE_OUT_OF_MEMORY` (the bundled OpenSSL can't read Fedora's
-  `openssl.cnf`). Both are fixed on main, in the CLI and in `whsp-server`. v1.0.1 runs on Debian 13 and Ubuntu 22.04 and 24.04
-  (arm64 and x64), `login`, `pub` and `sub` over WebSockets against whsp.dev included; the fixed build's `pub` and `sub` ran on
-  Fedora 41 (arm64 and x64), Debian 13 (arm64) and Arch (x64), and the fixed server's Turnstile check on Fedora 41 and Debian 13.
-  Not yet: the CLI's own tests on Fedora, whose SQLite can't open the in-process server's named in-memory database
-  (`SQLITE_CANTOPEN`).
+- [ ] **R10** The CLI's tests on Fedora: its SQLite can't open the in-process server's named in-memory database
+  (`SQLITE_CANTOPEN`), so 39 of them fail there; on Debian all pass. Only the tests: the CLI itself doesn't link SQLite.
 - [x] **R7** Homebrew: tap `whsp-dev/homebrew-whsp` (public), formula `whsp`, the CLI only (`whsp-server` isn't packaged
   anywhere: self-hosters build it), for Apple silicon and Linux (x64, arm64), from whsp's GitHub releases. The macOS binary is
   signed with the Developer ID and notarised (`scripts/dist.sh`). A desktop app, if there is one, is the cask `whsp-app`.
-- [ ] **R8** Linux packages of the CLI, after R9, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
+- [ ] **R8** Linux packages of the CLI, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
   `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`, `LICENSE` and `THIRD-PARTY-LICENCES.txt` from
   `:cli:thirdPartyLicencesLinuxX64`; packages install it in `/usr/share/doc/whsp/`, the AUR's in `/usr/share/licenses/whsp/`).
   Then the AUR's `whsp-bin` (drafted), the AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf
