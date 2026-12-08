@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_keyboard_tap_away">轻点输入框以外的地方或搜索键即可收起键盘；“发送测试”等面板会移到键盘上方，不再被键盘遮住。</string>
+    <string name="changelog_form_errors_on_their_field">当你输入的内容有问题时，例如没有填写邮箱或密码太短，提示现在会显示在该字段下方，并且只有该字段会变红。</string>
     <string name="changelog_devices_list">账户页面和应用设置现在会列出接收通知的设备和浏览器，它们的名称经过密封，只有你的设备能读取；账户已满时，你可以替换不活跃时间最长的那一个。</string>
     <string name="changelog_wording_device_limit">账户设备数达到上限时的提示现在写的是“设备”而不是“手机”，因为平板电脑也算在内。</string>
     <string name="changelog_app_topics">在收件箱中打开“主题”，即可在应用中添加、重命名、静音和删除你的主题。</string>

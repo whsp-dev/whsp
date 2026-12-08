@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_keyboard_tap_away">Bir alanın dışına ya da arama tuşuna dokunmak klavyeyi kapatır; test gönderme gibi paneller de klavyenin altında kalmak yerine üstüne çıkar.</string>
+    <string name="changelog_form_errors_on_their_field">Yazdığın bir şey uygun olmadığında, örneğin e-posta boş kaldığında ya da parola çok kısa olduğunda, mesaj artık o alanın altında görünüyor ve yalnızca o alan kırmızı oluyor.</string>
     <string name="changelog_devices_list">Hesap sayfan ve uygulamanın ayarları artık bildirim alan cihazları ve tarayıcıları listeliyor, adları yalnızca senin cihazlarının okuyabileceği şekilde mühürlü ve hesabın dolduğunda en uzun süredir etkin olmayanı değiştirebilirsin.</string>
     <string name="changelog_wording_device_limit">Hesabının cihaz sınırına ulaştığını söyleyen mesaj artık telefon değil cihaz diyor, çünkü tabletler de sayılıyor.</string>
     <string name="changelog_app_topics">Konularını uygulamada ekle, yeniden adlandır, sessize al ve sil; gelen kutusundaki Konular’dan.</string>

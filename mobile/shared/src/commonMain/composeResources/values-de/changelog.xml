@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_keyboard_tap_away">Ein Tippen neben ein Feld oder auf die Suchtaste blendet die Tastatur aus, und Fenster wie „Test senden“ rücken über die Tastatur, statt darunter zu verschwinden.</string>
+    <string name="changelog_form_errors_on_their_field">Wenn etwas Eingegebenes nicht passt, etwa eine fehlende E-Mail-Adresse oder ein zu kurzes Passwort, steht die Meldung jetzt unter genau diesem Feld, und nur dieses Feld wird rot.</string>
     <string name="changelog_devices_list">Deine Kontoseite und die Einstellungen der App listen jetzt die Geräte und Browser auf, die Benachrichtigungen bekommen, ihre Namen so versiegelt, dass nur deine Geräte sie lesen können, und ist dein Konto voll, kannst du das am längsten inaktive ersetzen.</string>
     <string name="changelog_wording_device_limit">Der Hinweis, dass dein Konto die Höchstzahl an Geräten erreicht hat, spricht jetzt von Geräten statt Smartphones, denn Tablets zählen auch.</string>
     <string name="changelog_app_topics">Füge deine Topics in der App hinzu, benenne sie um, schalte sie stumm und lösche sie, über Topics im Posteingang.</string>

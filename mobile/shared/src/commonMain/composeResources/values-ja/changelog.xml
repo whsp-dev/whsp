@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_keyboard_tap_away">入力欄の外や検索キーをタップするとキーボードが閉じ、テスト送信などのシートはキーボードに隠れず、その上に表示されます。</string>
+    <string name="changelog_form_errors_on_their_field">メールアドレスの入力漏れや短すぎるパスワードなど、入力内容に問題があるときは、そのフィールドの下にメッセージが表示され、そのフィールドだけが赤くなるようになりました。</string>
     <string name="changelog_devices_list">アカウントページとアプリの設定に、通知を受け取るデバイスとブラウザが一覧表示されるようになりました。名前は封印され、あなたのデバイスだけが読めます。アカウントが上限に達したときは、最も長く使われていないものを置き換えられます。</string>
     <string name="changelog_wording_device_limit">アカウントのデバイス上限に達したときのメッセージは、タブレットも含まれるため「スマートフォン」ではなく「デバイス」と表示するようになりました。</string>
     <string name="changelog_app_topics">受信トレイの「トピック」から、アプリでトピックの追加、名前の変更、ミュート、削除ができます。</string>

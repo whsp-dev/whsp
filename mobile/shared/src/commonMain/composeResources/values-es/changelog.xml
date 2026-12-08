@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_keyboard_tap_away">Al tocar fuera de un campo, o la tecla de búsqueda, se oculta el teclado, y las hojas como la de enviar una prueba suben por encima del teclado en vez de quedar debajo.</string>
+    <string name="changelog_form_errors_on_their_field">Cuando algo que escribiste no sirve, como un correo que falta o una contraseña demasiado corta, el mensaje aparece ahora bajo ese campo y solo ese campo se marca en rojo.</string>
     <string name="changelog_devices_list">La página de tu cuenta y los ajustes de la app ahora muestran los dispositivos y navegadores que reciben notificaciones, con sus nombres sellados para que solo tus dispositivos puedan leerlos, y cuando tu cuenta está llena puedes reemplazar el que lleva más tiempo inactivo.</string>
     <string name="changelog_wording_device_limit">El aviso de que tu cuenta alcanzó su límite de dispositivos ahora dice dispositivos, no teléfonos, porque las tabletas también cuentan.</string>
     <string name="changelog_app_topics">Añade, renombra, silencia y elimina tus temas en la aplicación, desde Temas en la bandeja de entrada.</string>
