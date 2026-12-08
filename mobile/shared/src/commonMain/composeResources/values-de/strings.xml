@@ -87,7 +87,6 @@
 
     <string name="error_something">Hier ist etwas schiefgelaufen. Versuche es erneut.</string>
     <string name="error_unreachable">Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
-    <string name="error_newer_vault">Dein Tresor wurde mit einer neueren Version von whsp gespeichert. Du kannst deine Topics und Schlüssel hier lesen und kopieren, aber zum Ändern brauchst du diese neuere Version: Aktualisiere whsp.</string>
     <string name="error_vault_unreadable">Dein Tresor konnte auf diesem Gerät nicht entschlüsselt werden.</string>
     <string name="error_invalid_credentials">Diese E-Mail-Adresse und dieses Passwort passen zu keinem Konto.</string>
     <string name="error_invalid_password">Das ist nicht dein Passwort, daher wurde nichts gelöscht.</string>
@@ -359,7 +358,6 @@
     <string name="topics_empty_title">Noch keine Topics.</string>
     <string name="topics_empty_body">Füge eines hinzu, um einen Sendeschlüssel für deine Skripte, Server und CI zu erhalten. Dann sendet eine Zeile eine Benachrichtigung, versiegelt, bevor sie den Rechner verlässt.</string>
     <string name="topics_sealed">Namen und Schlüssel werden auf diesem Gerät versiegelt, bevor sie gespeichert werden. Der Server hält nur die versiegelte Kopie.</string>
-    <string name="topics_read_only">Deine Topics wurden von einer neueren whsp-Version gespeichert. Aktualisiere die App, um sie zu ändern.</string>
     <string name="topics_list_label">Deine Topics</string>
     <string name="topic_open">%1$s öffnen</string>
     <string name="topic_new">Neues Topic</string>
@@ -402,7 +400,6 @@
     <string name="topic_webhook_new_url_confirm">Neue URL erstellen</string>
     <string name="topic_webhook_new_url_keep">Diese URL behalten</string>
     <string name="topic_webhook_url_missing">Dieses Gerät hat keine URL für dieses Topic. Erstelle eine neue, um hierher zu senden.</string>
-    <string name="topic_webhook_url_missing_read_only">Dieses Gerät hat keine URL für dieses Topic. Aktualisiere whsp, um eine neue zu erstellen.</string>
     <string name="topic_actions_label">Verwalten</string>
     <string name="topic_mute">Stummschalten</string>
     <string name="topic_mute_help">Stummgeschaltet: keine Benachrichtigungen auf allen Geräten, und seine Nachrichten erscheinen im Posteingang nur, wenn du es auswählst.</string>
@@ -427,4 +424,12 @@
     <string name="send_intro_webhook">An seine Webhook-URL gesendet, wie jede App es tut. Der Server versiegelt Titel und Nachricht, sobald sie ankommen.</string>
     <string name="send_status_sending_webhook">Wird an die Webhook-URL gesendet…</string>
     <string name="send_status_sent_webhook">An die Webhook-URL gesendet und vom Server versiegelt. Sie ist in deinem Posteingang.</string>
+    <string name="update_title">whsp aktualisieren</string>
+    <string name="update_too_old">Diese Version von whsp ist zu alt für %1$s. Aktualisiere auf %2$s oder neuer, um deine Nachrichten zu lesen und deine Topics zu ändern.</string>
+    <string name="update_newer_vault">Deine Topics wurden von einer neueren whsp-Version gespeichert. Aktualisiere, um sie zu lesen und zu ändern.</string>
+    <string name="update_versions">diese App %1$s · benötigt %2$s</string>
+    <string name="update_in_google_play">In Google Play aktualisieren</string>
+    <string name="update_in_app_store">Im App Store aktualisieren</string>
+    <string name="update_download">Update herunterladen</string>
+    <string name="update_footnote">Beim Aktualisieren bleiben dein Konto, deine Topics und Schlüssel erhalten. Nachrichten, die inzwischen gesendet werden, warten auf dem Server, bis sie ablaufen.</string>
 </resources>

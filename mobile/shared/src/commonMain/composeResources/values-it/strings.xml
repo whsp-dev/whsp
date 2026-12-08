@@ -87,7 +87,6 @@
 
     <string name="error_something">Qualcosa è andato storto qui. Riprova.</string>
     <string name="error_unreachable">Impossibile raggiungere il server. Controlla la connessione e riprova.</string>
-    <string name="error_newer_vault">La tua cassaforte è stata salvata da una versione più recente di whsp. I tuoi topic e le tue chiavi sono qui per essere letti e copiati, ma modificarli richiede quella versione più recente: aggiorna whsp.</string>
     <string name="error_vault_unreadable">Impossibile decifrare la tua cassaforte su questo dispositivo.</string>
     <string name="error_invalid_credentials">Email e password non corrispondono a nessun account.</string>
     <string name="error_invalid_password">Questa non è la tua password, quindi non è stato eliminato nulla.</string>
@@ -368,7 +367,6 @@
     <string name="topics_empty_title">Ancora nessun topic.</string>
     <string name="topics_empty_body">Aggiungine uno per ottenere una chiave di pubblicazione per i tuoi script, server e CI. Poi una riga invia una notifica, sigillata prima di lasciare la macchina.</string>
     <string name="topics_sealed">Nomi e chiavi vengono sigillati su questo dispositivo prima di essere salvati. Il server conserva solo la copia sigillata.</string>
-    <string name="topics_read_only">I tuoi topic sono stati salvati da una versione più recente di whsp. Aggiorna l’app per modificarli.</string>
     <string name="topics_list_label">I tuoi topic</string>
     <string name="topic_open">Apri %1$s</string>
     <string name="topic_new">nuovo topic</string>
@@ -411,7 +409,6 @@
     <string name="topic_webhook_new_url_confirm">Crea nuovo URL</string>
     <string name="topic_webhook_new_url_keep">Tieni questo URL</string>
     <string name="topic_webhook_url_missing">Questo dispositivo non ha un URL per questo topic. Creane uno nuovo per pubblicare qui.</string>
-    <string name="topic_webhook_url_missing_read_only">Questo dispositivo non ha un URL per questo topic. Aggiorna whsp per crearne uno nuovo.</string>
     <string name="topic_actions_label">gestisci</string>
     <string name="topic_mute">Silenzia</string>
     <string name="topic_mute_help">Silenziato: nessuna notifica su nessun dispositivo, e i suoi messaggi compaiono nella posta in arrivo solo quando lo scegli.</string>
@@ -436,4 +433,12 @@
     <string name="send_intro_webhook">Pubblicato sull’URL del suo webhook, come farebbe qualsiasi app. Il server sigilla il titolo e il messaggio appena arrivano.</string>
     <string name="send_status_sending_webhook">Pubblicazione sull’URL del webhook…</string>
     <string name="send_status_sent_webhook">Pubblicato sull’URL del webhook e sigillato dal server. È nella tua posta in arrivo.</string>
+    <string name="update_title">Aggiorna whsp</string>
+    <string name="update_too_old">Questa versione di whsp è troppo vecchia per %1$s. Aggiorna alla %2$s o successiva per leggere i tuoi messaggi e modificare i tuoi topic.</string>
+    <string name="update_newer_vault">I tuoi topic sono stati salvati da una versione più recente di whsp. Aggiorna per leggerli e modificarli.</string>
+    <string name="update_versions">questa app %1$s · richiede %2$s</string>
+    <string name="update_in_google_play">Aggiorna su Google Play</string>
+    <string name="update_in_app_store">Aggiorna sull’App Store</string>
+    <string name="update_download">Scarica l’aggiornamento</string>
+    <string name="update_footnote">Aggiornando mantieni account, topic e chiavi. I messaggi inviati nel frattempo restano sul server fino alla scadenza.</string>
 </resources>

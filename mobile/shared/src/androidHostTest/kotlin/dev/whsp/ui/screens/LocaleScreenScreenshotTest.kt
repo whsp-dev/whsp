@@ -35,10 +35,11 @@ private val spotScreens: Map<String, @Composable () -> Unit> = mapOf(
     "topics-add-sheet-ways" to { AddSheet(webhook = true) },
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
+    "update" to { Update(updateFromPlay) },
 )
 
 private val commonScreens = listOf("recovery-key", "inbox-search", "settings", "about")
-private val fullScreens = listOf("sign-in", "recovery-key", "inbox", "inbox-search", "settings", "about", "topic-webhook", "topics-add-sheet-ways")
+private val fullScreens = listOf("sign-in", "recovery-key", "inbox", "inbox-search", "settings", "about", "topic-webhook", "topics-add-sheet-ways", "update")
 
 private val localeCases: List<Pair<String, List<String>>> = listOf(
     "nl" to fullScreens,

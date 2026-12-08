@@ -53,6 +53,7 @@ private val germanScreens: Map<String, @Composable () -> Unit> = mapOf(
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
     "delete-account" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL)) },
+    "update" to { Update(updateFromPlay) },
 )
 
 /**

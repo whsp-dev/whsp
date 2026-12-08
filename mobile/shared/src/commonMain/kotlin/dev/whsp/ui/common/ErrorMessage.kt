@@ -9,7 +9,6 @@ import dev.whsp.client.TopicNames
 import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultKeptChanging
 import dev.whsp.client.WhspLog
-import dev.whsp.core.NewerVaultException
 import dev.whsp.core.WhspProtocol
 import dev.whsp.data.NewUrlUnsent
 import dev.whsp.data.TopicNameRefused
@@ -29,7 +28,6 @@ import dev.whsp.ui.resources.error_invalid_credentials
 import dev.whsp.ui.resources.error_invalid_password
 import dev.whsp.ui.resources.error_invalid_token
 import dev.whsp.ui.resources.error_message_gone
-import dev.whsp.ui.resources.error_newer_vault
 import dev.whsp.ui.resources.error_payload_too_large_send
 import dev.whsp.ui.resources.error_payload_too_large_vault
 import dev.whsp.ui.resources.error_payload_too_large_webhook
@@ -68,7 +66,6 @@ fun errorMessage(error: Throwable, doing: Doing): UiMessage {
     val level = logLevel(error)
     uiLog.logBlock(level, uiLog.tag, error) { "$doing failed" }
     return when (error) {
-        is NewerVaultException -> UiMessage(Res.string.error_newer_vault)
         is VaultUnreadable -> UiMessage(Res.string.error_vault_unreadable)
         is Unreachable -> UiMessage(Res.string.error_unreachable)
         is ServerRefusal -> refusalMessage(error, doing)
@@ -89,7 +86,7 @@ internal fun logLevel(error: Throwable): Severity = when {
     error is NewUrlUnsent -> logLevel(error.cause)
     error is ServerRefusal && error.status < SERVER_ERRORS -> Severity.Info
     error is TopicNameRefused || error is VaultKeptChanging -> Severity.Info
-    error is ServerRefusal || error is Unreachable || error is NewerVaultException || error is VaultUnreadable -> Severity.Warn
+    error is ServerRefusal || error is Unreachable || error is VaultUnreadable -> Severity.Warn
     else -> Severity.Error
 }
 

@@ -9,9 +9,12 @@ enum class Gate(val root: AppKey?) {
     SignedOut(AppKey.SignIn),
     Recovery(AppKey.RecoveryKey),
     SignedIn(AppKey.Home),
+
+    /** Too old for the server or the vault: Update whsp alone, with no back stack (design/force-update.md). */
+    Update(null),
 }
 
-/** Which [Gate] a session state opens. */
+/** Which [Gate] a session state opens, when the app isn't too old to go on. */
 fun SessionState.gate(): Gate = when (this) {
     SessionState.Starting -> Gate.Starting
     is SessionState.SignedOut, is SessionState.Locked -> Gate.SignedOut

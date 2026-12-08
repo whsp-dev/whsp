@@ -15,9 +15,7 @@ import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.common.formatDate
 import dev.whsp.ui.common.text
 import dev.whsp.ui.components.button.Button
-import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.EmptyState
-import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.navigation.BackBar
 import dev.whsp.ui.components.selection.ChoiceCards
 import dev.whsp.ui.components.selection.ChoiceOption
@@ -40,7 +38,6 @@ import dev.whsp.ui.resources.topics_add
 import dev.whsp.ui.resources.topics_empty_body
 import dev.whsp.ui.resources.topics_empty_title
 import dev.whsp.ui.resources.topics_intro
-import dev.whsp.ui.resources.topics_read_only
 import dev.whsp.ui.resources.topics_sealed
 import dev.whsp.ui.resources.topics_title
 import dev.whsp.ui.theme.WhspTheme
@@ -50,8 +47,8 @@ private val Chevron = 16.dp
 
 /**
  * Topics (docs/MOBILE.md, A5): what a topic is, **Add topic** at the top whether the list is empty or not (so nothing moves when
- * the first arrives), every topic as a [TopicRow] that opens its screen, muted ones dashed, and what the server holds of them. A
- * vault a newer whsp saved is listed but can't be changed here. [selected] is the topic open beside the list on a wide window,
+ * the first arrives), every topic as a [TopicRow] that opens its screen, muted ones dashed, and what the server holds of them.
+ * [selected] is the topic open beside the list on a wide window,
  * which also takes the heading's cursor.
  */
 @Composable
@@ -70,11 +67,7 @@ fun TopicsScreen(
     ScreenColumn(modifier) {
         BackBar(onBack)
         PageHeading(stringResource(Res.string.topics_title), description = stringResource(Res.string.topics_intro), cursor = selected == null)
-        if (uiState.editable) {
-            Button(stringResource(Res.string.topics_add), onClick = onAdd, modifier = Modifier.fillMaxWidth(), icon = Lucide.Plus)
-        } else {
-            FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning, icon = Lucide.Info)
-        }
+        Button(stringResource(Res.string.topics_add), onClick = onAdd, modifier = Modifier.fillMaxWidth(), icon = Lucide.Plus)
         if (uiState.topics.isEmpty()) {
             EmptyState(stringResource(Res.string.topics_empty_title), text = stringResource(Res.string.topics_empty_body))
         } else {

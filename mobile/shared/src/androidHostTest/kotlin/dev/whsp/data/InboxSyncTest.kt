@@ -175,6 +175,20 @@ class InboxSyncTest {
     }
 
     @Test
+    fun `a socket closed as too old for the server stops following and opens the update`() = runTest {
+        val session = backgroundScope.signedIn()
+        var told = 0
+        val sync = InboxSync(feed, cache, session, backgroundScope, retry = { 1.seconds }, clock = clock, updateRequired = { told++ })
+        feed.updateRequired = true
+        sync.foreground = true
+        runCurrent()
+        advanceTimeBy(10_000)
+        // Ten seconds of one-second retries, and it was told once: it stopped at the first.
+        assertEquals(1, told)
+        assertEquals(LiveStatus.Offline, sync.status.value)
+    }
+
+    @Test
     fun `signing out deletes the cache and another account starts afresh`() = runTest {
         feed.store()
         val session = backgroundScope.signedIn()

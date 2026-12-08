@@ -11,6 +11,8 @@ import dev.whsp.data.Licence
 import dev.whsp.data.OWN_LICENCE
 import dev.whsp.data.SignInStep
 import dev.whsp.data.ThirdPartyLibrary
+import dev.whsp.data.UpdateNeed
+import dev.whsp.data.UpdateSource
 import dev.whsp.ui.about.AboutScreen
 import dev.whsp.ui.about.AboutUiState
 import dev.whsp.ui.account.DeleteAccountScreen
@@ -42,6 +44,8 @@ import dev.whsp.ui.signup.SignUpScreen
 import dev.whsp.ui.signup.SignUpUiState
 import dev.whsp.ui.theme.ThemeChoice
 import dev.whsp.ui.theme.WhspTheme
+import dev.whsp.ui.update.UpdateScreen
+import dev.whsp.ui.update.UpdateUiState
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,16 +118,17 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "licence-own" to { LicencePage(LicenceUiState(whsp, listOf(LicenceText(POLYFORM, OWN_START)))) },
     "licence-linked" to { LicencePage(LicenceUiState(playServices, emptyList(), playServices.licences)) },
     "delete-account" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL)) },
+    "update" to { Update(updateFromPlay) },
+    "update-app-store" to { Update(updateFromPlay.copy(source = UpdateSource.AppStore)) },
+    "update-newer-vault" to { Update(UpdateUiState(UpdateNeed.NewerVault, "whsp.dev", "1.2.1", UpdateSource.Download)) },
     "topics" to { Topics(topicsList) },
     "topics-empty" to { Topics(topicsEmpty) },
-    "topics-newer-vault" to { Topics(topicsNewer) },
     "topics-add-sheet" to { AddSheet() },
     "topics-add-sheet-busy" to { AddSheet(busy = true) },
     "topics-add-sheet-error" to { AddSheet(error = nameTaken) },
     "topics-add-sheet-webhook" to { AddSheet(webhook = true) },
     "topic" to { Topic(topicOpen) },
     "topic-muted" to { Topic(topicMuted) },
-    "topic-newer-vault" to { Topic(topicNewer) },
     "topic-delete-confirm" to { DeleteConfirm() },
     "topic-gone" to { Topic(topicGone) },
     "topic-send-sheet" to { SendSheet() },
@@ -133,8 +138,6 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topic-webhook-new-url" to { Topic(topicWebhookRenewed) },
     "topic-webhook-new-url-confirm" to { NewUrlConfirm() },
     "topic-webhook-no-url" to { Topic(topicWebhookNoUrl) },
-    "topic-webhook-newer-vault" to { Topic(topicWebhookNewerVault) },
-    "topic-webhook-newer-vault-no-url" to { Topic(topicWebhookNewerVaultNoUrl) },
     "topic-webhook-send-sheet-sent" to { SendSheet(sent = true, webhook = true) },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, passwordError = UiMessage(Res.string.error_invalid_password))) },
 )
@@ -211,6 +214,12 @@ internal fun SignUp(state: SignUpUiState) = SignUpScreen(state, onSubmit = { _, 
 
 @Composable
 internal fun Recovery(state: RecoveryKeyUiState) = RecoveryKeyScreen(state, onConfirm = {})
+
+/** Update whsp as an Android app from Play sees it, too old for whsp.dev's minimum. */
+internal val updateFromPlay = UpdateUiState(UpdateNeed.Server("1.3.0"), "whsp.dev", "1.2.1", UpdateSource.GooglePlay)
+
+@Composable
+internal fun Update(state: UpdateUiState) = UpdateScreen(state, onUpdate = {})
 
 /**
  * Pins every screen in both themes against src/androidHostTest/screenshots/screens (as CatalogueScreenshotTest pins the

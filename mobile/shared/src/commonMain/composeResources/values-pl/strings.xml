@@ -87,7 +87,6 @@
 
     <string name="error_something">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="error_unreachable">Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.</string>
-    <string name="error_newer_vault">Twój sejf został zapisany przez nowszą wersję whsp. Tematy i klucze są tu dostępne do odczytu i kopiowania, ale ich zmiana wymaga nowszej wersji: zaktualizuj whsp.</string>
     <string name="error_vault_unreadable">Nie udało się odszyfrować twojego sejfu na tym urządzeniu.</string>
     <string name="error_invalid_credentials">Ten adres e-mail i hasło nie pasują do żadnego konta.</string>
     <string name="error_invalid_password">To nie jest twoje hasło, więc nic nie zostało usunięte.</string>
@@ -377,7 +376,6 @@
     <string name="topics_empty_title">Jeszcze brak tematów.</string>
     <string name="topics_empty_body">Dodaj temat, aby dostać klucz publikacji dla swoich skryptów, serwerów i CI. Jedna linijka wyśle powiadomienie, zapieczętowane przed opuszczeniem maszyny.</string>
     <string name="topics_sealed">Nazwy i klucze są pieczętowane na tym urządzeniu przed zapisaniem. Serwer przechowuje tylko zapieczętowaną kopię.</string>
-    <string name="topics_read_only">Twoje tematy zapisała nowsza wersja whsp. Zaktualizuj aplikację, aby je zmienić.</string>
     <string name="topics_list_label">Twoje tematy</string>
     <string name="topic_open">Otwórz %1$s</string>
     <string name="topic_new">nowy temat</string>
@@ -420,7 +418,6 @@
     <string name="topic_webhook_new_url_confirm">Utwórz nowy URL</string>
     <string name="topic_webhook_new_url_keep">Zostaw ten URL</string>
     <string name="topic_webhook_url_missing">To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.</string>
-    <string name="topic_webhook_url_missing_read_only">To urządzenie nie ma URL dla tego tematu. Zaktualizuj whsp, aby utworzyć nowy.</string>
     <string name="topic_actions_label">zarządzaj</string>
     <string name="topic_mute">Wycisz</string>
     <string name="topic_mute_help">Wyciszony: bez powiadomień na żadnym urządzeniu, a jego wiadomości widać w skrzynce tylko wtedy, gdy go wybierzesz.</string>
@@ -445,4 +442,12 @@
     <string name="send_intro_webhook">Wysłane na URL webhooka, tak jak zrobiłaby to każda aplikacja. Serwer pieczętuje tytuł i wiadomość, gdy tylko dotrą.</string>
     <string name="send_status_sending_webhook">Wysyłanie na URL webhooka…</string>
     <string name="send_status_sent_webhook">Wysłano na URL webhooka i zapieczętowano na serwerze. Jest w twojej skrzynce.</string>
+    <string name="update_title">Zaktualizuj whsp</string>
+    <string name="update_too_old">Ta wersja whsp jest zbyt stara dla %1$s. Zaktualizuj do %2$s lub nowszej, aby czytać wiadomości i zmieniać tematy.</string>
+    <string name="update_newer_vault">Twoje tematy zapisała nowsza wersja whsp. Zaktualizuj aplikację, aby je czytać i zmieniać.</string>
+    <string name="update_versions">ta aplikacja %1$s · wymaga %2$s</string>
+    <string name="update_in_google_play">Zaktualizuj w Google Play</string>
+    <string name="update_in_app_store">Zaktualizuj w App Store</string>
+    <string name="update_download">Pobierz aktualizację</string>
+    <string name="update_footnote">Aktualizacja zachowuje konto, tematy i klucze. Wiadomości wysłane w międzyczasie czekają na serwerze, aż wygasną.</string>
 </resources>

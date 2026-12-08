@@ -87,7 +87,6 @@
 
     <string name="error_something">这里出了点问题。请重试。</string>
     <string name="error_unreachable">无法连接到服务器。请检查网络连接并重试。</string>
-    <string name="error_newer_vault">你的保险库是由更新版本的 whsp 保存的。你仍可在此读取和复制主题与密钥，但修改它们需要该更新版本：请更新 whsp。</string>
     <string name="error_vault_unreadable">无法在此设备上解密你的保险库。</string>
     <string name="error_invalid_credentials">该邮箱和密码与任何账户都不匹配。</string>
     <string name="error_invalid_password">密码不正确，因此未删除任何内容。</string>
@@ -350,7 +349,6 @@
     <string name="topics_empty_title">还没有主题。</string>
     <string name="topics_empty_body">添加一个主题以获取用于脚本、服务器和 CI 的发送密钥。之后只需一行命令即可发送通知，且消息会在离开机器前封装。</string>
     <string name="topics_sealed">名称和密钥会先在此设备上封装，再保存。服务器只保存封装后的副本。</string>
-    <string name="topics_read_only">你的主题由更新版本的 whsp 保存。请更新应用后再修改。</string>
     <string name="topics_list_label">你的主题</string>
     <string name="topic_open">打开 %1$s</string>
     <string name="topic_new">新建主题</string>
@@ -393,7 +391,6 @@
     <string name="topic_webhook_new_url_confirm">生成新 URL</string>
     <string name="topic_webhook_new_url_keep">保留此 URL</string>
     <string name="topic_webhook_url_missing">此设备没有这个主题的 URL。新建一个即可向这里发送。</string>
-    <string name="topic_webhook_url_missing_read_only">此设备没有这个主题的 URL。请更新 whsp 后再新建。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">静音</string>
     <string name="topic_mute_help">已静音：所有设备都不再通知，其消息仅在你于收件箱中选择它时显示。</string>
@@ -418,4 +415,12 @@
     <string name="send_intro_webhook">像任何应用一样发送到该主题的 Webhook URL。服务器会在标题和消息到达时将其封装。</string>
     <string name="send_status_sending_webhook">正在发送到 Webhook URL…</string>
     <string name="send_status_sent_webhook">已发送到 Webhook URL，并由服务器封装。消息已在你的收件箱中。</string>
+    <string name="update_title">更新 whsp</string>
+    <string name="update_too_old">此版本的 whsp 对 %1$s 来说太旧了。请更新到 %2$s 或更高版本，以读取你的消息并更改你的主题。</string>
+    <string name="update_newer_vault">你的主题由更新版本的 whsp 保存。请更新后再读取和更改。</string>
+    <string name="update_versions">此应用 %1$s · 需要 %2$s</string>
+    <string name="update_in_google_play">在 Google Play 中更新</string>
+    <string name="update_in_app_store">在 App Store 中更新</string>
+    <string name="update_download">下载更新</string>
+    <string name="update_footnote">更新会保留你的账户、主题和密钥。在此期间发送的消息会在服务器上等待，直到过期。</string>
 </resources>

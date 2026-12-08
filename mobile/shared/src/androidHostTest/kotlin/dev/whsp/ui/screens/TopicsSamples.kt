@@ -58,7 +58,6 @@ internal val sampleTopics = listOf(
 
 internal val topicsList = TopicsUiState(topics = sampleTopics)
 internal val topicsEmpty = TopicsUiState()
-internal val topicsNewer = TopicsUiState(topics = sampleTopics, editable = false)
 
 @Composable
 internal fun Topics(state: TopicsUiState, selected: String? = null) =
@@ -112,7 +111,6 @@ private const val SAMPLE_PUBLISH_KEY = "BMkRm-ZG9bz-JzCfk-R1W21Ir4GQuXUkYGa7vlk8
 
 internal val topicOpen = TopicUiState("backups", NOW - 2 * DAY, SAMPLE_PUBLISH_KEY)
 internal val topicMuted = topicOpen.copy(name = "weekly-digest", addedAtMs = NOW - 35 * DAY, muted = true)
-internal val topicNewer = topicOpen.copy(editable = false)
 internal val topicGone = TopicUiState(gone = true)
 
 private const val SAMPLE_HOOK_URL = "https://whsp.dev/v1/hook/whsp_hook_q3Lx8VnR0cTb2WkYp5dHsAq3Lx8VnR0cTb2WkYp5d"
@@ -127,8 +125,6 @@ internal val topicWebhook = TopicUiState(
 )
 internal val topicWebhookRenewed = topicWebhook.copy(newUrl = true)
 internal val topicWebhookNoUrl = topicWebhook.copy(webhookUrl = null)
-internal val topicWebhookNewerVault = topicWebhook.copy(editable = false)
-internal val topicWebhookNewerVaultNoUrl = topicWebhookNoUrl.copy(editable = false)
 
 @Composable
 internal fun Topic(state: TopicUiState, besideList: Boolean = false) = TopicScreen(

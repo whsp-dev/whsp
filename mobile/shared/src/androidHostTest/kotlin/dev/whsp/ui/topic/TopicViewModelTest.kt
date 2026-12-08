@@ -127,14 +127,6 @@ class TopicViewModelTest {
     }
 
     @Test
-    fun `a vault a newer whsp saved shows the key but no changes`() {
-        val newer = FakeTopics(listOf(FakeTopics.topic("t1", "backups")), version = 99)
-        val state = TopicViewModel("t1", newer, SavedStateHandle()).uiState.value
-        assertFalse(state.editable)
-        assertEquals("BPubt1", state.publicKey)
-    }
-
-    @Test
     fun `a test goes at the picked priority and the button says sent`() {
         val model = viewModel()
         model.onSend()
@@ -177,16 +169,6 @@ class TopicViewModelTest {
         val state = viewModel(saved).uiState.value
         assertTrue(state.sending)
         assertEquals(1, state.priority)
-    }
-
-    @Test
-    fun `a newer vault still sends a test`() {
-        topics.vault.value = topics.vault.value?.copy(version = 99)
-        val model = viewModel()
-        assertFalse(model.uiState.value.editable)
-        model.onSend()
-        model.onSubmitSend("", "Hello")
-        assertEquals(1, topics.sent.size)
     }
 
     @Test
@@ -270,17 +252,5 @@ class TopicViewModelTest {
         model.onSend()
         model.onSubmitSend("", "Opened")
         assertEquals(UiMessage(Res.string.error_webhook_url_stopped), model.uiState.value.sendError)
-    }
-
-    @Test
-    fun `a vault a newer whsp saved makes no new url`() {
-        val newer = FakeTopics(listOf(FakeTopics.hook("t3", "front-door")), version = 99)
-        val model = TopicViewModel("t3", newer, SavedStateHandle(), minBusyMs = 0)
-        assertFalse(model.uiState.value.editable)
-        model.onNewUrl()
-        model.onConfirmNewUrl()
-        assertFalse(model.uiState.value.confirmingNewUrl)
-        assertNull(model.uiState.value.working)
-        assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", model.uiState.value.webhookUrl)
     }
 }

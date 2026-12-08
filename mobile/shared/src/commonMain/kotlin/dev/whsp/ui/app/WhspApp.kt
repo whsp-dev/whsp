@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.AutofillManager
@@ -29,6 +30,7 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.whsp.data.AppSettings
+import dev.whsp.data.AppUpdate
 import dev.whsp.data.InboxSync
 import dev.whsp.data.Session
 import dev.whsp.ui.about.AboutRoute
@@ -52,6 +54,8 @@ import dev.whsp.ui.theme.isDark
 import dev.whsp.ui.topic.NoTopicOpen
 import dev.whsp.ui.topic.TopicRoute
 import dev.whsp.ui.topics.TopicsRoute
+import dev.whsp.ui.update.UpdateRoute
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 private val backStackConfiguration = SavedStateConfiguration { serializersModule = appKeys }
@@ -59,11 +63,24 @@ private val backStackConfiguration = SavedStateConfiguration { serializersModule
 /**
  * The app, in the theme picked in Settings (the system's by default, followed as it changes). The [Session] picks the [Gate];
  * each gate has its own back stack of [AppKey]s, starting at its first screen, and the app fades from one to the next (signed in,
- * locked, the recovery key saved). Within one, screens move as Android's own do. Links to the web open in a Custom Tab.
+ * locked, the recovery key saved). Within one, screens move as Android's own do. Links to the web open in a Custom Tab. An app too
+ * old for its server or its vault shows Update whsp in place of all of it, asking the server at launch and each time it comes to
+ * the front ([AppUpdate]).
  */
 @Composable
-fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), settings: AppSettings = koinInject(), sync: InboxSync = koinInject()) {
+fun WhspApp(
+    modifier: Modifier = Modifier,
+    session: Session = koinInject(),
+    settings: AppSettings = koinInject(),
+    sync: InboxSync = koinInject(),
+    update: AppUpdate = koinInject(),
+) {
     val theme by settings.theme.collectAsStateWithLifecycle()
+    val checks = rememberCoroutineScope()
+    LifecycleStartEffect(update) {
+        val check = checks.launch { update.check() }
+        onStopOrDispose { check.cancel() }
+    }
     // The account socket runs while the app is showing (docs/MOBILE.md, A3); in the background, pushes wake it (A6).
     LifecycleStartEffect(sync) {
         sync.foreground = true
@@ -73,14 +90,19 @@ fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), sett
     WhspTheme(theme) {
         CompositionLocalProvider(LocalUriHandler provides rememberWebUriHandler()) {
             val state by session.state.collectAsStateWithLifecycle()
+            val need by update.need.collectAsStateWithLifecycle()
             ClearFocusOnTap(modifier) {
                 AnimatedContent(
-                    targetState = state.gate(),
+                    targetState = if (need != null) Gate.Update else state.gate(),
                     modifier = Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas),
                     transitionSpec = { switchPart() },
                 ) { gate ->
                     val root = gate.root
-                    if (root == null) Box(Modifier.fillMaxSize()) else GateScreens(root)
+                    when {
+                        gate == Gate.Update -> UpdateRoute()
+                        root == null -> Box(Modifier.fillMaxSize())
+                        else -> GateScreens(root)
+                    }
                 }
             }
         }

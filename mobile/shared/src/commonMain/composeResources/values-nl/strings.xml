@@ -87,7 +87,6 @@
 
     <string name="error_something">Hier ging iets mis. Probeer het opnieuw.</string>
     <string name="error_unreachable">De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.</string>
-    <string name="error_newer_vault">Je kluis is opgeslagen door een nieuwere versie van whsp. Je topics en sleutels zijn hier om te lezen en te kopiëren, maar om ze te wijzigen is die nieuwere versie nodig: werk whsp bij.</string>
     <string name="error_vault_unreadable">Je kluis kon op dit apparaat niet worden ontsleuteld.</string>
     <string name="error_invalid_credentials">Dat e-mailadres en wachtwoord horen niet bij een account.</string>
     <string name="error_invalid_password">Dat is niet jouw wachtwoord, dus er is niets verwijderd.</string>
@@ -359,7 +358,6 @@
     <string name="topics_empty_title">Nog geen topics.</string>
     <string name="topics_empty_body">Voeg er een toe om een publicatiesleutel voor je scripts, servers en CI te krijgen. Daarna stuurt één regel een melding, verzegeld voordat hij de machine verlaat.</string>
     <string name="topics_sealed">Namen en sleutels worden op dit apparaat verzegeld voordat ze worden opgeslagen. De server bewaart alleen de verzegelde kopie.</string>
-    <string name="topics_read_only">Je topics zijn opgeslagen door een nieuwere versie van whsp. Werk de app bij om ze te wijzigen.</string>
     <string name="topics_list_label">Je topics</string>
     <string name="topic_open">%1$s openen</string>
     <string name="topic_new">nieuw topic</string>
@@ -402,7 +400,6 @@
     <string name="topic_webhook_new_url_confirm">Nieuwe URL maken</string>
     <string name="topic_webhook_new_url_keep">Deze URL houden</string>
     <string name="topic_webhook_url_missing">Dit apparaat heeft geen URL voor dit topic. Maak een nieuwe om hierheen te posten.</string>
-    <string name="topic_webhook_url_missing_read_only">Dit apparaat heeft geen URL voor dit topic. Werk whsp bij om een nieuwe te maken.</string>
     <string name="topic_actions_label">beheren</string>
     <string name="topic_mute">Dempen</string>
     <string name="topic_mute_help">Gedempt: geen meldingen op je apparaten, en de berichten verschijnen alleen in het postvak als je het kiest.</string>
@@ -427,4 +424,12 @@
     <string name="send_intro_webhook">Gepost naar de webhook-URL, zoals elke app dat doet. De server verzegelt de titel en het bericht zodra ze aankomen.</string>
     <string name="send_status_sending_webhook">Posten naar de webhook-URL…</string>
     <string name="send_status_sent_webhook">Naar de webhook-URL gepost en door de server verzegeld. Het staat in je postvak.</string>
+    <string name="update_title">Werk whsp bij</string>
+    <string name="update_too_old">Deze versie van whsp is te oud voor %1$s. Werk bij naar %2$s of nieuwer om je berichten te lezen en je topics te wijzigen.</string>
+    <string name="update_newer_vault">Je topics zijn opgeslagen door een nieuwere versie van whsp. Werk bij om ze te lezen en te wijzigen.</string>
+    <string name="update_versions">deze app %1$s · vereist %2$s</string>
+    <string name="update_in_google_play">Bijwerken in Google Play</string>
+    <string name="update_in_app_store">Bijwerken in de App Store</string>
+    <string name="update_download">Update downloaden</string>
+    <string name="update_footnote">Bijwerken houdt je account, topics en sleutels. Berichten die intussen worden verstuurd, wachten op de server tot ze verlopen.</string>
 </resources>

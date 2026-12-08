@@ -29,6 +29,9 @@ class FakeFeed : AccountFeed {
     var unreachable = false
     var cursorExpired = false
     var tokenRevoked = false
+
+    /** Every request and the socket are refused as too old for the server, while set. */
+    var updateRequired = false
     val histories = mutableListOf<Pair<Long?, CacheFilter>>()
     var connections = 0
 
@@ -97,6 +100,7 @@ class FakeFeed : AccountFeed {
     private fun check() {
         if (unreachable) throw Unreachable("http://whsp.test", "connection refused")
         if (tokenRevoked) throw ServerRefusal(401, ErrorCode.INVALID_TOKEN, "revoked")
+        if (updateRequired) throw ServerRefusal(426, ErrorCode.UPDATE_REQUIRED, "the server closed the connection (update_required)")
         if (cursorExpired) {
             cursorExpired = false
             log.clear()

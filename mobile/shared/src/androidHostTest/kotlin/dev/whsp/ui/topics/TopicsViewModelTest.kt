@@ -38,7 +38,6 @@ class TopicsViewModelTest {
     fun `the list shows the vault's topics at once and fetches it again quietly`() {
         val state = viewModel().uiState.value
         assertEquals(listOf("backups" to false, "digest" to true), state.topics.map { it.name to it.muted })
-        assertTrue(state.editable)
         assertEquals(1, topics.refreshes)
     }
 
@@ -127,14 +126,6 @@ class TopicsViewModelTest {
         viewModel(again).onAdd()
         assertTrue(viewModel(again).uiState.value.adding)
         assertTrue(viewModel(SavedStateHandle(), startAdding = true).uiState.value.adding)
-    }
-
-    @Test
-    fun `a vault a newer whsp saved is listed but read only`() {
-        val newer = FakeTopics(listOf(FakeTopics.topic("t0", "backups")), version = 99)
-        val state = TopicsViewModel(newer, SavedStateHandle(), SERVER).uiState.value
-        assertFalse(state.editable)
-        assertEquals(listOf("backups"), state.topics.map { it.name })
     }
 
     @Test

@@ -87,7 +87,6 @@
 
     <string name="error_something">Здесь произошла ошибка. Попробуйте снова.</string>
     <string name="error_unreachable">Сервер недоступен. Проверьте подключение и попробуйте снова.</string>
-    <string name="error_newer_vault">Ваше хранилище было сохранено в более новой версии whsp. Вы можете читать и копировать темы и ключи здесь, но для их изменения нужна та более новая версия: обновите whsp.</string>
     <string name="error_vault_unreadable">Не удалось расшифровать ваше хранилище на этом устройстве.</string>
     <string name="error_invalid_credentials">Этот email и пароль не подходят ни к одному аккаунту.</string>
     <string name="error_invalid_password">Это не ваш пароль, поэтому ничего не удалено.</string>
@@ -377,7 +376,6 @@
     <string name="topics_empty_title">Тем пока нет.</string>
     <string name="topics_empty_body">Добавьте тему, чтобы получить ключ публикации для ваших скриптов, серверов и CI. После этого одна строка отправит уведомление, запечатанное ещё до отправки с машины.</string>
     <string name="topics_sealed">Названия и ключи запечатываются на этом устройстве перед сохранением. Сервер хранит только запечатанную копию.</string>
-    <string name="topics_read_only">Ваши темы сохранила более новая версия whsp. Обновите приложение, чтобы их менять.</string>
     <string name="topics_list_label">Ваши темы</string>
     <string name="topic_open">Открыть %1$s</string>
     <string name="topic_new">новая тема</string>
@@ -420,7 +418,6 @@
     <string name="topic_webhook_new_url_confirm">Создать новый URL</string>
     <string name="topic_webhook_new_url_keep">Оставить этот URL</string>
     <string name="topic_webhook_url_missing">На этом устройстве нет URL для этой темы. Создайте новый, чтобы отправлять сюда.</string>
-    <string name="topic_webhook_url_missing_read_only">На этом устройстве нет URL для этой темы. Обновите whsp, чтобы создать новый.</string>
     <string name="topic_actions_label">управление</string>
     <string name="topic_mute">Заглушить</string>
     <string name="topic_mute_help">Заглушена: без уведомлений на всех устройствах, а её сообщения видны во входящих, только когда вы её выберете.</string>
@@ -445,4 +442,12 @@
     <string name="send_intro_webhook">Отправляется на URL её вебхука, как это сделает любое приложение. Сервер запечатывает заголовок и сообщение, как только они приходят.</string>
     <string name="send_status_sending_webhook">Отправляем на URL вебхука…</string>
     <string name="send_status_sent_webhook">Отправлено на URL вебхука и запечатано сервером. Оно во входящих.</string>
+    <string name="update_title">Обновите whsp</string>
+    <string name="update_too_old">Эта версия whsp слишком старая для %1$s. Обновите её до %2$s или новее, чтобы читать сообщения и менять темы.</string>
+    <string name="update_newer_vault">Ваши темы сохранила более новая версия whsp. Обновите приложение, чтобы читать и менять их.</string>
+    <string name="update_versions">это приложение %1$s · нужна %2$s</string>
+    <string name="update_in_google_play">Обновить в Google Play</string>
+    <string name="update_in_app_store">Обновить в App Store</string>
+    <string name="update_download">Скачать обновление</string>
+    <string name="update_footnote">При обновлении аккаунт, темы и ключи сохраняются. Сообщения, отправленные за это время, ждут на сервере, пока не истекут.</string>
 </resources>

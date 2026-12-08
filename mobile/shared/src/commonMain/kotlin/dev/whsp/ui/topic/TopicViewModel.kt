@@ -73,7 +73,6 @@ class TopicViewModel(
                 addedAtMs = topic?.createdAtMs ?: 0,
                 publicKey = topic?.publicKey.orEmpty(),
                 muted = local.muting ?: topic?.muted ?: false,
-                editable = vault?.isEditable ?: true,
                 gone = vault != null && topic == null && !local.deleted && local.working != TopicWork.Delete,
                 deleted = local.deleted,
                 working = local.working,
@@ -165,8 +164,7 @@ class TopicViewModel(
      * there's nothing to lose, so it makes one straight away.
      */
     fun onNewUrl() {
-        // A vault a newer whsp saved is only read here, and the new token would have to be saved in it.
-        if (local.value.working != null || !uiState.value.editable) return
+        if (local.value.working != null) return
         local.update { it.copy(error = null, newUrl = false) }
         if (uiState.value.webhookUrl != null) setConfirmingNewUrl(true) else onConfirmNewUrl()
     }
@@ -179,7 +177,7 @@ class TopicViewModel(
 
     /** Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said under the heading. */
     fun onConfirmNewUrl() {
-        if (local.value.working != null || !uiState.value.editable) return
+        if (local.value.working != null) return
         local.update { it.copy(working = TopicWork.NewUrl, error = null, newUrl = false) }
         viewModelScope.launch {
             val error = attempt { atLeast(minBusyMs) { topics.newWebhookUrl(topicId) } }

@@ -87,7 +87,6 @@
 
     <string name="error_something">Algo salió mal aquí. Inténtalo de nuevo.</string>
     <string name="error_unreachable">No se puede llegar al servidor. Comprueba tu conexión e inténtalo de nuevo.</string>
-    <string name="error_newer_vault">Tu bóveda fue guardada por una versión más reciente de whsp. Puedes leer y copiar tus temas y claves aquí, pero modificarlos requiere esa versión más reciente: actualiza whsp.</string>
     <string name="error_vault_unreadable">No se pudo descifrar tu bóveda en este dispositivo.</string>
     <string name="error_invalid_credentials">Ese correo y esa contraseña no coinciden con ninguna cuenta.</string>
     <string name="error_invalid_password">Esa no es tu contraseña, así que no se eliminó nada.</string>
@@ -368,7 +367,6 @@
     <string name="topics_empty_title">Aún no hay temas.</string>
     <string name="topics_empty_body">Añade uno para obtener una clave de publicación para tus scripts, servidores y CI. Después, una línea envía una notificación sellada antes de salir de la máquina.</string>
     <string name="topics_sealed">Los nombres y las claves se sellan en este dispositivo antes de guardarse. El servidor solo guarda la copia sellada.</string>
-    <string name="topics_read_only">Tus temas fueron guardados por una versión más reciente de whsp. Actualiza la app para cambiarlos.</string>
     <string name="topics_list_label">Tus temas</string>
     <string name="topic_open">Abrir %1$s</string>
     <string name="topic_new">nuevo tema</string>
@@ -411,7 +409,6 @@
     <string name="topic_webhook_new_url_confirm">Crear URL nueva</string>
     <string name="topic_webhook_new_url_keep">Mantener esta URL</string>
     <string name="topic_webhook_url_missing">Este dispositivo no tiene URL para este tema. Crea una nueva para publicar aquí.</string>
-    <string name="topic_webhook_url_missing_read_only">Este dispositivo no tiene URL para este tema. Actualiza whsp para crear una nueva.</string>
     <string name="topic_actions_label">gestionar</string>
     <string name="topic_mute">Silenciar</string>
     <string name="topic_mute_help">Silenciado: sin notificaciones en ningún dispositivo, y sus mensajes solo aparecen en la bandeja de entrada cuando lo eliges.</string>
@@ -436,4 +433,12 @@
     <string name="send_intro_webhook">Publicado en la URL de su webhook, como lo haría cualquier app. El servidor sella el título y el mensaje en cuanto llegan.</string>
     <string name="send_status_sending_webhook">Publicándolo en la URL del webhook…</string>
     <string name="send_status_sent_webhook">Publicado en la URL del webhook y sellado por el servidor. Está en tu bandeja de entrada.</string>
+    <string name="update_title">Actualiza whsp</string>
+    <string name="update_too_old">Esta versión de whsp es demasiado antigua para %1$s. Actualiza a la %2$s o posterior para leer tus mensajes y cambiar tus temas.</string>
+    <string name="update_newer_vault">Tus temas fueron guardados por una versión más reciente de whsp. Actualiza para leerlos y cambiarlos.</string>
+    <string name="update_versions">esta app %1$s · necesita %2$s</string>
+    <string name="update_in_google_play">Actualizar en Google Play</string>
+    <string name="update_in_app_store">Actualizar en la App Store</string>
+    <string name="update_download">Descargar la actualización</string>
+    <string name="update_footnote">Al actualizar conservas tu cuenta, tus temas y tus claves. Los mensajes enviados mientras tanto esperan en el servidor hasta que caducan.</string>
 </resources>

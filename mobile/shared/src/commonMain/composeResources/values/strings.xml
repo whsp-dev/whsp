@@ -104,7 +104,6 @@
     <!-- Refusals, as the web words them (web/src/lib/app/messages.ts): what happened, then what to do. -->
     <string name="error_something">Something went wrong here. Try again.</string>
     <string name="error_unreachable">The server can’t be reached. Check your connection and try again.</string>
-    <string name="error_newer_vault">Your vault was saved by a newer version of whsp. Your topics and keys are here to read and copy, but changing them needs that newer version: update whsp.</string>
     <string name="error_vault_unreadable">Your vault couldn’t be decrypted on this device.</string>
     <string name="error_invalid_credentials">That email and password don’t match an account.</string>
     <string name="error_invalid_password">That isn’t your password, so nothing was deleted.</string>
@@ -393,7 +392,6 @@ The nightly backup still finished.</string>
     <string name="topics_empty_title">No topics yet.</string>
     <string name="topics_empty_body">Add one to get a publish key for your scripts, servers and CI. Then one line sends a notification, sealed before it leaves the machine.</string>
     <string name="topics_sealed">Names and keys are sealed on this device before they’re saved. The server holds only the sealed copy.</string>
-    <string name="topics_read_only">Your topics were saved by a newer whsp. Update the app to change them.</string>
     <string name="topics_list_label">Your topics</string>
     <string name="topic_open">Open %1$s</string>
     <string name="topic_new">new topic</string>
@@ -438,7 +436,6 @@ The nightly backup still finished.</string>
     <string name="topic_webhook_new_url_confirm">Make new URL</string>
     <string name="topic_webhook_new_url_keep">Keep this URL</string>
     <string name="topic_webhook_url_missing">This device has no URL for this topic. Make a new one to post here.</string>
-    <string name="topic_webhook_url_missing_read_only">This device has no URL for this topic. Update whsp to make a new one.</string>
     <string name="topic_actions_label">manage</string>
     <string name="topic_mute">Mute</string>
     <string name="topic_mute_help">Muted: no notifications on any device, and its messages show in the inbox only when you pick it.</string>
@@ -610,4 +607,12 @@ The nightly backup still finished.</string>
     <string name="delete_account_password">Your password</string>
     <string name="delete_account_submit">Delete account</string>
     <string name="delete_account_busy">Checking your password and deleting your account…</string>
+    <string name="update_title">Update whsp</string>
+    <string name="update_too_old">This version of whsp is too old for %1$s. Update to %2$s or later to read your messages and change your topics.</string>
+    <string name="update_newer_vault">Your topics were saved by a newer whsp. Update to read and change them.</string>
+    <string name="update_versions">this app %1$s · needs %2$s</string>
+    <string name="update_in_google_play">Update in Google Play</string>
+    <string name="update_in_app_store">Update in the App Store</string>
+    <string name="update_download">Download the update</string>
+    <string name="update_footnote">Updating keeps your account, topics and keys. Messages sent meanwhile wait on the server until they expire.</string>
 </resources>

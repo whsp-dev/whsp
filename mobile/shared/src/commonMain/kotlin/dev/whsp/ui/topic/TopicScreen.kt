@@ -22,7 +22,6 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.code.CodeBlock
 import dev.whsp.ui.components.code.KeyField
-import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.EmptyState
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.field.FieldHint
@@ -76,9 +75,7 @@ import dev.whsp.ui.resources.topic_webhook_url_hidden
 import dev.whsp.ui.resources.topic_webhook_url_hide
 import dev.whsp.ui.resources.topic_webhook_url_label
 import dev.whsp.ui.resources.topic_webhook_url_missing
-import dev.whsp.ui.resources.topic_webhook_url_missing_read_only
 import dev.whsp.ui.resources.topic_webhook_url_reveal
-import dev.whsp.ui.resources.topics_read_only
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.topics.TopicNameSheet
 import org.jetbrains.compose.resources.StringResource
@@ -87,7 +84,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * One topic (docs/MOBILE.md, A5): its publish key and the ready `whsp pub` line, each to copy or share (they work offline), or for a
  * webhook topic its URL, concealed until revealed, to copy, with Send a test and New URL, which asks first ([WebhookCard]); then
- * Mute as a switch with its result, Rename and Delete as rows, which a vault a newer whsp saved leaves out. Delete asks first.
+ * Mute as a switch with its result, Rename and Delete as rows. Delete asks first.
  * A topic deleted on another device says so. [besideList], it fills its pane beside Topics, with no back arrow.
  */
 @Composable
@@ -118,15 +115,12 @@ fun TopicScreen(
         val added = formatDate(uiState.addedAtMs)
         PageHeading(uiState.name, meta = stringResource(addedLine(uiState.webhook, uiState.muted), added))
         FormAlert(uiState.error?.text())
-        if (!uiState.editable) FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning, icon = Lucide.Info)
         if (uiState.webhook) {
             WebhookCard(uiState, onSend = send.onOpen, onNewUrl = newUrl.onOpen)
         } else {
             SealedCards(uiState, onSend = send.onOpen)
         }
-        if (uiState.editable) {
-            ManageCard(uiState, onMute, onRename, onDelete)
-        }
+        ManageCard(uiState, onMute, onRename, onDelete)
     }
     RenameSheet(uiState, name, onSubmitRename, onDismissRename)
     DeleteConfirm(uiState, onConfirmDelete, onKeep)
@@ -160,7 +154,7 @@ private fun SealedCards(uiState: TopicUiState, onSend: () -> Unit) {
 /**
  * A webhook topic's URL (design/webhooks.md), concealed after the token's start until the eye shows it, to copy, and where it
  * goes; then Send a test, which posts to it as any app would, and New URL, which makes another (the old one stops at once). A
- * vault with no token for it says so, and New URL makes one; a vault a newer whsp saved has no New URL, and says to update.
+ * vault with no token for it says so, and New URL makes one.
  */
 @Composable
 private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () -> Unit) {
@@ -186,35 +180,26 @@ private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () 
                     FieldHint(stringResource(Res.string.topic_webhook_url_help))
                 }
             } else {
-                // A vault a newer whsp saved is only read here, so New URL isn't offered: the hint says how to get one.
-                FieldHint(
-                    stringResource(
-                        if (uiState.editable) Res.string.topic_webhook_url_missing else Res.string.topic_webhook_url_missing_read_only,
-                    ),
-                )
+                FieldHint(stringResource(Res.string.topic_webhook_url_missing))
             }
             // Side by side, each half the card, as the mock has them, unless a language's words don't fit.
-            if (url != null || uiState.editable) {
-                ButtonPair {
-                    if (url != null) {
-                        Button(
-                            stringResource(Res.string.topic_send_test),
-                            onClick = onSend,
-                            icon = Lucide.Send,
-                            enabled = uiState.working == null || uiState.working == TopicWork.Send,
-                        )
-                    }
-                    if (uiState.editable) {
-                        Button(
-                            stringResource(Res.string.topic_webhook_new_url),
-                            onClick = onNewUrl,
-                            variant = ButtonVariant.Secondary,
-                            icon = Lucide.RotateCcw,
-                            busy = uiState.working == TopicWork.NewUrl,
-                            enabled = uiState.working == null || uiState.working == TopicWork.NewUrl,
-                        )
-                    }
+            ButtonPair {
+                if (url != null) {
+                    Button(
+                        stringResource(Res.string.topic_send_test),
+                        onClick = onSend,
+                        icon = Lucide.Send,
+                        enabled = uiState.working == null || uiState.working == TopicWork.Send,
+                    )
                 }
+                Button(
+                    stringResource(Res.string.topic_webhook_new_url),
+                    onClick = onNewUrl,
+                    variant = ButtonVariant.Secondary,
+                    icon = Lucide.RotateCcw,
+                    busy = uiState.working == TopicWork.NewUrl,
+                    enabled = uiState.working == null || uiState.working == TopicWork.NewUrl,
+                )
             }
             if (uiState.newUrl) FieldHint(stringResource(Res.string.topic_webhook_new_url_done), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }

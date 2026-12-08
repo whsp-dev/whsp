@@ -45,7 +45,6 @@ class TopicsViewModel(
         combine(topics.vault, adding, local, webhook) { vault, open, local, webhook ->
             TopicsUiState(
                 topics = vault?.topics.orEmpty().map { TopicItem(it.topicId, it.name, it.createdAtMs, it.muted, it.isWebhook) },
-                editable = vault?.isEditable ?: true,
                 adding = open,
                 busy = local.busy,
                 nameError = local.nameError,

@@ -8,7 +8,7 @@ enum class TopicWork { Rename, Delete, Send, NewUrl }
 
 /**
  * One topic (docs/MOBILE.md, A5): its [name], when it was added, its [publicKey] (never the secret key, which the web keeps) and
- * whether it's [muted]. [editable] false for a vault a newer whsp saved. [gone] when it left the vault on another device;
+ * whether it's [muted]. [gone] when it left the vault on another device;
  * [deleted] once this phone deleted it, so the screen closes. [renaming] while the Rename sheet is up, with what went wrong there;
  * [confirmingDelete] while Delete asks first; [error] for a failure of mute or delete, under the heading. [sending] while the Send
  * a test sheet is up, at [priority]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
@@ -22,7 +22,6 @@ data class TopicUiState(
     val addedAtMs: Long = 0,
     val publicKey: String = "",
     val muted: Boolean = false,
-    val editable: Boolean = true,
     val gone: Boolean = false,
     val deleted: Boolean = false,
     val working: TopicWork? = null,

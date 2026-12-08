@@ -87,7 +87,6 @@
 
     <string name="error_something">Burada bir şeyler ters gitti. Tekrar dene.</string>
     <string name="error_unreachable">Sunucuya ulaşılamıyor. Bağlantını kontrol et ve tekrar dene.</string>
-    <string name="error_newer_vault">Kasan whsp’nin daha yeni bir sürümüyle kaydedilmiş. Konularını ve anahtarlarını buradan okuyup kopyalayabilirsin ama değiştirmek için o yeni sürüm gerekir: whsp’yi güncelle.</string>
     <string name="error_vault_unreadable">Kasanın şifresi bu cihazda çözülemedi.</string>
     <string name="error_invalid_credentials">Bu e-posta ve parola bir hesapla eşleşmiyor.</string>
     <string name="error_invalid_password">Bu senin parolan değil, bu yüzden hiçbir şey silinmedi.</string>
@@ -359,7 +358,6 @@
     <string name="topics_empty_title">Henüz konu yok.</string>
     <string name="topics_empty_body">Betiklerin, sunucuların ve CI için bir yayınlama anahtarı almak üzere bir konu ekle. Ardından tek satır, makineden çıkmadan mühürlenmiş bir bildirim gönderir.</string>
     <string name="topics_sealed">Adlar ve anahtarlar kaydedilmeden önce bu cihazda mühürlenir. Sunucuda yalnızca mühürlü kopya bulunur.</string>
-    <string name="topics_read_only">Konuların whsp’nin daha yeni bir sürümüyle kaydedilmiş. Değiştirmek için uygulamayı güncelle.</string>
     <string name="topics_list_label">Konuların</string>
     <string name="topic_open">%1$s konusunu aç</string>
     <string name="topic_new">yeni konu</string>
@@ -402,7 +400,6 @@
     <string name="topic_webhook_new_url_confirm">Yeni URL oluştur</string>
     <string name="topic_webhook_new_url_keep">Bu URL kalsın</string>
     <string name="topic_webhook_url_missing">Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.</string>
-    <string name="topic_webhook_url_missing_read_only">Bu cihazda bu konu için URL yok. Yenisini oluşturmak için whsp’yi güncelle.</string>
     <string name="topic_actions_label">yönet</string>
     <string name="topic_mute">Sessize al</string>
     <string name="topic_mute_help">Sessizde: hiçbir cihazda bildirim yok ve iletileri gelen kutusunda yalnızca onu seçtiğinde görünür.</string>
@@ -427,4 +424,12 @@
     <string name="send_intro_webhook">Herhangi bir uygulamanın yapacağı gibi webhook URL’sine gönderilir. Sunucu başlığı ve iletiyi ulaştıkları anda mühürler.</string>
     <string name="send_status_sending_webhook">Webhook URL’sine gönderiliyor…</string>
     <string name="send_status_sent_webhook">Webhook URL’sine gönderildi ve sunucu tarafından mühürlendi. Gelen kutunda.</string>
+    <string name="update_title">whsp’yi güncelle</string>
+    <string name="update_too_old">whsp’nin bu sürümü %1$s için çok eski. İletilerini okumak ve konularını değiştirmek için %2$s veya sonrasına güncelle.</string>
+    <string name="update_newer_vault">Konuların whsp’nin daha yeni bir sürümüyle kaydedilmiş. Okumak ve değiştirmek için güncelle.</string>
+    <string name="update_versions">bu uygulama %1$s · gereken %2$s</string>
+    <string name="update_in_google_play">Google Play’de güncelle</string>
+    <string name="update_in_app_store">App Store’da güncelle</string>
+    <string name="update_download">Güncellemeyi indir</string>
+    <string name="update_footnote">Güncellemek hesabını, konularını ve anahtarlarını korur. Bu arada gönderilen iletiler süreleri dolana kadar sunucuda bekler.</string>
 </resources>

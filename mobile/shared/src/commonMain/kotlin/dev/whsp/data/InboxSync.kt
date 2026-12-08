@@ -61,6 +61,7 @@ class InboxSync(
     private val scope: CoroutineScope,
     private val retry: (attempt: Int) -> Duration = ::backoff,
     private val clock: ServerClock = ServerClock(),
+    private val updateRequired: () -> Unit = {},
 ) : InboxSource {
     private val mutableStatus = MutableStateFlow(LiveStatus.Offline)
     override val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
@@ -344,6 +345,13 @@ class InboxSync(
                     }
                 }
             } catch (e: ServerRefusal) {
+                if (e.code == ErrorCode.UPDATE_REQUIRED) {
+                    // Too old for the server: the Update screen takes over, and nothing is followed until the app is updated.
+                    log.i { "following the account stopped: this version is too old for the server" }
+                    updateRequired()
+                    mutableStatus.value = LiveStatus.Offline
+                    return
+                }
                 if (refused(e) && e.code == ErrorCode.INVALID_TOKEN) {
                     log.i { "following the account stopped: the token is no longer accepted" }
                     mutableStatus.value = LiveStatus.Offline

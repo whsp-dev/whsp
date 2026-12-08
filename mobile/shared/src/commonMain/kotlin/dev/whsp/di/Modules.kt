@@ -3,12 +3,14 @@ package dev.whsp.di
 import dev.whsp.client.AccountClient
 import dev.whsp.client.RelayClient
 import dev.whsp.client.whspHttpClient
+import dev.whsp.core.WhspClient
 import dev.whsp.data.AccountDevices
 import dev.whsp.data.AccountFeed
 import dev.whsp.data.AccountSession
 import dev.whsp.data.AccountTopics
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
+import dev.whsp.data.AppUpdate
 import dev.whsp.data.ClientFeed
 import dev.whsp.data.Devices
 import dev.whsp.data.InboxSource
@@ -22,7 +24,9 @@ import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
 import dev.whsp.data.Topics
 import dev.whsp.data.WakeUps
+import dev.whsp.data.clientPlatform
 import dev.whsp.data.reportServerTime
+import dev.whsp.data.reportUpdateRequired
 import dev.whsp.ui.about.AboutViewModel
 import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.app.OpenRequests
@@ -38,6 +42,7 @@ import dev.whsp.ui.signin.SignInViewModel
 import dev.whsp.ui.signup.SignUpViewModel
 import dev.whsp.ui.topic.TopicViewModel
 import dev.whsp.ui.topics.TopicsViewModel
+import dev.whsp.ui.update.UpdateViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -58,14 +63,17 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     // The server's time, measured from every answer's Date: messages expire by it, offline too (docs/PROTOCOL.md §3, Sync).
     single { ServerClock() }
-    single { whspHttpClient().reportServerTime(get()) }
+    // A refusal for being too old, on any request, opens the Update screen (design/force-update.md); asked for late, as it needs
+    // the session, which needs this client.
+    single { whspHttpClient(WhspClient(clientPlatform, config.version)).reportServerTime(get()).reportUpdateRequired { get() } }
     single { AccountClient(get(), config.server) }
     single { RelayClient(get(), config.server) }
     single<MessageCache> { SqlMessageCache(get(), now = get<ServerClock>()::now) }
     // Signing out (or deleting the account) deletes the cache with the keys.
     single { AccountSession(get(), get(), get(), get(), forgetCache = { get<MessageCache>().destroy() }) }
     single<AccountFeed> { ClientFeed(get(), get()) }
-    single { InboxSync(get(), get(), get(), get(), clock = get()) }
+    single { AppUpdate(get(), config.version, get()) }
+    single { InboxSync(get(), get(), get(), get(), clock = get(), updateRequired = { get<AppUpdate>().refused(null) }) }
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }
@@ -90,6 +98,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { DeleteAccountViewModel(get()) }
     viewModel { (startAdding: Boolean) -> TopicsViewModel(get(), get(), config.server.http.substringAfter("://"), startAdding) }
     viewModel { (id: String) -> TopicViewModel(id, get(), get()) }
+    viewModel { UpdateViewModel(get(), get(), config) }
 }
 
 /**

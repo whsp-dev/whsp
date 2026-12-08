@@ -87,7 +87,6 @@
 
     <string name="error_something">Un problème est survenu ici. Réessayez.</string>
     <string name="error_unreachable">Le serveur est inaccessible. Vérifiez votre connexion et réessayez.</string>
-    <string name="error_newer_vault">Votre coffre a été enregistré par une version plus récente de whsp. Vous pouvez lire et copier vos sujets et vos clés ici, mais pour les modifier il faut cette version plus récente : mettez whsp à jour.</string>
     <string name="error_vault_unreadable">Votre coffre n’a pas pu être déchiffré sur cet appareil.</string>
     <string name="error_invalid_credentials">Cette adresse e-mail et ce mot de passe ne correspondent à aucun compte.</string>
     <string name="error_invalid_password">Ce n’est pas votre mot de passe, donc rien n’a été supprimé.</string>
@@ -368,7 +367,6 @@
     <string name="topics_empty_title">Aucun sujet pour l’instant.</string>
     <string name="topics_empty_body">Ajoutez-en un pour obtenir une clé de publication pour vos scripts, serveurs et CI. Une seule ligne enverra alors une notification, scellée avant de quitter la machine.</string>
     <string name="topics_sealed">Les noms et les clés sont scellés sur cet appareil avant d’être enregistrés. Le serveur ne détient que la copie scellée.</string>
-    <string name="topics_read_only">Vos sujets ont été enregistrés par une version plus récente de whsp. Mettez l’app à jour pour les modifier.</string>
     <string name="topics_list_label">Vos sujets</string>
     <string name="topic_open">Ouvrir %1$s</string>
     <string name="topic_new">nouveau sujet</string>
@@ -411,7 +409,6 @@
     <string name="topic_webhook_new_url_confirm">Créer une nouvelle URL</string>
     <string name="topic_webhook_new_url_keep">Garder cette URL</string>
     <string name="topic_webhook_url_missing">Cet appareil n’a pas d’URL pour ce sujet. Créez-en une nouvelle pour publier ici.</string>
-    <string name="topic_webhook_url_missing_read_only">Cet appareil n’a pas d’URL pour ce sujet. Mettez whsp à jour pour en créer une nouvelle.</string>
     <string name="topic_actions_label">gérer</string>
     <string name="topic_mute">Mettre en sourdine</string>
     <string name="topic_mute_help">En sourdine : pas de notifications sur vos appareils, et ses messages n’apparaissent dans la boîte de réception que quand vous le choisissez.</string>
@@ -436,4 +433,12 @@
     <string name="send_intro_webhook">Publié sur l’URL de son webhook, comme le ferait n’importe quelle app. Le serveur scelle le titre et le message dès leur arrivée.</string>
     <string name="send_status_sending_webhook">Publication sur l’URL du webhook…</string>
     <string name="send_status_sent_webhook">Publié sur l’URL du webhook et scellé par le serveur. Il est dans votre boîte de réception.</string>
+    <string name="update_title">Mettre whsp à jour</string>
+    <string name="update_too_old">Cette version de whsp est trop ancienne pour %1$s. Passez à la version %2$s ou plus récente pour lire vos messages et modifier vos sujets.</string>
+    <string name="update_newer_vault">Vos sujets ont été enregistrés par une version plus récente de whsp. Mettez l’app à jour pour les lire et les modifier.</string>
+    <string name="update_versions">cette app %1$s · requiert %2$s</string>
+    <string name="update_in_google_play">Mettre à jour sur Google Play</string>
+    <string name="update_in_app_store">Mettre à jour sur l’App Store</string>
+    <string name="update_download">Télécharger la mise à jour</string>
+    <string name="update_footnote">La mise à jour conserve votre compte, vos sujets et vos clés. Les messages envoyés entre-temps attendent sur le serveur jusqu’à leur expiration.</string>
 </resources>

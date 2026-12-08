@@ -87,7 +87,6 @@
 
     <string name="error_something">問題が発生しました。もう一度お試しください。</string>
     <string name="error_unreachable">サーバーに接続できません。接続を確認してもう一度お試しください。</string>
-    <string name="error_newer_vault">保管庫は新しいバージョンの whsp で保存されています。トピックとキーの閲覧やコピーはできますが、変更するにはその新しいバージョンが必要です。whsp を更新してください。</string>
     <string name="error_vault_unreadable">このデバイスで保管庫を復号できませんでした。</string>
     <string name="error_invalid_credentials">メールアドレスとパスワードがアカウントと一致しません。</string>
     <string name="error_invalid_password">パスワードが正しくないため、何も削除されませんでした。</string>
@@ -350,7 +349,6 @@
     <string name="topics_empty_title">トピックがまだありません。</string>
     <string name="topics_empty_body">追加してスクリプト、サーバー、CI 用の送信キーを取得してください。あとは 1 行のコマンドで、マシンを出る前に封印された通知を送信できます。</string>
     <string name="topics_sealed">名前とキーは、保存する前にこのデバイス上で封印されます。サーバーが保持するのは封印されたコピーだけです。</string>
-    <string name="topics_read_only">トピックは新しいバージョンの whsp で保存されています。変更するにはアプリを更新してください。</string>
     <string name="topics_list_label">あなたのトピック</string>
     <string name="topic_open">%1$s を開く</string>
     <string name="topic_new">新しいトピック</string>
@@ -393,7 +391,6 @@
     <string name="topic_webhook_new_url_confirm">新しい URL を作る</string>
     <string name="topic_webhook_new_url_keep">この URL のままにする</string>
     <string name="topic_webhook_url_missing">このデバイスにはこのトピックの URL がありません。ここに送信するには新しい URL を作成してください。</string>
-    <string name="topic_webhook_url_missing_read_only">このデバイスにはこのトピックの URL がありません。新しい URL を作成するには whsp を更新してください。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">ミュート</string>
     <string name="topic_mute_help">ミュート中: どのデバイスにも通知は届かず、メッセージは受信トレイで選択したときだけ表示されます。</string>
@@ -418,4 +415,12 @@
     <string name="send_intro_webhook">ほかのアプリと同じように Webhook URL に送信します。タイトルとメッセージは届いた時点でサーバーが封印します。</string>
     <string name="send_status_sending_webhook">Webhook URL に送信しています…</string>
     <string name="send_status_sent_webhook">Webhook URL に送信し、サーバーが封印しました。受信トレイに届いています。</string>
+    <string name="update_title">whsp をアップデート</string>
+    <string name="update_too_old">この whsp のバージョンは %1$s には古すぎます。メッセージを読んだりトピックを変更したりするには、%2$s 以降にアップデートしてください。</string>
+    <string name="update_newer_vault">トピックは新しいバージョンの whsp で保存されています。読んだり変更したりするにはアップデートしてください。</string>
+    <string name="update_versions">このアプリ %1$s · 必要 %2$s</string>
+    <string name="update_in_google_play">Google Play でアップデート</string>
+    <string name="update_in_app_store">App Store でアップデート</string>
+    <string name="update_download">アップデートをダウンロード</string>
+    <string name="update_footnote">アップデートしてもアカウント、トピック、キーはそのまま残ります。その間に送られたメッセージは、期限が切れるまでサーバーで待機します。</string>
 </resources>
