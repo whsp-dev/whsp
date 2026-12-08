@@ -6,6 +6,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import dev.whsp.server.db.WhspDb
+import dev.whsp.server.db.WhspDbQueries
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -42,6 +43,15 @@ private val V1_DATA = listOf(
     "INSERT INTO device_pairing VALUES ('pair-1', 'ABCD-EFGH', 'whsp_pair_pub_x', 'laptop', 'approving', 'acct-1', X'0C', NULL, 1000, " +
         "9000000000000)",
 )
+
+/** 9: a topic from before is sealed, with no key or token; a webhook topic is found by its token's hash. */
+private fun checkWebhookTopics(q: WhspDbQueries) {
+    val before = q.topicById("topic-1").executeAsOne()
+    assertEquals(Triple("acct-1", "sealed", null), Triple(before.account_id, before.kind, before.public_key))
+    q.insertTopic("topic-3", "acct-2", 7000, "webhook", "whsp_pub_x", byteArrayOf(0x0D))
+    assertEquals("topic-3", q.topicByWebhookToken(byteArrayOf(0x0D)).executeAsOne().id)
+    assertEquals(null, q.topicByWebhookToken(byteArrayOf(0x0E)).executeAsOneOrNull())
+}
 
 class MigrationTest {
     @Test
@@ -107,6 +117,7 @@ class MigrationTest {
             // 8: a device keeps its name only sealed, and one from before has none.
             val names = DeviceStore(upgraded).list("acct-1").devices.associate { it.id to it.sealedName }
             assertEquals(mapOf("device-2" to null, "device-3" to "c2VhbGVk"), names)
+            checkWebhookTopics(q)
         } finally {
             upgraded.close()
             fresh.close()

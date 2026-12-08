@@ -36,11 +36,13 @@ import dev.whsp.core.SignupRequest
 import dev.whsp.core.SyncPage
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicErrorEvent
+import dev.whsp.core.TopicRegistration
 import dev.whsp.core.TopicRemovedEvent
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WebPushPayload
+import dev.whsp.core.WebhookTokenResponse
 import io.ktor.http.HttpStatusCode
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
@@ -76,6 +78,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
     TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(), DeviceRegistration.serializer(),
     WebPushKeys.serializer(), WebPushPayload.serializer(), AccountDevice.serializer(), AccountDeviceList.serializer(),
+    TopicRegistration.serializer(), WebhookTokenResponse.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -103,14 +106,16 @@ private val OWN_IDS_BY_NAME = mapOf(
 
 /**
  * Fields that end in s and are not lists. `web_push_keys` is one object holding a browser subscription's two keys, the `keys` of
- * `PushSubscription.toJSON()`, and `push_keys` an iPhone's two in the same format.
+ * `PushSubscription.toJSON()`, and `push_keys` an iPhone's two in the same format. `allow_webhooks` says yes or no, like
+ * `allow_signup`.
  */
-private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys")
+private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys", "allow_webhooks")
 
 /** Error codes outside the bad_ / invalid_ / _limit families, with the one status each has. */
 private val NAMED_CODES = mapOf(
     "signup_closed" to 403,
     "captcha_failed" to 403,
+    "webhooks_disabled" to 403,
     "not_found" to 404,
     "unknown_topic" to 404,
     "cursor_expired" to 410,
@@ -120,6 +125,7 @@ private val NAMED_CODES = mapOf(
     "topic_taken" to 409,
     "pairing_taken" to 409,
     "pairing_not_minted" to 409,
+    "wrong_topic_kind" to 409,
     "payload_too_large" to 413,
     "rate_limited" to 429,
     "server_error" to 500,

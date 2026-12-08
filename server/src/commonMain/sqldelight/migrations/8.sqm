@@ -1,0 +1,8 @@
+-- Version 8 to 9: webhook topics (docs/PROTOCOL.md §1). A topic is 'sealed' (every topic before this) or 'webhook', fixed when it's
+-- registered. A webhook topic keeps its public key, which the server seals its messages with, and SHA-256 of its current token,
+-- by which its URL finds it; both are null on a sealed topic.
+
+ALTER TABLE topic ADD COLUMN kind TEXT NOT NULL DEFAULT 'sealed';
+ALTER TABLE topic ADD COLUMN public_key TEXT;
+ALTER TABLE topic ADD COLUMN webhook_token_hash BLOB;
+CREATE UNIQUE INDEX topic_webhook_token ON topic(webhook_token_hash);

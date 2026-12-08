@@ -38,14 +38,20 @@ CREATE TABLE session (
 
 CREATE INDEX session_account ON session(account_id);
 
--- A topic id an account registered: the relay carries messages only for these. Its name and keys stay in the account's vault.
+-- A topic id an account registered: the relay carries messages only for these. Its name and keys stay in the account's vault. Its
+-- kind is 'sealed' or 'webhook' (docs/PROTOCOL.md §1); a webhook topic also keeps its public key, which the server seals with, and
+-- SHA-256 of its current token, never the token.
 CREATE TABLE topic (
     id TEXT NOT NULL PRIMARY KEY,
     account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
-    created_at_ms INTEGER NOT NULL
+    created_at_ms INTEGER NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'sealed',
+    public_key TEXT,
+    webhook_token_hash BLOB
 );
 
 CREATE INDEX topic_account ON topic(account_id);
+CREATE UNIQUE INDEX topic_webhook_token ON topic(webhook_token_hash);
 
 CREATE TABLE message (
     seq INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -197,7 +203,16 @@ DELETE FROM session WHERE account_id = ?;
 -- topic -----------------------------------------------------------------------------------------------------------------
 
 insertTopic:
-INSERT INTO topic(id, account_id, created_at_ms) VALUES (?, ?, ?);
+INSERT INTO topic(id, account_id, created_at_ms, kind, public_key, webhook_token_hash) VALUES (?, ?, ?, ?, ?, ?);
+
+topicById:
+SELECT account_id, kind, public_key FROM topic WHERE id = ?;
+
+topicByWebhookToken:
+SELECT id, account_id, public_key FROM topic WHERE webhook_token_hash = ? AND kind = 'webhook';
+
+setWebhookToken:
+UPDATE topic SET webhook_token_hash = ? WHERE id = ? AND account_id = ? AND kind = 'webhook';
 
 topicOwner:
 SELECT account_id FROM topic WHERE id = ?;

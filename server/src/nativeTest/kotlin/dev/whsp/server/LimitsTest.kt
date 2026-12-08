@@ -76,7 +76,7 @@ class LimitsTest {
             val held = List(3) { WhspCrypto.generateTopicKeyPair().topicId }
             held.forEach { generous.registerForTest(database, it) }
             val lowered = RelayStore(database, maxTopicsPerAccount = 2)
-            assertEquals(false, lowered.register("acct-test", held.first()))
+            assertEquals(false, lowered.register("acct-test", held.first()).created)
             val refused = assertFailsWith<ApiException> { lowered.register("acct-test", WhspCrypto.generateTopicKeyPair().topicId) }
             assertEquals("topic_limit" to 2, refused.code to refused.limit)
             assertEquals(3L, database.q.countTopicsForAccount("acct-test").executeAsOne())

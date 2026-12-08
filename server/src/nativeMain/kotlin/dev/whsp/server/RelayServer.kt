@@ -21,6 +21,8 @@ import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicErrorEvent
+import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WebhookTokenResponse
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import io.ktor.http.CacheControl
@@ -40,6 +42,7 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receive
+import io.ktor.server.request.receiveText
 import io.ktor.server.response.cacheControl
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
@@ -113,6 +116,7 @@ class WhspServices(
         maxTopicsPerAccount = config.maxTopics,
         maxTtlSeconds = config.maxTtlSeconds,
         maxMessagesPerDay = config.dailyMessages,
+        allowWebhooks = config.allowWebhooks,
         onStored = { push.notify(it) },
     )
     val auth = AuthService(database, config.allowSignup, captcha, clock)
@@ -198,20 +202,9 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
 
     routing {
         get("/health") { call.respond(HealthStatus(status = "ok", service = "whsp")) }
-        get("/v1/config") {
-            call.respond(
-                ServerPublicConfig(
-                    allowSignup = services.config.allowSignup,
-                    turnstileSiteKey = services.config.turnstileSiteKey,
-                    webPushKey = services.vapid.publicKeyBase64,
-                    maxTopicCount = services.config.maxTopics,
-                    maxDeviceCount = services.config.maxDevices,
-                    maxDailyMessageCount = services.config.dailyMessages,
-                    maxTtlSeconds = services.config.maxTtlSeconds,
-                ),
-            )
-        }
+        configRoute(services)
         topicRoutes(services.relay, services.auth, services.limits)
+        webhookRoutes(services.relay, services.auth, services.limits)
         accountRoutes(services.auth, services.relay, services.limits)
         deviceRoutes(services.auth, services.devices, services.limits)
         pairingRoutes(services.auth, services.pairing, services.limits)
@@ -515,11 +508,7 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
     }
     deleteAccountRoute(auth, relay, limits)
     route("/v1/account/topics/{topicId}") {
-        put {
-            val session = call.session(auth)
-            val created = relay.register(session.accountId, call.parameters["topicId"].orEmpty())
-            call.respond(if (created) HttpStatusCode.Created else HttpStatusCode.NoContent)
-        }
+        put { registerTopic(auth, relay) }
         delete {
             val session = call.session(auth)
             relay.unregister(session.accountId, call.topicId())
@@ -547,6 +536,55 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
             val session = call.session(auth)
             call.respond(auth.putVault(session, call.receive<PutVaultRequest>()))
         }
+    }
+}
+
+/** `GET /v1/config`: what this server allows and the caps every account here has. */
+private fun Route.configRoute(services: WhspServices) {
+    get("/v1/config") {
+        call.respond(
+            ServerPublicConfig(
+                allowSignup = services.config.allowSignup,
+                turnstileSiteKey = services.config.turnstileSiteKey,
+                webPushKey = services.vapid.publicKeyBase64,
+                maxTopicCount = services.config.maxTopics,
+                maxDeviceCount = services.config.maxDevices,
+                maxDailyMessageCount = services.config.dailyMessages,
+                maxTtlSeconds = services.config.maxTtlSeconds,
+                allowWebhooks = services.config.allowWebhooks,
+            ),
+        )
+    }
+}
+
+/** A webhook topic's URL, and giving one a new token (docs/PROTOCOL.md §3 Webhooks, §4). */
+private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: RateLimits) {
+    // A webhook topic's URL (docs/PROTOCOL.md §3, Webhooks). The token is in the path, so nothing here logs the path, a header or
+    // the body.
+    post("/v1/hook/{token}") {
+        limits.check(call, RateLimit.PUBLISH)
+        val body = call.receive<ByteArray>()
+        val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, call.request.headers[HttpHeaders.ContentType])
+        call.respond(HttpStatusCode.Accepted, message)
+    }
+
+    post("/v1/account/topics/{topicId}/webhook-token") {
+        val session = call.session(auth)
+        call.respond(WebhookTokenResponse(relay.rotateWebhookToken(session.accountId, call.topicId())))
+    }
+}
+
+/** `PUT /v1/account/topics/{topicId}`: registers a topic with its kind; a new webhook topic answers with its first token. */
+private suspend fun RoutingContext.registerTopic(auth: AuthService, relay: RelayStore) {
+    val session = call.session(auth)
+    // No body registers a sealed topic, as before kinds.
+    val text = call.receiveText()
+    val registration = if (text.isBlank()) TopicRegistration() else whspJson.decodeFromString<TopicRegistration>(text)
+    val registered = relay.register(session.accountId, call.parameters["topicId"].orEmpty(), registration)
+    when {
+        registered.webhookToken != null -> call.respond(HttpStatusCode.Created, WebhookTokenResponse(registered.webhookToken))
+        registered.created -> call.respond(HttpStatusCode.Created)
+        else -> call.respond(HttpStatusCode.NoContent)
     }
 }
 

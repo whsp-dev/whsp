@@ -37,8 +37,8 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 8 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
-// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
+// Version 9 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
+// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
 // next numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest
 // checks.
 private val PINNED = """
@@ -134,8 +134,12 @@ table topic
   id TEXT NOT NULL PRIMARY KEY
   account_id TEXT NOT NULL
   created_at_ms INTEGER NOT NULL
+  kind TEXT NOT NULL DEFAULT 'sealed'
+  public_key TEXT
+  webhook_token_hash BLOB
   foreign key account_id -> account(id) on delete CASCADE
   index topic_account (account_id)
+  index topic_webhook_token unique (webhook_token_hash)
 table vault
   account_id TEXT NOT NULL PRIMARY KEY
   revision INTEGER NOT NULL

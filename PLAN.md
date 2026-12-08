@@ -72,7 +72,7 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   to older clients, which ignore them), and the strict body parser (the one documented JSON shape, found by type or by
   sniffing, or plain text; anything else `400 bad_payload` naming the field) with its cases in
   `protocol/webhook-cases.json`, so the bridge (B1) can share it. Vectors: a payload with `via`.
-- [ ] **H2** Server: migration 8 (the topic's kind, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
+- [x] **H2** Server: migration 8 (the topic's kind, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
   registration with a kind; `POST /v1/hook/{token}` sealing with `core` through the same store path, so limits, TTL, the
   daily count, sync and push are unchanged; rotate; the sealed route refusing webhook topics; the setting. Logs carry no
   token, body or header. Tests in `testApplication` and the client's `withRelay`.
