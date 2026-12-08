@@ -184,6 +184,14 @@ class AccountEndToEndTest {
             val sealedUrl = runCli(http, "topics", "url", "alerts", env = env)
             assertEquals(ExitCode.REFUSED, sealedUrl.code)
             assertTrue(sealedUrl.err.single().contains("is a sealed topic"), sealedUrl.err.single())
+
+            // A flag goes only with its own action, rather than being ignored.
+            val misplaced = runCli(http, "topics", "add", "garage", "--rotate", env = env)
+            assertEquals(ExitCode.USAGE, misplaced.code)
+            assertTrue(misplaced.err.any { "--rotate goes with topics url" in it }, misplaced.err.joinToString("\n"))
+            assertEquals(ExitCode.USAGE, runCli(http, "topics", "url", "door", "--webhook", env = env).code)
+            assertEquals(ExitCode.USAGE, runCli(http, "topics", "rm", "door", "--secret", env = env).code)
+            assertEquals(listOf("door", "alerts"), web.vault().second.topics.map { it.name }, "nothing was added")
         }
     }
 
