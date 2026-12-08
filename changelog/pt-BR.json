@@ -12,5 +12,6 @@
 	"app-foreground-notifications": "Com o aplicativo aberto, você é notificado de uma nova mensagem, a menos que a caixa de entrada já a mostre.",
 	"app-priority-labels": "Ao enviar um teste, os nomes das prioridades não são mais quebrados no meio da palavra.",
 	"wording-several-languages": "Textos mais claros em vários idiomas, como a mensagem de exemplo de um tópico e o nome do ajuste de claro e escuro.",
-	"wording-device-limit": "O aviso de que sua conta atingiu o limite de dispositivos agora fala em dispositivos, não em celulares, porque tablets também contam."
+	"wording-device-limit": "O aviso de que sua conta atingiu o limite de dispositivos agora fala em dispositivos, não em celulares, porque tablets também contam.",
+	"site-linux-packages": "A seção Começar do site mostra como instalar a CLI no Debian e no Ubuntu com apt, no Fedora com dnf e no Arch Linux pelo AUR."
 }

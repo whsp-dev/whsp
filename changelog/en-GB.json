@@ -12,5 +12,6 @@
 	"app-foreground-notifications": "With the app open, you’re notified of a new message unless the inbox already shows it.",
 	"app-priority-labels": "Priority names no longer break in the middle of a word when you send a test.",
 	"wording-several-languages": "Clearer wording in several languages, such as a topic’s example message and the name of the light and dark setting.",
-	"wording-device-limit": "The notice that your account has reached its limit of devices now says devices, not phones, since tablets count too."
+	"wording-device-limit": "The notice that your account has reached its limit of devices now says devices, not phones, since tablets count too.",
+	"site-linux-packages": "The website’s Get started shows how to install the CLI on Debian and Ubuntu with apt, on Fedora with dnf and on Arch Linux from the AUR."
 }

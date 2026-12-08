@@ -73,7 +73,7 @@ test.describe('get started on linux', () => {
 		await page.goto('/');
 		await expect(page.getByRole('tab', { name: 'Linux' })).toHaveAttribute('aria-selected', 'true');
 		await expect(page.getByTestId('detected-platform')).toHaveText('Detected Linux. Not right? Pick another.');
-		await expect(page.getByRole('tabpanel', { name: 'Linux' })).toContainText('packages planned');
+		await expect(page.getByRole('tabpanel', { name: 'Linux' })).toContainText('sudo apt install whsp-cli');
 		await expect(page.getByRole('link', { name: 'Install the CLI' })).toBeVisible();
 	});
 });

@@ -8,6 +8,7 @@
 		"app-muted-topics-readable": { "kind": "new", "clients": ["android", "ios"], "notable": false },
 		"recovery-key-check-row": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
 		"web-footer-everywhere": { "kind": "better", "clients": ["web"], "notable": false },
+		"site-linux-packages": { "kind": "better", "clients": ["web"], "notable": false },
 		"app-password-manager": { "kind": "better", "clients": ["android", "ios"], "notable": false },
 		"web-sign-in-returns": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"app-foreground-notifications": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },

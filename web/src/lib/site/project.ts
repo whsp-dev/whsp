@@ -11,6 +11,20 @@ export const RELEASES = `${REPO}/releases`;
 export const RELEASE_FILES = `${RELEASES}/download/v${VERSION}`;
 /** The Homebrew formula, in the tap whsp-dev/homebrew-whsp. */
 export const BREW_INSTALL = 'brew install whsp-dev/whsp/whsp';
+/** The apt and dnf repositories (whsp-dev/packages, deb-rpm), signed with the key at `whsp.asc`. */
+export const PKG = 'https://pkg.whsp.dev';
+/** Debian and Ubuntu: the key, the source and the package. */
+export const APT_INSTALL = `sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL ${PKG}/whsp.asc | sudo tee /etc/apt/keyrings/whsp.asc > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/whsp.asc] ${PKG}/deb stable main" | sudo tee /etc/apt/sources.list.d/whsp.list
+sudo apt update && sudo apt install whsp-cli`;
+/** Fedora: the repository file names the key, and dnf asks to trust it on the first install. */
+export const DNF_INSTALL = `sudo curl -fsSL -o /etc/yum.repos.d/whsp.repo ${PKG}/whsp.repo
+sudo dnf install whsp-cli`;
+/** Arch Linux: the AUR's packages, the release binary and the one built from source. */
+export const AUR = 'https://aur.archlinux.org/packages/whsp-cli-bin';
+export const AUR_BINARY = 'whsp-cli-bin';
+export const AUR_SOURCE = 'whsp-cli';
 /** The Android app on Google Play. */
 export const PLAY_STORE = 'https://play.google.com/store/apps/details?id=dev.whsp.app';
 /** The iPhone and iPad app on the App Store. */

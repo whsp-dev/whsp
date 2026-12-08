@@ -70,8 +70,8 @@ Send from the machines that do the work. Read on the devices you carry.
 - **iPhone and iPad:** [App Store](https://apps.apple.com/app/id6843646378). Notifications, decrypted on the device.
 - **Web:** [whsp.dev/app](https://whsp.dev/app). Sign up, manage topics and read them in any modern browser, with notifications
   even when its tab is closed.
-- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64), with `brew install whsp-dev/whsp/whsp` or from
-  [the releases](https://github.com/whsp-dev/whsp/releases) (see [CLI](#cli)). `whsp pub` sends, `whsp sub` reads, and
+- **CLI:** macOS (Apple Silicon) and Linux (x64, arm64): Homebrew, apt (Debian, Ubuntu), dnf (Fedora), the AUR (Arch Linux)
+  or [the releases](https://github.com/whsp-dev/whsp/releases) (see [CLI](#cli)). `whsp pub` sends, `whsp sub` reads, and
   `whsp bridge` takes ntfy-style notifications from apps that only call a URL.
 
 <p align="center">
@@ -86,7 +86,8 @@ Two minutes: an account, then the CLI on the machines that send. You read on you
 1. **Make an account** in the [web app](https://whsp.dev/app) or the mobile app. Keep the recovery key it shows you: it's shown
    once.
 
-2. **Install the CLI** on a Mac (Apple silicon) or Linux, with Homebrew or from [the release archive](#cli):
+2. **Install the CLI** on a Mac (Apple silicon) or Linux: with Homebrew below, or apt, dnf, the AUR or the release archive
+   ([CLI](#cli)).
 
    ```bash
    brew install whsp-dev/whsp/whsp
@@ -158,12 +159,45 @@ and opened only on your devices. We run the server, keep it updated and back it 
 
 ## CLI
 
-Download the archive for your system from [the releases](https://github.com/whsp-dev/whsp/releases), check it against
-`SHA256SUMS`, and put `bin/whsp` on your `PATH`. Linux needs glibc and zlib, which every mainstream distribution has. The macOS
-binary is signed and notarised by Apple. Or with Homebrew, on a Mac or Linux: `brew install whsp-dev/whsp/whsp`.
+Every way in installs the same `whsp` binary, for macOS on Apple silicon and Linux on x86-64 and arm64. Linux needs glibc and
+zlib, which every mainstream distribution has.
+
+**Debian and Ubuntu** (apt), from the signed repository at [pkg.whsp.dev](https://pkg.whsp.dev/). Updates come with
+`apt upgrade`:
 
 ```bash
-tar -xzf whsp-1.0.1-linux-x64.tar.gz && sudo install whsp-1.0.1-linux-x64/bin/whsp /usr/local/bin/whsp
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://pkg.whsp.dev/whsp.asc | sudo tee /etc/apt/keyrings/whsp.asc > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/whsp.asc] https://pkg.whsp.dev/deb stable main" | sudo tee /etc/apt/sources.list.d/whsp.list
+sudo apt update && sudo apt install whsp-cli
+```
+
+**Fedora** (dnf), from the same repository. dnf shows the key's fingerprint on the first install
+(`6DE8 7760 FF80 5C40 24E6 ACD8 2CD9 08C5 44FB F1BB`):
+
+```bash
+sudo curl -fsSL -o /etc/yum.repos.d/whsp.repo https://pkg.whsp.dev/whsp.repo
+sudo dnf install whsp-cli
+```
+
+**Arch Linux**, from the AUR: [`whsp-cli-bin`](https://aur.archlinux.org/packages/whsp-cli-bin) installs the release build,
+[`whsp-cli`](https://aur.archlinux.org/packages/whsp-cli) builds it from source. They conflict, so pick one:
+
+```bash
+yay -S whsp-cli-bin
+```
+
+**macOS and Linux with Homebrew.** The macOS binary is signed and notarised by Apple:
+
+```bash
+brew install whsp-dev/whsp/whsp
+```
+
+**Anywhere else**, from [the releases](https://github.com/whsp-dev/whsp/releases): download the archive for your system, check
+it against `SHA256SUMS`, and put `bin/whsp` on your `PATH`:
+
+```bash
+tar -xzf whsp-1.2.0-linux-x64.tar.gz && sudo install whsp-1.2.0-linux-x64/bin/whsp /usr/local/bin/whsp
 whsp --version
 ```
 
