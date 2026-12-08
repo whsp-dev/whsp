@@ -41,7 +41,15 @@ class GenerateTestVectorsTest {
         val newer = newNewerVaultVector(topic.keypair, vaultDataKey)
         val payload = newUnknownPayloadVector(topic.keypair)
         val deviceName = newDeviceNameVector(vaultDataKey)
-        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer, payload, deviceName)
+        val webhook = newWebhookPayloadVector(topic.keypair)
+        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer, payload, deviceName, webhook)
+    }
+
+    /** What the server seals for a webhook post: the parser's own output, so the vector is what a real one looks like. */
+    private suspend fun newWebhookPayloadVector(kp: TopicKeyPair): WebhookPayloadVector {
+        val body = """{"title":"Front door opened","body":"Opened at 21:04, nobody home","priority":4,"tags":["door"]}"""
+        val payload = WebhookPayload.parse(body.encodeToByteArray(), "application/json", 1_796_472_555_000L).payload
+        return WebhookPayloadVector(payload, WhspCrypto.seal(kp.publicKey, payload))
     }
 
     /** A name with letters outside ASCII, so a client that seals UTF-16 or Latin-1 instead of UTF-8 fails. */

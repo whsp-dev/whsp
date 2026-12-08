@@ -13,7 +13,11 @@ data class TopicKeyPair(val topicId: String, val publicKey: String, val privateK
 @Serializable
 data class NotificationAction(val label: String, val url: String)
 
-/** Decrypted push notification payload (only ever readable by endpoints holding the secret key). */
+/**
+ * Decrypted push notification payload (only ever readable by endpoints holding the secret key). [via] says how it came: `webhook`
+ * ([VIA_WEBHOOK]) when the server sealed it on arrival at a webhook topic's URL, absent when the sender sealed it (docs/PROTOCOL.md §2).
+ */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class NotificationPayload(
     val title: String? = null,
@@ -23,7 +27,12 @@ data class NotificationPayload(
     @SerialName("click_url") val clickUrl: String? = null,
     val actions: List<NotificationAction> = emptyList(),
     @SerialName("sent_at_ms") val sentAtMs: Long? = null,
-)
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val via: String? = null,
+) {
+    companion object {
+        const val VIA_WEBHOOK = "webhook"
+    }
+}
 
 /** Opaque ciphertext envelope sent by publishers to the blind relay. */
 @Serializable
@@ -149,7 +158,12 @@ data class SyncPage(val changes: List<LiveEvent>, val cursor: Long, val more: Bo
 @Serializable
 data class MessagePage(val messages: List<RelayMessage>, val cursor: Long, val more: Boolean)
 
-/** Single topic entry inside a user's client-encrypted Topic Vault. */
+/**
+ * Single topic entry inside a user's client-encrypted Topic Vault. [kind] is how it receives messages, fixed when it was made:
+ * [TopicKind.SEALED] (absent in the JSON) or [TopicKind.WEBHOOK], whose current token is [webhookToken] (absent on a sealed topic),
+ * so every device can show its URL (docs/PROTOCOL.md §4).
+ */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class VaultTopic(
     @SerialName("topic_id") val topicId: String,
@@ -159,7 +173,35 @@ data class VaultTopic(
     @SerialName("private_key") val privateKey: String,
     @SerialName("created_at_ms") val createdAtMs: Long,
     val muted: Boolean = false,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val kind: String = TopicKind.SEALED,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("webhook_token") val webhookToken: String? = null,
+) {
+    val isWebhook: Boolean get() = kind == TopicKind.WEBHOOK
+}
+
+/** How a topic receives messages, chosen when it's made and fixed for its life (docs/PROTOCOL.md §1). */
+object TopicKind {
+    /** Senders seal each message with the publish key; the server only ever holds ciphertext. */
+    const val SEALED = "sealed"
+
+    /** Anything posts to the topic's webhook URL, and the server seals each message with the topic's public key as it arrives. */
+    const val WEBHOOK = "webhook"
+}
+
+/**
+ * The body of `PUT /v1/account/topics/{topicId}`: none, or `{"kind":"sealed"}`, registers a sealed topic; a webhook topic sends
+ * `{"kind":"webhook","public_key":"whsp_pub_..."}`, the key whose topic id is `{topicId}`, which the server seals with.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class TopicRegistration(
+    val kind: String = TopicKind.SEALED,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("public_key") val publicKey: String? = null,
 )
+
+/** A webhook topic's token, `whsp_hook_...`: on registering one (`201`) and on rotating it. Its URL is `<server>/v1/hook/<token>`. */
+@Serializable
+data class WebhookTokenResponse(@SerialName("webhook_token") val webhookToken: String)
 
 /**
  * Decrypted Topic Vault synced opaquely as AES-256-GCM ciphertext through `whsp-server`. A vault whose [version] is newer than
@@ -194,6 +236,7 @@ data class EncryptedVaultRecord(
  * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
  * registered, devices getting push (null: no cap), messages stored across its topics in a UTC day (null: no cap), and the
  * longest a message is kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
+ * [allowWebhooks] says whether it makes webhook topics (false from a server older than them).
  */
 @Serializable
 data class ServerPublicConfig(
@@ -205,6 +248,7 @@ data class ServerPublicConfig(
     @SerialName("max_device_count") val maxDeviceCount: Int? = null,
     @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
     @SerialName("max_ttl_seconds") val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
+    @SerialName("allow_webhooks") val allowWebhooks: Boolean = false,
 )
 
 @Serializable
@@ -413,6 +457,12 @@ object WhspProtocol {
     const val PAIR_PUB_PREFIX: String = "whsp_pair_pub_"
     const val PAIR_SEC_PREFIX: String = "whsp_pair_sec_"
     const val TOKEN_PREFIX: String = "whsp_tok_"
+
+    /** A webhook topic's token: this, then Base64URL (no padding) of 32 random bytes the server makes. */
+    const val HOOK_PREFIX: String = "whsp_hook_"
+
+    /** The largest body `POST /v1/hook/{token}` takes, in bytes (`413 payload_too_large` past it). */
+    const val MAX_WEBHOOK_BODY_BYTES: Int = 32_768
     const val PBKDF2_ITERATIONS: Int = 600_000
 
     /** How long the relay keeps a message: at least an hour, three days unless the publisher says otherwise. */

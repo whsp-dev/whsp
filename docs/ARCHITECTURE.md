@@ -6,14 +6,17 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
 ## Security model
 
 1. **The relay sees only ciphertext.** It routes envelopes by `topic_id` (a hash of the topic's public key) and never holds a
-   decryption key, a topic name, a password or anything inside a vault.
+   decryption key, a topic name, a password or anything inside a vault. One kind of topic, chosen by its owner when it's made,
+   works differently: a webhook topic's messages reach the server as they were sent, and it seals each one on arrival (11).
 2. **Write-only publish keys (`whsp_pub_...`).** Servers, NAS boxes, Home Assistant, CI and cron jobs get one per topic. A leaked
    key can send to that topic and nothing else: no past or future messages, no account access.
 3. **Every topic belongs to an account.** The client registers a new topic's `topic_id` (not its name or keys), and the relay
    carries nothing for an id no account holds; only that account deletes its messages, and unregistering ends the topic. So the
    server learns which topic ids are whose and how busy each is, but nothing inside them. A machine given one topic's key
-   uses that topic with no session.
-4. **What the relay sees, by design.** Not what a message says, but around it: topic ids and which account holds each, when each
+   uses that topic with no session. A topic is registered as sealed or webhook and stays that way for its life; a webhook
+   topic also registers its public key (which only seals) and the server keeps `SHA-256` of its webhook token, never the token,
+   which lives in the vault so every device can show the URL.
+4. **What the relay sees, by design.** Not what a sealed topic's message says (a webhook topic's, as it arrives: 11), but around it: topic ids and which account holds each, when each
    message arrives and when a device connects or follows a topic, the size of each ciphertext, each message's `priority` and
    `ttl_seconds`, and the client's address. `priority` stays outside the ciphertext so the relay (and later the push services)
    can deliver urgent messages first; `ttl_seconds` so it knows when to remove a message. Padding sizes and hiding timing would
@@ -85,10 +88,17 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    frame isn't the main one or whose security origin isn't the page's.
 10. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
    closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
-11. **Sealed where it's sent, never on a server.** No relay takes plain text to seal for the sender, on `whsp.dev` or a
-   self-hosted server, as an option or behind a setting: a server that saw a message for a moment could be made to keep it, and
-   the proxy in front of it would see it too. A service that can only call a URL goes through a bridge the person runs, on their
-   own host, network or Cloudflare account (PLAN.md, Webhooks), which holds only the publish key and so can send but never read.
+11. **Sealed where it's sent, unless the topic is a webhook topic.** A sealed topic's messages are sealed by the sender, and no
+   setting makes the server take plain text for one. Some senders can only call a URL (Home Assistant, Uptime Kuma, a router), so
+   a person may instead make a topic a webhook topic, a choice said plainly where it's made and fixed for the topic's life. Such
+   a topic is posted to at a private URL (`/v1/hook/<token>`), and the server sees each message's content as it arrives (as
+   does any proxy in front of it), seals it at once with the topic's public key, the same `v1` sealed box a sender makes, and
+   keeps no plain copy: nothing of it is logged, and what is stored is ciphertext like any other topic's. Reading still needs
+   the secret key, which the server never holds, so its earlier and later messages stay closed to it; what it is trusted with
+   is each message in passing. Whoever holds the URL can send to the topic, as with a publish key; a new URL stops the old one
+   at once. A server can turn webhooks off (`WHSP_ALLOW_WEBHOOKS=false`). For end-to-end sealing from a URL-only service, a
+   bridge the person runs on their own host (PLAN.md, Bridge) seals with a sealed topic's publish key and can send but never
+   read.
 
 ## Modules
 

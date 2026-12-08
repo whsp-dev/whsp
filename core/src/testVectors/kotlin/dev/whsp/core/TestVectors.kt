@@ -24,6 +24,7 @@ data class WhspTestVectors(
     @SerialName("newer_vault_vector") val newerVaultVector: NewerVaultVector,
     @SerialName("unknown_payload_vector") val unknownPayloadVector: UnknownPayloadVector,
     @SerialName("device_name_vector") val deviceNameVector: DeviceNameVector,
+    @SerialName("webhook_payload_vector") val webhookPayloadVector: WebhookPayloadVector,
 )
 
 @Serializable
@@ -93,6 +94,13 @@ data class UnknownPayloadVector(@SerialName("payload_json") val payloadJson: Jso
 @Serializable
 data class DeviceNameVector(@SerialName("device_id") val deviceId: String, val name: String, @SerialName("sealed_name") val sealedName: String)
 
+/**
+ * A notification the server sealed on arrival at a webhook topic (docs/PROTOCOL.md §2), sealed to the topic vector's key: its
+ * payload carries `via: "webhook"`, which every client opens and keeps (to say how the message came).
+ */
+@Serializable
+data class WebhookPayloadVector(val payload: NotificationPayload, val ciphertext: String)
+
 /** Checks the vectors [json] holds open and derive exactly as written, on this platform's crypto. */
 suspend fun verifyTestVectors(json: String) {
     val vectors = vectorJson.decodeFromString<WhspTestVectors>(json)
@@ -136,6 +144,10 @@ suspend fun verifyTestVectors(json: String) {
 
     val unknownPayload = vectors.unknownPayloadVector
     assertEquals(unknownPayload.payload, WhspCrypto.open(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext))
+
+    val webhook = vectors.webhookPayloadVector
+    assertEquals(NotificationPayload.VIA_WEBHOOK, webhook.payload.via)
+    assertEquals(webhook.payload, WhspCrypto.open(topic.keypair.privateKey, topic.keypair.topicId, webhook.ciphertext))
 
     val deviceName = vectors.deviceNameVector
     assertEquals(deviceName.name, WhspAccountCrypto.openDeviceName(vaultDataKey, deviceName.deviceId, deviceName.sealedName))

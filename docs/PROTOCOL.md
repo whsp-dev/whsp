@@ -1,6 +1,6 @@
 # whsp Protocol Specification (v1)
 
-`whsp` separates **transport routing** from **message confidentiality**: the relay server routes opaque envelopes by derived topic IDs and never sees plaintext notifications, topic names, encryption keys, or vault contents.
+`whsp` separates **transport routing** from **message confidentiality**: the relay server routes opaque envelopes by derived topic IDs and never sees plaintext notifications, topic names, encryption keys, or vault contents. The one exception is a webhook topic (§1), whose messages the server seals as they arrive.
 
 ---
 
@@ -20,6 +20,18 @@ A recipient creates an asymmetric topic keypair on-device (`ECDH` over NIST `P-2
   **read** past or future messages on the channel. Giving a machine the secret key lets it read the one topic, likewise.
 - Deriving `topic_id` via domain-separated `SHA-256` ensures the server never observes human topic labels (like `prod-db-alerts`).
 
+A topic receives messages one of two ways, its **kind**, chosen when it is registered (§4, Topic Routes) and fixed for its life:
+
+| Kind | How a message arrives | Who seals it |
+| :--- | :--- | :--- |
+| `sealed` | A `PublishEnvelope` to `POST /v1/topics/{topicId}` (§3) | The sender, with the publish key (§2): the server only ever holds ciphertext |
+| `webhook` | JSON or plain text to `POST /v1/hook/{token}` ([Webhooks](#webhooks)), from anything that can call a URL | The server, on arrival, with the topic's public key: the same `v1` sealed box (§2), with `"via": "webhook"` in the payload. It keeps no plain copy and logs none of it |
+
+A webhook topic's token is `whsp_hook_` + Base64URL (no padding) of `32` random bytes, made by the server, which keeps only
+`SHA-256(token)`. The client keeps the token in the vault (§4) so every device can show the topic's URL, `<server>/v1/hook/<token>`.
+Whoever holds the URL can post to the topic, like a publish key: a new token (§4) stops the old one at once. A webhook topic takes
+no sealed envelopes (`409 wrong_topic_kind`), and a sealed topic has no URL. Its secret key reads it as any topic's does.
+
 ---
 
 ## 2. Sealed-Box Encryption (`v1`)
@@ -32,7 +44,8 @@ For every published `NotificationPayload`:
    - `salt = recipientRawPub` (`65 B`)
    - `info = "whsp-v1:" || topicId || ":" || ephRawPub`
    - `okm = 32 bytes`
-4. Serialize `NotificationPayload` (`title`, `body`, `priority`, `tags`, `click_url`, `actions[]`, `sent_at_ms`) as compact UTF-8 JSON. Each action item contains `{ "label": string, "url": string }` (up to 3 actions recommended).
+4. Serialize `NotificationPayload` (`title`, `body`, `priority`, `tags`, `click_url`, `actions[]`, `sent_at_ms`, `via`) as compact UTF-8 JSON. Each action item contains `{ "label": string, "url": string }` (up to 3 actions recommended).
+   `via` is `"webhook"` when the server sealed the payload on arrival at a webhook topic (§1), and absent when the sender sealed it; a client may say how a message came by it, and one that doesn't know it ignores it.
    New payload features (attachments, say) come as optional fields, which a client that doesn't know them ignores: it shows the fields it knows and never refuses the message. A change an older client can't safely ignore bumps the envelope `version` (the first byte below) instead. The vault follows the same rule through its unknown fields (§4). `unknown_payload_vector` (§7) checks it.
 5. Encrypt with `AES-256-GCM` (`96-bit` random IV, `128-bit` tag):
    - **AAD:** `"whsp-v1:" || topicId` (binds ciphertext strictly to the intended topic).
@@ -51,8 +64,9 @@ For every published `NotificationPayload`:
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /.well-known/apple-app-site-association` | The iOS apps this domain's passwords may be filled in | `{"webcredentials":{"apps":["TEAMID.bundle.id",…]}}` from `WHSP_APPLE_APP_IDS` (§6), as JSON; `404 not_found` when unset |
 | `GET /.well-known/assetlinks.json` | The Android apps this domain's logins are shared with | Digital Asset Links: one `delegate_permission/common.get_login_creds` statement per package, with every certificate fingerprint `WHSP_ANDROID_APPS` (§6) gives it; `404 not_found` when unset |
-| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int|null,"max_daily_message_count":int\|null,"max_ttl_seconds":int}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push (`null`: no cap), messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers |
-| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) is at least `3600` (1 h), under that `400 bad_ttl`; one over the server's longest (`max_ttl_seconds`, `604800` or 7 d unless `WHSP_MAX_TTL` changes it) is shortened to it, which `expires_at_ms` shows: a sender holding only a publish key can't know the server's longest. Each message counts against the day of the account holding the topic: past `max_daily_message_count` it's `403 daily_limit`, stored nowhere. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
+| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int|null,"max_daily_message_count":int\|null,"max_ttl_seconds":int,"allow_webhooks":bool}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push (`null`: no cap), messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers. `allow_webhooks` says whether it makes webhook topics (`WHSP_ALLOW_WEBHOOKS`, §6); absent (an older server), it doesn't |
+| `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), a webhook topic (`409 wrong_topic_kind`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) is at least `3600` (1 h), under that `400 bad_ttl`; one over the server's longest (`max_ttl_seconds`, `604800` or 7 d unless `WHSP_MAX_TTL` changes it) is shortened to it, which `expires_at_ms` shows: a sender holding only a publish key can't know the server's longest. Each message counts against the day of the account holding the topic: past `max_daily_message_count` it's `403 daily_limit`, stored nowhere. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
+| `POST /v1/hook/{token}` | Post to a webhook topic | No session: the token is the credential. The body is JSON or text ([Webhooks](#webhooks)); the server seals it with the topic's public key and stores it exactly as a sealed publish, so the ciphertext cap, `ttl_seconds` (from the JSON; absent, `259200`), `bad_ttl`, `daily_limit`, the `200`-message cap, sync, live events and push all apply as above. `202 Accepted` with the `RelayMessage`. An unknown or replaced token, or any token while webhooks are off (§6), is `404 unknown_topic`; a body over `32 KB` is `413 payload_too_large`; a body that doesn't fit is `400 bad_payload` |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
@@ -214,6 +228,41 @@ Sync and history answers are gzipped (`Content-Encoding: gzip`) when the request
 `1 KB` or more; both always say `Vary: Accept-Encoding`. A browser asks for gzip and unpacks it on its own. The account socket's
 replay isn't compressed.
 
+### Webhooks
+
+`POST /v1/hook/{token}` takes one documented shape and nothing looser, so every message maps onto a notification. The body is JSON
+when its `Content-Type` is `application/json` (parameters such as `charset` aside), or when the type is anything else but
+`text/plain`, or absent, and the body, trimmed, parses as a JSON object: `curl -d '{"title": "…"}' <url>` works without a header,
+though curl labels it a form. `text/plain` is never parsed, so a sender can send text that starts with `{`. Headers (`Title`,
+`X-Priority`) and query parameters are not read: headers are ASCII only, and query strings end up in proxies' access logs.
+
+- **JSON** uses the sealed payload's field names (§2):
+
+  ```json
+  {
+    "title": "Front door opened",
+    "body": "Opened at 21:04, nobody home",
+    "priority": 4,
+    "tags": ["door"],
+    "click_url": "https://ha.example.com/door",
+    "actions": [{ "label": "Open camera", "url": "https://ha.example.com/cam" }],
+    "ttl_seconds": 86400
+  }
+  ```
+
+  A message needs a non-blank `title` or `body`, strings; a `title` alone is sealed with an empty `body`. The rest is optional:
+  `priority` a whole number from `1` to `5` (default `3`), `tags` a list of strings, `click_url` and each action's `url` an `https`
+  or `http` URL, each action a non-blank `label`, at most `3` actions, `ttl_seconds` a whole number, read by the server like the
+  sealed route's and not sealed. `null` reads as absent. A field of the wrong type, a value out of range, or JSON with neither
+  `title` nor `body` is `400 bad_payload`, with a message naming the field. Fields the server doesn't know are ignored, so new ones
+  can come without breaking older senders; `sent_at_ms` (the server's clock) and `via` (`"webhook"`) are the server's, and a
+  sender's are ignored.
+- **Plain text** (`text/plain`, or a body that isn't a JSON object): the whole body, less trailing line breaks, is the `body`.
+  Bytes that aren't UTF-8, or a blank body, are `400 bad_payload`.
+
+[protocol/webhook-cases.json](../protocol/webhook-cases.json) holds what bodies become and which are refused; `core`'s
+`WebhookPayload` passes it.
+
 ### Errors
 
 Every refusal, on every route, is `{"error": "<code>", "message": "<for people>"}`. A client acts on `error`, a stable
@@ -234,15 +283,17 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
 | 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |
 | 400 | `bad_email` | `email` isn't an address, or is over 254 characters |
-| 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
+| 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_`; or a webhook topic's `public_key` isn't a `whsp_pub_` key whose topic id is `{topicId}` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
 | 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `sealed_name` isn't Base64URL of 29 to 328 bytes; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |
+| 400 | `bad_payload` | A webhook body that doesn't fit ([Webhooks](#webhooks)): a field of the wrong type or out of range, JSON with neither `title` nor `body`, a blank body, or bytes that aren't UTF-8. The message names the field |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps is shortened, not refused |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
 | 401 | `invalid_recovery_key` | Recovery: no account has this email and `recovery_auth_key` (likewise) |
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
+| 403 | `webhooks_disabled` | Registering a webhook topic on a server whose webhooks are off (`allow_webhooks: false`, `WHSP_ALLOW_WEBHOOKS`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
 | 403 | `topic_limit` | Registering past `max_topic_count` topics on one account (`100` unless `WHSP_MAX_TOPICS` lowers it) |
 | 403 | `device_limit` | Registering past `max_device_count` devices on one account (`20` unless `WHSP_MAX_DEVICES` changes it); `limit` is that count |
@@ -253,10 +304,11 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 409 | `email_taken` | Sign-up with an email that already has an account |
 | 409 | `vault_conflict` | `expected_revision` is stale: fetch the vault, merge, retry |
 | 409 | `topic_taken` | Registering a topic id another account holds |
+| 409 | `wrong_topic_kind` | A sealed envelope to a webhook topic, a webhook route for a sealed topic, or registering a topic the account holds with the other kind (§1) |
 | 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
 | 410 | `cursor_expired` | Sync: the cursor is older than the oldest tombstone kept, or newer than the account's newest change ([Sync](#sync)); start over |
-| 413 | `payload_too_large` | A body over `2 MB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
+| 413 | `payload_too_large` | A body over `2 MB`, a webhook body over `32 KB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
 | 429 | `rate_limited` | Too many requests from this address (§6); `Retry-After` gives the seconds to wait |
 | 500 | `server_error` | Anything unexpected; the message carries only the request id |
 | 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
@@ -302,14 +354,17 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `DELETE /v1/account` | Bearer | `{ auth_key }`, derived from the password again: deletes the account and everything it holds (vault, sessions, topics and their messages, tombstones), closes every account socket of its sessions (`1008 invalid_token`) and tells connections following its topics they're gone. `204`, or `401 invalid_credentials` for a wrong `auth_key` |
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
-| `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account, no body: `201` when new, `204` when the account already holds it, `409 topic_taken`, `403 topic_limit` |
+| `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account with its kind (§1): no body, or `{"kind":"sealed"}`, a sealed topic; `{"kind":"webhook","public_key":"whsp_pub_..."}` a webhook topic, whose key must derive `{topicId}` (`400 bad_key`). `201` when new (a webhook topic's with `{"webhook_token":"whsp_hook_..."}`, the only time it's sent), `204` when the account already holds it with that kind (no token: a client that lost it makes a new one), `409 wrong_topic_kind` when it holds it with the other kind, `409 topic_taken`, `403 topic_limit`, `403 webhooks_disabled` |
+| `POST /v1/account/topics/{topicId}/webhook-token` | Bearer | No body. Gives a webhook topic the account holds a new token: `200 {"webhook_token":"whsp_hook_..."}`, and the old one stops at once. `404 unknown_topic` if the account doesn't hold it, `409 wrong_topic_kind` for a sealed topic |
 | `DELETE /v1/account/topics/{topicId}` | Bearer | Unregisters a topic the account holds and deletes its stored messages: `204`, or `404 unknown_topic` |
 | `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
 | `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions (closing their account sockets); returns `AuthSessionResponse` with a fresh token |
 
-A client registers a new topic before writing it into the vault, and removes it from the vault before unregistering it, so every
-topic in a vault is registered. Registering an id the account already holds succeeds, so a retry is safe. The server learns which
-topic ids are whose (never their names or keys).
+A client registers a new topic before writing it into the vault (a webhook topic with its token, as `kind: "webhook"` and
+`webhook_token`, both absent on a sealed topic; a client that doesn't know them shows a webhook topic as sealed, and a new token is
+written to the vault the same way), and removes it from the vault before unregistering it, so every
+topic in a vault is registered. Registering an id the account already holds with the same kind succeeds, so a retry is safe. The
+server learns which topic ids are whose and their kinds (never their names, nor any key but a webhook topic's public key).
 
 Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.
 
@@ -427,7 +482,8 @@ its settings a platform's phones get nothing, and the device routes still work, 
 ### Server Storage
 - `auth_key` and `recovery_auth_key` are stored as `salt(16B)` + `SHA-256(salt || rawKey)`; session tokens (`whsp_tok_<base64url(32B)>`) as `SHA-256(token)`.
 - Vaults, wrapped keys, messages and pairing bundles are stored exactly as the client sent them (ciphertext).
-- Registered topics are stored as `(topic_id, account_id, created_at_ms)`.
+- Registered topics are stored as `(topic_id, account_id, created_at_ms, kind, public_key, webhook_token_hash)`: the last two are a
+  webhook topic's only, its public key (which only seals) and `SHA-256(token)`.
 - For the daily cap (§6, `WHSP_DAILY_MESSAGES`), each account keeps how many messages its topics took on one UTC day
   `(publish_day, publish_count)`; a count from an earlier day starts over.
 - For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
@@ -492,6 +548,7 @@ connection it opened).
 | `WHSP_PUSH_CONTACT` | `https://whsp.dev` | A `mailto:` or `https:` URL in every web push's VAPID JWT, where a push service may reach the server's owner (§4, Push) |
 | `WHSP_APPLE_APP_IDS` | unset | Comma-separated iOS apps (`TEAMID.bundle.id`, like `ABCDE12345.dev.whsp.app`) whose password AutoFill may offer this domain's saved passwords: served at `/.well-known/apple-app-site-association` (§3) for apps whose `webcredentials:` entitlement names the domain. The official app names `whsp.dev` only, so it's whsp.dev's to set; a self-hosted server names the apps built for it, or none. One that isn't an app id stops the server at startup |
 | `WHSP_ANDROID_APPS` | unset | Comma-separated Android apps as `package=SHA256`, the SHA-256 fingerprint of a certificate the app is signed with (32 bytes in hex, colon-separated, like `keytool -list` prints it); a package signed with several (an upload key and Google Play's app signing key) comes once for each. Served at `/.well-known/assetlinks.json` (§3), so password managers share this domain's logins with the app. One that isn't a package and a fingerprint stops the server at startup |
+| `WHSP_ALLOW_WEBHOOKS` | `true` | `false` turns webhook topics off (`allow_webhooks: false`): registering one is `403 webhooks_disabled`, and `POST /v1/hook/...` is `404 unknown_topic`, so existing webhook topics take no messages (nothing is deleted, and they work again when it's back on) |
 | `WHSP_TRUSTED_PROXIES` | unset | Comma-separated reverse proxies (addresses, or IPv4 ranges like `10.0.0.0/8`) whose `Forwarded` / `X-Forwarded-For` name the client. Only a request from one of them is read that way: the client is the rightmost forwarded address that isn't a trusted proxy. Unset, the address that connected is the client |
 
 Rate limits count requests per client address, in memory, in fixed windows; past one the server answers `429 rate_limited`
@@ -502,7 +559,7 @@ with `Retry-After`:
 | `POST /v1/auth/login` and `DELETE /v1/account` (together) | `10` per minute |
 | `POST /v1/auth/recover/challenge` and `/complete` (together) | `10` per 10 minutes |
 | `POST /v1/auth/device/start` | `10` per minute |
-| `POST /v1/topics/{topicId}` | `120` per minute |
+| `POST /v1/topics/{topicId}` and `POST /v1/hook/{token}` (together) | `120` per minute |
 | `PUT` and `DELETE /v1/account/devices/{deviceId}` (together) | `30` per minute |
 
 Expired messages and pairings are swept every `15 s`; each expired message is a `removed` event (§3) to whoever follows its topic.
@@ -514,4 +571,4 @@ registered again for `60` days (§4, Devices).
 ## 7. Interoperability Test Vectors
 
 Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).
-Among them, `unknown_payload_vector` is a notification whose payload has fields no client knows, which every client must open with the known fields intact, `unknown_fields_vector` a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again. `device_name_vector` is a device name sealed under the account vector's `vault_data_key` for its `device_id` (§4, Devices), which every client must open to `name`.
+Among them, `unknown_payload_vector` is a notification whose payload has fields no client knows, which every client must open with the known fields intact, `unknown_fields_vector` a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again. `webhook_payload_vector` is a payload the server sealed for a webhook topic, carrying `via`, which every client must open with `via` intact. `device_name_vector` is a device name sealed under the account vector's `vault_data_key` for its `device_id` (§4, Devices), which every client must open to `name`.

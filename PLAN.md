@@ -63,20 +63,20 @@ picked when it's made and fixed for its life: **Sealed** (as today, end-to-end) 
 to a private URL; the server seals each message with the topic's public key as it arrives and stores only that). This
 reverses Security model 11 and AGENTS.md's first rule for webhook topics only. In order, each item one commit or a few:
 
-- [ ] **H1** Docs and `core`, the wire's source of truth. `docs/ARCHITECTURE.md` (Security model 3, 4, 11, and a rule for
-  webhook topics), `AGENTS.md` (the first rule becomes "for a sealed topic"), `docs/PROTOCOL.md`: §1 the two ways; §2 the
+- [x] **H1** Docs and `core`, the wire's source of truth. `docs/ARCHITECTURE.md` (Security model 3, 4, 11, and a rule for
+  webhook topics), `AGENTS.md` (the first rule becomes "for a sealed topic"), `docs/PROTOCOL.md`: §1 the two kinds; §2 the
   payload's `via` (`"webhook"`, set by the server); §3 `POST /v1/hook/{token}` and its body rules; §4 registering a topic
-  with its way (a webhook topic sends its public key and gets the token once) and `POST .../webhook/rotate`; errors
+  with its kind (a webhook topic sends its public key and gets the token once) and `POST .../webhook-token`; errors
   (`bad_payload`, and a webhook topic refusing sealed envelopes); §6 `WHSP_ALLOW_WEBHOOKS` and `/v1/config`'s
-  `allow_webhooks`; the rate limits table. `core`: `NotificationPayload.via`, `VaultTopic.way` and `webhook_token` (unknown
+  `allow_webhooks`; the rate limits table. `core`: `NotificationPayload.via`, `VaultTopic.kind` and `webhook_token` (unknown
   to older clients, which ignore them), and the strict body parser (the one documented JSON shape, found by type or by
   sniffing, or plain text; anything else `400 bad_payload` naming the field) with its cases in
   `protocol/webhook-cases.json`, so the bridge (B1) can share it. Vectors: a payload with `via`.
-- [ ] **H2** Server: migration 8 (the topic's way, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
-  registration with a way; `POST /v1/hook/{token}` sealing with `core` through the same store path, so limits, TTL, the
+- [ ] **H2** Server: migration 8 (the topic's kind, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
+  registration with a kind; `POST /v1/hook/{token}` sealing with `core` through the same store path, so limits, TTL, the
   daily count, sync and push are unchanged; rotate; the sealed route refusing webhook topics; the setting. Logs carry no
   token, body or header. Tests in `testApplication` and the client's `withRelay`.
-- [ ] **H3** `client` and the CLI: `whsp topics add <name> --webhook`, the way in `whsp topics`, `whsp topics url <name>
+- [ ] **H3** `client` and the CLI: `whsp topics add <name> --webhook`, the kind in `whsp topics`, `whsp topics url <name>
   [--rotate]`. A CLI release follows (AGENTS.md, Releasing the CLI).
 - [ ] **H4** Web: the two-card choice in the add form (one new component, the cards), `TopicCard`'s badge (lock or webhook
   icon) and its "sealed" / "webhook" word with the can't-switch title, the Webhook URL row with New URL, Send tabs for a

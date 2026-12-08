@@ -12,8 +12,9 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 
 ## Rules that protect the product
 
-- The server never sees plaintext, passwords, `vault_data_key` or any decryption key. A change that would let it is wrong, whatever
-  the convenience.
+- The server never sees a sealed topic's plaintext, nor passwords, `vault_data_key` or any decryption key. A change that would let
+  it is wrong, whatever the convenience. The one exception is a webhook topic's message, which the server seals as it arrives
+  (`docs/ARCHITECTURE.md`, Security model 11): it keeps no plain copy and logs none of it.
 - A wire change (format, route, crypto parameter) updates `docs/PROTOCOL.md` and, for crypto, `protocol/test-vectors.json`, in the
   same commit. Only `core/` implements the crypto in Kotlin; `web/` mirrors it with WebCrypto and must pass the same vectors.
 - New crypto uses only what WebCrypto has natively (P-256 ECDH, HKDF-SHA256, AES-256-GCM, PBKDF2-SHA256).

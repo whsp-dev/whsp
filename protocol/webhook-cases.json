@@ -1,0 +1,209 @@
+{
+    "description": "What the server makes of a webhook body (POST /v1/hook/{token}, docs/PROTOCOL.md §3, Webhooks): the payload it seals and the ttl_seconds it was asked for, or the 400 bad_payload it answers with the field at fault (none when it's the body as a whole). content_type is the request's Content-Type (absent: none sent); body is the body as text, body_base64 its bytes when they aren't UTF-8. A payload leaves out sent_at_ms (the server's clock) and via (always \"webhook\"); a field it leaves out has its default (title and click_url null, body empty, priority 3, tags and actions empty), and ttl_seconds left out means none was asked for.",
+    "cases": [
+        {
+            "name": "json with every field",
+            "content_type": "application/json",
+            "body": "{\"title\": \"Front door opened\", \"body\": \"Opened at 21:04, nobody home\", \"priority\": 4, \"tags\": [\"door\"], \"click_url\": \"https://ha.example.com/door\", \"actions\": [{\"label\": \"Open camera\", \"url\": \"https://ha.example.com/cam\"}], \"ttl_seconds\": 86400}",
+            "payload": {
+                "title": "Front door opened",
+                "body": "Opened at 21:04, nobody home",
+                "priority": 4,
+                "tags": ["door"],
+                "click_url": "https://ha.example.com/door",
+                "actions": [{ "label": "Open camera", "url": "https://ha.example.com/cam" }]
+            },
+            "ttl_seconds": 86400
+        },
+        {
+            "name": "a json type with a charset is still json",
+            "content_type": "application/json; charset=utf-8",
+            "body": "{\"body\": \"Backup finished\"}",
+            "payload": { "body": "Backup finished" }
+        },
+        {
+            "name": "a title alone is a message with an empty body",
+            "content_type": "application/json",
+            "body": "{\"title\": \"Ping\"}",
+            "payload": { "title": "Ping", "body": "" }
+        },
+        {
+            "name": "json with no type is read as json",
+            "body": "{\"title\": \"Disk\", \"body\": \"Disk full\"}",
+            "payload": { "title": "Disk", "body": "Disk full" }
+        },
+        {
+            "name": "json labelled as a form by curl is read as json",
+            "content_type": "application/x-www-form-urlencoded",
+            "body": "  {\"body\": \"Deployed\", \"priority\": 2}\n",
+            "payload": { "body": "Deployed", "priority": 2 }
+        },
+        {
+            "name": "text plain is never parsed",
+            "content_type": "text/plain",
+            "body": "{\"title\": \"not a title\"}",
+            "payload": { "body": "{\"title\": \"not a title\"}" }
+        },
+        {
+            "name": "plain text is the body and a trailing newline goes",
+            "content_type": "text/plain; charset=utf-8",
+            "body": "Backup finished\n",
+            "payload": { "body": "Backup finished" }
+        },
+        {
+            "name": "text with no type is the body",
+            "body": "Laundry done 🧺",
+            "payload": { "body": "Laundry done 🧺" }
+        },
+        {
+            "name": "a json array with no type is text",
+            "body": "[1, 2, 3]",
+            "payload": { "body": "[1, 2, 3]" }
+        },
+        {
+            "name": "broken json with no type is text",
+            "body": "{not json",
+            "payload": { "body": "{not json" }
+        },
+        {
+            "name": "unknown fields are ignored",
+            "content_type": "application/json",
+            "body": "{\"body\": \"Hi\", \"attachments\": [{\"url\": \"https://example.com/a\"}], \"future\": 1}",
+            "payload": { "body": "Hi" }
+        },
+        {
+            "name": "null reads as absent",
+            "content_type": "application/json",
+            "body": "{\"title\": null, \"body\": \"Hi\", \"priority\": null, \"tags\": null, \"click_url\": null, \"actions\": null, \"ttl_seconds\": null}",
+            "payload": { "body": "Hi" }
+        },
+        {
+            "name": "the sender's sent_at_ms and via are not taken",
+            "content_type": "application/json",
+            "body": "{\"body\": \"Hi\", \"sent_at_ms\": 1, \"via\": \"cli\"}",
+            "payload": { "body": "Hi" }
+        },
+        {
+            "name": "an http url is taken",
+            "content_type": "application/json",
+            "body": "{\"body\": \"Hi\", \"click_url\": \"http://192.168.1.20:8123/\"}",
+            "payload": { "body": "Hi", "click_url": "http://192.168.1.20:8123/" }
+        },
+        {
+            "name": "json labelled as json that isn't an object",
+            "content_type": "application/json",
+            "body": "[\"Hi\"]",
+            "error": "bad_payload"
+        },
+        {
+            "name": "json labelled as json that doesn't parse",
+            "content_type": "application/json",
+            "body": "{\"body\": ",
+            "error": "bad_payload"
+        },
+        {
+            "name": "json with neither title nor body",
+            "content_type": "application/json",
+            "body": "{\"priority\": 5}",
+            "error": "bad_payload",
+            "field": "body"
+        },
+        {
+            "name": "json whose title and body are blank",
+            "body": "{\"title\": \" \", \"body\": \"\"}",
+            "error": "bad_payload",
+            "field": "body"
+        },
+        {
+            "name": "a title that isn't a string",
+            "body": "{\"title\": 5, \"body\": \"Hi\"}",
+            "error": "bad_payload",
+            "field": "title"
+        },
+        {
+            "name": "a body that isn't a string",
+            "body": "{\"body\": {\"text\": \"Hi\"}}",
+            "error": "bad_payload",
+            "field": "body"
+        },
+        {
+            "name": "a priority as a string",
+            "body": "{\"body\": \"Hi\", \"priority\": \"high\"}",
+            "error": "bad_payload",
+            "field": "priority"
+        },
+        {
+            "name": "a priority out of range",
+            "body": "{\"body\": \"Hi\", \"priority\": 6}",
+            "error": "bad_payload",
+            "field": "priority"
+        },
+        {
+            "name": "a priority with a fraction",
+            "body": "{\"body\": \"Hi\", \"priority\": 3.5}",
+            "error": "bad_payload",
+            "field": "priority"
+        },
+        {
+            "name": "tags as a string",
+            "body": "{\"body\": \"Hi\", \"tags\": \"door\"}",
+            "error": "bad_payload",
+            "field": "tags"
+        },
+        {
+            "name": "a tag that isn't a string",
+            "body": "{\"body\": \"Hi\", \"tags\": [\"door\", 1]}",
+            "error": "bad_payload",
+            "field": "tags"
+        },
+        {
+            "name": "a click url that isn't http",
+            "body": "{\"body\": \"Hi\", \"click_url\": \"javascript:alert(1)\"}",
+            "error": "bad_payload",
+            "field": "click_url"
+        },
+        {
+            "name": "four actions",
+            "body": "{\"body\": \"Hi\", \"actions\": [{\"label\": \"a\", \"url\": \"https://example.com/a\"}, {\"label\": \"b\", \"url\": \"https://example.com/b\"}, {\"label\": \"c\", \"url\": \"https://example.com/c\"}, {\"label\": \"d\", \"url\": \"https://example.com/d\"}]}",
+            "error": "bad_payload",
+            "field": "actions"
+        },
+        {
+            "name": "an action with no label",
+            "body": "{\"body\": \"Hi\", \"actions\": [{\"url\": \"https://example.com/a\"}]}",
+            "error": "bad_payload",
+            "field": "actions"
+        },
+        {
+            "name": "an action whose url isn't http",
+            "body": "{\"body\": \"Hi\", \"actions\": [{\"label\": \"Open\", \"url\": \"ftp://example.com/a\"}]}",
+            "error": "bad_payload",
+            "field": "actions"
+        },
+        {
+            "name": "a ttl as a string",
+            "body": "{\"body\": \"Hi\", \"ttl_seconds\": \"1d\"}",
+            "error": "bad_payload",
+            "field": "ttl_seconds"
+        },
+        {
+            "name": "an empty body",
+            "body": "",
+            "error": "bad_payload",
+            "field": "body"
+        },
+        {
+            "name": "a blank text body",
+            "content_type": "text/plain",
+            "body": " \n",
+            "error": "bad_payload",
+            "field": "body"
+        },
+        {
+            "name": "bytes that aren't utf-8",
+            "content_type": "text/plain",
+            "body_base64": "SGkg_yE",
+            "error": "bad_payload"
+        }
+    ]
+}
