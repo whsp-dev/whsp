@@ -31,18 +31,36 @@ reverses ARCHITECTURE.md's Security model 11 and AGENTS.md's first rule. Sealed 
 - **Tone:** the difference is said once, in the two descriptions you choose between. There's no warning colour, alert icon
   or tick box.
 
-## Wire (sketch)
+## Wire (the contract every module builds to)
 
-- Registering a webhook topic sends its public key with its `topic_id` and gets the token back once. The server keeps
-  `SHA-256(token)` and the public key. The token goes in the vault so every device can show it. `POST .../webhook/rotate`
-  replaces it.
-- `POST /v1/hook/{token}`. The message is always in the body; the URL and headers carry nothing of it. It returns `202` with
-  the `RelayMessage`. Limits, TTL and the daily count are the same as on the sealed route. An unknown token is
-  `404 unknown_topic`. See the Payload section for what the body can be.
-- A webhook topic refuses sealed envelopes on `POST /v1/topics/{topicId}`, so a topic's way is the whole truth about it.
-- `/v1/config` gains `allow_webhooks` from `WHSP_ALLOW_WEBHOOKS` (default true). When it's off, the form shows Sealed only
-  and the route is `404`.
-- Logs never carry the token, the body or the headers.
+PROTOCOL.md becomes the source of truth once H1 lands; until then this section is. Names here are final.
+
+- **Vault (`VaultTopic`, web `vault.ts`):** two new fields, both ignored by older clients: `kind` (`"sealed"` or
+  `"webhook"`, absent means `"sealed"`) and `webhook_token` (the topic's current token, present only on a webhook topic).
+- **Token:** `whsp_hook_` + Base64URL (no padding) of 32 random bytes, made by the server. The server keeps only
+  `SHA-256(token)`; the token goes in the vault so every device can show the URL. The URL is
+  `<server>/v1/hook/<token>`.
+- **Registering:** `PUT /v1/account/topics/{topicId}`, as today. No body (or `{"kind":"sealed"}`) registers a sealed
+  topic, unchanged. A webhook topic sends `{"kind":"webhook","public_key":"whsp_pub_..."}`; the server checks the key
+  derives `{topicId}` (`400 bad_key` if not) and answers `201` with `{"webhook_token":"whsp_hook_..."}`. Registering a
+  topic the account already holds with the same kind answers `204` as today (a webhook topic gets no token then: a client
+  that lost it rotates). A different kind for a held topic is `409 wrong_topic_kind`.
+- **Rotating:** `POST /v1/account/topics/{topicId}/webhook-token`, Bearer, no body: `200 {"webhook_token": "..."}`, the old
+  token stops at once. `404 unknown_topic` if the account doesn't hold it, `409 wrong_topic_kind` on a sealed topic.
+- **Publishing:** `POST /v1/hook/{token}` (no session), body as in Payload below. `202` with the `RelayMessage`, as the
+  sealed route. The server seals the payload with the topic's public key (the same `v1` sealed box, `core`'s `seal`) and
+  stores it through the same path, so the 64 KB ciphertext cap, TTL rules, `daily_limit`, the 200-message cap, sync, live
+  events and push are unchanged. An unknown or rotated token is `404 unknown_topic`. A body over `32 KB` is
+  `413 payload_too_large`. Rate limit: the same per-address limit as `POST /v1/topics/{topicId}` (§6 table).
+- **`via`:** the server sets `"via": "webhook"` in the `NotificationPayload` it seals. Absent on everything else. Clients
+  that don't know it ignore it.
+- **Sealed route on a webhook topic:** `POST /v1/topics/{topicId}` for a webhook topic is `409 wrong_topic_kind`.
+- **Setting:** `WHSP_ALLOW_WEBHOOKS` (default `true`), read in `ServerConfig.fromEnvironment`; `/v1/config` gains
+  `"allow_webhooks": bool`. Off: registering a webhook topic is `403 webhooks_disabled`, and `POST /v1/hook/...` is
+  `404 unknown_topic` (existing webhook topics stop taking messages; nothing is deleted).
+- **New error codes** (PROTOCOL.md Errors table, `ApiConventionsTest`): `400 bad_payload` (the webhook body: wrong type,
+  no `title` or `body`, not UTF-8; the message names the field), `409 wrong_topic_kind`, `403 webhooks_disabled`.
+- **Logs** never carry the token, its hash, the body or the headers.
 
 ## Payload
 
