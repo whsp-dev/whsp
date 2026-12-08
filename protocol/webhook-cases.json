@@ -39,6 +39,12 @@
             "payload": { "body": "Deployed", "priority": 2 }
         },
         {
+            "name": "a leading byte order mark is dropped",
+            "content_type": "application/json",
+            "body": "\ufeff{\"title\": \"Saved in Notepad\"}",
+            "payload": { "title": "Saved in Notepad", "body": "" }
+        },
+        {
             "name": "text plain is never parsed",
             "content_type": "text/plain",
             "body": "{\"title\": \"not a title\"}",

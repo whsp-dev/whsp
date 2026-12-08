@@ -233,8 +233,9 @@ replay isn't compressed.
 `POST /v1/hook/{token}` takes one documented shape and nothing looser, so every message maps onto a notification. The body is JSON
 when its `Content-Type` is `application/json` (parameters such as `charset` aside), or when the type is anything else but
 `text/plain`, or absent, and the body, trimmed, parses as a JSON object: `curl -d '{"title": "…"}' <url>` works without a header,
-though curl labels it a form. `text/plain` is never parsed, so a sender can send text that starts with `{`. Headers (`Title`,
-`X-Priority`) and query parameters are not read: headers are ASCII only, and query strings end up in proxies' access logs.
+though curl labels it a form. A leading UTF-8 byte order mark is dropped. `text/plain` is never parsed, so a sender can send text
+that starts with `{`. Headers (`Title`, `X-Priority`) and query parameters are not read: headers are ASCII only, and query strings
+end up in proxies' access logs.
 
 - **JSON** uses the sealed payload's field names (§2):
 
@@ -283,7 +284,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_version` | `PublishEnvelope.version` isn't `1` |
 | 400 | `bad_ciphertext` | `PublishEnvelope.ciphertext` is empty |
 | 400 | `bad_email` | `email` isn't an address, or is over 254 characters |
-| 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_`; or a webhook topic's `public_key` isn't a `whsp_pub_` key whose topic id is `{topicId}` |
+| 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_`; or a webhook topic's `public_key` isn't a `whsp_pub_` key, a point on P-256, whose topic id is `{topicId}` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
 | 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `sealed_name` isn't Base64URL of 29 to 328 bytes; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |

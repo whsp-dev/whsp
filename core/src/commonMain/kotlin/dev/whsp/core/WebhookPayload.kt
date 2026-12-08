@@ -26,6 +26,7 @@ class WebhookPayloadException(val field: String?, message: String) : IllegalArgu
 object WebhookPayload {
     private const val MAX_ACTIONS = 3
     private const val DEFAULT_PRIORITY = 3
+    private const val BYTE_ORDER_MARK = "\uFEFF"
     private val json = Json
 
     /**
@@ -34,7 +35,8 @@ object WebhookPayload {
      */
     fun parse(body: ByteArray, contentType: String?, nowMs: Long?): WebhookMessage {
         val text = try {
-            body.decodeToString(throwOnInvalidSequence = true)
+            // A file saved with a byte order mark (Notepad's UTF-8) and posted as it is starts with one: it isn't part of the text.
+            body.decodeToString(throwOnInvalidSequence = true).removePrefix(BYTE_ORDER_MARK)
         } catch (_: CharacterCodingException) {
             refuse(null, "the body isn't UTF-8 text")
         }

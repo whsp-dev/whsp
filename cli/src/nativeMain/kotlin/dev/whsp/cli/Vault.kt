@@ -47,6 +47,9 @@ class Vault(private val account: AccountClient, private val session: Session, pr
     /** Registers a new topic id to the account: the relay carries only registered topics (docs/PROTOCOL.md §4). */
     suspend fun registerTopic(topicId: String) = account.registerTopic(session.token, topicId)
 
+    /** Whether the signed-in server makes webhook topics (`allow_webhooks`; an older server doesn't say, and doesn't). */
+    suspend fun allowsWebhooks(): Boolean = account.config().allowWebhooks
+
     /** Registers a new webhook topic with its public key: its first token, or null when the account already held it so. */
     suspend fun registerWebhookTopic(topicId: String, publicKey: String): String? = account.registerWebhookTopic(session.token, topicId, publicKey)
 

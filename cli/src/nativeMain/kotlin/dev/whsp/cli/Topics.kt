@@ -24,6 +24,10 @@ class Topics(private val vault: Vault, private val server: String, private val c
     suspend fun run(args: Args): Int {
         val action = args.positionals.firstOrNull() ?: "list"
         val rest = args.positionals.drop(1)
+        // A flag on an action that doesn't take it would be ignored, and 'add alerts --rotate' would quietly make a sealed topic.
+        FLAG_ACTIONS.forEach { (flag, actions) ->
+            if (args.has(flag) && action !in actions) throw UsageException("--$flag goes with topics ${actions.first()}, not $action")
+        }
         return when (action) {
             "list", "ls" -> {
                 if (rest.isNotEmpty()) throw UsageException("topics list takes no names")
@@ -84,6 +88,13 @@ class Topics(private val vault: Vault, private val server: String, private val c
 
     private suspend fun add(name: String, webhook: Boolean): Int {
         checkNameFree(vault.read().requireEditable(), name)
+        // An older server would register a sealed topic and give no token: ask first, as the web and the app do.
+        if (webhook && !vault.allowsWebhooks()) {
+            throw CommandFailure(
+                "this server doesn't make webhook topics (it's older than them, or its owner turned them off): " +
+                    "make a sealed one with 'whsp topics add ${shellQuoted(name)}'",
+            )
+        }
         val keys = WhspCrypto.generateTopicKeyPair()
         val sealed = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
         val topic = if (webhook) {
@@ -214,7 +225,14 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     companion object {
-        val FLAGS = setOf("secret", "yes", "webhook", "rotate")
+        /** Each flag and the actions that take it, the first as help names it. */
+        private val FLAG_ACTIONS = mapOf(
+            "secret" to setOf("key"),
+            "yes" to setOf("rm", "remove"),
+            "webhook" to setOf("add"),
+            "rotate" to setOf("url"),
+        )
+        val FLAGS = FLAG_ACTIONS.keys
         private const val ENV_FILE_HINT = "publisher.env"
         private const val MAX_NAME = 64
         private const val KEY_PREFIX = "whsp_"

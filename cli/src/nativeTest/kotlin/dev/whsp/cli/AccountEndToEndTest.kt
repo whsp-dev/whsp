@@ -184,8 +184,30 @@ class AccountEndToEndTest {
             val sealedUrl = runCli(http, "topics", "url", "alerts", env = env)
             assertEquals(ExitCode.REFUSED, sealedUrl.code)
             assertTrue(sealedUrl.err.single().contains("is a sealed topic"), sealedUrl.err.single())
+
+            // A flag goes only with its own action, rather than being ignored.
+            val misplaced = runCli(http, "topics", "add", "garage", "--rotate", env = env)
+            assertEquals(ExitCode.USAGE, misplaced.code)
+            assertTrue(misplaced.err.any { "--rotate goes with topics url" in it }, misplaced.err.joinToString("\n"))
+            assertEquals(ExitCode.USAGE, runCli(http, "topics", "url", "door", "--webhook", env = env).code)
+            assertEquals(ExitCode.USAGE, runCli(http, "topics", "rm", "door", "--secret", env = env).code)
+            assertEquals(listOf("door", "alerts"), web.vault().second.topics.map { it.name }, "nothing was added")
         }
     }
+
+    @Test
+    fun `a webhook topic is refused before anything is registered when the server makes none`() =
+        withRelay(config = ServerConfig(allowWebhooks = false)) { http, relay ->
+            withTempDir { dir ->
+                val env = configEnv(dir)
+                val web = WebAccount.signUp(http, relay.url)
+                assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+                val add = runCli(http, "topics", "add", "door", "--webhook", env = env)
+                assertEquals(ExitCode.REFUSED, add.code)
+                assertTrue(add.err.single().contains("doesn't make webhook topics"), add.err.single())
+                assertEquals(emptyList(), web.vault().second.topics)
+            }
+        }
 
     @Test
     fun `sub with no topic follows every unmuted topic and says which each message is from`() = withRelay { http, relay ->
