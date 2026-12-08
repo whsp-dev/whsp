@@ -22,6 +22,7 @@ export const RELEASES: readonly Release[] = [
 		changes: [
 			{ id: 'devices-list', kind: 'new', notable: true },
 			{ id: 'wording-device-limit', kind: 'fixed', notable: false },
+			{ id: 'site-linux-packages', kind: 'better', notable: false },
 		],
 	},
 	{
@@ -42,6 +43,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'en-GB': {
 		'devices-list': 'Your account page and the app’s settings now list the devices and browsers getting notifications, their names sealed so only your devices can read them, and when your account is full you can replace the one inactive the longest.',
 		'wording-device-limit': 'The notice that your account has reached its limit of devices now says devices, not phones, since tablets count too.',
+		'site-linux-packages': 'The website’s Get started shows how to install the CLI on Debian and Ubuntu with apt, on Fedora with dnf and on Arch Linux from the AUR.',
 		'web-muted-topics-readable': 'A muted topic stays readable: pick it in the inbox’s topic filter to see its messages, still without notifications.',
 		'recovery-key-check-row': 'Checking your recovery key takes one field, with its button beside it.',
 		'web-footer-everywhere': 'Every page of the web app has the website’s footer, with the language switcher, even when you’re signed out.',
@@ -51,6 +53,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'de': {
 		'devices-list': 'Deine Kontoseite und die Einstellungen der App listen jetzt die Geräte und Browser auf, die Benachrichtigungen bekommen, ihre Namen so versiegelt, dass nur deine Geräte sie lesen können, und ist dein Konto voll, kannst du das am längsten inaktive ersetzen.',
 		'wording-device-limit': 'Der Hinweis, dass dein Konto die Höchstzahl an Geräten erreicht hat, spricht jetzt von Geräten statt Smartphones, denn Tablets zählen auch.',
+		'site-linux-packages': 'Unter „Loslegen“ zeigt die Website, wie du die CLI unter Debian und Ubuntu mit apt, unter Fedora mit dnf und unter Arch Linux aus dem AUR installierst.',
 		'web-muted-topics-readable': 'Ein stummgeschaltetes Topic bleibt lesbar: Wähle es im Topic-Filter des Posteingangs aus, um seine Nachrichten zu sehen, weiterhin ohne Benachrichtigungen.',
 		'recovery-key-check-row': 'Zum Prüfen deines Wiederherstellungsschlüssels genügt ein Feld, mit der Taste daneben.',
 		'web-footer-everywhere': 'Jede Seite der Web-App zeigt die Fußzeile der Website mit der Sprachauswahl, auch wenn du abgemeldet bist.',
@@ -60,6 +63,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'fr': {
 		'devices-list': 'La page de votre compte et les réglages de l’app listent désormais les appareils et navigateurs qui reçoivent des notifications, leurs noms scellés pour que seuls vos appareils puissent les lire, et quand votre compte est plein, vous pouvez remplacer celui qui est inactif depuis le plus longtemps.',
 		'wording-device-limit': 'Le message indiquant que votre compte a atteint sa limite d’appareils parle désormais d’appareils et non de téléphones, car les tablettes comptent aussi.',
+		'site-linux-packages': 'La section Commencer du site montre comment installer la CLI sur Debian et Ubuntu avec apt, sur Fedora avec dnf et sur Arch Linux depuis l’AUR.',
 		'web-muted-topics-readable': 'Un sujet en sourdine reste lisible : choisissez-le dans le filtre par sujet de la boîte de réception pour voir ses messages, toujours sans notifications.',
 		'recovery-key-check-row': 'Vérifier votre clé de récupération ne demande qu’un champ, avec son bouton à côté.',
 		'web-footer-everywhere': 'Chaque page de l’application web affiche le pied de page du site, avec le sélecteur de langue, même lorsque vous êtes déconnecté.',
@@ -69,6 +73,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'es': {
 		'devices-list': 'La página de tu cuenta y los ajustes de la app ahora muestran los dispositivos y navegadores que reciben notificaciones, con sus nombres sellados para que solo tus dispositivos puedan leerlos, y cuando tu cuenta está llena puedes reemplazar el que lleva más tiempo inactivo.',
 		'wording-device-limit': 'El aviso de que tu cuenta alcanzó su límite de dispositivos ahora dice dispositivos, no teléfonos, porque las tabletas también cuentan.',
+		'site-linux-packages': 'La sección Empezar del sitio web muestra cómo instalar la CLI en Debian y Ubuntu con apt, en Fedora con dnf y en Arch Linux desde el AUR.',
 		'web-muted-topics-readable': 'Un tema silenciado sigue siendo legible: elígelo en el filtro de temas de la bandeja de entrada para ver sus mensajes, todavía sin notificaciones.',
 		'recovery-key-check-row': 'Comprobar tu clave de recuperación requiere un solo campo, con su botón al lado.',
 		'web-footer-everywhere': 'Todas las páginas de la aplicación web tienen el pie de página del sitio web, con el selector de idioma, incluso cuando no has iniciado sesión.',
@@ -78,6 +83,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'pt-BR': {
 		'devices-list': 'A página da sua conta e as configurações do app agora listam os dispositivos e navegadores que recebem notificações, com os nomes selados para que só os seus dispositivos possam lê-los, e quando a conta está cheia você pode substituir o que está inativo há mais tempo.',
 		'wording-device-limit': 'O aviso de que sua conta atingiu o limite de dispositivos agora fala em dispositivos, não em celulares, porque tablets também contam.',
+		'site-linux-packages': 'A seção Começar do site mostra como instalar a CLI no Debian e no Ubuntu com apt, no Fedora com dnf e no Arch Linux pelo AUR.',
 		'web-muted-topics-readable': 'Um tópico silenciado continua legível: escolha-o no filtro de tópicos da caixa de entrada para ver as mensagens dele, ainda sem notificações.',
 		'recovery-key-check-row': 'Conferir sua chave de recuperação usa um único campo, com o botão ao lado.',
 		'web-footer-everywhere': 'Todas as páginas do aplicativo web têm o rodapé do site, com o seletor de idioma, mesmo quando você não entrou na conta.',
@@ -87,6 +93,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'it': {
 		'devices-list': 'La pagina del tuo account e le impostazioni dell’app ora elencano i dispositivi e i browser che ricevono notifiche, con i nomi sigillati perché solo i tuoi dispositivi possano leggerli, e quando l’account è pieno puoi sostituire quello inattivo da più tempo.',
 		'wording-device-limit': 'L’avviso che il tuo account ha raggiunto il limite di dispositivi ora dice dispositivi, non telefoni, perché contano anche i tablet.',
+		'site-linux-packages': 'La sezione Inizia del sito mostra come installare la CLI su Debian e Ubuntu con apt, su Fedora con dnf e su Arch Linux da AUR.',
 		'web-muted-topics-readable': 'Un topic silenziato resta leggibile: sceglilo nel filtro per topic della posta in arrivo per vederne i messaggi, sempre senza notifiche.',
 		'recovery-key-check-row': 'Per verificare la tua chiave di recupero basta un campo, con il suo pulsante accanto.',
 		'web-footer-everywhere': 'Ogni pagina dell’app web ha il piè di pagina del sito, con il selettore della lingua, anche quando non hai effettuato l’accesso.',
@@ -96,6 +103,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'nl': {
 		'devices-list': 'Je accountpagina en de instellingen van de app tonen nu de apparaten en browsers die meldingen krijgen, met hun namen verzegeld zodat alleen jouw apparaten ze kunnen lezen, en als je account vol is, kun je het apparaat vervangen dat het langst inactief is.',
 		'wording-device-limit': 'De melding dat je account het maximum aantal apparaten heeft bereikt, spreekt nu van apparaten in plaats van telefoons, want tablets tellen ook mee.',
+		'site-linux-packages': 'Aan de slag op de website laat zien hoe je de CLI installeert op Debian en Ubuntu met apt, op Fedora met dnf en op Arch Linux uit de AUR.',
 		'web-muted-topics-readable': 'Een gedempt topic blijft leesbaar: kies het in het topicfilter van Postvak IN om de berichten te zien, nog steeds zonder meldingen.',
 		'recovery-key-check-row': 'Je herstelsleutel controleren gaat met één veld, met de knop ernaast.',
 		'web-footer-everywhere': 'Elke pagina van de webapp heeft de footer van de website, met de taalkeuze, ook als je bent uitgelogd.',
@@ -105,6 +113,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'pl': {
 		'devices-list': 'Strona konta i ustawienia aplikacji pokazują teraz urządzenia i przeglądarki, które dostają powiadomienia, z nazwami zapieczętowanymi tak, że odczytają je tylko twoje urządzenia, a gdy konto jest pełne, możesz zastąpić to nieaktywne najdłużej.',
 		'wording-device-limit': 'Komunikat o osiągnięciu limitu urządzeń na koncie mówi teraz o urządzeniach, a nie o telefonach, bo tablety też się liczą.',
+		'site-linux-packages': 'Sekcja Zacznij na stronie pokazuje, jak zainstalować CLI na Debianie i Ubuntu przez apt, na Fedorze przez dnf i na Arch Linux z AUR.',
 		'web-muted-topics-readable': 'Wyciszony temat da się czytać: wybierz go w filtrze tematów w Odebranych, aby zobaczyć jego wiadomości, nadal bez powiadomień.',
 		'recovery-key-check-row': 'Sprawdzenie klucza odzyskiwania wymaga jednego pola, z przyciskiem obok.',
 		'web-footer-everywhere': 'Każda strona aplikacji webowej ma stopkę strony internetowej z przełącznikiem języka, nawet gdy jesteś wylogowany.',
@@ -114,6 +123,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'tr': {
 		'devices-list': 'Hesap sayfan ve uygulamanın ayarları artık bildirim alan cihazları ve tarayıcıları listeliyor, adları yalnızca senin cihazlarının okuyabileceği şekilde mühürlü ve hesabın dolduğunda en uzun süredir etkin olmayanı değiştirebilirsin.',
 		'wording-device-limit': 'Hesabının cihaz sınırına ulaştığını söyleyen mesaj artık telefon değil cihaz diyor, çünkü tabletler de sayılıyor.',
+		'site-linux-packages': 'Web sitesindeki Başlarken bölümü, CLI’ı Debian ve Ubuntu’da apt ile, Fedora’da dnf ile ve Arch Linux’ta AUR’dan nasıl kuracağını gösterir.',
 		'web-muted-topics-readable': 'Sessize alınan bir konu okunabilir kalır: iletilerini görmek için onu gelen kutusunun konu filtresinde seç, yine bildirim olmadan.',
 		'recovery-key-check-row': 'Kurtarma anahtarını doğrulamak tek bir alanla olur, düğmesi hemen yanında.',
 		'web-footer-everywhere': 'Web uygulamasının her sayfasında, oturumun kapalıyken bile, dil seçiciyle birlikte web sitesinin alt bilgisi var.',
@@ -123,6 +133,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'ru': {
 		'devices-list': 'Страница аккаунта и настройки приложения теперь показывают устройства и браузеры, которые получают уведомления, их названия запечатаны, чтобы прочитать их могли только ваши устройства, а когда аккаунт заполнен, можно заменить то, что неактивно дольше всех.',
 		'wording-device-limit': 'Сообщение о том, что в аккаунте достигнут предел устройств, теперь говорит об устройствах, а не о телефонах: планшеты тоже считаются.',
+		'site-linux-packages': 'Раздел «Начало работы» на сайте показывает, как установить CLI в Debian и Ubuntu через apt, в Fedora через dnf и в Arch Linux из AUR.',
 		'web-muted-topics-readable': 'Заглушенная тема остаётся доступной для чтения: выберите её в фильтре тем во «Входящих», чтобы увидеть её сообщения, по-прежнему без уведомлений.',
 		'recovery-key-check-row': 'Для проверки ключа восстановления нужно одно поле с кнопкой рядом.',
 		'web-footer-everywhere': 'На каждой странице веб-приложения есть футер сайта с переключателем языка, даже когда вы не вошли в аккаунт.',
@@ -132,6 +143,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'uk': {
 		'devices-list': 'Сторінка акаунта й налаштування застосунку тепер показують пристрої та браузери, що отримують сповіщення, їхні назви запечатано, щоб прочитати їх могли лише ваші пристрої, а коли акаунт заповнено, можна замінити той, що найдовше неактивний.',
 		'wording-device-limit': 'Повідомлення про те, що в акаунті досягнуто межі пристроїв, тепер говорить про пристрої, а не про телефони: планшети теж рахуються.',
+		'site-linux-packages': 'Розділ «Початок роботи» на сайті показує, як установити CLI в Debian і Ubuntu через apt, у Fedora через dnf і в Arch Linux з AUR.',
 		'web-muted-topics-readable': 'Заглушена тема залишається доступною для читання: виберіть її у фільтрі тем у «Вхідних», щоб побачити її повідомлення, як і раніше без сповіщень.',
 		'recovery-key-check-row': 'Для перевірки ключа відновлення потрібне одне поле з кнопкою поруч.',
 		'web-footer-everywhere': 'На кожній сторінці вебзастосунку є футер сайту з перемикачем мови, навіть коли ви не ввійшли в акаунт.',
@@ -141,6 +153,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'ja': {
 		'devices-list': 'アカウントページとアプリの設定に、通知を受け取るデバイスとブラウザが一覧表示されるようになりました。名前は封印され、あなたのデバイスだけが読めます。アカウントが上限に達したときは、最も長く使われていないものを置き換えられます。',
 		'wording-device-limit': 'アカウントのデバイス上限に達したときのメッセージは、タブレットも含まれるため「スマートフォン」ではなく「デバイス」と表示するようになりました。',
+		'site-linux-packages': 'Web サイトの「はじめに」で、Debian と Ubuntu では apt、Fedora では dnf、Arch Linux では AUR から CLI をインストールする方法を案内するようになりました。',
 		'web-muted-topics-readable': 'ミュート中のトピックも、受信トレイのトピックの絞り込みで選べば、通知なしのままメッセージを読めます。',
 		'recovery-key-check-row': '復元キーの確認は 1 つの入力欄で済み、ボタンはそのすぐ横にあります。',
 		'web-footer-everywhere': 'ウェブアプリのどのページにも、サインアウト中でも、言語の切り替えを含むウェブサイトのフッターが表示されます。',
@@ -150,6 +163,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'ko': {
 		'devices-list': '계정 페이지와 앱 설정에 알림을 받는 기기와 브라우저가 표시되며, 이름은 봉인되어 내 기기만 읽을 수 있고, 계정이 가득 차면 가장 오래 활동하지 않은 기기를 바꿀 수 있어요.',
 		'wording-device-limit': '태블릿도 포함되므로 계정의 기기 한도에 도달했다는 안내가 이제 휴대폰이 아니라 기기라고 말해요.',
+		'site-linux-packages': '웹사이트의 시작하기에서 Debian과 Ubuntu는 apt로, Fedora는 dnf로, Arch Linux는 AUR에서 CLI를 설치하는 방법을 안내해요.',
 		'web-muted-topics-readable': '음소거된 토픽도 받은 메시지의 토픽 필터에서 선택하면 메시지를 읽을 수 있어요. 알림은 계속 오지 않아요.',
 		'recovery-key-check-row': '복구 키 확인은 입력란 하나로 끝나고, 버튼은 바로 옆에 있어요.',
 		'web-footer-everywhere': '로그아웃한 상태에서도 웹 앱의 모든 페이지에 언어 선택기가 포함된 웹사이트 바닥글이 표시돼요.',
@@ -159,6 +173,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'zh-Hans': {
 		'devices-list': '账户页面和应用设置现在会列出接收通知的设备和浏览器，它们的名称经过密封，只有你的设备能读取；账户已满时，你可以替换不活跃时间最长的那一个。',
 		'wording-device-limit': '账户设备数达到上限时的提示现在写的是“设备”而不是“手机”，因为平板电脑也算在内。',
+		'site-linux-packages': '网站的“开始使用”现在介绍如何在 Debian 和 Ubuntu 上用 apt、在 Fedora 上用 dnf、在 Arch Linux 上从 AUR 安装 CLI。',
 		'web-muted-topics-readable': '已静音的主题仍可阅读：在收件箱的主题筛选中选择它即可查看其消息，依然不会通知。',
 		'recovery-key-check-row': '校验恢复密钥只需一个输入框，按钮就在旁边。',
 		'web-footer-everywhere': 'Web 应用的每个页面都带有网站页脚和语言切换器，即使你未登录也是如此。',
