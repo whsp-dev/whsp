@@ -24,6 +24,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlinx.coroutines.runBlocking
+import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -141,6 +142,14 @@ class WebhookTest {
         val (token, keys) = client.signUp()
         val stranger = WhspCrypto.generateTopicKeyPair()
         client.put("/v1/account/topics/${keys.topicId}") { webhookBody(stranger, token) }.assertError(HttpStatusCode.BadRequest, "bad_key")
+        // 65 bytes off the curve derive an id like any others, but nothing could ever be sealed to them.
+        val offCurve = WhspProtocol.PUB_PREFIX + Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT).encode(byteArrayOf(4) + ByteArray(64))
+        val offCurveId = WhspCrypto.deriveTopicIdFromPublic(offCurve)
+        client.put("/v1/account/topics/$offCurveId") {
+            bearer(token)
+            json()
+            setBody(TopicRegistration(TopicKind.WEBHOOK, offCurve))
+        }.assertError(HttpStatusCode.BadRequest, "bad_key")
         client.put("/v1/account/topics/${keys.topicId}") {
             bearer(token)
             json()

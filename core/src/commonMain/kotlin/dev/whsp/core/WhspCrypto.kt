@@ -8,6 +8,7 @@ import dev.whyoleg.cryptography.algorithms.ECDH
 import dev.whyoleg.cryptography.algorithms.HKDF
 import dev.whyoleg.cryptography.algorithms.SHA256
 import kotlinx.serialization.json.Json
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
 
 /**
@@ -64,6 +65,31 @@ object WhspCrypto {
 
     /** Extracts the matching `whsp_pub_...` key string from a `whsp_sec_...` secret key. */
     fun derivePublicKeyFromSecret(privateKey: String): String = WhspProtocol.PUB_PREFIX + b64.encode(unpackSecretBlob(privateKey).first)
+
+    /**
+     * Whether [publicKey] is a `whsp_pub_` key whose 65 bytes are a point on P-256, so [seal] can seal to it. [deriveTopicIdFromPublic]
+     * only hashes the bytes, so it takes any 65; a server that will seal to a key it was given checks it with this first.
+     */
+    suspend fun isValidPublicKey(publicKey: String): Boolean {
+        val raw = try {
+            decodePublicKeyBytes(publicKey)
+        } catch (_: IllegalArgumentException) {
+            return false
+        }
+        // Not only decoded: some providers (the JDK's) take bytes off the curve until a key agreement uses them, as sealing does.
+        return try {
+            val point = ecdh.publicKeyDecoder(EC.Curve.P256).decodeFromByteArray(EC.PublicKey.Format.RAW, raw)
+            ecdh.keyPairGenerator(EC.Curve.P256).generateKey().privateKey.sharedSecretGenerator().generateSharedSecretToByteArray(point)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // Each provider (OpenSSL, Apple's, the JDK's) throws its own type for bytes that aren't a point on the curve.
+            @Suppress("TooGenericExceptionCaught") _: Exception,
+        ) {
+            false
+        }
+    }
 
     /** Encrypts [payload] into a Base64URL sealed envelope for holders of [publicKey]. */
     suspend fun seal(publicKey: String, payload: NotificationPayload): String = sealText(publicKey, json.encodeToString(payload))

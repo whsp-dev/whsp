@@ -192,17 +192,14 @@ class RelayStore(
         q.topicByWebhookToken(hash).executeAsOneOrNull()?.takeIf { allowWebhooks } ?: unknownTopic()
     }
 
-    /** [publicKey] when it's a `whsp_pub_` key whose topic id is [topicId], and webhooks are on. */
+    /**
+     * [publicKey] when it's a `whsp_pub_` key, a point on P-256 (or every post would fail to seal), whose topic id is [topicId], and
+     * webhooks are on.
+     */
     private suspend fun webhookKey(topicId: String, publicKey: String?): String {
         if (!allowWebhooks) forbidden("webhooks_disabled", "This server doesn't make webhook topics")
-        val derived = publicKey?.takeIf { it.startsWith(WhspProtocol.PUB_PREFIX) }?.let {
-            try {
-                WhspCrypto.deriveTopicIdFromPublic(it)
-            } catch (_: IllegalArgumentException) {
-                null
-            }
-        }
-        if (derived != topicId) badRequest("bad_key", "A webhook topic sends public_key, the whsp_pub_ key whose topic id this is")
+        val derived = publicKey?.takeIf { WhspCrypto.isValidPublicKey(it) }?.let { WhspCrypto.deriveTopicIdFromPublic(it) }
+        if (publicKey == null || derived != topicId) badRequest("bad_key", "A webhook topic sends public_key, the whsp_pub_ key whose topic id this is")
         return publicKey
     }
 
