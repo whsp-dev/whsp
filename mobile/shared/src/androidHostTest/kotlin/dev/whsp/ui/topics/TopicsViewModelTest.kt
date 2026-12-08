@@ -149,6 +149,15 @@ class TopicsViewModelTest {
     }
 
     @Test
+    fun `the sheet asks the server again as it opens so webhook appears once it's reachable`() {
+        val model = viewModel()
+        assertFalse(model.uiState.value.webhooks)
+        topics.webhooks = true
+        model.onAdd()
+        assertTrue(model.uiState.value.webhooks)
+    }
+
+    @Test
     fun `a webhook topic is made when webhook is picked and the next sheet opens on sealed`() {
         topics.webhooks = true
         val model = viewModel()
