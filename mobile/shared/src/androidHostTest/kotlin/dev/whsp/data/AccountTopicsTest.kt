@@ -234,6 +234,17 @@ class AccountTopicsTest {
     }
 
     @Test
+    fun `a new url whose session ended locks instead of waiting to be sent`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        server.afterVaultPut = { server.revokeAll() }
+        val refused = assertFailsWith<ServerRefusal> { topics.newWebhookUrl(topic.topicId) }
+        assertEquals(ErrorCode.INVALID_TOKEN, refused.code)
+        assertEquals(SessionState.Locked(EMAIL, expired = true), session.state.value)
+    }
+
+    @Test
     fun `a new url the server refuses stays in the vault and the old one works until topics load`() = runTest {
         server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()

@@ -189,6 +189,8 @@ class AccountTopics(
         } catch (e: Unreachable) {
             throw NewUrlUnsent(e)
         } catch (e: ServerRefusal) {
+            // A session the server ended has locked ([syncWebhook]): that's what's said, not a URL waiting to be sent.
+            if (e.code == ErrorCode.INVALID_TOKEN) throw e
             throw NewUrlUnsent(e)
         } catch (e: VaultKeptChanging) {
             throw NewUrlUnsent(e)
@@ -215,7 +217,11 @@ class AccountTopics(
                 }
                 return
             } catch (e: ServerRefusal) {
-                if (e.code != ErrorCode.VAULT_CONFLICT) throw e
+                if (e.code != ErrorCode.VAULT_CONFLICT) {
+                    // A refused token locks the session, as every other request's does.
+                    session.refused(e)
+                    throw e
+                }
                 listed = null
             }
         }

@@ -106,6 +106,12 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
     /** Runs as a vault save arrives, before it's checked: another device saving first, say. */
     var beforeVaultPut: (email: String) -> Unit = {}
 
+    /** Runs once a vault save is kept: the session ending right after, say. */
+    var afterVaultPut: (email: String) -> Unit = {}
+
+    /** The vault of [email] as this server holds it, whatever the sessions. */
+    fun vaultOf(email: String): EncryptedVaultRecord = vaults.getValue(email)
+
     /** Vault saves drop the connection while set; nothing is saved. */
     var vaultPutUnreachable = false
 
@@ -208,6 +214,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
             if (body.expectedRevision != held.revision) return@withToken refuse(HttpStatusCode.Conflict, ErrorCode.VAULT_CONFLICT)
             val saved = held.copy(revision = held.revision + 1, encryptedVault = body.encryptedVault)
             vaults[email] = saved
+            afterVaultPut(email)
             ok(json.encodeToString(EncryptedVaultRecord.serializer(), saved))
         }
     }
