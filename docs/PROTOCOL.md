@@ -27,9 +27,12 @@ A topic receives messages one of two ways, its **kind**, chosen when it is regis
 | `sealed` | A `PublishEnvelope` to `POST /v1/topics/{topicId}` (§3) | The sender, with the publish key (§2): the server only ever holds ciphertext |
 | `webhook` | JSON or plain text to `POST /v1/hook/{token}` ([Webhooks](#webhooks)), from anything that can call a URL | The server, on arrival, with the topic's public key: the same `v1` sealed box (§2), with `"via": "webhook"` in the payload. It keeps no plain copy and logs none of it |
 
-A webhook topic's token is `whsp_hook_` + Base64URL (no padding) of `32` random bytes, made by the server, which keeps only
-`SHA-256(token)`. The client keeps the token in the vault (§4) so every device can show the topic's URL, `<server>/v1/hook/<token>`.
-Whoever holds the URL can post to the topic, like a publish key: a new token (§4) stops the old one at once. A webhook topic takes
+A webhook topic's token is `whsp_hook_` + Base64URL (no padding) of `32` random bytes (43 characters), made by the client, which
+saves it in the vault (§4) before it tells the server, so a failed call never loses a URL and every device can show the topic's URL,
+`<server>/v1/hook/<token>`. The server keeps only `SHA-256(token)` and shows the account its token hash, Base64URL (no padding) of
+`SHA-256` of the token's UTF-8 bytes: `whsp_hook_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8` (bytes `0` to `31`) hashes to
+`_3Ud1-gUaIjiIb6hl3rYTrRB1ePPzFmRcsOgR0aCXeE`. Whoever holds the URL can post to the topic, like a publish key: a new token (§4)
+stops the old one at once. A webhook topic takes
 no sealed envelopes (`409 wrong_topic_kind`), and a sealed topic has no URL. Its secret key reads it as any topic's does.
 
 ---
@@ -288,6 +291,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
 | 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `sealed_name` isn't Base64URL of 29 to 328 bytes; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |
+| 400 | `bad_webhook_token` | A `webhook_token` that isn't `whsp_hook_` and 32 bytes in Base64URL (§1) |
 | 400 | `bad_payload` | A webhook body that doesn't fit ([Webhooks](#webhooks)): a field of the wrong type or out of range, JSON with neither `title` nor `body`, a blank body, or bytes that aren't UTF-8. The message names the field |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps is shortened, not refused |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
@@ -302,8 +306,10 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 404 | `unknown_topic` | No account holds this topic id, or (deleting) the caller's account doesn't |
 | 405 | `method_not_allowed` | The path exists but not with this method; `Allow` lists the ones it takes |
 | 409 | `email_taken` | Sign-up with an email that already has an account |
-| 409 | `vault_conflict` | `expected_revision` is stale: fetch the vault, merge, retry |
+| 409 | `vault_conflict` | `expected_revision` is stale: fetch the vault, merge, retry; or a webhook token's `vault_revision` is: fetch the vault and send the token it holds |
 | 409 | `topic_taken` | Registering a topic id another account holds |
+| 409 | `webhook_token_differs` | Registering a webhook topic the account holds with another token: a new token goes to `POST .../webhook-token` |
+| 409 | `webhook_token_taken` | A webhook token another topic has |
 | 409 | `wrong_topic_kind` | A sealed envelope to a webhook topic, a webhook route for a sealed topic, or registering a topic the account holds with the other kind (§1) |
 | 409 | `pairing_taken` | `mint-token` or `approve` on a pairing another call already minted or approved |
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
@@ -354,16 +360,21 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `DELETE /v1/account` | Bearer | `{ auth_key }`, derived from the password again: deletes the account and everything it holds (vault, sessions, topics and their messages, tombstones), closes every account socket of its sessions (`1008 invalid_token`) and tells connections following its topics they're gone. `204`, or `401 invalid_credentials` for a wrong `auth_key` |
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
-| `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account with its kind (§1): no body, or `{"kind":"sealed"}`, a sealed topic; `{"kind":"webhook","public_key":"whsp_pub_..."}` a webhook topic, whose key must derive `{topicId}` (`400 bad_key`). `201` when new (a webhook topic's with `{"webhook_token":"whsp_hook_..."}`, the only time it's sent), `204` when the account already holds it with that kind (no token: a client that lost it makes a new one), `409 wrong_topic_kind` when it holds it with the other kind, `409 topic_taken`, `403 topic_limit` |
-| `POST /v1/account/topics/{topicId}/webhook-token` | Bearer | No body. Gives a webhook topic the account holds a new token: `200 {"webhook_token":"whsp_hook_..."}`, and the old one stops at once. `404 unknown_topic` if the account doesn't hold it, `409 wrong_topic_kind` for a sealed topic |
+| `GET /v1/account/topics` | Bearer | `200 {"topics":[{"topic_id":"...","kind":"sealed"},{"topic_id":"...","kind":"webhook","webhook_token_hash":"..."}]}`: every topic the account registered, oldest first, with its kind and, for a webhook topic, its token hash (§1). Never a token or a key |
+| `PUT /v1/account/topics/{topicId}` | Bearer | Registers a topic id to the account with its kind (§1): no body, or `{"kind":"sealed"}`, a sealed topic; `{"kind":"webhook","public_key":"whsp_pub_...","webhook_token":"whsp_hook_...","vault_revision":n}` a webhook topic, whose key must derive `{topicId}` (`400 bad_key`), with the token the client made and saved in the vault and the `revision` of the vault it read that token from. `201` (no body) when new, `204` when the account already holds it with that kind (and, for a webhook topic, that token), `409 wrong_topic_kind` when it holds it with the other kind, `409 webhook_token_differs` when it holds it with another token, `409 webhook_token_taken` when another topic has the token, `409 vault_conflict` when `vault_revision` isn't the vault's revision now, `409 topic_taken`, `403 topic_limit`, `400 bad_webhook_token`, `400 bad_request` without `vault_revision` |
+| `POST /v1/account/topics/{topicId}/webhook-token` | Bearer | `{"webhook_token":"whsp_hook_...","vault_revision":n}`: makes the token the client made, and saved in the vault first, the topic's: `204`, and the old one stops at once. The token it has already is `204` too, so a client may send again whenever it isn't sure the server heard. `404 unknown_topic` if the account doesn't hold it, `409 wrong_topic_kind` for a sealed topic, `409 vault_conflict`, `409 webhook_token_taken`, `400 bad_webhook_token` |
 | `DELETE /v1/account/topics/{topicId}` | Bearer | Unregisters a topic the account holds and deletes its stored messages: `204`, or `404 unknown_topic` |
 | `POST /v1/auth/recover/challenge` | Public | Verifies `(email, recovery_auth_key)` and returns current `EncryptedVaultRecord` so client can unwrap `vault_data_key` locally |
 | `POST /v1/auth/recover/complete` | Public | Verifies `(email, recovery_auth_key)` and atomically rotates password verifier, recovery key, wrapped keys, and revokes old sessions (closing their account sockets); returns `AuthSessionResponse` with a fresh token |
 
-A client registers a new topic before writing it into the vault (a webhook topic with its token, as `kind: "webhook"` and
-`webhook_token`, both absent on a sealed topic; a client that doesn't know them shows a webhook topic as sealed, and a new token is
-written to the vault the same way), and removes it from the vault before unregistering it, so every
-topic in a vault is registered. Registering an id the account already holds with the same kind succeeds, so a retry is safe. The
+A client registers a new sealed topic before writing it into the vault, and removes a topic from the vault before unregistering it,
+so every sealed topic in a vault is registered. A webhook topic goes the other way: its token is made by the client and written to the
+vault first (as `kind: "webhook"` and `webhook_token`, both absent on a sealed topic; a client that doesn't know them shows a webhook
+topic as sealed), then sent with the revision the save gave, and a new token is saved before it's sent the same way. A client that
+finds a webhook topic in the vault that `GET /v1/account/topics` doesn't list, or listed with another token hash, sends the vault's
+token again (`PUT`, or `POST .../webhook-token`) with the revision it read; a `409 vault_conflict` means another device saved the
+vault meanwhile, so it reads it again first. The revision is what keeps a device holding an older vault from putting back a token
+another device replaced. Registering an id the account already holds with the same kind succeeds, so a retry is safe. The
 server learns which topic ids are whose and their kinds (never their names, nor any key but a webhook topic's public key).
 
 Refusals are listed under [Errors](#errors). Wrapped keys must decode to exactly `60 B` (`iv(12) || key(32) || tag(16)`); `auth_key` and `recovery_auth_key` to exactly `32 B`.

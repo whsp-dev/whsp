@@ -97,19 +97,27 @@ class Topics(private val vault: Vault, private val server: String, private val c
         }
         val keys = WhspCrypto.generateTopicKeyPair()
         val sealed = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
-        val topic = if (webhook) {
-            // A new topic id is never held already, so the server gives its first token.
-            val token = vault.registerWebhookTopic(keys.topicId, keys.publicKey) ?: throw CommandFailure("the server gave no webhook token")
-            sealed.copy(kind = TopicKind.WEBHOOK, webhookToken = token)
+        val token = if (webhook) {
+            addWebhook(sealed.copy(kind = TopicKind.WEBHOOK, webhookToken = WhspCrypto.newWebhookToken()))
         } else {
-            vault.registerTopic(keys.topicId)
-            sealed
+            addSealed(sealed)
+            null
         }
+        console.out("Added '$name' (topic ${sealed.topicId})")
+        if (token != null) {
+            console.out(vault.webhookUrl(token))
+            console.err("Post JSON or text to that URL; whoever holds it can send to '$name'. 'whsp topics url ${shellQuoted(name)}' shows it again.")
+        } else {
+            console.err("For whatever sends to it: whsp topics key ${shellQuoted(name)} > $ENV_FILE_HINT")
+        }
+        return ExitCode.OK
+    }
+
+    /** Registers [topic], then saves it in the vault; a vault that won't take it takes its registration away too. */
+    private suspend fun addSealed(topic: VaultTopic) {
+        vault.registerTopic(topic.topicId)
         try {
-            vault.update { current ->
-                checkNameFree(current, name)
-                VaultChange.Add(topic)
-            }
+            saveNew(topic)
         } catch (e: CancellationException) {
             throw e
         } catch (
@@ -120,20 +128,40 @@ class Topics(private val vault: Vault, private val server: String, private val c
             unregisterQuietly(topic.topicId)
             throw e
         }
-        console.out("Added '$name' (topic ${topic.topicId})")
-        val token = topic.webhookToken
-        if (token != null) {
-            console.out(vault.webhookUrl(token))
-            console.err("Post JSON or text to that URL; whoever holds it can send to '$name'. 'whsp topics url ${shellQuoted(name)}' shows it again.")
-        } else {
-            console.err("For whatever sends to it: whsp topics key ${shellQuoted(name)} > $ENV_FILE_HINT")
-        }
-        return ExitCode.OK
     }
 
     /**
-     * A webhook topic's URL, from the vault; with [rotate], a new one, which stops the old one at once and is kept in the vault for
-     * every device. A sealed topic has none.
+     * Saves [topic], with the token made here, in the vault, then registers it: the vault first, so the URL is never only on the
+     * server. Its token, which is its URL.
+     */
+    private suspend fun addWebhook(topic: VaultTopic): String {
+        saveNew(topic)
+        return try {
+            vault.syncWebhook(topic)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // Whatever kept the server from taking it (a cap reached, the server gone), no URL was given out yet, so the topic comes out
+            // of the vault again rather than stay there without the server carrying it.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            removeQuietly(topic.topicId)
+            unregisterQuietly(topic.topicId)
+            throw e
+        }
+    }
+
+    private suspend fun saveNew(topic: VaultTopic) {
+        vault.update { current ->
+            checkNameFree(current, topic.name)
+            VaultChange.Add(topic)
+        }
+    }
+
+    /**
+     * A webhook topic's URL, from the vault; with [rotate], a new one, made here and saved in the vault before the server is told,
+     * which stops the old one at once. Either way the server is given the vault's token if it doesn't have it (a new one whose call
+     * failed after it was saved). A sealed topic has none.
      */
     private suspend fun url(name: String, rotate: Boolean): Int {
         val snapshot = vault.read()
@@ -144,16 +172,26 @@ class Topics(private val vault: Vault, private val server: String, private val c
         }
         val token = if (rotate) {
             snapshot.requireEditable()
-            val token = vault.rotateWebhookToken(topic.topicId)
+            val made = WhspCrypto.newWebhookToken()
             vault.update { current ->
                 current.topics.firstOrNull { it.topicId == topic.topicId } ?: throw CommandFailure("'$label' was removed on another device")
-                VaultChange.SetWebhookToken(topic.topicId, token)
+                VaultChange.SetWebhookToken(topic.topicId, made)
+            }
+            val token = try {
+                vault.syncWebhook(topic)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                // Any failure: the new URL is safe in the vault, and the next 'topics url' gives it to the server.
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                console.err("whsp: the new URL for '$label' is saved in your vault; 'whsp topics url ${shellQuoted(topic.name)}' gives it to the server.")
+                throw e
             }
             console.err("The old URL for '$label' no longer works: give this one to whatever sends to it.")
             token
         } else {
-            topic.webhookToken
-                ?: throw CommandFailure("your vault has no URL for '$label': make a new one with 'whsp topics url ${shellQuoted(topic.name)} --rotate'")
+            vault.syncWebhook(topic)
         }
         console.out(vault.webhookUrl(token))
         return ExitCode.OK
@@ -204,6 +242,18 @@ class Topics(private val vault: Vault, private val server: String, private val c
     private fun checkNameFree(current: VaultSnapshot, name: String) {
         if (TopicNames.problem(current.topics, name) == TopicNameProblem.TAKEN) {
             throw CommandFailure("there's already a topic called '${printable(name)}': pick another name")
+        }
+    }
+
+    private suspend fun removeQuietly(topicId: String) {
+        try {
+            vault.update { current -> VaultChange.Remove(topicId).takeIf { current.topics.any { it.topicId == topicId } } }
+        } catch (_: Unreachable) {
+            // The failure that brought us here is what gets reported; a topic left in the vault gets its registration from 'topics url'.
+        } catch (_: ServerRefusal) {
+            // Likewise.
+        } catch (_: CommandFailure) {
+            // Likewise: the vault kept changing elsewhere.
         }
     }
 

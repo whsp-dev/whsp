@@ -1,6 +1,7 @@
 package dev.whsp.server
 
 import co.touchlab.kermit.Logger
+import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceMintTokenRequest
 import dev.whsp.core.DevicePairApproveRequest
@@ -22,7 +23,7 @@ import dev.whsp.core.SignupRequest
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.TopicRegistration
-import dev.whsp.core.WebhookTokenResponse
+import dev.whsp.core.WebhookTokenUpdate
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import io.ktor.http.CacheControl
@@ -502,6 +503,10 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
         }
     }
     deleteAccountRoute(auth, relay, limits)
+    get("/v1/account/topics") {
+        val session = call.session(auth)
+        call.respond(AccountTopicsResponse(relay.topicList(session.accountId)))
+    }
     route("/v1/account/topics/{topicId}") {
         put { registerTopic(auth, relay) }
         delete {
@@ -565,9 +570,11 @@ private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: Ra
         call.respond(HttpStatusCode.Accepted, message)
     }
 
+    // The token is in the body: nothing here logs it.
     post("/v1/account/topics/{topicId}/webhook-token") {
         val session = call.session(auth)
-        call.respond(WebhookTokenResponse(relay.rotateWebhookToken(session.accountId, call.topicId())))
+        relay.setWebhookToken(session.accountId, call.topicId(), call.receive<WebhookTokenUpdate>())
+        call.respond(HttpStatusCode.NoContent)
     }
 }
 
@@ -592,18 +599,14 @@ private suspend fun RoutingContext.publishSealed(relay: RelayStore, limits: Rate
 // Only a ciphertext over its cap makes a publish body over its own, so both say the same.
 private fun tooLarge(): Nothing = throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "Ciphertext exceeds 64 KB limit")
 
-/** `PUT /v1/account/topics/{topicId}`: registers a topic with its kind; a new webhook topic answers with its first token. */
+/** `PUT /v1/account/topics/{topicId}`: registers a topic with its kind, and a webhook topic with the token its client made. */
 private suspend fun RoutingContext.registerTopic(auth: AuthService, relay: RelayStore) {
     val session = call.session(auth)
     // No body registers a sealed topic, as before kinds.
     val text = call.receiveText()
     val registration = if (text.isBlank()) TopicRegistration() else whspJson.decodeFromString<TopicRegistration>(text)
     val registered = relay.register(session.accountId, call.parameters["topicId"].orEmpty(), registration)
-    when {
-        registered.webhookToken != null -> call.respond(HttpStatusCode.Created, WebhookTokenResponse(registered.webhookToken))
-        registered.created -> call.respond(HttpStatusCode.Created)
-        else -> call.respond(HttpStatusCode.NoContent)
-    }
+    call.respond(if (registered.created) HttpStatusCode.Created else HttpStatusCode.NoContent)
 }
 
 /**
