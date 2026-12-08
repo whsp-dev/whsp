@@ -34,9 +34,7 @@ final class NotificationService: UNNotificationServiceExtension {
                 UNUserNotificationCenter.current().getDeliveredNotifications { shown in delivery.finish(shown: shown) }
             },
             updateRequired: {
-                UNUserNotificationCenter.current().getDeliveredNotifications { shown in
-                    delivery.finish(with: NotificationService.update(replacing: request.content, shown: shown))
-                }
+                UNUserNotificationCenter.current().getDeliveredNotifications { shown in delivery.finishUpdate(shown: shown) }
             }
         )
     }
@@ -159,6 +157,16 @@ private final class Delivery: @unchecked Sendable {
             return
         }
         finish(with: NotificationService.content(for: notice, replacing: placeholder, shown: shown))
+    }
+
+    /// Delivers "Update whsp" in place of the message, made from the placeholder, given the notifications `shown` already. The
+    /// placeholder is read here, under the lock, so no closure captures the request, which isn't Sendable.
+    func finishUpdate(shown: [UNNotification]) {
+        guard let placeholder = lock.withLock({ self.placeholder }) else {
+            finish(with: nil)
+            return
+        }
+        finish(with: NotificationService.update(replacing: placeholder, shown: shown))
     }
 
     /// Delivers `content`, or the placeholder as it came when there is none; only the first call does anything.
