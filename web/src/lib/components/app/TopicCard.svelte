@@ -69,6 +69,8 @@
 	/** Set once this card made a new URL, until the next action: the hint under New URL says the old one stopped. */
 	let rotated = $state(false);
 	let confirming = $state(false);
+	/** The New URL dialog: the old URL stops at once, so making one when there is a URL to lose is asked first. */
+	let confirmingUrl = $state(false);
 	/** The action saving now, if any: its button shows a spinner and the others wait. */
 	let working = $state<'rename' | 'mute' | 'delete' | 'rotate' | null>(null);
 	const busy = $derived(working !== null);
@@ -148,6 +150,12 @@
 		}
 	}
 
+	/** New URL: asks first while the topic has a URL to lose; with none on this device there is nothing to lose. */
+	function askNewUrl() {
+		if (hookUrl === null) void newUrl();
+		else confirmingUrl = true;
+	}
+
 	async function newUrl() {
 		if (busy) return;
 		working = 'rotate';
@@ -159,6 +167,7 @@
 		} catch (caught) {
 			error = errorMessage(caught, 'vault');
 		} finally {
+			confirmingUrl = false;
 			working = null;
 		}
 	}
@@ -354,21 +363,48 @@
 					/>
 				{/if}
 				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={newUrl}
-						disabled={!session.editable}
-						aria-busy={working === 'rotate'}
-						aria-describedby={`new-url-${topic.topic_id}`}
-					>
-						{#if working === 'rotate'}
-							<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-						{:else}
-							<RotateCcw strokeWidth={1.5} aria-hidden="true" />
-						{/if}
-						{m.topic_webhook_new_url()}
-					</Button>
+					<AlertDialog.Root bind:open={confirmingUrl}>
+						<Button
+							variant="outline"
+							size="sm"
+							onclick={askNewUrl}
+							disabled={!session.editable}
+							aria-busy={working === 'rotate' && !confirmingUrl}
+							aria-describedby={`new-url-${topic.topic_id}`}
+						>
+							{#if working === 'rotate' && !confirmingUrl}
+								<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+							{:else}
+								<RotateCcw strokeWidth={1.5} aria-hidden="true" />
+							{/if}
+							{m.topic_webhook_new_url()}
+						</Button>
+						<AlertDialog.Content>
+							<AlertDialog.Title class="text-sm font-semibold">
+								{m.topic_webhook_new_url_title({ name: topic.name })}
+							</AlertDialog.Title>
+							<AlertDialog.Description class="font-sans text-sm text-fg-muted">
+								{m.topic_webhook_new_url_text()}
+							</AlertDialog.Description>
+							<div class="flex justify-end gap-2">
+								<AlertDialog.Cancel disabled={busy}>
+									{#snippet child({ props })}<Button variant="outline" {...props}>
+											{m.topic_webhook_new_url_keep()}
+										</Button>{/snippet}
+								</AlertDialog.Cancel>
+								<AlertDialog.Action onclick={newUrl} disabled={busy}>
+									{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
+											{#if working === 'rotate'}<LoaderCircle
+													class="motion-safe:animate-spin"
+													strokeWidth={1.5}
+													aria-hidden="true"
+												/>{/if}
+											{m.topic_webhook_new_url_confirm()}
+										</Button>{/snippet}
+								</AlertDialog.Action>
+							</div>
+						</AlertDialog.Content>
+					</AlertDialog.Root>
 					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
 						{#if hookUrl === null}
 							{m.topic_webhook_url_missing()}

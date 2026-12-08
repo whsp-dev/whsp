@@ -88,12 +88,22 @@ test('a webhook topic shows its url masked and takes a post at it', async ({ pag
 	expect(((await refused.json()) as { error: string }).error).toBe('bad_payload');
 });
 
-test('new url makes a new one and the old one stops working', async ({ page, request }) => {
+test('new url asks first then makes a new one and the old one stops working', async ({ page, request }) => {
 	await signUp(page);
 	await addWebhookTopic(page, 'front-door');
 	const before = await revealedUrl(page, 'front-door');
 	const card = topic(page, 'front-door');
+	// The old URL stops at once, so New URL asks first; keeping it changes nothing.
 	await card.getByRole('button', { name: 'New URL' }).click();
+	const dialog = page.getByRole('alertdialog', { name: 'Make a new URL for “front-door”?' });
+	await expect(dialog).toContainText(m.topic_webhook_new_url_text());
+	await dialog.getByRole('button', { name: 'Keep this URL' }).click();
+	await expect(dialog).toBeHidden();
+	expect(await revealedUrl(page, 'front-door')).toBe(before);
+
+	await card.getByRole('button', { name: 'New URL' }).click();
+	await dialog.getByRole('button', { name: 'Make new URL' }).click();
+	await expect(dialog).toBeHidden();
 	await expect(card.getByRole('status').filter({ hasText: m.topic_webhook_new_url_done() })).toBeVisible();
 	const after = await revealedUrl(page, 'front-door');
 	expect(after).not.toBe(before);
