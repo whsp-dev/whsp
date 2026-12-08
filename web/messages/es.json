@@ -581,6 +581,7 @@
 	"error_webhook_url_stopped": "Esta URL ya no acepta mensajes: se creó una nueva en otro dispositivo.",
 	"error_webhook_new_url_unsent": "La nueva URL está guardada, pero el servidor aún no la usa, así que la anterior sigue funcionando. Se volverá a enviar la próxima vez que se carguen tus temas.",
 	"error_message_too_large": "Este mensaje es demasiado grande para enviarlo: mantenlo por debajo de unos 48 KB.",
+	"error_message_too_large_webhook": "Este mensaje es demasiado grande para publicarlo en la URL del webhook: mantenlo por debajo de 32 KB.",
 	"error_vault_too_large": "Tu bóveda es demasiado grande para guardarla.",
 	"error_rate_limited_send": "Demasiados mensajes enviados desde aquí. Espera un momento e inténtalo de nuevo.",
 	"error_rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
@@ -830,6 +831,7 @@
 	"send_sent": "Enviado",
 	"send_submit": "Enviar",
 	"send_status_sending": "Sellándolo aquí y enviando…",
+	"send_status_sending_webhook": "Publicándolo en la URL del webhook…",
 	"send_status_sent": "Sellado en este navegador y enviado. {#link}Verlo en tu bandeja de entrada{/link}",
 	"send_status_sent_webhook": "Publicado en la URL del webhook y sellado por el servidor. {#link}Verlo en tu bandeja de entrada{/link}",
 	"cli_topic_count": [

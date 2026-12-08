@@ -22,6 +22,7 @@ export type Doing =
 	| 'vault'
 	| 'pair'
 	| 'send'
+	| 'send-webhook'
 	| 'delete'
 	| 'delete-account'
 	| 'load'
@@ -122,9 +123,11 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'bad_device':
 			return m.error_push_refused();
 		case 'payload_too_large':
+			// A webhook's body is capped below what a sealed message holds, and is the one that counts when posting to its URL.
+			if (doing === 'send-webhook') return m.error_message_too_large_webhook();
 			return doing === 'send' ? m.error_message_too_large() : m.error_vault_too_large();
 		case 'rate_limited':
-			return rateLimited(error.retryAfterSeconds, doing === 'send');
+			return rateLimited(error.retryAfterSeconds, doing === 'send' || doing === 'send-webhook');
 		case 'server_busy':
 			return m.error_server_busy();
 		case 'unreachable':

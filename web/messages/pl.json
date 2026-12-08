@@ -596,6 +596,7 @@
 	"error_webhook_url_stopped": "Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy.",
 	"error_webhook_new_url_unsent": "Nowy URL jest zapisany, ale serwer jeszcze go nie używa, więc stary nadal działa. Zostanie wysłany ponownie przy następnym wczytaniu twoich tematów.",
 	"error_message_too_large": "Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.",
+	"error_message_too_large_webhook": "Ta wiadomość jest za duża, by wysłać ją na URL webhooka: zmieść ją poniżej 32 KB.",
 	"error_vault_too_large": "Twój sejf jest za duży do zapisania.",
 	"error_rate_limited_send": "Wysłano stąd za dużo wiadomości. Poczekaj chwilę i spróbuj ponownie.",
 	"error_rate_limited": "Za dużo prób. Poczekaj chwilę i spróbuj ponownie.",
@@ -863,6 +864,7 @@
 	"send_sent": "Wysłano",
 	"send_submit": "Wyślij",
 	"send_status_sending": "Pieczętowanie tutaj, a potem wysyłanie…",
+	"send_status_sending_webhook": "Wysyłanie na URL webhooka…",
 	"send_status_sent": "Zapieczętowano w tej przeglądarce i wysłano. {#link}Zobacz w Odebranych{/link}",
 	"send_status_sent_webhook": "Wysłano na URL webhooka i zapieczętowano na serwerze. {#link}Zobacz w Odebranych{/link}",
 	"cli_topic_count": [

@@ -490,11 +490,19 @@ describe('webhook topics', () => {
 		expect(await session.publish(topic?.topic_id ?? '', { body: 'opened' }, 3_600)).toMatchObject({ priority: 3 });
 	});
 
-	test('a webhook topic the server refuses leaves the vault again', async () => {
+	test('a webhook topic the server refuses leaves the vault and the server again', async () => {
 		const { server, session } = await signedUp();
 		server.topicLimit = 0;
+		server.calls.length = 0;
 		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({ code: 'topic_limit' });
 		expect(session.vault?.topics).toEqual([]);
+		const id = /^PUT \/v1\/account\/topics\/(.+)$/.exec(server.calls[1] ?? '')?.[1] ?? '';
+		expect(server.calls).toEqual([
+			'PUT /v1/account/vault',
+			`PUT /v1/account/topics/${id}`,
+			'PUT /v1/account/vault',
+			`DELETE /v1/account/topics/${id}`
+		]);
 		const other = device(server);
 		await other.signIn(EMAIL, PASSWORD);
 		expect(other.vault?.topics).toEqual([]);
@@ -541,6 +549,33 @@ describe('webhook topics', () => {
 		await other.signIn(EMAIL, PASSWORD);
 		await other.webhookTokensChecked;
 		expect(server.webhooks.get(id)).toBe(fresh);
+	});
+
+	test('a new url the server never heard of is sent when the topics next load', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		server.failingTokenSets = 1;
+		expect(await refusal(session.rotateWebhookToken(id))).toBeInstanceOf(WebhookUrlUnsentError);
+		await session.checkWebhookTokens();
+		expect(server.webhooks.get(id)).toBe(session.vault?.topics[0]?.webhook_token);
+	});
+
+	test('a webhook topic whose registration failed is registered when the topics next load', async () => {
+		const { server, session } = await signedUp();
+		server.failingTokenSets = 1;
+		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({ status: 503 });
+		const topic = session.vault?.topics[0];
+		await session.checkWebhookTokens();
+		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
+	});
+
+	test('a load of the topics while a check runs joins it instead of starting another', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		server.calls.length = 0;
+		await Promise.all([session.checkWebhookTokens(), session.checkWebhookTokens()]);
+		expect(server.calls).toEqual(['GET /v1/account/topics']);
 	});
 
 	test('an unlock whose vault matches the server sends no token', async () => {

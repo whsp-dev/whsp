@@ -63,7 +63,7 @@ export class WebhookUrlStoppedError extends Error {
 
 /**
  * A new webhook URL saved in the vault that the server hasn't taken (the call failed after the save): the old URL still works until
- * the next unlock sends the new one again. [cause] is why.
+ * the next load of the topics sends the new one. [cause] is why.
  */
 export class WebhookUrlUnsentError extends Error {
 	override readonly name = 'WebhookUrlUnsentError';

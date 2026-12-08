@@ -133,3 +133,14 @@ test('a new url the server has not taken says it is saved and the old one still 
 		'The new URL is saved, but the server hasn’t switched to it yet, so the old one still works. It’s sent again when your topics next load.'
 	);
 });
+
+test('a message too large for a webhook says the webhook cap and not the sealed one', () => {
+	const error = new ApiError(413, 'payload_too_large', 'x');
+	expect(errorMessage(error, 'send-webhook')).toBe(
+		'This message is too large to post to the webhook URL: keep it under 32 KB.'
+	);
+	expect(errorMessage(error, 'send')).toBe('This message is too large to send: keep it under about 48 KB.');
+	expect(errorMessage(new ApiError(429, 'rate_limited', ''), 'send-webhook')).toBe(
+		errorMessage(new ApiError(429, 'rate_limited', ''), 'send')
+	);
+});

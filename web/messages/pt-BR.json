@@ -581,6 +581,7 @@
 	"error_webhook_url_stopped": "Esta URL não aceita mais mensagens: uma nova foi criada em outro dispositivo.",
 	"error_webhook_new_url_unsent": "A nova URL foi salva, mas o servidor ainda não passou a usá-la, então a antiga continua funcionando. Ela será enviada de novo na próxima vez que seus tópicos carregarem.",
 	"error_message_too_large": "Esta mensagem é grande demais para enviar: mantenha abaixo de cerca de 48 KB.",
+	"error_message_too_large_webhook": "Esta mensagem é grande demais para publicar no URL do webhook: mantenha abaixo de 32 KB.",
 	"error_vault_too_large": "Seu cofre é grande demais para salvar.",
 	"error_rate_limited_send": "Muitas mensagens enviadas daqui. Aguarde um momento e tente novamente.",
 	"error_rate_limited": "Muitas tentativas. Aguarde um momento e tente novamente.",
@@ -830,6 +831,7 @@
 	"send_sent": "Enviada",
 	"send_submit": "Enviar",
 	"send_status_sending": "Selando aqui e depois enviando…",
+	"send_status_sending_webhook": "Publicando na URL do webhook…",
 	"send_status_sent": "Selada neste navegador e enviada. {#link}Ver na Caixa de entrada{/link}",
 	"send_status_sent_webhook": "Publicada na URL do webhook e selada pelo servidor. {#link}Ver na Caixa de entrada{/link}",
 	"cli_topic_count": [

@@ -133,10 +133,10 @@
 <h2>10. Suspension and ending</h2>
 <p>
 	You can stop using the service at any time. We may suspend or delete an account, without notice, if we reasonably
-	believe it breaks these terms or the law, or to protect the service or other people. We can’t see content, so we act
-	on what we can see and on reports. We may also stop running the service. If we do, we’ll try to say so on whsp.dev at
-	least 30 days ahead, where we reasonably can, and you can keep using whsp on a server of your own. Sections 5 to 8 and
-	11 to 14 continue after an account ends.
+	believe it breaks these terms or the law, or to protect the service or other people. We can’t read a sealed topic’s
+	messages and keep no readable copy of a webhook topic’s, so we act on what we can see and on reports. We may also stop
+	running the service. If we do, we’ll try to say so on whsp.dev at least 30 days ahead, where we reasonably can, and
+	you can keep using whsp on a server of your own. Sections 5 to 8 and 11 to 14 continue after an account ends.
 </p>
 
 <h2>11. No warranty</h2>

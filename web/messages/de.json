@@ -566,6 +566,7 @@
 	"error_webhook_url_stopped": "Diese URL nimmt keine Nachrichten mehr an: Auf einem anderen Gerät wurde eine neue erstellt.",
 	"error_webhook_new_url_unsent": "Die neue URL ist gespeichert, aber der Server nutzt sie noch nicht, daher funktioniert die alte weiter. Sie wird erneut gesendet, wenn deine Topics das nächste Mal laden.",
 	"error_message_too_large": "Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.",
+	"error_message_too_large_webhook": "Diese Nachricht ist zu groß, um sie an die Webhook-URL zu senden: Bleibe unter 32 KB.",
 	"error_vault_too_large": "Dein Tresor ist zum Speichern zu groß.",
 	"error_rate_limited_send": "Von hier wurden zu viele Nachrichten gesendet. Warte einen Moment und versuche es erneut.",
 	"error_rate_limited": "Zu viele Versuche. Warte einen Moment und versuche es erneut.",
@@ -801,6 +802,7 @@
 	"send_sent": "Gesendet",
 	"send_submit": "Senden",
 	"send_status_sending": "Wird hier versiegelt und dann gesendet…",
+	"send_status_sending_webhook": "Wird an die Webhook-URL gesendet…",
 	"send_status_sent": "In diesem Browser versiegelt und gesendet. {#link}Im Posteingang ansehen{/link}",
 	"send_status_sent_webhook": "An die Webhook-URL gesendet und vom Server versiegelt. {#link}Im Posteingang ansehen{/link}",
 	"cli_topic_count": [

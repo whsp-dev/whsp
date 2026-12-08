@@ -551,6 +551,7 @@
 	"error_webhook_url_stopped": "この URL はもうメッセージを受け付けません。別のデバイスで新しい URL が作られました。",
 	"error_webhook_new_url_unsent": "新しい URL は保存されましたが、サーバーはまだ切り替えていないため、古い URL はまだ使えます。次にトピックを読み込むときに再送信されます。",
 	"error_message_too_large": "メッセージが大きすぎて送信できません。約 48 KB 未満に収めてください。",
+	"error_message_too_large_webhook": "メッセージが大きすぎて Webhook URL に投稿できません。32 KB 未満に収めてください。",
 	"error_vault_too_large": "保管庫が大きすぎて保存できません。",
 	"error_rate_limited_send": "ここからの送信回数が多すぎます。しばらく待ってからもう一度お試しください。",
 	"error_rate_limited": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
@@ -776,6 +777,7 @@
 	"send_sent": "送信しました",
 	"send_submit": "送信",
 	"send_status_sending": "ここで封印してから送信しています…",
+	"send_status_sending_webhook": "Webhook URL に送信しています…",
 	"send_status_sent": "このブラウザーで封印して送信しました。{#link}受信トレイで確認{/link}",
 	"send_status_sent_webhook": "Webhook URL に送信し、サーバーが封印しました。{#link}受信トレイで確認{/link}",
 	"cli_topic_count": [

@@ -190,9 +190,33 @@ export async function collectBundle(request: APIRequestContext, login: CliLogin)
 
 /**
  * What a newer whsp does to [email]'s vault: writes it back as a newer format, `version` one past this app's, through the real
- * server. This app's crypto rightly refuses to encrypt such a vault, so the stand-in seals it with the AES-GCM step underneath.
+ * server.
  */
 export async function upgradeVault(request: APIRequestContext, email: string): Promise<void> {
+	await changeVault(request, email, (vault) => ({ ...vault, version: WhspProtocol.VAULT_VERSION + 1 }));
+}
+
+/** What another client might leave in [email]'s vault: its webhook topics with no token, so no URL to post to. */
+export async function dropWebhookTokens(request: APIRequestContext, email: string): Promise<void> {
+	await changeVault(request, email, (vault) => ({
+		...vault,
+		topics: (vault.topics as Record<string, unknown>[]).map((topic) => {
+			const rest = { ...topic };
+			delete rest.webhook_token;
+			return rest;
+		})
+	}));
+}
+
+/**
+ * Writes [email]'s vault back through the real server as [change] makes it, as another device would. This app's crypto refuses to
+ * encrypt a vault it wouldn't write, so the stand-in seals it with the AES-GCM step underneath.
+ */
+async function changeVault(
+	request: APIRequestContext,
+	email: string,
+	change: (vault: Record<string, unknown>) => Record<string, unknown>
+): Promise<void> {
 	const master = await deriveMasterKeys(email, PASSWORD);
 	const login = await request.post('/v1/auth/login', { data: { email, auth_key: master.authKey } });
 	expect(login.status()).toBe(200);
@@ -201,10 +225,7 @@ export async function upgradeVault(request: APIRequestContext, email: string): P
 		vault: { revision: number; encrypted_vault: string; password_wrapped_key: string };
 	};
 	const key = await unwrapVaultDataKey(master.passwordUnlockKey, session.vault.password_wrapped_key, 'password');
-	const vault = {
-		...(await decryptVaultJson(key, session.vault.encrypted_vault)),
-		version: WhspProtocol.VAULT_VERSION + 1
-	};
+	const vault = change(await decryptVaultJson(key, session.vault.encrypted_vault));
 	const sealed = await gcmSeal(key, utf8(JSON.stringify(vault)), utf8('whsp-vault-v1'));
 	const headers = { authorization: `Bearer ${session.token}` };
 	const put = await request.put('/v1/account/vault', {

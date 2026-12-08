@@ -581,6 +581,7 @@
 	"error_webhook_url_stopped": "Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo.",
 	"error_webhook_new_url_unsent": "Il nuovo URL è salvato, ma il server non lo usa ancora, quindi quello vecchio funziona ancora. Verrà inviato di nuovo al prossimo caricamento dei tuoi topic.",
 	"error_message_too_large": "Questo messaggio è troppo grande per essere inviato: mantienilo sotto circa 48 KB.",
+	"error_message_too_large_webhook": "Questo messaggio è troppo grande per essere pubblicato sull’URL del webhook: mantienilo sotto i 32 KB.",
 	"error_vault_too_large": "La tua cassaforte è troppo grande per essere salvata.",
 	"error_rate_limited_send": "Troppi messaggi inviati da qui. Attendi un momento e riprova.",
 	"error_rate_limited": "Troppi tentativi. Attendi un momento e riprova.",
@@ -830,6 +831,7 @@
 	"send_sent": "Inviato",
 	"send_submit": "Invia",
 	"send_status_sending": "Sigillatura qui, poi invio…",
+	"send_status_sending_webhook": "Pubblicazione sull’URL del webhook…",
 	"send_status_sent": "Sigillato in questo browser e inviato. {#link}Vedilo nella Posta in arrivo{/link}",
 	"send_status_sent_webhook": "Pubblicato sull’URL del webhook e sigillato dal server. {#link}Vedilo nella Posta in arrivo{/link}",
 	"cli_topic_count": [
