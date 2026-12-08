@@ -1,7 +1,10 @@
 /** Wire constants shared with Kotlin's `WhspProtocol` (core/.../WhspModels.kt). */
 export const WhspProtocol = {
 	VERSION: 1,
-	/** The Topic Vault format this client reads and writes; a vault with a higher `version` it only reads (§4). */
+	/**
+	 * The Topic Vault format this client reads and writes. A vault with a higher `version` reloads the page for the current web (§4);
+	 * raising this waits until `/v1/config`'s Android, iOS and CLI minimums all read the new format (design/force-update.md).
+	 */
 	VAULT_VERSION: 1,
 	/**
 	 * The most topics a server registers to one account (`403 topic_limit` past it), unless its operator lowers it: `GET /v1/config`

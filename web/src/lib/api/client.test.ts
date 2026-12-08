@@ -53,8 +53,19 @@ describe('api client', () => {
 			max_topic_count: 100,
 			max_device_count: null,
 			max_daily_message_count: null,
-			max_ttl_seconds: 604_800
+			max_ttl_seconds: 604_800,
+			min_versions: { android: null, ios: null, cli: null, bridge: null }
 		});
+	});
+
+	test('a server says each platform minimum and null where it has none', async () => {
+		const sent = {
+			version: 1,
+			allow_signup: true,
+			min_versions: { android: '1.3.0', ios: null, cli: '1.3.0', bridge: null }
+		};
+		const client = new ApiClient(answering(200, sent));
+		expect((await client.config()).min_versions).toEqual(sent.min_versions);
 	});
 
 	test('a webhook topic is registered with its kind public key token and vault revision', async () => {

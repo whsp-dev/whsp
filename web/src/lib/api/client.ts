@@ -20,6 +20,21 @@ export interface ServerConfig {
 	max_device_count: number | null;
 	max_daily_message_count: number | null;
 	max_ttl_seconds: number;
+	/**
+	 * The oldest whsp each platform may run here (docs/PROTOCOL.md §3; null: no minimum). The web has none: the server always
+	 * serves the current one. A new vault format or anything else older clients can't read is written only once Android, iOS and
+	 * the CLI are all set and at least the first version that reads it (design/force-update.md, New formats wait for the
+	 * minimums). An older server doesn't say, so none.
+	 */
+	min_versions: MinVersions;
+}
+
+/** `/v1/config`'s `min_versions`: each platform's minimum, `major.minor.patch`, or null for none. */
+export interface MinVersions {
+	android: string | null;
+	ios: string | null;
+	cli: string | null;
+	bridge: string | null;
 }
 
 /**
@@ -245,7 +260,8 @@ export class ApiClient {
 			max_topic_count: numOr(o, 'max_topic_count', WhspProtocol.MAX_TOPICS_PER_ACCOUNT),
 			max_device_count: nullableNum(o, 'max_device_count'),
 			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
-			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS)
+			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS),
+			min_versions: minVersions(o.min_versions)
 		}));
 	}
 
@@ -557,6 +573,17 @@ function bool(o: Json, key: string): boolean {
 	const value = o[key];
 	if (typeof value !== 'boolean') throw new Malformed(`expected a boolean for ${key}`);
 	return value;
+}
+
+function minVersions(value: unknown): MinVersions {
+	if (value === undefined || value === null) return { android: null, ios: null, cli: null, bridge: null };
+	const o = obj(value);
+	return {
+		android: nullableStr(o, 'android'),
+		ios: nullableStr(o, 'ios'),
+		cli: nullableStr(o, 'cli'),
+		bridge: nullableStr(o, 'bridge')
+	};
 }
 
 function accountTopic(o: Json): AccountTopic {
