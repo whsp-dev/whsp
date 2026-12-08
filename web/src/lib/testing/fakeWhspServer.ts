@@ -57,6 +57,8 @@ export class FakeWhspServer {
 	interferingSaves = 0;
 	/** The next this many webhook registrations and token sets fail before the server takes them, as a dropped connection would. */
 	failingTokenSets = 0;
+	/** The next this many webhook registrations and token sets are refused with `426 update_required`: a client too old for them. */
+	outdatedTokenSets = 0;
 	/** Runs once, before the next webhook registration or token set is answered: another device acting in between. */
 	beforeTokenSet: (() => Promise<void>) | null = null;
 	/** Stored messages by id, as the relay keeps them. */
@@ -364,6 +366,10 @@ export class FakeWhspServer {
 		if (this.failingTokenSets > 0) {
 			this.failingTokenSets--;
 			return refuse(503, 'unavailable', 'The call was dropped');
+		}
+		if (this.outdatedTokenSets > 0) {
+			this.outdatedTokenSets--;
+			return refuse(426, 'update_required', 'This client is too old');
 		}
 		const webhookToken = text(body.webhook_token);
 		if (!isValidWebhookToken(webhookToken)) return refuse(400, 'bad_webhook_token', 'Not a webhook token');

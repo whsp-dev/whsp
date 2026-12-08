@@ -337,8 +337,10 @@ export class Session {
 			await this.#sendWebhookToken(keys.topicId, 'register');
 		} catch (error) {
 			// Refused outright (the topic cap, say): it leaves the vault again, and its id the server, should an earlier attempt have
-			// reached it. Without an answer it stays, and the next load of the topics registers it.
-			if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.code !== 'invalid_token') {
+			// reached it. Otherwise it stays, and the next unlock or load of the topics registers it: without an answer, on a refused
+			// session, on a vault that kept changing through every retry, and on a client too old for the server, none of which
+			// refuses the topic itself. The same rule as the app's and the CLI's.
+			if (isTopicRefusal(error)) {
 				await this.#edit((vault) => removeTopic(vault, keys.topicId)).catch(() => undefined);
 				const secrets = this.#secrets;
 				if (secrets !== null) await this.#api.unregisterTopic(secrets.token, keys.topicId).catch(() => undefined);
@@ -796,4 +798,22 @@ export function memoryEmailMemory(initial: string | null = null): EmailMemory {
 		set: (value) => (email = value),
 		clear: () => (email = null)
 	};
+}
+
+/**
+ * The refusal (`426`) of a client too old for the server: about this whsp, not about what it asked. Forced updates bring a shared
+ * one to the API client; once they're merged, this uses that instead.
+ */
+const UPDATE_REQUIRED = 'update_required';
+
+/** Whether [error] is the server refusing a new webhook topic itself: a `4xx` that isn't about the session, the vault or the client. */
+function isTopicRefusal(error: unknown): boolean {
+	return (
+		error instanceof ApiError &&
+		error.status >= 400 &&
+		error.status < 500 &&
+		error.code !== 'invalid_token' &&
+		error.code !== 'vault_conflict' &&
+		error.code !== UPDATE_REQUIRED
+	);
 }
