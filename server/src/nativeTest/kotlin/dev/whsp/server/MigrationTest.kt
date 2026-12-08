@@ -82,7 +82,7 @@ class MigrationTest {
             assertEquals(listOf("msg-3", "msg-1"), q.topicHistoryPage("topic-1", Long.MAX_VALUE, 1, 0, 10).executeAsList().map { it.id })
             assertEquals("approving", q.livePairingByCode("ABCD-EFGH", 0).executeAsOne().status)
             // 4: a device belongs to an existing session, its mutes to the device, and both go with the session.
-            q.insertDevice("acct-1", "device-1", byteArrayOf(0x0A, 0x0B), "android", "push-1", "phone", 4000, 4000, null, null, null)
+            q.insertDevice("acct-1", "device-1", byteArrayOf(0x0A, 0x0B), "android", "push-1", 4000, 4000, null, null, null, null)
             q.insertMutedTopic("acct-1", "device-1", "topic-1")
             assertEquals(listOf("push-1" to setOf("topic-1")), DeviceStore(upgraded).targets("acct-1").map { it.pushToken to it.mutedTopicIds })
             q.deleteSession(byteArrayOf(0x0A, 0x0B))
@@ -90,7 +90,7 @@ class MigrationTest {
             assertEquals(listOf(listOf("0")), upgraded.query("SELECT count(*) FROM device_muted_topic"))
             // 5: a browser keeps its subscription's keys, and the server makes its web push key once and keeps it.
             q.insertSession(byteArrayOf(0x0C), "acct-1", "browser", 5000, 5000)
-            q.insertDevice("acct-1", "device-2", byteArrayOf(0x0C), "web", "https://fcm.googleapis.com/fcm/send/x", "Firefox", 5000, 5000, "key", "auth", null)
+            q.insertDevice("acct-1", "device-2", byteArrayOf(0x0C), "web", "https://fcm.googleapis.com/fcm/send/x", 5000, 5000, "key", "auth", null, null)
             assertEquals("auth", DeviceStore(upgraded).targets("acct-1").single().pushKeys?.auth)
             val vapid = VapidKey.load(upgraded)
             assertEquals(vapid.publicKeyBase64, VapidKey.load(upgraded).publicKeyBase64)
@@ -101,9 +101,12 @@ class MigrationTest {
             assertEquals(20_500L to 7L, q.publishCount("acct-1").executeAsOne().let { it.publish_day to it.publish_count })
             assertEquals(0L, q.publishCount("acct-2").executeAsOne().publish_count)
             // 7: an iPhone keeps which of Apple's services its token belongs to, and a device from before has none.
-            q.insertDevice("acct-1", "device-3", byteArrayOf(0x0C), "ios", "0a".repeat(32), "iPhone", 6000, 6000, "key", "auth", "development")
+            q.insertDevice("acct-1", "device-3", byteArrayOf(0x0C), "ios", "0a".repeat(32), 6000, 6000, "key", "auth", "development", "c2VhbGVk")
             val environments = DeviceStore(upgraded).targets("acct-1").associate { it.deviceId to it.apnsEnvironment }
             assertEquals(mapOf("device-2" to null, "device-3" to "development"), environments)
+            // 8: a device keeps its name only sealed, and one from before has none.
+            val names = DeviceStore(upgraded).list("acct-1").devices.associate { it.id to it.sealedName }
+            assertEquals(mapOf("device-2" to null, "device-3" to "c2VhbGVk"), names)
         } finally {
             upgraded.close()
             fresh.close()
