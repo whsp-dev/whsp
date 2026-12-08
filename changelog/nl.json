@@ -10,5 +10,6 @@
 	"web-sign-in-returns": "Na het inloggen kom je terug op de pagina die erom vroeg, niet altijd in Postvak IN.",
 	"app-foreground-notifications": "Met de app open krijg je een melding van een nieuw bericht, tenzij Postvak IN het al toont.",
 	"app-priority-labels": "Bij het versturen van een test worden de namen van de prioriteiten niet meer midden in een woord afgebroken.",
-	"wording-several-languages": "Duidelijkere teksten in meerdere talen, zoals het voorbeeldbericht van een topic en de naam van de instelling voor licht en donker."
+	"wording-several-languages": "Duidelijkere teksten in meerdere talen, zoals het voorbeeldbericht van een topic en de naam van de instelling voor licht en donker.",
+	"wording-device-limit": "De melding dat je account het maximum aantal apparaten heeft bereikt, spreekt nu van apparaten in plaats van telefoons, want tablets tellen ook mee."
 }

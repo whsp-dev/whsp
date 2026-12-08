@@ -391,8 +391,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Your account already has {max} phone or browser getting notifications, the most this server allows. Sign out of whsp there, or turn its notifications off, then try again.",
-				"maxPlural=*": "Your account already has {max} phones and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again."
+				"maxPlural=one": "Your account already has {max} device or browser getting notifications, the most this server allows. Sign out of whsp there, or turn its notifications off, then try again.",
+				"maxPlural=*": "Your account already has {max} devices and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again."
 			}
 		}
 	],

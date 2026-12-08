@@ -10,5 +10,6 @@
 	"web-sign-in-returns": "Po zalogowaniu wracasz na stronę, która o to poprosiła, nie zawsze do Odebranych.",
 	"app-foreground-notifications": "Gdy aplikacja jest otwarta, dostajesz powiadomienie o nowej wiadomości, chyba że Odebrane już ją pokazują.",
 	"app-priority-labels": "Przy wysyłaniu testu nazwy priorytetów nie łamią się już w środku słowa.",
-	"wording-several-languages": "Jaśniejsze teksty w kilku językach, np. przykładowa wiadomość tematu i nazwa ustawienia jasnego i ciemnego wyglądu."
+	"wording-several-languages": "Jaśniejsze teksty w kilku językach, np. przykładowa wiadomość tematu i nazwa ustawienia jasnego i ciemnego wyglądu.",
+	"wording-device-limit": "Komunikat o osiągnięciu limitu urządzeń na koncie mówi teraz o urządzeniach, a nie o telefonach, bo tablety też się liczą."
 }

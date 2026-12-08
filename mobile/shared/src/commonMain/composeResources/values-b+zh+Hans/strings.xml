@@ -99,7 +99,7 @@
     <string name="error_invalid_token">你的会话已结束。请重新登录。</string>
     <string name="error_vault_conflict">你的主题在另一台设备上持续发生变化。请重试。</string>
     <string name="error_topic_limit">此账户已有 %1$s 个主题，已达到此服务器的上限。删除一个后再添加新主题。</string>
-    <string name="error_device_limit">此设备无法接收通知：你的账户已有 %1$s 台手机或浏览器正在接收通知，已达到此服务器的上限。请在其中一台设备上退出 whsp 或关闭其通知，然后再在此处重新打开 whsp。</string>
+    <string name="error_device_limit">此设备无法接收通知：你的账户已有 %1$s 个设备或浏览器正在接收通知，已达到此服务器的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后在此处重新打开 whsp。</string>
     <string name="error_daily_limit">你的主题今日已发送 %1$s 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_daily_limit_any">你的主题今日已发送此服务器每日允许的全部消息。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>

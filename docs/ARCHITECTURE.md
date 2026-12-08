@@ -22,7 +22,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    and, for `WHSP_MAX_TTL` after each removal, a tombstone: which message (or topic) went and when. So a deleted message leaves
    its id, topic and time of deletion on the server for up to that long, never its ciphertext. The numbers count one account's
    changes and are shown only to that account, never on a topic's own routes.
-   For push to phones and browsers it keeps, per registered device: its push service's token (a browser's subscription endpoint
+   For push to devices and browsers it keeps, per registered device: its push service's token (a browser's subscription endpoint
    and its public keys), the name the person gave it, which session registered it and when, and which topic ids it muted (so the
    server knows which topics a device ignores, never why). A device goes with its session, and one not registered again for 60
    days is deleted. An Android phone's wake-up goes through Google's FCM, which so learns that a phone got something and when,

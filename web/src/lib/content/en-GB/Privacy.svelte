@@ -258,7 +258,7 @@
 <ul>
 	<li><strong>Cloudflare:</strong> network delivery, DNS, HTTPS and Turnstile, as above.</li>
 	<li>
-		<strong>Google, Apple, Mozilla and Microsoft:</strong> the push services that wake your phone or browser, as above, only
+		<strong>Google, Apple, Mozilla and Microsoft:</strong> the push services that wake your device or browser, as above, only
 		for the devices you use.
 	</li>
 	<li>

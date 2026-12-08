@@ -99,7 +99,7 @@
     <string name="error_invalid_token">세션이 종료되었어요. 다시 로그인하세요.</string>
     <string name="error_vault_conflict">다른 기기에서 토픽이 계속 변경되었어요. 다시 시도하세요.</string>
     <string name="error_topic_limit">이 계정에는 이 서버가 허용하는 최대치인 %1$s개의 토픽이 있어요. 새 토픽을 추가하려면 하나를 삭제하세요.</string>
-    <string name="error_device_limit">이 기기는 알림을 받지 못해요. 계정에서 이미 이 서버가 허용하는 최대치인 %1$s대의 휴대폰과 브라우저가 알림을 받고 있어요. 그중 하나에서 whsp에서 로그아웃하거나 알림을 끈 뒤 여기서 whsp를 다시 여세요.</string>
+    <string name="error_device_limit">이 기기는 알림을 받지 못해요. 계정에서 이미 이 서버가 허용하는 최대치인 %1$s대의 기기와 브라우저가 알림을 받고 있어요. 그중 하나에서 whsp에서 로그아웃하거나 알림을 끈 뒤 여기서 whsp를 다시 여세요.</string>
     <string name="error_daily_limit">토픽에서 오늘 이 서버가 허용하는 최대치인 %1$s개의 메시지를 모두 보냈어요. 다음 날이 시작되면(UTC) 다시 보낼 수 있어요.</string>
     <string name="error_daily_limit_any">토픽에서 이 서버가 하루에 허용하는 모든 메시지를 보냈어요. 다음 날이 시작되면(UTC) 다시 보낼 수 있어요.</string>
     <string name="error_topic_taken">해당 토픽은 다른 계정에 속해 있어요. 다시 추가해 보세요.</string>

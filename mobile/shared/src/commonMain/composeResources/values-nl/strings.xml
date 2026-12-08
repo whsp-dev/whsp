@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Je sessie is beëindigd. Log opnieuw in.</string>
     <string name="error_vault_conflict">Je topics zijn tegelijkertijd op een ander apparaat gewijzigd. Probeer het opnieuw.</string>
     <string name="error_topic_limit">Dit account heeft %1$s topics, het maximum dat deze server toestaat. Verwijder er een om een ander toe te voegen.</string>
-    <string name="error_device_limit">Dit apparaat ontvangt geen meldingen: je account heeft al %1$s telefoons en browsers die meldingen ontvangen, het maximum dat deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en open whsp hier daarna opnieuw.</string>
+    <string name="error_device_limit">Dit apparaat ontvangt geen meldingen: je account heeft al %1$s apparaten en browsers die meldingen ontvangen, het maximum dat deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en open whsp hier daarna opnieuw.</string>
     <string name="error_daily_limit">Je topics hebben vandaag hun %1$s berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_daily_limit_any">Je topics hebben alle berichten verstuurd die deze server op één dag accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>

@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Deine Sitzung wurde beendet. Melde dich erneut an.</string>
     <string name="error_vault_conflict">Deine Topics wurden gleichzeitig auf einem anderen Gerät geändert. Versuche es erneut.</string>
     <string name="error_topic_limit">Dieses Konto hat %1$s Topics, das Maximum dieses Servers. Lösche eines, um ein weiteres hinzuzufügen.</string>
-    <string name="error_device_limit">Dieses Gerät erhält keine Benachrichtigungen: Dein Konto hat bereits %1$s Smartphones und Browser für sie angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
+    <string name="error_device_limit">Dieses Gerät erhält keine Benachrichtigungen: Dein Konto hat bereits %1$s Geräte und Browser für sie angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und öffne whsp hier dann erneut.</string>
     <string name="error_daily_limit">Deine Topics haben ihre %1$s Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_daily_limit_any">Deine Topics haben alle Nachrichten gesendet, die dieser Server an einem Tag annimmt. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_topic_taken">Dieses Topic gehört zu einem anderen Konto. Versuche noch einmal, es hinzuzufügen.</string>

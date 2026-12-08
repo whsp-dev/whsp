@@ -99,7 +99,7 @@
     <string name="error_invalid_token">La tua sessione è terminata. Accedi di nuovo.</string>
     <string name="error_vault_conflict">I tuoi topic stavano cambiando su un altro dispositivo. Riprova.</string>
     <string name="error_topic_limit">Questo account ha %1$s topic, il massimo consentito da questo server. Eliminane uno per aggiungerne un altro.</string>
-    <string name="error_device_limit">Questo dispositivo non riceve notifiche: il tuo account ha già %1$s tra telefoni e browser che le ricevono, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
+    <string name="error_device_limit">Questo dispositivo non riceve notifiche: il tuo account ha già %1$s tra dispositivi e browser che le ricevono, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
     <string name="error_daily_limit">I tuoi topic hanno raggiunto il limite di %1$s messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_daily_limit_any">I tuoi topic hanno inviato tutti i messaggi accettati da questo server in un giorno. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_topic_taken">Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.</string>

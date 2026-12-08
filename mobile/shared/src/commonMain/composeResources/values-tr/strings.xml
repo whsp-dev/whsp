@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Oturumun sona erdi. Tekrar oturum aç.</string>
     <string name="error_vault_conflict">Konuların başka bir cihazda değişmeye devam etti. Tekrar dene.</string>
     <string name="error_topic_limit">Bu hesapta %1$s konu var; bu sunucunun izin verdiği en yüksek sayı bu. Yenisini eklemek için birini sil.</string>
-    <string name="error_device_limit">Bu cihaz bildirim alamıyor: hesabında zaten bildirim alan %1$s telefon ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra whsp’yi burada yeniden aç.</string>
+    <string name="error_device_limit">Bu cihaz bildirim alamıyor: hesabında zaten bildirim alan %1$s cihaz ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra whsp’yi burada yeniden aç.</string>
     <string name="error_daily_limit">Konuların bugünlük %1$s iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_daily_limit_any">Konuların bu sunucunun bir günde kabul ettiği tüm iletileri gönderdi. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_topic_taken">Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.</string>

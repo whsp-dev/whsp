@@ -396,9 +396,9 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Tu cuenta ya tiene {max} teléfono o navegador recibiendo notificaciones, el máximo que permite este servidor. Cierra sesión en whsp allí o desactiva sus notificaciones e inténtalo de nuevo.",
-				"maxPlural=many": "Tu cuenta ya tiene {max} de teléfonos y navegadores recibiendo notificaciones, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones e inténtalo de nuevo.",
-				"maxPlural=*": "Tu cuenta ya tiene {max} teléfonos y navegadores recibiendo notificaciones, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones e inténtalo de nuevo."
+				"maxPlural=one": "Tu cuenta ya tiene {max} dispositivo o navegador recibiendo notificaciones, el máximo que permite este servidor. Cierra sesión en whsp allí o desactiva sus notificaciones e inténtalo de nuevo.",
+				"maxPlural=many": "Tu cuenta ya tiene {max} de dispositivos y navegadores recibiendo notificaciones, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones e inténtalo de nuevo.",
+				"maxPlural=*": "Tu cuenta ya tiene {max} dispositivos y navegadores recibiendo notificaciones, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones e inténtalo de nuevo."
 			}
 		}
 	],

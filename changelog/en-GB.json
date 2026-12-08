@@ -10,5 +10,6 @@
 	"web-sign-in-returns": "Signing in takes you back to the page that asked you to, not always to the inbox.",
 	"app-foreground-notifications": "With the app open, you’re notified of a new message unless the inbox already shows it.",
 	"app-priority-labels": "Priority names no longer break in the middle of a word when you send a test.",
-	"wording-several-languages": "Clearer wording in several languages, such as a topic’s example message and the name of the light and dark setting."
+	"wording-several-languages": "Clearer wording in several languages, such as a topic’s example message and the name of the light and dark setting.",
+	"wording-device-limit": "The notice that your account has reached its limit of devices now says devices, not phones, since tablets count too."
 }

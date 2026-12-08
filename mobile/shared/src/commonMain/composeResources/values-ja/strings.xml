@@ -99,7 +99,7 @@
     <string name="error_invalid_token">セッションが終了しました。もう一度サインインしてください。</string>
     <string name="error_vault_conflict">別のデバイスでトピックが変更されました。もう一度お試しください。</string>
     <string name="error_topic_limit">このアカウントのトピック数は、このサーバーの上限である %1$s 件に達しています。新しく追加するには、いずれかを削除してください。</string>
-    <string name="error_device_limit">このデバイスでは通知を受け取れません。このアカウントでは、すでにこのサーバーの上限である %1$s 台のスマートフォンとブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、ここでもう一度 whsp を開いてください。</string>
+    <string name="error_device_limit">このデバイスでは通知を受け取れません。このアカウントでは、すでにこのサーバーの上限である %1$s 台のデバイスとブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、ここでもう一度 whsp を開いてください。</string>
     <string name="error_daily_limit">このサーバーが 1 日に受け付ける上限である %1$s 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_daily_limit_any">このサーバーが 1 日に受け付けるすべてのメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_topic_taken">そのトピックは別のアカウントに属しています。もう一度追加をお試しください。</string>

@@ -391,8 +391,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Hesabında zaten bildirim alan {max} telefon veya tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Orada whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
-				"maxPlural=*": "Hesabında zaten bildirim alan {max} telefon ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene."
+				"maxPlural=one": "Hesabında zaten bildirim alan {max} cihaz veya tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Orada whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
+				"maxPlural=*": "Hesabında zaten bildirim alan {max} cihaz ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene."
 			}
 		}
 	],

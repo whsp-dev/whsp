@@ -23,7 +23,7 @@ class PushTarget(
 )
 
 /**
- * The phones and browsers that want wake-ups (docs/PROTOCOL.md §4, Devices). Each row belongs to the session that registered it, and the database
+ * The devices and browsers that want wake-ups (docs/PROTOCOL.md §4, Devices). Each row belongs to the session that registered it, and the database
  * removes it with that session (`ON DELETE CASCADE`): signing out, a revoked session and a deleted account need no call here. A push
  * token is held by one row: registering it again, from any account, takes it from wherever it was, so a phone that changes account
  * never gets the old one's wake-ups. A row not registered again for [staleAfterMs] is pruned.

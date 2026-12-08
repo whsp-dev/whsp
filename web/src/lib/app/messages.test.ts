@@ -40,7 +40,7 @@ test('a full account says how many topics this server lets it hold and what to d
 
 test('an account with every device it may have says how to free one', () => {
 	expect(errorMessage(new ApiError(403, 'device_limit', 'x', null, null, undefined, 3), 'notifications')).toBe(
-		'Your account already has 3 phones and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again.'
+		'Your account already has 3 devices and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again.'
 	);
 });
 

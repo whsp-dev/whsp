@@ -391,8 +391,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Je account heeft al {max} telefoon of browser die meldingen ontvangt, het maximum dat deze server toestaat. Log daar uit bij whsp of zet meldingen uit en probeer het opnieuw.",
-				"maxPlural=*": "Je account heeft al {max} telefoons en browsers die meldingen ontvangen, het maximum dat deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw."
+				"maxPlural=one": "Je account heeft al {max} apparaat of browser die meldingen ontvangt, het maximum dat deze server toestaat. Log daar uit bij whsp of zet meldingen uit en probeer het opnieuw.",
+				"maxPlural=*": "Je account heeft al {max} apparaten en browsers die meldingen ontvangen, het maximum dat deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw."
 			}
 		}
 	],

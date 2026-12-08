@@ -391,8 +391,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Dein Konto hat bereits {max} Smartphone oder Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich dort von whsp ab oder schalte die Benachrichtigungen aus und versuche es dann erneut.",
-				"maxPlural=*": "Dein Konto hat bereits {max} Smartphones und Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut."
+				"maxPlural=one": "Dein Konto hat bereits {max} Gerät oder Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich dort von whsp ab oder schalte die Benachrichtigungen aus und versuche es dann erneut.",
+				"maxPlural=*": "Dein Konto hat bereits {max} Geräte und Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut."
 			}
 		}
 	],

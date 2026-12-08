@@ -396,9 +396,9 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Votre compte a déjà {max} téléphone ou navigateur recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur cet appareil ou désactivez ses notifications, puis réessayez.",
-				"maxPlural=many": "Votre compte a déjà {max} de téléphones et navigateurs recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
-				"maxPlural=*": "Votre compte a déjà {max} téléphones et navigateurs recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez."
+				"maxPlural=one": "Votre compte a déjà {max} appareil ou navigateur recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur cet appareil ou désactivez ses notifications, puis réessayez.",
+				"maxPlural=many": "Votre compte a déjà {max} d’appareils et de navigateurs recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
+				"maxPlural=*": "Votre compte a déjà {max} appareils et navigateurs recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez."
 			}
 		}
 	],

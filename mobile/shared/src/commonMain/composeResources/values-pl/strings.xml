@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Twoja sesja wygasła. Zaloguj się ponownie.</string>
     <string name="error_vault_conflict">Twoje tematy zmieniły się w międzyczasie na innym urządzeniu. Spróbuj ponownie.</string>
     <string name="error_topic_limit">To konto osiągnęło limit tematów tego serwera (%1$s). Usuń jeden, aby dodać kolejny.</string>
-    <string name="error_device_limit">To urządzenie nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę telefonów i przeglądarek z powiadomieniami na tym serwerze (%1$s). Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
+    <string name="error_device_limit">To urządzenie nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę urządzeń i przeglądarek z powiadomieniami na tym serwerze (%1$s). Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
     <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>

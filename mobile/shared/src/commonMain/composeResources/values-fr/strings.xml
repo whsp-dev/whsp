@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Votre session est terminée. Reconnectez-vous.</string>
     <string name="error_vault_conflict">Vos sujets ont été modifiés entre-temps sur un autre appareil. Réessayez.</string>
     <string name="error_topic_limit">Ce compte a %1$s sujets, le maximum autorisé par ce serveur. Supprimez-en un pour en ajouter un autre.</string>
-    <string name="error_device_limit">Cet appareil ne reçoit pas de notifications : votre compte a déjà %1$s téléphones et navigateurs qui les reçoivent, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis rouvrez whsp ici.</string>
+    <string name="error_device_limit">Cet appareil ne reçoit pas de notifications : votre compte a déjà %1$s appareils et navigateurs qui les reçoivent, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis rouvrez whsp ici.</string>
     <string name="error_daily_limit">Vos sujets ont envoyé leurs %1$s messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra au début du jour suivant (UTC).</string>
     <string name="error_daily_limit_any">Vos sujets ont envoyé tous les messages acceptés par ce serveur en une journée. L’envoi reprendra au début du jour suivant (UTC).</string>
     <string name="error_topic_taken">Ce sujet appartient à un autre compte. Essayez de l’ajouter à nouveau.</string>

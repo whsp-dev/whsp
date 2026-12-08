@@ -386,7 +386,7 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "계정에서 이미 이 서버가 허용하는 최대치인 {max}대의 휴대폰과 브라우저가 알림을 받고 있어요. 그중 하나에서 whsp에서 로그아웃하거나 알림을 끈 뒤 다시 시도하세요."
+				"maxPlural=*": "계정에서 이미 이 서버가 허용하는 최대치인 {max}대의 기기와 브라우저가 알림을 받고 있어요. 그중 하나에서 whsp에서 로그아웃하거나 알림을 끈 뒤 다시 시도하세요."
 			}
 		}
 	],

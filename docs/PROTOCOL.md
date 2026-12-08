@@ -471,7 +471,7 @@ connection it opened).
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
 | `WHSP_MAX_TTL` | `7d` | The longest a message is kept, in hours or days (`24h`, `14d`), from `1h` to `30d`. A publisher asking for longer gets this; `GET /v1/config` says it as `max_ttl_seconds` |
 | `WHSP_MAX_TOPICS` | `100` | The most topics one account registers, `1` to `100` (`max_topic_count`). An account already past a lowered cap keeps its topics and can't add more |
-| `WHSP_MAX_DEVICES` | `20` | The most phones and browsers one account registers for push, `1` to `100` (`max_device_count`). Likewise for an account already past it |
+| `WHSP_MAX_DEVICES` | `20` | The most devices and browsers one account registers for push, `1` to `100` (`max_device_count`). Likewise for an account already past it |
 | `WHSP_DAILY_MESSAGES` | unset | The most messages one account's topics take in a UTC day, `1` to `1000000` (`max_daily_message_count`); unset, no cap. Past it a publish is `403 daily_limit` until the next day (UTC) |
 | `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token; it checks each push service that is set up and exits `0` when all of them worked |
 | `WHSP_FCM_PROJECT` | the file's `project_id` | The Firebase project the app's installations belong to, when it isn't the service account's own |

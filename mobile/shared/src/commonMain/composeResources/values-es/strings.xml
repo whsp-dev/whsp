@@ -99,7 +99,7 @@
     <string name="error_invalid_token">Tu sesión ha terminado. Inicia sesión de nuevo.</string>
     <string name="error_vault_conflict">Tus temas siguieron cambiando en otro dispositivo. Inténtalo de nuevo.</string>
     <string name="error_topic_limit">Esta cuenta tiene %1$s temas, el máximo que permite este servidor. Elimina uno para añadir otro.</string>
-    <string name="error_device_limit">Este dispositivo no recibe notificaciones: tu cuenta ya tiene %1$s teléfonos y navegadores recibiéndolas, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones, y luego vuelve a abrir whsp aquí.</string>
+    <string name="error_device_limit">Este dispositivo no recibe notificaciones: tu cuenta ya tiene %1$s dispositivos y navegadores recibiéndolas, el máximo que permite este servidor. Cierra sesión en whsp en uno de ellos o desactiva sus notificaciones, y luego vuelve a abrir whsp aquí.</string>
     <string name="error_daily_limit">Tus temas han enviado sus %1$s mensajes hoy, el máximo que acepta este servidor. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_daily_limit_any">Tus temas han enviado todos los mensajes que acepta este servidor en un día. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_topic_taken">Ese tema pertenece a otra cuenta. Intenta añadirlo de nuevo.</string>

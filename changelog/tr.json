@@ -10,5 +10,6 @@
 	"web-sign-in-returns": "Oturum açtıktan sonra bunu isteyen sayfaya dönersin, her zaman gelen kutusuna değil.",
 	"app-foreground-notifications": "Uygulama açıkken, gelen kutusu zaten göstermiyorsa yeni bir iletiden haberdar edilirsin.",
 	"app-priority-labels": "Test gönderirken öncelik adları artık kelimenin ortasından bölünmüyor.",
-	"wording-several-languages": "Birkaç dilde daha anlaşılır ifadeler: örneğin bir konunun örnek iletisi ve açık/koyu ayarının adı."
+	"wording-several-languages": "Birkaç dilde daha anlaşılır ifadeler: örneğin bir konunun örnek iletisi ve açık/koyu ayarının adı.",
+	"wording-device-limit": "Hesabının cihaz sınırına ulaştığını söyleyen mesaj artık telefon değil cihaz diyor, çünkü tabletler de sayılıyor."
 }

@@ -401,10 +401,10 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Twoje konto ma już {max} telefon lub przeglądarkę z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp tam albo wyłącz powiadomienia, a potem spróbuj ponownie.",
-				"maxPlural=few": "Twoje konto ma już {max} telefony lub przeglądarki z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
-				"maxPlural=many": "Twoje konto ma już {max} telefonów i przeglądarek z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
-				"maxPlural=*": "Twoje konto ma już {max} telefonu lub przeglądarki z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie."
+				"maxPlural=one": "Twoje konto ma już {max} urządzenie lub przeglądarkę z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp tam albo wyłącz powiadomienia, a potem spróbuj ponownie.",
+				"maxPlural=few": "Twoje konto ma już {max} urządzenia lub przeglądarki z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
+				"maxPlural=many": "Twoje konto ma już {max} urządzeń i przeglądarek z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
+				"maxPlural=*": "Twoje konto ma już {max} urządzenia lub przeglądarki z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie."
 			}
 		}
 	],

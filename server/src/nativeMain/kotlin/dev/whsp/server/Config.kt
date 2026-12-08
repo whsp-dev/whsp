@@ -32,7 +32,7 @@ fun interface Clock {
  * - `WHSP_MAX_TTL` (`7d`): the longest a message is kept, in hours or days (`24h`, `14d`), from `1h` up to `30d`; a publisher
  *   asking for longer gets this
  * - `WHSP_MAX_TOPICS` (`100`): the most topics one account may register, `1` to `100`
- * - `WHSP_MAX_DEVICES` (`20`): the most phones and browsers one account may register for push, `1` to `100`
+ * - `WHSP_MAX_DEVICES` (`20`): the most devices and browsers one account may register for push, `1` to `100`
  * - `WHSP_DAILY_MESSAGES` (unset, no cap): the most messages one account's topics take in a UTC day
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
