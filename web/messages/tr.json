@@ -740,7 +740,7 @@
 	"topic_webhook_new_url_note": "Eskisi çalışmayı bırakır.",
 	"topic_webhook_new_url_done": "Yeni URL oluşturuldu. Eskisi artık çalışmıyor.",
 	"topic_webhook_new_url_title": "“{name}” için yeni URL oluşturulsun mu?",
-	"topic_webhook_new_url_text": "Eski URL hemen çalışmayı bırakır. Hâlâ ona gönderen her şeye yenisini vermeniz gerekir.",
+	"topic_webhook_new_url_text": "Eski URL hemen çalışmayı bırakır. Hâlâ ona gönderen her şeye yenisini vermen gerekir.",
 	"topic_webhook_new_url_confirm": "Yeni URL oluştur",
 	"topic_webhook_new_url_keep": "Bu URL kalsın",
 	"topic_webhook_url_missing": "Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.",
