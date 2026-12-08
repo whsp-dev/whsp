@@ -107,3 +107,13 @@ test('pairing refusals say what happened and that the terminal needs a new code'
 test('not found outside a pairing falls back to its status', () => {
 	expect(errorMessage(new ApiError(404, 'not_found', 'x'), 'vault')).toBe('The server refused this: not_found.');
 });
+
+test('the webhook refusals say what happened', () => {
+	expect(errorMessage(new ApiError(403, 'webhooks_disabled', 'x'), 'vault')).toBe(
+		'This server doesn’t take webhook topics. Make a sealed topic instead.'
+	);
+	expect(errorMessage(new ApiError(409, 'wrong_topic_kind', 'x'), 'vault')).toContain('set when it was made');
+	expect(errorMessage(new ApiError(400, 'bad_payload', 'title: expected a string'), 'send')).toBe(
+		'The webhook refused this message. It needs a title or a message.'
+	);
+});

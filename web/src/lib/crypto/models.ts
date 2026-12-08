@@ -23,6 +23,12 @@ export interface NotificationPayload {
 /** A payload to seal: only `body` is required, the rest take Kotlin's defaults. */
 export type NotificationInput = Pick<NotificationPayload, 'body'> & Partial<NotificationPayload>;
 
+/**
+ * How a topic receives messages, fixed when it's made: `sealed` (sealed by the sender, end to end) or `webhook` (posted to a private
+ * URL and sealed by the server as it arrives). A vault without the field is from before webhooks: every topic in it is sealed.
+ */
+export type TopicKind = 'sealed' | 'webhook';
+
 export interface VaultTopic {
 	topic_id: string;
 	name: string;
@@ -31,9 +37,21 @@ export interface VaultTopic {
 	private_key: string;
 	created_at_ms: number;
 	muted: boolean;
+	/**
+	 * How it receives messages ([TopicKind]); absent in a vault from before webhooks, which means `sealed` ([topicKind]). Read and
+	 * written only when there, so a vault without it keeps its bytes.
+	 */
+	kind?: string;
+	/** A webhook topic's current token, which its URL ends in (`/v1/hook/<token>`); absent or null on a sealed topic. */
+	webhook_token?: string | null;
 }
 
 export type VaultTopicInput = Omit<VaultTopic, 'icon' | 'muted'> & Partial<Pick<VaultTopic, 'icon' | 'muted'>>;
+
+/** How [topic] receives messages: `webhook` only when it says so, so a vault from before webhooks is all sealed. */
+export function topicKind(topic: Pick<VaultTopic, 'kind'>): TopicKind {
+	return topic.kind === 'webhook' ? 'webhook' : 'sealed';
+}
 
 export interface TopicVault {
 	version: number;
@@ -86,7 +104,9 @@ export function encodeVault(vault: TopicVaultInput): string {
 			public_key: topic.public_key,
 			private_key: topic.private_key,
 			created_at_ms: topic.created_at_ms,
-			muted: topic.muted ?? false
+			muted: topic.muted ?? false,
+			...(topic.kind === undefined ? {} : { kind: topic.kind }),
+			...(topic.webhook_token === undefined ? {} : { webhook_token: topic.webhook_token })
 		}))
 	});
 }
@@ -134,7 +154,7 @@ export function readVault(vault: VaultJson): TopicVault {
 		updated_at_ms: long(vault, 'updated_at_ms'),
 		topics: list(vault, 'topics', (item) => {
 			const topic = object(item, 'topics');
-			return {
+			const read: VaultTopic = {
 				topic_id: string(topic, 'topic_id'),
 				name: string(topic, 'name'),
 				icon: string(topic, 'icon', 'terminal'),
@@ -143,6 +163,9 @@ export function readVault(vault: VaultJson): TopicVault {
 				created_at_ms: long(topic, 'created_at_ms'),
 				muted: boolean(topic, 'muted', false)
 			};
+			if (field(topic, 'kind') !== undefined) read.kind = string(topic, 'kind');
+			if (field(topic, 'webhook_token') !== undefined) read.webhook_token = nullableString(topic, 'webhook_token');
+			return read;
 		})
 	};
 }

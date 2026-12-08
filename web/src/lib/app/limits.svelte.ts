@@ -12,6 +12,8 @@ export class Limits {
 	devices = $state<number | null>(null);
 	messagesPerDay = $state<number | null>(null);
 	maxTtlSeconds = $state<number>(WhspProtocol.MAX_TTL_SECONDS);
+	/** Whether a new topic may receive messages by webhook: off until the server says it takes them, so only Sealed is offered. */
+	webhooks = $state(false);
 
 	#loaded: Promise<void> | null = null;
 
@@ -33,5 +35,6 @@ export class Limits {
 		this.devices = config.max_device_count;
 		this.messagesPerDay = config.max_daily_message_count;
 		this.maxTtlSeconds = config.max_ttl_seconds;
+		this.webhooks = config.allow_webhooks;
 	}
 }

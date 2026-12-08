@@ -6,6 +6,7 @@ import {
 	removeTopic,
 	renameTopic,
 	setTopicMuted,
+	setWebhookToken,
 	TOPIC_NAME_MAX,
 	topicNameProblem,
 	VaultEditError
@@ -49,9 +50,24 @@ describe('edits', () => {
 				public_key: 'whsp_pub_2',
 				private_key: 'whsp_sec_2',
 				created_at_ms: 7,
-				muted: false
+				muted: false,
+				kind: 'sealed'
 			}
 		]);
+	});
+
+	test('a webhook topic is added with its token', () => {
+		const [topic] = topics(addTopic(empty, 'door', keys(3), 7, { kind: 'webhook', token: 'whsp_hook_a' }));
+		expect(topic).toMatchObject({ kind: 'webhook', webhook_token: 'whsp_hook_a' });
+	});
+
+	test('a new token replaces a webhook topic url and leaves a sealed topic alone', () => {
+		const hooked = addTopic(withAlerts, 'door', keys(3), 7, { kind: 'webhook', token: 'whsp_hook_a' });
+		const rotated = setWebhookToken(hooked, 'topic-id-number-3', 'whsp_hook_b');
+		expect(topics(rotated)[1]?.webhook_token).toBe('whsp_hook_b');
+		expect(setWebhookToken(rotated, 'topic-id-number-3', 'whsp_hook_b')).toBe(rotated);
+		expect(setWebhookToken(hooked, 'topic-id-number-1', 'whsp_hook_b')).toBe(hooked);
+		expect(setWebhookToken(hooked, 'gone', 'whsp_hook_b')).toBe(hooked);
 	});
 
 	test('adding the same keys twice adds one topic', () => {

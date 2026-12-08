@@ -570,6 +570,9 @@
 		}
 	],
 	"error_topic_taken": "Esse tópico pertence a outra conta. Tente adicioná-lo novamente.",
+	"error_webhooks_disabled": "Este servidor não aceita tópicos de webhook. Crie um tópico selado no lugar.",
+	"error_wrong_topic_kind": "Este tópico não recebe mensagens dessa forma. Como ele as recebe foi definido quando ele foi criado.",
+	"error_bad_payload": "O webhook recusou esta mensagem. Ela precisa de um título ou de um texto.",
 	"error_message_too_large": "Esta mensagem é grande demais para enviar: mantenha abaixo de cerca de 48 KB.",
 	"error_vault_too_large": "Seu cofre é grande demais para salvar.",
 	"error_rate_limited_send": "Muitas mensagens enviadas daqui. Aguarde um momento e tente novamente.",

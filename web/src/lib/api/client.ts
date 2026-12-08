@@ -20,6 +20,25 @@ export interface ServerConfig {
 	max_device_count: number | null;
 	max_daily_message_count: number | null;
 	max_ttl_seconds: number;
+	/**
+	 * Whether topics may receive messages by webhook (docs/PROTOCOL.md §6, `WHSP_ALLOW_WEBHOOKS`). An older server that doesn't say
+	 * has no webhooks at all, so false.
+	 */
+	allow_webhooks: boolean;
+}
+
+/**
+ * What `POST /v1/hook/{token}` takes as JSON (docs/PROTOCOL.md §3): a title or a body, the rest optional, and how long to keep it,
+ * which the server reads and doesn't seal.
+ */
+export interface WebhookMessage {
+	title?: string;
+	body?: string;
+	priority?: number;
+	tags?: string[];
+	click_url?: string;
+	actions?: { label: string; url: string }[];
+	ttl_seconds?: number;
 }
 
 /**
@@ -203,7 +222,8 @@ export class ApiClient {
 			max_topic_count: numOr(o, 'max_topic_count', WhspProtocol.MAX_TOPICS_PER_ACCOUNT),
 			max_device_count: nullableNum(o, 'max_device_count'),
 			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
-			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS)
+			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS),
+			allow_webhooks: o.allow_webhooks === undefined ? false : bool(o, 'allow_webhooks')
 		}));
 	}
 
@@ -289,6 +309,24 @@ export class ApiClient {
 		await this.request('PUT', `/v1/account/topics/${encodeURIComponent(topicId)}`, null, token);
 	}
 
+	/**
+	 * Registers [topicId] as a webhook topic, with the public key the server seals its messages with (docs/PROTOCOL.md §4): the
+	 * topic's token, which only this answer carries. Null when the account already held it (a retry), which then needs a new token.
+	 * `403 webhooks_disabled` on a server that takes none; `409 wrong_topic_kind` when the account holds it as a sealed topic.
+	 */
+	async registerWebhookTopic(token: string, topicId: string, publicKey: string): Promise<string | null> {
+		const body = { kind: 'webhook', public_key: publicKey };
+		return this.call('PUT', `/v1/account/topics/${encodeURIComponent(topicId)}`, body, token, (o) =>
+			o.webhook_token === undefined ? null : str(o, 'webhook_token')
+		);
+	}
+
+	/** A new token for webhook topic [topicId]; the old one stops at once (docs/PROTOCOL.md §4). */
+	async rotateWebhookToken(token: string, topicId: string): Promise<string> {
+		const path = `/v1/account/topics/${encodeURIComponent(topicId)}/webhook-token`;
+		return this.call('POST', path, null, token, (o) => str(o, 'webhook_token'));
+	}
+
 	/** Unregisters [topicId], deleting its stored messages; `404 unknown_topic` when the account doesn't hold it. */
 	async unregisterTopic(token: string, topicId: string): Promise<void> {
 		await this.request('DELETE', `/v1/account/topics/${encodeURIComponent(topicId)}`, null, token);
@@ -331,6 +369,14 @@ export class ApiClient {
 	/** Publishes a sealed message; anyone with a topic's publish key may, so no token. The relay answers with what it stored. */
 	async publish(topicId: string, envelope: PublishEnvelope): Promise<RelayMessage> {
 		return this.call('POST', `/v1/topics/${encodeURIComponent(topicId)}`, envelope, null, relayMessage);
+	}
+
+	/**
+	 * Posts [message] to a webhook topic's URL, as any app would (docs/PROTOCOL.md §3): no session, the token is the permission. The
+	 * server seals it as it arrives and answers with what it stored.
+	 */
+	async publishWebhook(webhookToken: string, message: WebhookMessage): Promise<RelayMessage> {
+		return this.call('POST', webhookPath(webhookToken), message, null, relayMessage);
 	}
 
 	/**
@@ -397,6 +443,11 @@ export class ApiClient {
 		if (!response.ok) throw await refusal(response, response.headers.get('x-request-id'));
 		return response;
 	}
+}
+
+/** The path of a webhook topic's URL, from the server's root. */
+export function webhookPath(webhookToken: string): string {
+	return `/v1/hook/${encodeURIComponent(webhookToken)}`;
 }
 
 /** The refusal [response] carries, or one made from its status when the body isn't `{error, message}`. */

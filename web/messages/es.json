@@ -570,6 +570,9 @@
 		}
 	],
 	"error_topic_taken": "Ese tema pertenece a otra cuenta. Intenta añadirlo de nuevo.",
+	"error_webhooks_disabled": "Este servidor no admite temas webhook. Crea un tema sellado en su lugar.",
+	"error_wrong_topic_kind": "Este tema no recibe mensajes de esa forma. Cómo los recibe se fijó al crearlo.",
+	"error_bad_payload": "El webhook rechazó este mensaje. Necesita un título o un texto.",
 	"error_message_too_large": "Este mensaje es demasiado grande para enviarlo: mantenlo por debajo de unos 48 KB.",
 	"error_vault_too_large": "Tu bóveda es demasiado grande para guardarla.",
 	"error_rate_limited_send": "Demasiados mensajes enviados desde aquí. Espera un momento e inténtalo de nuevo.",

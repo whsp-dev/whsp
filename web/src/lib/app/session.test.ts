@@ -459,6 +459,65 @@ describe('topic registration', () => {
 	});
 });
 
+describe('webhook topics', () => {
+	test('a webhook topic is registered with its public key and keeps its token in the vault', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const topic = session.vault?.topics[0];
+		expect(topic?.kind).toBe('webhook');
+		expect(topic?.webhook_token).toBe(server.webhooks.get(topic?.topic_id ?? ''));
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		expect(other.vault?.topics[0]?.webhook_token).toBe(topic?.webhook_token);
+	});
+
+	test('a sealed topic says so in the vault and has no token', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('backups');
+		expect(session.vault?.topics[0]).toMatchObject({ kind: 'sealed' });
+		expect(session.vault?.topics[0]).not.toHaveProperty('webhook_token');
+		expect(server.webhooks.size).toBe(0);
+	});
+
+	test('a server that takes no webhooks refuses one and nothing is saved', async () => {
+		const { server, session } = await signedUp();
+		server.allowWebhooks = false;
+		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({ code: 'webhooks_disabled' });
+		expect(names(session)).toEqual([]);
+		expect(server.topics.size).toBe(0);
+	});
+
+	test('a new url replaces the old one which stops working', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		const old = session.vault?.topics[0]?.webhook_token ?? '';
+		await session.rotateWebhookToken(id);
+		const fresh = session.vault?.topics[0]?.webhook_token ?? '';
+		expect(fresh).not.toBe(old);
+		expect(server.webhooks.get(id)).toBe(fresh);
+		const api = new ApiClient(server.fetch);
+		expect(await refusal(api.publishWebhook(old, { body: 'hi' }))).toMatchObject({ code: 'unknown_topic' });
+	});
+
+	test('a sealed topic has no url to replace', async () => {
+		const { session } = await signedUp();
+		await session.addTopic('backups');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		expect(await refusal(session.rotateWebhookToken(id))).toMatchObject({ code: 'wrong_topic_kind' });
+	});
+
+	test('the browser sends to a webhook topic by posting its json to the url', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const topic = session.vault?.topics[0];
+		const stored = await session.publish(topic?.topic_id ?? '', { title: 'Door', body: 'opened', priority: 4 }, 3_600);
+		expect(stored.ciphertext).toBe('sealed-by-the-server');
+		expect(server.published[0]).toEqual({ title: 'Door', body: 'opened', priority: 4, ttl_seconds: 3_600 });
+		expect(server.calls).toContain(`POST /v1/hook/${topic?.webhook_token ?? ''}`);
+	});
+});
+
 describe('cli pairing', () => {
 	/** What `whsp login` does before it prints the link: a key pair of its own, and a pairing for its public half. */
 	async function cliLogin(server: FakeWhspServer): Promise<{ cli: PairingKeyPair; pairingId: string; code: string }> {

@@ -103,6 +103,12 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return dailyLimit(error);
 		case 'topic_taken':
 			return m.error_topic_taken();
+		case 'webhooks_disabled':
+			return m.error_webhooks_disabled();
+		case 'wrong_topic_kind':
+			return m.error_wrong_topic_kind();
+		case 'bad_payload':
+			return m.error_bad_payload();
 		case 'device_limit':
 			return error.limit === null ? m.error_device_limit_unsaid() : m.error_device_limit({ max: error.limit });
 		case 'bad_device':

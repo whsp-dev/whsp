@@ -40,6 +40,10 @@ export class FakeWhspServer {
 	readonly tokens = new Map<string, string>();
 	/** Registered topic ids, each with the account that holds it. */
 	readonly topics = new Map<string, string>();
+	/** Webhook topics' current tokens, by topic id; a topic not here is sealed. The real server keeps only each token's hash. */
+	readonly webhooks = new Map<string, string>();
+	/** `allow_webhooks`. */
+	allowWebhooks = true;
 	topicLimit = 100;
 	/** `max_device_count`: null is no cap. */
 	deviceLimit: number | null = 20;
@@ -105,24 +109,25 @@ export class FakeWhspServer {
 
 	#route(route: string, body: Record<string, unknown>, token: string | null, query: URLSearchParams): Response {
 		const topic = /^(PUT|DELETE) \/v1\/account\/topics\/([^/]+)$/.exec(route);
-		if (topic !== null) return this.#topic(topic[1] === 'PUT', decodeURIComponent(topic[2] ?? ''), token);
+		if (topic !== null) return this.#topic(topic[1] === 'PUT', decodeURIComponent(topic[2] ?? ''), body, token);
+		const rotate = /^POST \/v1\/account\/topics\/([^/]+)\/webhook-token$/.exec(route);
+		if (rotate !== null) return this.#rotate(decodeURIComponent(rotate[1] ?? ''), token);
+		const hook = /^POST \/v1\/hook\/([^/]+)$/.exec(route);
+		if (hook !== null) {
+			// The real server seals the body with the topic's public key; this one only records it.
+			const hookToken = decodeURIComponent(hook[1] ?? '');
+			const topicId = [...this.webhooks].find(([, t]) => t === hookToken)?.[0];
+			if (topicId === undefined || !this.allowWebhooks) return refuse(404, 'unknown_topic', 'No such webhook');
+			if (typeof body.title !== 'string' && typeof body.body !== 'string')
+				return refuse(400, 'bad_payload', 'A message needs a title or a body');
+			return this.#store(topicId, body, 'sealed-by-the-server');
+		}
 		const publish = /^POST \/v1\/topics\/([^/]+)$/.exec(route);
 		if (publish !== null) {
 			const topicId = decodeURIComponent(publish[1] ?? '');
 			if (!this.topics.has(topicId)) return refuse(404, 'unknown_topic', 'No account holds this topic');
-			const ttl = typeof body.ttl_seconds === 'number' ? body.ttl_seconds : 259_200;
-			if (ttl < 3_600) return refuse(400, 'bad_ttl', 'ttl_seconds under an hour');
-			const message = {
-				id: `msg_${this.#next++}`,
-				topic_id: topicId,
-				version: 1,
-				ciphertext: text(body.ciphertext),
-				created_at_ms: this.#now++,
-				priority: typeof body.priority === 'number' ? body.priority : 3
-			};
-			this.messages.set(message.id, message);
-			this.published.push(body);
-			return json(202, message);
+			if (this.webhooks.has(topicId)) return refuse(409, 'wrong_topic_kind', 'This topic takes webhooks');
+			return this.#store(topicId, body, text(body.ciphertext));
 		}
 		const remove = /^DELETE \/v1\/topics\/([^/]+)\/messages\/([^/]+)$/.exec(route);
 		if (remove !== null) {
@@ -157,7 +162,8 @@ export class FakeWhspServer {
 					allow_signup: this.allowSignup,
 					turnstile_site_key: this.turnstileSiteKey,
 					max_topic_count: this.topicLimit,
-					max_device_count: this.deviceLimit
+					max_device_count: this.deviceLimit,
+					allow_webhooks: this.allowWebhooks
 				});
 			case 'POST /v1/auth/signup':
 				return this.#signup(body);
@@ -283,22 +289,59 @@ export class FakeWhspServer {
 		return new Response(null, { status: 204 });
 	}
 
-	#topic(register: boolean, topicId: string, token: string | null): Response {
+	/** A message as the relay stores it, after the checks every publish route shares. */
+	#store(topicId: string, body: Record<string, unknown>, ciphertext: string): Response {
+		const ttl = typeof body.ttl_seconds === 'number' ? body.ttl_seconds : 259_200;
+		if (ttl < 3_600) return refuse(400, 'bad_ttl', 'ttl_seconds under an hour');
+		const message = {
+			id: `msg_${this.#next++}`,
+			topic_id: topicId,
+			version: 1,
+			ciphertext,
+			created_at_ms: this.#now++,
+			priority: typeof body.priority === 'number' ? body.priority : 3
+		};
+		this.messages.set(message.id, message);
+		this.published.push(body);
+		return json(202, message);
+	}
+
+	#topic(register: boolean, topicId: string, body: Record<string, unknown>, token: string | null): Response {
 		const account = this.#authed(token);
 		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
 		const holder = this.topics.get(topicId);
 		if (!register) {
 			if (holder !== account.id) return refuse(404, 'unknown_topic', 'This account does not hold this topic');
 			this.topics.delete(topicId);
+			this.webhooks.delete(topicId);
 			return new Response(null, { status: 204 });
 		}
-		if (holder === account.id) return new Response(null, { status: 204 });
+		const webhook = body.kind === 'webhook';
+		if (webhook && !this.allowWebhooks) return refuse(403, 'webhooks_disabled', 'This server takes no webhooks');
+		if (holder === account.id) {
+			if (webhook !== this.webhooks.has(topicId)) return refuse(409, 'wrong_topic_kind', 'Held as the other kind');
+			return new Response(null, { status: 204 });
+		}
 		if (holder !== undefined) return refuse(409, 'topic_taken', 'Another account holds this topic');
 		const held = [...this.topics.values()].filter((id) => id === account.id).length;
 		if (held >= this.topicLimit)
 			return json(403, { error: 'topic_limit', message: 'Too many topics', limit: this.topicLimit });
 		this.topics.set(topicId, account.id);
-		return new Response(null, { status: 201 });
+		if (!webhook) return new Response(null, { status: 201 });
+		const webhookToken = `whsp_hook_${this.#next++}`;
+		this.webhooks.set(topicId, webhookToken);
+		return json(201, { webhook_token: webhookToken });
+	}
+
+	#rotate(topicId: string, token: string | null): Response {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		if (this.topics.get(topicId) !== account.id)
+			return refuse(404, 'unknown_topic', 'This account does not hold this topic');
+		if (!this.webhooks.has(topicId)) return refuse(409, 'wrong_topic_kind', 'A sealed topic has no webhook');
+		const webhookToken = `whsp_hook_${this.#next++}`;
+		this.webhooks.set(topicId, webhookToken);
+		return json(200, { webhook_token: webhookToken });
 	}
 
 	#lookupPairing(code: string, token: string | null): Response {

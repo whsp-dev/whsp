@@ -540,6 +540,9 @@
 		}
 	],
 	"error_topic_taken": "そのトピックは別のアカウントに属しています。もう一度追加をお試しください。",
+	"error_webhooks_disabled": "このサーバーは Webhook トピックを受け付けていません。代わりに封印済みのトピックを作成してください。",
+	"error_wrong_topic_kind": "このトピックはその方法ではメッセージを受け取りません。受け取り方はトピックの作成時に決まっています。",
+	"error_bad_payload": "Webhook がこのメッセージを拒否しました。タイトルか本文が必要です。",
 	"error_message_too_large": "メッセージが大きすぎて送信できません。約 48 KB 未満に収めてください。",
 	"error_vault_too_large": "保管庫が大きすぎて保存できません。",
 	"error_rate_limited_send": "ここからの送信回数が多すぎます。しばらく待ってからもう一度お試しください。",

@@ -555,6 +555,9 @@
 		}
 	],
 	"error_topic_taken": "Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.",
+	"error_webhooks_disabled": "Bu sunucu webhook konularını kabul etmiyor. Bunun yerine mühürlü bir konu oluştur.",
+	"error_wrong_topic_kind": "Bu konu iletileri bu yolla almıyor. İletileri nasıl alacağı, oluşturulduğunda belirlendi.",
+	"error_bad_payload": "Webhook bu iletiyi reddetti. Bir başlık ya da metin gerekiyor.",
 	"error_message_too_large": "Bu ileti gönderilemeyecek kadar büyük: yaklaşık 48 KB’ın altında tut.",
 	"error_vault_too_large": "Kasan kaydedilemeyecek kadar büyük.",
 	"error_rate_limited_send": "Buradan çok fazla ileti gönderildi. Biraz bekle ve tekrar dene.",

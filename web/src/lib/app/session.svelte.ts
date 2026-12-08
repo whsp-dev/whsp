@@ -16,17 +16,27 @@ import {
 	readVault,
 	seal,
 	sealDeviceBundle,
+	topicKind,
 	sealDeviceName,
 	unwrapVaultDataKey,
 	wrapVaultDataKey,
 	WhspProtocol,
 	type Bytes,
 	type NotificationInput,
+	type TopicKind,
 	type TopicVault,
 	type VaultJson
 } from '$lib/crypto';
 import { PairingKeyMismatchError } from './pairing';
-import { addTopic, removeTopic, renameTopic, setTopicMuted, VaultEditError } from './vault';
+import {
+	addTopic,
+	removeTopic,
+	renameTopic,
+	setTopicMuted,
+	setWebhookToken,
+	VaultEditError,
+	type NewTopicKind
+} from './vault';
 
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
 // IndexedDB or a cookie (docs/ARCHITECTURE.md, Security model). A reload forgets them, and the app asks for the password again; only
@@ -276,22 +286,32 @@ export class Session {
 
 	/**
 	 * Makes a topic's keys here, registers its id to the account, then saves it into the vault (docs/PROTOCOL.md §4): registered
-	 * first, so every topic in a vault is one the relay carries.
+	 * first, so every topic in a vault is one the relay carries. A [kind] `webhook` topic is registered with its public key, which
+	 * the server seals its messages with, and its token goes into the vault with it, so every device can show its URL.
 	 */
-	async addTopic(name: string): Promise<void> {
+	async addTopic(name: string, kind: TopicKind = 'sealed'): Promise<void> {
 		// The keys are made once, before the save, so a retry after a conflict adds the same topic.
 		const keys = await generateTopicKeyPair();
 		const secrets = this.#requireOpen();
 		// A name the vault would refuse is refused before the server hears of the topic.
 		addTopic(secrets.vault, name, keys, this.#now());
+		let how: NewTopicKind = { kind: 'sealed' };
 		try {
-			await this.#api.registerTopic(secrets.token, keys.topicId);
+			if (kind === 'webhook') {
+				// Fresh keys are never held already, so the token comes now; were it not, a new one would.
+				const token =
+					(await this.#api.registerWebhookTopic(secrets.token, keys.topicId, keys.publicKey)) ??
+					(await this.#api.rotateWebhookToken(secrets.token, keys.topicId));
+				how = { kind: 'webhook', token };
+			} else {
+				await this.#api.registerTopic(secrets.token, keys.topicId);
+			}
 		} catch (error) {
 			this.#refused(error);
 			throw error;
 		}
 		try {
-			await this.#edit((vault) => addTopic(vault, name, keys, this.#now()));
+			await this.#edit((vault) => addTopic(vault, name, keys, this.#now(), how));
 		} catch (error) {
 			// Refused outright (a name another device took meanwhile, a vault that kept changing): the topic never reached the vault,
 			// so its id goes back. Without an answer the save may have landed, and the id stays registered.
@@ -308,6 +328,22 @@ export class Session {
 	/** Mutes or unmutes a topic: a preference kept in the vault, which the server never sees. */
 	async setTopicMuted(topicId: string, muted: boolean): Promise<void> {
 		await this.#edit((vault) => setTopicMuted(vault, topicId, muted));
+	}
+
+	/**
+	 * A new URL for webhook topic [topicId]: the server makes a new token, and the old one stops at once, then the vault keeps the
+	 * new one. Should the save fail, the topic has a URL no device shows yet, and asking again makes another.
+	 */
+	async rotateWebhookToken(topicId: string): Promise<void> {
+		const secrets = this.#requireOpen();
+		let token: string;
+		try {
+			token = await this.#api.rotateWebhookToken(secrets.token, topicId);
+		} catch (error) {
+			this.#refused(error);
+			throw error;
+		}
+		await this.#edit((vault) => setWebhookToken(vault, topicId, token));
 	}
 
 	/** Removes the topic from the vault, then unregisters it, which deletes its stored messages; in that order (§4). */
@@ -413,6 +449,18 @@ export class Session {
 		const topic = this.vault?.topics.find((t) => t.topic_id === topicId);
 		if (topic === undefined) throw new ApiError(404, 'unknown_topic', 'No such topic in this vault');
 		const priority = payload.priority ?? 3;
+		if (topicKind(topic) === 'webhook') {
+			// As any app would post it: the documented JSON, to the topic's URL, for the server to seal as it arrives.
+			const hook = topic.webhook_token ?? null;
+			if (hook === null) throw new ApiError(404, 'unknown_topic', 'No webhook URL in this vault');
+			const title = payload.title ?? null;
+			return this.#api.publishWebhook(hook, {
+				...(title === null ? {} : { title }),
+				body: payload.body,
+				priority,
+				ttl_seconds: ttlSeconds
+			});
+		}
 		const ciphertext = await seal(topic.public_key, { ...payload, priority, sent_at_ms: this.#now() });
 		return this.#api.publish(topicId, {
 			version: WhspProtocol.VERSION,
