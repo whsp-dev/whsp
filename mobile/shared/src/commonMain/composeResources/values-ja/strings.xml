@@ -173,7 +173,7 @@
     <string name="notification_channel_low">優先度: 低</string>
     <string name="notification_channel_min">優先度: 最低</string>
     <string name="notifications_card_label">通知</string>
-    <string name="notifications_card_ask">whsp を閉じている間もメッセージを受け取れるよう通知をオンにしてください。メッセージはこのデバイス上で開封されるため、サーバーが内容を見ることはありません。</string>
+    <string name="notifications_card_ask">whsp を閉じている間もメッセージを受け取れるよう通知をオンにしてください。メッセージはこのデバイス上で開封され、サーバーが保持するのは封印済みのコピーのみです。</string>
     <string name="notifications_card_settings">whsp の通知がオフになっています。アプリを閉じている間もメッセージを受け取るには、デバイスの設定で通知をオンにしてください。</string>
     <string name="notifications_turn_on">通知をオンにする</string>
     <string name="notifications_open_settings">設定を開く</string>

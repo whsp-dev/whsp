@@ -173,7 +173,7 @@
     <string name="notification_channel_low">Низький пріоритет</string>
     <string name="notification_channel_min">Мінімальний пріоритет</string>
     <string name="notifications_card_label">сповіщення</string>
-    <string name="notifications_card_ask">Увімкніть сповіщення, щоб дізнаватися про повідомлення, коли whsp закрито. Вони відкриваються на цьому пристрої: сервер ніколи не бачить, що в них написано.</string>
+    <string name="notifications_card_ask">Увімкніть сповіщення, щоб дізнаватися про повідомлення, коли whsp закрито. Вони відкриваються на цьому пристрої: сервер зберігає лише запечатану копію.</string>
     <string name="notifications_card_settings">Сповіщення для whsp вимкнено. Увімкніть їх у налаштуваннях пристрою, щоб дізнаватися про повідомлення, коли застосунок закрито.</string>
     <string name="notifications_turn_on">Увімкнути сповіщення</string>
     <string name="notifications_open_settings">Відкрити налаштування</string>

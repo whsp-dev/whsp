@@ -173,7 +173,7 @@
     <string name="notification_channel_low">낮음 우선순위</string>
     <string name="notification_channel_min">최소 우선순위</string>
     <string name="notifications_card_label">알림</string>
-    <string name="notifications_card_ask">whsp가 닫혀 있을 때도 메시지 알림을 받으려면 알림을 켜세요. 메시지는 이 기기에서 열리며 서버는 내용을 절대 볼 수 없어요.</string>
+    <string name="notifications_card_ask">whsp가 닫혀 있을 때도 메시지 알림을 받으려면 알림을 켜세요. 메시지는 이 기기에서 열리며 서버는 봉인된 사본만 보관해요.</string>
     <string name="notifications_card_settings">whsp 알림이 꺼져 있어요. 앱이 닫혀 있을 때도 메시지 알림을 받으려면 기기 설정에서 알림을 켜세요.</string>
     <string name="notifications_turn_on">알림 켜기</string>
     <string name="notifications_open_settings">설정 열기</string>

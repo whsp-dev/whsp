@@ -173,7 +173,7 @@
     <string name="notification_channel_low">Lage prioriteit</string>
     <string name="notification_channel_min">Minimale prioriteit</string>
     <string name="notifications_card_label">meldingen</string>
-    <string name="notifications_card_ask">Schakel meldingen in om over berichten te horen terwijl whsp gesloten is. Ze worden op dit apparaat geopend: de server ziet nooit wat erin staat.</string>
+    <string name="notifications_card_ask">Schakel meldingen in om over berichten te horen terwijl whsp gesloten is. Ze worden op dit apparaat geopend: de server bewaart alleen de verzegelde kopie.</string>
     <string name="notifications_card_settings">Meldingen staan uit voor whsp. Zet ze aan in de instellingen van je apparaat om over berichten te horen terwijl de app gesloten is.</string>
     <string name="notifications_turn_on">Meldingen inschakelen</string>
     <string name="notifications_open_settings">Instellingen openen</string>

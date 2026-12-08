@@ -328,7 +328,7 @@ The nightly backup still finished.</string>
     <string name="notification_channel_low">Low priority</string>
     <string name="notification_channel_min">Min priority</string>
     <string name="notifications_card_label">notifications</string>
-    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this device: the server never sees what they say.</string>
+    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this device: the server holds only the sealed copy.</string>
     <string name="notifications_card_settings">Notifications are off for whsp. Turn them on in your device’s settings to hear about messages while the app is closed.</string>
     <string name="notifications_turn_on">Turn on notifications</string>
     <string name="notifications_open_settings">Open settings</string>

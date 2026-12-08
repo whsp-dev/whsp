@@ -173,7 +173,7 @@
     <string name="notification_channel_low">Düşük öncelik</string>
     <string name="notification_channel_min">En düşük öncelik</string>
     <string name="notifications_card_label">bildirimler</string>
-    <string name="notifications_card_ask">whsp kapalıyken iletilerden haberdar olmak için bildirimleri aç. İletiler bu cihazda açılır: sunucu içindekileri asla görmez.</string>
+    <string name="notifications_card_ask">whsp kapalıyken iletilerden haberdar olmak için bildirimleri aç. İletiler bu cihazda açılır: sunucu yalnızca mühürlü kopyayı tutar.</string>
     <string name="notifications_card_settings">whsp için bildirimler kapalı. Uygulama kapalıyken iletilerden haberdar olmak için cihazının ayarlarından bildirimleri aç.</string>
     <string name="notifications_turn_on">Bildirimleri aç</string>
     <string name="notifications_open_settings">Ayarları aç</string>

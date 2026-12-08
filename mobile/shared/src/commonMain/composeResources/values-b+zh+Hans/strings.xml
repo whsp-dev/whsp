@@ -173,7 +173,7 @@
     <string name="notification_channel_low">低优先级</string>
     <string name="notification_channel_min">最低优先级</string>
     <string name="notifications_card_label">通知</string>
-    <string name="notifications_card_ask">开启通知，以便在 whsp 关闭时也能获知新消息。通知会在此设备上打开：服务器永远看不到消息内容。</string>
+    <string name="notifications_card_ask">开启通知，以便在 whsp 关闭时也能获知新消息。通知会在此设备上打开：服务器仅保存已封装的副本。</string>
     <string name="notifications_card_settings">whsp 的通知当前已关闭。请在设备设置中开启通知，以便在应用关闭时接收消息提醒。</string>
     <string name="notifications_turn_on">开启通知</string>
     <string name="notifications_open_settings">打开设置</string>

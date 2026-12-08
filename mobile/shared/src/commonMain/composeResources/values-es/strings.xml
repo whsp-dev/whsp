@@ -173,7 +173,7 @@
     <string name="notification_channel_low">Prioridad baja</string>
     <string name="notification_channel_min">Prioridad mínima</string>
     <string name="notifications_card_label">notificaciones</string>
-    <string name="notifications_card_ask">Activa las notificaciones para enterarte de los mensajes mientras whsp está cerrado. Se abren en este dispositivo: el servidor nunca ve lo que dicen.</string>
+    <string name="notifications_card_ask">Activa las notificaciones para enterarte de los mensajes mientras whsp está cerrado. Se abren en este dispositivo: el servidor solo guarda la copia sellada.</string>
     <string name="notifications_card_settings">Las notificaciones de whsp están desactivadas. Actívalas en los ajustes de tu dispositivo para enterarte de los mensajes mientras la aplicación está cerrada.</string>
     <string name="notifications_turn_on">Activar notificaciones</string>
     <string name="notifications_open_settings">Abrir ajustes</string>
