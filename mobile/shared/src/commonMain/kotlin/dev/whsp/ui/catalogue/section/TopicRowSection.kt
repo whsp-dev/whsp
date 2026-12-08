@@ -22,13 +22,13 @@ internal fun Topics() {
     val topic = stringResource(Res.string.sample_topic)
     val digest = stringResource(Res.string.sample_topic_digest)
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
-        TopicRow(name = topic, added = stringResource(Res.string.sample_topic_added), muted = false, onClick = {}) {
+        TopicRow(name = topic, added = stringResource(Res.string.sample_topic_added), muted = false, webhook = false, onClick = {}) {
             IconButton(Lucide.Bell, label = stringResource(Res.string.sample_mute, topic), onClick = {})
             IconButton(Lucide.Pencil, label = stringResource(Res.string.sample_rename, topic), onClick = {})
         }
-        TopicRow(name = digest, added = stringResource(Res.string.sample_topic_digest_added), muted = true, onClick = {}) {
+        TopicRow(name = digest, added = stringResource(Res.string.sample_topic_digest_added), muted = true, webhook = false, onClick = {}) {
             IconButton(Lucide.BellOff, label = stringResource(Res.string.sample_unmute, digest), onClick = {})
         }
-        TopicRow(name = topic, added = stringResource(Res.string.sample_topic_added), muted = false, onClick = {}, selected = true)
+        TopicRow(name = topic, added = stringResource(Res.string.sample_topic_added), muted = false, webhook = true, onClick = {}, selected = true)
     }
 }

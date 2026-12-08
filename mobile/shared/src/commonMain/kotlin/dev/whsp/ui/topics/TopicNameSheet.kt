@@ -25,8 +25,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * A topic's name in a sheet: adding one ("New topic", Add) or renaming one (filled in, Save). Under the field, what a name takes,
- * then [busyMessage] while it's saved, or [nameError] when the name won't do; [sheetError] (no connection, a refusal) above the
- * button. The name stays as typed through a failure.
+ * then [busyMessage] while it's saved, or [nameError] when the name won't do; then [choice], when there's more to pick than the
+ * name (how a new topic receives messages); [sheetError] (no connection, a refusal) above the button. The name stays as typed
+ * through a failure.
  */
 @Composable
 fun TopicNameSheet(
@@ -42,13 +43,14 @@ fun TopicNameSheet(
     sheetError: String?,
     onSubmit: () -> Unit,
     onDismiss: () -> Unit,
+    choice: (@Composable () -> Unit)? = null,
 ) {
     BottomSheet(visible = visible, onDismiss = onDismiss, label = title) {
-        TopicNameForm(name, submit, busySubmit, busyMessage, icon, busy, nameError, sheetError, onSubmit)
+        TopicNameForm(name, submit, busySubmit, busyMessage, icon, busy, nameError, sheetError, onSubmit, choice)
     }
 }
 
-/** What [TopicNameSheet] holds: the name, the line under it, a failure, and the button. */
+/** What [TopicNameSheet] holds: the name, the line under it, any [choice], a failure, and the button. */
 @Composable
 internal fun TopicNameForm(
     name: TextFieldState,
@@ -60,6 +62,7 @@ internal fun TopicNameForm(
     nameError: String?,
     sheetError: String?,
     onSubmit: () -> Unit,
+    choice: (@Composable () -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.oneHalf)) {
@@ -78,6 +81,7 @@ internal fun TopicNameForm(
                 else -> FieldHint(stringResource(Res.string.topic_name_help, TopicNames.MAX.toString()))
             }
         }
+        choice?.invoke()
         FormAlert(sheetError)
         Button(if (busy) busySubmit else submit, onClick = onSubmit, modifier = Modifier.fillMaxWidth(), icon = icon, busy = busy)
     }

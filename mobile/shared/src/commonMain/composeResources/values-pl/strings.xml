@@ -24,10 +24,17 @@
     <string name="message_deleting">Usuwanie…</string>
     <string name="message_open_link">Otwórz link</string>
     <string name="message_opened_here">Otwarto na tym urządzeniu. Serwer przechowuje tylko zapieczętowaną kopię.</string>
+    <string name="message_opened_webhook">Przyszła przez webhook i została zapieczętowana po dotarciu. Otwarto na tym urządzeniu.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">dodano %1$s</string>
-    <string name="topic_added_muted">dodano %1$s · wyciszony</string>
+    <string name="topic_row_sealed">zapieczętowany · dodano %1$s</string>
+    <string name="topic_row_webhook">webhook · dodano %1$s</string>
+    <string name="topic_row_sealed_muted">zapieczętowany · dodano %1$s · wyciszony</string>
+    <string name="topic_row_webhook_muted">webhook · dodano %1$s · wyciszony</string>
+    <string name="topic_added_sealed">dodano %1$s · zapieczętowany</string>
+    <string name="topic_added_webhook">dodano %1$s · webhook</string>
+    <string name="topic_added_sealed_muted">dodano %1$s · zapieczętowany · wyciszony</string>
+    <string name="topic_added_webhook_muted">dodano %1$s · webhook · wyciszony</string>
 
     <string name="email">E-mail</string>
     <string name="password">Hasło</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
+    <string name="error_webhooks_disabled">Ten serwer nie przyjmuje tematów webhook. Utwórz zamiast tego zapieczętowany temat.</string>
+    <string name="error_wrong_topic_kind">Ten temat nie odbiera wiadomości w ten sposób. Sposób ich odbierania ustalono przy jego tworzeniu.</string>
+    <string name="error_bad_payload">Webhook odrzucił tę wiadomość. Potrzebuje tytułu lub treści.</string>
     <string name="error_payload_too_large_send">Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.</string>
     <string name="error_payload_too_large_vault">Twój sejf jest za duży do zapisania.</string>
     <string name="error_rate_limited">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
@@ -373,6 +383,12 @@
     <string name="topics_list_label">Twoje tematy</string>
     <string name="topic_open">Otwórz %1$s</string>
     <string name="topic_new">nowy temat</string>
+    <string name="topic_kind_label">Jak odbiera wiadomości</string>
+    <string name="topic_kind_sealed">Zapieczętowany</string>
+    <string name="topic_kind_sealed_note">Wysyłaj przez whsp pub lub skrypt. Pieczętowane przed wysłaniem, więc tylko twoje urządzenia mogą to odczytać.</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">Wysyłaj z dowolnej aplikacji, która potrafi wywołać URL. %1$s pieczętuje każdą wiadomość, gdy tylko dotrze.</string>
+    <string name="topic_kind_fixed">Nie można tego później zmienić. Aby przejść na drugi sposób, utwórz nowy temat.</string>
     <string name="topic_rename_title">zmień nazwę %1$s</string>
     <string name="topic_name_label">Nazwa</string>
     <string name="topic_name_placeholder">nazwa, np. nas-backups</string>
@@ -393,6 +409,12 @@
     <string name="topic_example_message">Pozdrowienia z tematu %1$s</string>
     <string name="topic_send_share">Udostępnij linię whsp pub dla %1$s</string>
     <string name="topic_send_test">Wyślij wiadomość testową</string>
+    <string name="topic_webhook_url_label">URL webhooka</string>
+    <string name="topic_webhook_url_help">Wklej go tam, gdzie aplikacja prosi o URL webhooka. Każdy, kto go ma, może tu wysyłać.</string>
+    <string name="topic_webhook_url_copy">Kopiuj URL webhooka tematu %1$s</string>
+    <string name="topic_webhook_new_url">Nowy URL</string>
+    <string name="topic_webhook_new_url_done">Utworzono nowy URL. Stary już nie działa.</string>
+    <string name="topic_webhook_url_missing">To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.</string>
     <string name="topic_actions_label">zarządzaj</string>
     <string name="topic_mute">Wycisz</string>
     <string name="topic_mute_help">Wyciszony: bez powiadomień na żadnym urządzeniu, a jego wiadomości widać w skrzynce tylko wtedy, gdy go wybierzesz.</string>
@@ -414,4 +436,7 @@
     <string name="send_status_sending">Pieczętowanie tutaj, a potem wysyłanie…</string>
     <string name="send_sent">Wysłano</string>
     <string name="send_status_sent">Zapieczętowano na tym urządzeniu i wysłano. Jest w twojej skrzynce.</string>
+    <string name="send_intro_webhook">Wysłane na URL webhooka, tak jak zrobiłaby to każda aplikacja. Serwer pieczętuje tytuł i wiadomość, gdy tylko dotrą.</string>
+    <string name="send_status_sending_webhook">Wysyłanie na URL webhooka…</string>
+    <string name="send_status_sent_webhook">Wysłano na URL webhooka i zapieczętowano na serwerze. Jest w twojej skrzynce.</string>
 </resources>

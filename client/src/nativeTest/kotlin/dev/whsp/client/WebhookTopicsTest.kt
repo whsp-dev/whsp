@@ -46,4 +46,17 @@ class WebhookTopicsTest {
         val other = assertFailsWith<ServerRefusal> { relay.account.registerWebhookTopic(token, sealed, keys.publicKey) }
         assertEquals(ErrorCode.BAD_KEY, other.code)
     }
+
+    @Test
+    fun `a post to a webhook url from the client arrives sealed with its title and priority`() = withRelay { relay ->
+        val token = relay.signUp()
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val hook = relay.account.registerWebhookTopic(token, keys.topicId, keys.publicKey) ?: error("a new topic gets a token")
+        val posted = relay.relay.publishWebhook(hook, title = "Door", body = "Opened", priority = 4)
+        assertEquals(keys.topicId, posted.topicId)
+        val opened = WhspCrypto.open(keys.privateKey, keys.topicId, relay.relay.history(keys.topicId).single().ciphertext)
+        assertEquals(listOf("Door", "Opened", 4, "webhook"), listOf(opened.title, opened.body, opened.priority, opened.via))
+        val gone = assertFailsWith<ServerRefusal> { relay.relay.publishWebhook(relay.account.rotateWebhookToken(token, keys.topicId) + "x", null, "Hi", 3) }
+        assertEquals(ErrorCode.UNKNOWN_TOPIC, gone.code)
+    }
 }

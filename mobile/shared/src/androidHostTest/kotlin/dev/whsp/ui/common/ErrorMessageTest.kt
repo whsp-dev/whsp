@@ -6,6 +6,10 @@ import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
 import dev.whsp.client.WhspLog
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_bad_payload
+import dev.whsp.ui.resources.error_webhooks_disabled
+import dev.whsp.ui.resources.error_wrong_topic_kind
 import java.net.SocketTimeoutException
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,6 +36,23 @@ class ErrorMessageTest {
                 "Error [Ui] Delete failed: java.lang.IllegalStateException: a bug",
             ),
             lines,
+        )
+    }
+
+    @Test
+    fun `the webhook refusals are said in words of their own`() {
+        val said = listOf(
+            ErrorCode.WEBHOOKS_DISABLED to 403,
+            ErrorCode.WRONG_TOPIC_KIND to 409,
+            ErrorCode.BAD_PAYLOAD to 400,
+        ).map { (code, status) -> errorMessage(ServerRefusal(status, code, code), Doing.Send) }
+        assertEquals(
+            listOf(
+                UiMessage(Res.string.error_webhooks_disabled),
+                UiMessage(Res.string.error_wrong_topic_kind),
+                UiMessage(Res.string.error_bad_payload),
+            ),
+            said,
         )
     }
 

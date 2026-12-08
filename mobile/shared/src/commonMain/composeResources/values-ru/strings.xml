@@ -24,10 +24,17 @@
     <string name="message_deleting">Удаление…</string>
     <string name="message_open_link">Открыть ссылку</string>
     <string name="message_opened_here">Открыто на этом устройстве. На сервере хранится только запечатанная копия.</string>
+    <string name="message_opened_webhook">Пришло через вебхук и запечатано по прибытии. Открыто на этом устройстве.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">добавлена %1$s</string>
-    <string name="topic_added_muted">добавлена %1$s · заглушена</string>
+    <string name="topic_row_sealed">запечатанная · добавлена %1$s</string>
+    <string name="topic_row_webhook">вебхук · добавлена %1$s</string>
+    <string name="topic_row_sealed_muted">запечатанная · добавлена %1$s · заглушена</string>
+    <string name="topic_row_webhook_muted">вебхук · добавлена %1$s · заглушена</string>
+    <string name="topic_added_sealed">добавлена %1$s · запечатанная</string>
+    <string name="topic_added_webhook">добавлена %1$s · вебхук</string>
+    <string name="topic_added_sealed_muted">добавлена %1$s · запечатанная · заглушена</string>
+    <string name="topic_added_webhook_muted">добавлена %1$s · вебхук · заглушена</string>
 
     <string name="email">Email</string>
     <string name="password">Пароль</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">Ваши темы уже отправили все сообщения за сегодня (лимит сервера: %1$s). Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_daily_limit_any">Ваши темы уже отправили все сообщения, которые сервер принимает за день. Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_topic_taken">Эта тема принадлежит другому аккаунту. Попробуйте добавить её снова.</string>
+    <string name="error_webhooks_disabled">Этот сервер не принимает темы с вебхуком. Создайте запечатанную тему.</string>
+    <string name="error_wrong_topic_kind">Эта тема не принимает сообщения таким способом. Способ приёма задан при её создании.</string>
+    <string name="error_bad_payload">Вебхук отклонил это сообщение. Нужен заголовок или текст.</string>
     <string name="error_payload_too_large_send">Это сообщение слишком велико для отправки: размер не должен превышать примерно 48 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше хранилище слишком велико для сохранения.</string>
     <string name="error_rate_limited">Слишком много попыток. Подождите немного и попробуйте снова.</string>
@@ -373,6 +383,12 @@
     <string name="topics_list_label">Ваши темы</string>
     <string name="topic_open">Открыть %1$s</string>
     <string name="topic_new">новая тема</string>
+    <string name="topic_kind_label">Как она принимает сообщения</string>
+    <string name="topic_kind_sealed">Запечатанная</string>
+    <string name="topic_kind_sealed_note">Отправляйте через whsp pub или скрипт. Запечатывается перед отправкой, поэтому прочитать её могут только ваши устройства.</string>
+    <string name="topic_kind_webhook">Вебхук</string>
+    <string name="topic_kind_webhook_note">Отправляйте из любого приложения, которое умеет вызывать URL. %1$s запечатывает каждое сообщение, как только оно приходит.</string>
+    <string name="topic_kind_fixed">Изменить это потом нельзя. Чтобы перейти на другой способ, создайте новую тему.</string>
     <string name="topic_rename_title">переименовать %1$s</string>
     <string name="topic_name_label">Название</string>
     <string name="topic_name_placeholder">название, например nas-backups</string>
@@ -393,6 +409,12 @@
     <string name="topic_example_message">Привет из темы %1$s</string>
     <string name="topic_send_share">Поделиться строкой whsp pub для %1$s</string>
     <string name="topic_send_test">Отправить тестовое сообщение</string>
+    <string name="topic_webhook_url_label">URL вебхука</string>
+    <string name="topic_webhook_url_help">Вставьте его туда, где приложение просит URL вебхука. Любой, у кого он есть, может отправлять сюда.</string>
+    <string name="topic_webhook_url_copy">Скопировать URL вебхука темы %1$s</string>
+    <string name="topic_webhook_new_url">Новый URL</string>
+    <string name="topic_webhook_new_url_done">Новый URL создан. Старый больше не работает.</string>
+    <string name="topic_webhook_url_missing">На этом устройстве нет URL для этой темы. Создайте новый, чтобы отправлять сюда.</string>
     <string name="topic_actions_label">управление</string>
     <string name="topic_mute">Заглушить</string>
     <string name="topic_mute_help">Заглушена: без уведомлений на всех устройствах, а её сообщения видны во входящих, только когда вы её выберете.</string>
@@ -414,4 +436,7 @@
     <string name="send_status_sending">Запечатываем здесь, затем отправляем…</string>
     <string name="send_sent">Отправлено</string>
     <string name="send_status_sent">Запечатано на этом устройстве и отправлено. Оно во входящих.</string>
+    <string name="send_intro_webhook">Отправляется на URL её вебхука, как это сделает любое приложение. Сервер запечатывает заголовок и сообщение, как только они приходят.</string>
+    <string name="send_status_sending_webhook">Отправляем на URL вебхука…</string>
+    <string name="send_status_sent_webhook">Отправлено на URL вебхука и запечатано сервером. Оно во входящих.</string>
 </resources>

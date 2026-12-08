@@ -37,6 +37,7 @@ import dev.whsp.ui.topics.TopicItem
 import dev.whsp.ui.topics.TopicNameForm
 import dev.whsp.ui.topics.TopicsScreen
 import dev.whsp.ui.topics.TopicsUiState
+import dev.whsp.ui.topics.WayChoice
 import org.jetbrains.compose.resources.stringResource
 
 private const val DAY = 86_400_000L
@@ -44,6 +45,7 @@ private const val DAY = 86_400_000L
 internal val sampleTopics = listOf(
     TopicItem("t1", "backups", NOW - 2 * DAY, muted = false),
     TopicItem("t3", "ci", NOW - 8 * DAY, muted = false),
+    TopicItem("t5", "front-door", NOW - 6 * DAY, muted = false, webhook = true),
     TopicItem("t2", "nas", NOW - 24 * DAY, muted = false),
     TopicItem("t4", "weekly-digest", NOW - 35 * DAY, muted = true),
 )
@@ -76,21 +78,30 @@ internal fun OverDialog(screen: @Composable () -> Unit, dialog: @Composable () -
     }
 }
 
-/** The Add sheet over the list: typing, saving, or the name refused. */
+/**
+ * The Add sheet over the list: typing, saving, or the name refused. With [ways] (the server makes webhook topics) it offers how the
+ * topic receives messages, [webhook] picked or Sealed.
+ */
 @Composable
-internal fun AddSheet(busy: Boolean = false, error: UiMessage? = null) = OverSheet({ Topics(topicsList) }, stringResource(Res.string.topic_new)) {
-    TopicNameForm(
-        remember { TextFieldState("nas-backups") },
-        submit = stringResource(Res.string.topics_add),
-        busySubmit = stringResource(Res.string.topic_adding_button),
-        busyMessage = stringResource(Res.string.topic_adding),
-        icon = Lucide.Plus,
-        busy = busy,
-        nameError = error?.text(),
-        sheetError = null,
-        onSubmit = {},
-    )
-}
+internal fun AddSheet(busy: Boolean = false, error: UiMessage? = null, ways: Boolean = false, webhook: Boolean = false) =
+    OverSheet({ Topics(topicsList) }, stringResource(Res.string.topic_new)) {
+        TopicNameForm(
+            remember { TextFieldState(if (webhook) "front-door" else "nas-backups") },
+            submit = stringResource(Res.string.topics_add),
+            busySubmit = stringResource(Res.string.topic_adding_button),
+            busyMessage = stringResource(Res.string.topic_adding),
+            icon = Lucide.Plus,
+            busy = busy,
+            nameError = error?.text(),
+            sheetError = null,
+            onSubmit = {},
+            choice = if (ways) {
+                { WayChoice(webhook, "whsp.dev", enabled = !busy, onWay = {}) }
+            } else {
+                null
+            },
+        )
+    }
 
 internal val nameTaken = UiMessage(Res.string.error_topic_name_taken)
 
@@ -100,6 +111,19 @@ internal val topicOpen = TopicUiState("backups", NOW - 2 * DAY, SAMPLE_PUBLISH_K
 internal val topicMuted = topicOpen.copy(name = "weekly-digest", addedAtMs = NOW - 35 * DAY, muted = true)
 internal val topicNewer = topicOpen.copy(editable = false)
 internal val topicGone = TopicUiState(gone = true)
+
+private const val SAMPLE_HOOK_URL = "https://whsp.dev/v1/hook/whsp_hook_q3Lx8VnR0cTb2WkYp5dHsAq3Lx8VnR0cTb2WkYp5d"
+
+internal val topicWebhook = TopicUiState(
+    "front-door",
+    NOW - 6 * DAY,
+    SAMPLE_PUBLISH_KEY,
+    webhook = true,
+    webhookUrl = SAMPLE_HOOK_URL,
+    webhookUrlShown = SAMPLE_HOOK_URL.indexOf("whsp_hook_") + "whsp_hook_".length,
+)
+internal val topicWebhookRenewed = topicWebhook.copy(newUrl = true)
+internal val topicWebhookNoUrl = topicWebhook.copy(webhookUrl = null)
 
 @Composable
 internal fun Topic(state: TopicUiState, besideList: Boolean = false) = TopicScreen(
@@ -127,11 +151,15 @@ private fun sampleSend(body: String = "") = SendActions(
     onDismiss = {},
 )
 
-/** Send a test over the topic: filled in, going, or gone with its button saying so and its fields cleared. */
+/** Send a test over the topic: filled in, going, or gone with its button saying so and its fields cleared; to a [webhook] topic, posted. */
 @Composable
-internal fun SendSheet(busy: Boolean = false, sent: Boolean = false) = OverSheet({ Topic(topicOpen) }, stringResource(Res.string.send_title, topicOpen.name)) {
-    val send = sampleSend(if (sent) "" else stringResource(Res.string.topic_example_message, topicOpen.name))
-    SendTestForm(send.title, send.body, DEFAULT_PRIORITY, busy, sent = sent, justSent = sent, error = null, onPriority = {}, onSubmit = {})
+internal fun SendSheet(busy: Boolean = false, sent: Boolean = false, webhook: Boolean = false) {
+    val topic = if (webhook) topicWebhook else topicOpen
+    OverSheet({ Topic(topic) }, stringResource(Res.string.send_title, topic.name)) {
+        val send = sampleSend(if (sent) "" else stringResource(Res.string.topic_example_message, topic.name))
+        SendTestForm(send.title, send.body, DEFAULT_PRIORITY, busy, sent = sent, justSent = sent, error = null, onPriority = {
+        }, onSubmit = {}, webhook = webhook)
+    }
 }
 
 /** Delete asks first, over the topic. */

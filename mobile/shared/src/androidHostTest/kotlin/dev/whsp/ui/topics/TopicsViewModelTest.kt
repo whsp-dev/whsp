@@ -32,7 +32,7 @@ class TopicsViewModelTest {
     private val topics = FakeTopics(listOf(FakeTopics.topic("t0", "backups"), FakeTopics.topic("tm", "digest", muted = true)))
 
     private fun viewModel(saved: SavedStateHandle = SavedStateHandle(), startAdding: Boolean = false) =
-        TopicsViewModel(topics, saved, startAdding, minBusyMs = 0)
+        TopicsViewModel(topics, saved, SERVER, startAdding, minBusyMs = 0)
 
     @Test
     fun `the list shows the vault's topics at once and fetches it again quietly`() {
@@ -69,7 +69,7 @@ class TopicsViewModelTest {
 
     @Test
     fun `a topic saved at once still reads busy for the minimum`() {
-        val model = TopicsViewModel(topics, SavedStateHandle())
+        val model = TopicsViewModel(topics, SavedStateHandle(), SERVER)
         model.onAdd()
         model.onSubmit("nas")
         main.dispatcher.scheduler.advanceTimeBy(MIN_BUSY_MS / 2)
@@ -132,8 +132,50 @@ class TopicsViewModelTest {
     @Test
     fun `a vault a newer whsp saved is listed but read only`() {
         val newer = FakeTopics(listOf(FakeTopics.topic("t0", "backups")), version = 99)
-        val state = TopicsViewModel(newer, SavedStateHandle()).uiState.value
+        val state = TopicsViewModel(newer, SavedStateHandle(), SERVER).uiState.value
         assertFalse(state.editable)
         assertEquals(listOf("backups"), state.topics.map { it.name })
+    }
+
+    @Test
+    fun `only sealed is offered until the server says it makes webhook topics`() {
+        val model = viewModel()
+        model.onAdd()
+        model.onWay(true)
+        assertFalse(model.uiState.value.webhooks)
+        assertFalse(model.uiState.value.webhook)
+        model.onSubmit("nas")
+        assertEquals(listOf(false, false, false), topics.vault.value?.topics?.map { it.isWebhook })
+    }
+
+    @Test
+    fun `a webhook topic is made when webhook is picked and the next sheet opens on sealed`() {
+        topics.webhooks = true
+        val model = viewModel()
+        model.onAdd()
+        assertEquals(true to false, model.uiState.value.webhooks to model.uiState.value.webhook)
+        assertEquals(SERVER, model.uiState.value.server)
+        model.onWay(true)
+        assertTrue(model.uiState.value.webhook)
+        model.onSubmit("front-door")
+        val added = model.uiState.value.topics.single { it.name == "front-door" }
+        assertTrue(added.webhook)
+        model.onAdd()
+        assertFalse(model.uiState.value.webhook)
+    }
+
+    @Test
+    fun `the way picked survives the process being stopped`() {
+        topics.webhooks = true
+        val saved = SavedStateHandle()
+        viewModel(saved).apply {
+            onAdd()
+            onWay(true)
+        }
+        assertTrue(viewModel(saved).uiState.value.webhook)
+    }
+
+    private companion object {
+        const val SERVER = "whsp.test"
     }
 }

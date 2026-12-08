@@ -17,6 +17,9 @@ import dev.whsp.core.RelayError
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
+import dev.whsp.core.TopicKind
+import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WebhookTokenResponse
 import dev.whsp.ui.theme.ThemeChoice
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -40,7 +43,7 @@ import java.io.IOException
  * that work until logged out or [revokeAll]. It holds what the real server holds, ciphertext and `auth_key` alone. [unreachable]
  * drops every connection.
  */
-class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
+class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, var allowWebhooks: Boolean = false) {
     private val json = Json { ignoreUnknownKeys = true }
     private val accounts = mutableMapOf<String, SignupRequest>()
     private val tokens = mutableMapOf<String, String>()
@@ -118,6 +121,12 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     /** What was published, by topic id, as the relay received it: only ciphertext and a priority. */
     val published = mutableListOf<Pair<String, PublishEnvelope>>()
 
+    /** Each webhook topic's current token, by topic id: an old one stops when a new one is made. */
+    val hooks = mutableMapOf<String, String>()
+
+    /** What was posted to webhook URLs, by topic id, as the JSON body arrived. */
+    val hooked = mutableListOf<Pair<String, String>>()
+
     /** Ends every session, as a password reset elsewhere does. */
     fun revokeAll() {
         revoked += tokens.keys
@@ -127,8 +136,10 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private suspend fun MockRequestHandleScope.answer(request: HttpRequestData): HttpResponseData {
         if (unreachable) throw IOException("connection refused")
         val path = request.url.encodedPath
+        webhookRoute(path, request)?.let { return it }
         return when {
-            path == "/v1/config" -> ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey)))
+            path == "/v1/config" ->
+                ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey, allowWebhooks = allowWebhooks)))
             path == "/v1/auth/signup" -> signUp(json.decodeFromString(SignupRequest.serializer(), request.text()))
             path == "/v1/auth/login" -> logIn(json.decodeFromString(LoginRequest.serializer(), request.text()))
             path == "/v1/auth/logout" -> withToken(request) { token ->
@@ -145,7 +156,10 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultGiven?.let { vault.copy(encryptedVault = it) } ?: vault))
             }
             path == "/v1/account/vault" && request.method == HttpMethod.Put -> putVault(request)
-            path.startsWith(TOPICS) && request.method == HttpMethod.Put -> withToken(request) { token -> registerTopic(token, path.removePrefix(TOPICS)) }
+            path.startsWith(TOPICS) && request.method == HttpMethod.Put -> {
+                val kind = request.text().takeIf { it.isNotEmpty() }?.let { json.decodeFromString(TopicRegistration.serializer(), it).kind }
+                withToken(request) { token -> registerTopic(token, path.removePrefix(TOPICS), kind == TopicKind.WEBHOOK) }
+            }
             path.startsWith(TOPICS) && request.method == HttpMethod.Delete -> withToken(request) { token ->
                 val removed = topics[tokens.getValue(token)]?.remove(path.removePrefix(TOPICS)) == true
                 if (removed) respond("", HttpStatusCode.NoContent) else refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
@@ -186,12 +200,38 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         }
     }
 
-    private fun MockRequestHandleScope.registerTopic(token: String, id: String): HttpResponseData {
+    private fun MockRequestHandleScope.registerTopic(token: String, id: String, webhook: Boolean): HttpResponseData {
         val held = topics.getOrPut(tokens.getValue(token)) { mutableSetOf() }
         val cap = topicCap
         if (id !in held && cap != null && held.size >= cap) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_LIMIT, cap)
+        if (webhook && !allowWebhooks) return refuse(HttpStatusCode.Forbidden, ErrorCode.WEBHOOKS_DISABLED)
         val known = !held.add(id)
-        return respond("", if (known) HttpStatusCode.NoContent else HttpStatusCode.Created)
+        if (known) return respond("", HttpStatusCode.NoContent)
+        return if (webhook) newHook(id, HttpStatusCode.Created) else respond("", HttpStatusCode.Created)
+    }
+
+    /** A webhook topic's routes, its new token and its URL; null for any other. */
+    private suspend fun MockRequestHandleScope.webhookRoute(path: String, request: HttpRequestData): HttpResponseData? = when {
+        request.method != HttpMethod.Post -> null
+        path.startsWith(TOPICS) && path.endsWith(HOOK_TOKEN) -> withToken(request) { newHook(path.removePrefix(TOPICS).removeSuffix(HOOK_TOKEN)) }
+        path.startsWith(HOOK) -> postHook(path.removePrefix(HOOK), request)
+        else -> null
+    }
+
+    /** A new token for webhook topic [id], which stops the one before. */
+    private fun MockRequestHandleScope.newHook(id: String, status: HttpStatusCode = HttpStatusCode.OK): HttpResponseData {
+        if (id !in hooks && status == HttpStatusCode.OK) return refuse(HttpStatusCode.Conflict, ErrorCode.WRONG_TOPIC_KIND)
+        val hook = "whsp_hook_${++minted}"
+        hooks[id] = hook
+        val body = json.encodeToString(WebhookTokenResponse.serializer(), WebhookTokenResponse(hook))
+        return respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
+    }
+
+    private suspend fun MockRequestHandleScope.postHook(hook: String, request: HttpRequestData): HttpResponseData {
+        val topicId = hooks.entries.firstOrNull { it.value == hook }?.key ?: return refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
+        hooked += topicId to request.text()
+        val message = RelayMessage("h${hooked.size}", topicId, ciphertext = "sealed", createdAtMs = UPDATED_AT_MS, priority = 3)
+        return respond(json.encodeToString(RelayMessage.serializer(), message), HttpStatusCode.Accepted, headersOf(HttpHeaders.ContentType, "application/json"))
     }
 
     private fun MockRequestHandleScope.logIn(request: LoginRequest): HttpResponseData {
@@ -275,6 +315,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         const val DEVICES = "/v1/account/devices/"
         const val TOPICS = "/v1/account/topics/"
         const val RELAY = "/v1/topics/"
+        const val HOOK = "/v1/hook/"
+        const val HOOK_TOKEN = "/webhook-token"
         const val UPDATED_AT_MS = 1_796_472_000_000L
         const val DEVICE_LIFETIME_MS = 60 * 86_400_000L
     }

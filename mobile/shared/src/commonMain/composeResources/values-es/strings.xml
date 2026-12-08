@@ -24,10 +24,17 @@
     <string name="message_deleting">Eliminando…</string>
     <string name="message_open_link">Abrir enlace</string>
     <string name="message_opened_here">Abierto en este dispositivo. El servidor solo guarda la copia sellada.</string>
+    <string name="message_opened_webhook">Llegó por webhook y se selló al llegar. Abierto en este dispositivo.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">añadido el %1$s</string>
-    <string name="topic_added_muted">añadido el %1$s · silenciado</string>
+    <string name="topic_row_sealed">sellado · añadido el %1$s</string>
+    <string name="topic_row_webhook">webhook · añadido el %1$s</string>
+    <string name="topic_row_sealed_muted">sellado · añadido el %1$s · silenciado</string>
+    <string name="topic_row_webhook_muted">webhook · añadido el %1$s · silenciado</string>
+    <string name="topic_added_sealed">añadido el %1$s · sellado</string>
+    <string name="topic_added_webhook">añadido el %1$s · webhook</string>
+    <string name="topic_added_sealed_muted">añadido el %1$s · sellado · silenciado</string>
+    <string name="topic_added_webhook_muted">añadido el %1$s · webhook · silenciado</string>
 
     <string name="email">Correo electrónico</string>
     <string name="password">Contraseña</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">Tus temas han enviado sus %1$s mensajes hoy, el máximo que acepta este servidor. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_daily_limit_any">Tus temas han enviado todos los mensajes que acepta este servidor en un día. Podrás volver a enviar cuando empiece el siguiente día (UTC).</string>
     <string name="error_topic_taken">Ese tema pertenece a otra cuenta. Intenta añadirlo de nuevo.</string>
+    <string name="error_webhooks_disabled">Este servidor no admite temas webhook. Crea un tema sellado en su lugar.</string>
+    <string name="error_wrong_topic_kind">Este tema no recibe mensajes de esa forma. Cómo los recibe se fijó al crearlo.</string>
+    <string name="error_bad_payload">El webhook rechazó este mensaje. Necesita un título o un texto.</string>
     <string name="error_payload_too_large_send">Este mensaje es demasiado grande para enviarlo: mantenlo por debajo de unos 48 KB.</string>
     <string name="error_payload_too_large_vault">Tu bóveda es demasiado grande para guardarla.</string>
     <string name="error_rate_limited">Demasiados intentos. Espera un momento e inténtalo de nuevo.</string>
@@ -364,6 +374,12 @@
     <string name="topics_list_label">Tus temas</string>
     <string name="topic_open">Abrir %1$s</string>
     <string name="topic_new">nuevo tema</string>
+    <string name="topic_kind_label">Cómo recibe los mensajes</string>
+    <string name="topic_kind_sealed">Sellado</string>
+    <string name="topic_kind_sealed_note">Envía con whsp pub o un script. Se sella antes de salir, así que solo tus dispositivos pueden leerlo.</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">Publica desde cualquier app que pueda llamar a una URL. %1$s sella cada mensaje en cuanto llega.</string>
+    <string name="topic_kind_fixed">No podrás cambiarlo después. Para cambiar, crea un tema nuevo con la otra forma.</string>
     <string name="topic_rename_title">renombrar %1$s</string>
     <string name="topic_name_label">Nombre</string>
     <string name="topic_name_placeholder">un nombre, como nas-backups</string>
@@ -384,6 +400,12 @@
     <string name="topic_example_message">Hola desde %1$s</string>
     <string name="topic_send_share">Compartir la línea de whsp pub de %1$s</string>
     <string name="topic_send_test">Enviar un mensaje de prueba</string>
+    <string name="topic_webhook_url_label">URL del webhook</string>
+    <string name="topic_webhook_url_help">Pégala donde una app pida una URL de webhook. Quien la tenga puede publicar aquí.</string>
+    <string name="topic_webhook_url_copy">Copiar la URL del webhook de %1$s</string>
+    <string name="topic_webhook_new_url">Nueva URL</string>
+    <string name="topic_webhook_new_url_done">Nueva URL creada. La anterior ya no funciona.</string>
+    <string name="topic_webhook_url_missing">Este dispositivo no tiene URL para este tema. Crea una nueva para publicar aquí.</string>
     <string name="topic_actions_label">gestionar</string>
     <string name="topic_mute">Silenciar</string>
     <string name="topic_mute_help">Silenciado: sin notificaciones en ningún dispositivo, y sus mensajes solo aparecen en la bandeja de entrada cuando lo eliges.</string>
@@ -405,4 +427,7 @@
     <string name="send_status_sending">Sellándolo aquí y enviando…</string>
     <string name="send_sent">Enviado</string>
     <string name="send_status_sent">Sellado en este dispositivo y enviado. Está en tu bandeja de entrada.</string>
+    <string name="send_intro_webhook">Publicado en la URL de su webhook, como lo haría cualquier app. El servidor sella el título y el mensaje en cuanto llegan.</string>
+    <string name="send_status_sending_webhook">Publicándolo en la URL del webhook…</string>
+    <string name="send_status_sent_webhook">Publicado en la URL del webhook y sellado por el servidor. Está en tu bandeja de entrada.</string>
 </resources>

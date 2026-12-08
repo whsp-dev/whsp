@@ -86,7 +86,10 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
 - [ ] **H5** Mobile (Android and iOS): the sheet's choice, the topic list's icons and way, the topic page's Webhook URL with
   Send a test and New URL, the message page's line for `via` ("Came by webhook and sealed when it arrived."). Strings in all
   locales, Roborazzi screenshots recorded after the change, a What's new item. An app older than this shows a webhook topic
-  as sealed (it ignores the vault's new fields); its publish key is refused, nothing worse.
+  as sealed (it ignores the vault's new fields); its publish key is refused, nothing worse. Built, all but the What's new
+  item (written with the web's): `ChoiceCards` in the sheet (Webhook offered when `/v1/config` allows it), the lock or webhook
+  badge and word on every topic, the URL concealed after `whsp_hook_` with copy, Send a test posting the documented JSON
+  (`RelayClient.publishWebhook`) and New URL, the message page's line, the three errors, 14 locales and the screenshots.
 - [ ] **H6** Site, legal and listings: the landing line and FAQ, the privacy policy's Webhook topics section and table
   (en-GB; other locales keep W17's English-only note), the terms checked for any end-to-end promise about every message,
   `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles). Done on the web: the

@@ -24,10 +24,17 @@
     <string name="message_deleting">正在删除…</string>
     <string name="message_open_link">打开链接</string>
     <string name="message_opened_here">已在此设备上打开。服务器仅保存已封装的副本。</string>
+    <string name="message_opened_webhook">通过 Webhook 送达，并在到达时封装。已在此设备上打开。</string>
     <string name="message_action_unsafe">%1$s：%2$s</string>
 
-    <string name="topic_added">添加于 %1$s</string>
-    <string name="topic_added_muted">添加于 %1$s · 已静音</string>
+    <string name="topic_row_sealed">已封装 · 添加于 %1$s</string>
+    <string name="topic_row_webhook">Webhook · 添加于 %1$s</string>
+    <string name="topic_row_sealed_muted">已封装 · 添加于 %1$s · 已静音</string>
+    <string name="topic_row_webhook_muted">Webhook · 添加于 %1$s · 已静音</string>
+    <string name="topic_added_sealed">添加于 %1$s · 已封装</string>
+    <string name="topic_added_webhook">添加于 %1$s · Webhook</string>
+    <string name="topic_added_sealed_muted">添加于 %1$s · 已封装 · 已静音</string>
+    <string name="topic_added_webhook_muted">添加于 %1$s · Webhook · 已静音</string>
 
     <string name="email">邮箱</string>
     <string name="password">密码</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">你的主题今日已发送 %1$s 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_daily_limit_any">你的主题今日已发送此服务器每日允许的全部消息。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>
+    <string name="error_webhooks_disabled">此服务器不接受 Webhook 主题。请改为创建已封装的主题。</string>
+    <string name="error_wrong_topic_kind">此主题不以这种方式接收消息。它的接收方式在创建时就已确定。</string>
+    <string name="error_bad_payload">Webhook 拒绝了这条消息。它需要标题或正文。</string>
     <string name="error_payload_too_large_send">此消息过大，无法发送：请将其控制在约 48 KB 以内。</string>
     <string name="error_payload_too_large_vault">你的保险库过大，无法保存。</string>
     <string name="error_rate_limited">尝试次数过多。请稍等片刻后再试。</string>
@@ -346,6 +356,12 @@
     <string name="topics_list_label">你的主题</string>
     <string name="topic_open">打开 %1$s</string>
     <string name="topic_new">新建主题</string>
+    <string name="topic_kind_label">接收消息的方式</string>
+    <string name="topic_kind_sealed">已封装</string>
+    <string name="topic_kind_sealed_note">用 whsp pub 或脚本发送。消息在发出前就已封装，只有你的设备能读取。</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">从任何能调用 URL 的应用发送。%1$s 会在每条消息到达时将其封装。</string>
+    <string name="topic_kind_fixed">之后无法更改。如需切换，请用另一种方式新建主题。</string>
     <string name="topic_rename_title">重命名 %1$s</string>
     <string name="topic_name_label">名称</string>
     <string name="topic_name_placeholder">名称，例如 nas-backups</string>
@@ -366,6 +382,12 @@
     <string name="topic_example_message">来自 %1$s 的问候</string>
     <string name="topic_send_share">分享 %1$s 的 whsp pub 命令行</string>
     <string name="topic_send_test">发送测试消息</string>
+    <string name="topic_webhook_url_label">Webhook URL</string>
+    <string name="topic_webhook_url_help">在应用要求填写 Webhook URL 的地方粘贴它。任何持有它的人都能向这里发送。</string>
+    <string name="topic_webhook_url_copy">复制 %1$s 的 Webhook URL</string>
+    <string name="topic_webhook_new_url">新 URL</string>
+    <string name="topic_webhook_new_url_done">已生成新 URL。旧 URL 已失效。</string>
+    <string name="topic_webhook_url_missing">此设备没有这个主题的 URL。新建一个即可向这里发送。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">静音</string>
     <string name="topic_mute_help">已静音：所有设备都不再通知，其消息仅在你于收件箱中选择它时显示。</string>
@@ -387,4 +409,7 @@
     <string name="send_status_sending">正在本地封装并发送…</string>
     <string name="send_sent">已发送</string>
     <string name="send_status_sent">已在这台设备上封装并发送。消息已在你的收件箱中。</string>
+    <string name="send_intro_webhook">像任何应用一样发送到该主题的 Webhook URL。服务器会在标题和消息到达时将其封装。</string>
+    <string name="send_status_sending_webhook">正在发送到 Webhook URL…</string>
+    <string name="send_status_sent_webhook">已发送到 Webhook URL，并由服务器封装。消息已在你的收件箱中。</string>
 </resources>

@@ -40,6 +40,7 @@ const icons = [
 	'pencil',
 	'plus',
 	'repeat',
+	'rotate-ccw',
 	'search',
 	'send',
 	'settings',
@@ -49,6 +50,7 @@ const icons = [
 	'terminal',
 	'trash-2',
 	'triangle-alert',
+	'webhook',
 	'x',
 ];
 

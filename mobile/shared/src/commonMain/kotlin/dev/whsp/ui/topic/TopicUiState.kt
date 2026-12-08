@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.whsp.ui.common.UiMessage
 
 /** What a press on the topic's screen is waiting for: its button shows the spinner, and the others wait. */
-enum class TopicWork { Rename, Delete, Send }
+enum class TopicWork { Rename, Delete, Send, NewUrl }
 
 /**
  * One topic (docs/MOBILE.md, A5): its [name], when it was added, its [publicKey] (never the secret key, which the web keeps) and
@@ -12,7 +12,8 @@ enum class TopicWork { Rename, Delete, Send }
  * [deleted] once this phone deleted it, so the screen closes. [renaming] while the Rename sheet is up, with what went wrong there;
  * [confirmingDelete] while Delete asks first; [error] for a failure of mute or delete, under the heading. [sending] while the Send
  * a test sheet is up, at [priority]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
- * [sendError] for one that didn't.
+ * [sendError] for one that didn't. A [webhook] topic has its [webhookUrl] in place of the publish key (null when this vault has
+ * no token for it), shown only up to [webhookUrlShown] characters; [newUrl] once New URL made one here.
  */
 @Immutable
 data class TopicUiState(
@@ -34,6 +35,10 @@ data class TopicUiState(
     val sent: Boolean = false,
     val justSent: Boolean = false,
     val sendError: UiMessage? = null,
+    val webhook: Boolean = false,
+    val webhookUrl: String? = null,
+    val webhookUrlShown: Int = 0,
+    val newUrl: Boolean = false,
 )
 
 /** A message's priority unless the sender picks another (docs/PROTOCOL.md). */

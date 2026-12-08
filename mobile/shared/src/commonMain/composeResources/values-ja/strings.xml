@@ -24,10 +24,17 @@
     <string name="message_deleting">削除しています…</string>
     <string name="message_open_link">リンクを開く</string>
     <string name="message_opened_here">このデバイスで開きました。サーバーが保持しているのは封印済みのコピーのみです。</string>
+    <string name="message_opened_webhook">Webhook で届き、到着時に封印されました。このデバイスで開きました。</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">%1$s に追加</string>
-    <string name="topic_added_muted">%1$s に追加 · ミュート中</string>
+    <string name="topic_row_sealed">封印済み · %1$s に追加</string>
+    <string name="topic_row_webhook">Webhook · %1$s に追加</string>
+    <string name="topic_row_sealed_muted">封印済み · %1$s に追加 · ミュート中</string>
+    <string name="topic_row_webhook_muted">Webhook · %1$s に追加 · ミュート中</string>
+    <string name="topic_added_sealed">%1$s に追加 · 封印済み</string>
+    <string name="topic_added_webhook">%1$s に追加 · Webhook</string>
+    <string name="topic_added_sealed_muted">%1$s に追加 · 封印済み · ミュート中</string>
+    <string name="topic_added_webhook_muted">%1$s に追加 · Webhook · ミュート中</string>
 
     <string name="email">メールアドレス</string>
     <string name="password">パスワード</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">このサーバーが 1 日に受け付ける上限である %1$s 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_daily_limit_any">このサーバーが 1 日に受け付けるすべてのメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。</string>
     <string name="error_topic_taken">そのトピックは別のアカウントに属しています。もう一度追加をお試しください。</string>
+    <string name="error_webhooks_disabled">このサーバーは Webhook トピックを受け付けていません。代わりに封印済みのトピックを作成してください。</string>
+    <string name="error_wrong_topic_kind">このトピックはその方法ではメッセージを受け取りません。受け取り方はトピックの作成時に決まっています。</string>
+    <string name="error_bad_payload">Webhook がこのメッセージを拒否しました。タイトルか本文が必要です。</string>
     <string name="error_payload_too_large_send">メッセージが大きすぎて送信できません。約 48 KB 未満に収めてください。</string>
     <string name="error_payload_too_large_vault">保管庫が大きすぎて保存できません。</string>
     <string name="error_rate_limited">試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
@@ -346,6 +356,12 @@
     <string name="topics_list_label">あなたのトピック</string>
     <string name="topic_open">%1$s を開く</string>
     <string name="topic_new">新しいトピック</string>
+    <string name="topic_kind_label">メッセージの受け取り方</string>
+    <string name="topic_kind_sealed">封印済み</string>
+    <string name="topic_kind_sealed_note">whsp pub やスクリプトで送信します。送信前に封印されるので、読めるのはあなたのデバイスだけです。</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">URL を呼び出せるアプリならどれからでも送信できます。%1$s が各メッセージを届いた時点で封印します。</string>
+    <string name="topic_kind_fixed">あとから変更することはできません。切り替えるには、もう一方の方法で新しいトピックを作成してください。</string>
     <string name="topic_rename_title">%1$s の名前を変更</string>
     <string name="topic_name_label">名前</string>
     <string name="topic_name_placeholder">名前（例: nas-backups）</string>
@@ -366,6 +382,12 @@
     <string name="topic_example_message">%1$s からのテスト通知</string>
     <string name="topic_send_share">%1$s の whsp pub の行を共有</string>
     <string name="topic_send_test">テストメッセージを送信</string>
+    <string name="topic_webhook_url_label">Webhook URL</string>
+    <string name="topic_webhook_url_help">アプリが Webhook URL を求める場所に貼り付けてください。知っている人は誰でもここに送信できます。</string>
+    <string name="topic_webhook_url_copy">%1$s の Webhook URL をコピー</string>
+    <string name="topic_webhook_new_url">新しい URL</string>
+    <string name="topic_webhook_new_url_done">新しい URL を作成しました。古い URL はもう使えません。</string>
+    <string name="topic_webhook_url_missing">このデバイスにはこのトピックの URL がありません。ここに送信するには新しい URL を作成してください。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">ミュート</string>
     <string name="topic_mute_help">ミュート中: どのデバイスにも通知は届かず、メッセージは受信トレイで選択したときだけ表示されます。</string>
@@ -387,4 +409,7 @@
     <string name="send_status_sending">ここで封印してから送信しています…</string>
     <string name="send_sent">送信しました</string>
     <string name="send_status_sent">このデバイスで封印して送信しました。受信トレイに届いています。</string>
+    <string name="send_intro_webhook">ほかのアプリと同じように Webhook URL に送信します。タイトルとメッセージは届いた時点でサーバーが封印します。</string>
+    <string name="send_status_sending_webhook">Webhook URL に送信しています…</string>
+    <string name="send_status_sent_webhook">Webhook URL に送信し、サーバーが封印しました。受信トレイに届いています。</string>
 </resources>

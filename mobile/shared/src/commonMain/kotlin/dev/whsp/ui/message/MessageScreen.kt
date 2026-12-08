@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import dev.whsp.core.NotificationPayload
 import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.common.formatDateTime
 import dev.whsp.ui.common.text
@@ -54,6 +55,7 @@ fun MessageScreen(uiState: MessageUiState, onBack: () -> Unit, onDelete: () -> U
                     tags = payload.tags,
                     clickUrl = payload.clickUrl,
                     actions = payload.actions.map { MessageAction(it.label, it.url) },
+                    byWebhook = payload.via == NotificationPayload.VIA_WEBHOOK,
                 )
             }
         }

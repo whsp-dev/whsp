@@ -24,10 +24,17 @@
     <string name="message_deleting">Wird gelöscht…</string>
     <string name="message_open_link">Link öffnen</string>
     <string name="message_opened_here">Auf diesem Gerät geöffnet. Der Server hält nur die versiegelte Kopie.</string>
+    <string name="message_opened_webhook">Per Webhook gekommen und bei der Ankunft versiegelt. Auf diesem Gerät geöffnet.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added">seit %1$s</string>
-    <string name="topic_added_muted">seit %1$s · stummgeschaltet</string>
+    <string name="topic_row_sealed">versiegelt · seit %1$s</string>
+    <string name="topic_row_webhook">Webhook · seit %1$s</string>
+    <string name="topic_row_sealed_muted">versiegelt · seit %1$s · stummgeschaltet</string>
+    <string name="topic_row_webhook_muted">Webhook · seit %1$s · stummgeschaltet</string>
+    <string name="topic_added_sealed">seit %1$s · versiegelt</string>
+    <string name="topic_added_webhook">seit %1$s · Webhook</string>
+    <string name="topic_added_sealed_muted">seit %1$s · versiegelt · stummgeschaltet</string>
+    <string name="topic_added_webhook_muted">seit %1$s · Webhook · stummgeschaltet</string>
 
     <string name="email">E-Mail</string>
     <string name="password">Passwort</string>
@@ -104,6 +111,9 @@
     <string name="error_daily_limit">Deine Topics haben ihre %1$s Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_daily_limit_any">Deine Topics haben alle Nachrichten gesendet, die dieser Server an einem Tag annimmt. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).</string>
     <string name="error_topic_taken">Dieses Topic gehört zu einem anderen Konto. Versuche noch einmal, es hinzuzufügen.</string>
+    <string name="error_webhooks_disabled">Dieser Server nimmt keine Webhook-Topics an. Erstelle stattdessen ein versiegeltes Topic.</string>
+    <string name="error_wrong_topic_kind">Dieses Topic empfängt Nachrichten nicht auf diesem Weg. Wie es sie empfängt, wurde beim Erstellen festgelegt.</string>
+    <string name="error_bad_payload">Der Webhook hat diese Nachricht abgelehnt. Sie braucht einen Titel oder einen Text.</string>
     <string name="error_payload_too_large_send">Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.</string>
     <string name="error_payload_too_large_vault">Dein Tresor ist zum Speichern zu groß.</string>
     <string name="error_rate_limited">Zu viele Versuche. Warte einen Moment und versuche es erneut.</string>
@@ -355,6 +365,12 @@
     <string name="topics_list_label">Deine Topics</string>
     <string name="topic_open">%1$s öffnen</string>
     <string name="topic_new">Neues Topic</string>
+    <string name="topic_kind_label">Wie es Nachrichten empfängt</string>
+    <string name="topic_kind_sealed">Versiegelt</string>
+    <string name="topic_kind_sealed_note">Sende mit whsp pub oder einem Skript. Versiegelt, bevor sie losgeht, sodass nur deine Geräte sie lesen können.</string>
+    <string name="topic_kind_webhook">Webhook</string>
+    <string name="topic_kind_webhook_note">Sende aus jeder App, die eine URL aufrufen kann. %1$s versiegelt jede Nachricht, sobald sie ankommt.</string>
+    <string name="topic_kind_fixed">Das lässt sich später nicht ändern. Zum Wechseln erstelle ein neues Topic mit dem anderen Weg.</string>
     <string name="topic_rename_title">%1$s umbenennen</string>
     <string name="topic_name_label">Name</string>
     <string name="topic_name_placeholder">ein Name, z. B. nas-backups</string>
@@ -375,6 +391,12 @@
     <string name="topic_example_message">Hallo von %1$s</string>
     <string name="topic_send_share">whsp-pub-Zeile für %1$s teilen</string>
     <string name="topic_send_test">Testnachricht senden</string>
+    <string name="topic_webhook_url_label">Webhook-URL</string>
+    <string name="topic_webhook_url_help">Füge sie dort ein, wo eine App nach einer Webhook-URL fragt. Wer sie hat, kann hierher senden.</string>
+    <string name="topic_webhook_url_copy">Webhook-URL von %1$s kopieren</string>
+    <string name="topic_webhook_new_url">Neue URL</string>
+    <string name="topic_webhook_new_url_done">Neue URL erstellt. Die alte funktioniert nicht mehr.</string>
+    <string name="topic_webhook_url_missing">Dieses Gerät hat keine URL für dieses Topic. Erstelle eine neue, um hierher zu senden.</string>
     <string name="topic_actions_label">Verwalten</string>
     <string name="topic_mute">Stummschalten</string>
     <string name="topic_mute_help">Stummgeschaltet: keine Benachrichtigungen auf allen Geräten, und seine Nachrichten erscheinen im Posteingang nur, wenn du es auswählst.</string>
@@ -396,4 +418,7 @@
     <string name="send_status_sending">Wird hier versiegelt und dann gesendet…</string>
     <string name="send_sent">Gesendet</string>
     <string name="send_status_sent">Auf diesem Gerät versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
+    <string name="send_intro_webhook">An seine Webhook-URL gesendet, wie jede App es tut. Der Server versiegelt Titel und Nachricht, sobald sie ankommen.</string>
+    <string name="send_status_sending_webhook">Wird an die Webhook-URL gesendet…</string>
+    <string name="send_status_sent_webhook">An die Webhook-URL gesendet und vom Server versiegelt. Sie ist in deinem Posteingang.</string>
 </resources>

@@ -19,6 +19,8 @@ import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.EmptyState
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.navigation.BackBar
+import dev.whsp.ui.components.selection.ChoiceCards
+import dev.whsp.ui.components.selection.ChoiceOption
 import dev.whsp.ui.components.text.Footnote
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.components.topic.TopicRow
@@ -26,6 +28,12 @@ import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.topic_adding
 import dev.whsp.ui.resources.topic_adding_button
+import dev.whsp.ui.resources.topic_kind_fixed
+import dev.whsp.ui.resources.topic_kind_label
+import dev.whsp.ui.resources.topic_kind_sealed
+import dev.whsp.ui.resources.topic_kind_sealed_note
+import dev.whsp.ui.resources.topic_kind_webhook
+import dev.whsp.ui.resources.topic_kind_webhook_note
 import dev.whsp.ui.resources.topic_new
 import dev.whsp.ui.resources.topic_open
 import dev.whsp.ui.resources.topics_add
@@ -57,6 +65,7 @@ fun TopicsScreen(
     onDismissAdd: () -> Unit,
     modifier: Modifier = Modifier,
     selected: String? = null,
+    onWay: (Boolean) -> Unit = {},
 ) {
     ScreenColumn(modifier) {
         BackBar(onBack)
@@ -76,6 +85,7 @@ fun TopicsScreen(
                         name = topic.name,
                         added = formatDate(topic.addedAtMs),
                         muted = topic.muted,
+                        webhook = topic.webhook,
                         modifier = Modifier.semantics { contentDescription = label },
                         onClick = { onOpen(topic.id) },
                         selected = topic.id == selected,
@@ -100,5 +110,29 @@ fun TopicsScreen(
         sheetError = uiState.sheetError?.text(),
         onSubmit = onSubmit,
         onDismiss = onDismissAdd,
+        choice = if (uiState.webhooks) {
+            { WayChoice(uiState.webhook, uiState.server, enabled = !uiState.busy, onWay = onWay) }
+        } else {
+            null
+        },
+    )
+}
+
+/**
+ * How the new topic receives messages (design/webhooks.md): Sealed or Webhook, two equal cards, Sealed picked as the sheet opens
+ * and neither called the better one, with why it can't change later under them. [server] seals a webhook topic's messages.
+ */
+@Composable
+internal fun WayChoice(webhook: Boolean, server: String, enabled: Boolean, onWay: (Boolean) -> Unit) {
+    ChoiceCards(
+        legend = stringResource(Res.string.topic_kind_label),
+        options = listOf(
+            ChoiceOption(false, stringResource(Res.string.topic_kind_sealed), Lucide.Lock, stringResource(Res.string.topic_kind_sealed_note)),
+            ChoiceOption(true, stringResource(Res.string.topic_kind_webhook), Lucide.Webhook, stringResource(Res.string.topic_kind_webhook_note, server)),
+        ),
+        selected = webhook,
+        onSelect = onWay,
+        hint = stringResource(Res.string.topic_kind_fixed),
+        enabled = enabled,
     )
 }

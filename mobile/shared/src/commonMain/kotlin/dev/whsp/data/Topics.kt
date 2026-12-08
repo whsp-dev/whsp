@@ -11,6 +11,7 @@ import dev.whsp.client.VaultChange
 import dev.whsp.client.WhspLog
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PublishEnvelope
+import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
@@ -36,8 +37,20 @@ interface Topics {
     /** Fetches the vault again, for a topic made or changed on another device; never throws. */
     suspend fun refresh()
 
-    /** Makes a topic called [name] (trimmed) and saves it in the vault; the new topic. */
-    suspend fun add(name: String): VaultTopic
+    /**
+     * Makes a topic called [name] (trimmed) and saves it in the vault; the new topic. It receives messages sealed by their senders,
+     * or, [webhook], posted to its URL and sealed by the server as they arrive (design/webhooks.md): fixed for its life.
+     */
+    suspend fun add(name: String, webhook: Boolean = false): VaultTopic
+
+    /** Whether the server makes webhook topics (`/v1/config`'s `allow_webhooks`); false when it can't be asked. Never throws. */
+    suspend fun allowsWebhooks(): Boolean
+
+    /** Webhook topic [topicId]'s URL for its [webhookToken], on this server: what an app posts to. */
+    fun webhookUrl(webhookToken: String): String
+
+    /** Gives webhook topic [topicId] a new URL, kept in the vault for every device; the old one stops at once. */
+    suspend fun newWebhookUrl(topicId: String)
 
     /** Names topic [topicId] [name]; nothing when it's already so named or was deleted elsewhere. */
     suspend fun rename(topicId: String, name: String)
@@ -51,6 +64,7 @@ interface Topics {
     /**
      * Seals a message to topic [topicId] here, with its publish key, and sends only the ciphertext and [priority], kept for the
      * server's default lifetime. It arrives in the inbox like any other. Reads the vault only, so a newer whsp's vault sends too.
+     * To a webhook topic it posts the documented JSON to the topic's URL instead, as any app would, for the server to seal.
      */
     suspend fun send(topicId: String, title: String?, body: String, priority: Int)
 }
@@ -72,11 +86,11 @@ class AccountTopics(
      * Registers the new topic's id to the account before it goes into the vault, as the CLI and the web do, so every topic in the
      * vault is one the relay carries; if the vault isn't saved, the registration goes again.
      */
-    override suspend fun add(name: String): VaultTopic {
+    override suspend fun add(name: String, webhook: Boolean): VaultTopic {
         val trimmed = name.trim()
         checkName(currentTopics(), trimmed, null)
         val keys = WhspCrypto.generateTopicKeyPair()
-        val topic = VaultTopic(
+        val sealed = VaultTopic(
             topicId = keys.topicId,
             name = trimmed,
             publicKey = keys.publicKey,
@@ -84,7 +98,14 @@ class AccountTopics(
             createdAtMs = clock.now().toEpochMilliseconds(),
         )
         val token = token()
-        api.registerTopic(token, topic.topicId)
+        val topic = if (webhook) {
+            // A new id is never held already, so the server gives the first token; if it somehow was, a new one is made, as the web does.
+            val hook = api.registerWebhookTopic(token, keys.topicId, keys.publicKey) ?: api.rotateWebhookToken(token, keys.topicId)
+            sealed.copy(kind = TopicKind.WEBHOOK, webhookToken = hook)
+        } else {
+            api.registerTopic(token, keys.topicId)
+            sealed
+        }
         try {
             session.editVault { current ->
                 checkName(current.topics, trimmed, null)
@@ -100,6 +121,27 @@ class AccountTopics(
             throw e
         }
         return topic
+    }
+
+    override suspend fun allowsWebhooks(): Boolean = try {
+        api.config().allowWebhooks
+    } catch (e: Unreachable) {
+        // Offline, only sealed topics are offered: making one needs the server anyway, which says why.
+        log.i(e) { "the server's settings couldn't be read" }
+        false
+    } catch (e: ServerRefusal) {
+        log.i(e) { "the server's settings couldn't be read" }
+        false
+    }
+
+    override fun webhookUrl(webhookToken: String): String = api.webhookUrl(webhookToken)
+
+    /** The server makes the token first; a vault that then can't be saved leaves this device with the old one, which fails. */
+    override suspend fun newWebhookUrl(topicId: String) {
+        val hook = api.rotateWebhookToken(token(), topicId)
+        session.editVault { current ->
+            VaultChange.SetWebhookToken(topicId, hook).takeIf { current.topics.any { it.topicId == topicId && it.isWebhook } }
+        }
     }
 
     override suspend fun rename(topicId: String, name: String) {
@@ -125,6 +167,11 @@ class AccountTopics(
 
     override suspend fun send(topicId: String, title: String?, body: String, priority: Int) {
         val topic = currentTopics().firstOrNull { it.topicId == topicId } ?: throw NoSuchElementException(topicId)
+        if (topic.isWebhook) {
+            // The topic's screen offers a test only with a URL to post to: a vault without one gets New URL first.
+            relay.publishWebhook(checkNotNull(topic.webhookToken), title, body, priority)
+            return
+        }
         val payload = NotificationPayload(title = title, body = body, priority = priority, sentAtMs = clock.now().toEpochMilliseconds())
         relay.publish(topicId, PublishEnvelope(ciphertext = WhspCrypto.seal(topic.publicKey, payload), priority = priority))
     }

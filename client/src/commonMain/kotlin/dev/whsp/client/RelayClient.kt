@@ -18,8 +18,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 
 /**
  * The relay's topic routes (docs/PROTOCOL.md §3), which need no session: a topic's keys are what let a machine use it. It moves
@@ -33,6 +35,20 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
             post(api.url("/v1/topics/$topicId")) { json(whspJson.encodeToString(envelope)) }
         },
     )
+
+    /**
+     * Posts a message to a webhook topic's URL, for its [webhookToken], as any app would (docs/PROTOCOL.md §3): the documented JSON,
+     * a [body] with its [title] when there's one, at [priority]. The server seals it as it arrives. `404` [ErrorCode.UNKNOWN_TOPIC]
+     * for a token that was replaced, `400` [ErrorCode.BAD_PAYLOAD] naming what's wrong.
+     */
+    suspend fun publishWebhook(webhookToken: String, title: String?, body: String, priority: Int): RelayMessage {
+        val message = buildJsonObject {
+            if (title != null) put("title", title)
+            put("body", body)
+            put("priority", priority)
+        }
+        return api.decode(api.send { post(api.url("/v1/hook/$webhookToken")) { json(message.toString()) } })
+    }
 
     /** Stored messages after [since], oldest first. */
     suspend fun history(topicId: String, since: String? = null): List<RelayMessage> = api.decode(
