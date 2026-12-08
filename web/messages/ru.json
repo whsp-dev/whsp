@@ -808,6 +808,7 @@
 	"topic_webhook_new_url_confirm": "Создать новый URL",
 	"topic_webhook_new_url_keep": "Оставить этот URL",
 	"topic_webhook_url_missing": "На этом устройстве нет URL для этой темы. Создайте новый, чтобы отправлять сюда.",
+	"topic_webhook_url_missing_read_only": "На этом устройстве нет URL для этой темы. Обновите whsp, чтобы создать новый.",
 	"topic_send_label": "Отправить",
 	"topic_send_note": "из скрипта или тестово прямо отсюда",
 	"topic_send_note_webhook": "из любого приложения, которое умеет вызывать URL, или тестово прямо отсюда",

@@ -750,6 +750,7 @@
 	"topic_webhook_new_url_confirm": "Make new URL",
 	"topic_webhook_new_url_keep": "Keep this URL",
 	"topic_webhook_url_missing": "This device has no URL for this topic. Make a new one to post here.",
+	"topic_webhook_url_missing_read_only": "This device has no URL for this topic. Update whsp to make a new one.",
 	"topic_send_label": "Send",
 	"topic_send_note": "from a script, or a test from here",
 	"topic_send_note_webhook": "from any app that can call a URL, or a test from here",

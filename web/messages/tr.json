@@ -750,6 +750,7 @@
 	"topic_webhook_new_url_confirm": "Yeni URL oluştur",
 	"topic_webhook_new_url_keep": "Bu URL kalsın",
 	"topic_webhook_url_missing": "Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.",
+	"topic_webhook_url_missing_read_only": "Bu cihazda bu konu için URL yok. Yenisini oluşturmak için whsp’yi güncelle.",
 	"topic_send_label": "Gönder",
 	"topic_send_note": "bir betikten veya buradan bir testle",
 	"topic_send_note_webhook": "bir URL çağırabilen herhangi bir uygulamadan veya buradan bir testle",

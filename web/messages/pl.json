@@ -808,6 +808,7 @@
 	"topic_webhook_new_url_confirm": "Utwórz nowy URL",
 	"topic_webhook_new_url_keep": "Zostaw ten URL",
 	"topic_webhook_url_missing": "To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.",
+	"topic_webhook_url_missing_read_only": "To urządzenie nie ma URL dla tego tematu. Zaktualizuj whsp, aby utworzyć nowy.",
 	"topic_send_label": "Wyślij",
 	"topic_send_note": "ze skryptu lub testowo stąd",
 	"topic_send_note_webhook": "z dowolnej aplikacji, która potrafi wywołać URL, lub testowo stąd",

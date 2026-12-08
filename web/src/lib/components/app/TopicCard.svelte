@@ -31,6 +31,7 @@
 		homeAssistantConfig,
 		singleQuoted,
 		WEBHOOK_TOKEN_PREFIX,
+		newUrlHint,
 		webhookUrl,
 		webhookUrlShown
 	} from '$lib/app/webhook';
@@ -406,13 +407,7 @@
 						</AlertDialog.Content>
 					</AlertDialog.Root>
 					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
-						{#if hookUrl === null}
-							{m.topic_webhook_url_missing()}
-						{:else if rotated}
-							{m.topic_webhook_new_url_done()}
-						{:else}
-							{m.topic_webhook_new_url_note()}
-						{/if}
+						{newUrlHint({ hasUrl: hookUrl !== null, editable: session.editable, rotated })}
 					</FieldHint>
 				</div>
 			</dd>

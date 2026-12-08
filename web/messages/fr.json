@@ -777,6 +777,7 @@
 	"topic_webhook_new_url_confirm": "Créer une nouvelle URL",
 	"topic_webhook_new_url_keep": "Garder cette URL",
 	"topic_webhook_url_missing": "Cet appareil n’a pas d’URL pour ce sujet. Créez-en une nouvelle pour publier ici.",
+	"topic_webhook_url_missing_read_only": "Cet appareil n’a pas d’URL pour ce sujet. Mettez whsp à jour pour en créer une nouvelle.",
 	"topic_send_label": "Envoyer",
 	"topic_send_note": "depuis un script, ou en test depuis ici",
 	"topic_send_note_webhook": "depuis toute app qui peut appeler une URL, ou en test depuis ici",

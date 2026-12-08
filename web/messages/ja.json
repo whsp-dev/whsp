@@ -727,6 +727,7 @@
 	"topic_webhook_new_url_confirm": "新しい URL を作る",
 	"topic_webhook_new_url_keep": "この URL のままにする",
 	"topic_webhook_url_missing": "このデバイスにはこのトピックの URL がありません。ここに送信するには新しい URL を作成してください。",
+	"topic_webhook_url_missing_read_only": "このデバイスにはこのトピックの URL がありません。新しい URL を作成するには whsp を更新してください。",
 	"topic_send_label": "送信",
 	"topic_send_note": "スクリプトから、またはここからテスト送信",
 	"topic_send_note_webhook": "URL を呼び出せるアプリから、またはここからテスト送信",

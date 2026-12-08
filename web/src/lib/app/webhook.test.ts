@@ -4,6 +4,7 @@ import {
 	exampleJson,
 	homeAssistantConfig,
 	homeAssistantName,
+	newUrlHint,
 	singleQuoted,
 	webhookUrl,
 	webhookUrlShown
@@ -51,6 +52,24 @@ describe('ways to post', () => {
 				'    content_type: "application/json"',
 				`    payload: '{{ {"title": title | default(""), "body": message | default("")} | to_json }}'`
 			].join('\n')
+		);
+	});
+});
+
+describe('the line under new url', () => {
+	test('with no url it says how to get one and to update whsp where the vault is read only', () => {
+		expect(newUrlHint({ hasUrl: false, editable: true, rotated: false })).toBe(
+			'This device has no URL for this topic. Make a new one to post here.'
+		);
+		expect(newUrlHint({ hasUrl: false, editable: false, rotated: false })).toBe(
+			'This device has no URL for this topic. Update whsp to make a new one.'
+		);
+	});
+
+	test('with a url it says the old one stops or stopped', () => {
+		expect(newUrlHint({ hasUrl: true, editable: true, rotated: false })).toBe('The old one stops working.');
+		expect(newUrlHint({ hasUrl: true, editable: true, rotated: true })).toBe(
+			'New URL made. The old one no longer works.'
 		);
 	});
 });
