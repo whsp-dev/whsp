@@ -107,7 +107,13 @@ test('a reload locks the vault and nothing secret is left in storage', async ({ 
 		session: JSON.stringify(Object.fromEntries(Object.keys(sessionStorage).map((k) => [k, sessionStorage.getItem(k)]))),
 		cookies: document.cookie
 	}));
-	expect(stored).toEqual({ local: JSON.stringify({ 'whsp.email': email }), session: '{}', cookies: '' });
+	// Besides the email to sign in with, only the day What's new was last seen: nothing secret.
+	const seen = { 'whsp.email': email, 'whsp.changes.seen': expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as unknown };
+	expect({ ...stored, local: JSON.parse(stored.local) as unknown }).toEqual({
+		local: seen,
+		session: '{}',
+		cookies: ''
+	});
 
 	// The one database is the inbox's cache: each message as the server sent it, the cursor, and how far this clock is off the
 	// server's. Nothing in it opens anything.
@@ -133,9 +139,9 @@ test('a reload locks the vault and nothing secret is left in storage', async ({ 
 	await openTopics(page);
 	await expect(topic(page, 'deploys')).toBeVisible();
 
-	// Signing out forgets the email and deletes the cache.
+	// Signing out forgets the email and deletes the cache. What's new stays seen: it's the browser's, not the account's.
 	await signOut(page);
-	expect(await page.evaluate(() => localStorage.length)).toBe(0);
+	expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['whsp.changes.seen']);
 	expect((await storedCache(page)).databases).toEqual([]);
 });
 

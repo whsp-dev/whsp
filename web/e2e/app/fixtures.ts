@@ -74,13 +74,21 @@ export async function settle(page: Page): Promise<void> {
 	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
 }
 
-/** Reads the recovery key off the page and types its end back, as a person who saved it does. */
+/** The app's navigation, there once the vault is open on any of its pages. */
+function appNav(page: Page, locale: Locale) {
+	return page.getByRole('navigation', { name: m.app_nav_label({}, { locale }) });
+}
+
+/**
+ * Reads the recovery key off the page and types its end back, as a person who saved it does. The app then opens on the page
+ * that sent the person to sign in, or the inbox.
+ */
 export async function confirmRecoveryKey(page: Page, locale: Locale = 'en-GB'): Promise<string> {
 	const key = (await page.getByTestId('recovery-key').innerText()).trim();
 	expect(key).toMatch(/^whsp_rec_[A-Za-z0-9_-]{43}$/);
 	await page.getByLabel(m.app_recovery_key_confirm_label({ count: 6 }, { locale })).fill(key.slice(-6));
 	await page.getByRole('button', { name: m.app_recovery_key_confirm_submit({}, { locale }), exact: true }).click();
-	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
+	await expect(appNav(page, locale)).toBeVisible();
 	return key;
 }
 
@@ -95,7 +103,9 @@ export async function signUp(
 	await page.getByLabel(m.signup_password_label({}, { locale }), { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: m.signup_submit({}, { locale }) }).click();
 	await expect(page.getByRole('heading', { level: 1, name: m.signup_heading_saved({}, { locale }) })).toBeVisible();
-	return { email, recoveryKey: await confirmRecoveryKey(page, locale) };
+	const recoveryKey = await confirmRecoveryKey(page, locale);
+	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
+	return { email, recoveryKey };
 }
 
 export async function signIn(page: Page, email: string, password: string, locale: Locale = 'en-GB'): Promise<void> {
@@ -266,8 +276,10 @@ export async function unlock(page: Page, then: 'topics' | 'inbox' = 'topics', lo
 	await expect(page.getByRole('heading', { level: 1, name: m.signin_heading_unlock({}, { locale }) })).toBeVisible();
 	await page.getByLabel(m.signin_password_label({}, { locale }), { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: m.signin_submit_unlock({}, { locale }) }).click();
-	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
+	// Unlocking returns to the page that was open, so go on from wherever that is.
+	await expect(appNav(page, locale)).toBeVisible();
 	if (then === 'topics') await openTopics(page, locale);
+	else await openInbox(page, locale);
 }
 
 /** The page's live socket, routed through Playwright so a test can drop it and keep it from coming back until [restore]. */
