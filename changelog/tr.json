@@ -1,4 +1,5 @@
 {
+	"devices-list": "Hesap sayfan ve uygulamanın ayarları artık bildirim alan cihazları ve tarayıcıları listeliyor, adları yalnızca senin cihazlarının okuyabileceği şekilde mühürlü ve hesabın dolduğunda en uzun süredir etkin olmayanı değiştirebilirsin.",
 	"web-muted-topics-readable": "Sessize alınan bir konu okunabilir kalır: iletilerini görmek için onu gelen kutusunun konu filtresinde seç, yine bildirim olmadan.",
 	"app-topics": "Konularını uygulamada ekle, yeniden adlandır, sessize al ve sil; gelen kutusundaki Konular’dan.",
 	"app-send-test": "Bir konunun ekranından test iletisi gönder; telefonundan çıkmadan önce orada mühürlenir.",

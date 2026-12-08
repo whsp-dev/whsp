@@ -1,4 +1,5 @@
 {
+	"devices-list": "La page de votre compte et les réglages de l’app listent désormais les appareils et navigateurs qui reçoivent des notifications, leurs noms scellés pour que seuls vos appareils puissent les lire, et quand votre compte est plein, vous pouvez remplacer celui qui est inactif depuis le plus longtemps.",
 	"web-muted-topics-readable": "Un sujet en sourdine reste lisible : choisissez-le dans le filtre par sujet de la boîte de réception pour voir ses messages, toujours sans notifications.",
 	"app-topics": "Ajoutez, renommez, mettez en sourdine et supprimez vos sujets dans l’application, depuis Sujets dans la boîte de réception.",
 	"app-send-test": "Envoyez un message de test depuis l’écran d’un sujet, scellé sur votre téléphone avant qu’il ne parte.",

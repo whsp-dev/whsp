@@ -99,31 +99,12 @@ The target, decided 2026-12-06:
 - [ ] **L4** The paid plan, Pro at €3 a month (a yearly price is open), billing through a payment
   provider that the server never hands card details to, and a plan per account the limits read. Its own design first: what
   happens to messages and topics over the free caps when a plan lapses, refunds, and what the privacy policy then adds.
-- [ ] **L5** A device list, in a later release (decided 2026-12-06: the caps went live without it). The web app's account page
-  and the app's settings list the account's devices and browsers getting notifications, and removing one frees its place. Design:
-  `design/devices.html` (mobile, tablet, web). Decided 2026-12-08:
-  - **Wire** (`docs/PROTOCOL.md`): a new `GET /v1/account/devices` gives each device's id, platform, `sealed_name`,
-    `created_at_ms` and `registered_at_ms` (no push token or keys), and the account's own `max_device_count`.
-  - **Sealed names:** a device's name is sealed with `vault_data_key` (AES-256-GCM, AAD bound to the device id, test vectors in
-    `protocol/test-vectors.json`) before it leaves the device; a plaintext name is never stored, and a migration erases the
-    stored ones. The server never reads a device's name. The web names a browser "Chrome on macOS", not "Chrome". The CLI's
-    pairing still sends its name in the clear (`device_pairing.device_name`, for the approval page): seal or drop it too.
-  - **The limit is the server's:** the clients show whatever `max_device_count` it gives and never put in their own; one it
-    leaves out, or `null`, shows as ∞ ("5 of ∞", never full; today's fallback to `20` in both clients goes, and both learn to
-    read `null`). `WHSP_MAX_DEVICES=none` gives `null`; unset stays `20`, a number stays `1` to `100` (`docs/PROTOCOL.md` §6,
-    `deploy/whsp.env.example`). Per account, so L4's plans need no client change. The copy names no server or plan.
-  - **Removing signs it out:** `DELETE` of another device of the account also ends the session it's tied to, so it can't
-    register itself back the next time it's unlocked.
-  - **No room:** `device_limit` in the app and the web opens the list instead of only refusing, the device inactive the longest
-    first with one tap to replace it. Never automatic: a device is signed out only when the person picks it.
-  - **The app's inbox:** while this device isn't registered it reads the list; when the account is full its notifications card
-    says so and opens Devices (this device left out, the suggestion first) before the system asks for permission, and it
-    replaces the amber warning a `device_limit` shows today.
-  - **Words:** device (any install of the app) versus browser, never phone; "active", not "opened", for `registered_at_ms`.
-
-  Until then a place frees itself on signing out there, an uninstall or cleared browser data (the push service says the address
-  is gone), and the `device_limit` error says to sign out there; a lost device that never signed out holds its place until the
-  recovery key ends every session.
+- [x] **L5** A device list (done 2026-12-08). The web app's account page and the app's Settings list the account's devices
+  and browsers getting notifications (`GET /v1/account/devices`), each name sealed with `vault_data_key` so only the account's
+  devices read it; removing another one signs it out, and when the account is full both offer to replace the device inactive
+  the longest. The cap is the server's (`WHSP_MAX_DEVICES`, `none` for no cap, shown as ∞). Design: `design/devices.html`.
+- [ ] **L6** The CLI's pairing still sends its name in the clear (`device_pairing.device_name`, for the approval page): seal it
+  to the browser that approves it, or drop it.
 
 ### Release readiness
 
@@ -156,8 +137,8 @@ The target, decided 2026-12-06:
   `notify-send`; the text goes in as arguments, never spliced into a script or a shell line. Stored messages it replays on start
   don't notify. Only while `sub` runs: a launchd or systemd user service example in the README keeps it running after login.
 - **N1** Web push: done for desktop browsers and Android (notifications while closed, content opt-in). Still to do: a web app
-  manifest so an iPhone or iPad can add whsp to its Home Screen and get them too, and a list of this account's phones and browsers
-  on the account page (L5); then key rotation for a topic and a `⌘K` command menu in the web app.
+  manifest so an iPhone or iPad can add whsp to its Home Screen and get them too; then key rotation for a topic and a `⌘K`
+  command menu in the web app.
 - **M3** QR codes for the phone: scan to sign it in (the `/app/pair` approval), or to take one topic's secret key, for someone
   else's phone that should get only that topic.
 - **M4** The mobile apps take any server, `whsp.dev` by default, as the CLI does. Only the published apps hold the APNs and FCM

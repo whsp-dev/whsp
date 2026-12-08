@@ -1,4 +1,5 @@
 {
+	"devices-list": "La pagina del tuo account e le impostazioni dell’app ora elencano i dispositivi e i browser che ricevono notifiche, con i nomi sigillati perché solo i tuoi dispositivi possano leggerli, e quando l’account è pieno puoi sostituire quello inattivo da più tempo.",
 	"web-muted-topics-readable": "Un topic silenziato resta leggibile: sceglilo nel filtro per topic della posta in arrivo per vederne i messaggi, sempre senza notifiche.",
 	"app-topics": "Aggiungi, rinomina, silenzia ed elimina i tuoi topic nell’app, da Topic nella posta in arrivo.",
 	"app-send-test": "Invia un messaggio di prova dalla schermata di un topic, sigillato sul tuo telefono prima che parta.",

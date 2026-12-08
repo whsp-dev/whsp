@@ -1,4 +1,5 @@
 {
+	"devices-list": "A página da sua conta e as configurações do app agora listam os dispositivos e navegadores que recebem notificações, com os nomes selados para que só os seus dispositivos possam lê-los, e quando a conta está cheia você pode substituir o que está inativo há mais tempo.",
 	"web-muted-topics-readable": "Um tópico silenciado continua legível: escolha-o no filtro de tópicos da caixa de entrada para ver as mensagens dele, ainda sem notificações.",
 	"app-topics": "Adicione, renomeie, silencie e exclua seus tópicos no aplicativo, em Tópicos na caixa de entrada.",
 	"app-send-test": "Envie uma mensagem de teste pela tela de um tópico, selada no seu celular antes de sair.",

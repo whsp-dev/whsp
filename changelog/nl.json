@@ -1,4 +1,5 @@
 {
+	"devices-list": "Je accountpagina en de instellingen van de app tonen nu de apparaten en browsers die meldingen krijgen, met hun namen verzegeld zodat alleen jouw apparaten ze kunnen lezen, en als je account vol is, kun je het apparaat vervangen dat het langst inactief is.",
 	"web-muted-topics-readable": "Een gedempt topic blijft leesbaar: kies het in het topicfilter van Postvak IN om de berichten te zien, nog steeds zonder meldingen.",
 	"app-topics": "Voeg je topics toe in de app, geef ze een andere naam, demp en verwijder ze, via Topics in Postvak IN.",
 	"app-send-test": "Verzend een testbericht vanaf het scherm van een topic, verzegeld op je telefoon voordat het vertrekt.",
