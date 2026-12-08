@@ -18,5 +18,5 @@
 	"form-errors-on-their-field": "Wenn etwas Eingegebenes nicht passt, etwa eine fehlende E-Mail-Adresse oder ein zu kurzes Passwort, steht die Meldung jetzt unter genau diesem Feld, und nur dieses Feld wird rot.",
 	"webhook-topics": "Beim Hinzufügen eines Topics kannst du jetzt Webhook wählen: Es bekommt eine private URL, an die Home Assistant, Uptime Kuma oder alles andere, das eine URL aufrufen kann, senden kann, und der Server versiegelt jede Nachricht beim Eintreffen, während versiegelte Topics Ende-zu-Ende-verschlüsselt bleiben.",
 	"app-notification-beside-inbox": "Auf einem Tablet öffnet ein Tippen auf eine Benachrichtigung die Nachricht neben dem Posteingang mit markierter Zeile, und eine allein angezeigte Nachricht oder ein Thema hat immer den Zurück-Pfeil.",
-	"web-reload-for-updates": "Ein offen gelassener Tab bietet jetzt an, neu zu laden, sobald whsp aktualisiert wurde, und whsp.dev/update zeigt, wie du die Apps und die CLI aktualisierst."
+	"update-when-too-old": "Ist eine App zu alt für den Server, zeigt sie jetzt einen Bildschirm „whsp aktualisieren“ mit dem Button des Stores, statt mal hier, mal da zu scheitern. Ein offen gelassener Tab bietet jetzt an, neu zu laden, sobald whsp aktualisiert wurde, und whsp.dev/update zeigt, wie du die Apps und die CLI aktualisierst."
 }

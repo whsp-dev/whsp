@@ -18,5 +18,5 @@
 	"form-errors-on-their-field": "Gdy coś, co wpisano, się nie nadaje, na przykład brakuje adresu e-mail albo hasło jest za krótkie, komunikat pojawia się teraz pod tym polem i tylko ono zmienia kolor na czerwony.",
 	"webhook-topics": "Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.",
 	"app-notification-beside-inbox": "Na tablecie stuknięcie powiadomienia otwiera wiadomość obok skrzynki odbiorczej z zaznaczonym wierszem, a wiadomość lub temat wyświetlany osobno zawsze ma strzałkę wstecz.",
-	"web-reload-for-updates": "Pozostawiona otwarta karta proponuje teraz odświeżenie, gdy whsp zostanie zaktualizowany, a whsp.dev/update pokazuje, jak zaktualizować aplikacje i CLI."
+	"update-when-too-old": "Gdy aplikacja jest za stara dla serwera, pokazuje teraz jeden ekran „Zaktualizuj whsp” z przyciskiem sklepu, zamiast zawodzić tu i ówdzie. Pozostawiona otwarta karta proponuje teraz odświeżenie, gdy whsp zostanie zaktualizowany, a whsp.dev/update pokazuje, jak zaktualizować aplikacje i CLI."
 }
