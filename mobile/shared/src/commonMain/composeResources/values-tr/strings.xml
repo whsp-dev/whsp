@@ -395,7 +395,7 @@
     <string name="topic_webhook_new_url">Yeni URL</string>
     <string name="topic_webhook_new_url_done">Yeni URL oluşturuldu. Eskisi artık çalışmıyor.</string>
     <string name="topic_webhook_new_url_title">“%1$s” için yeni URL oluşturulsun mu?</string>
-    <string name="topic_webhook_new_url_text">Eski URL hemen çalışmayı bırakır. Hâlâ ona gönderen her şeye yenisini vermeniz gerekir.</string>
+    <string name="topic_webhook_new_url_text">Eski URL hemen çalışmayı bırakır. Hâlâ ona gönderen her şeye yenisini vermen gerekir.</string>
     <string name="topic_webhook_new_url_confirm">Yeni URL oluştur</string>
     <string name="topic_webhook_new_url_keep">Bu URL kalsın</string>
     <string name="topic_webhook_url_missing">Bu cihazda bu konu için URL yok. Buraya göndermek için yeni bir tane oluştur.</string>
