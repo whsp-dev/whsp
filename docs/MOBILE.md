@@ -95,8 +95,8 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
 How `mobile/` is laid out and written, so each screen added in phase A looks like the last.
 
 - **Packages** under `dev.whsp.ui`: `theme` (`WhspTheme`, and `Tokens.kt` generated from `design/tokens.json`), `icons`
-  (`Lucide.kt`, generated), `components.<group>` for the design system (`brand`, `button`, `code`, `feedback`, `field`, `message`,
-  `navigation`, `overlay`, `selection`, `surface`, `text`, `topic`; `modifier` for the shared borders and the touch target,
+  (`Lucide.kt`, generated), `components.<group>` for the design system (`brand`, `button`, `code`, `device`, `feedback`, `field`,
+  `message`, `navigation`, `overlay`, `selection`, `surface`, `text`, `topic`; `modifier` for the shared borders and the touch target,
   `platform` for `expect`/`actual`), and one package per feature (`catalogue` now; `signin`, `inbox`, `topics` with phase A).
 - **One component per file**, named after it, with its private sizes and helpers; an enum or data class it takes (`ButtonVariant`,
   `MessageAction`) has its own file. A helper another file needs is `internal`, never public.
@@ -277,6 +277,13 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   `index.json` (Apache-2.0's text once, each MIT and BSD library's own LICENSE with its copyright, Kotlin's NOTICE, Google's SDK
   licence as a link), and the build fails when a library's licence has none (`mobile/licences.gradle.kts` says how to add one).
   The screen joins a paragraph's wrapped lines so it reads on a phone; only whitespace changes.
+- **Devices** (PLAN.md L5, `design/devices.html`): Settings' account card opens with the account's devices counted against the
+  server's `max_device_count` ("2 of 3" with pips; "5 of ∞" with no limit, never full: the app has no number of its own). The
+  screen (`ui/devices/`) lists them from `GET /v1/account/devices`, each name opened here with `vault_data_key`, this device
+  first; × asks, then removes one, which signs it out there. When the server refuses this device with `device_limit` the inbox's
+  notifications card says the account is full and opens Devices, where the device inactive the longest comes first with
+  **Replace**; Settings' Notifications row opens the same choice as a sheet. Replacing removes that device and registers this
+  one again at once (`WakeUps.retry`). Never automatic.
 - **A8** End to end on the emulator against a local `whsp-server`: sign in, see a message published with `whsp pub` arrive live,
   delete it on the web and see it vanish, filters, About. FCM itself can't run locally: S3 is tested with a fake sender, and one
   manual check with a development Firebase project proves the real path.

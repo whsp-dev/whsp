@@ -41,7 +41,8 @@ private val UnreadSquare = 6.dp
  * in muted type, and a chevron when it opens something ([onClick]; no [chevron] for a row that acts at once, such as Lock).
  * [trailing] puts a control there instead, such as the theme toggle; [danger] colours the label for what can't be undone. Rows
  * after the first in a card draw a hairline above them ([divider]); a pressed row takes the subtle background. [unread] puts the
- * message row's phosphor square before the value, and is what a screen reader says of it (What's new, until opened).
+ * message row's phosphor square before the value, and is what a screen reader says of it (What's new, until opened). [valueLead]
+ * draws something before the value, such as the pips of the device count.
  */
 @Composable
 fun SettingRow(
@@ -53,6 +54,7 @@ fun SettingRow(
     divider: Boolean = false,
     chevron: Boolean = true,
     unread: String? = null,
+    valueLead: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -88,6 +90,7 @@ fun SettingRow(
             if (detail != null) Text(detail, style = WhspTheme.type.caption, color = colors.fgMuted)
         }
         if (unread != null) Box(Modifier.size(UnreadSquare).background(colors.accent).semantics { stateDescription = unread })
+        valueLead?.invoke()
         if (value != null) {
             Text(
                 value,

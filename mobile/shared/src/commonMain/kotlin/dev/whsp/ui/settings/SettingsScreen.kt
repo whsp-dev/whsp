@@ -10,12 +10,15 @@ import com.composeunstyled.Text
 import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
+import dev.whsp.ui.components.device.DevicePips
 import dev.whsp.ui.components.navigation.BackBar
 import dev.whsp.ui.components.navigation.SettingRow
 import dev.whsp.ui.components.overlay.BottomSheet
 import dev.whsp.ui.components.selection.ThemeToggle
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.PageHeading
+import dev.whsp.ui.devices.NoRoomSheet
+import dev.whsp.ui.devices.placesTaken
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.changes_unseen
 import dev.whsp.ui.resources.close
@@ -25,6 +28,7 @@ import dev.whsp.ui.resources.settings_account_group
 import dev.whsp.ui.resources.settings_changes
 import dev.whsp.ui.resources.settings_delete_account
 import dev.whsp.ui.resources.settings_device_group
+import dev.whsp.ui.resources.settings_devices
 import dev.whsp.ui.resources.settings_lock
 import dev.whsp.ui.resources.settings_notifications
 import dev.whsp.ui.resources.settings_notifications_off
@@ -41,7 +45,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Settings (docs/MOBILE.md, A7) as ordinary rows: this phone's (the server, notifications, the theme), the account's (Lock, Sign
- * out, Delete account), What's new and About. The Server row looks like the rest; opening it says choosing a server is coming soon.
+ * out, Delete account), What's new and About. The account's card opens with its devices, counted against the server's limit.
+ * The Server row looks like the rest; opening it says choosing a server is coming soon.
  */
 @Composable
 fun SettingsScreen(
@@ -56,8 +61,11 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
+    onDevices: () -> Unit = {},
+    onReplace: (String) -> Unit = {},
 ) {
     var serverSheet by rememberSaveable { mutableStateOf(false) }
+    var noRoomSheet by rememberSaveable { mutableStateOf(false) }
     ScreenColumn(modifier) {
         BackBar(onBack)
         PageHeading(stringResource(Res.string.settings_title))
@@ -71,12 +79,20 @@ fun SettingsScreen(
                     null -> null
                 },
                 divider = true,
-                onClick = onNotifications,
+                // No room for this device: turning notifications on here means replacing one first (design/devices.html, P5).
+                onClick = { if (uiState.noRoom) noRoomSheet = true else onNotifications() },
             )
             SettingRow(stringResource(Res.string.theme), divider = true, trailing = { ThemeToggle(uiState.theme, onTheme) })
         }
         Card(label = stringResource(Res.string.settings_account_group), meta = uiState.email, padded = false) {
-            SettingRow(stringResource(Res.string.settings_lock), chevron = false, onClick = onLock.takeUnless { uiState.busy })
+            val list = uiState.devices
+            SettingRow(
+                stringResource(Res.string.settings_devices),
+                value = list?.let { placesTaken(it.devices.size, it.max) },
+                valueLead = list?.max?.let { max -> { DevicePips(list.devices.size, max) } },
+                onClick = onDevices,
+            )
+            SettingRow(stringResource(Res.string.settings_lock), divider = true, chevron = false, onClick = onLock.takeUnless { uiState.busy })
             SettingRow(stringResource(Res.string.settings_sign_out), divider = true, chevron = false, onClick = onSignOut.takeUnless { uiState.busy })
             SettingRow(stringResource(Res.string.settings_delete_account), danger = true, divider = true, onClick = onDeleteAccount)
         }
@@ -94,4 +110,13 @@ fun SettingsScreen(
         Text(stringResource(Res.string.settings_server_soon), style = WhspTheme.type.prose, color = WhspTheme.colors.fgMuted)
         Button(stringResource(Res.string.close), onClick = { serverSheet = false }, variant = ButtonVariant.Secondary)
     }
+    NoRoomSheet(
+        visible = noRoomSheet && uiState.noRoom,
+        list = uiState.devices,
+        nowMs = uiState.nowMs,
+        onReplace = onReplace,
+        onDismiss = { noRoomSheet = false },
+        replacing = uiState.replacing,
+        error = uiState.replaceError,
+    )
 }

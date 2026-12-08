@@ -37,6 +37,7 @@ import dev.whsp.ui.changes.ChangesRoute
 import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberVerticalFold
 import dev.whsp.ui.components.platform.rememberWebUriHandler
+import dev.whsp.ui.devices.DevicesRoute
 import dev.whsp.ui.inbox.InboxRoute
 import dev.whsp.ui.licence.LicenceRoute
 import dev.whsp.ui.message.MessageRoute
@@ -125,6 +126,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                             onTopics = { add -> backStack.add(AppKey.Topics(add)) },
                             onOpen = { backStack.openMessage(it, besideList) },
                             onChanges = { backStack.add(AppKey.Changes) },
+                            onDevices = { backStack.add(AppKey.Devices) },
                             selected = if (besideList) (backStack.lastOrNull() as? AppKey.Message)?.id else null,
                         )
                     }
@@ -139,7 +141,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
     }
 }
 
-/** Settings and what opens from it: What's new, About and its licences, and deleting the account. */
+/** Settings and what opens from it: the account's devices, What's new, About and its licences, and deleting the account. */
 private fun EntryProviderScope<NavKey>.settingsEntries(backStack: NavBackStack<NavKey>) {
     entry<AppKey.Settings> {
         Opaque {
@@ -148,9 +150,11 @@ private fun EntryProviderScope<NavKey>.settingsEntries(backStack: NavBackStack<N
                 onAbout = { backStack.add(AppKey.About) },
                 onChanges = { backStack.add(AppKey.Changes) },
                 onDeleteAccount = { backStack.add(AppKey.DeleteAccount) },
+                onDevices = { backStack.add(AppKey.Devices) },
             )
         }
     }
+    entry<AppKey.Devices> { Opaque { DevicesRoute(onBack = { backStack.pop() }) } }
     entry<AppKey.Changes> { Opaque { ChangesRoute(onBack = { backStack.pop() }) } }
     entry<AppKey.About> { Opaque { AboutRoute(onBack = { backStack.pop() }, onLibrary = { backStack.add(AppKey.Licence(it)) }) } }
     entry<AppKey.Licence> { key -> Opaque { LicenceRoute(key.id, onBack = { backStack.pop() }) } }

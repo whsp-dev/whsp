@@ -12,10 +12,7 @@ import dev.whsp.data.InboxEvent
 import dev.whsp.data.LiveStatus
 import dev.whsp.data.WakeUps
 import dev.whsp.ui.MainDispatcherRule
-import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.components.feedback.LiveState
-import dev.whsp.ui.resources.Res
-import dev.whsp.ui.resources.error_device_limit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -408,17 +405,32 @@ class InboxViewModelTest {
     }
 
     @Test
-    fun `the inbox says why the server won't wake this phone only when it's the device cap`() = test {
+    fun `the inbox says every place is taken only when it's the device cap`() = test {
         val wakeUps = WakeUps()
         val session = FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups")))
         val model = InboxViewModel(inbox, session, topics, UnconfinedTestDispatcher(testScheduler), wakeUps).also { runCurrent() }
-        assertNull(model.uiState.value.notificationsRefused)
+        assertNull(model.uiState.value.devicesFull)
         wakeUps.refused(ServerRefusal(403, ErrorCode.DEVICE_LIMIT, "too many devices", limit = 3))
-        assertEquals(UiMessage(Res.string.error_device_limit, listOf("3")), model.uiState.value.notificationsRefused)
+        assertEquals(DevicesFull(3), model.uiState.value.devicesFull)
         wakeUps.refused(ServerRefusal(400, ErrorCode.BAD_DEVICE, "bad device"))
-        assertNull(model.uiState.value.notificationsRefused)
-        wakeUps.refused(ServerRefusal(403, ErrorCode.DEVICE_LIMIT, "too many devices", limit = 3))
+        assertNull(model.uiState.value.devicesFull)
+        wakeUps.refused(ServerRefusal(403, ErrorCode.DEVICE_LIMIT, "too many devices"))
+        assertEquals(DevicesFull(null), model.uiState.value.devicesFull)
         wakeUps.clear()
-        assertNull(model.uiState.value.notificationsRefused)
+        assertNull(model.uiState.value.devicesFull)
+    }
+
+    @Test
+    fun `not now hides the full card until the server refuses this device again`() = test {
+        val wakeUps = WakeUps()
+        val session = FakeSession(FakeInbox.unlocked(listOf(backups), listOf("backups")))
+        val model = InboxViewModel(inbox, session, topics, UnconfinedTestDispatcher(testScheduler), wakeUps).also { runCurrent() }
+        val full = ServerRefusal(403, ErrorCode.DEVICE_LIMIT, "too many devices", limit = 3)
+        wakeUps.refused(full)
+        model.onHideDevicesFull()
+        assertNull(model.uiState.value.devicesFull)
+        wakeUps.clear()
+        wakeUps.refused(full)
+        assertEquals(DevicesFull(3), model.uiState.value.devicesFull)
     }
 }

@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">Je topics zijn tegelijkertijd op een ander apparaat gewijzigd. Probeer het opnieuw.</string>
     <string name="error_topic_limit">Dit account heeft %1$s topics, het maximum dat deze server toestaat. Verwijder er een om een ander toe te voegen.</string>
     <string name="error_device_limit">Dit apparaat ontvangt geen meldingen: je account heeft al %1$s apparaten en browsers die meldingen ontvangen, het maximum dat deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en open whsp hier daarna opnieuw.</string>
+    <string name="error_device_limit_any">Dit apparaat ontvangt geen meldingen: je account heeft al zoveel apparaten en browsers die meldingen ontvangen als deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en open whsp hier daarna opnieuw.</string>
     <string name="error_daily_limit">Je topics hebben vandaag hun %1$s berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_daily_limit_any">Je topics hebben alle berichten verstuurd die deze server op één dag accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">Postvak IN: live-stip, filters, zoeken, rijen</string>
     <string name="catalogue_topic_row">Topicrij</string>
     <string name="catalogue_settings">Instellingenrijen en terug</string>
+    <string name="catalogue_devices">Apparaten</string>
     <string name="catalogue_alerts_and_busy">Meldingen en bezigheid</string>
     <string name="catalogue_empty_state">Lege status</string>
     <string name="catalogue_tabs">Tabbladen</string>
@@ -169,6 +171,12 @@
     <string name="notifications_turn_on">Meldingen inschakelen</string>
     <string name="notifications_open_settings">Instellingen openen</string>
     <string name="notifications_not_now">Niet nu</string>
+    <plurals name="notifications_card_full">
+        <item quantity="one">Dit apparaat ontvangt nog geen meldingen: je account stuurt ze al naar %1$d apparaat, het maximum dat deze server toestaat. Vervang het om ze hier in te schakelen.</item>
+        <item quantity="other">Dit apparaat ontvangt nog geen meldingen: je account stuurt ze al naar %1$d apparaten, het maximum dat deze server toestaat. Vervang er een om ze hier in te schakelen.</item>
+    </plurals>
+    <string name="notifications_card_full_any">Dit apparaat ontvangt nog geen meldingen: je account stuurt ze al naar zoveel apparaten als deze server toestaat. Vervang er een om ze hier in te schakelen.</string>
+    <string name="notifications_open_devices">Apparaten openen</string>
     <string name="inbox_title">Postvak IN</string>
     <string name="inbox_search_label">Berichten doorzoeken</string>
     <string name="inbox_search_hint">Woorden, of %1$s. Hier op je apparaat gezocht: de server kan ze niet lezen.</string>
@@ -225,10 +233,65 @@
     <string name="settings_account_group">account</string>
     <string name="settings_lock">Vergrendelen</string>
     <string name="settings_sign_out">Uitloggen</string>
+    <string name="settings_devices">Apparaten</string>
     <string name="settings_delete_account">Account verwijderen</string>
     <string name="settings_about_group">over</string>
     <string name="settings_about">Over</string>
     <string name="settings_changes">Wat is er nieuw</string>
+
+    <string name="devices_count">%1$s van %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Apparaten</string>
+    <string name="devices_sentence">De apparaten en browsers die een melding krijgen als er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt om ruimte te maken.</string>
+    <string name="devices_sentence_no_limit">De apparaten en browsers die een melding krijgen als er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt.</string>
+    <string name="devices_full">Alle plaatsen zijn bezet. Verwijder een apparaat om meldingen op een nieuw apparaat te krijgen.</string>
+    <string name="devices_waiting">Dit apparaat ontvangt geen meldingen: alle plaatsen zijn bezet. Vervang er een en ze gaan hier aan.</string>
+    <string name="devices_label">apparaten</string>
+    <string name="devices_names_sealed">namen verzegeld</string>
+    <string name="devices_meter">%1$s van %2$s apparaten</string>
+    <string name="devices_meter_free">%1$s vrij</string>
+    <string name="devices_meter_full">vol</string>
+    <string name="devices_meter_no_limit">geen limiet</string>
+    <string name="devices_reading">Je apparaten lezen…</string>
+    <string name="devices_unnamed">Naamloos apparaat</string>
+    <string name="devices_this_device">dit apparaat</string>
+    <string name="devices_device_added">apparaat · toegevoegd op %1$s</string>
+    <string name="devices_browser_added">browser · toegevoegd op %1$s</string>
+    <string name="devices_active_today">vandaag actief</string>
+    <string name="devices_active_yesterday">gisteren actief</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">%1$d dag geleden actief</item>
+        <item quantity="other">%1$d dagen geleden actief</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="one">%1$d dag inactief · verdwijnt op %2$s</item>
+        <item quantity="other">%1$d dagen inactief · verdwijnt op %2$s</item>
+    </plurals>
+    <string name="devices_remove">%1$s verwijderen</string>
+    <string name="devices_free_place">Vrij: log in en zet meldingen aan op een ander apparaat of in een andere browser.</string>
+    <string name="devices_sealed_title">Verzegeld:</string>
+    <string name="devices_sealed_text">de naam van elk apparaat. Die wordt op het apparaat verzegeld voordat hij wordt opgeslagen, en alleen je eigen apparaten kunnen hem lezen.</string>
+    <string name="devices_server_sees_title">De server ziet:</string>
+    <string name="devices_server_sees_text">of het een apparaat of een browser is, en wanneer het is toegevoegd en voor het laatst actief was. Dat heeft hij nodig om meldingen te bezorgen en apparaten op te ruimen die niemand gebruikt.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">Deze server stuurt meldingen naar maximaal %1$d apparaat per account. Terminals die met whsp login zijn ingelogd tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</item>
+        <item quantity="other">Deze server stuurt meldingen naar maximaal %1$d apparaten per account. Terminals die met whsp login zijn ingelogd tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</item>
+    </plurals>
+    <string name="devices_limit_note_none">Deze server stuurt meldingen naar elk aantal apparaten. Terminals die met whsp login zijn ingelogd tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</string>
+    <string name="devices_remove_title">“%1$s” verwijderen?</string>
+    <string name="devices_remove_text">Het wordt uitgelogd bij whsp en krijgt geen meldingen meer. Je topics en berichten blijven. Log daar in om het weer te gebruiken.</string>
+    <string name="devices_remove_confirm">Apparaat verwijderen</string>
+    <string name="devices_keep">Behouden</string>
+    <string name="devices_suggestion">het langst inactief</string>
+    <string name="devices_replace">%1$s vervangen</string>
+    <string name="devices_no_room_label">geen plaats</string>
+    <string name="devices_no_room_title">Geen plaats voor dit apparaat</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Je account stuurt meldingen naar %1$d apparaat en dat is bezet. Vervang het om ze hier in te schakelen: daar word je uitgelogd.</item>
+        <item quantity="other">Je account stuurt meldingen naar %1$d apparaten en alle %1$d zijn bezet. Vervang er een om ze hier in te schakelen: daar word je uitgelogd.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Je account stuurt meldingen naar zoveel apparaten als deze server toestaat. Vervang er een om ze hier in te schakelen: daar word je uitgelogd.</string>
+    <string name="devices_or_replace_another">of vervang een ander</string>
 
     <string name="changes_title">Wat is er nieuw</string>
     <string name="changes_intro">Wat er in de app is veranderd, het nieuwste eerst.</string>

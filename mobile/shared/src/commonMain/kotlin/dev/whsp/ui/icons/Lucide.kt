@@ -129,6 +129,15 @@ object Lucide {
         )
     }
 
+    val Globe: ImageVector by lazy {
+        icon(
+            "globe",
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0",
+            "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",
+            "M2 12h20",
+        )
+    }
+
     val History: ImageVector by lazy {
         icon(
             "history",
@@ -179,6 +188,16 @@ object Lucide {
         )
     }
 
+    val MonitorSmartphone: ImageVector by lazy {
+        icon(
+            "monitor-smartphone",
+            "M10 14v4",
+            "M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7",
+            "M7 18h4",
+            "M17 9h3a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-3a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2Z",
+        )
+    }
+
     val Moon: ImageVector by lazy {
         icon(
             "moon",
@@ -199,6 +218,16 @@ object Lucide {
             "plus",
             "M5 12h14",
             "M12 5v14",
+        )
+    }
+
+    val Repeat: ImageVector by lazy {
+        icon(
+            "repeat",
+            "m17 2 4 4-4 4",
+            "M3 11v-1a4 4 0 0 1 4-4h14",
+            "m7 22-4-4 4-4",
+            "M21 13v1a4 4 0 0 1-4 4H3",
         )
     }
 

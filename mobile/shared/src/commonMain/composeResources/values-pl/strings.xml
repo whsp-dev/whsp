@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">Twoje tematy zmieniły się w międzyczasie na innym urządzeniu. Spróbuj ponownie.</string>
     <string name="error_topic_limit">To konto osiągnęło limit tematów tego serwera (%1$s). Usuń jeden, aby dodać kolejny.</string>
     <string name="error_device_limit">To urządzenie nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę urządzeń i przeglądarek z powiadomieniami na tym serwerze (%1$s). Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
+    <string name="error_device_limit_any">To urządzenie nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę urządzeń i przeglądarek z powiadomieniami na tym serwerze. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
     <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">Odebrane: kropka na żywo, filtry, szukanie, wiersze</string>
     <string name="catalogue_topic_row">Wiersz tematu</string>
     <string name="catalogue_settings">Wiersze ustawień i powrót</string>
+    <string name="catalogue_devices">Urządzenia</string>
     <string name="catalogue_alerts_and_busy">Alerty i stan zajętości</string>
     <string name="catalogue_empty_state">Pusty stan</string>
     <string name="catalogue_tabs">Zakładki</string>
@@ -169,6 +171,14 @@
     <string name="notifications_turn_on">Włącz powiadomienia</string>
     <string name="notifications_open_settings">Otwórz ustawienia</string>
     <string name="notifications_not_now">Nie teraz</string>
+    <plurals name="notifications_card_full">
+        <item quantity="one">To urządzenie nie dostaje jeszcze powiadomień: twoje konto wysyła je już na %1$d urządzenie, maksimum na tym serwerze. Zastąp je, aby włączyć je tutaj.</item>
+        <item quantity="few">To urządzenie nie dostaje jeszcze powiadomień: twoje konto wysyła je już na %1$d urządzenia, maksimum na tym serwerze. Zastąp jedno, aby włączyć je tutaj.</item>
+        <item quantity="many">To urządzenie nie dostaje jeszcze powiadomień: twoje konto wysyła je już na %1$d urządzeń, maksimum na tym serwerze. Zastąp jedno, aby włączyć je tutaj.</item>
+        <item quantity="other">To urządzenie nie dostaje jeszcze powiadomień: twoje konto wysyła je już na %1$d urządzenia, maksimum na tym serwerze. Zastąp jedno, aby włączyć je tutaj.</item>
+    </plurals>
+    <string name="notifications_card_full_any">To urządzenie nie dostaje jeszcze powiadomień: twoje konto wysyła je już na maksymalną liczbę urządzeń na tym serwerze. Zastąp jedno, aby włączyć je tutaj.</string>
+    <string name="notifications_open_devices">Otwórz urządzenia</string>
     <string name="inbox_title">Odebrane</string>
     <string name="inbox_search_label">Szukaj wiadomości</string>
     <string name="inbox_search_hint">Słowa lub %1$s. Wyszukiwanie działa tu, na twoim urządzeniu: serwer nie może ich przeczytać.</string>
@@ -229,10 +239,73 @@
     <string name="settings_account_group">konto</string>
     <string name="settings_lock">Zablokuj</string>
     <string name="settings_sign_out">Wyloguj się</string>
+    <string name="settings_devices">Urządzenia</string>
     <string name="settings_delete_account">Usuń konto</string>
     <string name="settings_about_group">o aplikacji</string>
     <string name="settings_about">O aplikacji</string>
     <string name="settings_changes">Co nowego</string>
+
+    <string name="devices_count">%1$s z %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Urządzenia</string>
+    <string name="devices_sentence">Urządzenia i przeglądarki, które dostają powiadomienie, gdy przychodzi wiadomość. Usuń to, którego już nie używasz, aby zrobić miejsce.</string>
+    <string name="devices_sentence_no_limit">Urządzenia i przeglądarki, które dostają powiadomienie, gdy przychodzi wiadomość. Usuń to, którego już nie używasz.</string>
+    <string name="devices_full">Wszystkie miejsca są zajęte. Usuń urządzenie, aby dostawać powiadomienia na nowym.</string>
+    <string name="devices_waiting">To urządzenie nie dostaje powiadomień: wszystkie miejsca są zajęte. Zastąp jedno, a włączą się tutaj.</string>
+    <string name="devices_label">urządzenia</string>
+    <string name="devices_names_sealed">nazwy zapieczętowane</string>
+    <string name="devices_meter">%1$s z %2$s urządzeń</string>
+    <string name="devices_meter_free">wolne: %1$s</string>
+    <string name="devices_meter_full">pełne</string>
+    <string name="devices_meter_no_limit">bez limitu</string>
+    <string name="devices_reading">Odczytywanie urządzeń…</string>
+    <string name="devices_unnamed">Urządzenie bez nazwy</string>
+    <string name="devices_this_device">to urządzenie</string>
+    <string name="devices_device_added">urządzenie · dodane %1$s</string>
+    <string name="devices_browser_added">przeglądarka · dodana %1$s</string>
+    <string name="devices_active_today">aktywne dziś</string>
+    <string name="devices_active_yesterday">aktywne wczoraj</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">aktywne %1$d dzień temu</item>
+        <item quantity="few">aktywne %1$d dni temu</item>
+        <item quantity="many">aktywne %1$d dni temu</item>
+        <item quantity="other">aktywne %1$d dnia temu</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="one">nieaktywne od %1$d dnia · zniknie %2$s</item>
+        <item quantity="few">nieaktywne od %1$d dni · zniknie %2$s</item>
+        <item quantity="many">nieaktywne od %1$d dni · zniknie %2$s</item>
+        <item quantity="other">nieaktywne od %1$d dnia · zniknie %2$s</item>
+    </plurals>
+    <string name="devices_remove">Usuń %1$s</string>
+    <string name="devices_free_place">Wolne: zaloguj się i włącz powiadomienia na innym urządzeniu lub w innej przeglądarce.</string>
+    <string name="devices_sealed_title">Zapieczętowane:</string>
+    <string name="devices_sealed_text">nazwa każdego urządzenia. Jest pieczętowana na urządzeniu przed zapisaniem i tylko twoje urządzenia mogą ją odczytać.</string>
+    <string name="devices_server_sees_title">Serwer widzi:</string>
+    <string name="devices_server_sees_text">czy to urządzenie, czy przeglądarka, oraz kiedy zostało dodane i ostatnio aktywne. Potrzebuje tego, aby dostarczać powiadomienia i usuwać urządzenia, których nikt nie używa.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">Ten serwer wysyła powiadomienia na maksymalnie %1$d urządzenie na konto. Terminale zalogowane przez whsp login się nie liczą. Urządzenie nieaktywne przez 60 dni znika samo.</item>
+        <item quantity="few">Ten serwer wysyła powiadomienia na maksymalnie %1$d urządzenia na konto. Terminale zalogowane przez whsp login się nie liczą. Urządzenie nieaktywne przez 60 dni znika samo.</item>
+        <item quantity="many">Ten serwer wysyła powiadomienia na maksymalnie %1$d urządzeń na konto. Terminale zalogowane przez whsp login się nie liczą. Urządzenie nieaktywne przez 60 dni znika samo.</item>
+        <item quantity="other">Ten serwer wysyła powiadomienia na maksymalnie %1$d urządzenia na konto. Terminale zalogowane przez whsp login się nie liczą. Urządzenie nieaktywne przez 60 dni znika samo.</item>
+    </plurals>
+    <string name="devices_limit_note_none">Ten serwer wysyła powiadomienia na dowolną liczbę urządzeń. Terminale zalogowane przez whsp login się nie liczą. Urządzenie nieaktywne przez 60 dni znika samo.</string>
+    <string name="devices_remove_title">Usunąć „%1$s”?</string>
+    <string name="devices_remove_text">Zostanie wylogowane z whsp i nie dostanie więcej powiadomień. Twoje tematy i wiadomości zostają. Aby znów go używać, zaloguj się na nim.</string>
+    <string name="devices_remove_confirm">Usuń urządzenie</string>
+    <string name="devices_keep">Zachowaj</string>
+    <string name="devices_suggestion">najdłużej nieaktywne</string>
+    <string name="devices_replace">Zastąp %1$s</string>
+    <string name="devices_no_room_label">brak miejsca</string>
+    <string name="devices_no_room_title">Brak miejsca dla tego urządzenia</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Twoje konto wysyła powiadomienia na %1$d urządzenie i jest ono zajęte. Zastąp je, aby włączyć je tutaj: tam zostanie wylogowane.</item>
+        <item quantity="few">Twoje konto wysyła powiadomienia na %1$d urządzenia i wszystkie %1$d są zajęte. Zastąp jedno, aby włączyć je tutaj: tam zostanie wylogowane.</item>
+        <item quantity="many">Twoje konto wysyła powiadomienia na %1$d urządzeń i wszystkie %1$d są zajęte. Zastąp jedno, aby włączyć je tutaj: tam zostanie wylogowane.</item>
+        <item quantity="other">Twoje konto wysyła powiadomienia na %1$d urządzenia i wszystkie %1$d są zajęte. Zastąp jedno, aby włączyć je tutaj: tam zostanie wylogowane.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Twoje konto wysyła powiadomienia na maksymalną liczbę urządzeń na tym serwerze. Zastąp jedno, aby włączyć je tutaj: tam zostanie wylogowane.</string>
+    <string name="devices_or_replace_another">lub zastąp inne</string>
 
     <string name="changes_title">Co nowego</string>
     <string name="changes_intro">Co zmieniło się w aplikacji, od najnowszych.</string>

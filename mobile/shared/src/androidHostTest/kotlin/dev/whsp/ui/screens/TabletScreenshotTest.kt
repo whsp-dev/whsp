@@ -54,6 +54,8 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "sign-in" to {
         SignInScreen(SignInUiState(), onSubmit = { _, _ -> }, onCreateAccount = {}, onSwitchAccount = {}, onForgotPassword = {})
     },
+    "devices" to { Devices(devicesTablet) },
+    "devices-no-room-sheet" to { NoRoomOverSettings() },
     "settings" to {
         SettingsScreen(
             SettingsUiState("alice@example.com", "whsp.dev", ThemeChoice.System, "0.1.0"),

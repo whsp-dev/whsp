@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">你的主题在另一台设备上持续发生变化。请重试。</string>
     <string name="error_topic_limit">此账户已有 %1$s 个主题，已达到此服务器的上限。删除一个后再添加新主题。</string>
     <string name="error_device_limit">此设备无法接收通知：你的账户已有 %1$s 个设备或浏览器正在接收通知，已达到此服务器的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后在此处重新打开 whsp。</string>
+    <string name="error_device_limit_any">此设备无法接收通知：你的账户中接收通知的设备和浏览器已达到此服务器的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后在此处重新打开 whsp。</string>
     <string name="error_daily_limit">你的主题今日已发送 %1$s 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_daily_limit_any">你的主题今日已发送此服务器每日允许的全部消息。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">收件箱：实时圆点、筛选、搜索、列表行</string>
     <string name="catalogue_topic_row">主题行</string>
     <string name="catalogue_settings">设置行与返回栏</string>
+    <string name="catalogue_devices">设备</string>
     <string name="catalogue_alerts_and_busy">提示与忙碌状态</string>
     <string name="catalogue_empty_state">空状态</string>
     <string name="catalogue_tabs">标签页</string>
@@ -169,6 +171,11 @@
     <string name="notifications_turn_on">开启通知</string>
     <string name="notifications_open_settings">打开设置</string>
     <string name="notifications_not_now">暂不</string>
+    <plurals name="notifications_card_full">
+        <item quantity="other">此设备暂时收不到通知：你的账户已向 %1$d 个设备发送通知，已达到此服务器的上限。替换其中一个即可在此处开启通知。</item>
+    </plurals>
+    <string name="notifications_card_full_any">此设备暂时收不到通知：你的账户发送通知的设备数已达到此服务器的上限。替换其中一个即可在此处开启通知。</string>
+    <string name="notifications_open_devices">打开设备</string>
     <string name="inbox_title">收件箱</string>
     <string name="inbox_search_label">搜索消息</string>
     <string name="inbox_search_hint">输入关键词，或 %1$s。在你的设备本地搜索：服务器无法读取这些消息。</string>
@@ -223,10 +230,61 @@
     <string name="settings_account_group">账户</string>
     <string name="settings_lock">锁定</string>
     <string name="settings_sign_out">退出登录</string>
+    <string name="settings_devices">设备</string>
     <string name="settings_delete_account">删除账户</string>
     <string name="settings_about_group">关于</string>
     <string name="settings_about">关于</string>
     <string name="settings_changes">新功能</string>
+
+    <string name="devices_count">%1$s / %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">设备</string>
+    <string name="devices_sentence">消息到达时会收到通知的设备和浏览器。移除不再使用的设备即可腾出位置。</string>
+    <string name="devices_sentence_no_limit">消息到达时会收到通知的设备和浏览器。可移除不再使用的设备。</string>
+    <string name="devices_full">位置已满。移除一个设备，才能在新设备上接收通知。</string>
+    <string name="devices_waiting">此设备收不到通知：位置已满。替换其中一个，此处的通知就会开启。</string>
+    <string name="devices_label">设备</string>
+    <string name="devices_names_sealed">名称已封装</string>
+    <string name="devices_meter">%1$s / %2$s 个设备</string>
+    <string name="devices_meter_free">空余 %1$s</string>
+    <string name="devices_meter_full">已满</string>
+    <string name="devices_meter_no_limit">无上限</string>
+    <string name="devices_reading">正在读取你的设备…</string>
+    <string name="devices_unnamed">未命名设备</string>
+    <string name="devices_this_device">此设备</string>
+    <string name="devices_device_added">设备 · 添加于 %1$s</string>
+    <string name="devices_browser_added">浏览器 · 添加于 %1$s</string>
+    <string name="devices_active_today">今天活跃</string>
+    <string name="devices_active_yesterday">昨天活跃</string>
+    <plurals name="devices_active_days">
+        <item quantity="other">%1$d 天前活跃</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="other">已 %1$d 天未活跃 · 将于 %2$s 移除</item>
+    </plurals>
+    <string name="devices_remove">移除 %1$s</string>
+    <string name="devices_free_place">空位：在另一台设备或浏览器上登录并开启通知。</string>
+    <string name="devices_sealed_title">已封装：</string>
+    <string name="devices_sealed_text">每个设备的名称。名称在保存前先在设备上封装，只有你的设备能读取。</string>
+    <string name="devices_server_sees_title">服务器可见：</string>
+    <string name="devices_server_sees_text">它是设备还是浏览器，以及添加时间和最后活跃时间。服务器需要这些信息来送达通知，并清理无人使用的设备。</string>
+    <plurals name="devices_limit_note">
+        <item quantity="other">此服务器每个账户最多向 %1$d 个设备发送通知。通过 whsp login 登录的终端不计入。60 天未活跃的设备会自动移除。</item>
+    </plurals>
+    <string name="devices_limit_note_none">此服务器可向任意数量的设备发送通知。通过 whsp login 登录的终端不计入。60 天未活跃的设备会自动移除。</string>
+    <string name="devices_remove_title">移除“%1$s”？</string>
+    <string name="devices_remove_text">它会退出 whsp，不再收到通知。你的主题和消息都会保留。如需再次使用，请在该设备上登录。</string>
+    <string name="devices_remove_confirm">移除设备</string>
+    <string name="devices_keep">保留</string>
+    <string name="devices_suggestion">最久未活跃</string>
+    <string name="devices_replace">替换 %1$s</string>
+    <string name="devices_no_room_label">无空位</string>
+    <string name="devices_no_room_title">没有空位给此设备</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="other">你的账户向 %1$d 个设备发送通知，%1$d 个位置均已占用。替换其中一个即可在此处开启通知：被替换的设备会退出登录。</item>
+    </plurals>
+    <string name="devices_no_room_text_any">你的账户发送通知的设备数已达到此服务器的上限。替换其中一个即可在此处开启通知：被替换的设备会退出登录。</string>
+    <string name="devices_or_replace_another">或替换其他设备</string>
 
     <string name="changes_title">新功能</string>
     <string name="changes_intro">应用的更新内容，最新的在前。</string>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
@@ -21,7 +22,11 @@ private val Glyph = 14.dp
  * one, over a dashed rule. What stays sealed (a lock: a message's page, the topics list), the end of the inbox's history.
  */
 @Composable
-fun Footnote(text: String, icon: ImageVector, modifier: Modifier = Modifier) {
+fun Footnote(text: String, icon: ImageVector, modifier: Modifier = Modifier) = Footnote(AnnotatedString(text), icon, modifier)
+
+/** The same, with [text] styled in parts: a bold lead-in in the muted ink, as the devices' "Sealed:" and "The server sees:". */
+@Composable
+fun Footnote(text: AnnotatedString, icon: ImageVector, modifier: Modifier = Modifier) {
     val colors = WhspTheme.colors
     Row(
         modifier.fillMaxWidth().dashedTop(colors.border).padding(top = WhspTheme.spacing.four),

@@ -31,6 +31,7 @@ fun InboxRoute(
     onTopics: (add: Boolean) -> Unit,
     onOpen: (String) -> Unit,
     onChanges: () -> Unit,
+    onDevices: () -> Unit,
     modifier: Modifier = Modifier,
     selected: String? = null,
     viewModel: InboxViewModel = koinViewModel(),
@@ -69,6 +70,8 @@ fun InboxRoute(
         notificationAsk = notifications.ask,
         onTurnOnNotifications = notifications::turnOn,
         onNotNow = settings::hideNotificationsCard,
+        onOpenDevices = onDevices,
+        onHideDevicesFull = viewModel::onHideDevicesFull,
     )
     val seen by whatsNew.seen.collectAsStateWithLifecycle()
     WhatsNewSheet(

@@ -1,17 +1,29 @@
 package dev.whsp.ui.settings
 
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import dev.whsp.client.ServerUrl
+import dev.whsp.client.Unreachable
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
+import dev.whsp.data.Device
+import dev.whsp.data.DeviceList
+import dev.whsp.data.FakeDevices
 import dev.whsp.data.FakeSession
 import dev.whsp.data.MemoryPreferences
 import dev.whsp.data.SessionState
+import dev.whsp.data.WakeUps
 import dev.whsp.ui.MainDispatcherRule
 import dev.whsp.ui.changes.WhatsNew
+import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.theme.ThemeChoice
 import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SettingsViewModelTest {
     @get:Rule
@@ -21,7 +33,10 @@ class SettingsViewModelTest {
     private val preferences = MemoryPreferences()
     private val config = AppConfig(ServerUrl.parse("https://whsp.example.com"), "0.1.0", "abc123")
 
-    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()))
+    private val devices = FakeDevices(DeviceList(listOf(phone("me", mine = true), phone("old")), max = 2))
+    private val wakeUps = WakeUps()
+
+    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()), devices, wakeUps)
 
     @Test
     fun `settings show the account the server and the version`() {
@@ -53,4 +68,35 @@ class SettingsViewModelTest {
         viewModel().onSignOut()
         assertEquals(1, session.signOuts)
     }
+
+    @Test
+    fun `the devices row counts the account's devices against the server's limit`() {
+        val state = viewModel().uiState.value
+        assertEquals(2, state.devices?.devices?.size)
+        assertEquals(2, state.devices?.max)
+        assertFalse(state.noRoom)
+    }
+
+    @Test
+    fun `with no room replacing a device frees its place and registers this one again`() {
+        val model = viewModel()
+        wakeUps.refused(ServerRefusal(403, ErrorCode.DEVICE_LIMIT, "too many devices", limit = 2))
+        assertTrue(model.uiState.value.noRoom)
+        model.onReplace("old")
+        assertEquals(listOf("old"), devices.replaced)
+        assertEquals(null, model.uiState.value.replacing)
+        assertEquals(listOf("me"), model.uiState.value.devices?.devices?.map { it.id })
+    }
+
+    @Test
+    fun `a replace that fails says why and frees nothing`() {
+        val model = viewModel()
+        devices.fails = Unreachable("whsp.example.com", "offline")
+        model.onReplace("old")
+        assertEquals(UiMessage(Res.string.error_unreachable), model.uiState.value.replaceError)
+        assertEquals(emptyList(), devices.replaced)
+    }
 }
+
+private fun phone(id: String, mine: Boolean = false) =
+    Device(id, browser = false, name = id, createdAtMs = 0, registeredAtMs = 0, expiresAtMs = 0, thisDevice = mine)

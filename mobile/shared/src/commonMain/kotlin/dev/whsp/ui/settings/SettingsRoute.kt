@@ -14,6 +14,7 @@ fun SettingsRoute(
     onAbout: () -> Unit,
     onChanges: () -> Unit,
     onDeleteAccount: () -> Unit,
+    onDevices: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -31,5 +32,7 @@ fun SettingsRoute(
         onSignOut = viewModel::onSignOut,
         onDeleteAccount = onDeleteAccount,
         modifier = modifier,
+        onDevices = onDevices,
+        onReplace = viewModel::onReplace,
     )
 }

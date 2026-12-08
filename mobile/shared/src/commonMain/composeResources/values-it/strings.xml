@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">I tuoi topic stavano cambiando su un altro dispositivo. Riprova.</string>
     <string name="error_topic_limit">Questo account ha %1$s topic, il massimo consentito da questo server. Eliminane uno per aggiungerne un altro.</string>
     <string name="error_device_limit">Questo dispositivo non riceve notifiche: il tuo account ha già %1$s tra dispositivi e browser che le ricevono, il massimo consentito da questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
+    <string name="error_device_limit_any">Questo dispositivo non riceve notifiche: il tuo account ha già tanti dispositivi e browser che le ricevono quanti ne consente questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
     <string name="error_daily_limit">I tuoi topic hanno raggiunto il limite di %1$s messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_daily_limit_any">I tuoi topic hanno inviato tutti i messaggi accettati da questo server in un giorno. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_topic_taken">Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">Posta in arrivo: indicatore live, filtri, ricerca, righe</string>
     <string name="catalogue_topic_row">Riga topic</string>
     <string name="catalogue_settings">Righe impostazioni e indietro</string>
+    <string name="catalogue_devices">Dispositivi</string>
     <string name="catalogue_alerts_and_busy">Avvisi e caricamento</string>
     <string name="catalogue_empty_state">Stato vuoto</string>
     <string name="catalogue_tabs">Schede</string>
@@ -169,6 +171,13 @@
     <string name="notifications_turn_on">Attiva notifiche</string>
     <string name="notifications_open_settings">Apri impostazioni</string>
     <string name="notifications_not_now">Non ora</string>
+    <plurals name="notifications_card_full">
+        <item quantity="one">Questo dispositivo non riceve ancora notifiche: il tuo account le invia già a %1$d dispositivo, il massimo consentito da questo server. Sostituiscilo per attivarle qui.</item>
+        <item quantity="many">Questo dispositivo non riceve ancora notifiche: il tuo account le invia già a %1$d di dispositivi, il massimo consentito da questo server. Sostituiscine uno per attivarle qui.</item>
+        <item quantity="other">Questo dispositivo non riceve ancora notifiche: il tuo account le invia già a %1$d dispositivi, il massimo consentito da questo server. Sostituiscine uno per attivarle qui.</item>
+    </plurals>
+    <string name="notifications_card_full_any">Questo dispositivo non riceve ancora notifiche: il tuo account le invia già a tanti dispositivi quanti ne consente questo server. Sostituiscine uno per attivarle qui.</string>
+    <string name="notifications_open_devices">Apri dispositivi</string>
     <string name="inbox_title">Posta in arrivo</string>
     <string name="inbox_search_label">Cerca messaggi</string>
     <string name="inbox_search_hint">Parole, oppure %1$s. La ricerca avviene qui sul tuo dispositivo: il server non può leggerli.</string>
@@ -227,10 +236,69 @@
     <string name="settings_account_group">account</string>
     <string name="settings_lock">Blocca</string>
     <string name="settings_sign_out">Esci</string>
+    <string name="settings_devices">Dispositivi</string>
     <string name="settings_delete_account">Elimina account</string>
     <string name="settings_about_group">informazioni</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_changes">Novità</string>
+
+    <string name="devices_count">%1$s di %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Dispositivi</string>
+    <string name="devices_sentence">I dispositivi e i browser che ricevono una notifica quando arriva un messaggio. Rimuovine uno che non usi più per fare spazio.</string>
+    <string name="devices_sentence_no_limit">I dispositivi e i browser che ricevono una notifica quando arriva un messaggio. Rimuovine uno che non usi più.</string>
+    <string name="devices_full">Tutti i posti sono occupati. Rimuovi un dispositivo per ricevere notifiche su uno nuovo.</string>
+    <string name="devices_waiting">Questo dispositivo non riceve notifiche: tutti i posti sono occupati. Sostituiscine uno e si attiveranno qui.</string>
+    <string name="devices_label">dispositivi</string>
+    <string name="devices_names_sealed">nomi sigillati</string>
+    <string name="devices_meter">%1$s di %2$s dispositivi</string>
+    <string name="devices_meter_free">%1$s liberi</string>
+    <string name="devices_meter_full">pieno</string>
+    <string name="devices_meter_no_limit">nessun limite</string>
+    <string name="devices_reading">Lettura dei tuoi dispositivi…</string>
+    <string name="devices_unnamed">Dispositivo senza nome</string>
+    <string name="devices_this_device">questo dispositivo</string>
+    <string name="devices_device_added">dispositivo · aggiunto il %1$s</string>
+    <string name="devices_browser_added">browser · aggiunto il %1$s</string>
+    <string name="devices_active_today">attivo oggi</string>
+    <string name="devices_active_yesterday">attivo ieri</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">attivo %1$d giorno fa</item>
+        <item quantity="many">attivo %1$d di giorni fa</item>
+        <item quantity="other">attivo %1$d giorni fa</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="one">inattivo da %1$d giorno · esce il %2$s</item>
+        <item quantity="many">inattivo da %1$d di giorni · esce il %2$s</item>
+        <item quantity="other">inattivo da %1$d giorni · esce il %2$s</item>
+    </plurals>
+    <string name="devices_remove">Rimuovi %1$s</string>
+    <string name="devices_free_place">Libero: accedi e attiva le notifiche su un altro dispositivo o browser.</string>
+    <string name="devices_sealed_title">Sigillato:</string>
+    <string name="devices_sealed_text">il nome di ogni dispositivo. Viene sigillato sul dispositivo prima di essere salvato, e solo i tuoi dispositivi possono leggerlo.</string>
+    <string name="devices_server_sees_title">Il server vede:</string>
+    <string name="devices_server_sees_text">se è un dispositivo o un browser, e quando è stato aggiunto ed è stato attivo l’ultima volta. Gli serve per consegnare le notifiche e togliere i dispositivi che nessuno usa.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">Questo server invia notifiche a non più di %1$d dispositivo per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</item>
+        <item quantity="many">Questo server invia notifiche a non più di %1$d di dispositivi per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</item>
+        <item quantity="other">Questo server invia notifiche a non più di %1$d dispositivi per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</item>
+    </plurals>
+    <string name="devices_limit_note_none">Questo server invia notifiche a qualsiasi numero di dispositivi. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</string>
+    <string name="devices_remove_title">Rimuovere “%1$s”?</string>
+    <string name="devices_remove_text">Esce da whsp e non riceve più notifiche. I tuoi topic e messaggi restano. Per usarlo di nuovo, accedi lì.</string>
+    <string name="devices_remove_confirm">Rimuovi dispositivo</string>
+    <string name="devices_keep">Conservalo</string>
+    <string name="devices_suggestion">inattivo da più tempo</string>
+    <string name="devices_replace">Sostituisci %1$s</string>
+    <string name="devices_no_room_label">nessun posto</string>
+    <string name="devices_no_room_title">Nessun posto per questo dispositivo</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Il tuo account invia notifiche a %1$d dispositivo ed è occupato. Sostituiscilo per attivarle qui: lì verrà disconnesso.</item>
+        <item quantity="many">Il tuo account invia notifiche a %1$d di dispositivi e tutti i %1$d sono occupati. Sostituiscine uno per attivarle qui: lì verrà disconnesso.</item>
+        <item quantity="other">Il tuo account invia notifiche a %1$d dispositivi e tutti i %1$d sono occupati. Sostituiscine uno per attivarle qui: lì verrà disconnesso.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Il tuo account invia notifiche a tanti dispositivi quanti ne consente questo server. Sostituiscine uno per attivarle qui: lì verrà disconnesso.</string>
+    <string name="devices_or_replace_another">o sostituiscine un altro</string>
 
     <string name="changes_title">Novità</string>
     <string name="changes_intro">Cosa è cambiato nell’app, dal più recente.</string>

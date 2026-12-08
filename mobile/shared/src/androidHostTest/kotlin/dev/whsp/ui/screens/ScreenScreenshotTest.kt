@@ -18,6 +18,8 @@ import dev.whsp.ui.account.DeleteAccountUiState
 import dev.whsp.ui.changes.ChangesScreen
 import dev.whsp.ui.changes.ChangesUiState
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.devices.DevicesUiState
+import dev.whsp.ui.inbox.DevicesFull
 import dev.whsp.ui.inbox.NotificationAsk
 import dev.whsp.ui.licence.LicenceScreen
 import dev.whsp.ui.licence.LicenceText
@@ -80,6 +82,18 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "message-deleting" to { Message(messageDeleting) },
     "message-refused" to { Message(messageRefused) },
     "settings" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0")) },
+    "settings-devices" to { SettingsWithDevices(devicesRoom) },
+    "settings-devices-no-limit" to { SettingsWithDevices(devicesNoLimit) },
+    "settings-no-room-sheet" to { NoRoomOverSettings() },
+    "devices" to { Devices(devicesRoom) },
+    "devices-full" to { Devices(devicesFull) },
+    "devices-remove-confirm" to { RemoveConfirm() },
+    "devices-waiting" to { Devices(devicesWaiting) },
+    "devices-no-limit" to { Devices(devicesNoLimit) },
+    "devices-large-limit" to { Devices(devicesLarge) },
+    "devices-loading" to { Devices(DevicesUiState.Loading) },
+    "devices-unreachable" to { Devices(DevicesUiState.Error(UiMessage(Res.string.error_unreachable))) },
+    "inbox-devices-full" to { Inbox(inboxList.copy(devicesFull = DevicesFull(3))) },
     "settings-changes-unseen" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0", changesUnseen = true)) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
     "changes-empty" to { ChangesScreen(ChangesUiState(emptyList(), emptySet()), onBack = {}) },

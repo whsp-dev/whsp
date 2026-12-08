@@ -4,6 +4,8 @@ import dev.whsp.client.AccountClient
 import dev.whsp.client.ErrorCode
 import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
+import dev.whsp.core.AccountDevice
+import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceRegistration
@@ -58,6 +60,31 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     /** The most devices an account may register, when set: one more is refused with `device_limit`, as the server does. */
     var deviceCap: Int? = null
 
+    /** When each device was first registered and last registered again, by id: [nowMs] as each registration arrives. */
+    private val deviceTimes = mutableMapOf<String, Pair<Long, Long>>()
+
+    /** The server's clock for what it stamps on devices. */
+    var nowMs: Long = UPDATED_AT_MS
+
+    /**
+     * Another device of [email]'s account, registered on a session of its own at [registeredAtMs] (first at [createdAtMs]) with
+     * [sealedName]: a phone or browser signed in elsewhere. Its session's token, which removing it revokes.
+     */
+    fun addDevice(
+        email: String,
+        id: String,
+        platform: String = DeviceRegistration.PLATFORM_ANDROID,
+        sealedName: String? = null,
+        createdAtMs: Long = nowMs,
+        registeredAtMs: Long = createdAtMs,
+    ): String {
+        val token = "whsp_tok_${++minted}"
+        tokens[token] = email
+        devices.update { it + (id to (token to DeviceRegistration(platform, "push-$id", sealedName))) }
+        deviceTimes[id] = createdAtMs to registeredAtMs
+        return token
+    }
+
     /** Every registration sent, in order. */
     val registrations = mutableListOf<DeviceRegistration>()
 
@@ -110,7 +137,9 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
                 devices.update { held -> held.filterValues { it.first != token } }
                 respond("", HttpStatusCode.NoContent)
             }
+            path == DEVICES.removeSuffix("/") && request.method == HttpMethod.Get -> withToken(request) { token -> listDevices(tokens.getValue(token)) }
             path.startsWith(DEVICES) && request.method == HttpMethod.Put -> register(request, path.removePrefix(DEVICES))
+            path.startsWith(DEVICES) && request.method == HttpMethod.Delete -> withToken(request) { token -> removeDevice(token, path.removePrefix(DEVICES)) }
             path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
                 val vault = vaults.getValue(tokens.getValue(token))
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultGiven?.let { vault.copy(encryptedVault = it) } ?: vault))
@@ -191,8 +220,32 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
             if (!known && cap != null && devices.value.size >= cap) return@withToken refuse(HttpStatusCode.Forbidden, ErrorCode.DEVICE_LIMIT, cap)
             registrations += body
             devices.update { it + (id to (token to body)) }
+            deviceTimes[id] = (deviceTimes[id]?.first ?: nowMs) to nowMs
             respond("", if (known) HttpStatusCode.NoContent else HttpStatusCode.Created)
         }
+    }
+
+    /** The account's devices, most recently active first, and its cap, as `GET /v1/account/devices` gives them. */
+    private fun MockRequestHandleScope.listDevices(email: String): HttpResponseData {
+        val listed = devices.value.filterValues { tokens[it.first] == email }.map { (id, held) ->
+            val (created, registered) = deviceTimes[id] ?: (nowMs to nowMs)
+            AccountDevice(id, held.second.platform, held.second.sealedName, created, registered, registered + DEVICE_LIFETIME_MS)
+        }.sortedWith(compareByDescending<AccountDevice> { it.registeredAtMs }.thenBy { it.id })
+        return ok(json.encodeToString(AccountDeviceList.serializer(), AccountDeviceList(listed, deviceCap)))
+    }
+
+    /** Removes a device of the caller's account; another device's session ends with it, as the server signs it out. */
+    private fun MockRequestHandleScope.removeDevice(token: String, id: String): HttpResponseData {
+        val held = devices.value[id]
+        if (held == null || tokens[held.first] != tokens[token]) return refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)
+        devices.update { it - id }
+        deviceTimes -= id
+        if (held.first != token) {
+            tokens.remove(held.first)
+            revoked += held.first
+            devices.update { all -> all.filterValues { it.first != held.first } }
+        }
+        return respond("", HttpStatusCode.NoContent)
     }
 
     /** Whether an account with [email] is on the server. */
@@ -223,6 +276,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         const val TOPICS = "/v1/account/topics/"
         const val RELAY = "/v1/topics/"
         const val UPDATED_AT_MS = 1_796_472_000_000L
+        const val DEVICE_LIFETIME_MS = 60 * 86_400_000L
     }
 }
 

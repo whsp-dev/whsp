@@ -100,6 +100,7 @@
     <string name="error_vault_conflict">Ваши темы одновременно изменились на другом устройстве. Попробуйте снова.</string>
     <string name="error_topic_limit">В этом аккаунте достигнут максимум тем (%1$s), который разрешает сервер. Удалите одну, чтобы добавить другую.</string>
     <string name="error_device_limit">Это устройство не получает уведомления: к вашему аккаунту уже подключено максимум устройств и браузеров (%1$s), который разрешает сервер. Выйдите из whsp на одном из них или отключите там уведомления, затем снова откройте whsp здесь.</string>
+    <string name="error_device_limit_any">Это устройство не получает уведомления: к вашему аккаунту уже подключено максимум устройств и браузеров, который разрешает сервер. Выйдите из whsp на одном из них или отключите там уведомления, затем снова откройте whsp здесь.</string>
     <string name="error_daily_limit">Ваши темы уже отправили все сообщения за сегодня (лимит сервера: %1$s). Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_daily_limit_any">Ваши темы уже отправили все сообщения, которые сервер принимает за день. Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_topic_taken">Эта тема принадлежит другому аккаунту. Попробуйте добавить её снова.</string>
@@ -133,6 +134,7 @@
     <string name="catalogue_inbox">Входящие: индикатор, фильтры, поиск, строки</string>
     <string name="catalogue_topic_row">Строка темы</string>
     <string name="catalogue_settings">Строки настроек и «Назад»</string>
+    <string name="catalogue_devices">Устройства</string>
     <string name="catalogue_alerts_and_busy">Предупреждения и статус загрузки</string>
     <string name="catalogue_empty_state">Пустое состояние</string>
     <string name="catalogue_tabs">Вкладки</string>
@@ -169,6 +171,14 @@
     <string name="notifications_turn_on">Включить уведомления</string>
     <string name="notifications_open_settings">Открыть настройки</string>
     <string name="notifications_not_now">Не сейчас</string>
+    <plurals name="notifications_card_full">
+        <item quantity="one">Это устройство пока не получает уведомления: ваш аккаунт уже отправляет их на %1$d устройство — это максимум для сервера. Замените его, чтобы включить их здесь.</item>
+        <item quantity="few">Это устройство пока не получает уведомления: ваш аккаунт уже отправляет их на %1$d устройства — это максимум для сервера. Замените одно, чтобы включить их здесь.</item>
+        <item quantity="many">Это устройство пока не получает уведомления: ваш аккаунт уже отправляет их на %1$d устройств — это максимум для сервера. Замените одно, чтобы включить их здесь.</item>
+        <item quantity="other">Это устройство пока не получает уведомления: ваш аккаунт уже отправляет их на %1$d устройства — это максимум для сервера. Замените одно, чтобы включить их здесь.</item>
+    </plurals>
+    <string name="notifications_card_full_any">Это устройство пока не получает уведомления: ваш аккаунт уже отправляет их на максимум устройств, который разрешает сервер. Замените одно, чтобы включить их здесь.</string>
+    <string name="notifications_open_devices">Открыть устройства</string>
     <string name="inbox_title">Входящие</string>
     <string name="inbox_search_label">Поиск сообщений</string>
     <string name="inbox_search_hint">Слова или %1$s. Поиск идёт здесь, на вашем устройстве: сервер не может их прочитать.</string>
@@ -229,10 +239,73 @@
     <string name="settings_account_group">аккаунт</string>
     <string name="settings_lock">Заблокировать</string>
     <string name="settings_sign_out">Выйти</string>
+    <string name="settings_devices">Устройства</string>
     <string name="settings_delete_account">Удалить аккаунт</string>
     <string name="settings_about_group">о приложении</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_changes">Что нового</string>
+
+    <string name="devices_count">%1$s из %2$s</string>
+    <string name="devices_unlimited">∞</string>
+    <string name="devices_title">Устройства</string>
+    <string name="devices_sentence">Устройства и браузеры, которые получают уведомление, когда приходит сообщение. Удалите то, которым больше не пользуетесь, чтобы освободить место.</string>
+    <string name="devices_sentence_no_limit">Устройства и браузеры, которые получают уведомление, когда приходит сообщение. Удалите то, которым больше не пользуетесь.</string>
+    <string name="devices_full">Все места заняты. Удалите устройство, чтобы получать уведомления на новом.</string>
+    <string name="devices_waiting">Это устройство не получает уведомления: все места заняты. Замените одно, и они включатся здесь.</string>
+    <string name="devices_label">устройства</string>
+    <string name="devices_names_sealed">названия запечатаны</string>
+    <string name="devices_meter">%1$s из %2$s устройств</string>
+    <string name="devices_meter_free">свободно: %1$s</string>
+    <string name="devices_meter_full">заполнено</string>
+    <string name="devices_meter_no_limit">без ограничений</string>
+    <string name="devices_reading">Читаем ваши устройства…</string>
+    <string name="devices_unnamed">Устройство без названия</string>
+    <string name="devices_this_device">это устройство</string>
+    <string name="devices_device_added">устройство · добавлено %1$s</string>
+    <string name="devices_browser_added">браузер · добавлен %1$s</string>
+    <string name="devices_active_today">активно сегодня</string>
+    <string name="devices_active_yesterday">активно вчера</string>
+    <plurals name="devices_active_days">
+        <item quantity="one">активно %1$d день назад</item>
+        <item quantity="few">активно %1$d дня назад</item>
+        <item quantity="many">активно %1$d дней назад</item>
+        <item quantity="other">активно %1$d дня назад</item>
+    </plurals>
+    <plurals name="devices_inactive">
+        <item quantity="one">неактивно %1$d день · уйдёт %2$s</item>
+        <item quantity="few">неактивно %1$d дня · уйдёт %2$s</item>
+        <item quantity="many">неактивно %1$d дней · уйдёт %2$s</item>
+        <item quantity="other">неактивно %1$d дня · уйдёт %2$s</item>
+    </plurals>
+    <string name="devices_remove">Удалить %1$s</string>
+    <string name="devices_free_place">Свободно: войдите и включите уведомления на другом устройстве или в другом браузере.</string>
+    <string name="devices_sealed_title">Запечатано:</string>
+    <string name="devices_sealed_text">название каждого устройства. Оно запечатывается на устройстве перед сохранением, и прочитать его могут только ваши устройства.</string>
+    <string name="devices_server_sees_title">Сервер видит:</string>
+    <string name="devices_server_sees_text">устройство это или браузер, когда его добавили и когда оно было активно в последний раз. Это нужно, чтобы доставлять уведомления и убирать устройства, которыми никто не пользуется.</string>
+    <plurals name="devices_limit_note">
+        <item quantity="one">Этот сервер отправляет уведомления не более чем на %1$d устройство на аккаунт. Терминалы, вошедшие через whsp login, не считаются. Устройство, неактивное 60 дней, уходит само.</item>
+        <item quantity="few">Этот сервер отправляет уведомления не более чем на %1$d устройства на аккаунт. Терминалы, вошедшие через whsp login, не считаются. Устройство, неактивное 60 дней, уходит само.</item>
+        <item quantity="many">Этот сервер отправляет уведомления не более чем на %1$d устройств на аккаунт. Терминалы, вошедшие через whsp login, не считаются. Устройство, неактивное 60 дней, уходит само.</item>
+        <item quantity="other">Этот сервер отправляет уведомления не более чем на %1$d устройства на аккаунт. Терминалы, вошедшие через whsp login, не считаются. Устройство, неактивное 60 дней, уходит само.</item>
+    </plurals>
+    <string name="devices_limit_note_none">Этот сервер отправляет уведомления на любое число устройств. Терминалы, вошедшие через whsp login, не считаются. Устройство, неактивное 60 дней, уходит само.</string>
+    <string name="devices_remove_title">Удалить «%1$s»?</string>
+    <string name="devices_remove_text">На нём выполнится выход из whsp, и уведомления больше не придут. Ваши темы и сообщения останутся. Чтобы снова им пользоваться, войдите на нём.</string>
+    <string name="devices_remove_confirm">Удалить устройство</string>
+    <string name="devices_keep">Оставить</string>
+    <string name="devices_suggestion">дольше всех неактивно</string>
+    <string name="devices_replace">Заменить %1$s</string>
+    <string name="devices_no_room_label">нет места</string>
+    <string name="devices_no_room_title">Нет места для этого устройства</string>
+    <plurals name="devices_no_room_text">
+        <item quantity="one">Ваш аккаунт отправляет уведомления на %1$d устройство, и оно занято. Замените его, чтобы включить их здесь: на нём выполнится выход.</item>
+        <item quantity="few">Ваш аккаунт отправляет уведомления на %1$d устройства, и все %1$d заняты. Замените одно, чтобы включить их здесь: на нём выполнится выход.</item>
+        <item quantity="many">Ваш аккаунт отправляет уведомления на %1$d устройств, и все %1$d заняты. Замените одно, чтобы включить их здесь: на нём выполнится выход.</item>
+        <item quantity="other">Ваш аккаунт отправляет уведомления на %1$d устройства, и все %1$d заняты. Замените одно, чтобы включить их здесь: на нём выполнится выход.</item>
+    </plurals>
+    <string name="devices_no_room_text_any">Ваш аккаунт отправляет уведомления на максимум устройств, который разрешает сервер. Замените одно, чтобы включить их здесь: на нём выполнится выход.</string>
+    <string name="devices_or_replace_another">или заменить другое</string>
 
     <string name="changes_title">Что нового</string>
     <string name="changes_intro">Что изменилось в приложении, сначала самое новое.</string>

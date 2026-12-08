@@ -3,12 +3,14 @@ package dev.whsp.di
 import dev.whsp.client.AccountClient
 import dev.whsp.client.RelayClient
 import dev.whsp.client.whspHttpClient
+import dev.whsp.data.AccountDevices
 import dev.whsp.data.AccountFeed
 import dev.whsp.data.AccountSession
 import dev.whsp.data.AccountTopics
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.ClientFeed
+import dev.whsp.data.Devices
 import dev.whsp.data.InboxSource
 import dev.whsp.data.InboxSync
 import dev.whsp.data.InboxVisibility
@@ -26,6 +28,7 @@ import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.app.OpenRequests
 import dev.whsp.ui.changes.ChangesViewModel
 import dev.whsp.ui.changes.WhatsNew
+import dev.whsp.ui.devices.DevicesViewModel
 import dev.whsp.ui.inbox.InboxViewModel
 import dev.whsp.ui.licence.LicenceViewModel
 import dev.whsp.ui.message.MessageViewModel
@@ -71,6 +74,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
     single { WakeUps() }
+    single<Devices> { AccountDevices(get(), get(), get(), get()) }
     single { InboxVisibility() }
     // viewModelOf asks the graph for every constructor parameter, defaults too: a ViewModel that has one is built by hand.
     viewModel { SignInViewModel(get()) }
@@ -78,7 +82,8 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModelOf(::RecoveryKeyViewModel)
     viewModel { InboxViewModel(get(), get(), get(), wakeUps = get()) }
     viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
-    viewModelOf(::SettingsViewModel)
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { DevicesViewModel(get(), get()) }
     viewModel { AboutViewModel(get(), get()) }
     viewModel { ChangesViewModel(get()) }
     viewModel { (id: String) -> LicenceViewModel(id, get()) }
