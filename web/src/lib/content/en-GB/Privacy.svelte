@@ -69,6 +69,7 @@
 	</li>
 </ul>
 <p>Sealed topics stay end-to-end encrypted (What we can’t see, above).</p>
+<!-- A table wider than a phone scrolls sideways, so the keyboard has to reach it. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="table-scroll" role="region" aria-label="Sealed and webhook topics compared" tabindex="0">
 	<table>
