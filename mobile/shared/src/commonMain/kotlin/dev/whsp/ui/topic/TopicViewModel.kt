@@ -48,7 +48,7 @@ class TopicViewModel(
         val newUrl: Boolean = false,
     )
 
-    private data class Sheets(val renaming: Boolean, val confirming: Boolean, val sending: Boolean, val priority: Int)
+    private data class Sheets(val renaming: Boolean, val confirming: Boolean, val sending: Boolean, val priority: Int, val confirmingNewUrl: Boolean)
 
     private val local = MutableStateFlow(Local())
     private val sheets = MutableStateFlow(
@@ -57,6 +57,7 @@ class TopicViewModel(
             confirming = savedState.get<Boolean>(CONFIRMING) ?: false,
             sending = savedState.get<Boolean>(SENDING) ?: false,
             priority = savedState.get<Int>(PRIORITY) ?: DEFAULT_PRIORITY,
+            confirmingNewUrl = savedState.get<Boolean>(CONFIRMING_NEW_URL) ?: false,
         ),
     )
     private var settle: Job? = null
@@ -90,6 +91,7 @@ class TopicViewModel(
                 webhookUrl = topic?.webhookToken?.let(topics::webhookUrl),
                 webhookUrlShown = webhookUrlShown,
                 newUrl = local.newUrl,
+                confirmingNewUrl = sheets.confirmingNewUrl && topic?.webhookToken != null,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicUiState())
 
@@ -158,12 +160,29 @@ class TopicViewModel(
         }
     }
 
-    /** Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said under the heading. */
+    /**
+     * New URL: asks first when the topic has a URL, which stops working at once (design/webhooks.md); with none in this vault
+     * there's nothing to lose, so it makes one straight away.
+     */
     fun onNewUrl() {
+        if (local.value.working != null) return
+        local.update { it.copy(error = null, newUrl = false) }
+        if (uiState.value.webhookUrl != null) setConfirmingNewUrl(true) else onConfirmNewUrl()
+    }
+
+    /** Keep this URL, or the confirm dismissed: not while the new one is being made. */
+    fun onKeepUrl() {
+        if (local.value.working == TopicWork.NewUrl) return
+        setConfirmingNewUrl(false)
+    }
+
+    /** Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said under the heading. */
+    fun onConfirmNewUrl() {
         if (local.value.working != null) return
         local.update { it.copy(working = TopicWork.NewUrl, error = null, newUrl = false) }
         viewModelScope.launch {
             val error = attempt { atLeast(minBusyMs) { topics.newWebhookUrl(topicId) } }
+            setConfirmingNewUrl(false)
             local.update { it.copy(working = null, error = error, newUrl = error == null) }
         }
     }
@@ -224,6 +243,8 @@ class TopicViewModel(
 
     private fun setConfirming(open: Boolean) = save { it.copy(confirming = open) }
 
+    private fun setConfirmingNewUrl(open: Boolean) = save { it.copy(confirmingNewUrl = open) }
+
     /** Changes which sheet is up, or the priority picked, and keeps it in the saved state. */
     private fun save(change: (Sheets) -> Sheets) {
         val next = sheets.updateAndGet(change)
@@ -231,6 +252,7 @@ class TopicViewModel(
         savedState[CONFIRMING] = next.confirming
         savedState[SENDING] = next.sending
         savedState[PRIORITY] = next.priority
+        savedState[CONFIRMING_NEW_URL] = next.confirmingNewUrl
     }
 
     private companion object {
@@ -238,6 +260,7 @@ class TopicViewModel(
         const val RENAMING = "renaming"
         const val CONFIRMING = "confirming"
         const val SENDING = "sending"
+        const val CONFIRMING_NEW_URL = "confirmingNewUrl"
         const val PRIORITY = "priority"
 
         // How long Send reads Sent after a test went, as on the web.

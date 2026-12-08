@@ -68,6 +68,6 @@ fun TopicRoute(
         ),
         modifier = modifier,
         besideList = besideList,
-        onNewUrl = viewModel::onNewUrl,
+        newUrl = NewUrlActions(viewModel::onNewUrl, viewModel::onConfirmNewUrl, viewModel::onKeepUrl),
     )
 }

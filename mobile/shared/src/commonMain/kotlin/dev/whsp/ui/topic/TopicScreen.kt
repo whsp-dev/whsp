@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -22,6 +26,7 @@ import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.EmptyState
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.field.FieldHint
+import dev.whsp.ui.components.layout.ButtonPair
 import dev.whsp.ui.components.layout.ColumnMax
 import dev.whsp.ui.components.navigation.BackBar
 import dev.whsp.ui.components.navigation.SettingRow
@@ -60,11 +65,17 @@ import dev.whsp.ui.resources.topic_send_note
 import dev.whsp.ui.resources.topic_send_share
 import dev.whsp.ui.resources.topic_send_test
 import dev.whsp.ui.resources.topic_webhook_new_url
+import dev.whsp.ui.resources.topic_webhook_new_url_confirm
 import dev.whsp.ui.resources.topic_webhook_new_url_done
+import dev.whsp.ui.resources.topic_webhook_new_url_keep
+import dev.whsp.ui.resources.topic_webhook_new_url_text
+import dev.whsp.ui.resources.topic_webhook_new_url_title
 import dev.whsp.ui.resources.topic_webhook_url_copy
 import dev.whsp.ui.resources.topic_webhook_url_help
+import dev.whsp.ui.resources.topic_webhook_url_hide
 import dev.whsp.ui.resources.topic_webhook_url_label
 import dev.whsp.ui.resources.topic_webhook_url_missing
+import dev.whsp.ui.resources.topic_webhook_url_reveal
 import dev.whsp.ui.resources.topics_read_only
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.topics.TopicNameSheet
@@ -73,7 +84,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * One topic (docs/MOBILE.md, A5): its publish key and the ready `whsp pub` line, each to copy or share (they work offline), or for a
- * webhook topic its URL, concealed, to copy, with Send a test and New URL ([WebhookCard]); then
+ * webhook topic its URL, concealed until revealed, to copy, with Send a test and New URL, which asks first ([WebhookCard]); then
  * Mute as a switch with its result, Rename and Delete as rows, which a vault a newer whsp saved leaves out. Delete asks first.
  * A topic deleted on another device says so. [besideList], it fills its pane beside Topics, with no back arrow.
  */
@@ -92,7 +103,7 @@ fun TopicScreen(
     send: SendActions,
     modifier: Modifier = Modifier,
     besideList: Boolean = false,
-    onNewUrl: () -> Unit = {},
+    newUrl: NewUrlActions = NewUrlActions(),
 ) {
     ScreenColumn(modifier, maxWidth = if (besideList) Dp.Unspecified else ColumnMax) {
         BackBar(onBack = onBack.takeUnless { besideList })
@@ -107,7 +118,7 @@ fun TopicScreen(
         FormAlert(uiState.error?.text())
         if (!uiState.editable) FormAlert(stringResource(Res.string.topics_read_only), tone = AlertTone.Warning, icon = Lucide.Info)
         if (uiState.webhook) {
-            WebhookCard(uiState, onSend = send.onOpen, onNewUrl = onNewUrl)
+            WebhookCard(uiState, onSend = send.onOpen, onNewUrl = newUrl.onOpen)
         } else {
             SealedCards(uiState, onSend = send.onOpen)
         }
@@ -117,6 +128,7 @@ fun TopicScreen(
     }
     RenameSheet(uiState, name, onSubmitRename, onDismissRename)
     DeleteConfirm(uiState, onConfirmDelete, onKeep)
+    NewUrlConfirm(uiState, newUrl)
     SendSheet(uiState, send)
 }
 
@@ -144,13 +156,15 @@ private fun SealedCards(uiState: TopicUiState, onSend: () -> Unit) {
 }
 
 /**
- * A webhook topic's URL (design/webhooks.md), concealed after the token's start, to copy, and where it goes; then Send a test,
- * which posts to it as any app would, and New URL, which makes another (the old one stops at once). A vault with no token for
- * it says so, and New URL makes one.
+ * A webhook topic's URL (design/webhooks.md), concealed after the token's start until the eye shows it, to copy, and where it
+ * goes; then Send a test, which posts to it as any app would, and New URL, which makes another (the old one stops at once). A
+ * vault with no token for it says so, and New URL makes one.
  */
 @Composable
 private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () -> Unit) {
     val url = uiState.webhookUrl
+    // Shown whole only while asked, and hidden again when the URL is replaced; on this screen alone, as a password field's eye.
+    var revealed by rememberSaveable(url) { mutableStateOf(false) }
     Card(stringResource(Res.string.topic_webhook_url_label)) {
         Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
             if (url != null) {
@@ -159,19 +173,24 @@ private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () 
                         url,
                         label = stringResource(Res.string.topic_webhook_url_copy, uiState.name),
                         concealFrom = uiState.webhookUrlShown,
+                        revealed = revealed,
+                        revealLabel = stringResource(
+                            if (revealed) Res.string.topic_webhook_url_hide else Res.string.topic_webhook_url_reveal,
+                            uiState.name,
+                        ),
+                        onReveal = { revealed = !revealed },
                     )
                     FieldHint(stringResource(Res.string.topic_webhook_url_help))
                 }
             } else {
                 FieldHint(stringResource(Res.string.topic_webhook_url_missing))
             }
-            // Stacked and as wide as the card, as the sealed topic's Send a test: the longer languages never wrap them unevenly.
-            Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+            // Side by side, each half the card, as the mock has them, unless a language's words don't fit.
+            ButtonPair {
                 if (url != null) {
                     Button(
                         stringResource(Res.string.topic_send_test),
                         onClick = onSend,
-                        modifier = Modifier.fillMaxWidth(),
                         icon = Lucide.Send,
                         enabled = uiState.working == null || uiState.working == TopicWork.Send,
                     )
@@ -179,7 +198,6 @@ private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () 
                 Button(
                     stringResource(Res.string.topic_webhook_new_url),
                     onClick = onNewUrl,
-                    modifier = Modifier.fillMaxWidth(),
                     variant = ButtonVariant.Secondary,
                     icon = Lucide.RotateCcw,
                     busy = uiState.working == TopicWork.NewUrl,
@@ -208,6 +226,9 @@ class SendActions(
     val onSubmit: () -> Unit,
     val onDismiss: () -> Unit,
 )
+
+/** New URL pressed, then made or kept in its confirm. */
+class NewUrlActions(val onOpen: () -> Unit = {}, val onConfirm: () -> Unit = {}, val onKeep: () -> Unit = {})
 
 /** Mute, Rename and Delete, with what muting does just under them, as a field's hint sits under its field. */
 @Composable
@@ -276,6 +297,27 @@ private fun DeleteConfirm(uiState: TopicUiState, onConfirmDelete: () -> Unit, on
         title = stringResource(Res.string.topic_delete_title, uiState.name),
         text = stringResource(Res.string.topic_delete_text),
     ) { DeleteActions(uiState.working == TopicWork.Delete, onConfirmDelete, onKeep) }
+}
+
+/** New URL asks first while there's a URL to lose: it stops working at once, and whatever posts to it needs the new one. */
+@Composable
+private fun NewUrlConfirm(uiState: TopicUiState, actions: NewUrlActions) {
+    val busy = uiState.working == TopicWork.NewUrl
+    Dialog(
+        visible = uiState.confirmingNewUrl,
+        onDismiss = actions.onKeep,
+        title = stringResource(Res.string.topic_webhook_new_url_title, uiState.name),
+        text = stringResource(Res.string.topic_webhook_new_url_text),
+    ) { NewUrlButtons(busy, actions) }
+}
+
+/** Keep this URL, and Make new URL, which spins while the server makes it. */
+// Both go into the dialog's row of actions, which lays them out; a wrapper here would break that row.
+@Suppress("MultipleEmitters")
+@Composable
+internal fun NewUrlButtons(busy: Boolean, actions: NewUrlActions) {
+    Button(stringResource(Res.string.topic_webhook_new_url_keep), onClick = actions.onKeep, variant = ButtonVariant.Secondary, enabled = !busy)
+    Button(stringResource(Res.string.topic_webhook_new_url_confirm), onClick = actions.onConfirm, busy = busy)
 }
 
 /** Keep it, and the red Delete topic, which spins while the topic goes. */

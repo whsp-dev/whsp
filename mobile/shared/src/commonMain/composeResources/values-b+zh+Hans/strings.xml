@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">通过 Webhook 送达，并在到达时封装。已在此设备上打开。</string>
     <string name="message_action_unsafe">%1$s：%2$s</string>
 
-    <string name="topic_row_sealed">已封装 · 添加于 %1$s</string>
-    <string name="topic_row_webhook">Webhook · 添加于 %1$s</string>
-    <string name="topic_row_sealed_muted">已封装 · 添加于 %1$s · 已静音</string>
-    <string name="topic_row_webhook_muted">Webhook · 添加于 %1$s · 已静音</string>
     <string name="topic_added_sealed">添加于 %1$s · 已封装</string>
     <string name="topic_added_webhook">添加于 %1$s · Webhook</string>
     <string name="topic_added_sealed_muted">添加于 %1$s · 已封装 · 已静音</string>
@@ -385,8 +381,14 @@
     <string name="topic_webhook_url_label">Webhook URL</string>
     <string name="topic_webhook_url_help">在应用要求填写 Webhook URL 的地方粘贴它。任何持有它的人都能向这里发送。</string>
     <string name="topic_webhook_url_copy">复制 %1$s 的 Webhook URL</string>
+    <string name="topic_webhook_url_reveal">显示 %1$s 的 Webhook URL</string>
+    <string name="topic_webhook_url_hide">隐藏 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_new_url">新 URL</string>
     <string name="topic_webhook_new_url_done">已生成新 URL。旧 URL 已失效。</string>
+    <string name="topic_webhook_new_url_title">为“%1$s”生成新 URL？</string>
+    <string name="topic_webhook_new_url_text">旧 URL 会立即失效。仍在向它发送的应用都需要换成新的 URL。</string>
+    <string name="topic_webhook_new_url_confirm">生成新 URL</string>
+    <string name="topic_webhook_new_url_keep">保留此 URL</string>
     <string name="topic_webhook_url_missing">此设备没有这个主题的 URL。新建一个即可向这里发送。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">静音</string>

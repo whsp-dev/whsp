@@ -26,9 +26,13 @@ import dev.whsp.ui.resources.topic_delete_text
 import dev.whsp.ui.resources.topic_delete_title
 import dev.whsp.ui.resources.topic_example_message
 import dev.whsp.ui.resources.topic_new
+import dev.whsp.ui.resources.topic_webhook_new_url_text
+import dev.whsp.ui.resources.topic_webhook_new_url_title
 import dev.whsp.ui.resources.topics_add
 import dev.whsp.ui.topic.DEFAULT_PRIORITY
 import dev.whsp.ui.topic.DeleteActions
+import dev.whsp.ui.topic.NewUrlActions
+import dev.whsp.ui.topic.NewUrlButtons
 import dev.whsp.ui.topic.SendActions
 import dev.whsp.ui.topic.SendTestForm
 import dev.whsp.ui.topic.TopicScreen
@@ -170,4 +174,14 @@ internal fun DeleteConfirm(busy: Boolean = false) = OverDialog({ Topic(topicOpen
         text = stringResource(Res.string.topic_delete_text),
         modifier = Modifier.padding(16.dp),
     ) { DeleteActions(busy, onConfirmDelete = {}, onKeep = {}) }
+}
+
+/** New URL asks first, over the webhook topic: the old URL stops at once. */
+@Composable
+internal fun NewUrlConfirm(busy: Boolean = false) = OverDialog({ Topic(topicWebhook) }) {
+    DialogPanelContent(
+        title = stringResource(Res.string.topic_webhook_new_url_title, topicWebhook.name),
+        text = stringResource(Res.string.topic_webhook_new_url_text),
+        modifier = Modifier.padding(16.dp),
+    ) { NewUrlButtons(busy, NewUrlActions()) }
 }

@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">웹훅으로 와서 도착할 때 봉인됐어요. 이 기기에서 열렸어요.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">봉인됨 · %1$s에 추가됨</string>
-    <string name="topic_row_webhook">웹훅 · %1$s에 추가됨</string>
-    <string name="topic_row_sealed_muted">봉인됨 · %1$s에 추가됨 · 음소거됨</string>
-    <string name="topic_row_webhook_muted">웹훅 · %1$s에 추가됨 · 음소거됨</string>
     <string name="topic_added_sealed">%1$s에 추가됨 · 봉인됨</string>
     <string name="topic_added_webhook">%1$s에 추가됨 · 웹훅</string>
     <string name="topic_added_sealed_muted">%1$s에 추가됨 · 봉인됨 · 음소거됨</string>
@@ -385,8 +381,14 @@
     <string name="topic_webhook_url_label">웹훅 URL</string>
     <string name="topic_webhook_url_help">앱이 웹훅 URL을 요구하는 곳에 붙여 넣으세요. URL이 있으면 누구나 여기로 보낼 수 있어요.</string>
     <string name="topic_webhook_url_copy">%1$s의 웹훅 URL 복사</string>
+    <string name="topic_webhook_url_reveal">%1$s의 웹훅 URL 보기</string>
+    <string name="topic_webhook_url_hide">%1$s의 웹훅 URL 숨기기</string>
     <string name="topic_webhook_new_url">새 URL</string>
     <string name="topic_webhook_new_url_done">새 URL을 만들었어요. 이전 URL은 더 이상 작동하지 않아요.</string>
+    <string name="topic_webhook_new_url_title">“%1$s”의 새 URL을 만들까요?</string>
+    <string name="topic_webhook_new_url_text">이전 URL은 바로 작동하지 않아요. 아직 그 URL로 보내는 곳에는 새 URL을 알려 줘야 해요.</string>
+    <string name="topic_webhook_new_url_confirm">새 URL 만들기</string>
+    <string name="topic_webhook_new_url_keep">이 URL 유지</string>
     <string name="topic_webhook_url_missing">이 기기에는 이 토픽의 URL이 없어요. 여기로 보내려면 새 URL을 만드세요.</string>
     <string name="topic_actions_label">관리</string>
     <string name="topic_mute">음소거</string>

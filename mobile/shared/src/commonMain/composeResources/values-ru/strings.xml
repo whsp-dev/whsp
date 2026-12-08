@@ -27,10 +27,6 @@
     <string name="message_opened_webhook">Пришло через вебхук и запечатано по прибытии. Открыто на этом устройстве.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_row_sealed">запечатанная · добавлена %1$s</string>
-    <string name="topic_row_webhook">вебхук · добавлена %1$s</string>
-    <string name="topic_row_sealed_muted">запечатанная · добавлена %1$s · заглушена</string>
-    <string name="topic_row_webhook_muted">вебхук · добавлена %1$s · заглушена</string>
     <string name="topic_added_sealed">добавлена %1$s · запечатанная</string>
     <string name="topic_added_webhook">добавлена %1$s · вебхук</string>
     <string name="topic_added_sealed_muted">добавлена %1$s · запечатанная · заглушена</string>
@@ -412,8 +408,14 @@
     <string name="topic_webhook_url_label">URL вебхука</string>
     <string name="topic_webhook_url_help">Вставьте его туда, где приложение просит URL вебхука. Любой, у кого он есть, может отправлять сюда.</string>
     <string name="topic_webhook_url_copy">Скопировать URL вебхука темы %1$s</string>
+    <string name="topic_webhook_url_reveal">Показать URL вебхука темы %1$s</string>
+    <string name="topic_webhook_url_hide">Скрыть URL вебхука темы %1$s</string>
     <string name="topic_webhook_new_url">Новый URL</string>
     <string name="topic_webhook_new_url_done">Новый URL создан. Старый больше не работает.</string>
+    <string name="topic_webhook_new_url_title">Создать новый URL для «%1$s»?</string>
+    <string name="topic_webhook_new_url_text">Старый URL сразу перестанет работать. Всему, что ещё отправляет на него, нужно будет дать новый.</string>
+    <string name="topic_webhook_new_url_confirm">Создать новый URL</string>
+    <string name="topic_webhook_new_url_keep">Оставить этот URL</string>
     <string name="topic_webhook_url_missing">На этом устройстве нет URL для этой темы. Создайте новый, чтобы отправлять сюда.</string>
     <string name="topic_actions_label">управление</string>
     <string name="topic_mute">Заглушить</string>
