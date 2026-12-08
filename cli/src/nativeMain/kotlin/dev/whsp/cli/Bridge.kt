@@ -5,6 +5,7 @@ import dev.whsp.client.ServerRefusal
 import dev.whsp.client.ServerUrl
 import dev.whsp.client.Unreachable
 import dev.whsp.core.PublishEnvelope
+import dev.whsp.core.Versions
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import io.ktor.http.ContentType
@@ -31,6 +32,9 @@ import io.ktor.util.logging.Logger
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.io.readByteArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -43,8 +47,15 @@ class BridgeRequest(val host: String, val port: Int, val server: ServerUrl)
  * `whsp bridge`: listens for notifications in ntfy's publishing format ([BridgeInput], docs/BRIDGE.md), seals each one on this
  * machine with the publish key in its request, and posts only the ciphertext to the relay. It holds no secret key and no session
  * and keeps nothing between requests, so whoever reaches it can send to a topic whose publish key they have, and read nothing.
+ * [minimum] is the relay's minimum for the bridge (`/v1/config`), checked at start and hourly by [sleep].
  */
-class Bridge(private val relay: RelayClient, private val console: Console, private val nowMs: () -> Long) {
+class Bridge(
+    private val relay: RelayClient,
+    private val console: Console,
+    private val nowMs: () -> Long,
+    private val minimum: suspend () -> String? = { null },
+    private val sleep: suspend (Long) -> Unit = { delay(it) },
+) {
     private var server: EmbeddedServer<*, *>? = null
 
     /** Completes when the server has stopped: by [stop], or by Ktor's own SIGINT and SIGTERM handler (Ctrl-C, `docker stop`). */
@@ -97,8 +108,38 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
             )
         }
         // Ktor catches SIGINT and SIGTERM to stop the server; waiting on anything else would leave the process running after it.
-        stopped.await()
+        coroutineScope {
+            val watch = launch {
+                while (true) {
+                    checkVersion(request.server)
+                    sleep(VERSION_CHECK_MS)
+                }
+            }
+            stopped.await()
+            watch.cancel()
+        }
         return ExitCode.OK
+    }
+
+    /**
+     * Says so when the relay's minimum for the bridge is past this one, and whether it is. It keeps running either way, so a
+     * container isn't restarted in a loop: the relay refuses each message (`426 update_required`), passed on to the app that sent it.
+     * A relay it can't ask now is asked again at the next check.
+     */
+    suspend fun checkVersion(server: ServerUrl): Boolean {
+        val needed = try {
+            minimum()
+        } catch (_: Unreachable) {
+            null
+        } catch (_: ServerRefusal) {
+            null
+        }
+        if (!Versions.isBelow(VERSION, needed)) return false
+        console.err(
+            "whsp bridge: update required: this bridge ($VERSION) is too old for $server, which needs $needed or later: " +
+                "pull the new image and recreate the container",
+        )
+        return true
     }
 
     private suspend fun answer(call: ApplicationCall) {
@@ -222,6 +263,9 @@ class Bridge(private val relay: RelayClient, private val console: Console, priva
     companion object {
         val OPTIONS = setOf("listen", "server")
         const val DEFAULT_LISTEN = "127.0.0.1:8090"
+
+        /** How often an outdated bridge says so: once an hour, never per message. */
+        const val VERSION_CHECK_MS = 60 * 60 * 1000L
 
         /** About what fits the relay's `64 KB` of ciphertext once sealed and encoded; the sealed size is checked again. */
         const val MAX_BODY_BYTES = 48 * 1024

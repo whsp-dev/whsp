@@ -163,7 +163,7 @@ internal class Api(private val http: HttpClient, private val server: ServerUrl) 
         // The whsp server sends whole seconds; an HTTP date, which it never sends, is left out.
         val seconds = retryAfter?.trim()?.toLongOrNull()?.takeIf { it >= 0 }
         val message = error?.message ?: "the server answered HTTP $status"
-        if (error?.error == ErrorCode.UPDATE_REQUIRED) return UpdateRequired(message, error.platform, error.minVersion)
+        if (error?.error == ErrorCode.UPDATE_REQUIRED) return UpdateRequired(message, error.platform, error.minVersion, server.http)
         return ServerRefusal(status, error?.error, message, seconds, error?.limit)
     }
 }

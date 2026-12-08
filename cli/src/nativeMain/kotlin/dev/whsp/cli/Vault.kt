@@ -28,16 +28,11 @@ fun VaultSnapshot.require(name: String): VaultTopic = find(name)
     ?: throw CommandFailure("there's no topic called '${printable(name)}' in your vault: 'whsp topics' lists them")
 
 /**
- * This snapshot, when the CLI may change it. A vault a newer whsp wrote is read (its topics listed, used by name, their keys
- * shown) but never written, so nothing that newer client keeps in it can be damaged (docs/PROTOCOL.md §4).
+ * The vault on [server] was saved by a newer whsp (its [version] is past this one's): this one neither uses nor writes it, so nothing
+ * that newer client keeps in it can be damaged, and asks to be updated (docs/PROTOCOL.md §4).
  */
-fun VaultSnapshot.requireEditable(): VaultSnapshot {
-    if (!vault.isEditable) throw CommandFailure("${newerVault(vault.version)}, so this one only reads it: update whsp to change your topics")
-    return this
-}
-
-/** How the CLI names a vault of [version], which a newer whsp wrote. */
-internal fun newerVault(version: Int) = "your vault was saved by a newer whsp (vault version $version; this one knows ${WhspProtocol.VAULT_VERSION})"
+class VaultTooNew(val server: String, val version: Int) :
+    Exception("the vault on $server is version $version, newer than this whsp's ${WhspProtocol.VAULT_VERSION}")
 
 /**
  * The signed-in account's Topic Vault. It is opened here with the session's `vault_data_key`; the server only ever holds it
@@ -92,11 +87,11 @@ class Vault(private val account: AccountClient, private val session: Session, pr
 
     /**
      * Makes the change [change] returns for the latest vault and writes it; [change] may run more than once, and returns null when
-     * there's nothing to change. The change made, or null. A vault a newer whsp wrote is never written ([VaultSnapshot.requireEditable]).
+     * there's nothing to change. The change made, or null. A vault a newer whsp wrote is never even read ([VaultTooNew]).
      */
     suspend fun update(change: (VaultSnapshot) -> VaultChange?): VaultChange? = try {
         editVault(
-            read = { read().requireEditable() },
+            read = { read() },
             write = { current, changed ->
                 val encrypted = WhspAccountCrypto.encryptVaultJson(session.vaultKey(), changed)
                 account.putVault(session.token, PutVaultRequest(expectedRevision = current.revision, encryptedVault = encrypted))
@@ -121,12 +116,12 @@ class Vault(private val account: AccountClient, private val session: Session, pr
         ) {
             throw CommandFailure("your vault doesn't open with this device's key (${e::class.simpleName}): run 'whsp login --force' to sign in again")
         }
+        // It opened, so the key is right: one a newer whsp saved means updating this one.
+        val version = WhspAccountCrypto.vaultVersion(json)
+        if (version > WhspProtocol.VAULT_VERSION) throw VaultTooNew(session.serverUrl.http, version)
         return try {
             VaultSnapshot(record.revision, json)
         } catch (e: IllegalArgumentException) {
-            // It opened, so the key is right: a newer whsp may have changed what this one reads.
-            val version = WhspAccountCrypto.vaultVersion(json)
-            if (version > WhspProtocol.VAULT_VERSION) throw CommandFailure("${newerVault(version)} that this one can't read: update whsp")
             throw CommandFailure("your vault opened but isn't one this whsp can read (${e::class.simpleName})")
         }
     }

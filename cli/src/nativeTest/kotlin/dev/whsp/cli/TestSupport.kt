@@ -81,10 +81,11 @@ suspend fun runCli(
     console: RecordingConsole = RecordingConsole(),
     sleep: suspend (Long) -> Unit = {},
     browser: Browser = Browser {},
+    upgradeAdvice: String = "download it from https://whsp.dev/update",
 ): CliRun {
     val cli = Cli(
         http, env::get, FakeInput(stdin), console, nowMs = { 1_800_000_000_000L }, formatTime = { "t$it" }, sleep = sleep,
-        browser = browser, hostName = "test-host",
+        browser = browser, hostName = "test-host", upgradeAdvice = { upgradeAdvice },
     )
     val code = cli.run(args.toList())
     return CliRun(code, console.out, console.err)

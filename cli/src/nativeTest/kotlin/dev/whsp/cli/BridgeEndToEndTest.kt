@@ -1,7 +1,10 @@
 package dev.whsp.cli
 
+import dev.whsp.client.AccountClient
 import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
+import dev.whsp.client.configureWhsp
+import dev.whsp.core.MinVersions
 import dev.whsp.core.WhspCrypto
 import dev.whsp.server.ServerConfig
 import io.ktor.client.HttpClient
@@ -18,6 +21,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** `whsp bridge` on a local port in front of a real whsp server: what it takes in arrives sealed, and refusals come back. */
@@ -95,6 +99,43 @@ class BridgeEndToEndTest {
         assertEquals(200, health.status.value)
         assertEquals("whsp-bridge", health.json().getValue("service").jsonPrimitive.content)
     }
+
+    @Test
+    fun `a bridge under the relay's minimum says so and passes the refusal on`() = withRelay(config = bridgeMinimum("99.0.0")) { http, relay ->
+        val server = ServerUrl.parse(relay.url)
+        val keys = relay.ownedTopic(http)
+        HttpClient { configureWhsp(clientFor(listOf("bridge"))) }.use { bridgeHttp ->
+            val console = RecordingConsole()
+            val minimum: suspend () -> String? = { AccountClient(bridgeHttp, server).config().minVersions.bridge }
+            val bridge = Bridge(RelayClient(bridgeHttp, server), console, nowMs = { 1_800_000_000_000L }, minimum = minimum)
+            assertTrue(bridge.checkVersion(server))
+            assertEquals(
+                "whsp bridge: update required: this bridge ($VERSION) is too old for ${relay.url}, which needs 99.0.0 or later: " +
+                    "pull the new image and recreate the container",
+                console.err.single(),
+            )
+            val port = bridge.start("127.0.0.1", 0)
+            try {
+                val sent = http.post("http://127.0.0.1:$port/${keys.publicKey}") { setBody("Hi") }
+                assertEquals(426, sent.status.value)
+                assertEquals("update_required", sent.json().getValue("error").jsonPrimitive.content)
+                assertEquals("whsp bridge: refused 426 update_required", console.err.last())
+            } finally {
+                bridge.stop()
+            }
+        }
+    }
+
+    @Test
+    fun `a bridge at the relay's minimum says nothing`() = withRelay(config = bridgeMinimum(VERSION)) { http, relay ->
+        val console = RecordingConsole()
+        val server = ServerUrl.parse(relay.url)
+        val bridge = Bridge(RelayClient(http, server), console, nowMs = { 0L }, minimum = { AccountClient(http, server).config().minVersions.bridge })
+        assertFalse(bridge.checkVersion(server))
+        assertEquals(emptyList(), console.err)
+    }
+
+    private fun bridgeMinimum(version: String) = ServerConfig(minVersions = MinVersions(bridge = version))
 
     private suspend fun HttpResponse.json(): JsonObject = cliJson.parseToJsonElement(bodyAsText()).jsonObject
 

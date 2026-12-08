@@ -2,6 +2,7 @@ package dev.whsp.cli
 
 import dev.whsp.client.AccountClient
 import dev.whsp.client.configureWhsp
+import dev.whsp.core.MinVersions
 import dev.whsp.core.TopicKind
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
@@ -603,7 +604,7 @@ class AccountEndToEndTest {
     }
 
     @Test
-    fun `a vault a newer whsp wrote is read and used by name but never written`() = withRelay { http, relay ->
+    fun `a vault a newer whsp wrote asks for an update and is never written`() = withRelay { http, relay ->
         withTempDir { dir ->
             val env = configEnv(dir)
             // The shared vector: an account whose vault a newer client sealed, version one past this one's.
@@ -615,31 +616,56 @@ class AccountEndToEndTest {
             val name = topic.getValue("name").jsonPrimitive.content
             val web = WebAccount.signUp(http, relay.url, vaultDataKey = vaultDataKey)
             web.registerTopic(topic.getValue("topic_id").jsonPrimitive.content)
+            // Signed in before a newer whsp saved the vault, as an outdated CLI would be.
+            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
             web.putEncryptedVault(newer.getValue("encrypted_vault").jsonPrimitive.content)
             val before = web.encryptedVault()
-            assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
 
-            assertTrue(runCli(http, "topics", env = env).out.any { it.startsWith(name) })
-            val key = runCli(http, "topics", "key", name, env = env)
-            assertEquals("WHSP_PUB_KEY=${topic.getValue("public_key").jsonPrimitive.content}", key.out.last())
-            assertEquals(ExitCode.OK, runCli(http, "pub", name, "still works", env = env).code)
-            assertTrue(runCli(http, "sub", name, "--once", env = env).out.single().endsWith("still works"))
-
-            val edits = listOf(
+            val uses = listOf(
+                listOf("topics"),
+                listOf("topics", "key", name),
+                listOf("pub", name, "hi"),
+                listOf("sub", name, "--once"),
                 listOf("topics", "add", "another"),
                 listOf("topics", "rm", name, "--yes"),
                 listOf("topics", "mute", name),
-                listOf("topics", "unmute", name),
             )
-            edits.forEach { edit ->
-                val run = runCli(http, *edit.toTypedArray(), env = env)
-                assertEquals(ExitCode.REFUSED, run.code, edit.joinToString(" "))
-                assertTrue(run.err.single().endsWith("update whsp to change your topics"), run.err.single())
+            val line = "whsp: this whsp ($VERSION) is too old for ${relay.url}, where this vault was saved by a newer whsp: " +
+                "update it with 'brew upgrade whsp'"
+            uses.forEach { use ->
+                val run = runCli(http, *use.toTypedArray(), env = env, upgradeAdvice = "update it with 'brew upgrade whsp'")
+                assertEquals(ExitCode.REFUSED, run.code, use.joinToString(" "))
+                assertEquals(listOf(line), run.err, use.joinToString(" "))
             }
+            // Signing in again is refused the same way, and keeps no session for a vault it couldn't use.
+            val again = login(http, relay.url, dir, web, "--force")
+            assertEquals(ExitCode.REFUSED, again.code)
+            assertEquals(
+                "whsp: this whsp ($VERSION) is too old for ${relay.url}, where this vault was saved by a newer whsp: " +
+                    "download it from https://whsp.dev/update",
+                again.err.last(),
+            )
+            // A topic's own key needs no vault, and still works.
+            val key = topic.getValue("public_key").jsonPrimitive.content
+            assertEquals(ExitCode.OK, runCli(http, "pub", "--server", relay.url, "--pub", key, "still works").code)
             val after = web.encryptedVault()
             assertEquals(before.revision, after.revision, "nothing was saved")
             assertEquals(before.encryptedVault, after.encryptedVault)
         }
+    }
+
+    @Test
+    fun `a whsp under the server's minimum says how to update it`() = withRelay(config = ServerConfig(minVersions = MinVersions(cli = "99.0.0"))) {
+            http,
+            relay,
+        ->
+        val keys = WhspCrypto.generateTopicKeyPair()
+        val advice = "update it with 'sudo dnf upgrade whsp-cli'"
+        val pub = runCli(http, "pub", "--server", relay.url, "--pub", keys.publicKey, "hi", upgradeAdvice = advice)
+        assertEquals(ExitCode.REFUSED, pub.code)
+        assertEquals(listOf("whsp: this whsp ($VERSION) is too old for ${relay.url}, which needs 99.0.0 or later: $advice"), pub.err)
+        val version = runCli(http, "--version")
+        assertEquals(ExitCode.OK to listOf("whsp $VERSION"), version.code to version.out, "what needs no server keeps working")
     }
 
     @Test

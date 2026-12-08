@@ -280,7 +280,7 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
         val refusal = ending?.takeIf { it.knownReason == CloseReason.Codes.VIOLATED_POLICY }
         // The reason is the error code alone (docs/PROTOCOL.md §3): nothing the server was sent.
         socketLog.d { "account socket closed at cursor $cursor: ${ending?.code ?: "no close frame"} ${ending?.message.orEmpty()}" }
-        if (refusal != null) throw socketRefusal(refusal.message)
+        if (refusal != null) throw socketRefusal(refusal.message, server)
         // Closed without a refusal: server_busy, going away, or a close frame the engine lost.
         checkStillServed(token, cursor)
         if (ending == null || ending?.code == NO_CLOSE_FRAME) throw Unreachable(server.http, CLOSED_WITHOUT_REASON)

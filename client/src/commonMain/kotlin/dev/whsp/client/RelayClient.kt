@@ -96,6 +96,7 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
     private fun topicRefusal(code: String) = when (code) {
         ErrorCode.UNKNOWN_TOPIC ->
             ServerRefusal(HttpStatusCode.NotFound.value, code, "No account holds this topic: topics are made while signed in")
+        ErrorCode.UPDATE_REQUIRED -> socketRefusal(code, server)
         else -> ServerRefusal(HttpStatusCode.BadRequest.value, code, "the relay refused this topic")
     }
 }

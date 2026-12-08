@@ -38,15 +38,18 @@ class UpdateRequiredTest {
         val refused = HttpClient(engine) { configureWhsp(TEST_CLIENT) }.use { http ->
             assertFailsWith<UpdateRequired> { AccountClient(http, ServerUrl.parse("https://relay.example.com")).vault("whsp_tok_x") }
         }
-        assertEquals(listOf(426, ErrorCode.UPDATE_REQUIRED, "cli", "1.3.0"), listOf(refused.status, refused.code, refused.platform, refused.minVersion))
+        assertEquals(
+            listOf(426, ErrorCode.UPDATE_REQUIRED, "cli", "1.3.0", "https://relay.example.com"),
+            listOf(refused.status, refused.code, refused.platform, refused.minVersion, refused.server),
+        )
         assertEquals("Update to 1.3.0 or later", refused.message)
         assertIs<ServerRefusal>(refused, "code that handles every refusal handles this one")
     }
 
     @Test
     fun `a socket closed with update_required is the same refusal`() {
-        val refused = assertIs<UpdateRequired>(socketRefusal(ErrorCode.UPDATE_REQUIRED))
+        val refused = assertIs<UpdateRequired>(socketRefusal(ErrorCode.UPDATE_REQUIRED, ServerUrl.parse("https://relay.example.com")))
         assertEquals(426, refused.status)
-        assertEquals(null, refused.minVersion)
+        assertEquals(null to "https://relay.example.com", refused.minVersion to refused.server)
     }
 }

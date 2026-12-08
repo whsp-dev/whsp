@@ -6,6 +6,7 @@ import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.ServerUrl
 import dev.whsp.client.Unreachable
+import dev.whsp.client.UpdateRequired
 import dev.whsp.client.VaultSnapshot
 import dev.whsp.core.WhspProtocol
 import io.ktor.client.HttpClient
@@ -83,7 +84,8 @@ internal fun waitFor(seconds: Long): String {
 
 /**
  * The `whsp` command line: picks the command, runs it, and turns what went wrong into a line on standard error and an [ExitCode].
- * Everything outside the process (the network, the environment, stdin, the terminal, the clock) comes in through the constructor.
+ * Everything outside the process (the network, the environment, stdin, the terminal, the clock, how it was installed) comes in
+ * through the constructor: [upgradeAdvice] says how to update this whsp, asked only when it's too old.
  */
 class Cli(
     private val http: HttpClient,
@@ -95,6 +97,7 @@ class Cli(
     private val sleep: suspend (Long) -> Unit,
     private val browser: Browser,
     private val hostName: String,
+    private val upgradeAdvice: () -> String,
 ) {
     private val relay = { server: ServerUrl -> RelayClient(http, server) }
     private val account = { server: ServerUrl -> AccountClient(http, server) }
@@ -124,6 +127,12 @@ class Cli(
             console.err("whsp: ${e.message}")
             console.err(if (Help.of(command) != null) "Run 'whsp $command --help' for its options." else "Run 'whsp --help' for the commands.")
             ExitCode.USAGE
+        } catch (e: UpdateRequired) {
+            console.err("whsp: ${tooOld(e.server ?: "this server", e.minVersion?.let { "which needs $it or later" }, upgradeAdvice())}")
+            ExitCode.REFUSED
+        } catch (e: VaultTooNew) {
+            console.err("whsp: ${tooOld(e.server, "where this vault was saved by a newer whsp", upgradeAdvice())}")
+            ExitCode.REFUSED
         } catch (e: ServerRefusal) {
             console.err("whsp: ${refusalMessage(e)}")
             ExitCode.REFUSED
@@ -147,7 +156,8 @@ class Cli(
         },
         "bridge" to { rest ->
             val request = Bridge.parse(Args.parse(rest, Bridge.OPTIONS, emptySet()), env)
-            Bridge(relay(request.server), console, nowMs).serve(request)
+            val minimum: suspend () -> String? = { account(request.server).config().minVersions.bridge }
+            Bridge(relay(request.server), console, nowMs, minimum, sleep).serve(request)
         },
         "login" to { rest ->
             val args = Args.parse(rest, Login.OPTIONS, Login.FLAGS)

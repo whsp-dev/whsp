@@ -64,10 +64,14 @@ class Login(
 
         val sealed = waitForApproval(client, server, pairing)
         val session = sessionOf(server, deviceName, openBundle(keys.privateKey, pairing.userCode, sealed))
-        // The token must work and the key must open the vault before anything is written; a session that can't is revoked.
+        // The token must work and the key must open the vault before anything is written; a session that can't is revoked, and so
+        // is one whose vault a newer whsp saved: this one couldn't use it.
         val vault = try {
             Vault(client, session, nowMs).read()
         } catch (e: CommandFailure) {
+            revokeQuietly(client, session.token)
+            throw e
+        } catch (e: VaultTooNew) {
             revokeQuietly(client, session.token)
             throw e
         }

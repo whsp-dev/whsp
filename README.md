@@ -288,8 +288,8 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
   new one works. `whsp whoami --check` asks the server whether it still accepts this device.
 - **Topics** live in your encrypted vault, synced through the server, which can't read it. A change made on another device at the
   same time is kept: the CLI re-reads the vault and applies its change again. Fields the CLI doesn't know, which a newer web app
-  may add, are written back as they were. `rm` asks first unless `--yes`. A vault saved by a newer whsp is only read: topics
-  list, `pub`, `sub` and `key` work, and every change asks you to update whsp.
+  may add, are written back as they were. `rm` asks first unless `--yes`. A vault saved by a newer whsp asks you to update this
+  one, and is neither used nor written until you do; a topic's own keys (`--pub`, `--sec`) still work.
 - **Muting** a topic (`topics mute`, or the bell in the web app) leaves it out of `sub` with no topic and out of the inbox's
   All, on every device. Its messages still arrive, and `sub <name>` still reads them, as does the inbox with the topic picked.
   It is kept in your vault; each device with notifications on also tells the server its muted topic ids (`muted_topic_ids`),
@@ -330,6 +330,8 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
   why a command failed: requests and their causes, redacted (no keys, tokens or emails).
 - **Exit codes:** `0` done, `1` refused (by the server, its message and error code on stderr; or not signed in, or no such topic)
   or the server couldn't be reached, `2` a usage error.
+- **Updating:** a server may take only versions from some minimum on. An older whsp says so in one line, with the command that
+  updates it as it was installed (`brew upgrade whsp`, your AUR helper, `apt`, `dnf`), or `https://whsp.dev/update`.
 
 </details>
 

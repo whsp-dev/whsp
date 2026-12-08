@@ -88,7 +88,7 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     private suspend fun add(name: String, webhook: Boolean): Int {
-        checkNameFree(vault.read().requireEditable(), name)
+        checkNameFree(vault.read(), name)
         val keys = WhspCrypto.generateTopicKeyPair()
         val sealed = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
         val token = if (webhook) {
@@ -177,7 +177,6 @@ class Topics(private val vault: Vault, private val server: String, private val c
             throw CommandFailure("'$label' is a sealed topic, with no URL: send with 'whsp pub ${shellQuoted(topic.name)}' or its publish key")
         }
         val token = if (rotate) {
-            snapshot.requireEditable()
             val made = WhspCrypto.newWebhookToken()
             vault.update { current ->
                 current.topics.firstOrNull { it.topicId == topic.topicId } ?: throw CommandFailure("'$label' was removed on another device")
@@ -204,7 +203,7 @@ class Topics(private val vault: Vault, private val server: String, private val c
     }
 
     private suspend fun remove(name: String, confirmed: Boolean): Int {
-        val topic = vault.read().requireEditable().require(name)
+        val topic = vault.read().require(name)
         if (!confirmed) {
             console.err(
                 "Remove '${printable(topic.name)}' (topic ${topic.topicId}) and its keys from your vault? " +
@@ -227,7 +226,7 @@ class Topics(private val vault: Vault, private val server: String, private val c
      * vault, so the server never learns it, and a topic named on the command line is still read.
      */
     private suspend fun setMuted(name: String, muted: Boolean): Int {
-        val topic = vault.read().requireEditable().require(name)
+        val topic = vault.read().require(name)
         val label = printable(topic.name)
         val changed = vault.update { current ->
             val now = current.topics.firstOrNull { it.topicId == topic.topicId }

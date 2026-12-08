@@ -35,6 +35,17 @@ check at `GET /health`.
 prints one line per message sent (`sent <message id>`) and per refusal (`refused <status> <code>`), never a key, a body or an
 address. It runs until stopped (Ctrl-C or SIGTERM), then exits `0`.
 
+It names itself to the relay as `bridge/<version>`, and asks the relay's minimum for it (`/v1/config`) at start and once an hour.
+Under it, it keeps running, so a container isn't restarted in a loop, but the relay refuses each message (`426 update_required`,
+Answers) and the bridge logs, at start and hourly, never per message:
+
+```
+whsp bridge: update required: this bridge (1.3.0) is too old for https://whsp.dev, which needs 1.4.0 or later: pull the new image and recreate the container
+```
+
+To update it, pull the new image (or build it again) and recreate the container with the same `docker run`: `docker rm -f
+whsp-bridge` first.
+
 ## Sending to it
 
 The publish key (`whsp topics key <topic>`) stands where ntfy has a topic name:
@@ -102,7 +113,8 @@ A refusal is `{"error": "<code>", "message": "<for people>"}`, like the relay's 
 
 Any other refusal is the relay's, passed on with its status and code: `unknown_topic` (no account holds the key's topic: it was
 removed, or the key is mistyped), `rate_limited` with its `Retry-After`, and `daily_limit` (the account's topics took their messages
-for the day, UTC) with its `limit` and a `Retry-After` until the next day starts.
+for the day, UTC) with its `limit` and a `Retry-After` until the next day starts, and `426 update_required` (the bridge is older than
+the relay takes: update it, Running it).
 
 ## Security
 

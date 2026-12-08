@@ -115,7 +115,7 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
   update instead of read only; Errors, `426 update_required` with
   `platform` and `min_version`; §6 the three settings. Server: the settings in `ServerConfig.fromEnvironment` (a bad version
   stops startup), one check before routing, the header in CORS's allowed headers, logs naming platform and version. Tests in `testApplication`; `deploy/whsp.env.example`.
-- [ ] **F2** `client` and the CLI. The header from `configureWhsp`, with the platform and version passed in by each caller
+- [x] **F2** `client` and the CLI. The header from `configureWhsp`, with the platform and version passed in by each caller
   (macOS's CLI and the iPhone app share the Apple engine); `update_required` as its own exception carrying `min_version`;
   `min_versions` in the config model. The CLI's one line with the upgrade command found from how it was installed
   (Homebrew prefix, pacman's and dpkg's databases, `/etc/os-release`), and a newer vault saying the same. Tests with

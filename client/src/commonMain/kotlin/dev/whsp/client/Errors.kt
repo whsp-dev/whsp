@@ -14,9 +14,10 @@ open class ServerRefusal(val status: Int, val code: String?, message: String, va
 /**
  * `426 update_required`: this client is older than the server takes for its platform. [minVersion] is the version it needs (null
  * when the refusal came as a socket's close, which carries only the code: `/v1/config`'s `min_versions` has it), [platform] the
- * platform the server read from `Whsp-Client`. A client stops and asks to be updated, rather than half-working.
+ * platform the server read from `Whsp-Client`, and [server] the server that refused it (`https://whsp.dev`). A client stops and asks
+ * to be updated, rather than half-working.
  */
-class UpdateRequired(message: String, val platform: String? = null, val minVersion: String? = null) :
+class UpdateRequired(message: String, val platform: String? = null, val minVersion: String? = null, val server: String? = null) :
     ServerRefusal(HttpStatusCode.UpgradeRequired.value, ErrorCode.UPDATE_REQUIRED, message)
 
 /** The server couldn't be reached, or the connection failed before it answered, or what answered isn't a whsp server. */
@@ -25,10 +26,13 @@ class Unreachable(server: String, reason: String, cause: Throwable? = null) : Ex
 /** Why a request failed, in a sentence: each HTTP engine words its errors its own way. */
 internal expect fun networkReason(e: Throwable): String?
 
-/** The refusal an account WebSocket closed with `1008` and the error code [code] stands for, with the status the Errors table gives. */
-internal fun socketRefusal(code: String): ServerRefusal {
+/**
+ * The refusal an account WebSocket closed with `1008` and the error code [code] stands for, with the status the Errors table gives;
+ * [server] is the server that closed it.
+ */
+internal fun socketRefusal(code: String, server: ServerUrl): ServerRefusal {
     val message = "the server closed the connection ($code)"
-    if (code == ErrorCode.UPDATE_REQUIRED) return UpdateRequired(message)
+    if (code == ErrorCode.UPDATE_REQUIRED) return UpdateRequired(message, server = server.http)
     return ServerRefusal(ErrorCode.STATUS[code] ?: HttpStatusCode.BadRequest.value, code, message)
 }
 

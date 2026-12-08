@@ -38,6 +38,7 @@ fun main(args: Array<String>) {
                 sleep = { delay(it) },
                 browser = SystemBrowser,
                 hostName = hostName(),
+                upgradeAdvice = { upgradeAdvice(SystemInstallFiles) },
             ).run(args.toList())
         }
     }
