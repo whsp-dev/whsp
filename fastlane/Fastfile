@@ -95,10 +95,16 @@ platform :ios do
   lane :appstore_release do
     key = app_store_connect_key
     number = next_build_number
-    # The Info.plist declares no encryption: the export compliance answer the newest build was given is given again.
     app = Spaceship::ConnectAPI::App.find(IOS_APP)
-    previous = Spaceship::ConnectAPI::Build.all(app_id: app.id, includes: nil, limit: 200).max_by { |build| build.version.to_i }
-    uses_encryption = previous&.uses_non_exempt_encryption
+    # deliver renames whichever version isn't live yet to this one, even one Apple is reviewing, and then can't give it the
+    # build: a version in review or waiting to be released is withdrawn or released in App Store Connect first.
+    busy = app.get_app_store_versions(filter: { platform: "IOS" }).find do |version|
+      %w[WAITING_FOR_REVIEW IN_REVIEW PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE].include?(version.app_store_state)
+    end
+    UI.user_error!("Version #{busy.version_string} is #{busy.app_store_state}: withdraw or release it first") if busy
+    # The Info.plist declares no encryption: the export compliance answer the newest answered build was given is given again.
+    answered = Spaceship::ConnectAPI::Build.all(app_id: app.id, includes: nil, limit: 200).reject { |build| build.uses_non_exempt_encryption.nil? }
+    uses_encryption = answered.max_by { |build| build.version.to_i }&.uses_non_exempt_encryption
     UI.user_error!("No earlier build has an export compliance answer: give one in App Store Connect") if uses_encryption.nil?
     archive_ios(number)
     # The release notes and no other text: the listing's texts have their own lane.
