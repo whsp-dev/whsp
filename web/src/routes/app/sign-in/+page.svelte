@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
@@ -27,6 +28,8 @@
 	let password = $state('');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let emailError = $state<string | null>(null);
+	let passwordError = $state<string | null>(null);
 
 	$effect(() => {
 		if (session.status === 'unlocked') void goto(back.next, { replaceState: true });
@@ -35,6 +38,10 @@
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+		// Each missing field is asked for under itself.
+		emailError = !locked && email.trim() === '' ? m.app_email_required() : null;
+		passwordError = password === '' ? m.app_password_required() : null;
+		if (emailError !== null || passwordError !== null) return;
 		busy = m.signin_busy();
 		try {
 			await atLeast(session.signIn(locked ? (session.email ?? '') : email, password));
@@ -78,7 +85,7 @@
 		{/if}
 
 		<Panel label={locked ? m.signin_panel_unlock() : m.signin_panel()} meta="pbkdf2 · 600k">
-			<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null}>
+			<form class="grid gap-4" onsubmit={submit} aria-busy={busy !== null} novalidate>
 				{#if !locked}
 					<div class="grid gap-2">
 						<Label for="email">{m.signin_email_label()}</Label>
@@ -91,10 +98,21 @@
 							spellcheck={false}
 							autocapitalize="off"
 							disabled={busy !== null}
+							aria-invalid={emailError !== null}
+							aria-describedby={emailError !== null ? 'email-error' : undefined}
 						/>
+						{#if emailError !== null}
+							<FieldHint id="email-error" danger class="-mt-0.5">{emailError}</FieldHint>
+						{/if}
 					</div>
 				{/if}
-				<PasswordInput id="password" label={m.signin_password_label()} bind:value={password} disabled={busy !== null} />
+				<PasswordInput
+					id="password"
+					label={m.signin_password_label()}
+					bind:value={password}
+					disabled={busy !== null}
+					error={passwordError}
+				/>
 				<FormAlert message={error} />
 				<div class="flex flex-wrap items-center gap-4">
 					<Button type="submit" disabled={busy !== null}>

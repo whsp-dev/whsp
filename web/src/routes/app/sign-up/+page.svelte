@@ -36,6 +36,8 @@
 	let turnstile = $state<{ reset: () => void } | undefined>();
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let emailError = $state<string | null>(null);
+	let passwordError = $state<string | null>(null);
 	let recoveryKey = $state<string | null>(null);
 	let heading = $state<HTMLHeadingElement | null>(null);
 	// With a human check on this server, the form can't be sent until it has passed (and again after a pass expires).
@@ -57,11 +59,10 @@
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
-		if (graphemes(password).length < PASSWORD_MIN) {
-			error = m.app_password_too_short({ min: PASSWORD_MIN });
-			return;
-		}
-		if (awaitingCheck) return;
+		// Each problem with what was typed goes under its own field.
+		emailError = email.trim() === '' ? m.app_email_required() : null;
+		passwordError = graphemes(password).length < PASSWORD_MIN ? m.app_password_too_short({ min: PASSWORD_MIN }) : null;
+		if (emailError !== null || passwordError !== null || awaitingCheck) return;
 		busy = m.signup_busy();
 		try {
 			recoveryKey = await atLeast(session.signUp(email, password, captchaToken));
@@ -131,7 +132,12 @@
 							spellcheck={false}
 							autocapitalize="off"
 							disabled={busy !== null}
+							aria-invalid={emailError !== null}
+							aria-describedby={emailError !== null ? 'email-error' : undefined}
 						/>
+						{#if emailError !== null}
+							<FieldHint id="email-error" danger class="-mt-0.5">{emailError}</FieldHint>
+						{/if}
 					</div>
 					<PasswordInput
 						id="password"
@@ -141,6 +147,7 @@
 						strength
 						autocomplete="new-password"
 						disabled={busy !== null}
+						error={passwordError}
 					/>
 					{#if config.turnstile_site_key !== null}
 						<Turnstile

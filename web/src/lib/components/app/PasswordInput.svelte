@@ -11,6 +11,7 @@
 	import { PASSWORD_MIN, passwordStrength, type StrengthLevel } from '$lib/app/password';
 
 	// A password field with a show button. With [strength], a new password: a meter and a hint, which are advice, not rules.
+	// [error] says why the password won't do, under the field, and marks it invalid.
 	let {
 		id,
 		label,
@@ -18,7 +19,8 @@
 		email = '',
 		strength = false,
 		autocomplete = 'current-password',
-		disabled = false
+		disabled = false,
+		error = null
 	}: {
 		id: string;
 		label: string;
@@ -27,7 +29,12 @@
 		strength?: boolean;
 		autocomplete?: 'current-password' | 'new-password';
 		disabled?: boolean;
+		error?: string | null;
 	} = $props();
+	const describedBy = $derived(
+		[strength ? `${id}-hint` : null, error !== null ? `${id}-error` : null].filter((part) => part !== null).join(' ') ||
+			undefined
+	);
 
 	let shown = $state(false);
 	const rating = $derived(passwordStrength(value, email));
@@ -61,7 +68,8 @@
 		required
 		spellcheck={false}
 		autocapitalize="off"
-		aria-describedby={strength ? `${id}-hint` : undefined}
+		aria-describedby={describedBy}
+		aria-invalid={error !== null}
 		class="col-span-full"
 	/>
 	<!-- Shown beside the label, not inside the field, where browsers and password managers put their own icons over it. It
@@ -108,5 +116,8 @@
 				<span class="font-mono text-fg">{levelText}</span>{#if rating.hint !== null}{` · ${rating.hint}`}{/if}
 			{/if}
 		</FieldHint>
+	{/if}
+	{#if error !== null}
+		<FieldHint id={`${id}-error`} danger class="col-span-full -mt-0.5">{error}</FieldHint>
 	{/if}
 </div>

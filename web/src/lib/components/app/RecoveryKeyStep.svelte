@@ -8,7 +8,6 @@
 	import { CONFIRM_CHARS, confirmsRecoveryKey, recoveryKeyFile, recoveryKeyFileName } from '$lib/app/recoveryKey';
 	import CopyButton from './CopyButton.svelte';
 	import FieldHint from './FieldHint.svelte';
-	import FormAlert from './FormAlert.svelte';
 	import Panel from './Panel.svelte';
 
 	// The recovery key, shown this once. The person copies or downloads it and types its end back before going on; until then,
@@ -74,10 +73,13 @@
 				autocapitalize="off"
 				maxlength={CONFIRM_CHARS + 4}
 				aria-invalid={error !== null}
+				aria-describedby={error !== null ? 'confirm-key-error' : undefined}
 				class="min-w-28 flex-1"
 			/>
 			<Button type="submit" class="shrink-0">{m.app_recovery_key_confirm_submit()}</Button>
 		</div>
-		<FormAlert message={error} />
+		{#if error !== null}
+			<FieldHint id="confirm-key-error" danger class="-mt-0.5">{error}</FieldHint>
+		{/if}
 	</form>
 </div>

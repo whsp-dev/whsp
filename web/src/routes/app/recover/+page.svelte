@@ -6,6 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
+	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
@@ -34,6 +35,9 @@
 	let newRecoveryKey = $state('');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let passwordError = $state<string | null>(null);
+	let emailError = $state<string | null>(null);
+	let keyError = $state<string | null>(null);
 	let heading = $state<HTMLHeadingElement | null>(null);
 	// Where finishing here leads: a `whsp login` waiting for approval, or the app page that sent the visitor to sign in.
 	const back = returnTo(page.url);
@@ -54,6 +58,10 @@
 	async function checkKey(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+		// Each missing field is asked for under itself.
+		emailError = email.trim() === '' ? m.app_email_required() : null;
+		keyError = recoveryKey.trim() === '' ? m.app_recovery_key_required() : null;
+		if (emailError !== null || keyError !== null) return;
 		busy = m.recover_busy_key();
 		try {
 			ticket = await atLeast(session.startRecovery(email, recoveryKey));
@@ -69,9 +77,10 @@
 	async function setPassword(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+		passwordError = null;
 		if (ticket === null) return;
 		if (graphemes(password).length < PASSWORD_MIN) {
-			error = m.app_password_too_short({ min: PASSWORD_MIN });
+			passwordError = m.app_password_too_short({ min: PASSWORD_MIN });
 			return;
 		}
 		busy = m.recover_busy_password();
@@ -119,7 +128,7 @@
 
 		{#if step === 'key'}
 			<Panel label={m.recover_panel_key()}>
-				<form class="grid gap-4" onsubmit={checkKey} aria-busy={busy !== null}>
+				<form class="grid gap-4" onsubmit={checkKey} aria-busy={busy !== null} novalidate>
 					<div class="grid gap-2">
 						<Label for="email">{m.recover_email_label()}</Label>
 						<Input
@@ -131,7 +140,12 @@
 							spellcheck={false}
 							autocapitalize="off"
 							disabled={busy !== null}
+							aria-invalid={emailError !== null}
+							aria-describedby={emailError !== null ? 'email-error' : undefined}
 						/>
+						{#if emailError !== null}
+							<FieldHint id="email-error" danger class="-mt-0.5">{emailError}</FieldHint>
+						{/if}
 					</div>
 					<div class="grid gap-2">
 						<Label for="recovery-key">{m.recover_key_label()}</Label>
@@ -145,7 +159,12 @@
 							translate="no"
 							placeholder="whsp_rec_…"
 							disabled={busy !== null}
+							aria-invalid={keyError !== null}
+							aria-describedby={keyError !== null ? 'recovery-key-error' : undefined}
 						/>
+						{#if keyError !== null}
+							<FieldHint id="recovery-key-error" danger class="-mt-0.5">{keyError}</FieldHint>
+						{/if}
 					</div>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">
@@ -181,6 +200,7 @@
 						strength
 						autocomplete="new-password"
 						disabled={busy !== null}
+						error={passwordError}
 					/>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">

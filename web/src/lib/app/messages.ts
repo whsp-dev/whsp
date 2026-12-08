@@ -25,6 +25,15 @@ export function newerVault(): string {
 	return m.error_newer_vault();
 }
 
+/**
+ * Whether a refused topic edit is about the name, so it goes under the name field rather than in the form's alert: a name that
+ * won't do, one that's taken, or an account with no room for another topic (the app's `isAboutTheName`).
+ */
+export function isAboutTopicName(error: unknown): boolean {
+	if (error instanceof VaultEditError) return error.problem !== 'newer_vault';
+	return error instanceof ApiError && (error.code === 'topic_limit' || error.code === 'topic_taken');
+}
+
 export function vaultEditMessage(problem: VaultEditProblem): string {
 	switch (problem) {
 		case 'newer_vault':

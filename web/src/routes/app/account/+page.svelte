@@ -36,6 +36,7 @@
 	let password = $state('');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let passwordError = $state<string | null>(null);
 
 	$effect(() => {
 		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
@@ -136,11 +137,16 @@
 	async function remove(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+		passwordError = password === '' ? m.app_password_required() : null;
+		if (passwordError !== null) return;
 		busy = m.account_busy();
 		try {
 			await atLeast(session.deleteAccount(password));
 		} catch (caught) {
-			error = errorMessage(caught, 'delete-account');
+			// A wrong password is about the field; anything else, about the form.
+			if (caught instanceof ApiError && caught.code === 'invalid_credentials')
+				passwordError = errorMessage(caught, 'delete-account');
+			else error = errorMessage(caught, 'delete-account');
 			password = '';
 		} finally {
 			busy = null;
@@ -276,7 +282,7 @@
 		</Panel>
 
 		<Panel label={m.account_delete_panel()} meta={m.account_delete_panel_meta()} active={false}>
-			<form class="grid gap-4" onsubmit={remove} aria-busy={busy !== null}>
+			<form class="grid gap-4" onsubmit={remove} aria-busy={busy !== null} novalidate>
 				<h2 class="text-sm font-semibold">{m.account_delete_heading()}</h2>
 				<p class="font-sans text-sm leading-relaxed text-fg-muted">
 					{m.account_delete_explainer()}
@@ -293,6 +299,7 @@
 					label={m.account_password_label()}
 					bind:value={password}
 					disabled={busy !== null}
+					error={passwordError}
 				/>
 				<FormAlert message={error} />
 				<div class="flex flex-wrap items-center gap-4">

@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
+	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import Notice from '$lib/components/app/Notice.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
@@ -17,13 +18,14 @@
 	import { limits, session } from '$lib/app/instance';
 	import { atLeast } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
-	import { errorMessage, newerVault } from '$lib/app/messages';
+	import { errorMessage, isAboutTopicName, newerVault } from '$lib/app/messages';
 	import { signInHref } from '$lib/app/returnTo';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	let nameError = $state<string | null>(null);
 	let nameInput = $state<HTMLInputElement | null>(null);
 	const topics = $derived(session.vault?.topics ?? []);
 
@@ -39,12 +41,14 @@
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
 		error = null;
+		nameError = null;
 		busy = m.topics_adding();
 		try {
 			await atLeast(session.addTopic(name));
 			name = '';
 		} catch (caught) {
-			error = errorMessage(caught, 'vault');
+			if (isAboutTopicName(caught)) nameError = errorMessage(caught, 'vault');
+			else error = errorMessage(caught, 'vault');
 		} finally {
 			busy = null;
 		}
@@ -79,7 +83,7 @@
 			<Notice tone="warning" icon={Info} data-testid="newer-vault">{newerVault()}</Notice>
 		{/if}
 
-		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null}>
+		<form class="grid gap-3 border border-hairline bg-surface p-4" onsubmit={add} aria-busy={busy !== null} novalidate>
 			<Label for="new-topic">{m.topics_new_label()}</Label>
 			<div class="flex flex-col gap-2 sm:flex-row">
 				<div class="flex min-w-0 flex-1">
@@ -99,6 +103,8 @@
 						placeholder={m.topics_new_placeholder()}
 						required
 						disabled={busy !== null || !session.editable}
+						aria-invalid={nameError !== null}
+						aria-describedby={nameError !== null ? 'new-topic-error' : undefined}
 					/>
 				</div>
 				<Button type="submit" disabled={busy !== null || !session.editable}>
@@ -110,6 +116,9 @@
 					{m.topics_add()}
 				</Button>
 			</div>
+			{#if nameError !== null}
+				<FieldHint id="new-topic-error" danger class="-mt-1.5">{nameError}</FieldHint>
+			{/if}
 			<FormAlert message={error} />
 			<!-- Out of the layout, so an idle form has no gap where the status would be. -->
 			<p role="status" class="sr-only">{busy ?? ''}</p>

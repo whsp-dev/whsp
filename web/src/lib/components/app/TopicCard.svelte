@@ -17,7 +17,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { errorMessage } from '$lib/app/messages';
+	import { errorMessage, isAboutTopicName } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
 	import type { VaultTopic } from '$lib/crypto';
 	import { dateLocale } from '$lib/i18n';
@@ -48,6 +48,7 @@
 	let working = $state<'rename' | 'mute' | 'delete' | null>(null);
 	const busy = $derived(working !== null);
 	let error = $state<string | null>(null);
+	let nameError = $state<string | null>(null);
 	let renameButton = $state<HTMLButtonElement | null>(null);
 	let renameInput = $state<HTMLInputElement | null>(null);
 
@@ -64,6 +65,7 @@
 	async function startRename() {
 		newName = topic.name;
 		error = null;
+		nameError = null;
 		renaming = true;
 		await tick();
 		renameInput?.select();
@@ -83,11 +85,13 @@
 		event.preventDefault();
 		working = 'rename';
 		error = null;
+		nameError = null;
 		try {
 			await atLeast(session.renameTopic(topic.topic_id, newName));
 			await stopRename();
 		} catch (caught) {
-			error = errorMessage(caught, 'vault');
+			if (isAboutTopicName(caught)) nameError = errorMessage(caught, 'vault');
+			else error = errorMessage(caught, 'vault');
 		} finally {
 			working = null;
 		}
@@ -141,6 +145,8 @@
 					autocomplete="off"
 					class="max-w-xs flex-1"
 					onkeydown={cancelOnEscape}
+					aria-invalid={nameError !== null}
+					aria-describedby={nameError !== null ? `rename-${topic.topic_id}-error` : undefined}
 				/>
 				<Button type="submit" disabled={busy}>
 					{#if working === 'rename'}<LoaderCircle
@@ -151,6 +157,9 @@
 					{m.topic_rename_save()}
 				</Button>
 				<Button variant="ghost" onclick={stopRename}>{m.topic_rename_cancel()}</Button>
+				{#if nameError !== null}
+					<FieldHint id={`rename-${topic.topic_id}-error`} danger class="-mt-0.5 basis-full">{nameError}</FieldHint>
+				{/if}
 			</form>
 		{:else}
 			<div class="flex min-w-0 items-center gap-3">
