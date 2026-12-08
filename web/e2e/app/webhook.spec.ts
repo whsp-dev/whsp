@@ -32,8 +32,11 @@ test('the form offers both ways with sealed picked and says the choice is fixed'
 	const ways = page.getByRole('group', { name: 'How it receives messages' });
 	await expect(ways).toBeVisible();
 	await expect(ways).toHaveAccessibleDescription(m.topics_kind_fixed());
-	await expect(ways.getByRole('radio', { name: /^Sealed/ })).toBeChecked();
-	await expect(ways.getByRole('radio', { name: /^Webhook/ })).not.toBeChecked();
+	// Each card is named by its label alone, and its sentence describes it.
+	const sealedWay = ways.getByRole('radio', { name: 'Sealed', exact: true });
+	await expect(sealedWay).toBeChecked();
+	await expect(sealedWay).toHaveAccessibleDescription(/^Send with whsp pub/);
+	await expect(ways.getByRole('radio', { name: 'Webhook', exact: true })).not.toBeChecked();
 
 	// A topic added without touching the choice is sealed, as before.
 	await page.getByLabel('New topic').fill('backups');
