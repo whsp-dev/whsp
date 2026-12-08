@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: forced updates</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Colours from design/tokens.json (as web/src/lib/styles/tokens.css has them), as in webhooks.html. */
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-quiet: #74887a; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-quiet: #516557; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro, .notes { max-width: 1100px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.notes li { margin: 4px 0 4px 20px; }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 36px 0 12px; }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; max-width: 420px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* App: a 360 x 800 dp phone, as webhooks.html. Shipped pieces only: PageHeading, sentence, caption, Button, Footnote. */
+.phone-a { width: 360px; height: 720px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; display: flex; flex-direction: column; }
+.screen { display: flex; flex-direction: column; gap: 12px; padding: 16px; flex: 1; }
+.topbar { display: flex; align-items: center; height: 32px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; margin-top: 12px; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.caption { font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.a-btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid transparent; background: var(--accent); color: var(--accent-fg); width: 100%; margin-top: 12px; }
+.spacer { flex: 1; }
+.foot { display: flex; gap: 8px; align-items: flex-start; border-top: 1px dashed var(--border-strong); padding-top: 12px; font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.foot svg { width: 14px; height: 14px; margin-top: 1px; }
+
+/* The system's notification shade, drawn plainly: each OS draws its own. */
+.shade { width: 360px; background: #1f2420; padding: 12px; display: grid; gap: 8px; font-family: system-ui, sans-serif; }
+.notif { background: #2d332e; border-radius: 16px; padding: 12px 14px; display: grid; gap: 2px; color: #e9ece9; font-size: 13px; }
+.notif .app { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #aab3ab; }
+.notif .app i { width: 14px; height: 14px; border-radius: 4px; background: #22d045; display: inline-block; }
+.notif b { font-weight: 600; }
+
+/* A terminal. */
+.term { width: 760px; background: #030604; color: #e8f0ea; font-size: 13px; line-height: 20px; padding: 14px 16px; white-space: pre-wrap; }
+.term .p { color: #22d045; }
+.term .m { color: #8ca192; }
+
+/* Web: the inbox's Notice, accent tone, with an action (Alerts, the rules). */
+.web { background: var(--bg-canvas); color: var(--fg-primary); width: 720px; padding: 24px 16px; display: grid; gap: 16px; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); padding: 8px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.notice p { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 240px; }
+.notice p svg { margin-top: 2px; color: var(--accent); }
+.w-btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); font-family: var(--mono); font-size: 14px; font-weight: 500; }
+.ghostrow { border: 1px solid var(--border); border-left: 2px solid var(--border-strong); background: var(--bg-surface); height: 72px; }
+</style>
+</head>
+<body>
+<p class="intro">Forced updates (design/force-update.md). Nothing here is a new component: the app's screen is a PageHeading, a
+sentence, a caption, the one primary Button and a Footnote; the web's is a Notice with an action. Strings are en-GB; every one
+goes in all 14 locales.</p>
+
+<h2 class="section">The app: Update whsp</h2>
+<div class="row">
+  <figure>
+    <div class="phone-a" data-theme="dark">
+      <div class="screen">
+        <div class="topbar"><span class="brand"><svg viewBox="0 0 20 16"><path d="M2 2l6 6-6 6M10 14h8"/></svg>whsp</span></div>
+        <h1 class="h1">Update whsp<span class="cursor"></span></h1>
+        <p class="sentence">This version of whsp is too old for whsp.dev. Update to 1.3.0 or later to read your messages and change your topics.</p>
+        <p class="caption">this app 1.2.1 · needs 1.3.0</p>
+        <span class="a-btn">Update in Google Play</span>
+        <div class="spacer"></div>
+        <p class="foot"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Updating keeps your account, topics and keys. Messages sent meanwhile wait on the server until they expire.</p>
+      </div>
+    </div>
+    <figcaption>Android, dark: from the server's minimum</figcaption>
+  </figure>
+  <figure>
+    <div class="phone-a" data-theme="light">
+      <div class="screen">
+        <div class="topbar"><span class="brand"><svg viewBox="0 0 20 16"><path d="M2 2l6 6-6 6M10 14h8"/></svg>whsp</span></div>
+        <h1 class="h1">Update whsp<span class="cursor"></span></h1>
+        <p class="sentence">This version of whsp is too old for whsp.dev. Update to 1.3.0 or later to read your messages and change your topics.</p>
+        <p class="caption">this app 1.2.1 · needs 1.3.0</p>
+        <span class="a-btn">Update in the App Store</span>
+        <div class="spacer"></div>
+        <p class="foot"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Updating keeps your account, topics and keys. Messages sent meanwhile wait on the server until they expire.</p>
+      </div>
+    </div>
+    <figcaption>iPhone, light</figcaption>
+  </figure>
+  <figure>
+    <div class="phone-a" data-theme="dark">
+      <div class="screen">
+        <div class="topbar"><span class="brand"><svg viewBox="0 0 20 16"><path d="M2 2l6 6-6 6M10 14h8"/></svg>whsp</span></div>
+        <h1 class="h1">Update whsp<span class="cursor"></span></h1>
+        <p class="sentence">Your topics were saved by a newer whsp. Update to read and change them.</p>
+        <span class="a-btn">Download the update</span>
+        <div class="spacer"></div>
+        <p class="foot"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Updating keeps your account, topics and keys. Messages sent meanwhile wait on the server until they expire.</p>
+      </div>
+    </div>
+    <figcaption>A newer vault, on an APK install (not from Play): opens whsp.dev/update</figcaption>
+  </figure>
+</div>
+
+<h2 class="section">Push while outdated: one notification, replaced</h2>
+<div class="row">
+  <figure>
+    <div class="shade">
+      <div class="notif"><span class="app"><i></i>whsp · now</span><b>Update whsp</b><span>Update whsp to read new messages.</span></div>
+    </div>
+    <figcaption>In place of each message; tapping opens the Update screen</figcaption>
+  </figure>
+</div>
+
+<h2 class="section">The CLI: one line, the upgrade command for how it was installed</h2>
+<div class="row">
+  <figure>
+<div class="term"><span class="p">$</span> whsp topics
+whsp: this whsp (1.2.1) is too old for https://whsp.dev, which needs 1.3.0 or later: update it with 'brew upgrade whsp'
+<span class="p">$</span> whsp sub
+whsp: this whsp (1.2.1) is too old for https://whsp.dev, which needs 1.3.0 or later: update it with 'sudo apt update &amp;&amp; sudo apt install --only-upgrade whsp-cli'
+<span class="p">$</span> whsp pub --pub whsp_pub_… "backup finished"   <span class="m"># a key alone is never stopped</span>
+sent
+<span class="p">$</span> whsp topics   <span class="m"># 1.2.0, from before this release: the server's message and the code</span>
+whsp: This version of whsp is too old for this server. Update to 1.3.0 or later: https://whsp.dev/update (update_required)</div>
+    <figcaption>Homebrew, apt, a key in a cron job, and a CLI that predates the code</figcaption>
+  </figure>
+</div>
+
+<h2 class="section">The web: a tab left open across a deploy</h2>
+<div class="row">
+  <figure>
+    <div class="web" data-theme="dark">
+      <div class="notice"><p><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>whsp was updated. Reload to get the new version.</p><span class="w-btn">Reload</span></div>
+      <div class="ghostrow"></div>
+      <div class="ghostrow"></div>
+    </div>
+    <figcaption>The inbox's Notice, accent tone; never reloads by itself</figcaption>
+  </figure>
+</div>
+
+<ul class="notes">
+  <li>The screen has no back and replaces everything: an outdated app shows no inbox, topics or keys.</li>
+  <li>One primary button, as a screen's one main action; the footnote under a dashed rule, as Topics' and a message's.</li>
+  <li>The meta line is lower case joined with a middle dot (Voice), and is left out when the cause is a newer vault.</li>
+</ul>
+</body>
+</html>
