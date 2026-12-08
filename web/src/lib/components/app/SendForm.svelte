@@ -96,7 +96,9 @@
 			{m.send_intro_webhook({ name: topic.name })}
 		{:else}
 			<ParaglideMessage message={m.send_intro} inputs={{ name: topic.name, command: 'whsp pub' }}>
-				{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+				{#snippet code({ children }: Markup)}<code class="font-mono" translate="no">
+						{@render children?.()}
+					</code>{/snippet}
 			</ParaglideMessage>
 		{/if}
 	</p>
