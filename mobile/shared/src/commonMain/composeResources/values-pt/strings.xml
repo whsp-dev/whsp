@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Este servidor não aceita tópicos de webhook. Crie um tópico selado no lugar.</string>
     <string name="error_wrong_topic_kind">Este tópico não recebe mensagens dessa forma. Como ele as recebe foi definido quando ele foi criado.</string>
     <string name="error_bad_payload">O webhook recusou esta mensagem. Ela precisa de um título ou de um texto.</string>
+    <string name="error_webhook_url_stopped">Esta URL não aceita mais mensagens: uma nova foi criada em outro dispositivo, ou este servidor deixou de aceitar webhooks.</string>
     <string name="error_payload_too_large_send">Esta mensagem é grande demais para enviar: mantenha abaixo de cerca de 48 KB.</string>
     <string name="error_payload_too_large_vault">Seu cofre é grande demais para salvar.</string>
     <string name="error_rate_limited">Muitas tentativas. Aguarde um momento e tente novamente.</string>
@@ -408,6 +409,7 @@
     <string name="topic_webhook_new_url_confirm">Criar nova URL</string>
     <string name="topic_webhook_new_url_keep">Manter esta URL</string>
     <string name="topic_webhook_url_missing">Este dispositivo não tem URL para este tópico. Crie uma nova para publicar aqui.</string>
+    <string name="topic_webhook_url_missing_read_only">Este dispositivo não tem URL para este tópico. Atualize o whsp para criar uma nova.</string>
     <string name="topic_actions_label">gerenciar</string>
     <string name="topic_mute">Silenciar</string>
     <string name="topic_mute_help">Silenciado: sem notificações em nenhum dispositivo, e as mensagens dele só aparecem na caixa de entrada quando você o escolhe.</string>

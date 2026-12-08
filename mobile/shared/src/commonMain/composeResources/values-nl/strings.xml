@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Deze server neemt geen webhook-topics aan. Maak in plaats daarvan een verzegeld topic.</string>
     <string name="error_wrong_topic_kind">Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.</string>
     <string name="error_bad_payload">De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.</string>
+    <string name="error_webhook_url_stopped">Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt, of deze server neemt geen webhooks meer aan.</string>
     <string name="error_payload_too_large_send">Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.</string>
     <string name="error_payload_too_large_vault">Je kluis is te groot om op te slaan.</string>
     <string name="error_rate_limited">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
@@ -399,6 +400,7 @@
     <string name="topic_webhook_new_url_confirm">Nieuwe URL maken</string>
     <string name="topic_webhook_new_url_keep">Deze URL houden</string>
     <string name="topic_webhook_url_missing">Dit apparaat heeft geen URL voor dit topic. Maak een nieuwe om hierheen te posten.</string>
+    <string name="topic_webhook_url_missing_read_only">Dit apparaat heeft geen URL voor dit topic. Werk whsp bij om een nieuwe te maken.</string>
     <string name="topic_actions_label">beheren</string>
     <string name="topic_mute">Dempen</string>
     <string name="topic_mute_help">Gedempt: geen meldingen op je apparaten, en de berichten verschijnen alleen in het postvak als je het kiest.</string>

@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">이 서버는 웹훅 토픽을 받지 않아요. 대신 봉인된 토픽을 만드세요.</string>
     <string name="error_wrong_topic_kind">이 토픽은 그 방식으로 메시지를 받지 않아요. 받는 방식은 토픽을 만들 때 정해졌어요.</string>
     <string name="error_bad_payload">웹훅이 이 메시지를 거부했어요. 제목이나 내용이 필요해요.</string>
+    <string name="error_webhook_url_stopped">이 URL은 더 이상 메시지를 받지 않아요. 다른 기기에서 새 URL을 만들었거나 이 서버가 웹훅을 더 이상 받지 않아요.</string>
     <string name="error_payload_too_large_send">메시지가 너무 커서 보낼 수 없어요. 약 48 KB 이하로 유지하세요.</string>
     <string name="error_payload_too_large_vault">금고가 너무 커서 저장할 수 없어요.</string>
     <string name="error_rate_limited">시도 횟수가 너무 많아요. 잠시 기다렸다가 다시 시도하세요.</string>
@@ -390,6 +391,7 @@
     <string name="topic_webhook_new_url_confirm">새 URL 만들기</string>
     <string name="topic_webhook_new_url_keep">이 URL 유지</string>
     <string name="topic_webhook_url_missing">이 기기에는 이 토픽의 URL이 없어요. 여기로 보내려면 새 URL을 만드세요.</string>
+    <string name="topic_webhook_url_missing_read_only">이 기기에는 이 토픽의 URL이 없어요. 새 URL을 만들려면 whsp를 업데이트하세요.</string>
     <string name="topic_actions_label">관리</string>
     <string name="topic_mute">음소거</string>
     <string name="topic_mute_help">음소거됨: 어떤 기기에도 알림이 오지 않고, 메시지는 받은 메시지에서 선택했을 때만 보여요.</string>

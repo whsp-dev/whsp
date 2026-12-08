@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Questo server non accetta topic webhook. Crea invece un topic sigillato.</string>
     <string name="error_wrong_topic_kind">Questo topic non riceve messaggi in questo modo. Come li riceve è stato deciso quando è stato creato.</string>
     <string name="error_bad_payload">Il webhook ha rifiutato questo messaggio. Serve un titolo o un testo.</string>
+    <string name="error_webhook_url_stopped">Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo, oppure questo server non accetta più webhook.</string>
     <string name="error_payload_too_large_send">Questo messaggio è troppo grande per essere inviato: mantienilo sotto circa 48 KB.</string>
     <string name="error_payload_too_large_vault">La tua cassaforte è troppo grande per essere salvata.</string>
     <string name="error_rate_limited">Troppi tentativi. Attendi un momento e riprova.</string>
@@ -408,6 +409,7 @@
     <string name="topic_webhook_new_url_confirm">Crea nuovo URL</string>
     <string name="topic_webhook_new_url_keep">Tieni questo URL</string>
     <string name="topic_webhook_url_missing">Questo dispositivo non ha un URL per questo topic. Creane uno nuovo per pubblicare qui.</string>
+    <string name="topic_webhook_url_missing_read_only">Questo dispositivo non ha un URL per questo topic. Aggiorna whsp per crearne uno nuovo.</string>
     <string name="topic_actions_label">gestisci</string>
     <string name="topic_mute">Silenzia</string>
     <string name="topic_mute_help">Silenziato: nessuna notifica su nessun dispositivo, e i suoi messaggi compaiono nella posta in arrivo solo quando lo scegli.</string>

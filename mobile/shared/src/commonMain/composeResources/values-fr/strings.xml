@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Ce serveur n’accepte pas les sujets webhook. Créez plutôt un sujet scellé.</string>
     <string name="error_wrong_topic_kind">Ce sujet ne reçoit pas de messages de cette façon. Sa façon de les recevoir a été fixée à sa création.</string>
     <string name="error_bad_payload">Le webhook a refusé ce message. Il lui faut un titre ou un texte.</string>
+    <string name="error_webhook_url_stopped">Cette URL n’accepte plus de messages : une nouvelle a été créée sur un autre appareil, ou ce serveur n’accepte plus les webhooks.</string>
     <string name="error_payload_too_large_send">Ce message est trop volumineux pour être envoyé : gardez-le sous environ 48 ko.</string>
     <string name="error_payload_too_large_vault">Votre coffre est trop volumineux pour être enregistré.</string>
     <string name="error_rate_limited">Trop de tentatives. Patientez un instant et réessayez.</string>
@@ -403,11 +404,12 @@
     <string name="topic_webhook_url_hide">Masquer l’URL du webhook de %1$s</string>
     <string name="topic_webhook_new_url">Nouvelle URL</string>
     <string name="topic_webhook_new_url_done">Nouvelle URL créée. L’ancienne ne fonctionne plus.</string>
-    <string name="topic_webhook_new_url_title">Créer une nouvelle URL pour « %1$s » ?</string>
+    <string name="topic_webhook_new_url_title">Créer une nouvelle URL pour « %1$s » ?</string>
     <string name="topic_webhook_new_url_text">L’ancienne URL cesse de fonctionner aussitôt. Tout ce qui y publie encore devra recevoir la nouvelle.</string>
     <string name="topic_webhook_new_url_confirm">Créer une nouvelle URL</string>
     <string name="topic_webhook_new_url_keep">Garder cette URL</string>
     <string name="topic_webhook_url_missing">Cet appareil n’a pas d’URL pour ce sujet. Créez-en une nouvelle pour publier ici.</string>
+    <string name="topic_webhook_url_missing_read_only">Cet appareil n’a pas d’URL pour ce sujet. Mettez whsp à jour pour en créer une nouvelle.</string>
     <string name="topic_actions_label">gérer</string>
     <string name="topic_mute">Mettre en sourdine</string>
     <string name="topic_mute_help">En sourdine : pas de notifications sur vos appareils, et ses messages n’apparaissent dans la boîte de réception que quand vous le choisissez.</string>

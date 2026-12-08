@@ -1,6 +1,7 @@
 package dev.whsp.data
 
 import dev.whsp.client.AccountClient
+import dev.whsp.client.ErrorCode
 import dev.whsp.client.LogTag
 import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerRefusal
@@ -169,7 +170,13 @@ class AccountTopics(
         val topic = currentTopics().firstOrNull { it.topicId == topicId } ?: throw NoSuchElementException(topicId)
         if (topic.isWebhook) {
             // The topic's screen offers a test only with a URL to post to: a vault without one gets New URL first.
-            relay.publishWebhook(checkNotNull(topic.webhookToken), title, body, priority)
+            try {
+                relay.publishWebhook(checkNotNull(topic.webhookToken), title, body, priority)
+            } catch (e: ServerRefusal) {
+                // A URL the server no longer knows was most likely replaced on another device: fetch the vault, so its new one shows.
+                if (e.code == ErrorCode.UNKNOWN_TOPIC) refresh()
+                throw e
+            }
             return
         }
         val payload = NotificationPayload(title = title, body = body, priority = priority, sentAtMs = clock.now().toEpochMilliseconds())

@@ -127,6 +127,7 @@
     <string name="error_webhooks_disabled">This server doesn’t take webhook topics. Make a sealed topic instead.</string>
     <string name="error_wrong_topic_kind">This topic doesn’t receive messages that way. How it receives them was set when it was made.</string>
     <string name="error_bad_payload">The webhook refused this message. It needs a title or a message.</string>
+    <string name="error_webhook_url_stopped">This URL no longer takes messages: a new one was made on another device, or this server stopped taking webhooks.</string>
     <string name="error_payload_too_large_send">This message is too large to send: keep it under about 48 KB.</string>
     <string name="error_payload_too_large_vault">Your vault is too large to save.</string>
     <string name="error_rate_limited">Too many attempts. Wait a moment and try again.</string>
@@ -435,6 +436,7 @@ The nightly backup still finished.</string>
     <string name="topic_webhook_new_url_confirm">Make new URL</string>
     <string name="topic_webhook_new_url_keep">Keep this URL</string>
     <string name="topic_webhook_url_missing">This device has no URL for this topic. Make a new one to post here.</string>
+    <string name="topic_webhook_url_missing_read_only">This device has no URL for this topic. Update whsp to make a new one.</string>
     <string name="topic_actions_label">manage</string>
     <string name="topic_mute">Mute</string>
     <string name="topic_mute_help">Muted: no notifications on any device, and its messages show in the inbox only when you pick it.</string>

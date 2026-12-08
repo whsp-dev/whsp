@@ -179,4 +179,19 @@ class AccountTopicsTest {
         assertEquals(emptyList(), server.published)
         assertEquals(topic.topicId to """{"body":"Opened","priority":4}""", server.hooked.single())
     }
+
+    @Test
+    fun `a test to a url replaced on another device is refused and the new url is fetched`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        val other = AccountSession(server.client, MemorySecretStore(), MemoryPreferences(), backgroundScope, iterations = ROUNDS)
+        other.state.first { it != SessionState.Starting }
+        other.signIn(EMAIL, "correct horse battery staple")
+        AccountTopics(other, server.client, server.relay).newWebhookUrl(topic.topicId)
+
+        val refused = assertFailsWith<ServerRefusal> { topics.send(topic.topicId, title = null, body = "Opened", priority = 3) }
+        assertEquals(ErrorCode.UNKNOWN_TOPIC, refused.code)
+        assertEquals(server.hooks.getValue(topic.topicId), session.topics().single().webhookToken)
+    }
 }

@@ -165,7 +165,8 @@ class TopicViewModel(
      * there's nothing to lose, so it makes one straight away.
      */
     fun onNewUrl() {
-        if (local.value.working != null) return
+        // A vault a newer whsp saved is only read here, and the new token would have to be saved in it.
+        if (local.value.working != null || !uiState.value.editable) return
         local.update { it.copy(error = null, newUrl = false) }
         if (uiState.value.webhookUrl != null) setConfirmingNewUrl(true) else onConfirmNewUrl()
     }
@@ -178,7 +179,7 @@ class TopicViewModel(
 
     /** Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said under the heading. */
     fun onConfirmNewUrl() {
-        if (local.value.working != null) return
+        if (local.value.working != null || !uiState.value.editable) return
         local.update { it.copy(working = TopicWork.NewUrl, error = null, newUrl = false) }
         viewModelScope.launch {
             val error = attempt { atLeast(minBusyMs) { topics.newWebhookUrl(topicId) } }
@@ -221,7 +222,7 @@ class TopicViewModel(
                 // Anything that kept it from going is said in the sheet, the text kept, so Send can be pressed again.
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                local.update { it.copy(working = null, sendError = errorMessage(e, Doing.Send)) }
+                local.update { it.copy(working = null, sendError = errorMessage(e, if (uiState.value.webhook) Doing.Post else Doing.Send)) }
             }
         }
     }

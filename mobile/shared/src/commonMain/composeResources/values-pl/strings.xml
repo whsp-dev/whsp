@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Ten serwer nie przyjmuje tematów webhook. Utwórz zamiast tego zapieczętowany temat.</string>
     <string name="error_wrong_topic_kind">Ten temat nie odbiera wiadomości w ten sposób. Sposób ich odbierania ustalono przy jego tworzeniu.</string>
     <string name="error_bad_payload">Webhook odrzucił tę wiadomość. Potrzebuje tytułu lub treści.</string>
+    <string name="error_webhook_url_stopped">Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy albo ten serwer przestał przyjmować webhooki.</string>
     <string name="error_payload_too_large_send">Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.</string>
     <string name="error_payload_too_large_vault">Twój sejf jest za duży do zapisania.</string>
     <string name="error_rate_limited">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
@@ -417,6 +418,7 @@
     <string name="topic_webhook_new_url_confirm">Utwórz nowy URL</string>
     <string name="topic_webhook_new_url_keep">Zostaw ten URL</string>
     <string name="topic_webhook_url_missing">To urządzenie nie ma URL dla tego tematu. Utwórz nowy, aby tu wysyłać.</string>
+    <string name="topic_webhook_url_missing_read_only">To urządzenie nie ma URL dla tego tematu. Zaktualizuj whsp, aby utworzyć nowy.</string>
     <string name="topic_actions_label">zarządzaj</string>
     <string name="topic_mute">Wycisz</string>
     <string name="topic_mute_help">Wyciszony: bez powiadomień na żadnym urządzeniu, a jego wiadomości widać w skrzynce tylko wtedy, gdy go wybierzesz.</string>

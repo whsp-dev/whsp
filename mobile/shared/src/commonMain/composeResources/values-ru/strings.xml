@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Этот сервер не принимает темы с вебхуком. Создайте запечатанную тему.</string>
     <string name="error_wrong_topic_kind">Эта тема не принимает сообщения таким способом. Способ приёма задан при её создании.</string>
     <string name="error_bad_payload">Вебхук отклонил это сообщение. Нужен заголовок или текст.</string>
+    <string name="error_webhook_url_stopped">Этот URL больше не принимает сообщения: на другом устройстве создали новый, или этот сервер перестал принимать вебхуки.</string>
     <string name="error_payload_too_large_send">Это сообщение слишком велико для отправки: размер не должен превышать примерно 48 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше хранилище слишком велико для сохранения.</string>
     <string name="error_rate_limited">Слишком много попыток. Подождите немного и попробуйте снова.</string>
@@ -417,6 +418,7 @@
     <string name="topic_webhook_new_url_confirm">Создать новый URL</string>
     <string name="topic_webhook_new_url_keep">Оставить этот URL</string>
     <string name="topic_webhook_url_missing">На этом устройстве нет URL для этой темы. Создайте новый, чтобы отправлять сюда.</string>
+    <string name="topic_webhook_url_missing_read_only">На этом устройстве нет URL для этой темы. Обновите whsp, чтобы создать новый.</string>
     <string name="topic_actions_label">управление</string>
     <string name="topic_mute">Заглушить</string>
     <string name="topic_mute_help">Заглушена: без уведомлений на всех устройствах, а её сообщения видны во входящих, только когда вы её выберете.</string>

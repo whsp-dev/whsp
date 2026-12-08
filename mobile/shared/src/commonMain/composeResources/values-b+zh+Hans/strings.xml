@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">此服务器不接受 Webhook 主题。请改为创建已封装的主题。</string>
     <string name="error_wrong_topic_kind">此主题不以这种方式接收消息。它的接收方式在创建时就已确定。</string>
     <string name="error_bad_payload">Webhook 拒绝了这条消息。它需要标题或正文。</string>
+    <string name="error_webhook_url_stopped">此 URL 已不再接收消息：可能已在另一台设备上生成了新的 URL，或此服务器已停止接收 Webhook。</string>
     <string name="error_payload_too_large_send">此消息过大，无法发送：请将其控制在约 48 KB 以内。</string>
     <string name="error_payload_too_large_vault">你的保险库过大，无法保存。</string>
     <string name="error_rate_limited">尝试次数过多。请稍等片刻后再试。</string>
@@ -390,6 +391,7 @@
     <string name="topic_webhook_new_url_confirm">生成新 URL</string>
     <string name="topic_webhook_new_url_keep">保留此 URL</string>
     <string name="topic_webhook_url_missing">此设备没有这个主题的 URL。新建一个即可向这里发送。</string>
+    <string name="topic_webhook_url_missing_read_only">此设备没有这个主题的 URL。请更新 whsp 后再新建。</string>
     <string name="topic_actions_label">管理</string>
     <string name="topic_mute">静音</string>
     <string name="topic_mute_help">已静音：所有设备都不再通知，其消息仅在你于收件箱中选择它时显示。</string>
