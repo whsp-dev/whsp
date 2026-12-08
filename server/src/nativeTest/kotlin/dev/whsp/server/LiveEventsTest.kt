@@ -19,6 +19,7 @@ import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.delete
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
@@ -256,6 +257,23 @@ class LiveEventsTest {
             val message = response.body<RelayMessage>()
             assertEquals(seconds * 1000L, assertNotNull(message.expiresAtMs) - message.createdAtMs, "asked for $asked")
         }
+    }
+
+    @Test
+    fun `a ttl too large for a whole number type is shortened like any long one`() = withServer { _, client ->
+        val owned = client.ownedTopic()
+        suspend fun publish(ttl: String) = client.post("/v1/topics/${owned.topicId}") {
+            json()
+            setBody("""{"version":1,"ciphertext":"c","ttl_seconds":$ttl}""")
+        }
+        for (huge in listOf("2147483648", "99999999999999999999999")) {
+            val response = publish(huge)
+            assertEquals(HttpStatusCode.Accepted, response.status, response.bodyAsText())
+            val message = response.body<RelayMessage>()
+            assertEquals(WhspProtocol.MAX_TTL_SECONDS * 1000L, assertNotNull(message.expiresAtMs) - message.createdAtMs, huge)
+        }
+        publish("-99999999999999999999999").assertError(HttpStatusCode.BadRequest, "bad_ttl")
+        listOf("\"1d\"", "3600.5", "true").forEach { publish(it).assertError(HttpStatusCode.BadRequest, "bad_request") }
     }
 
     @Test

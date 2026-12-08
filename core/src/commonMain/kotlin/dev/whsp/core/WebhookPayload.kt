@@ -79,7 +79,7 @@ object WebhookPayload {
         }
         val clickUrl = obj.string("click_url")?.also { if (!isHttpUrl(it)) refuse("click_url", "\"click_url\" is an https or http URL") }
         val actions = obj.present("actions")?.let(::actions)
-        val ttlSeconds = obj.int("ttl_seconds")
+        val ttlSeconds = obj.int("ttl_seconds", saturate = true)
         val payload = NotificationPayload(
             title = title,
             body = body.orEmpty(),
@@ -121,13 +121,12 @@ object WebhookPayload {
         (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: refuse(field, "\"$name\" is a string")
     }
 
-    private fun JsonObject.int(name: String): Int? = present(name)?.let {
-        val primitive = it as? JsonPrimitive
-        val value = primitive?.takeIf { p -> !p.isString }?.content?.takeIf { c -> WHOLE_NUMBER.matches(c) }?.toIntOrNull()
+    /** A whole number; with [saturate], one past an `Int` is read as the nearest one (a lifetime is shortened, not refused). */
+    private fun JsonObject.int(name: String, saturate: Boolean = false): Int? = present(name)?.let {
+        val number = (it as? JsonPrimitive)?.takeIf { p -> !p.isString }?.content?.takeIf { c -> WHOLE_NUMBER.matches(c) }
+        val value = if (saturate) number?.let(::saturatedInt) else number?.toIntOrNull()
         value ?: refuse(name, "\"$name\" is a whole number")
     }
-
-    private val WHOLE_NUMBER = Regex("-?[0-9]+")
 
     private fun refuse(field: String?, message: String): Nothing = throw WebhookPayloadException(field, message)
 }
