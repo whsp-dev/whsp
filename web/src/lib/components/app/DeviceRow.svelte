@@ -34,10 +34,8 @@
 
 	function activeText(): string {
 		switch (active.kind) {
-			case 'now':
-				return m.account_devices_active_now();
-			case 'hours':
-				return m.account_devices_active_hours({ hours: active.hours });
+			case 'today':
+				return m.account_devices_active_today();
 			case 'yesterday':
 				return m.account_devices_active_yesterday();
 			case 'days':

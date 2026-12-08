@@ -251,7 +251,7 @@
     <string name="devices_meter">%1$s von %2$s Geräten</string>
     <string name="devices_meter_free">%1$s frei</string>
     <string name="devices_meter_full">voll</string>
-    <string name="devices_meter_no_limit">kein Limit</string>
+    <string name="devices_meter_no_limit">unbegrenzt</string>
     <string name="devices_reading">Deine Geräte werden gelesen…</string>
     <string name="devices_unnamed">Unbenanntes Gerät</string>
     <string name="devices_this_device">Dieses Gerät</string>
@@ -264,32 +264,34 @@
         <item quantity="other">vor %1$d Tagen aktiv</item>
     </plurals>
     <plurals name="devices_inactive">
-        <item quantity="one">seit %1$d Tag inaktiv · entfällt am %2$s</item>
-        <item quantity="other">seit %1$d Tagen inaktiv · entfällt am %2$s</item>
+        <item quantity="one">seit %1$d Tag inaktiv · wird am %2$s entfernt</item>
+        <item quantity="other">seit %1$d Tagen inaktiv · wird am %2$s entfernt</item>
     </plurals>
     <string name="devices_remove">%1$s entfernen</string>
-    <string name="devices_free_place">Frei: Melde dich auf einem anderen Gerät oder Browser an und schalte dort Benachrichtigungen ein.</string>
+    <string name="devices_free_place">Frei: Melde dich auf einem anderen Gerät oder Browser an und schalte dort die Benachrichtigungen ein.</string>
     <string name="devices_sealed_title">Versiegelt:</string>
     <string name="devices_sealed_text">der Name jedes Geräts. Er wird auf dem Gerät versiegelt, bevor er gespeichert wird, und nur deine Geräte können ihn lesen.</string>
     <string name="devices_server_sees_title">Der Server sieht:</string>
-    <string name="devices_server_sees_text">ob es ein Gerät oder ein Browser ist und wann es hinzugefügt wurde und zuletzt aktiv war. Das braucht er, um Benachrichtigungen zuzustellen und ungenutzte Geräte zu entfernen.</string>
+    <string name="devices_server_sees_text">ob es ein Gerät oder ein Browser ist und wann es hinzugefügt wurde und zuletzt aktiv war. Er braucht das, um Benachrichtigungen zuzustellen und Geräte zu entfernen, die niemand nutzt.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">Dieser Server sendet Benachrichtigungen an bis zu %1$d Gerät pro Konto. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, entfällt von selbst.</item>
-        <item quantity="other">Dieser Server sendet Benachrichtigungen an bis zu %1$d Geräte pro Konto. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, entfällt von selbst.</item>
+        <item quantity="one">Dieser Server sendet Benachrichtigungen an %1$d Gerät pro Konto. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, wird von selbst entfernt.</item>
+        <item quantity="other">Dieser Server sendet Benachrichtigungen an bis zu %1$d Geräte pro Konto. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, wird von selbst entfernt.</item>
     </plurals>
-    <string name="devices_limit_note_none">Dieser Server sendet Benachrichtigungen an beliebig viele Geräte. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, entfällt von selbst.</string>
+    <string name="devices_limit_note_none">Dieser Server sendet Benachrichtigungen an beliebig viele Geräte. Mit whsp login angemeldete Terminals zählen nicht. Ein Gerät, das 60 Tage inaktiv ist, wird von selbst entfernt.</string>
     <string name="devices_remove_title">„%1$s“ entfernen?</string>
-    <string name="devices_remove_text">Es wird von whsp abgemeldet und erhält keine Benachrichtigungen mehr. Deine Topics und Nachrichten bleiben. Um es wieder zu nutzen, melde dich dort an.</string>
+    <string name="devices_remove_text">Es wird von whsp abgemeldet und erhält keine Benachrichtigungen mehr. Deine Topics und Nachrichten bleiben erhalten. Um es wieder zu nutzen, melde dich dort an.</string>
     <string name="devices_remove_confirm">Gerät entfernen</string>
+    <string name="devices_remove_confirm_browser">Browser entfernen</string>
     <string name="devices_keep">Behalten</string>
-    <string name="devices_suggestion">Am längsten inaktiv</string>
+    <string name="devices_suggestion">am längsten inaktiv</string>
     <string name="devices_replace">%1$s ersetzen</string>
     <string name="devices_no_room_label">Kein Platz</string>
     <string name="devices_no_room_title">Kein Platz für dieses Gerät</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Dein Konto sendet Benachrichtigungen an %1$d Gerät, und es ist belegt. Ersetze es, um sie hier einzuschalten: Es wird dort abgemeldet.</item>
-        <item quantity="other">Dein Konto sendet Benachrichtigungen an %1$d Geräte, und alle %1$d sind belegt. Ersetze eines, um sie hier einzuschalten: Es wird dort abgemeldet.</item>
+        <item quantity="one">Alle %1$d Plätze für Benachrichtigungen sind belegt. Ersetze einen, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.</item>
+        <item quantity="other">Alle %1$d Plätze für Benachrichtigungen sind belegt. Ersetze einen, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.</item>
     </plurals>
+    <string name="devices_no_room_text_single">Der einzige Platz für Benachrichtigungen ist belegt. Ersetze ihn, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.</string>
     <string name="devices_no_room_text_any">Dein Konto sendet Benachrichtigungen an so viele Geräte, wie dieser Server erlaubt. Ersetze eines, um sie hier einzuschalten: Es wird dort abgemeldet.</string>
     <string name="devices_or_replace_another">oder ein anderes ersetzen</string>
 

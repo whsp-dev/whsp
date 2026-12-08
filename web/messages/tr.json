@@ -54,7 +54,7 @@
 	"site_demo_relay_route": "rota",
 	"site_demo_relay_envelope": "zarf",
 	"site_demo_waiting": "ileti bekleniyor…",
-	"site_demo_elided": "[+{bytes}\u00a0B]",
+	"site_demo_elided": "[+{bytes} B]",
 	"site_demo_relay_holds": "{#strong}Anahtarları{/strong}, {#strong}konu adlarını{/strong}, {#strong}düz metni{/strong} tutmaz.",
 	"site_demo_devices_label": "cihazların",
 	"site_demo_devices_meta": "anahtarınla",
@@ -376,11 +376,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Bildirimler için tek yer dolu. Onu değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.",
+				"maxPlural=one": "Bildirimler için {max} yerin hepsi dolu. Birini değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.",
 				"maxPlural=*": "Bildirimler için {max} yerin hepsi dolu. Birini değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır."
 			}
 		}
 	],
+	"account_push_full_single": "Bildirimler için tek yer dolu. Onu değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.",
 	"account_push_suggest_strip": "en uzun süredir etkin değil",
 	"account_push_replace": "Değiştir: {name}",
 	"account_push_busy_replace": "Değiştiriliyor…",
@@ -418,17 +419,7 @@
 	"account_devices_unnamed": "Adsız cihaz",
 	"account_devices_added_device": "cihaz · {date} tarihinde eklendi",
 	"account_devices_added_browser": "tarayıcı · {date} tarihinde eklendi",
-	"account_devices_active_now": "az önce etkindi",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "{hours} sa önce etkindi",
-				"hoursPlural=*": "{hours} sa önce etkindi"
-			}
-		}
-	],
+	"account_devices_active_today": "bugün etkin",
 	"account_devices_active_yesterday": "dün etkindi",
 	"account_devices_active_days": [
 		{

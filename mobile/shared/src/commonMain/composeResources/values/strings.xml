@@ -496,13 +496,14 @@ The nightly backup still finished.</string>
     <string name="devices_server_sees_title">The server sees:</string>
     <string name="devices_server_sees_text">whether it’s a device or a browser, and when it was added and last active. It needs these to deliver notifications and to clear out devices nobody uses.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">This server sends notifications to up to %1$d device per account. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</item>
+        <item quantity="one">This server sends notifications to %1$d device per account. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</item>
         <item quantity="other">This server sends notifications to up to %1$d devices per account. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</item>
     </plurals>
     <string name="devices_limit_note_none">This server sends notifications to any number of devices. Terminals signed in with whsp login don’t count. A device inactive for 60 days leaves on its own.</string>
     <string name="devices_remove_title">Remove “%1$s”?</string>
     <string name="devices_remove_text">It’s signed out of whsp and gets no more notifications. Your topics and messages stay. To use it again, sign in there.</string>
     <string name="devices_remove_confirm">Remove device</string>
+    <string name="devices_remove_confirm_browser">Remove browser</string>
     <string name="devices_keep">Keep it</string>
     <!-- The device inactive the longest, suggested when there's no room: replacing it signs it out and turns notifications on here. -->
     <string name="devices_suggestion">inactive the longest</string>
@@ -511,9 +512,10 @@ The nightly backup still finished.</string>
     <string name="devices_no_room_label">no room</string>
     <string name="devices_no_room_title">No room for this device</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Your account sends notifications to %1$d device and it’s taken. Replace it to turn them on here: it’s signed out there.</item>
-        <item quantity="other">Your account sends notifications to %1$d devices and all %1$d are taken. Replace one to turn them on here: it’s signed out there.</item>
+        <item quantity="one">All %1$d places for notifications are taken. Replace one and they turn on here: it’s signed out there.</item>
+        <item quantity="other">All %1$d places for notifications are taken. Replace one and they turn on here: it’s signed out there.</item>
     </plurals>
+    <string name="devices_no_room_text_single">The one place for notifications is taken. Replace it and they turn on here: it’s signed out there.</string>
     <string name="devices_no_room_text_any">Your account sends notifications to as many devices as this server allows. Replace one to turn them on here: it’s signed out there.</string>
     <string name="devices_or_replace_another">or replace another</string>
 

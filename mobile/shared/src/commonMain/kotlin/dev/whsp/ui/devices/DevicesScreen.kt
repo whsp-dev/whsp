@@ -45,6 +45,7 @@ import dev.whsp.ui.resources.devices_meter_no_limit
 import dev.whsp.ui.resources.devices_names_sealed
 import dev.whsp.ui.resources.devices_reading
 import dev.whsp.ui.resources.devices_remove_confirm
+import dev.whsp.ui.resources.devices_remove_confirm_browser
 import dev.whsp.ui.resources.devices_remove_text
 import dev.whsp.ui.resources.devices_remove_title
 import dev.whsp.ui.resources.devices_replace
@@ -118,19 +119,21 @@ fun DevicesScreen(
     ) {
         RemoveActions(
             busy = asked != null && shown.removing == asked.id,
+            browser = asked?.browser == true,
             onRemove = { asked?.let { onRemove(it.id) } },
             onKeep = { confirming = null },
         )
     }
 }
 
-/** Keep it, and the red Remove device, which spins while the device goes. */
+/** Keep it, and the red Remove device (or browser), which spins while it goes. */
 // Both go into the dialog's row of actions, which lays them out; a wrapper here would break that row.
 @Suppress("MultipleEmitters")
 @Composable
-internal fun RemoveActions(busy: Boolean, onRemove: () -> Unit, onKeep: () -> Unit) {
+internal fun RemoveActions(busy: Boolean, browser: Boolean, onRemove: () -> Unit, onKeep: () -> Unit) {
     Button(stringResource(Res.string.devices_keep), onClick = onKeep, variant = ButtonVariant.Secondary, enabled = !busy)
-    Button(stringResource(Res.string.devices_remove_confirm), onClick = onRemove, variant = ButtonVariant.Destructive, busy = busy)
+    val remove = if (browser) Res.string.devices_remove_confirm_browser else Res.string.devices_remove_confirm
+    Button(stringResource(remove), onClick = onRemove, variant = ButtonVariant.Destructive, busy = busy)
 }
 
 // Its parts go straight into the screen's column, 24 dp apart as every part of a screen; a wrapper would lose that spacing.

@@ -264,39 +264,41 @@
     <string name="devices_active_yesterday">attivo ieri</string>
     <plurals name="devices_active_days">
         <item quantity="one">attivo %1$d giorno fa</item>
-        <item quantity="many">attivo %1$d di giorni fa</item>
+        <item quantity="many">attivo %1$d giorni fa</item>
         <item quantity="other">attivo %1$d giorni fa</item>
     </plurals>
     <plurals name="devices_inactive">
-        <item quantity="one">inattivo da %1$d giorno · esce il %2$s</item>
-        <item quantity="many">inattivo da %1$d di giorni · esce il %2$s</item>
-        <item quantity="other">inattivo da %1$d giorni · esce il %2$s</item>
+        <item quantity="one">inattivo da %1$d giorno · verrà rimosso il %2$s</item>
+        <item quantity="many">inattivo da %1$d giorni · verrà rimosso il %2$s</item>
+        <item quantity="other">inattivo da %1$d giorni · verrà rimosso il %2$s</item>
     </plurals>
     <string name="devices_remove">Rimuovi %1$s</string>
     <string name="devices_free_place">Libero: accedi e attiva le notifiche su un altro dispositivo o browser.</string>
     <string name="devices_sealed_title">Sigillato:</string>
     <string name="devices_sealed_text">il nome di ogni dispositivo. Viene sigillato sul dispositivo prima di essere salvato, e solo i tuoi dispositivi possono leggerlo.</string>
     <string name="devices_server_sees_title">Il server vede:</string>
-    <string name="devices_server_sees_text">se è un dispositivo o un browser, e quando è stato aggiunto ed è stato attivo l’ultima volta. Gli serve per consegnare le notifiche e togliere i dispositivi che nessuno usa.</string>
+    <string name="devices_server_sees_text">se è un dispositivo o un browser, quando è stato aggiunto e quando è stato attivo l’ultima volta. Gli servono per consegnare le notifiche e rimuovere i dispositivi che nessuno usa.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">Questo server invia notifiche a non più di %1$d dispositivo per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</item>
-        <item quantity="many">Questo server invia notifiche a non più di %1$d di dispositivi per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</item>
-        <item quantity="other">Questo server invia notifiche a non più di %1$d dispositivi per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</item>
+        <item quantity="one">Questo server invia notifiche a %1$d dispositivo per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni viene rimosso automaticamente.</item>
+        <item quantity="many">Questo server invia notifiche a un massimo di %1$d dispositivi per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni viene rimosso automaticamente.</item>
+        <item quantity="other">Questo server invia notifiche a un massimo di %1$d dispositivi per account. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni viene rimosso automaticamente.</item>
     </plurals>
-    <string name="devices_limit_note_none">Questo server invia notifiche a qualsiasi numero di dispositivi. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni esce da solo.</string>
+    <string name="devices_limit_note_none">Questo server invia notifiche a un numero qualsiasi di dispositivi. I terminali con accesso tramite whsp login non contano. Un dispositivo inattivo da 60 giorni viene rimosso automaticamente.</string>
     <string name="devices_remove_title">Rimuovere “%1$s”?</string>
     <string name="devices_remove_text">Esce da whsp e non riceve più notifiche. I tuoi topic e messaggi restano. Per usarlo di nuovo, accedi lì.</string>
     <string name="devices_remove_confirm">Rimuovi dispositivo</string>
+    <string name="devices_remove_confirm_browser">Rimuovi browser</string>
     <string name="devices_keep">Conservalo</string>
     <string name="devices_suggestion">inattivo da più tempo</string>
     <string name="devices_replace">Sostituisci %1$s</string>
     <string name="devices_no_room_label">nessun posto</string>
     <string name="devices_no_room_title">Nessun posto per questo dispositivo</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Il tuo account invia notifiche a %1$d dispositivo ed è occupato. Sostituiscilo per attivarle qui: lì verrà disconnesso.</item>
-        <item quantity="many">Il tuo account invia notifiche a %1$d di dispositivi e tutti i %1$d sono occupati. Sostituiscine uno per attivarle qui: lì verrà disconnesso.</item>
-        <item quantity="other">Il tuo account invia notifiche a %1$d dispositivi e tutti i %1$d sono occupati. Sostituiscine uno per attivarle qui: lì verrà disconnesso.</item>
+        <item quantity="one">Tutti i %1$d posti per le notifiche sono occupati. Sostituiscine uno e si attivano qui: lì la sessione viene chiusa.</item>
+        <item quantity="many">Tutti i %1$d posti per le notifiche sono occupati. Sostituiscine uno e si attivano qui: lì la sessione viene chiusa.</item>
+        <item quantity="other">Tutti i %1$d posti per le notifiche sono occupati. Sostituiscine uno e si attivano qui: lì la sessione viene chiusa.</item>
     </plurals>
+    <string name="devices_no_room_text_single">L’unico posto per le notifiche è occupato. Sostituiscilo e si attivano qui: lì la sessione viene chiusa.</string>
     <string name="devices_no_room_text_any">Il tuo account invia notifiche a tanti dispositivi quanti ne consente questo server. Sostituiscine uno per attivarle qui: lì verrà disconnesso.</string>
     <string name="devices_or_replace_another">o sostituiscine un altro</string>
 

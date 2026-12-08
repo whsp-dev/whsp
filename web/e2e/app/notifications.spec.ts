@@ -316,7 +316,7 @@ test('the devices panel lists this browser and removing another signs that one o
 	await expect(rows.first()).toContainText(/browser · added/);
 	await expect(rows.first().getByRole('button')).toHaveCount(0);
 	await expect(rows.nth(1).getByTestId('device-name')).toHaveText('Pixel 8');
-	await expect(rows.nth(1).getByTestId('device-active')).toHaveText('active just now');
+	await expect(rows.nth(1).getByTestId('device-active')).toHaveText('active today');
 
 	await devices.getByRole('button', { name: 'Remove Pixel 8' }).click();
 	const dialog = page.getByRole('alertdialog', { name: 'Remove “Pixel 8”?' });

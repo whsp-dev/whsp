@@ -253,7 +253,7 @@
     <string name="devices_names_sealed">nombres sellados</string>
     <string name="devices_meter">%1$s de %2$s dispositivos</string>
     <string name="devices_meter_free">%1$s libres</string>
-    <string name="devices_meter_full">lleno</string>
+    <string name="devices_meter_full">completo</string>
     <string name="devices_meter_no_limit">sin límite</string>
     <string name="devices_reading">Leyendo tus dispositivos…</string>
     <string name="devices_unnamed">Dispositivo sin nombre</string>
@@ -268,35 +268,37 @@
         <item quantity="other">activo hace %1$d días</item>
     </plurals>
     <plurals name="devices_inactive">
-        <item quantity="one">inactivo desde hace %1$d día · se va el %2$s</item>
-        <item quantity="many">inactivo desde hace %1$d de días · se va el %2$s</item>
-        <item quantity="other">inactivo desde hace %1$d días · se va el %2$s</item>
+        <item quantity="one">inactivo desde hace %1$d día · se quitará el %2$s</item>
+        <item quantity="many">inactivo desde hace %1$d de días · se quitará el %2$s</item>
+        <item quantity="other">inactivo desde hace %1$d días · se quitará el %2$s</item>
     </plurals>
     <string name="devices_remove">Quitar %1$s</string>
     <string name="devices_free_place">Libre: inicia sesión y activa las notificaciones en otro dispositivo o navegador.</string>
     <string name="devices_sealed_title">Sellado:</string>
     <string name="devices_sealed_text">el nombre de cada dispositivo. Se sella en el dispositivo antes de guardarse, y solo tus dispositivos pueden leerlo.</string>
     <string name="devices_server_sees_title">El servidor ve:</string>
-    <string name="devices_server_sees_text">si es un dispositivo o un navegador, y cuándo se añadió y estuvo activo por última vez. Lo necesita para entregar notificaciones y retirar los dispositivos que nadie usa.</string>
+    <string name="devices_server_sees_text">si es un dispositivo o un navegador, y cuándo se añadió y estuvo activo por última vez. Lo necesita para entregar las notificaciones y quitar los dispositivos que nadie usa.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">Este servidor envía notificaciones a %1$d dispositivo como máximo por cuenta. Las terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se va solo.</item>
-        <item quantity="many">Este servidor envía notificaciones a %1$d de dispositivos como máximo por cuenta. Las terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se va solo.</item>
-        <item quantity="other">Este servidor envía notificaciones a %1$d dispositivos como máximo por cuenta. Las terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se va solo.</item>
+        <item quantity="one">Este servidor envía notificaciones a %1$d dispositivo por cuenta. Los terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se quita solo.</item>
+        <item quantity="many">Este servidor envía notificaciones a hasta %1$d de dispositivos por cuenta. Los terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se quita solo.</item>
+        <item quantity="other">Este servidor envía notificaciones a hasta %1$d dispositivos por cuenta. Los terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se quita solo.</item>
     </plurals>
-    <string name="devices_limit_note_none">Este servidor envía notificaciones a cualquier número de dispositivos. Las terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se va solo.</string>
+    <string name="devices_limit_note_none">Este servidor envía notificaciones a cualquier número de dispositivos. Los terminales con sesión iniciada mediante whsp login no cuentan. Un dispositivo inactivo durante 60 días se quita solo.</string>
     <string name="devices_remove_title">¿Quitar “%1$s”?</string>
-    <string name="devices_remove_text">Se cierra su sesión en whsp y deja de recibir notificaciones. Tus temas y mensajes se quedan. Para volver a usarlo, inicia sesión allí.</string>
+    <string name="devices_remove_text">Se cierra su sesión en whsp y deja de recibir notificaciones. Tus temas y mensajes se mantienen. Para volver a usarlo, inicia sesión allí.</string>
     <string name="devices_remove_confirm">Quitar dispositivo</string>
+    <string name="devices_remove_confirm_browser">Quitar navegador</string>
     <string name="devices_keep">Conservarlo</string>
     <string name="devices_suggestion">inactivo desde hace más tiempo</string>
     <string name="devices_replace">Reemplazar %1$s</string>
     <string name="devices_no_room_label">sin hueco</string>
     <string name="devices_no_room_title">No hay hueco para este dispositivo</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Tu cuenta envía notificaciones a %1$d dispositivo y está ocupado. Reemplázalo para activarlas aquí: se cerrará su sesión allí.</item>
-        <item quantity="many">Tu cuenta envía notificaciones a %1$d de dispositivos y los %1$d están ocupados. Reemplaza uno para activarlas aquí: se cerrará su sesión allí.</item>
-        <item quantity="other">Tu cuenta envía notificaciones a %1$d dispositivos y los %1$d están ocupados. Reemplaza uno para activarlas aquí: se cerrará su sesión allí.</item>
+        <item quantity="one">Los %1$d lugares para notificaciones están ocupados. Reemplaza uno y se activan aquí: allí se cierra la sesión.</item>
+        <item quantity="many">Los %1$d de lugares para notificaciones están ocupados. Reemplaza uno y se activan aquí: allí se cierra la sesión.</item>
+        <item quantity="other">Los %1$d lugares para notificaciones están ocupados. Reemplaza uno y se activan aquí: allí se cierra la sesión.</item>
     </plurals>
+    <string name="devices_no_room_text_single">El único lugar para notificaciones está ocupado. Reemplázalo y se activan aquí: allí se cierra la sesión.</string>
     <string name="devices_no_room_text_any">Tu cuenta envía notificaciones a tantos dispositivos como permite este servidor. Reemplaza uno para activarlas aquí: se cerrará su sesión allí.</string>
     <string name="devices_or_replace_another">o reemplaza otro</string>
 

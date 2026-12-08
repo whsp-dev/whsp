@@ -376,11 +376,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "The one place for notifications is taken. Replace it and they turn on here: it’s signed out there.",
+				"maxPlural=one": "All {max} places for notifications are taken. Replace one and they turn on here: it’s signed out there.",
 				"maxPlural=*": "All {max} places for notifications are taken. Replace one and they turn on here: it’s signed out there."
 			}
 		}
 	],
+	"account_push_full_single": "The one place for notifications is taken. Replace it and they turn on here: it’s signed out there.",
 	"account_push_suggest_strip": "inactive the longest",
 	"account_push_replace": "Replace {name}",
 	"account_push_busy_replace": "Replacing…",
@@ -418,17 +419,7 @@
 	"account_devices_unnamed": "Unnamed device",
 	"account_devices_added_device": "device · added {date}",
 	"account_devices_added_browser": "browser · added {date}",
-	"account_devices_active_now": "active just now",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "active {hours} h ago",
-				"hoursPlural=*": "active {hours} h ago"
-			}
-		}
-	],
+	"account_devices_active_today": "active today",
 	"account_devices_active_yesterday": "active yesterday",
 	"account_devices_active_days": [
 		{

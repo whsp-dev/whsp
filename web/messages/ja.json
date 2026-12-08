@@ -376,6 +376,7 @@
 			}
 		}
 	],
+	"account_push_full_single": "通知を受け取れる 1 台分の枠はすべて使われています。いずれかを置き換えるとここで通知がオンになり、置き換えた側はサインアウトされます。",
 	"account_push_suggest_strip": "最も長く非アクティブ",
 	"account_push_replace": "{name} を置き換える",
 	"account_push_busy_replace": "置き換えています…",
@@ -411,16 +412,7 @@
 	"account_devices_unnamed": "名前のないデバイス",
 	"account_devices_added_device": "デバイス · {date} に追加",
 	"account_devices_added_browser": "ブラウザー · {date} に追加",
-	"account_devices_active_now": "たった今アクティブ",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=*": "{hours} 時間前にアクティブ"
-			}
-		}
-	],
+	"account_devices_active_today": "今日アクティブ",
 	"account_devices_active_yesterday": "昨日アクティブ",
 	"account_devices_active_days": [
 		{

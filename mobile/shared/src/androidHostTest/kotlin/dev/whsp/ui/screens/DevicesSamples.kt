@@ -79,7 +79,7 @@ internal fun RemoveConfirm(list: DeviceList = devicesFull) = Box(Modifier.fillMa
             title = stringResource(Res.string.devices_remove_title, galaxy.name.orEmpty()),
             text = stringResource(Res.string.devices_remove_text),
             modifier = Modifier.padding(16.dp),
-        ) { RemoveActions(busy = false, onRemove = {}, onKeep = {}) }
+        ) { RemoveActions(busy = false, browser = false, onRemove = {}, onKeep = {}) }
     }
 }
 

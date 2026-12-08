@@ -247,7 +247,7 @@
     <string name="devices_names_sealed">名前は封印済み</string>
     <string name="devices_meter">%1$s / %2$s 台のデバイス</string>
     <string name="devices_meter_free">空き %1$s</string>
-    <string name="devices_meter_full">満杯</string>
+    <string name="devices_meter_full">空きなし</string>
     <string name="devices_meter_no_limit">上限なし</string>
     <string name="devices_reading">デバイスを読み込んでいます…</string>
     <string name="devices_unnamed">名前のないデバイス</string>
@@ -263,26 +263,28 @@
         <item quantity="other">%1$d 日間非アクティブ · %2$s に削除</item>
     </plurals>
     <string name="devices_remove">%1$s を削除</string>
-    <string name="devices_free_place">空き: 別のデバイスかブラウザーでサインインして、通知をオンにしてください。</string>
+    <string name="devices_free_place">空き: 別のデバイスやブラウザーでサインインして、通知をオンにしてください。</string>
     <string name="devices_sealed_title">封印済み:</string>
-    <string name="devices_sealed_text">各デバイスの名前。保存する前にデバイス上で封印され、読めるのはあなたのデバイスだけです。</string>
+    <string name="devices_sealed_text">各デバイスの名前。保存される前にそのデバイス上で封印され、読めるのはお使いのデバイスだけです。</string>
     <string name="devices_server_sees_title">サーバーに見えるもの:</string>
-    <string name="devices_server_sees_text">デバイスかブラウザーか、追加された日時と最後にアクティブだった日時。通知を届け、誰も使っていないデバイスを片付けるために必要です。</string>
+    <string name="devices_server_sees_text">デバイスかブラウザーかの区別と、追加された日時、最後にアクティブだった日時。通知を届けることと、誰も使っていないデバイスを整理することに必要です。</string>
     <plurals name="devices_limit_note">
-        <item quantity="other">このサーバーは、アカウントごとに最大 %1$d 台のデバイスに通知を送ります。whsp login でサインインしたターミナルは数えません。60 日間非アクティブなデバイスは自動的に外れます。</item>
+        <item quantity="other">このサーバーが通知を送るのは 1 アカウントあたり最大 %1$d 台のデバイスです。whsp login でサインインしたターミナルは数に含まれません。60 日間非アクティブなデバイスは自動的に外れます。</item>
     </plurals>
-    <string name="devices_limit_note_none">このサーバーは、何台のデバイスにでも通知を送ります。whsp login でサインインしたターミナルは数えません。60 日間非アクティブなデバイスは自動的に外れます。</string>
+    <string name="devices_limit_note_none">このサーバーは台数に関係なくデバイスに通知を送ります。whsp login でサインインしたターミナルは数に含まれません。60 日間非アクティブなデバイスは自動的に外れます。</string>
     <string name="devices_remove_title">「%1$s」を削除しますか？</string>
-    <string name="devices_remove_text">whsp からサインアウトされ、通知は届かなくなります。トピックとメッセージは残ります。もう一度使うには、そこでサインインしてください。</string>
+    <string name="devices_remove_text">whsp からサインアウトされ、通知は届かなくなります。トピックとメッセージはそのまま残ります。再び使うには、そこでサインインしてください。</string>
     <string name="devices_remove_confirm">デバイスを削除</string>
+    <string name="devices_remove_confirm_browser">ブラウザーを削除</string>
     <string name="devices_keep">残す</string>
     <string name="devices_suggestion">最も長く非アクティブ</string>
     <string name="devices_replace">%1$s を置き換える</string>
     <string name="devices_no_room_label">空きなし</string>
     <string name="devices_no_room_title">このデバイスの空きがありません</string>
     <plurals name="devices_no_room_text">
-        <item quantity="other">このアカウントは %1$d 台のデバイスに通知を送っていて、%1$d 台すべてが使用中です。ここでオンにするには、いずれかを置き換えてください。置き換えたデバイスはサインアウトされます。</item>
+        <item quantity="other">通知を受け取れる %1$d 台分の枠はすべて使われています。いずれかを置き換えるとここで通知がオンになり、置き換えた側はサインアウトされます。</item>
     </plurals>
+    <string name="devices_no_room_text_single">通知を受け取れる 1 台分の枠はすべて使われています。いずれかを置き換えるとここで通知がオンになり、置き換えた側はサインアウトされます。</string>
     <string name="devices_no_room_text_any">このアカウントは、サーバーの上限までデバイスに通知を送っています。ここでオンにするには、いずれかを置き換えてください。置き換えたデバイスはサインアウトされます。</string>
     <string name="devices_or_replace_another">または別のものを置き換える</string>
 

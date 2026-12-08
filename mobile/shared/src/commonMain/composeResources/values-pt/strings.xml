@@ -245,8 +245,8 @@
     <string name="devices_count">%1$s de %2$s</string>
     <string name="devices_unlimited">∞</string>
     <string name="devices_title">Dispositivos</string>
-    <string name="devices_sentence">Os dispositivos e navegadores que recebem uma notificação quando chega uma mensagem. Remova um que você não usa mais para abrir espaço.</string>
-    <string name="devices_sentence_no_limit">Os dispositivos e navegadores que recebem uma notificação quando chega uma mensagem. Remova um que você não usa mais.</string>
+    <string name="devices_sentence">Os dispositivos e navegadores que recebem uma notificação quando uma mensagem chega. Remova um que você não usa mais para liberar espaço.</string>
+    <string name="devices_sentence_no_limit">Os dispositivos e navegadores que recebem uma notificação quando uma mensagem chega. Remova um que você não usa mais.</string>
     <string name="devices_full">Todas as vagas estão ocupadas. Remova um dispositivo para receber notificações em um novo.</string>
     <string name="devices_waiting">Este dispositivo não recebe notificações: todas as vagas estão ocupadas. Substitua um e elas serão ativadas aqui.</string>
     <string name="devices_label">dispositivos</string>
@@ -264,39 +264,41 @@
     <string name="devices_active_yesterday">ativo ontem</string>
     <plurals name="devices_active_days">
         <item quantity="one">ativo há %1$d dia</item>
-        <item quantity="many">ativo há %1$d de dias</item>
+        <item quantity="many">ativo há %1$d dias</item>
         <item quantity="other">ativo há %1$d dias</item>
     </plurals>
     <plurals name="devices_inactive">
-        <item quantity="one">inativo há %1$d dia · sai em %2$s</item>
-        <item quantity="many">inativo há %1$d de dias · sai em %2$s</item>
-        <item quantity="other">inativo há %1$d dias · sai em %2$s</item>
+        <item quantity="one">inativo há %1$d dia · será removido em %2$s</item>
+        <item quantity="many">inativo há %1$d dias · será removido em %2$s</item>
+        <item quantity="other">inativo há %1$d dias · será removido em %2$s</item>
     </plurals>
     <string name="devices_remove">Remover %1$s</string>
     <string name="devices_free_place">Livre: entre e ative as notificações em outro dispositivo ou navegador.</string>
     <string name="devices_sealed_title">Selado:</string>
-    <string name="devices_sealed_text">o nome de cada dispositivo. Ele é selado no dispositivo antes de ser salvo, e só seus dispositivos podem lê-lo.</string>
+    <string name="devices_sealed_text">o nome de cada dispositivo. Ele é selado no dispositivo antes de ser salvo, e só os seus dispositivos conseguem lê-lo.</string>
     <string name="devices_server_sees_title">O servidor vê:</string>
-    <string name="devices_server_sees_text">se é um dispositivo ou um navegador, e quando foi adicionado e esteve ativo pela última vez. Ele precisa disso para entregar notificações e remover dispositivos que ninguém usa.</string>
+    <string name="devices_server_sees_text">se é um dispositivo ou um navegador, e quando foi adicionado e esteve ativo pela última vez. Ele precisa disso para entregar as notificações e remover dispositivos que ninguém usa.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">Este servidor envia notificações para até %1$d dispositivo por conta. Terminais conectados com whsp login não contam. Um dispositivo inativo por 60 dias sai sozinho.</item>
-        <item quantity="many">Este servidor envia notificações para até %1$d de dispositivos por conta. Terminais conectados com whsp login não contam. Um dispositivo inativo por 60 dias sai sozinho.</item>
-        <item quantity="other">Este servidor envia notificações para até %1$d dispositivos por conta. Terminais conectados com whsp login não contam. Um dispositivo inativo por 60 dias sai sozinho.</item>
+        <item quantity="one">Este servidor envia notificações para %1$d dispositivo por conta. Terminais que entraram com whsp login não contam. Um dispositivo inativo por 60 dias é removido automaticamente.</item>
+        <item quantity="many">Este servidor envia notificações para até %1$d dispositivos por conta. Terminais que entraram com whsp login não contam. Um dispositivo inativo por 60 dias é removido automaticamente.</item>
+        <item quantity="other">Este servidor envia notificações para até %1$d dispositivos por conta. Terminais que entraram com whsp login não contam. Um dispositivo inativo por 60 dias é removido automaticamente.</item>
     </plurals>
-    <string name="devices_limit_note_none">Este servidor envia notificações para qualquer número de dispositivos. Terminais conectados com whsp login não contam. Um dispositivo inativo por 60 dias sai sozinho.</string>
+    <string name="devices_limit_note_none">Este servidor envia notificações para qualquer número de dispositivos. Terminais que entraram com whsp login não contam. Um dispositivo inativo por 60 dias é removido automaticamente.</string>
     <string name="devices_remove_title">Remover “%1$s”?</string>
-    <string name="devices_remove_text">Ele sai do whsp e não recebe mais notificações. Seus tópicos e mensagens continuam. Para usá-lo de novo, entre nele.</string>
+    <string name="devices_remove_text">Ele sai do whsp e não recebe mais notificações. Seus tópicos e mensagens continuam. Para usá-lo de novo, entre por lá.</string>
     <string name="devices_remove_confirm">Remover dispositivo</string>
+    <string name="devices_remove_confirm_browser">Remover navegador</string>
     <string name="devices_keep">Manter</string>
     <string name="devices_suggestion">inativo há mais tempo</string>
     <string name="devices_replace">Substituir %1$s</string>
     <string name="devices_no_room_label">sem vaga</string>
     <string name="devices_no_room_title">Sem vaga para este dispositivo</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Sua conta envia notificações para %1$d dispositivo e ele está ocupado. Substitua-o para ativá-las aqui: ele sairá do whsp lá.</item>
-        <item quantity="many">Sua conta envia notificações para %1$d de dispositivos e todos os %1$d estão ocupados. Substitua um para ativá-las aqui: ele sairá do whsp lá.</item>
-        <item quantity="other">Sua conta envia notificações para %1$d dispositivos e todos os %1$d estão ocupados. Substitua um para ativá-las aqui: ele sairá do whsp lá.</item>
+        <item quantity="one">Todos os %1$d lugares para notificações estão ocupados. Substitua um e elas são ativadas aqui: lá a sessão é encerrada.</item>
+        <item quantity="many">Todos os %1$d lugares para notificações estão ocupados. Substitua um e elas são ativadas aqui: lá a sessão é encerrada.</item>
+        <item quantity="other">Todos os %1$d lugares para notificações estão ocupados. Substitua um e elas são ativadas aqui: lá a sessão é encerrada.</item>
     </plurals>
+    <string name="devices_no_room_text_single">O único lugar para notificações está ocupado. Substitua-o e elas são ativadas aqui: lá a sessão é encerrada.</string>
     <string name="devices_no_room_text_any">Sua conta envia notificações para tantos dispositivos quanto este servidor permite. Substitua um para ativá-las aqui: ele sairá do whsp lá.</string>
     <string name="devices_or_replace_another">ou substitua outro</string>
 

@@ -391,6 +391,7 @@
 			}
 		}
 	],
+	"account_push_full_single": "Все места для уведомлений (1) заняты. Замените одно, и уведомления включатся здесь: там будет выполнен выход.",
 	"account_push_suggest_strip": "дольше всех без активности",
 	"account_push_replace": "Заменить {name}",
 	"account_push_busy_replace": "Замена…",
@@ -432,19 +433,7 @@
 	"account_devices_unnamed": "Устройство без названия",
 	"account_devices_added_device": "устройство · добавлено {date}",
 	"account_devices_added_browser": "браузер · добавлен {date}",
-	"account_devices_active_now": "активность только что",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "активность {hours} ч назад",
-				"hoursPlural=few": "активность {hours} ч назад",
-				"hoursPlural=many": "активность {hours} ч назад",
-				"hoursPlural=*": "активность {hours} ч назад"
-			}
-		}
-	],
+	"account_devices_active_today": "активно сегодня",
 	"account_devices_active_yesterday": "активность вчера",
 	"account_devices_active_days": [
 		{

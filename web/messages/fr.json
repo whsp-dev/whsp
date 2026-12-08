@@ -380,12 +380,13 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "L’unique place pour les notifications est prise. Remplacez-la et elles s’activent ici : vous êtes déconnecté là-bas.",
+				"maxPlural=one": "Les {max} places pour les notifications sont toutes prises. Remplacez-en une et elles s’activent ici : vous êtes déconnecté là-bas.",
 				"maxPlural=many": "Les {max} de places pour les notifications sont toutes prises. Remplacez-en une et elles s’activent ici : vous êtes déconnecté là-bas.",
 				"maxPlural=*": "Les {max} places pour les notifications sont toutes prises. Remplacez-en une et elles s’activent ici : vous êtes déconnecté là-bas."
 			}
 		}
 	],
+	"account_push_full_single": "L’unique place pour les notifications est prise. Remplacez-la et elles s’activent ici : vous êtes déconnecté là-bas.",
 	"account_push_suggest_strip": "inactif depuis le plus longtemps",
 	"account_push_replace": "Remplacer {name}",
 	"account_push_busy_replace": "Remplacement…",
@@ -425,18 +426,7 @@
 	"account_devices_unnamed": "Appareil sans nom",
 	"account_devices_added_device": "appareil · ajouté le {date}",
 	"account_devices_added_browser": "navigateur · ajouté le {date}",
-	"account_devices_active_now": "actif à l’instant",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "actif il y a {hours} h",
-				"hoursPlural=many": "actif il y a {hours} h",
-				"hoursPlural=*": "actif il y a {hours} h"
-			}
-		}
-	],
+	"account_devices_active_today": "actif aujourd’hui",
 	"account_devices_active_yesterday": "actif hier",
 	"account_devices_active_days": [
 		{

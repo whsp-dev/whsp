@@ -255,41 +255,43 @@
     <string name="devices_reading">Cihazların okunuyor…</string>
     <string name="devices_unnamed">Adsız cihaz</string>
     <string name="devices_this_device">bu cihaz</string>
-    <string name="devices_device_added">cihaz · eklenme: %1$s</string>
-    <string name="devices_browser_added">tarayıcı · eklenme: %1$s</string>
+    <string name="devices_device_added">cihaz · %1$s tarihinde eklendi</string>
+    <string name="devices_browser_added">tarayıcı · %1$s tarihinde eklendi</string>
     <string name="devices_active_today">bugün etkin</string>
-    <string name="devices_active_yesterday">dün etkin</string>
+    <string name="devices_active_yesterday">dün etkindi</string>
     <plurals name="devices_active_days">
-        <item quantity="one">%1$d gün önce etkin</item>
-        <item quantity="other">%1$d gün önce etkin</item>
+        <item quantity="one">%1$d gün önce etkindi</item>
+        <item quantity="other">%1$d gün önce etkindi</item>
     </plurals>
     <plurals name="devices_inactive">
-        <item quantity="one">%1$d gündür etkin değil · %2$s tarihinde gider</item>
-        <item quantity="other">%1$d gündür etkin değil · %2$s tarihinde gider</item>
+        <item quantity="one">%1$d gündür etkin değil · %2$s tarihinde kaldırılır</item>
+        <item quantity="other">%1$d gündür etkin değil · %2$s tarihinde kaldırılır</item>
     </plurals>
     <string name="devices_remove">Kaldır: %1$s</string>
     <string name="devices_free_place">Boş: başka bir cihazda veya tarayıcıda oturum aç ve bildirimleri aç.</string>
     <string name="devices_sealed_title">Mühürlü:</string>
-    <string name="devices_sealed_text">her cihazın adı. Kaydedilmeden önce cihazda mühürlenir ve yalnızca senin cihazların okuyabilir.</string>
-    <string name="devices_server_sees_title">Sunucunun gördüğü:</string>
-    <string name="devices_server_sees_text">cihaz mı tarayıcı mı olduğu, ne zaman eklendiği ve en son ne zaman etkin olduğu. Bildirimleri iletmek ve kimsenin kullanmadığı cihazları temizlemek için bunlara ihtiyacı var.</string>
+    <string name="devices_sealed_text">her cihazın adı. Ad kaydedilmeden önce cihazda mühürlenir ve onu yalnızca senin cihazların okuyabilir.</string>
+    <string name="devices_server_sees_title">Sunucunun gördükleri:</string>
+    <string name="devices_server_sees_text">bunun bir cihaz mı yoksa tarayıcı mı olduğu, ne zaman eklendiği ve en son ne zaman etkin olduğu. Bildirimleri iletmek ve kimsenin kullanmadığı cihazları temizlemek için bunlara ihtiyacı var.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">Bu sunucu hesap başına en fazla %1$d cihaza bildirim gönderir. whsp login ile oturum açmış terminaller sayılmaz. 60 gün etkin olmayan bir cihaz kendiliğinden gider.</item>
-        <item quantity="other">Bu sunucu hesap başına en fazla %1$d cihaza bildirim gönderir. whsp login ile oturum açmış terminaller sayılmaz. 60 gün etkin olmayan bir cihaz kendiliğinden gider.</item>
+        <item quantity="one">Bu sunucu hesap başına %1$d cihaza bildirim gönderir. whsp login ile oturum açmış terminaller sayılmaz. 60 gün etkin olmayan bir cihaz kendiliğinden ayrılır.</item>
+        <item quantity="other">Bu sunucu hesap başına en fazla %1$d cihaza bildirim gönderir. whsp login ile oturum açmış terminaller sayılmaz. 60 gün etkin olmayan bir cihaz kendiliğinden ayrılır.</item>
     </plurals>
-    <string name="devices_limit_note_none">Bu sunucu istediğin sayıda cihaza bildirim gönderir. whsp login ile oturum açmış terminaller sayılmaz. 60 gün etkin olmayan bir cihaz kendiliğinden gider.</string>
+    <string name="devices_limit_note_none">Bu sunucu sınırsız sayıda cihaza bildirim gönderir. whsp login ile oturum açmış terminaller sayılmaz. 60 gün etkin olmayan bir cihaz kendiliğinden ayrılır.</string>
     <string name="devices_remove_title">“%1$s” kaldırılsın mı?</string>
-    <string name="devices_remove_text">Oradaki whsp oturumu kapanır ve artık bildirim almaz. Konuların ve iletilerin kalır. Yeniden kullanmak için orada oturum aç.</string>
+    <string name="devices_remove_text">Oradaki whsp oturumu kapatılır ve artık bildirim gelmez. Konuların ve iletilerin kalır. Yeniden kullanmak için orada oturum aç.</string>
     <string name="devices_remove_confirm">Cihazı kaldır</string>
+    <string name="devices_remove_confirm_browser">Tarayıcıyı kaldır</string>
     <string name="devices_keep">Kalsın</string>
     <string name="devices_suggestion">en uzun süredir etkin değil</string>
     <string name="devices_replace">Değiştir: %1$s</string>
     <string name="devices_no_room_label">yer yok</string>
     <string name="devices_no_room_title">Bu cihaza yer yok</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Hesabın %1$d cihaza bildirim gönderiyor ve o yer dolu. Burada açmak için onu değiştir: oradaki oturum kapanır.</item>
-        <item quantity="other">Hesabın %1$d cihaza bildirim gönderiyor ve %1$d yerin hepsi dolu. Burada açmak için birini değiştir: oradaki oturum kapanır.</item>
+        <item quantity="one">Bildirimler için %1$d yerin hepsi dolu. Birini değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.</item>
+        <item quantity="other">Bildirimler için %1$d yerin hepsi dolu. Birini değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.</item>
     </plurals>
+    <string name="devices_no_room_text_single">Bildirimler için tek yer dolu. Onu değiştirirsen bildirimler burada açılır: oradaki oturum kapatılır.</string>
     <string name="devices_no_room_text_any">Hesabın bu sunucunun izin verdiği kadar cihaza bildirim gönderiyor. Burada açmak için birini değiştir: oradaki oturum kapanır.</string>
     <string name="devices_or_replace_another">veya başka birini değiştir</string>
 

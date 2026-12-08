@@ -376,6 +376,7 @@
 			}
 		}
 	],
+	"account_push_full_single": "알림을 받을 수 있는 1자리가 모두 찼어요. 하나를 교체하면 여기서 알림이 켜지고, 교체된 쪽은 로그아웃돼요.",
 	"account_push_suggest_strip": "가장 오래 비활성",
 	"account_push_replace": "{name} 교체",
 	"account_push_busy_replace": "교체 중…",
@@ -411,16 +412,7 @@
 	"account_devices_unnamed": "이름 없는 기기",
 	"account_devices_added_device": "기기 · {date} 추가됨",
 	"account_devices_added_browser": "브라우저 · {date} 추가됨",
-	"account_devices_active_now": "방금 활동",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=*": "{hours}시간 전 활동"
-			}
-		}
-	],
+	"account_devices_active_today": "오늘 활동",
 	"account_devices_active_yesterday": "어제 활동",
 	"account_devices_active_days": [
 		{

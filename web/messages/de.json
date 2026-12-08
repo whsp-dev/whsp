@@ -376,11 +376,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Der einzige Platz für Benachrichtigungen ist belegt. Ersetze ihn, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.",
+				"maxPlural=one": "Alle {max} Plätze für Benachrichtigungen sind belegt. Ersetze einen, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.",
 				"maxPlural=*": "Alle {max} Plätze für Benachrichtigungen sind belegt. Ersetze einen, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet."
 			}
 		}
 	],
+	"account_push_full_single": "Der einzige Platz für Benachrichtigungen ist belegt. Ersetze ihn, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.",
 	"account_push_suggest_strip": "am längsten inaktiv",
 	"account_push_replace": "{name} ersetzen",
 	"account_push_busy_replace": "Wird ersetzt…",
@@ -418,17 +419,7 @@
 	"account_devices_unnamed": "Unbenanntes Gerät",
 	"account_devices_added_device": "Gerät · hinzugefügt am {date}",
 	"account_devices_added_browser": "Browser · hinzugefügt am {date}",
-	"account_devices_active_now": "gerade eben aktiv",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "vor {hours} h aktiv",
-				"hoursPlural=*": "vor {hours} h aktiv"
-			}
-		}
-	],
+	"account_devices_active_today": "heute aktiv",
 	"account_devices_active_yesterday": "gestern aktiv",
 	"account_devices_active_days": [
 		{

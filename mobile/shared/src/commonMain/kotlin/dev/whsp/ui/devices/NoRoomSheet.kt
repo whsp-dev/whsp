@@ -21,6 +21,7 @@ import dev.whsp.ui.resources.devices_label
 import dev.whsp.ui.resources.devices_no_room_label
 import dev.whsp.ui.resources.devices_no_room_text
 import dev.whsp.ui.resources.devices_no_room_text_any
+import dev.whsp.ui.resources.devices_no_room_text_single
 import dev.whsp.ui.resources.devices_no_room_title
 import dev.whsp.ui.resources.devices_or_replace_another
 import dev.whsp.ui.resources.devices_replace
@@ -57,7 +58,11 @@ internal fun ColumnScope.NoRoom(list: DeviceList?, nowMs: Long, replacing: Strin
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.oneHalf)) {
         Text(stringResource(Res.string.devices_no_room_title), style = WhspTheme.type.title, color = WhspTheme.colors.fgPrimary)
         Text(
-            if (max == null) stringResource(Res.string.devices_no_room_text_any) else pluralStringResource(Res.plurals.devices_no_room_text, max, max),
+            when (max) {
+                null -> stringResource(Res.string.devices_no_room_text_any)
+                1 -> stringResource(Res.string.devices_no_room_text_single)
+                else -> pluralStringResource(Res.plurals.devices_no_room_text, max, max)
+            },
             style = WhspTheme.type.sentence,
             color = WhspTheme.colors.fgMuted,
         )

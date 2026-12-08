@@ -391,6 +391,7 @@
 			}
 		}
 	],
+	"account_push_full_single": "Усі місця для сповіщень (1) зайняті. Замініть одне, і сповіщення ввімкнуться тут: там буде виконано вихід.",
 	"account_push_suggest_strip": "найдовше без активності",
 	"account_push_replace": "Замінити {name}",
 	"account_push_busy_replace": "Заміна…",
@@ -432,19 +433,7 @@
 	"account_devices_unnamed": "Пристрій без назви",
 	"account_devices_added_device": "пристрій · додано {date}",
 	"account_devices_added_browser": "браузер · додано {date}",
-	"account_devices_active_now": "активний щойно",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "активний {hours} год тому",
-				"hoursPlural=few": "активний {hours} год тому",
-				"hoursPlural=many": "активний {hours} год тому",
-				"hoursPlural=*": "активний {hours} год тому"
-			}
-		}
-	],
+	"account_devices_active_today": "активний сьогодні",
 	"account_devices_active_yesterday": "активний учора",
 	"account_devices_active_days": [
 		{

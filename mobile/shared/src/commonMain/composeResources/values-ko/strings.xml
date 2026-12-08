@@ -239,8 +239,8 @@
     <string name="devices_count">%1$s / %2$s</string>
     <string name="devices_unlimited">∞</string>
     <string name="devices_title">기기</string>
-    <string name="devices_sentence">메시지가 도착하면 알림을 받는 기기와 브라우저예요. 더 이상 쓰지 않는 것을 삭제해 자리를 만드세요.</string>
-    <string name="devices_sentence_no_limit">메시지가 도착하면 알림을 받는 기기와 브라우저예요. 더 이상 쓰지 않는 것은 삭제하세요.</string>
+    <string name="devices_sentence">메시지가 도착하면 알림을 받는 기기와 브라우저예요. 더 이상 쓰지 않는 것을 제거해 자리를 만드세요.</string>
+    <string name="devices_sentence_no_limit">메시지가 도착하면 알림을 받는 기기와 브라우저예요. 더 이상 쓰지 않는 것은 제거하세요.</string>
     <string name="devices_full">자리가 모두 찼어요. 새 기기에서 알림을 받으려면 기기를 삭제하세요.</string>
     <string name="devices_waiting">이 기기는 알림을 받지 않고 있어요. 자리가 모두 찼어요. 하나를 교체하면 여기서 알림이 켜져요.</string>
     <string name="devices_label">기기</string>
@@ -249,7 +249,7 @@
     <string name="devices_meter_free">%1$s대 남음</string>
     <string name="devices_meter_full">가득 참</string>
     <string name="devices_meter_no_limit">제한 없음</string>
-    <string name="devices_reading">기기를 읽는 중…</string>
+    <string name="devices_reading">기기를 불러오는 중…</string>
     <string name="devices_unnamed">이름 없는 기기</string>
     <string name="devices_this_device">이 기기</string>
     <string name="devices_device_added">기기 · %1$s 추가됨</string>
@@ -260,29 +260,31 @@
         <item quantity="other">%1$d일 전 활동</item>
     </plurals>
     <plurals name="devices_inactive">
-        <item quantity="other">%1$d일째 활동 없음 · %2$s에 삭제</item>
+        <item quantity="other">%1$d일째 비활성 · %2$s에 제거 예정</item>
     </plurals>
-    <string name="devices_remove">%1$s 삭제</string>
+    <string name="devices_remove">%1$s 제거</string>
     <string name="devices_free_place">빈 자리: 다른 기기나 브라우저에서 로그인하고 알림을 켜세요.</string>
     <string name="devices_sealed_title">봉인됨:</string>
-    <string name="devices_sealed_text">각 기기의 이름. 저장하기 전에 기기에서 봉인되며, 내 기기만 읽을 수 있어요.</string>
-    <string name="devices_server_sees_title">서버가 보는 것:</string>
-    <string name="devices_server_sees_text">기기인지 브라우저인지, 언제 추가되었고 마지막으로 언제 활동했는지. 알림을 전달하고 아무도 쓰지 않는 기기를 정리하려면 필요해요.</string>
+    <string name="devices_sealed_text">각 기기의 이름. 저장되기 전에 기기에서 봉인되며, 내 기기만 읽을 수 있어요.</string>
+    <string name="devices_server_sees_title">서버가 보는 정보:</string>
+    <string name="devices_server_sees_text">기기인지 브라우저인지, 그리고 추가된 시점과 마지막 활동 시점. 알림을 전달하고 아무도 쓰지 않는 기기를 정리하는 데 필요해요.</string>
     <plurals name="devices_limit_note">
-        <item quantity="other">이 서버는 계정당 최대 %1$d대의 기기에 알림을 보내요. whsp login으로 로그인한 터미널은 세지 않아요. 60일 동안 활동이 없는 기기는 자동으로 빠져요.</item>
+        <item quantity="other">이 서버는 계정당 최대 %1$d대의 기기에 알림을 보내요. whsp login로 로그인한 터미널은 포함되지 않아요. 60일 동안 비활성인 기기는 자동으로 제거돼요.</item>
     </plurals>
-    <string name="devices_limit_note_none">이 서버는 기기 수에 제한 없이 알림을 보내요. whsp login으로 로그인한 터미널은 세지 않아요. 60일 동안 활동이 없는 기기는 자동으로 빠져요.</string>
-    <string name="devices_remove_title">“%1$s” 기기를 삭제할까요?</string>
-    <string name="devices_remove_text">whsp에서 로그아웃되고 더 이상 알림을 받지 않아요. 토픽과 메시지는 그대로 남아요. 다시 쓰려면 그 기기에서 로그인하세요.</string>
-    <string name="devices_remove_confirm">기기 삭제</string>
+    <string name="devices_limit_note_none">이 서버는 기기 수에 제한 없이 알림을 보내요. whsp login로 로그인한 터미널은 포함되지 않아요. 60일 동안 비활성인 기기는 자동으로 제거돼요.</string>
+    <string name="devices_remove_title">“%1$s”을(를) 제거할까요?</string>
+    <string name="devices_remove_text">그곳에서 whsp가 로그아웃되고 더 이상 알림을 받지 않아요. 토픽과 메시지는 그대로 남아요. 다시 사용하려면 그곳에서 로그인하세요.</string>
+    <string name="devices_remove_confirm">기기 제거</string>
+    <string name="devices_remove_confirm_browser">브라우저 제거</string>
     <string name="devices_keep">유지</string>
-    <string name="devices_suggestion">가장 오래 활동 없음</string>
+    <string name="devices_suggestion">가장 오래 비활성</string>
     <string name="devices_replace">%1$s 교체</string>
     <string name="devices_no_room_label">자리 없음</string>
     <string name="devices_no_room_title">이 기기를 위한 자리가 없어요</string>
     <plurals name="devices_no_room_text">
-        <item quantity="other">계정이 %1$d대의 기기에 알림을 보내고 있고 %1$d대 모두 사용 중이에요. 여기서 켜려면 하나를 교체하세요. 교체한 기기는 로그아웃돼요.</item>
+        <item quantity="other">알림을 받을 수 있는 %1$d자리가 모두 찼어요. 하나를 교체하면 여기서 알림이 켜지고, 교체된 쪽은 로그아웃돼요.</item>
     </plurals>
+    <string name="devices_no_room_text_single">알림을 받을 수 있는 1자리가 모두 찼어요. 하나를 교체하면 여기서 알림이 켜지고, 교체된 쪽은 로그아웃돼요.</string>
     <string name="devices_no_room_text_any">계정이 이 서버가 허용하는 최대치만큼 기기에 알림을 보내고 있어요. 여기서 켜려면 하나를 교체하세요. 교체한 기기는 로그아웃돼요.</string>
     <string name="devices_or_replace_another">또는 다른 기기 교체</string>
 

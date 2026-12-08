@@ -242,8 +242,8 @@
     <string name="devices_count">%1$s van %2$s</string>
     <string name="devices_unlimited">∞</string>
     <string name="devices_title">Apparaten</string>
-    <string name="devices_sentence">De apparaten en browsers die een melding krijgen als er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt om ruimte te maken.</string>
-    <string name="devices_sentence_no_limit">De apparaten en browsers die een melding krijgen als er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt.</string>
+    <string name="devices_sentence">De apparaten en browsers die een melding krijgen wanneer er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt om ruimte te maken.</string>
+    <string name="devices_sentence_no_limit">De apparaten en browsers die een melding krijgen wanneer er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt.</string>
     <string name="devices_full">Alle plaatsen zijn bezet. Verwijder een apparaat om meldingen op een nieuw apparaat te krijgen.</string>
     <string name="devices_waiting">Dit apparaat ontvangt geen meldingen: alle plaatsen zijn bezet. Vervang er een en ze gaan hier aan.</string>
     <string name="devices_label">apparaten</string>
@@ -252,7 +252,7 @@
     <string name="devices_meter_free">%1$s vrij</string>
     <string name="devices_meter_full">vol</string>
     <string name="devices_meter_no_limit">geen limiet</string>
-    <string name="devices_reading">Je apparaten lezen…</string>
+    <string name="devices_reading">Je apparaten ophalen…</string>
     <string name="devices_unnamed">Naamloos apparaat</string>
     <string name="devices_this_device">dit apparaat</string>
     <string name="devices_device_added">apparaat · toegevoegd op %1$s</string>
@@ -270,26 +270,28 @@
     <string name="devices_remove">%1$s verwijderen</string>
     <string name="devices_free_place">Vrij: log in en zet meldingen aan op een ander apparaat of in een andere browser.</string>
     <string name="devices_sealed_title">Verzegeld:</string>
-    <string name="devices_sealed_text">de naam van elk apparaat. Die wordt op het apparaat verzegeld voordat hij wordt opgeslagen, en alleen je eigen apparaten kunnen hem lezen.</string>
+    <string name="devices_sealed_text">de naam van elk apparaat. Die wordt op het apparaat verzegeld voordat hij wordt opgeslagen, en alleen jouw apparaten kunnen hem lezen.</string>
     <string name="devices_server_sees_title">De server ziet:</string>
-    <string name="devices_server_sees_text">of het een apparaat of een browser is, en wanneer het is toegevoegd en voor het laatst actief was. Dat heeft hij nodig om meldingen te bezorgen en apparaten op te ruimen die niemand gebruikt.</string>
+    <string name="devices_server_sees_text">of het een apparaat of een browser is, en wanneer het is toegevoegd en voor het laatst actief was. Die gegevens zijn nodig om meldingen te bezorgen en apparaten op te ruimen die niemand gebruikt.</string>
     <plurals name="devices_limit_note">
-        <item quantity="one">Deze server stuurt meldingen naar maximaal %1$d apparaat per account. Terminals die met whsp login zijn ingelogd tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</item>
-        <item quantity="other">Deze server stuurt meldingen naar maximaal %1$d apparaten per account. Terminals die met whsp login zijn ingelogd tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</item>
+        <item quantity="one">Deze server stuurt meldingen naar %1$d apparaat per account. Terminals die met whsp login zijn ingelogd, tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</item>
+        <item quantity="other">Deze server stuurt meldingen naar maximaal %1$d apparaten per account. Terminals die met whsp login zijn ingelogd, tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</item>
     </plurals>
-    <string name="devices_limit_note_none">Deze server stuurt meldingen naar elk aantal apparaten. Terminals die met whsp login zijn ingelogd tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</string>
+    <string name="devices_limit_note_none">Deze server stuurt meldingen naar een onbeperkt aantal apparaten. Terminals die met whsp login zijn ingelogd, tellen niet mee. Een apparaat dat 60 dagen inactief is, verdwijnt vanzelf.</string>
     <string name="devices_remove_title">“%1$s” verwijderen?</string>
-    <string name="devices_remove_text">Het wordt uitgelogd bij whsp en krijgt geen meldingen meer. Je topics en berichten blijven. Log daar in om het weer te gebruiken.</string>
+    <string name="devices_remove_text">Daar word je uitgelogd bij whsp en komen geen meldingen meer binnen. Je topics en berichten blijven. Log daar opnieuw in om het weer te gebruiken.</string>
     <string name="devices_remove_confirm">Apparaat verwijderen</string>
+    <string name="devices_remove_confirm_browser">Browser verwijderen</string>
     <string name="devices_keep">Behouden</string>
     <string name="devices_suggestion">het langst inactief</string>
     <string name="devices_replace">%1$s vervangen</string>
     <string name="devices_no_room_label">geen plaats</string>
     <string name="devices_no_room_title">Geen plaats voor dit apparaat</string>
     <plurals name="devices_no_room_text">
-        <item quantity="one">Je account stuurt meldingen naar %1$d apparaat en dat is bezet. Vervang het om ze hier in te schakelen: daar word je uitgelogd.</item>
-        <item quantity="other">Je account stuurt meldingen naar %1$d apparaten en alle %1$d zijn bezet. Vervang er een om ze hier in te schakelen: daar word je uitgelogd.</item>
+        <item quantity="one">Alle %1$d plekken voor meldingen zijn bezet. Vervang er een en ze gaan hier aan: daar word je uitgelogd.</item>
+        <item quantity="other">Alle %1$d plekken voor meldingen zijn bezet. Vervang er een en ze gaan hier aan: daar word je uitgelogd.</item>
     </plurals>
+    <string name="devices_no_room_text_single">De enige plek voor meldingen is bezet. Vervang die en ze gaan hier aan: daar word je uitgelogd.</string>
     <string name="devices_no_room_text_any">Je account stuurt meldingen naar zoveel apparaten als deze server toestaat. Vervang er een om ze hier in te schakelen: daar word je uitgelogd.</string>
     <string name="devices_or_replace_another">of vervang een ander</string>
 

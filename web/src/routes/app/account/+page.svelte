@@ -181,7 +181,11 @@
 				{/if}
 				{#if noRoom}
 					<Notice tone="warning" data-testid="push-full">
-						{devices?.max == null ? m.error_device_limit_unsaid() : m.account_push_full({ max: devices.max })}
+						{devices?.max == null
+							? m.error_device_limit_unsaid()
+							: devices.max === 1
+								? m.account_push_full_single()
+								: m.account_push_full({ max: devices.max })}
 					</Notice>
 					{#if suggested !== null}
 						<Panel

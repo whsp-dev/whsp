@@ -384,13 +384,14 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Jedyne miejsce na powiadomienia jest zajęte. Zastąp je, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
+				"maxPlural=one": "Wszystkie {max} miejsca na powiadomienia są zajęte. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
 				"maxPlural=few": "Wszystkie {max} miejsca na powiadomienia są zajęte. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
 				"maxPlural=many": "Wszystkich {max} miejsc na powiadomienia jest zajętych. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
 				"maxPlural=*": "Wszystkie {max} miejsca na powiadomienia są zajęte. Zastąp jedno, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie."
 			}
 		}
 	],
+	"account_push_full_single": "Jedyne miejsce na powiadomienia jest zajęte. Zastąp je, a powiadomienia włączą się tutaj: tam nastąpi wylogowanie.",
 	"account_push_suggest_strip": "najdłużej bez aktywności",
 	"account_push_replace": "Zastąp {name}",
 	"account_push_busy_replace": "Zastępowanie…",
@@ -432,19 +433,7 @@
 	"account_devices_unnamed": "Urządzenie bez nazwy",
 	"account_devices_added_device": "urządzenie · dodane {date}",
 	"account_devices_added_browser": "przeglądarka · dodana {date}",
-	"account_devices_active_now": "aktywność przed chwilą",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "aktywność {hours} godz. temu",
-				"hoursPlural=few": "aktywność {hours} godz. temu",
-				"hoursPlural=many": "aktywność {hours} godz. temu",
-				"hoursPlural=*": "aktywność {hours} godz. temu"
-			}
-		}
-	],
+	"account_devices_active_today": "aktywne dziś",
 	"account_devices_active_yesterday": "aktywność wczoraj",
 	"account_devices_active_days": [
 		{

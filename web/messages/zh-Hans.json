@@ -376,6 +376,7 @@
 			}
 		}
 	],
+	"account_push_full_single": "可接收通知的 1 个位置已全部占用。替换其中一个即可在此开启通知，被替换的那个会退出登录。",
 	"account_push_suggest_strip": "最久未活跃",
 	"account_push_replace": "替换 {name}",
 	"account_push_busy_replace": "正在替换…",
@@ -411,16 +412,7 @@
 	"account_devices_unnamed": "未命名设备",
 	"account_devices_added_device": "设备 · {date} 添加",
 	"account_devices_added_browser": "浏览器 · {date} 添加",
-	"account_devices_active_now": "刚刚活跃",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=*": "{hours} 小时前活跃"
-			}
-		}
-	],
+	"account_devices_active_today": "今天活跃",
 	"account_devices_active_yesterday": "昨天活跃",
 	"account_devices_active_days": [
 		{

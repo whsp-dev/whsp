@@ -54,7 +54,7 @@
 	"site_demo_relay_route": "route",
 	"site_demo_relay_envelope": "envelop",
 	"site_demo_waiting": "wachten op een bericht…",
-	"site_demo_elided": "[+{bytes}\u00a0B]",
+	"site_demo_elided": "[+{bytes} B]",
 	"site_demo_relay_holds": "Bewaart {#strong}geen sleutels{/strong}, {#strong}geen topicnamen{/strong}, {#strong}geen platte tekst{/strong}.",
 	"site_demo_devices_label": "jouw apparaten",
 	"site_demo_devices_meta": "met jouw sleutel",
@@ -376,11 +376,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "De enige plek voor meldingen is bezet. Vervang die en ze gaan hier aan: daar word je uitgelogd.",
+				"maxPlural=one": "Alle {max} plekken voor meldingen zijn bezet. Vervang er een en ze gaan hier aan: daar word je uitgelogd.",
 				"maxPlural=*": "Alle {max} plekken voor meldingen zijn bezet. Vervang er een en ze gaan hier aan: daar word je uitgelogd."
 			}
 		}
 	],
+	"account_push_full_single": "De enige plek voor meldingen is bezet. Vervang die en ze gaan hier aan: daar word je uitgelogd.",
 	"account_push_suggest_strip": "het langst inactief",
 	"account_push_replace": "{name} vervangen",
 	"account_push_busy_replace": "Vervangen…",
@@ -418,17 +419,7 @@
 	"account_devices_unnamed": "Naamloos apparaat",
 	"account_devices_added_device": "apparaat · toegevoegd op {date}",
 	"account_devices_added_browser": "browser · toegevoegd op {date}",
-	"account_devices_active_now": "zojuist actief",
-	"account_devices_active_hours": [
-		{
-			"declarations": ["input hours", "local hoursPlural = hours: plural"],
-			"selectors": ["hoursPlural"],
-			"match": {
-				"hoursPlural=one": "{hours} u geleden actief",
-				"hoursPlural=*": "{hours} u geleden actief"
-			}
-		}
-	],
+	"account_devices_active_today": "vandaag actief",
 	"account_devices_active_yesterday": "gisteren actief",
 	"account_devices_active_days": [
 		{
