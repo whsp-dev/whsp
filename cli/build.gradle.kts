@@ -23,6 +23,9 @@ kotlin {
             executable {
                 baseName = "whsp"
                 entryPoint = "dev.whsp.cli.main"
+                // Kotlin/Native links every Linux binary with -lcrypt (and -lutil, -lresolv) that whsp never calls, and
+                // libcrypt.so.1 isn't installed on Fedora or Arch by default (only libcrypt.so.2): keep only what's used.
+                if (target.konanTarget.family == org.jetbrains.kotlin.konan.target.Family.LINUX) linkerOpts("--as-needed")
             }
         }
     }
