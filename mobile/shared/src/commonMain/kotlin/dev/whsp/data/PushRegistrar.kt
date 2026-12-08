@@ -6,6 +6,7 @@ import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
 import dev.whsp.client.WhspLog
 import dev.whsp.core.DeviceRegistration
+import dev.whsp.core.WhspAccountCrypto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -77,8 +78,8 @@ class PushRegistrar(
             val registration = DeviceRegistration(
                 push.platform,
                 address,
-                push.deviceName.take(NAME_MAX),
-                muted,
+                mutedTopicIds = muted,
+                sealedName = WhspAccountCrypto.sealDeviceName(account.vaultDataKey, deviceId, push.deviceName.take(NAME_MAX)),
                 pushKeys = push.pushKeys(),
                 apnsEnvironment = push.apnsEnvironment,
             )

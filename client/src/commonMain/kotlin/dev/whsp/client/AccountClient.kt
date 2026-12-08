@@ -1,5 +1,6 @@
 package dev.whsp.client
 
+import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AccountMeResponse
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
@@ -133,7 +134,16 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
         return answer.status == HttpStatusCode.Created
     }
 
-    /** Removes a device of the account (`DELETE /v1/account/devices/{deviceId}`); false when the account had none by that id. */
+    /**
+     * The account's devices, most recently active first, and the most it may register (`GET /v1/account/devices`, docs/PROTOCOL.md
+     * §4, Devices). Each one's name is sealed: open it with [dev.whsp.core.WhspAccountCrypto.openDeviceName].
+     */
+    suspend fun devices(token: String): AccountDeviceList = api.decode(api.send { get(api.url("/v1/account/devices")) { bearer(token) } })
+
+    /**
+     * Removes a device of the account (`DELETE /v1/account/devices/{deviceId}`); false when the account had none by that id. Another
+     * device is signed out too; this session's own device is only unregistered.
+     */
     suspend fun removeDevice(token: String, deviceId: String): Boolean {
         val answer = api.send { delete(api.url("/v1/account/devices/$deviceId")) { bearer(token) } }
         if (answer.status == HttpStatusCode.NotFound) return false

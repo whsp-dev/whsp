@@ -48,10 +48,7 @@ class DeviceStore(
         val platform = registration.platform
         val pushKeys = platformPushKeys(registration)
         val apnsEnvironment = registration.apnsEnvironment.takeIf { platform == DeviceRegistration.PLATFORM_IOS }
-        val name = registration.name.trim()
-        if (name.isEmpty() || name.length > MAX_NAME_CHARS || name.any { it.isISOControl() }) {
-            badRequest("bad_device", "name must be 1 to $MAX_NAME_CHARS characters")
-        }
+        val name = registration.sealedName.orEmpty()
         val muted = registration.mutedTopicIds.distinct()
         if (muted.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT) {
             badRequest("bad_request", "muted_topic_ids holds at most ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT} topic ids")

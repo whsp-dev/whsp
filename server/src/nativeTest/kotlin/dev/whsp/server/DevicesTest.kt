@@ -45,7 +45,7 @@ private suspend fun HttpClient.registerDevice(
 ): HttpResponse = put("/v1/account/devices/$deviceId") {
     bearer(token)
     json()
-    setBody(DeviceRegistration(platform, pushToken, "Pixel", mutedTopicIds, webPushKeys, pushKeys, apnsEnvironment))
+    setBody(DeviceRegistration(platform, pushToken, null, mutedTopicIds, webPushKeys, pushKeys, apnsEnvironment))
 }
 
 /** An iPhone's registration: its APNs token as hex, the keys it made and the service its build's token belongs to. */

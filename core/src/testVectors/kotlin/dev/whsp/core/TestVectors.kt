@@ -23,6 +23,7 @@ data class WhspTestVectors(
     @SerialName("unknown_fields_vector") val unknownFieldsVector: UnknownFieldsVector,
     @SerialName("newer_vault_vector") val newerVaultVector: NewerVaultVector,
     @SerialName("unknown_payload_vector") val unknownPayloadVector: UnknownPayloadVector,
+    @SerialName("device_name_vector") val deviceNameVector: DeviceNameVector,
 )
 
 @Serializable
@@ -85,6 +86,13 @@ data class NewerVaultVector(
 @Serializable
 data class UnknownPayloadVector(@SerialName("payload_json") val payloadJson: JsonObject, val payload: NotificationPayload, val ciphertext: String)
 
+/**
+ * A device's [name] sealed under the account vector's `vault_data_key` for [deviceId] (docs/PROTOCOL.md §4, Devices): every client
+ * opens [sealedName] to [name], and fails to open it for any other device id.
+ */
+@Serializable
+data class DeviceNameVector(@SerialName("device_id") val deviceId: String, val name: String, @SerialName("sealed_name") val sealedName: String)
+
 /** Checks the vectors [json] holds open and derive exactly as written, on this platform's crypto. */
 suspend fun verifyTestVectors(json: String) {
     val vectors = vectorJson.decodeFromString<WhspTestVectors>(json)
@@ -128,4 +136,10 @@ suspend fun verifyTestVectors(json: String) {
 
     val unknownPayload = vectors.unknownPayloadVector
     assertEquals(unknownPayload.payload, WhspCrypto.open(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext))
+
+    val deviceName = vectors.deviceNameVector
+    assertEquals(deviceName.name, WhspAccountCrypto.openDeviceName(vaultDataKey, deviceName.deviceId, deviceName.sealedName))
+    assertFailsWith<Throwable>("a name opens only for the device it was sealed for") {
+        WhspAccountCrypto.openDeviceName(vaultDataKey, deviceName.deviceId + "x", deviceName.sealedName)
+    }
 }

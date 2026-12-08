@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 /** Registering and removing a phone for push wake-ups against a real server, as the app does it. */
 class DevicesTest {
     private fun registration(pushToken: String, muted: List<String> = emptyList()) =
-        DeviceRegistration(platform = DeviceRegistration.PLATFORM_ANDROID, pushToken = pushToken, name = "Pixel", mutedTopicIds = muted)
+        DeviceRegistration(platform = DeviceRegistration.PLATFORM_ANDROID, pushToken = pushToken, mutedTopicIds = muted)
 
     /** The push tokens and muted topics of the account [token] signs in, as the server holds them. */
     private fun TestRelay.devicesOf(token: String) =

@@ -192,8 +192,8 @@ data class EncryptedVaultRecord(
 
 /**
  * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
- * registered, devices getting push, messages stored across its topics in a UTC day (null: no cap), and the longest a message is
- * kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
+ * registered, devices getting push (null: no cap), messages stored across its topics in a UTC day (null: no cap), and the
+ * longest a message is kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
  */
 @Serializable
 data class ServerPublicConfig(
@@ -202,7 +202,7 @@ data class ServerPublicConfig(
     @SerialName("turnstile_site_key") val turnstileSiteKey: String? = null,
     @SerialName("web_push_key") val webPushKey: String? = null,
     @SerialName("max_topic_count") val maxTopicCount: Int = WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
-    @SerialName("max_device_count") val maxDeviceCount: Int = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
+    @SerialName("max_device_count") val maxDeviceCount: Int? = null,
     @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
     @SerialName("max_ttl_seconds") val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
 )
@@ -229,15 +229,16 @@ data class DeleteAccountRequest(@SerialName("auth_key") val authKey: String)
  * `PUT /v1/account/devices/{deviceId}`: a phone or a browser that wants wake-ups. [platform] is `android` ([PLATFORM_ANDROID]),
  * `ios` ([PLATFORM_IOS]) or `web` ([PLATFORM_WEB]); [pushToken] is the push service's token (FCM's installation id, or the APNs
  * device token as hex), or a browser's push subscription endpoint, with its [webPushKeys]. An iPhone sends [pushKeys], the keys
- * its pushes are encrypted for, and [apnsEnvironment], which of Apple's two services its token belongs to. [name] is what the
- * person calls it, and [mutedTopicIds] the topics it gets no wake-up for. The account is the session's, never the body's.
+ * its pushes are encrypted for, and [apnsEnvironment], which of Apple's two services its token belongs to. [sealedName] is what the
+ * person calls it, sealed with [WhspAccountCrypto.sealDeviceName] so only the account's devices read it, and [mutedTopicIds] the
+ * topics it gets no wake-up for. The account is the session's, never the body's.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class DeviceRegistration(
     val platform: String,
     @SerialName("push_token") val pushToken: String,
-    val name: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("sealed_name") val sealedName: String? = null,
     @SerialName("muted_topic_ids") val mutedTopicIds: List<String> = emptyList(),
     @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("web_push_keys") val webPushKeys: WebPushKeys? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("push_keys") val pushKeys: WebPushKeys? = null,
@@ -311,6 +312,28 @@ data class RecoveryCompleteRequest(
 @Serializable
 data class PairingKeyPair(val publicKey: String, val privateKey: String)
 
+/**
+ * One device of the account in `GET /v1/account/devices`: its [id], [platform] (`android`, `ios` or `web`), [sealedName] (null when
+ * it registered without one), when it was first registered ([createdAtMs]) and last registered again ([registeredAtMs], how recently
+ * it was active), and when the sweep deletes it unless it registers again ([expiresAtMs]). Never its push token or keys.
+ */
+@Serializable
+data class AccountDevice(
+    val id: String,
+    val platform: String,
+    @SerialName("sealed_name") val sealedName: String? = null,
+    @SerialName("created_at_ms") val createdAtMs: Long,
+    @SerialName("registered_at_ms") val registeredAtMs: Long,
+    @SerialName("expires_at_ms") val expiresAtMs: Long,
+)
+
+/**
+ * `GET /v1/account/devices`: the account's [devices], least recently active last, and [maxDeviceCount], the most it may register
+ * (null: no cap).
+ */
+@Serializable
+data class AccountDeviceList(val devices: List<AccountDevice>, @SerialName("max_device_count") val maxDeviceCount: Int? = null)
+
 /** Client-encrypted pairing payload transferred through `whsp-server` only as ciphertext. */
 @Serializable
 data class DeviceBundlePayload(
@@ -381,6 +404,9 @@ object WhspProtocol {
      */
     const val MAX_TOPICS_PER_ACCOUNT: Int = 100
     const val MAX_DEVICES_PER_ACCOUNT: Int = 20
+
+    /** The longest device name a client seals ([WhspAccountCrypto.sealDeviceName]), in characters. */
+    const val MAX_DEVICE_NAME_LENGTH: Int = 100
     const val PUB_PREFIX: String = "whsp_pub_"
     const val SEC_PREFIX: String = "whsp_sec_"
     const val REC_PREFIX: String = "whsp_rec_"

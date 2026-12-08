@@ -143,4 +143,22 @@ class WhspAccountCryptoTest {
         val odd = Json.parseToJsonElement("""{"version":"1","updated_at_ms":5,"topics":[]}""").jsonObject
         assertFailsWith<NewerVaultException> { WhspAccountCrypto.encryptVaultJson(dataKey, odd) }
     }
+
+    @Test
+    fun `a device name opens only with its key and for its own device`() = runTest {
+        val dataKey = WhspAccountCrypto.generateVaultDataKey()
+        val sealed = WhspAccountCrypto.sealDeviceName(dataKey, "device-0001", "Pixel 9")
+        assertEquals("Pixel 9", WhspAccountCrypto.openDeviceName(dataKey, "device-0001", sealed))
+        assertFailsWith<Throwable> { WhspAccountCrypto.openDeviceName(dataKey, "device-0002", sealed) }
+        assertFailsWith<Throwable> { WhspAccountCrypto.openDeviceName(WhspAccountCrypto.generateVaultDataKey(), "device-0001", sealed) }
+    }
+
+    @Test
+    fun `a device name is one to a hundred characters`() = runTest {
+        val dataKey = WhspAccountCrypto.generateVaultDataKey()
+        assertFailsWith<IllegalArgumentException> { WhspAccountCrypto.sealDeviceName(dataKey, "device-0001", "") }
+        assertFailsWith<IllegalArgumentException> { WhspAccountCrypto.sealDeviceName(dataKey, "device-0001", "x".repeat(101)) }
+        val longest = WhspAccountCrypto.sealDeviceName(dataKey, "device-0001", "工".repeat(WhspProtocol.MAX_DEVICE_NAME_LENGTH))
+        assertEquals(438, longest.length, "the longest sealed name the server takes")
+    }
 }

@@ -40,7 +40,15 @@ class GenerateTestVectorsTest {
         val unknown = newUnknownFieldsVector(topic.keypair, vaultDataKey)
         val newer = newNewerVaultVector(topic.keypair, vaultDataKey)
         val payload = newUnknownPayloadVector(topic.keypair)
-        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer, payload)
+        val deviceName = newDeviceNameVector(vaultDataKey)
+        return WhspTestVectors(WhspProtocol.VERSION, topic, account, newPairingVector(account.vaultDataKey), unknown, newer, payload, deviceName)
+    }
+
+    /** A name with letters outside ASCII, so a client that seals UTF-16 or Latin-1 instead of UTF-8 fails. */
+    private suspend fun newDeviceNameVector(vaultDataKey: ByteArray): DeviceNameVector {
+        val deviceId = "3f9c2a7be41d4c0e8a5b6d1f0e2c9a47"
+        val name = "Zoë's Pixel 9 — 工作"
+        return DeviceNameVector(deviceId, name, WhspAccountCrypto.sealDeviceName(vaultDataKey, deviceId, name))
     }
 
     private suspend fun newTopicVector(): TopicVector {

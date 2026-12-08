@@ -1,5 +1,7 @@
 package dev.whsp.server
 
+import dev.whsp.core.AccountDevice
+import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AccountMeResponse
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
@@ -73,7 +75,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     RelayError.serializer(), HealthStatus.serializer(), RemovedEvent.serializer(), SyncedEvent.serializer(),
     TopicErrorEvent.serializer(), PongEvent.serializer(), LiveSubscribeFrame.serializer(), LivePingFrame.serializer(),
     TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(), DeviceRegistration.serializer(),
-    WebPushKeys.serializer(), WebPushPayload.serializer(),
+    WebPushKeys.serializer(), WebPushPayload.serializer(), AccountDevice.serializer(), AccountDeviceList.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */

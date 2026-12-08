@@ -51,7 +51,7 @@ For every published `NotificationPayload`:
 | `GET /health` | Liveness probe | Returns `{"status":"ok","service":"whsp"}` |
 | `GET /.well-known/apple-app-site-association` | The iOS apps this domain's passwords may be filled in | `{"webcredentials":{"apps":["TEAMID.bundle.id",…]}}` from `WHSP_APPLE_APP_IDS` (§6), as JSON; `404 not_found` when unset |
 | `GET /.well-known/assetlinks.json` | The Android apps this domain's logins are shared with | Digital Asset Links: one `delegate_permission/common.get_login_creds` statement per package, with every certificate fingerprint `WHSP_ANDROID_APPS` (§6) gives it; `404 not_found` when unset |
-| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int,"max_daily_message_count":int\|null,"max_ttl_seconds":int}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push, messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers |
+| `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int|null,"max_daily_message_count":int\|null,"max_ttl_seconds":int}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push (`null`: no cap), messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers |
 | `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), `> 64 KB` ciphertext (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) is at least `3600` (1 h), under that `400 bad_ttl`; one over the server's longest (`max_ttl_seconds`, `604800` or 7 d unless `WHSP_MAX_TTL` changes it) is shortened to it, which `expires_at_ms` shows: a sender holding only a publish key can't know the server's longest. Each message counts against the day of the account holding the topic: past `max_daily_message_count` it's `403 daily_limit`, stored nowhere. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
@@ -237,7 +237,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 400 | `bad_key` | A key doesn't decode to its size: `auth_key`, `recovery_auth_key` and their `new_` forms `32 B`, wrapped keys `60 B`, `cli_public_key` a `65 B` P-256 point after `whsp_pair_pub_` |
 | 400 | `bad_vault` | `encrypted_vault` isn't a Base64URL AES-GCM blob |
 | 400 | `bad_bundle` | `sealed_bundle` isn't a sealed pairing bundle |
-| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `name` is empty or over 100 characters; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |
+| 400 | `bad_device` | A device registration: `{deviceId}` isn't 8 to 64 of `A-Z a-z 0-9 _ -`, `platform` isn't `android`, `ios` or `web`, `push_token` is empty, over 4096 characters or has spaces, `sealed_name` isn't Base64URL of 29 to 328 bytes; for `web`, `push_token` isn't an `https` endpoint of a known push service or `web_push_keys` is missing or unusable; for `ios`, `push_token` isn't 16 to 200 bytes as lower-case hex, or `push_keys` or `apns_environment` is missing or unusable; for `android`, `web_push_keys` is given |
 | 400 | `bad_ttl` | `ttl_seconds` is under `3600` (1 h); a longer one than the server keeps is shortened, not refused |
 | 401 | `invalid_token` | The Bearer token is missing, unknown or revoked |
 | 401 | `invalid_credentials` | Login: no account has this email and `auth_key` (the same message whether or not the email exists). Deleting an account: `auth_key` isn't the account's (the session stays) |
@@ -245,7 +245,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 403 | `signup_closed` | Sign-up is off on this server (`allow_signup: false`) |
 | 403 | `captcha_failed` | The Turnstile token is missing, made up, reused or expired |
 | 403 | `topic_limit` | Registering past `max_topic_count` topics on one account (`100` unless `WHSP_MAX_TOPICS` lowers it) |
-| 403 | `device_limit` | Registering past `max_device_count` devices on one account (`20` unless `WHSP_MAX_DEVICES` changes it) |
+| 403 | `device_limit` | Registering past `max_device_count` devices on one account (`20` unless `WHSP_MAX_DEVICES` changes it); `limit` is that count |
 | 403 | `daily_limit` | Publishing past `max_daily_message_count` messages in a UTC day across one account's topics (`WHSP_DAILY_MESSAGES`); `Retry-After` gives the seconds until the next day starts |
 | 404 | `not_found` | No such message, pairing (expired, collected or a wrong code), vault, device (on this account) or path |
 | 404 | `unknown_topic` | No account holds this topic id, or (deleting) the caller's account doesn't |
@@ -321,13 +321,23 @@ app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within it
 
 | Method / Route | Auth | Purpose |
 | :--- | :--- | :--- |
-| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, name, muted_topic_ids, web_push_keys, push_keys, apns_environment }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `max_device_count` |
-| `DELETE /v1/account/devices/{deviceId}` | Bearer | Removes a device of the session's account: `204`, or `404 not_found` (another account's device id is as unknown as a made-up one) |
+| `GET /v1/account/devices` | Bearer | `200` `{ devices: [{ id, platform, sealed_name, created_at_ms, registered_at_ms, expires_at_ms }], max_device_count }`: the session's account's devices, most recently active first. Never a push token or key |
+| `PUT /v1/account/devices/{deviceId}` | Bearer | `{ platform, push_token, sealed_name, muted_topic_ids, web_push_keys, push_keys, apns_environment }` registers the device to the session's account: `201` when new, `204` when it was there already, `403 device_limit` past `max_device_count` |
+| `DELETE /v1/account/devices/{deviceId}` | Bearer | Removes a device of the session's account and signs it out: `204`, or `404 not_found` (another account's device id is as unknown as a made-up one) |
 
 - `platform` is `android`, `ios` or `web`, `push_token` the push service's address for this install (FCM's Firebase
   installation id, the `onRegistered` value; FCM's registration tokens are deprecated and no longer taken) or, for a browser, its
-  push subscription's `endpoint`, `name` what the person calls the device (1 to 100 characters) and `muted_topic_ids` the topics it
-  gets no wake-up for (at most `100`; absent is none). The account is the session's, never the body's.
+  push subscription's `endpoint`, `sealed_name` what the person calls the device, sealed (below), and `muted_topic_ids` the topics
+  it gets no wake-up for (at most `100`; absent is none). The account is the session's, never the body's.
+- `sealed_name` is the device's name, 1 to 100 UTF-16 code units (a string's `length` in Kotlin and JavaScript) as UTF-8, sealed on the device with the vault data key before it's sent:
+  `base64url(iv(12) ‖ AES-256-GCM(vault_data_key, name, aad = "whsp-device-name-v1:" ‖ deviceId) ‖ tag(16))`, 29 to 328 bytes.
+  The associated data binds it to its device, so a name can't be moved onto another one. Only the account's devices can read it;
+  the server stores it as sent and never sees a name. It may be absent (a device listed without a name); a `name` an older client
+  sends is ignored and never stored.
+- `GET /v1/account/devices` lists them for the person to see and remove: each one's `platform`, `sealed_name` (`null` when it has
+  none), when it was first registered (`created_at_ms`), last registered again (`registered_at_ms`, when it was last active) and
+  when the sweep deletes it unless it registers again (`expires_at_ms`), and `max_device_count`, the most the account may register
+  (`null`: no cap). A client tells its own device by its id.
 - A browser also sends `web_push_keys`, `{ p256dh, auth }` as `PushSubscription.toJSON()` gives them: its P-256 public key (65 bytes,
   uncompressed) and its 16-byte secret, Base64URL. An Android phone sends none. The endpoint must be `https`, on the default port, with no
   user, on a push service browsers use: `fcm.googleapis.com` (Chrome and the other Chromium browsers), `push.services.mozilla.com`
@@ -344,6 +354,9 @@ app once per browser), 8 to 64 of `A-Z a-z 0-9 _ -`; it names a device within it
   every new push token (each `onRegistered` that brings a new id), and on starting at most once a day.
 - A device is tied to the session that last registered it: signing out, the session being revoked (recovery, an expired
   pairing) and deleting the account remove it, with no call of its own.
+- `DELETE` of the calling session's own device only unregisters it (a browser turning its notifications off). `DELETE` of another
+  device also signs that device out: the session that registered it is revoked, with every device it registered, and its next
+  call is `401`. A terminal's session registers no device, so it's never signed out this way.
 - A push token belongs to one device. Registering a token another device holds, in any account, moves it: the other device is
   deleted, so a phone that changes account never gets the old account's wake-ups.
 - A device not registered again for `60` days is deleted (the sweep, §6).
@@ -420,8 +433,8 @@ its settings a platform's phones get nothing, and the device routes still work, 
 - For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
   one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
   removed_at_ms)` for `WHSP_MAX_TTL`.
-- Devices are stored as `(account_id, id, session_token_hash, platform, push_token, name, created_at_ms, registered_at_ms,
-  web_p256dh, web_auth, apns_environment)`, and each one's muted topic ids beside it. `web_p256dh` and `web_auth` are a
+- Devices are stored as `(account_id, id, session_token_hash, platform, push_token, created_at_ms, registered_at_ms,
+  web_p256dh, web_auth, apns_environment, sealed_name)`, and each one's muted topic ids beside it. `web_p256dh` and `web_auth` are a
   browser's subscription keys or an iPhone's `push_keys`: the same two public values for the same encryption (RFC 8291), so
   they share the columns. `apns_environment` is an iPhone's only.
 - The server's own keys as `(name, private_key, public_key, created_at_ms)`: `vapid`, which signs web pushes.
@@ -471,7 +484,7 @@ connection it opened).
 | `WHSP_CORS_ORIGINS` | unset | Comma-separated browser origins allowed to call the API cross-origin |
 | `WHSP_MAX_TTL` | `7d` | The longest a message is kept, in hours or days (`24h`, `14d`), from `1h` to `30d`. A publisher asking for longer gets this; `GET /v1/config` says it as `max_ttl_seconds` |
 | `WHSP_MAX_TOPICS` | `100` | The most topics one account registers, `1` to `100` (`max_topic_count`). An account already past a lowered cap keeps its topics and can't add more |
-| `WHSP_MAX_DEVICES` | `20` | The most devices and browsers one account registers for push, `1` to `100` (`max_device_count`). Likewise for an account already past it |
+| `WHSP_MAX_DEVICES` | `20` | The most devices and browsers one account registers for push, `1` to `100` (`max_device_count`), or `none` for no cap (`max_device_count` is `null`). Likewise for an account already past it |
 | `WHSP_DAILY_MESSAGES` | unset | The most messages one account's topics take in a UTC day, `1` to `1000000` (`max_daily_message_count`); unset, no cap. Past it a publish is `403 daily_limit` until the next day (UTC) |
 | `WHSP_FCM_CREDENTIALS` | unset | The path to a Firebase service account's JSON file (never in the repository): wakes the Android app through FCM (§4, Push). Unset, push is off. A file that can't be read or a key that isn't PKCS#8 RSA stops the server at startup. `whsp-server --check-push` gets an access token with it and says whether that worked, printing no key or token; it checks each push service that is set up and exits `0` when all of them worked |
 | `WHSP_FCM_PROJECT` | the file's `project_id` | The Firebase project the app's installations belong to, when it isn't the service account's own |
@@ -501,4 +514,4 @@ registered again for `60` days (§4, Devices).
 ## 7. Interoperability Test Vectors
 
 Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).
-Among them, `unknown_payload_vector` is a notification whose payload has fields no client knows, which every client must open with the known fields intact, `unknown_fields_vector` a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again.
+Among them, `unknown_payload_vector` is a notification whose payload has fields no client knows, which every client must open with the known fields intact, `unknown_fields_vector` a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again. `device_name_vector` is a device name sealed under the account vector's `vault_data_key` for its `device_id` (§4, Devices), which every client must open to `name`.

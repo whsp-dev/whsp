@@ -38,6 +38,7 @@ object WhspAccountCrypto {
     private const val WRAP_AAD_PREFIX = "whsp-wrap-v1:"
     private const val VAULT_AAD = "whsp-vault-v1"
     private const val PAIR_PREFIX = "whsp-pair-v1:"
+    private const val DEVICE_NAME_AAD_PREFIX = "whsp-device-name-v1:"
 
     private val b64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val json = Json {
@@ -190,6 +191,27 @@ object WhspAccountCrypto {
         val key = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, vaultDataKey)
         return key.cipher().decrypt(b64.decode(encryptedVault), associatedData = VAULT_AAD.encodeToByteArray()).decodeToString()
     }
+
+    /**
+     * Seals a device's [name] under [vaultDataKey] for `sealed_name` (docs/PROTOCOL.md §4, Devices): AES-256-GCM, bound to
+     * [deviceId] by its associated data, so the server can't move one device's name onto another. Only the account's devices can
+     * read it. [name] is 1 to [WhspProtocol.MAX_DEVICE_NAME_LENGTH] UTF-16 code units.
+     */
+    suspend fun sealDeviceName(vaultDataKey: ByteArray, deviceId: String, name: String): String {
+        require(vaultDataKey.size == KEY_BYTES) { "Vault data key must be 32 bytes" }
+        require(name.length in 1..WhspProtocol.MAX_DEVICE_NAME_LENGTH) { "A device name is 1 to ${WhspProtocol.MAX_DEVICE_NAME_LENGTH} characters" }
+        val key = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, vaultDataKey)
+        return b64.encode(key.cipher().encrypt(name.encodeToByteArray(), associatedData = deviceNameAad(deviceId)))
+    }
+
+    /** Opens a `sealed_name` [sealDeviceName] made for [deviceId]; throws when it was sealed for another device or another key. */
+    suspend fun openDeviceName(vaultDataKey: ByteArray, deviceId: String, sealedName: String): String {
+        require(vaultDataKey.size == KEY_BYTES) { "Vault data key must be 32 bytes" }
+        val key = aesGcm.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, vaultDataKey)
+        return key.cipher().decrypt(b64.decode(sealedName), associatedData = deviceNameAad(deviceId)).decodeToString()
+    }
+
+    private fun deviceNameAad(deviceId: String): ByteArray = (DEVICE_NAME_AAD_PREFIX + deviceId).encodeToByteArray()
 
     /** Generates a transient P-256 keypair used for one `whsp login` browser-to-CLI pairing exchange. */
     suspend fun generatePairingKeyPair(): PairingKeyPair {

@@ -46,7 +46,7 @@ private suspend fun HttpClient.device(token: String, deviceId: String, pushToken
     val response = put("/v1/account/devices/$deviceId") {
         bearer(token)
         json()
-        setBody(DeviceRegistration(platform = "android", pushToken = pushToken, name = "Pixel", mutedTopicIds = muted))
+        setBody(DeviceRegistration(platform = "android", pushToken = pushToken, mutedTopicIds = muted))
     }
     assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
 }
@@ -229,7 +229,7 @@ class PushPlatformsTest {
             val response = client.put("/v1/account/devices/browser-0001") {
                 bearer(topic.token)
                 json()
-                setBody(DeviceRegistration("web", "https://fcm.googleapis.com/fcm/send/abc", "Firefox", webPushKeys = browserKeys()))
+                setBody(DeviceRegistration("web", "https://fcm.googleapis.com/fcm/send/abc", webPushKeys = browserKeys()))
             }
             assertEquals(HttpStatusCode.Created, response.status, response.bodyAsText())
 
