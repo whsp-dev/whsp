@@ -46,4 +46,13 @@ class WhspClientTest {
         assertNull(config.minVersions.forPlatform(ClientPlatform.IOS))
         assertNull(config.minVersions.forPlatform(ClientPlatform.WEB))
     }
+
+    @Test
+    fun `a new format waits until android ios and cli minimums all read it`() {
+        assertFalse(MinVersions().allRead("1.4.0"), "a server with no minimums keeps the old format")
+        assertFalse(MinVersions(android = "1.4.0", cli = "1.4.0").allRead("1.4.0"), "the iPhone's may still be in review")
+        assertFalse(MinVersions(android = "1.4.0", ios = "1.3.9", cli = "1.4.0").allRead("1.4.0"))
+        assertTrue(MinVersions(android = "1.4.0", ios = "1.10.0", cli = "1.4.2").allRead("1.4.0"))
+        assertTrue(MinVersions(android = "1.4.0", ios = "1.4.0", cli = "1.4.0", bridge = null).allRead("1.4.0"), "the bridge writes no vault")
+    }
 }
