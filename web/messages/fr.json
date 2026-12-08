@@ -374,6 +374,115 @@
 	"account_push_content_enable": "Afficher le contenu des messages",
 	"account_push_content_disable": "Ne plus afficher le contenu des messages",
 	"account_push_busy_content": "Enregistrement…",
+	"account_push_device_name_on": "{browser} sur {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "L’unique place pour les notifications est prise. Remplacez-la et elles s’activent ici : vous êtes déconnecté là-bas.",
+				"maxPlural=many": "Les {max} de places pour les notifications sont toutes prises. Remplacez-en une et elles s’activent ici : vous êtes déconnecté là-bas.",
+				"maxPlural=*": "Les {max} places pour les notifications sont toutes prises. Remplacez-en une et elles s’activent ici : vous êtes déconnecté là-bas."
+			}
+		}
+	],
+	"account_push_suggest_strip": "inactif depuis le plus longtemps",
+	"account_push_replace": "Remplacer {name}",
+	"account_push_busy_replace": "Remplacement…",
+	"account_push_full_other": "Ou retirez un autre appareil ci-dessous.",
+	"account_devices_panel": "appareils",
+	"account_devices_panel_meta": "noms scellés",
+	"account_devices_heading": "Appareils recevant des notifications",
+	"account_devices_explainer": "Les appareils et navigateurs qui reçoivent une notification lorsqu’un message arrive. Retirez-en un que vous n’utilisez plus pour faire de la place.",
+	"account_devices_explainer_unlimited": "Les appareils et navigateurs qui reçoivent une notification lorsqu’un message arrive. Retirez-en un que vous n’utilisez plus.",
+	"account_devices_loading": "Lecture de vos appareils…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} sur {max}{/strong} appareil",
+				"maxPlural=many": "{#strong}{count} sur {max}{/strong} d’appareils",
+				"maxPlural=*": "{#strong}{count} sur {max}{/strong} appareils"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} sur ∞{/strong} appareils",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} libre",
+				"freePlural=many": "{free} libres",
+				"freePlural=*": "{free} libres"
+			}
+		}
+	],
+	"account_devices_full": "complet",
+	"account_devices_no_limit": "sans limite",
+	"account_devices_this_browser": "ce navigateur",
+	"account_devices_unnamed": "Appareil sans nom",
+	"account_devices_added_device": "appareil · ajouté le {date}",
+	"account_devices_added_browser": "navigateur · ajouté le {date}",
+	"account_devices_active_now": "actif à l’instant",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "actif il y a {hours} h",
+				"hoursPlural=many": "actif il y a {hours} h",
+				"hoursPlural=*": "actif il y a {hours} h"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "actif hier",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "actif il y a {days} jour",
+				"daysPlural=many": "actif il y a {days} de jours",
+				"daysPlural=*": "actif il y a {days} jours"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "inactif depuis {days} jour · sera retiré le {date}",
+				"daysPlural=many": "inactif depuis {days} de jours · sera retiré le {date}",
+				"daysPlural=*": "inactif depuis {days} jours · sera retiré le {date}"
+			}
+		}
+	],
+	"account_devices_free_slot": "Libre : connectez-vous et activez les notifications sur un autre appareil ou navigateur.",
+	"account_devices_remove": "Retirer",
+	"account_devices_remove_label": "Retirer {name}",
+	"account_devices_remove_title": "Retirer « {name} » ?",
+	"account_devices_remove_description": "Il est déconnecté de whsp et ne reçoit plus de notifications. Vos sujets et messages restent. Pour l’utiliser à nouveau, connectez-vous dessus.",
+	"account_devices_remove_keep": "Le garder",
+	"account_devices_remove_confirm_device": "Retirer l’appareil",
+	"account_devices_remove_confirm_browser": "Retirer le navigateur",
+	"account_devices_busy_remove": "Retrait…",
+	"account_devices_sealed_note": "{#strong}Scellé :{/strong} le nom de chaque appareil. Il est scellé sur l’appareil avant d’être enregistré, et seuls vos appareils peuvent le lire.",
+	"account_devices_server_note": "{#strong}Le serveur voit :{/strong} s’il s’agit d’un appareil ou d’un navigateur, quand il a été ajouté et quand il a été actif pour la dernière fois. Il en a besoin pour acheminer les notifications et retirer les appareils que personne n’utilise.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Ce serveur envoie des notifications à {max} appareil par compte. Les terminaux connectés avec {#code}{command}{/code} ne comptent pas. Un appareil inactif pendant {days} jours est retiré automatiquement.",
+				"maxPlural=many": "Ce serveur envoie des notifications à {max} d’appareils maximum par compte. Les terminaux connectés avec {#code}{command}{/code} ne comptent pas. Un appareil inactif pendant {days} jours est retiré automatiquement.",
+				"maxPlural=*": "Ce serveur envoie des notifications à {max} appareils maximum par compte. Les terminaux connectés avec {#code}{command}{/code} ne comptent pas. Un appareil inactif pendant {days} jours est retiré automatiquement."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Ce serveur envoie des notifications à un nombre illimité d’appareils. Les terminaux connectés avec {#code}{command}{/code} ne comptent pas. Un appareil inactif pendant {days} jours est retiré automatiquement.",
 	"account_language_panel": "langue",
 	"account_language_panel_meta": "ce navigateur",
 	"account_language_heading": "Langue d’affichage",
@@ -402,6 +511,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "Votre compte a déjà autant d’appareils et de navigateurs recevant des notifications que ce serveur le permet. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
 	"error_push_refused": "Le serveur a refusé les notifications de ce navigateur. Désactivez-les, puis réactivez-les.",
 	"error_topic_name_blank": "Donnez un nom au sujet.",
 	"error_topic_name_too_long": "Limitez le nom à {max} caractères.",

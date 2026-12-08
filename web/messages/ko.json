@@ -366,6 +366,101 @@
 	"account_push_content_enable": "메시지 내용 표시",
 	"account_push_content_disable": "메시지 내용 표시 안 함",
 	"account_push_busy_content": "저장 중…",
+	"account_push_device_name_on": "{system}의 {browser}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=*": "알림을 받을 수 있는 {max}자리가 모두 찼어요. 하나를 교체하면 여기서 알림이 켜지고, 교체된 쪽은 로그아웃돼요."
+			}
+		}
+	],
+	"account_push_suggest_strip": "가장 오래 비활성",
+	"account_push_replace": "{name} 교체",
+	"account_push_busy_replace": "교체 중…",
+	"account_push_full_other": "또는 아래에서 다른 기기를 제거하세요.",
+	"account_devices_panel": "기기",
+	"account_devices_panel_meta": "이름 봉인됨",
+	"account_devices_heading": "알림을 받는 기기",
+	"account_devices_explainer": "메시지가 도착하면 알림을 받는 기기와 브라우저예요. 더 이상 쓰지 않는 것을 제거해 자리를 만드세요.",
+	"account_devices_explainer_unlimited": "메시지가 도착하면 알림을 받는 기기와 브라우저예요. 더 이상 쓰지 않는 것은 제거하세요.",
+	"account_devices_loading": "기기를 불러오는 중…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=*": "{#strong}{count} / {max}{/strong} 기기"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} / ∞{/strong} 기기",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=*": "{free}자리 남음"
+			}
+		}
+	],
+	"account_devices_full": "가득 참",
+	"account_devices_no_limit": "제한 없음",
+	"account_devices_this_browser": "이 브라우저",
+	"account_devices_unnamed": "이름 없는 기기",
+	"account_devices_added_device": "기기 · {date} 추가됨",
+	"account_devices_added_browser": "브라우저 · {date} 추가됨",
+	"account_devices_active_now": "방금 활동",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=*": "{hours}시간 전 활동"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "어제 활동",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=*": "{days}일 전 활동"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=*": "{days}일째 비활성 · {date}에 제거 예정"
+			}
+		}
+	],
+	"account_devices_free_slot": "빈 자리: 다른 기기나 브라우저에서 로그인하고 알림을 켜세요.",
+	"account_devices_remove": "제거",
+	"account_devices_remove_label": "{name} 제거",
+	"account_devices_remove_title": "“{name}”을(를) 제거할까요?",
+	"account_devices_remove_description": "그곳에서 whsp가 로그아웃되고 더 이상 알림을 받지 않아요. 토픽과 메시지는 그대로 남아요. 다시 사용하려면 그곳에서 로그인하세요.",
+	"account_devices_remove_keep": "유지",
+	"account_devices_remove_confirm_device": "기기 제거",
+	"account_devices_remove_confirm_browser": "브라우저 제거",
+	"account_devices_busy_remove": "제거 중…",
+	"account_devices_sealed_note": "{#strong}봉인됨:{/strong} 각 기기의 이름. 저장되기 전에 기기에서 봉인되며, 내 기기만 읽을 수 있어요.",
+	"account_devices_server_note": "{#strong}서버가 보는 정보:{/strong} 기기인지 브라우저인지, 그리고 추가된 시점과 마지막 활동 시점. 알림을 전달하고 아무도 쓰지 않는 기기를 정리하는 데 필요해요.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=*": "이 서버는 계정당 최대 {max}대의 기기에 알림을 보내요. {#code}{command}{/code}로 로그인한 터미널은 포함되지 않아요. {days}일 동안 비활성인 기기는 자동으로 제거돼요."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "이 서버는 기기 수에 제한 없이 알림을 보내요. {#code}{command}{/code}로 로그인한 터미널은 포함되지 않아요. {days}일 동안 비활성인 기기는 자동으로 제거돼요.",
 	"account_language_panel": "언어",
 	"account_language_panel_meta": "이 브라우저",
 	"account_language_heading": "표시 언어",
@@ -390,6 +485,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "계정에서 이미 이 서버가 허용하는 최대 수의 기기와 브라우저가 알림을 받고 있어요. 그중 하나에서 whsp에서 로그아웃하거나 알림을 끈 뒤 다시 시도하세요.",
 	"error_push_refused": "서버가 이 브라우저의 알림을 거부했어요. 알림을 껐다가 다시 켜세요.",
 	"error_topic_name_blank": "토픽 이름을 입력하세요.",
 	"error_topic_name_too_long": "이름은 {max}자 이하로 입력하세요.",

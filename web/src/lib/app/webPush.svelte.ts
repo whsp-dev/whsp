@@ -3,8 +3,8 @@ import { resolve } from '$app/paths';
 import type { ApiClient } from '$lib/api/client';
 import { decodeBase64Url } from '$lib/crypto/base64url';
 import { storedTopicKey } from '$lib/crypto';
-import { m } from '$lib/paraglide/messages';
 import { getLocale } from '$lib/paraglide/runtime';
+import { browserName } from './browserName';
 import { clearKeys, deleteKeys, loadKeys, saveKeys, savePushLocale, type PushTopic } from './pushKeys';
 import { closeExpiredNotes } from './pushNotification';
 import type { BrowserSubscription, Session } from './session.svelte';
@@ -36,15 +36,14 @@ function deviceId(): string {
 	}
 }
 
-/** What the person would call this browser: its name when it's one of the usual ones. */
-function browserName(userAgent: string): string {
-	const known: [RegExp, string][] = [
-		[/Edg\//, 'Edge'],
-		[/Firefox\//, 'Firefox'],
-		[/Chrome\//, 'Chrome'],
-		[/Safari\//, 'Safari']
-	];
-	return known.find(([pattern]) => pattern.test(userAgent))?.[1] ?? m.account_push_device_name();
+/** This browser's device id when it has one already, without making one: how the account page tells this browser in the list. */
+export function storedDeviceId(): string | null {
+	try {
+		const kept = localStorage.getItem(DEVICE_KEY);
+		return kept !== null && /^[A-Za-z0-9_-]{8,64}$/.test(kept) ? kept : null;
+	} catch {
+		return null;
+	}
 }
 
 function supported(): boolean {
@@ -116,7 +115,14 @@ export class WebPush {
 		} catch (cause) {
 			throw new PushUnavailableError('The browser could not subscribe', { cause });
 		}
-		await this.#session.registerBrowser(deviceId(), subscriptionOf(subscription), browserName(navigator.userAgent));
+		try {
+			await this.#session.registerBrowser(deviceId(), subscriptionOf(subscription), browserName(navigator.userAgent));
+		} catch (error) {
+			// Refused (no room on the account, say): a subscription nobody pushes to would read as on after a reload. Subscribing
+			// again is quick and asks nothing once the permission is granted, so the retry after making room starts afresh.
+			await subscription.unsubscribe().catch(() => undefined);
+			throw error;
+		}
 		await savePushLocale(getLocale()).catch(() => undefined);
 		this.status = 'on';
 	}
@@ -124,7 +130,7 @@ export class WebPush {
 	/** Unsubscribes, removes this browser from the account and deletes the kept keys. */
 	async disable(): Promise<void> {
 		await this.#forgetHere();
-		await this.#session.removeBrowser(deviceId()).catch(() => undefined);
+		await this.#session.removeDevice(deviceId()).catch(() => undefined);
 		this.status = Notification.permission === 'denied' ? 'blocked' : 'off';
 	}
 

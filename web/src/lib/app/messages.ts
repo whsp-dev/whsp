@@ -95,7 +95,7 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'topic_taken':
 			return m.error_topic_taken();
 		case 'device_limit':
-			return m.error_device_limit({ max: error.limit ?? WhspProtocol.MAX_DEVICES_PER_ACCOUNT });
+			return error.limit === null ? m.error_device_limit_unsaid() : m.error_device_limit({ max: error.limit });
 		case 'bad_device':
 			return m.error_push_refused();
 		case 'payload_too_large':

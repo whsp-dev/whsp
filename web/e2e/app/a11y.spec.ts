@@ -14,6 +14,7 @@ import {
 	PASSWORD,
 	publish,
 	publishMany,
+	settle,
 	signOut,
 	scrollToEnd,
 	signUp,
@@ -31,13 +32,6 @@ import {
  * Turns transitions and animations off (the heading's cursor blinks forever), so axe measures the colours a theme switch or a
  * dialog ends on, not a frame on the way: WebKit under load can still be fading a control's colour well after the switch.
  */
-async function settle(page: Page) {
-	await page.addStyleTag({
-		content: '*, *::before, *::after { transition: none !important; animation: none !important; }'
-	});
-	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
-}
-
 async function check(page: Page, what: string, locale: Locale = 'en-GB') {
 	await settle(page);
 	await expect(page.getByRole('main'), what).toHaveCount(1);

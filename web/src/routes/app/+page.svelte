@@ -86,6 +86,12 @@
 			await atLeast(webPush.enable());
 			askContent = !webPush.content;
 		} catch (caught) {
+			// No room on the account: the account page lists the devices, with one to replace.
+			if (caught instanceof ApiError && caught.code === 'device_limit') {
+				const section = '#notifications';
+				await goto(resolve(`/app/account${section}`));
+				return;
+			}
 			pushError =
 				caught instanceof PushUnavailableError ? m.account_push_failed() : errorMessage(caught, 'notifications');
 		} finally {

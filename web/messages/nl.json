@@ -370,6 +370,108 @@
 	"account_push_content_enable": "Berichtinhoud tonen",
 	"account_push_content_disable": "Berichtinhoud niet meer tonen",
 	"account_push_busy_content": "Opslaan…",
+	"account_push_device_name_on": "{browser} op {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "De enige plek voor meldingen is bezet. Vervang die en ze gaan hier aan: daar word je uitgelogd.",
+				"maxPlural=*": "Alle {max} plekken voor meldingen zijn bezet. Vervang er een en ze gaan hier aan: daar word je uitgelogd."
+			}
+		}
+	],
+	"account_push_suggest_strip": "het langst inactief",
+	"account_push_replace": "{name} vervangen",
+	"account_push_busy_replace": "Vervangen…",
+	"account_push_full_other": "Of verwijder hieronder een ander apparaat.",
+	"account_devices_panel": "apparaten",
+	"account_devices_panel_meta": "namen verzegeld",
+	"account_devices_heading": "Apparaten die meldingen ontvangen",
+	"account_devices_explainer": "De apparaten en browsers die een melding krijgen wanneer er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt om ruimte te maken.",
+	"account_devices_explainer_unlimited": "De apparaten en browsers die een melding krijgen wanneer er een bericht binnenkomt. Verwijder er een die je niet meer gebruikt.",
+	"account_devices_loading": "Je apparaten ophalen…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} van {max}{/strong} apparaat",
+				"maxPlural=*": "{#strong}{count} van {max}{/strong} apparaten"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} van ∞{/strong} apparaten",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} vrij",
+				"freePlural=*": "{free} vrij"
+			}
+		}
+	],
+	"account_devices_full": "vol",
+	"account_devices_no_limit": "geen limiet",
+	"account_devices_this_browser": "deze browser",
+	"account_devices_unnamed": "Naamloos apparaat",
+	"account_devices_added_device": "apparaat · toegevoegd op {date}",
+	"account_devices_added_browser": "browser · toegevoegd op {date}",
+	"account_devices_active_now": "zojuist actief",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "{hours} u geleden actief",
+				"hoursPlural=*": "{hours} u geleden actief"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "gisteren actief",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "{days} dag geleden actief",
+				"daysPlural=*": "{days} dagen geleden actief"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "{days} dag inactief · verdwijnt op {date}",
+				"daysPlural=*": "{days} dagen inactief · verdwijnt op {date}"
+			}
+		}
+	],
+	"account_devices_free_slot": "Vrij: log in en zet meldingen aan op een ander apparaat of in een andere browser.",
+	"account_devices_remove": "Verwijderen",
+	"account_devices_remove_label": "{name} verwijderen",
+	"account_devices_remove_title": "“{name}” verwijderen?",
+	"account_devices_remove_description": "Daar word je uitgelogd bij whsp en komen geen meldingen meer binnen. Je topics en berichten blijven. Log daar opnieuw in om het weer te gebruiken.",
+	"account_devices_remove_keep": "Behouden",
+	"account_devices_remove_confirm_device": "Apparaat verwijderen",
+	"account_devices_remove_confirm_browser": "Browser verwijderen",
+	"account_devices_busy_remove": "Verwijderen…",
+	"account_devices_sealed_note": "{#strong}Verzegeld:{/strong} de naam van elk apparaat. Die wordt op het apparaat verzegeld voordat hij wordt opgeslagen, en alleen jouw apparaten kunnen hem lezen.",
+	"account_devices_server_note": "{#strong}De server ziet:{/strong} of het een apparaat of een browser is, en wanneer het is toegevoegd en voor het laatst actief was. Die gegevens zijn nodig om meldingen te bezorgen en apparaten op te ruimen die niemand gebruikt.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Deze server stuurt meldingen naar {max} apparaat per account. Terminals die met {#code}{command}{/code} zijn ingelogd, tellen niet mee. Een apparaat dat {days} dagen inactief is, verdwijnt vanzelf.",
+				"maxPlural=*": "Deze server stuurt meldingen naar maximaal {max} apparaten per account. Terminals die met {#code}{command}{/code} zijn ingelogd, tellen niet mee. Een apparaat dat {days} dagen inactief is, verdwijnt vanzelf."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Deze server stuurt meldingen naar een onbeperkt aantal apparaten. Terminals die met {#code}{command}{/code} zijn ingelogd, tellen niet mee. Een apparaat dat {days} dagen inactief is, verdwijnt vanzelf.",
 	"account_language_panel": "taal",
 	"account_language_panel_meta": "deze browser",
 	"account_language_heading": "Weergavetaal",
@@ -396,6 +498,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "Je account heeft al zoveel apparaten en browsers die meldingen ontvangen als deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw.",
 	"error_push_refused": "De server weigerde de meldingen van deze browser. Zet ze uit en weer aan.",
 	"error_topic_name_blank": "Geef het topic een naam.",
 	"error_topic_name_too_long": "Houd de naam op maximaal {max} tekens.",

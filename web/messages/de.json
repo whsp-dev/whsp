@@ -370,6 +370,108 @@
 	"account_push_content_enable": "Nachrichteninhalt anzeigen",
 	"account_push_content_disable": "Nachrichteninhalt verbergen",
 	"account_push_busy_content": "Wird gespeichert…",
+	"account_push_device_name_on": "{browser} auf {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Der einzige Platz für Benachrichtigungen ist belegt. Ersetze ihn, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet.",
+				"maxPlural=*": "Alle {max} Plätze für Benachrichtigungen sind belegt. Ersetze einen, dann werden sie hier eingeschaltet: Dort wirst du abgemeldet."
+			}
+		}
+	],
+	"account_push_suggest_strip": "am längsten inaktiv",
+	"account_push_replace": "{name} ersetzen",
+	"account_push_busy_replace": "Wird ersetzt…",
+	"account_push_full_other": "Oder entferne unten ein anderes Gerät.",
+	"account_devices_panel": "Geräte",
+	"account_devices_panel_meta": "Namen versiegelt",
+	"account_devices_heading": "Geräte mit Benachrichtigungen",
+	"account_devices_explainer": "Die Geräte und Browser, die eine Benachrichtigung erhalten, wenn eine Nachricht eintrifft. Entferne eines, das du nicht mehr nutzt, um Platz zu schaffen.",
+	"account_devices_explainer_unlimited": "Die Geräte und Browser, die eine Benachrichtigung erhalten, wenn eine Nachricht eintrifft. Entferne eines, das du nicht mehr nutzt.",
+	"account_devices_loading": "Deine Geräte werden gelesen…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} von {max}{/strong} Gerät",
+				"maxPlural=*": "{#strong}{count} von {max}{/strong} Geräte"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} von ∞{/strong} Geräte",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} frei",
+				"freePlural=*": "{free} frei"
+			}
+		}
+	],
+	"account_devices_full": "voll",
+	"account_devices_no_limit": "unbegrenzt",
+	"account_devices_this_browser": "dieser Browser",
+	"account_devices_unnamed": "Unbenanntes Gerät",
+	"account_devices_added_device": "Gerät · hinzugefügt am {date}",
+	"account_devices_added_browser": "Browser · hinzugefügt am {date}",
+	"account_devices_active_now": "gerade eben aktiv",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "vor {hours} h aktiv",
+				"hoursPlural=*": "vor {hours} h aktiv"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "gestern aktiv",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "vor {days} Tag aktiv",
+				"daysPlural=*": "vor {days} Tagen aktiv"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "seit {days} Tag inaktiv · wird am {date} entfernt",
+				"daysPlural=*": "seit {days} Tagen inaktiv · wird am {date} entfernt"
+			}
+		}
+	],
+	"account_devices_free_slot": "Frei: Melde dich auf einem anderen Gerät oder Browser an und schalte dort die Benachrichtigungen ein.",
+	"account_devices_remove": "Entfernen",
+	"account_devices_remove_label": "{name} entfernen",
+	"account_devices_remove_title": "„{name}“ entfernen?",
+	"account_devices_remove_description": "Es wird von whsp abgemeldet und erhält keine Benachrichtigungen mehr. Deine Topics und Nachrichten bleiben erhalten. Um es wieder zu nutzen, melde dich dort an.",
+	"account_devices_remove_keep": "Behalten",
+	"account_devices_remove_confirm_device": "Gerät entfernen",
+	"account_devices_remove_confirm_browser": "Browser entfernen",
+	"account_devices_busy_remove": "Wird entfernt…",
+	"account_devices_sealed_note": "{#strong}Versiegelt:{/strong} der Name jedes Geräts. Er wird auf dem Gerät versiegelt, bevor er gespeichert wird, und nur deine Geräte können ihn lesen.",
+	"account_devices_server_note": "{#strong}Der Server sieht:{/strong} ob es ein Gerät oder ein Browser ist und wann es hinzugefügt wurde und zuletzt aktiv war. Er braucht das, um Benachrichtigungen zuzustellen und Geräte zu entfernen, die niemand nutzt.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Dieser Server sendet Benachrichtigungen an {max} Gerät pro Konto. Mit {#code}{command}{/code} angemeldete Terminals zählen nicht. Ein Gerät, das {days} Tage inaktiv ist, wird von selbst entfernt.",
+				"maxPlural=*": "Dieser Server sendet Benachrichtigungen an bis zu {max} Geräte pro Konto. Mit {#code}{command}{/code} angemeldete Terminals zählen nicht. Ein Gerät, das {days} Tage inaktiv ist, wird von selbst entfernt."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Dieser Server sendet Benachrichtigungen an beliebig viele Geräte. Mit {#code}{command}{/code} angemeldete Terminals zählen nicht. Ein Gerät, das {days} Tage inaktiv ist, wird von selbst entfernt.",
 	"account_language_panel": "Sprache",
 	"account_language_panel_meta": "dieser Browser",
 	"account_language_heading": "Anzeigesprache",
@@ -396,6 +498,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "Dein Konto hat bereits so viele Geräte und Browser für Benachrichtigungen angemeldet, wie dieser Server erlaubt. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut.",
 	"error_push_refused": "Der Server hat die Benachrichtigungen dieses Browsers abgelehnt. Schalte sie aus und wieder ein.",
 	"error_topic_name_blank": "Gib dem Topic einen Namen.",
 	"error_topic_name_too_long": "Kürze den Namen auf höchstens {max} Zeichen.",

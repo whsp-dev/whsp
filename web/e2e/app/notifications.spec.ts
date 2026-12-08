@@ -3,7 +3,7 @@ import { seal } from '../../src/lib/crypto';
 import { encodeBase64Url } from '../../src/lib/crypto/base64url';
 import { m } from '../../src/lib/paraglide/messages';
 import { APP_URL } from '../ports';
-import { addTopic, expect, openInbox, signUp, test, topicKeys } from './fixtures';
+import { addDevices, addTopic, axe, expect, openInbox, settle, signUp, test, topicKeys } from './fixtures';
 
 // Notifications in this browser while the app is closed (docs/PROTOCOL.md §4, Devices and Push), against the real whsp-server. A
 // test browser has no push service to subscribe through, so the page's PushManager is a stand-in that hands out a subscription
@@ -292,4 +292,78 @@ test('a push in german shows the german notification text from the service worke
 	await expect
 		.poll(() => shown(worker))
 		.toContainEqual([m.push_generic_title({}, { locale: 'de' }), m.push_new_messages({ count: 2 }, { locale: 'de' })]);
+});
+
+test('the devices panel lists this browser and removing another signs that one out', async ({
+	page,
+	request,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
+	await allowPush(page);
+	const { email } = await signUp(page);
+	const otherToken = await addDevices(request, email, ['Pixel 8']);
+	await openAccount(page);
+	const devices = page.getByTestId('devices-panel');
+	await expect(devices.getByTestId('device-count')).toHaveText(/1 of 20 devices\s+19 free/);
+
+	await page.getByTestId('push-panel').getByRole('button', { name: 'Turn on notifications' }).click();
+	await expect(devices.getByTestId('device-count')).toHaveText(/2 of 20 devices\s+18 free/);
+	const rows = devices.getByTestId('device-row');
+	// This browser comes first, named by itself, tagged and without Remove.
+	await expect(rows.first().getByTestId('device-name')).toHaveText(/^Chrome on /);
+	await expect(rows.first()).toContainText('this browser');
+	await expect(rows.first()).toContainText(/browser · added/);
+	await expect(rows.first().getByRole('button')).toHaveCount(0);
+	await expect(rows.nth(1).getByTestId('device-name')).toHaveText('Pixel 8');
+	await expect(rows.nth(1).getByTestId('device-active')).toHaveText('active just now');
+
+	await devices.getByRole('button', { name: 'Remove Pixel 8' }).click();
+	const dialog = page.getByRole('alertdialog', { name: 'Remove “Pixel 8”?' });
+	await expect(dialog).toContainText('It’s signed out of whsp');
+	await settle(page);
+	expect(await axe(page), 'remove dialog').toEqual([]);
+	await dialog.getByRole('button', { name: 'Keep it' }).click();
+	await expect(rows).toHaveCount(2);
+
+	await devices.getByRole('button', { name: 'Remove Pixel 8' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Remove device' }).click();
+	await expect(rows).toHaveCount(1);
+	await expect(devices.getByTestId('device-count')).toHaveText(/1 of 20 devices/);
+	const signedOut = await request.get('/v1/account/vault', { headers: { authorization: `Bearer ${otherToken}` } });
+	expect(signedOut.status()).toBe(401);
+});
+
+test('with no room the device inactive the longest is suggested and replacing it turns notifications on', async ({
+	page,
+	request,
+	browserName
+}) => {
+	test.skip(browserName !== 'chromium', 'only Chromium lets a test grant notifications');
+	await allowPush(page);
+	const { email } = await signUp(page);
+	const oldToken = await addDevices(request, email, ['Galaxy S21']);
+	await addDevices(
+		request,
+		email,
+		Array.from({ length: 19 }, (_, i) => `Device ${String(i + 1)}`)
+	);
+	await openAccount(page);
+	const push = page.getByTestId('push-panel');
+	await expect(push.getByTestId('push-full')).toHaveText(
+		'All 20 places for notifications are taken. Replace one and they turn on here: it’s signed out there.'
+	);
+	await expect(push.getByRole('button', { name: 'Turn on notifications' })).toHaveCount(0);
+	await expect(page.getByTestId('devices-panel').getByTestId('device-count')).toHaveText(/20 of 20 devices\s+full/);
+	await settle(page);
+	expect(await axe(page), 'no room').toEqual([]);
+
+	await push.getByRole('button', { name: 'Replace Galaxy S21' }).click();
+	await expect(push.getByTestId('push-status')).toHaveText('Notifications are on for this browser.');
+	const devices = page.getByTestId('devices-panel');
+	await expect(devices.getByTestId('device-row').first()).toContainText('this browser');
+	await expect(devices.getByText('Galaxy S21')).toHaveCount(0);
+	await expect(devices.getByTestId('device-count')).toHaveText(/20 of 20 devices\s+full/);
+	const signedOut = await request.get('/v1/account/vault', { headers: { authorization: `Bearer ${oldToken}` } });
+	expect(signedOut.status()).toBe(401);
 });

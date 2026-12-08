@@ -18,6 +18,7 @@ import {
 	open,
 	openDeviceBundle,
 	openDeviceBundleText,
+	openDeviceName,
 	openText,
 	readVault,
 	unwrapVaultDataKey,
@@ -59,6 +60,7 @@ interface Vectors {
 	unknown_fields_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
 	newer_vault_vector: { vault: VaultJson; known_vault: TopicVault; encrypted_vault: string };
 	unknown_payload_vector: { payload_json: Record<string, unknown>; payload: NotificationPayload; ciphertext: string };
+	device_name_vector: { device_id: string; name: string; sealed_name: string };
 }
 
 const vectors = JSON.parse(vectorsJson) as Vectors;
@@ -68,7 +70,8 @@ const {
 	pairing_vector: pairing,
 	unknown_fields_vector: unknownFields,
 	newer_vault_vector: newerVault,
-	unknown_payload_vector: unknownPayload
+	unknown_payload_vector: unknownPayload,
+	device_name_vector: deviceName
 } = vectors;
 
 test('the vectors are protocol version 1', () => {
@@ -217,5 +220,19 @@ describe('unknown payload vector', () => {
 		const opened = await open(topic.keypair.privateKey, topic.keypair.topicId, unknownPayload.ciphertext);
 		expect(opened).toEqual(unknownPayload.payload);
 		expect(opened).not.toHaveProperty('attachments');
+	});
+});
+
+describe('device name vector', () => {
+	const vaultDataKey = () => decodeKeyBase64Url(account.vault_data_key);
+
+	test('the kotlin sealed name opens to the name', async () => {
+		expect(await openDeviceName(vaultDataKey(), deviceName.device_id, deviceName.sealed_name)).toBe(deviceName.name);
+	});
+
+	test('the sealed name does not open for another device', async () => {
+		await expect(openDeviceName(vaultDataKey(), 'another-device', deviceName.sealed_name)).rejects.toThrow(
+			'Could not decrypt'
+		);
 	});
 });

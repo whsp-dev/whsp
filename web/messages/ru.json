@@ -378,6 +378,122 @@
 	"account_push_content_enable": "Показывать текст сообщений",
 	"account_push_content_disable": "Не показывать текст сообщений",
 	"account_push_busy_content": "Сохранение…",
+	"account_push_device_name_on": "{browser} на {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Все места для уведомлений ({max}) заняты. Замените одно, и уведомления включатся здесь: там будет выполнен выход.",
+				"maxPlural=few": "Все места для уведомлений ({max}) заняты. Замените одно, и уведомления включатся здесь: там будет выполнен выход.",
+				"maxPlural=many": "Все места для уведомлений ({max}) заняты. Замените одно, и уведомления включатся здесь: там будет выполнен выход.",
+				"maxPlural=*": "Все места для уведомлений ({max}) заняты. Замените одно, и уведомления включатся здесь: там будет выполнен выход."
+			}
+		}
+	],
+	"account_push_suggest_strip": "дольше всех без активности",
+	"account_push_replace": "Заменить {name}",
+	"account_push_busy_replace": "Замена…",
+	"account_push_full_other": "Или удалите другое устройство ниже.",
+	"account_devices_panel": "устройства",
+	"account_devices_panel_meta": "названия запечатаны",
+	"account_devices_heading": "Устройства, получающие уведомления",
+	"account_devices_explainer": "Устройства и браузеры, которые получают уведомление, когда приходит сообщение. Удалите то, которым больше не пользуетесь, чтобы освободить место.",
+	"account_devices_explainer_unlimited": "Устройства и браузеры, которые получают уведомление, когда приходит сообщение. Удалите то, которым больше не пользуетесь.",
+	"account_devices_loading": "Загрузка ваших устройств…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} из {max}{/strong} устройства",
+				"maxPlural=few": "{#strong}{count} из {max}{/strong} устройств",
+				"maxPlural=many": "{#strong}{count} из {max}{/strong} устройств",
+				"maxPlural=*": "{#strong}{count} из {max}{/strong} устройства"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} из ∞{/strong} устройств",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} свободно",
+				"freePlural=few": "{free} свободно",
+				"freePlural=many": "{free} свободно",
+				"freePlural=*": "{free} свободно"
+			}
+		}
+	],
+	"account_devices_full": "заполнено",
+	"account_devices_no_limit": "без ограничений",
+	"account_devices_this_browser": "этот браузер",
+	"account_devices_unnamed": "Устройство без названия",
+	"account_devices_added_device": "устройство · добавлено {date}",
+	"account_devices_added_browser": "браузер · добавлен {date}",
+	"account_devices_active_now": "активность только что",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "активность {hours} ч назад",
+				"hoursPlural=few": "активность {hours} ч назад",
+				"hoursPlural=many": "активность {hours} ч назад",
+				"hoursPlural=*": "активность {hours} ч назад"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "активность вчера",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "активность {days} день назад",
+				"daysPlural=few": "активность {days} дня назад",
+				"daysPlural=many": "активность {days} дней назад",
+				"daysPlural=*": "активность {days} дня назад"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "без активности {days} день · удалится {date}",
+				"daysPlural=few": "без активности {days} дня · удалится {date}",
+				"daysPlural=many": "без активности {days} дней · удалится {date}",
+				"daysPlural=*": "без активности {days} дня · удалится {date}"
+			}
+		}
+	],
+	"account_devices_free_slot": "Свободно: войдите и включите уведомления на другом устройстве или в другом браузере.",
+	"account_devices_remove": "Удалить",
+	"account_devices_remove_label": "Удалить {name}",
+	"account_devices_remove_title": "Удалить «{name}»?",
+	"account_devices_remove_description": "Там будет выполнен выход из whsp, и уведомления перестанут приходить. Ваши темы и сообщения останутся. Чтобы снова пользоваться whsp там, войдите заново.",
+	"account_devices_remove_keep": "Оставить",
+	"account_devices_remove_confirm_device": "Удалить устройство",
+	"account_devices_remove_confirm_browser": "Удалить браузер",
+	"account_devices_busy_remove": "Удаление…",
+	"account_devices_sealed_note": "{#strong}Запечатано:{/strong} название каждого устройства. Оно запечатывается на устройстве перед сохранением, и прочитать его могут только ваши устройства.",
+	"account_devices_server_note": "{#strong}Сервер видит:{/strong} устройство это или браузер, а также даты добавления и последней активности. Это нужно ему, чтобы доставлять уведомления и убирать устройства, которыми никто не пользуется.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Этот сервер отправляет уведомления не более чем на {max} устройство на аккаунт. Терминалы, в которых выполнен вход через {#code}{command}{/code}, не учитываются. Устройство без активности {days} дн. удаляется само.",
+				"maxPlural=few": "Этот сервер отправляет уведомления не более чем на {max} устройства на аккаунт. Терминалы, в которых выполнен вход через {#code}{command}{/code}, не учитываются. Устройство без активности {days} дн. удаляется само.",
+				"maxPlural=many": "Этот сервер отправляет уведомления не более чем на {max} устройств на аккаунт. Терминалы, в которых выполнен вход через {#code}{command}{/code}, не учитываются. Устройство без активности {days} дн. удаляется само.",
+				"maxPlural=*": "Этот сервер отправляет уведомления не более чем на {max} устройства на аккаунт. Терминалы, в которых выполнен вход через {#code}{command}{/code}, не учитываются. Устройство без активности {days} дн. удаляется само."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Этот сервер отправляет уведомления на любое число устройств. Терминалы, в которых выполнен вход через {#code}{command}{/code}, не учитываются. Устройство без активности {days} дн. удаляется само.",
 	"account_language_panel": "язык",
 	"account_language_panel_meta": "этот браузер",
 	"account_language_heading": "Язык интерфейса",
@@ -408,6 +524,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "В вашем аккаунте уже столько устройств и браузеров с уведомлениями, сколько разрешает этот сервер. Выйдите из whsp на одном из них или отключите там уведомления, затем попробуйте снова.",
 	"error_push_refused": "Сервер отклонил уведомления этого браузера. Выключите их и включите снова.",
 	"error_topic_name_blank": "Укажите название темы.",
 	"error_topic_name_too_long": "Сократите название до {max} символов.",

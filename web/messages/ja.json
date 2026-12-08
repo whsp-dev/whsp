@@ -366,6 +366,101 @@
 	"account_push_content_enable": "メッセージの内容を表示する",
 	"account_push_content_disable": "メッセージの内容を表示しない",
 	"account_push_busy_content": "保存しています…",
+	"account_push_device_name_on": "{system} の {browser}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=*": "通知を受け取れる {max} 台分の枠はすべて使われています。いずれかを置き換えるとここで通知がオンになり、置き換えた側はサインアウトされます。"
+			}
+		}
+	],
+	"account_push_suggest_strip": "最も長く非アクティブ",
+	"account_push_replace": "{name} を置き換える",
+	"account_push_busy_replace": "置き換えています…",
+	"account_push_full_other": "または、下の一覧から別のデバイスを削除してください。",
+	"account_devices_panel": "デバイス",
+	"account_devices_panel_meta": "名前は封印済み",
+	"account_devices_heading": "通知を受け取るデバイス",
+	"account_devices_explainer": "メッセージが届いたときに通知を受け取るデバイスとブラウザーです。使わなくなったものを削除すると空きができます。",
+	"account_devices_explainer_unlimited": "メッセージが届いたときに通知を受け取るデバイスとブラウザーです。使わなくなったものは削除してください。",
+	"account_devices_loading": "デバイスを読み込んでいます…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=*": "{#strong}{count} / {max}{/strong} デバイス"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} / ∞{/strong} デバイス",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=*": "空き {free}"
+			}
+		}
+	],
+	"account_devices_full": "空きなし",
+	"account_devices_no_limit": "上限なし",
+	"account_devices_this_browser": "このブラウザー",
+	"account_devices_unnamed": "名前のないデバイス",
+	"account_devices_added_device": "デバイス · {date} に追加",
+	"account_devices_added_browser": "ブラウザー · {date} に追加",
+	"account_devices_active_now": "たった今アクティブ",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=*": "{hours} 時間前にアクティブ"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "昨日アクティブ",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=*": "{days} 日前にアクティブ"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=*": "{days} 日間非アクティブ · {date} に削除"
+			}
+		}
+	],
+	"account_devices_free_slot": "空き: 別のデバイスやブラウザーでサインインして、通知をオンにしてください。",
+	"account_devices_remove": "削除",
+	"account_devices_remove_label": "{name} を削除",
+	"account_devices_remove_title": "「{name}」を削除しますか？",
+	"account_devices_remove_description": "whsp からサインアウトされ、通知は届かなくなります。トピックとメッセージはそのまま残ります。再び使うには、そこでサインインしてください。",
+	"account_devices_remove_keep": "残す",
+	"account_devices_remove_confirm_device": "デバイスを削除",
+	"account_devices_remove_confirm_browser": "ブラウザーを削除",
+	"account_devices_busy_remove": "削除しています…",
+	"account_devices_sealed_note": "{#strong}封印済み:{/strong} 各デバイスの名前。保存される前にそのデバイス上で封印され、読めるのはお使いのデバイスだけです。",
+	"account_devices_server_note": "{#strong}サーバーに見えるもの:{/strong} デバイスかブラウザーかの区別と、追加された日時、最後にアクティブだった日時。通知を届けることと、誰も使っていないデバイスを整理することに必要です。",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=*": "このサーバーが通知を送るのは 1 アカウントあたり最大 {max} 台のデバイスです。{#code}{command}{/code} でサインインしたターミナルは数に含まれません。{days} 日間非アクティブなデバイスは自動的に外れます。"
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "このサーバーは台数に関係なくデバイスに通知を送ります。{#code}{command}{/code} でサインインしたターミナルは数に含まれません。{days} 日間非アクティブなデバイスは自動的に外れます。",
 	"account_language_panel": "言語",
 	"account_language_panel_meta": "このブラウザー",
 	"account_language_heading": "表示言語",
@@ -390,6 +485,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "このアカウントでは、すでにこのサーバーの上限数のデバイスまたはブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、もう一度お試しください。",
 	"error_push_refused": "サーバーがこのブラウザーの通知を拒否しました。一度オフにしてから再度オンにしてください。",
 	"error_topic_name_blank": "トピック名を入力してください。",
 	"error_topic_name_too_long": "トピック名は {max} 文字以内にしてください。",

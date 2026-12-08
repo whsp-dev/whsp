@@ -12,9 +12,11 @@ import {
 	normalizeEmail,
 	normalizeUserCode,
 	isVaultEditable,
+	openDeviceName,
 	readVault,
 	seal,
 	sealDeviceBundle,
+	sealDeviceName,
 	unwrapVaultDataKey,
 	wrapVaultDataKey,
 	WhspProtocol,
@@ -55,6 +57,25 @@ export interface RecoveryTicket {
 	readonly recoveryAuthKey: string;
 	readonly vaultDataKey: Bytes;
 	readonly encryptedVault: string;
+}
+
+/**
+ * One of the account's devices as the account page shows it: its sealed name opened here (null when it has none, or one that
+ * won't open), `device` for the app and `browser` for the web, and the server's times (docs/PROTOCOL.md §4, Devices).
+ */
+export interface DeviceEntry {
+	id: string;
+	kind: 'device' | 'browser';
+	name: string | null;
+	createdAtMs: number;
+	registeredAtMs: number;
+	expiresAtMs: number;
+}
+
+/** The account's devices, most recently active first, and the most it may register (null: no cap). */
+export interface DeviceList {
+	devices: DeviceEntry[];
+	max: number | null;
 }
 
 /** A browser's push subscription, as `PushSubscription` gives it: where to push, and its two keys in Base64URL. */
@@ -317,17 +338,19 @@ export class Session {
 	}
 
 	/**
-	 * Registers this browser for web push to the account (docs/PROTOCOL.md §4, Devices), with its subscription and the topics the
-	 * vault mutes, which then get no push. Sent again on every unlock and vault change: the registration follows the newest session.
+	 * Registers this browser for web push to the account (docs/PROTOCOL.md §4, Devices), with its subscription, its [name] sealed with
+	 * the vault key so the server never reads it, and the topics the vault mutes, which then get no push. Sent again on every unlock
+	 * and vault change: the registration follows the newest session.
 	 */
 	async registerBrowser(deviceId: string, subscription: BrowserSubscription, name: string): Promise<void> {
 		const secrets = this.#requireOpen();
 		const muted = (this.vault?.topics ?? []).filter((t) => t.muted).map((t) => t.topic_id);
+		const sealedName = await sealDeviceName(secrets.vaultDataKey, deviceId, name);
 		try {
 			await this.#api.registerDevice(secrets.token, deviceId, {
 				platform: 'web',
 				push_token: subscription.endpoint,
-				name,
+				sealed_name: sealedName,
 				muted_topic_ids: muted,
 				web_push_keys: { p256dh: subscription.p256dh, auth: subscription.auth }
 			});
@@ -337,8 +360,37 @@ export class Session {
 		}
 	}
 
-	/** Removes this browser's registration, if the account still has it. */
-	async removeBrowser(deviceId: string): Promise<void> {
+	/** The account's devices and browsers getting notifications, each name opened here; the server never sees one. */
+	async devices(): Promise<DeviceList> {
+		const secrets = this.#requireOpen();
+		const list = await this.#api.devices(secrets.token).catch((error: unknown) => {
+			this.#refused(error);
+			throw error;
+		});
+		const devices = await Promise.all(
+			list.devices.map(async (d): Promise<DeviceEntry> => {
+				const sealed = d.sealed_name;
+				// A name that won't open (sealed for another device id, or by a client that got it wrong) shows as unnamed.
+				const name =
+					sealed === null ? null : await openDeviceName(secrets.vaultDataKey, d.id, sealed).catch(() => null);
+				return {
+					id: d.id,
+					kind: d.platform === 'web' ? 'browser' : 'device',
+					name,
+					createdAtMs: d.created_at_ms,
+					registeredAtMs: d.registered_at_ms,
+					expiresAtMs: d.expires_at_ms
+				};
+			})
+		);
+		return { devices, max: list.max_device_count };
+	}
+
+	/**
+	 * Removes a device of the account, if it still has it: this browser's own is only unregistered, another one is also signed out
+	 * (docs/PROTOCOL.md §4, Devices).
+	 */
+	async removeDevice(deviceId: string): Promise<void> {
 		const secrets = this.#requireOpen();
 		try {
 			await this.#api.removeDevice(secrets.token, deviceId);

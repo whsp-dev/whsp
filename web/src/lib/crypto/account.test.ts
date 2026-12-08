@@ -8,6 +8,8 @@ import {
 	generateRecoveryKey,
 	generateVaultDataKey,
 	normalizeEmail,
+	openDeviceName,
+	sealDeviceName,
 	unwrapVaultDataKey,
 	wrapVaultDataKey
 } from './index';
@@ -89,5 +91,31 @@ describe('vault', () => {
 		const decrypted = await decryptVault(key, encrypted);
 		expect(decrypted.topics[0]).toEqual({ ...vault.topics[0], icon: 'terminal', muted: false });
 		await expect(decryptVault(generateVaultDataKey(), encrypted)).rejects.toThrow('Could not decrypt');
+	});
+});
+
+describe('device name', () => {
+	test('a sealed name opens to the name for its device', async () => {
+		const key = generateVaultDataKey();
+		const sealed = await sealDeviceName(key, 'device-1', 'Chrome on macOS');
+		expect(await openDeviceName(key, 'device-1', sealed)).toBe('Chrome on macOS');
+	});
+
+	test('a sealed name does not open for another device or another key', async () => {
+		const key = generateVaultDataKey();
+		const sealed = await sealDeviceName(key, 'device-1', 'Firefox on Linux');
+		await expect(openDeviceName(key, 'device-2', sealed)).rejects.toThrow('Could not decrypt');
+		await expect(openDeviceName(generateVaultDataKey(), 'device-1', sealed)).rejects.toThrow('Could not decrypt');
+	});
+
+	test('a name is 1 to 100 utf-16 units sealed to 29 to 328 bytes', async () => {
+		const key = generateVaultDataKey();
+		expect(decodeBase64Url(await sealDeviceName(key, 'device-1', 'a'))).toHaveLength(29);
+		const longest = '工'.repeat(100);
+		expect(decodeBase64Url(await sealDeviceName(key, 'device-1', longest))).toHaveLength(328);
+		await expect(sealDeviceName(key, 'device-1', '')).rejects.toThrow('A device name is 1 to 100 characters');
+		await expect(sealDeviceName(key, 'device-1', 'a'.repeat(101))).rejects.toThrow(
+			'A device name is 1 to 100 characters'
+		);
 	});
 });

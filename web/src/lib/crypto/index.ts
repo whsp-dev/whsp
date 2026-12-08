@@ -37,6 +37,8 @@ export {
 	generateRecoveryKey,
 	generateVaultDataKey,
 	normalizeEmail,
+	openDeviceName,
+	sealDeviceName,
 	unwrapVaultDataKey,
 	wrapVaultDataKey,
 	type DerivedMasterKeys,

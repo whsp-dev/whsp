@@ -378,6 +378,122 @@
 	"account_push_content_enable": "Показувати зміст повідомлень",
 	"account_push_content_disable": "Не показувати зміст повідомлень",
 	"account_push_busy_content": "Збереження…",
+	"account_push_device_name_on": "{browser} на {system}",
+	"account_push_full": [
+		{
+			"declarations": ["input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Усі місця для сповіщень ({max}) зайняті. Замініть одне, і сповіщення ввімкнуться тут: там буде виконано вихід.",
+				"maxPlural=few": "Усі місця для сповіщень ({max}) зайняті. Замініть одне, і сповіщення ввімкнуться тут: там буде виконано вихід.",
+				"maxPlural=many": "Усі місця для сповіщень ({max}) зайняті. Замініть одне, і сповіщення ввімкнуться тут: там буде виконано вихід.",
+				"maxPlural=*": "Усі місця для сповіщень ({max}) зайняті. Замініть одне, і сповіщення ввімкнуться тут: там буде виконано вихід."
+			}
+		}
+	],
+	"account_push_suggest_strip": "найдовше без активності",
+	"account_push_replace": "Замінити {name}",
+	"account_push_busy_replace": "Заміна…",
+	"account_push_full_other": "Або видаліть інший пристрій нижче.",
+	"account_devices_panel": "пристрої",
+	"account_devices_panel_meta": "назви запечатано",
+	"account_devices_heading": "Пристрої, що отримують сповіщення",
+	"account_devices_explainer": "Пристрої та браузери, які отримують сповіщення, коли надходить повідомлення. Видаліть той, яким більше не користуєтеся, щоб звільнити місце.",
+	"account_devices_explainer_unlimited": "Пристрої та браузери, які отримують сповіщення, коли надходить повідомлення. Видаліть той, яким більше не користуєтеся.",
+	"account_devices_loading": "Завантаження ваших пристроїв…",
+	"account_devices_count": [
+		{
+			"declarations": ["input count", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "{#strong}{count} з {max}{/strong} пристрою",
+				"maxPlural=few": "{#strong}{count} з {max}{/strong} пристроїв",
+				"maxPlural=many": "{#strong}{count} з {max}{/strong} пристроїв",
+				"maxPlural=*": "{#strong}{count} з {max}{/strong} пристрою"
+			}
+		}
+	],
+	"account_devices_count_unlimited": "{#strong}{count} з ∞{/strong} пристроїв",
+	"account_devices_free": [
+		{
+			"declarations": ["input free", "local freePlural = free: plural"],
+			"selectors": ["freePlural"],
+			"match": {
+				"freePlural=one": "{free} вільно",
+				"freePlural=few": "{free} вільно",
+				"freePlural=many": "{free} вільно",
+				"freePlural=*": "{free} вільно"
+			}
+		}
+	],
+	"account_devices_full": "заповнено",
+	"account_devices_no_limit": "без обмежень",
+	"account_devices_this_browser": "цей браузер",
+	"account_devices_unnamed": "Пристрій без назви",
+	"account_devices_added_device": "пристрій · додано {date}",
+	"account_devices_added_browser": "браузер · додано {date}",
+	"account_devices_active_now": "активний щойно",
+	"account_devices_active_hours": [
+		{
+			"declarations": ["input hours", "local hoursPlural = hours: plural"],
+			"selectors": ["hoursPlural"],
+			"match": {
+				"hoursPlural=one": "активний {hours} год тому",
+				"hoursPlural=few": "активний {hours} год тому",
+				"hoursPlural=many": "активний {hours} год тому",
+				"hoursPlural=*": "активний {hours} год тому"
+			}
+		}
+	],
+	"account_devices_active_yesterday": "активний учора",
+	"account_devices_active_days": [
+		{
+			"declarations": ["input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "активний {days} день тому",
+				"daysPlural=few": "активний {days} дні тому",
+				"daysPlural=many": "активний {days} днів тому",
+				"daysPlural=*": "активний {days} дня тому"
+			}
+		}
+	],
+	"account_devices_inactive": [
+		{
+			"declarations": ["input date", "input days", "local daysPlural = days: plural"],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "неактивний {days} день · зникне {date}",
+				"daysPlural=few": "неактивний {days} дні · зникне {date}",
+				"daysPlural=many": "неактивний {days} днів · зникне {date}",
+				"daysPlural=*": "неактивний {days} дня · зникне {date}"
+			}
+		}
+	],
+	"account_devices_free_slot": "Вільно: увійдіть і ввімкніть сповіщення на іншому пристрої або в іншому браузері.",
+	"account_devices_remove": "Видалити",
+	"account_devices_remove_label": "Видалити {name}",
+	"account_devices_remove_title": "Видалити «{name}»?",
+	"account_devices_remove_description": "На ньому буде виконано вихід із whsp, і сповіщення більше не надходитимуть. Ваші теми й повідомлення залишаться. Щоб знову ним користуватися, увійдіть там.",
+	"account_devices_remove_keep": "Залишити",
+	"account_devices_remove_confirm_device": "Видалити пристрій",
+	"account_devices_remove_confirm_browser": "Видалити браузер",
+	"account_devices_busy_remove": "Видалення…",
+	"account_devices_sealed_note": "{#strong}Запечатано:{/strong} назву кожного пристрою. Її запечатують на пристрої перед збереженням, і прочитати її можуть лише ваші пристрої.",
+	"account_devices_server_note": "{#strong}Сервер бачить:{/strong} чи це пристрій, чи браузер, коли його додано і коли він востаннє був активний. Це потрібно йому, щоб доставляти сповіщення й прибирати пристрої, якими ніхто не користується.",
+	"account_devices_limit_note": [
+		{
+			"declarations": ["input command", "input days", "input max", "local maxPlural = max: plural"],
+			"selectors": ["maxPlural"],
+			"match": {
+				"maxPlural=one": "Цей сервер надсилає сповіщення щонайбільше на {max} пристрій на акаунт. Термінали, у яких виконано вхід через {#code}{command}{/code}, не враховуються. Пристрій, неактивний {days} дн., зникає сам.",
+				"maxPlural=few": "Цей сервер надсилає сповіщення щонайбільше на {max} пристрої на акаунт. Термінали, у яких виконано вхід через {#code}{command}{/code}, не враховуються. Пристрій, неактивний {days} дн., зникає сам.",
+				"maxPlural=many": "Цей сервер надсилає сповіщення щонайбільше на {max} пристроїв на акаунт. Термінали, у яких виконано вхід через {#code}{command}{/code}, не враховуються. Пристрій, неактивний {days} дн., зникає сам.",
+				"maxPlural=*": "Цей сервер надсилає сповіщення щонайбільше на {max} пристрою на акаунт. Термінали, у яких виконано вхід через {#code}{command}{/code}, не враховуються. Пристрій, неактивний {days} дн., зникає сам."
+			}
+		}
+	],
+	"account_devices_limit_note_unlimited": "Цей сервер надсилає сповіщення на будь-яку кількість пристроїв. Термінали, у яких виконано вхід через {#code}{command}{/code}, не враховуються. Пристрій, неактивний {days} дн., зникає сам.",
 	"account_language_panel": "мова",
 	"account_language_panel_meta": "цей браузер",
 	"account_language_heading": "Мова інтерфейсу",
@@ -408,6 +524,7 @@
 			}
 		}
 	],
+	"error_device_limit_unsaid": "У вашому акаунті вже стільки пристроїв і браузерів, що отримують сповіщення, скільки дозволяє цей сервер. Вийдіть із whsp на одному з них або вимкніть там сповіщення і спробуйте ще раз.",
 	"error_push_refused": "Сервер відхилив сповіщення цього браузера. Вимкніть їх і увімкніть знову.",
 	"error_topic_name_blank": "Дайте темі назву.",
 	"error_topic_name_too_long": "Обмежте назву до {max} символів.",

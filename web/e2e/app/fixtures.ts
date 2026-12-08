@@ -14,6 +14,7 @@ import {
 	generatePairingKeyPair,
 	openDeviceBundle,
 	seal,
+	sealDeviceName,
 	unwrapVaultDataKey,
 	WhspProtocol,
 	type DeviceBundlePayload,
@@ -63,6 +64,14 @@ export async function axe(page: Page): Promise<string[]> {
 	return results.violations.map(
 		(v) => `${v.id}: ${v.help} (${v.nodes.map((n) => `${n.target.join(' ')}: ${n.failureSummary ?? ''}`).join(', ')})`
 	);
+}
+
+/** Stops transitions and waits for running animations, so axe reads colours as they end up (a dialog fades in). */
+export async function settle(page: Page): Promise<void> {
+	await page.addStyleTag({
+		content: '*, *::before, *::after { transition: none !important; animation: none !important; }'
+	});
+	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
 }
 
 /** Reads the recovery key off the page and types its end back, as a person who saved it does. */
@@ -202,6 +211,28 @@ export async function accountToken(request: APIRequestContext, email: string): P
 	const login = await request.post('/v1/auth/login', { data: { email, auth_key: master.authKey } });
 	expect(login.status()).toBe(200);
 	return ((await login.json()) as { token: string }).token;
+}
+
+/**
+ * Signs [email]'s account in once more, as another device of its own, and registers [names] to it as Android devices, in that order
+ * (the first is the one active longest ago), each name sealed with the vault key as the app seals it. The token they're tied to:
+ * removing one of them from the web signs that session out.
+ */
+export async function addDevices(request: APIRequestContext, email: string, names: string[]): Promise<string> {
+	const master = await deriveMasterKeys(email, PASSWORD);
+	const login = await request.post('/v1/auth/login', { data: { email, auth_key: master.authKey } });
+	expect(login.status()).toBe(200);
+	const session = (await login.json()) as { token: string; vault: { password_wrapped_key: string } };
+	const key = await unwrapVaultDataKey(master.passwordUnlockKey, session.vault.password_wrapped_key, 'password');
+	for (const name of names) {
+		const id = `e2e-${crypto.randomUUID()}`;
+		const put = await request.put(`/v1/account/devices/${id}`, {
+			headers: { authorization: `Bearer ${session.token}` },
+			data: { platform: 'android', push_token: `fid-${id}`, sealed_name: await sealDeviceName(key, id, name) }
+		});
+		expect(put.status()).toBe(201);
+	}
+	return session.token;
 }
 
 /** A topic's publish key and id, read off its card on the topics page. */

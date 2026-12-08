@@ -756,3 +756,54 @@ describe('messages', () => {
 		expect(session.liveToken).toBeNull();
 	});
 });
+
+describe('devices', () => {
+	const SUBSCRIPTION = { endpoint: 'https://fcm.googleapis.com/fcm/send/x', p256dh: 'key', auth: 'auth' };
+
+	test('a browser registers its name sealed and the list opens it here', async () => {
+		const { server, session } = await signedUp();
+		await session.registerBrowser('browser-1', SUBSCRIPTION, 'Chrome on macOS');
+		const sent = server.devices.get('browser-1')?.body ?? {};
+		expect(sent).not.toHaveProperty('name');
+		expect(JSON.stringify(sent)).not.toContain('Chrome');
+		expect(await session.devices()).toMatchObject({
+			devices: [{ id: 'browser-1', kind: 'browser', name: 'Chrome on macOS' }],
+			max: 20
+		});
+	});
+
+	test('a device without a name or with one that will not open is unnamed', async () => {
+		const { server, session } = await signedUp();
+		const accountId = session.accountId ?? '';
+		server.addDevice(accountId, 'phone-1', 'android', null, 1);
+		server.addDevice(accountId, 'phone-2', 'ios', 'bm90IGEgc2VhbGVkIG5hbWUgYXQgYWxs', 2);
+		const list = await session.devices();
+		expect(list.devices.map((d) => [d.id, d.kind, d.name])).toEqual([
+			['phone-2', 'device', null],
+			['phone-1', 'device', null]
+		]);
+	});
+
+	test('no cap on the server is a null max', async () => {
+		const { server, session } = await signedUp();
+		server.deviceLimit = null;
+		expect((await session.devices()).max).toBeNull();
+	});
+
+	test('removing another device signs it out and frees its place', async () => {
+		const { server, session } = await signedUp();
+		server.deviceLimit = 1;
+		const accountId = session.accountId ?? '';
+		server.addDevice(accountId, 'phone-1', 'android', null, 1);
+		const otherToken = server.devices.get('phone-1')?.token ?? '';
+		await expect(session.registerBrowser('browser-1', SUBSCRIPTION, 'Firefox on Linux')).rejects.toMatchObject({
+			code: 'device_limit',
+			limit: 1
+		});
+		await session.removeDevice('phone-1');
+		expect(server.tokens.has(otherToken)).toBe(false);
+		await session.registerBrowser('browser-1', SUBSCRIPTION, 'Firefox on Linux');
+		expect((await session.devices()).devices.map((d) => d.id)).toEqual(['browser-1']);
+		expect(session.status).toBe('unlocked');
+	});
+});
