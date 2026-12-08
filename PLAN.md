@@ -116,7 +116,7 @@ The target, decided 2026-12-06:
 - [ ] **R8** Linux packages of the CLI, from the `whsp-dev/packages` repo: `scripts/dist.sh` also makes
   `whsp-<version>-linux-x64.tar.gz` and `linux-arm64` (the same layout, `bin/whsp`, `LICENSE` and `THIRD-PARTY-LICENCES.txt` from
   `:cli:thirdPartyLicencesLinuxX64`; packages install it in `/usr/share/doc/whsp/`, the AUR's in `/usr/share/licenses/whsp/`).
-  Then the AUR's `whsp-bin` (drafted), the AUR's `whsp` built from source (x86_64 only), and apt (Debian, Ubuntu) and dnf
+  The AUR's `whsp-cli-bin` and `whsp-cli` (from source, x86_64) are published; left are apt (Debian, Ubuntu) and dnf
   (Fedora) repos at `pkg.whsp.dev`.
 
 ## Later

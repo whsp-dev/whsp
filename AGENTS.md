@@ -61,6 +61,23 @@ When they disagree with `git log --oneline -20`, the commits win: say so and fix
 - Before ending a session with unfinished work, rewrite `HANDOFF.md` (never `git add` it; under 4 KB): what isn't done or wasn't
   checked, and hazards. Not a history: that's `git log`.
 
+## Releasing the CLI
+
+A release that changes the CLI (anything `cli/`, `client/` or `core/` builds into it since the last `v*` tag) ships everywhere
+the CLI is installed from, all in the same session; a release without CLI changes skips this.
+
+1. `scripts/dist.sh` builds the archives (`whsp.version` in `gradle.properties`); `bundle exec fastlane android play_apk` first
+   adds Play's APK when the apps shipped too.
+2. GitHub release `v<version>` on `whsp-dev/whsp` with the archives and `SHA256SUMS`.
+3. Homebrew: in `whsp-dev/homebrew-whsp`, `Formula/whsp.rb`'s `version`, URLs and sha256s; `brew audit --strict` and
+   `brew install` + `brew test` on Linux (the `homebrew/brew` image).
+4. AUR: in `whsp-dev/packages`, `whsp-cli-bin` and `whsp-cli` bumped (its `AGENTS.md`, Releasing), then each folder pushed to
+   `ssh://aur@aur.archlinux.org/<name>.git` with the key `~/.ssh/aur`.
+5. Check what people get: the release's files against `SHA256SUMS`, and each AUR page's version.
+
+Replacing a release's files instead (a fix to one platform's build) updates `SHA256SUMS`, the formula's sha256s and the AUR
+packages' checksums (`pkgrel` + 1) the same way.
+
 ## Code conventions
 
 - **Errors:** throw `ApiException(status, code, message)` or `badRequest` / `unauthorized` / `forbidden` / `notFound` /
