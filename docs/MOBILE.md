@@ -315,8 +315,8 @@ Considered for the app and agreed, but not in v1.
 
 ## Phase R: release on Google Play
 
-- **R-A1** Signing (upload key outside the repo, `mobile/key.properties`), Play App Signing, and closed testing (Play's `alpha`
-  track; no internal track). `bundle exec fastlane android play_closed` (with an Android SDK in `ANDROID_HOME`) builds the signed
+- **R-A1** Signing (upload key outside the repo, `mobile/key.properties`), Play App Signing, closed testing (Play's `alpha`
+  track) and internal testing. `bundle exec fastlane android play_closed` (with an Android SDK in `ANDROID_HOME`) builds the signed
   bundle with the next version code Play hasn't seen (`-Pwhsp.versionCode`) and uploads it as a draft release, reviewed and sent
   from the Play Console. Its release notes are each language's `changelogs/default.txt` in `mobile/store/metadata/android/`,
   written by hand before each release (500 characters). Version code 1 went up this way on 2026-12-06, before R8 was on. Release builds run R8 (code and
@@ -347,8 +347,12 @@ Considered for the app and agreed, but not in v1.
   `node mobile/store/frames/render.cjs [code …]` frames them. `play_check` validates without changing anything, and `play_listing` uploads the texts and
   the images that changed, screenshots in filename order. Those two need a release on the closed track (R-A1): supply ties a
   listing upload to one, though Play doesn't. A translated listing is another locale folder; one without images
-  keeps the graphics Play has for it. `play_production` releases a closed-testing build to everyone, the newest unless
-  `version_code:<n>` is given (`validate_only:true` to dry-run); it stays on closed testing too. 1.0.1 went out that way.
+  keeps the graphics Play has for it. `play_internal` builds the signed bundle with the next version code and puts it on internal
+  testing, rolled out at once with its release notes: on the testers' phones (the email list in the Play Console, Testing,
+  Internal testing, each tester opting in once through its link) in minutes, without review. `play_release` is the release:
+  the same, then that build and its notes promoted to production, where Google reviews it and rolls it out to everyone.
+  `play_production` promotes a build already tested, from internal testing unless `from:alpha`, the newest there unless
+  `version_code:<n>` is given (`validate_only:true` to dry-run); it stays on its testing track too. 1.0.1 went out that way, from closed testing.
   `play_apk` downloads the universal APK Play makes from the newest production build (signed with Play's key) into
   `build/dist/whsp-<version>-android.apk`, for the release beside the CLI's archives (`scripts/dist.sh`). The service account (`play-publisher` in the Firebase project) has its key at
   `~/.config/whsp/play/service-account.json`, or wherever `SUPPLY_JSON_KEY` says.

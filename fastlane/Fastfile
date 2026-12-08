@@ -17,6 +17,8 @@ FRAMED = File.join(ROOT, "mobile/store/framed/play")
 # Closed testing (Play's default closed track is called alpha). supply also ties a listing upload to a release on it, though Play
 # doesn't: until play_closed has put a build there, play_check and play_listing stop at "Could not find release for version code".
 TRACK = "alpha"
+# Internal testing: up to 100 testers named in the Play Console, a build on their phones minutes after upload, no review.
+INTERNAL = "internal"
 # The release's name in the Play Console: the app's version name, or Play keeps the name an earlier draft had.
 VERSION_NAME = File.read(File.join(ROOT, "gradle.properties"))[/^whsp\.version=(.+)$/, 1]
 
@@ -70,6 +72,33 @@ def archive_ios(build_number)
   UI.user_error!("scripts/ios.sh archive left no #{IOS_IPA}") unless File.exist?(IOS_IPA)
 end
 
+# The Info.plist declares no encryption: a build waits as "Missing Compliance", for TestFlight as for review, until it is given
+# the export compliance answer the newest answered build was given. Needs app_store_connect_key first.
+def export_compliance_answer(app)
+  answered = Spaceship::ConnectAPI::Build.all(app_id: app.id, includes: nil, limit: 200).reject { |build| build.uses_non_exempt_encryption.nil? }
+  answer = answered.max_by { |build| build.version.to_i }&.uses_non_exempt_encryption
+  UI.user_error!("No earlier build has an export compliance answer: give one in App Store Connect") if answer.nil?
+  answer
+end
+
+# The TestFlight group every build reaches on its own, without Apple's beta review: an internal group with access to all builds,
+# whose testers are App Store Connect users (TestFlight, Internal Testing). Made in App Store Connect, not here.
+IOS_TESTERS = "Team"
+
+# Uploads the .ipa archive_ios made, waits until App Store Connect has processed it and gives it the export compliance answer:
+# then it is on the Team group's phones, through the TestFlight app.
+def testflight(key, number, uses_encryption)
+  upload_to_testflight(
+    api_key: key,
+    app_identifier: IOS_APP,
+    ipa: IOS_IPA,
+    uses_non_exempt_encryption: uses_encryption,
+    # No external group: those need Apple's beta review and the test information.
+    distribute_external: false,
+  )
+  UI.success("Build #{number} is on TestFlight for the #{IOS_TESTERS} group")
+end
+
 platform :ios do
   desc "Build the signed App Store archive and .ipa (build/ios) without uploading: build_number:<n> (default 1)"
   lane :appstore_archive do |options|
@@ -77,24 +106,19 @@ platform :ios do
     UI.success("Saved #{IOS_IPA}")
   end
 
-  desc "Build the signed App Store archive with the next build number and upload it to TestFlight, for testers to be given it in App Store Connect"
+  desc "Build the signed App Store archive with the next build number and put it on TestFlight for the Team group, without sending anything for review"
   lane :appstore_testflight do
     key = app_store_connect_key
-    archive_ios(next_build_number)
-    upload_to_testflight(
-      api_key: key,
-      app_identifier: IOS_APP,
-      ipa: IOS_IPA,
-      # Uploaded and no more: who tests it, and sending it for review, are decided in App Store Connect.
-      skip_waiting_for_build_processing: true,
-      skip_submission: true,
-    )
+    app = Spaceship::ConnectAPI::App.find(IOS_APP)
+    uses_encryption = export_compliance_answer(app)
+    number = next_build_number
+    archive_ios(number)
+    testflight(key, number, uses_encryption)
   end
 
-  desc "Build the signed App Store archive with the next build number, upload it with each language's release_notes.txt and send version whsp.version for review, released when Apple approves it"
+  desc "Build the signed App Store archive with the next build number, put it on TestFlight for the Team group, then send it as version whsp.version for review with each language's release_notes.txt, released when Apple approves it"
   lane :appstore_release do
     key = app_store_connect_key
-    number = next_build_number
     app = Spaceship::ConnectAPI::App.find(IOS_APP)
     # deliver renames whichever version isn't live yet to this one, even one Apple is reviewing, and then can't give it the
     # build: a version in review or waiting to be released is withdrawn or released in App Store Connect first.
@@ -102,11 +126,11 @@ platform :ios do
       %w[WAITING_FOR_REVIEW IN_REVIEW PENDING_DEVELOPER_RELEASE PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE].include?(version.app_store_state)
     end
     UI.user_error!("Version #{busy.version_string} is #{busy.app_store_state}: withdraw or release it first") if busy
-    # The Info.plist declares no encryption: the export compliance answer the newest answered build was given is given again.
-    answered = Spaceship::ConnectAPI::Build.all(app_id: app.id, includes: nil, limit: 200).reject { |build| build.uses_non_exempt_encryption.nil? }
-    uses_encryption = answered.max_by { |build| build.version.to_i }&.uses_non_exempt_encryption
-    UI.user_error!("No earlier build has an export compliance answer: give one in App Store Connect") if uses_encryption.nil?
+    uses_encryption = export_compliance_answer(app)
+    number = next_build_number
     archive_ios(number)
+    # TestFlight first: the Team group has the build on its phones while Apple reviews the same build for the App Store.
+    testflight(key, number, uses_encryption)
     # The release notes and no other text: the listing's texts have their own lane.
     Dir.mktmpdir("whsp-release-notes") do |folder|
       Dir[File.join(IOS_METADATA, "*", "release_notes.txt")].each do |notes|
@@ -118,7 +142,9 @@ platform :ios do
         api_key: key,
         app_identifier: IOS_APP,
         app_version: VERSION_NAME,
-        ipa: IOS_IPA,
+        # The build TestFlight already has, not a second upload.
+        skip_binary_upload: true,
+        build_number: number.to_s,
         metadata_path: folder,
         skip_screenshots: true,
         submit_for_review: true,
@@ -256,13 +282,58 @@ platform :android do
     )
   end
 
-  desc "Release a closed-testing build to everyone: version_code:<n> (default: the newest on closed testing), validate_only:true to dry-run"
+  desc "Build the signed release bundle and put it, with its release notes, on internal testing: on the testers' phones in minutes, without review"
+  lane :play_internal do
+    upload_internal
+  end
+
+  desc "Build the signed release bundle, put it on internal testing, then send the same build to production: Google reviews it and rolls it out to everyone"
+  lane :play_release do
+    code = upload_internal
+    promote(from: INTERNAL, version_code: code)
+  end
+
+  desc "Release a tested build to everyone: from:<track> (default internal; alpha for closed testing), version_code:<n> (default: the newest there), validate_only:true to dry-run"
   lane :play_production do |options|
+    from = options[:from] || INTERNAL
+    promote(
+      from: from,
+      version_code: options[:version_code] || google_play_track_version_codes(track: from).map(&:to_i).max,
+      validate_only: options[:validate_only] || false,
+    )
+  end
+
+  # Builds the bundle with the next version code and uploads it to internal testing, rolled out at once; returns the version code.
+  private_lane :upload_internal do
+    code = next_version_code
+    UI.message("Version code #{code}")
+    gradle(
+      task: ":mobile:androidApp:bundleRelease",
+      project_dir: ROOT,
+      gradle_path: File.join(ROOT, "gradlew"),
+      properties: { "whsp.versionCode" => code },
+    )
     upload_to_play_store(
-      track: TRACK,
+      aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      track: INTERNAL,
+      version_name: VERSION_NAME,
+      release_status: "completed",
+      # The release notes, each language's changelogs/default.txt: production gets the same ones when the build is promoted.
+      metadata_path: METADATA,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+    code
+  end
+
+  # The same build and release, release notes included, on production; it stays on the track it came from as well.
+  private_lane :promote do |options|
+    upload_to_play_store(
+      track: options[:from],
       track_promote_to: "production",
-      # The same build and release, rolled out to everyone; it stays on closed testing as well.
-      version_code: options[:version_code] || google_play_track_version_codes(track: TRACK).map(&:to_i).max,
+      version_code: options[:version_code],
       track_promote_release_status: "completed",
       skip_upload_apk: true,
       skip_upload_aab: true,
