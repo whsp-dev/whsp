@@ -142,6 +142,9 @@ class WhspServices(
 /** Requests larger than this are refused before their body is read (the largest legitimate one is a ~1 MB vault). */
 private const val MAX_REQUEST_BYTES = 2L * 1024 * 1024
 
+/** A sealed publish's body: the `64 KB` ciphertext and room for the envelope's other fields. */
+private const val MAX_PUBLISH_BODY_BYTES = WhspProtocol.MAX_CIPHERTEXT_CHARS + 4096L
+
 /**
  * How often expired messages are swept, so one leaves every open screen within this long of its time (docs/PROTOCOL.md §6). The
  * first sweep is at startup.
@@ -262,17 +265,7 @@ private fun ApplicationCall.topicId(): String {
 }
 
 private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: RateLimits) {
-    post("/v1/topics/{topicId}") {
-        limits.check(call, RateLimit.PUBLISH)
-        val topicId = call.topicId()
-        val envelope = call.receive<PublishEnvelope>()
-        if (envelope.version != WhspProtocol.VERSION) badRequest("bad_version", "Unsupported protocol version: ${envelope.version}")
-        if (envelope.ciphertext.isBlank()) badRequest("bad_ciphertext", "Empty ciphertext")
-        if (envelope.ciphertext.length > WhspProtocol.MAX_CIPHERTEXT_CHARS) {
-            throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "Ciphertext exceeds 64 KB limit")
-        }
-        call.respond(HttpStatusCode.Accepted, relay.publish(topicId, envelope))
-    }
+    post("/v1/topics/{topicId}") { publishSealed(relay, limits) }
 
     get("/v1/topics/{topicId}/messages") {
         call.respond(relay.history(call.topicId(), call.request.queryParameters["since"]))
@@ -577,6 +570,27 @@ private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: Ra
         call.respond(WebhookTokenResponse(relay.rotateWebhookToken(session.accountId, call.topicId())))
     }
 }
+
+/** `POST /v1/topics/{topicId}`: a sealed publish (docs/PROTOCOL.md §3). */
+private suspend fun RoutingContext.publishSealed(relay: RelayStore, limits: RateLimits) {
+    limits.check(call, RateLimit.PUBLISH)
+    val topicId = call.topicId()
+    // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: anyone may publish.
+    val body = call.receiveChannel().readBuffer(MAX_PUBLISH_BODY_BYTES + 1).readByteArray()
+    if (body.size > MAX_PUBLISH_BODY_BYTES) tooLarge()
+    val envelope = try {
+        whspJson.decodeFromString<PublishEnvelope>(body.decodeToString())
+    } catch (_: SerializationException) {
+        badRequest("bad_request", "Malformed request body")
+    }
+    if (envelope.version != WhspProtocol.VERSION) badRequest("bad_version", "Unsupported protocol version: ${envelope.version}")
+    if (envelope.ciphertext.isBlank()) badRequest("bad_ciphertext", "Empty ciphertext")
+    if (envelope.ciphertext.length > WhspProtocol.MAX_CIPHERTEXT_CHARS) tooLarge()
+    call.respond(HttpStatusCode.Accepted, relay.publish(topicId, envelope))
+}
+
+// Only a ciphertext over its cap makes a publish body over its own, so both say the same.
+private fun tooLarge(): Nothing = throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "Ciphertext exceeds 64 KB limit")
 
 /** `PUT /v1/account/topics/{topicId}`: registers a topic with its kind; a new webhook topic answers with its first token. */
 private suspend fun RoutingContext.registerTopic(auth: AuthService, relay: RelayStore) {
