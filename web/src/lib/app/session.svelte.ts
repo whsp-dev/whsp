@@ -9,6 +9,7 @@ import {
 	generateRecoveryKey,
 	generateTopicKeyPair,
 	generateVaultDataKey,
+	newWebhookToken,
 	normalizeEmail,
 	normalizeUserCode,
 	isVaultEditable,
@@ -19,10 +20,12 @@ import {
 	topicKind,
 	sealDeviceName,
 	unwrapVaultDataKey,
+	webhookTokenHash,
 	wrapVaultDataKey,
 	WhspProtocol,
 	type Bytes,
 	type NotificationInput,
+	type TopicKeyPair,
 	type TopicKind,
 	type TopicVault,
 	type VaultJson
@@ -36,8 +39,7 @@ import {
 	setWebhookToken,
 	VaultEditError,
 	WebhookUrlMissingError,
-	WebhookUrlStoppedError,
-	type NewTopicKind
+	WebhookUrlStoppedError
 } from './vault';
 
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
@@ -143,6 +145,12 @@ export class Session {
 	get editable(): boolean {
 		return this.vault !== null && isVaultEditable(this.vault);
 	}
+
+	/**
+	 * Settles once this unlock has sent the server any webhook token the vault holds that it doesn't (#checkWebhookTokens); it never
+	 * rejects. Nothing waits for it but tests.
+	 */
+	webhookTokensChecked: Promise<void> = Promise.resolve();
 
 	#secrets: Secrets | null = null;
 	/**
@@ -288,8 +296,9 @@ export class Session {
 
 	/**
 	 * Makes a topic's keys here, registers its id to the account, then saves it into the vault (docs/PROTOCOL.md §4): registered
-	 * first, so every topic in a vault is one the relay carries. A [kind] `webhook` topic is registered with its public key, which
-	 * the server seals its messages with, and its token goes into the vault with it, so every device can show its URL.
+	 * first, so every sealed topic in a vault is one the relay carries. A [kind] `webhook` topic goes the other way: its token is
+	 * made here and saved with it first, then the topic is registered with that token and its public key, which the server seals
+	 * its messages with, so a call that fails never loses the URL every device shows.
 	 */
 	async addTopic(name: string, kind: TopicKind = 'sealed'): Promise<void> {
 		// The keys are made once, before the save, so a retry after a conflict adds the same topic.
@@ -297,28 +306,37 @@ export class Session {
 		const secrets = this.#requireOpen();
 		// A name the vault would refuse is refused before the server hears of the topic.
 		addTopic(secrets.vault, name, keys, this.#now());
-		let how: NewTopicKind = { kind: 'sealed' };
+		if (kind === 'webhook') {
+			await this.#addWebhookTopic(name, keys);
+			return;
+		}
 		try {
-			if (kind === 'webhook') {
-				// Fresh keys are never held already, so the token comes now; were it not, a new one would.
-				const token =
-					(await this.#api.registerWebhookTopic(secrets.token, keys.topicId, keys.publicKey)) ??
-					(await this.#api.rotateWebhookToken(secrets.token, keys.topicId));
-				how = { kind: 'webhook', token };
-			} else {
-				await this.#api.registerTopic(secrets.token, keys.topicId);
-			}
+			await this.#api.registerTopic(secrets.token, keys.topicId);
 		} catch (error) {
 			this.#refused(error);
 			throw error;
 		}
 		try {
-			await this.#edit((vault) => addTopic(vault, name, keys, this.#now(), how));
+			await this.#edit((vault) => addTopic(vault, name, keys, this.#now()));
 		} catch (error) {
 			// Refused outright (a name another device took meanwhile, a vault that kept changing): the topic never reached the vault,
 			// so its id goes back. Without an answer the save may have landed, and the id stays registered.
 			if (error instanceof VaultEditError || (error instanceof ApiError && error.status >= 400 && error.status < 500))
 				await this.#api.unregisterTopic(secrets.token, keys.topicId).catch(() => undefined);
+			throw error;
+		}
+	}
+
+	async #addWebhookTopic(name: string, keys: TopicKeyPair): Promise<void> {
+		const token = newWebhookToken();
+		await this.#edit((vault) => addTopic(vault, name, keys, this.#now(), { kind: 'webhook', token }));
+		try {
+			await this.#sendWebhookToken(keys.topicId, 'register');
+		} catch (error) {
+			// Refused outright (the topic cap, say): the server never took the topic, so it leaves the vault again. Without an answer
+			// it stays, and the next unlock registers it.
+			if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.code !== 'invalid_token')
+				await this.#edit((vault) => removeTopic(vault, keys.topicId)).catch(() => undefined);
 			throw error;
 		}
 	}
@@ -333,19 +351,13 @@ export class Session {
 	}
 
 	/**
-	 * A new URL for webhook topic [topicId]: the server makes a new token, and the old one stops at once, then the vault keeps the
-	 * new one. Should the save fail, the topic has a URL no device shows yet, and asking again makes another.
+	 * A new URL for webhook topic [topicId]: a new token is made here and saved in the vault, then the server takes it and the old
+	 * one stops at once. Should that call fail, the old URL keeps working until the next unlock sends the new one again.
 	 */
 	async rotateWebhookToken(topicId: string): Promise<void> {
-		const secrets = this.#requireOpen();
-		let token: string;
-		try {
-			token = await this.#api.rotateWebhookToken(secrets.token, topicId);
-		} catch (error) {
-			this.#refused(error);
-			throw error;
-		}
+		const token = newWebhookToken();
 		await this.#edit((vault) => setWebhookToken(vault, topicId, token));
+		await this.#sendWebhookToken(topicId, 'set');
 	}
 
 	/** Removes the topic from the vault, then unregisters it, which deletes its stored messages; in that order (§4). */
@@ -597,6 +609,66 @@ export class Session {
 		}
 	}
 
+	/**
+	 * Gives the server the token the vault holds for webhook topic [topicId], with the vault's revision (docs/PROTOCOL.md §4):
+	 * [how] `register` for a topic it may not hold yet, `set` for one it holds. Both are safe to repeat. On `409 vault_conflict`
+	 * another device saved the vault meanwhile, so it's read again and its token sent instead: never one it replaced. A topic no
+	 * longer in the vault, or without a token, has nothing to send.
+	 */
+	async #sendWebhookToken(topicId: string, how: 'register' | 'set'): Promise<void> {
+		for (let attempt = 1; ; attempt++) {
+			const secrets = this.#requireOpen();
+			const topic = readVault(secrets.vault).topics.find((t) => t.topic_id === topicId);
+			const token = topic === undefined || topicKind(topic) !== 'webhook' ? null : (topic.webhook_token ?? null);
+			if (topic === undefined || token === null) return;
+			try {
+				if (how === 'register')
+					await this.#api.registerWebhookTopic(secrets.token, topicId, topic.public_key, token, secrets.revision);
+				else await this.#api.setWebhookToken(secrets.token, topicId, token, secrets.revision);
+				return;
+			} catch (error) {
+				if (error instanceof ApiError && error.code === 'webhook_token_differs' && how === 'register') {
+					how = 'set';
+					continue;
+				}
+				if (error instanceof ApiError && error.code === 'vault_conflict' && attempt < SAVE_ATTEMPTS) {
+					await this.#reload(secrets);
+					continue;
+				}
+				this.#refused(error);
+				throw error;
+			}
+		}
+	}
+
+	/**
+	 * After an unlock: sends again each webhook token the vault holds that the server doesn't (a topic it doesn't list, or lists with
+	 * another token's hash), as when a call failed after the vault was saved. Quietly: whatever fails is tried at the next unlock.
+	 */
+	async #checkWebhookTokens(secrets: Secrets): Promise<void> {
+		const hooks = readVault(secrets.vault).topics.filter((t) => topicKind(t) === 'webhook');
+		if (hooks.every((t) => (t.webhook_token ?? null) === null)) return;
+		try {
+			const listed = await this.#api.topics(secrets.token);
+			for (const topic of hooks) {
+				const token = topic.webhook_token ?? null;
+				if (token === null) continue;
+				if (this.#secrets !== secrets) return;
+				const held = listed.find((t) => t.topic_id === topic.topic_id);
+				try {
+					if (held === undefined) await this.#sendWebhookToken(topic.topic_id, 'register');
+					else if (held.kind === 'webhook' && held.webhook_token_hash !== (await webhookTokenHash(token)))
+						await this.#sendWebhookToken(topic.topic_id, 'set');
+				} catch {
+					// This topic waits for the next unlock; the others are still checked.
+				}
+			}
+		} catch (error) {
+			// A refused token has locked the app already; anything else waits for the next unlock.
+			this.#refused(error);
+		}
+	}
+
 	/** A revoked or unknown token locks the app: the keys go, the email stays for the password prompt. */
 	#refused(error: unknown): void {
 		if (error instanceof ApiError && error.code === 'invalid_token') {
@@ -634,6 +706,7 @@ export class Session {
 		this.expired = false;
 		this.deleted = false;
 		this.#remembered.set(response.email);
+		this.webhookTokensChecked = this.#checkWebhookTokens(this.#secrets);
 	}
 
 	#close(status: SessionStatus): void {

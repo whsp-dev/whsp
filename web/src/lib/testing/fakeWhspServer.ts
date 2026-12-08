@@ -1,5 +1,5 @@
 import type { EncryptedVaultRecord, Fetch, RelayMessage } from '$lib/api/client';
-import { normalizeUserCode } from '$lib/crypto';
+import { isValidWebhookToken, normalizeUserCode, webhookTokenHash } from '$lib/crypto';
 
 // The account, vault, topic and pairing routes of whsp-server, and publishing, in memory, behind a `fetch`: enough of the real
 // rules (revisions, conflicts, revoked tokens, rotated keys, registered topics) for the session's tests to run against it through
@@ -55,6 +55,10 @@ export class FakeWhspServer {
 	turnstileSiteKey: string | null = null;
 	/** The next this many vault saves each lose a race: another device saves first. */
 	interferingSaves = 0;
+	/** The next this many webhook registrations and token sets fail before the server takes them, as a dropped connection would. */
+	failingTokenSets = 0;
+	/** Runs once, before the next webhook registration or token set is answered: another device acting in between. */
+	beforeTokenSet: (() => Promise<void>) | null = null;
 	/** Stored messages by id, as the relay keeps them. */
 	readonly messages = new Map<string, RelayMessage>();
 	/** Every publish body, as sent. */
@@ -72,6 +76,12 @@ export class FakeWhspServer {
 		const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : {};
 		const headers = new Headers(init?.headers);
 		const token = headers.get('authorization')?.replace(/^Bearer /, '') ?? null;
+		if (`${method} ${path}` === 'GET /v1/account/topics') return this.#accountTopics(token);
+		const between = this.beforeTokenSet;
+		if (between !== null && (body.kind === 'webhook' || path.endsWith('/webhook-token'))) {
+			this.beforeTokenSet = null;
+			await between();
+		}
 		return Promise.resolve(this.#route(`${method} ${path}`, body, token, url.searchParams));
 	};
 
@@ -110,8 +120,8 @@ export class FakeWhspServer {
 	#route(route: string, body: Record<string, unknown>, token: string | null, query: URLSearchParams): Response {
 		const topic = /^(PUT|DELETE) \/v1\/account\/topics\/([^/]+)$/.exec(route);
 		if (topic !== null) return this.#topic(topic[1] === 'PUT', decodeURIComponent(topic[2] ?? ''), body, token);
-		const rotate = /^POST \/v1\/account\/topics\/([^/]+)\/webhook-token$/.exec(route);
-		if (rotate !== null) return this.#rotate(decodeURIComponent(rotate[1] ?? ''), token);
+		const setToken = /^POST \/v1\/account\/topics\/([^/]+)\/webhook-token$/.exec(route);
+		if (setToken !== null) return this.#setWebhookToken(decodeURIComponent(setToken[1] ?? ''), body, token);
 		const hook = /^POST \/v1\/hook\/([^/]+)$/.exec(route);
 		if (hook !== null) {
 			// The real server seals the body with the topic's public key; this one only records it.
@@ -317,8 +327,15 @@ export class FakeWhspServer {
 			return new Response(null, { status: 204 });
 		}
 		const webhook = body.kind === 'webhook';
+		if (webhook) {
+			const refused = this.#webhookTokenRefusal(account, topicId, body);
+			if (refused !== null) return refused;
+		}
+		const webhookToken = text(body.webhook_token);
 		if (holder === account.id) {
 			if (webhook !== this.webhooks.has(topicId)) return refuse(409, 'wrong_topic_kind', 'Held as the other kind');
+			if (webhook && this.webhooks.get(topicId) !== webhookToken)
+				return refuse(409, 'webhook_token_differs', 'Held with another token');
 			return new Response(null, { status: 204 });
 		}
 		if (holder !== undefined) return refuse(409, 'topic_taken', 'Another account holds this topic');
@@ -326,21 +343,52 @@ export class FakeWhspServer {
 		if (held >= this.topicLimit)
 			return json(403, { error: 'topic_limit', message: 'Too many topics', limit: this.topicLimit });
 		this.topics.set(topicId, account.id);
-		if (!webhook) return new Response(null, { status: 201 });
-		const webhookToken = `whsp_hook_${this.#next++}`;
-		this.webhooks.set(topicId, webhookToken);
-		return json(201, { webhook_token: webhookToken });
+		if (webhook) this.webhooks.set(topicId, webhookToken);
+		return new Response(null, { status: 201 });
 	}
 
-	#rotate(topicId: string, token: string | null): Response {
+	#setWebhookToken(topicId: string, body: Record<string, unknown>, token: string | null): Response {
 		const account = this.#authed(token);
 		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
 		if (this.topics.get(topicId) !== account.id)
 			return refuse(404, 'unknown_topic', 'This account does not hold this topic');
 		if (!this.webhooks.has(topicId)) return refuse(409, 'wrong_topic_kind', 'A sealed topic has no webhook');
-		const webhookToken = `whsp_hook_${this.#next++}`;
-		this.webhooks.set(topicId, webhookToken);
-		return json(200, { webhook_token: webhookToken });
+		const refused = this.#webhookTokenRefusal(account, topicId, body);
+		if (refused !== null) return refused;
+		this.webhooks.set(topicId, text(body.webhook_token));
+		return new Response(null, { status: 204 });
+	}
+
+	/** What both webhook token routes refuse before they change anything: a dropped call, a bad token, a stale vault, a taken token. */
+	#webhookTokenRefusal(account: Account, topicId: string, body: Record<string, unknown>): Response | null {
+		if (this.failingTokenSets > 0) {
+			this.failingTokenSets--;
+			return refuse(503, 'unavailable', 'The call was dropped');
+		}
+		const webhookToken = text(body.webhook_token);
+		if (!isValidWebhookToken(webhookToken)) return refuse(400, 'bad_webhook_token', 'Not a webhook token');
+		if (typeof body.vault_revision !== 'number') return refuse(400, 'bad_request', 'vault_revision is missing');
+		if (body.vault_revision !== account.vault.revision)
+			return refuse(409, 'vault_conflict', `Vault changed elsewhere (revision ${account.vault.revision})`);
+		for (const [id, held] of this.webhooks)
+			if (id !== topicId && held === webhookToken) return refuse(409, 'webhook_token_taken', 'Another topic has it');
+		return null;
+	}
+
+	/** `GET /v1/account/topics`: the account's topics, oldest first, a webhook topic's with its token's hash. */
+	async #accountTopics(token: string | null): Promise<Response> {
+		const account = this.#authed(token);
+		if (account === undefined) return refuse(401, 'invalid_token', 'No session');
+		const topics = await Promise.all(
+			[...this.topics]
+				.filter(([, holder]) => holder === account.id)
+				.map(async ([topicId]) => {
+					const held = this.webhooks.get(topicId);
+					if (held === undefined) return { topic_id: topicId, kind: 'sealed' };
+					return { topic_id: topicId, kind: 'webhook', webhook_token_hash: await webhookTokenHash(held) };
+				})
+		);
+		return json(200, { topics });
 	}
 
 	#lookupPairing(code: string, token: string | null): Response {
