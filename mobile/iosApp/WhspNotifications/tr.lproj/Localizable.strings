@@ -1,2 +1,8 @@
 /* Anlık bildirimi ulaştığında süresi dolmuş olan bir ileti için konu adının altında gösterilen bildirim metni. */
 "push_expired" = "Bir ileti süresi dolduktan sonra ulaştı.";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "whsp’yi güncelle";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "Yeni iletileri okumak için whsp’yi güncelle.";

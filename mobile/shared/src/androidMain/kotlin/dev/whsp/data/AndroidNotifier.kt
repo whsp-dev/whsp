@@ -11,15 +11,18 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.push_update
+import dev.whsp.ui.resources.update_title
 import org.jetbrains.compose.resources.getString
 
 /**
  * [Notifier] on Android: each [MessageChannel] as a notification channel, at the importance it's given here. One notification per message,
- * tagged with its id; a tap opens it through [open], the app's intent for a message id. [smallIcon] is the app's mark. A notification
+ * tagged with its id; a tap opens it through [open], the app's intent for a message id (null: the app, as it was). [smallIcon] is the app's mark. A notification
  * comes down by itself when its message expires, by the server's time ([now]), even with the app's process gone (docs/PROTOCOL.md
  * §3, Sync, Expiry on the client).
  */
-class AndroidNotifier(private val context: Context, private val smallIcon: Int, private val now: () -> Long, private val open: (String) -> Intent) : Notifier {
+class AndroidNotifier(private val context: Context, private val smallIcon: Int, private val now: () -> Long, private val open: (String?) -> Intent) : Notifier {
     private val manager = NotificationManagerCompat.from(context)
 
     override suspend fun show(message: OpenedMessage, topicName: String) {
@@ -57,6 +60,26 @@ class AndroidNotifier(private val context: Context, private val smallIcon: Int, 
         manager.notify(message.id, NOTIFICATION_ID, notification)
     }
 
+    override suspend fun showUpdate() {
+        if (!allowed()) return
+        refreshChannels()
+        val text = getString(Res.string.push_update)
+        val tap = PendingIntent.getActivity(context, UPDATE_TAG.hashCode(), open(null), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val notification = NotificationCompat.Builder(context, MessageChannel.Default.name)
+            .setSmallIcon(smallIcon)
+            .setContentTitle(getString(Res.string.update_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            // One, replaced with each push: it sounds the first time only.
+            .setOnlyAlertOnce(true)
+            .build()
+        // Checked in allowed(); lint can't follow it there.
+        @Suppress("MissingPermission")
+        manager.notify(UPDATE_TAG, NOTIFICATION_ID, notification)
+    }
+
     override fun cancel(ids: Collection<String>) {
         ids.forEach { manager.cancel(it, NOTIFICATION_ID) }
     }
@@ -85,5 +108,8 @@ class AndroidNotifier(private val context: Context, private val smallIcon: Int, 
     private companion object {
         // Messages are told apart by their tag, the message id.
         const val NOTIFICATION_ID = 1
+
+        /** The Update whsp notification's tag: never a message id, so it's always the one replaced. */
+        const val UPDATE_TAG = "whsp_update"
     }
 }

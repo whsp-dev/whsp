@@ -150,6 +150,12 @@ class KeychainItem(private val service: String, private val group: String = APP_
         /** The item of this install's push keys. */
         const val PUSH_KEYS = "dev.whsp.push"
 
+        /**
+         * The update mark: the minimum version the server needs, kept while this app is under it (design/force-update.md, Push), so
+         * the extension, which opens most pushes without the server, knows to show the update notice. Not a secret.
+         */
+        const val UPDATE = "dev.whsp.update"
+
         // One account in each service.
         private const val ACCOUNT = "session"
     }

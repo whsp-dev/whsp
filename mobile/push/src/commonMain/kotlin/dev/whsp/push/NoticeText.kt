@@ -15,13 +15,15 @@ fun noticeText(payload: NotificationPayload, topicName: String): NoticeText =
 /**
  * What a whsp notification carries in its `userInfo`, set by the extension and by the app's own: the message it shows and its
  * topic, so a tap opens it and the app can take it down, and when the message expires, so it comes down then. [BLOB] is the field
- * of a push that holds its encrypted body (docs/PROTOCOL.md §4, Push).
+ * of a push that holds its encrypted body (docs/PROTOCOL.md §4, Push). [UPDATE] marks the one "Update whsp" notification, which
+ * stands in for messages a version too old can't fetch (design/force-update.md), so each one replaces the last.
  */
 object NoticeInfo {
     const val MESSAGE_ID = "whsp_message_id"
     const val TOPIC_ID = "whsp_topic_id"
     const val EXPIRES_AT_MS = "whsp_expires_at_ms"
     const val BLOB = "whsp"
+    const val UPDATE = "whsp_update"
 }
 
 /** How far a message of each priority may interrupt on iOS, as the server says it in a push (docs/IOS.md §2.4, Priorities). */

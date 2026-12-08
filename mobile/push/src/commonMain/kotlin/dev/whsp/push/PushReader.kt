@@ -1,14 +1,17 @@
 package dev.whsp.push
 
+import dev.whsp.client.ErrorCode
 import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.UpdateRequired
 import dev.whsp.client.WhspLog
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PushCrypto
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.VaultTopic
+import dev.whsp.core.Versions
 import dev.whsp.core.WebPushPayload
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
@@ -45,6 +48,14 @@ class PushNotice(
 }
 
 /**
+ * This app is too old for the server: the update mark says so, or a push's fetch was refused (`update_required`, needing
+ * [minVersion] when it said). "Update whsp" shows in the message's place.
+ */
+class PushNeedsUpdate(val minVersion: String? = null) : Exception(TOO_OLD)
+
+private const val TOO_OLD = "this version is too old for the server"
+
+/**
  * The Notification Service Extension's work, apart from the system (docs/IOS.md §2.4): a push's blob is opened with this
  * install's push keys ([pushKeys], their keychain item's bytes), and the message in it with its topic's key from the vault the
  * app keeps with its session ([session], that item's bytes). A push too small for its message has none, and the newest of its
@@ -52,25 +63,39 @@ class PushNotice(
  * for in the server's. Never the password: the kept `vault_data_key` opens the vault.
  *
  * [read] gives null whenever the push can't be shown as its message, whatever the reason (not signed in, a blob that isn't for
- * these keys, no connection for the fetch, a message that doesn't open), and the placeholder stays.
+ * these keys, no connection for the fetch, a message that doesn't open), and the placeholder stays; but a fetch refused because
+ * this version is too old throws [PushNeedsUpdate]. So does a push to an app whose [version] is under the minimum the app
+ * keeps as the update mark ([updateMark]): the extension opens most pushes without the server, so a refusal can't tell it.
  */
 class PushReader(
     private val session: suspend () -> ByteArray?,
     private val pushKeys: suspend () -> ByteArray?,
     private val fetch: PushFetch,
     private val now: () -> Long,
+    private val version: String? = null,
+    private val updateMark: suspend () -> String? = { null },
 ) {
     suspend fun read(blob: String): PushNotice? = try {
+        requireCurrent()
         open(blob)
     } catch (
         // Whatever doesn't parse or decrypt (each crypto provider throws its own types) means the same: the placeholder stays.
         @Suppress("TooGenericExceptionCaught") e: Exception,
     ) {
-        if (e is CancellationException) throw e
+        if (e is CancellationException || e is PushNeedsUpdate) throw e
         // The class alone: a parser's message quotes what it read.
         log.w { "a push wasn't read (${e::class.simpleName})" }
         null
     }
+
+    /** Throws [PushNeedsUpdate] while this version is under the update mark. */
+    private suspend fun requireCurrent() {
+        val minimum = updateMark() ?: return
+        if (below(minimum)) throw PushNeedsUpdate(minimum)
+    }
+
+    private fun below(minimum: String): Boolean =
+        version != null && Versions.isValid(version) && Versions.isValid(minimum) && Versions.isBelow(version, minimum)
 
     private suspend fun open(blob: String): PushNotice? {
         val keys = pushKeys()?.let(::decodePushKeys) ?: return null.also { log.w { "no push keys on this phone" } }
@@ -111,6 +136,7 @@ class PushReader(
         ask()
     } catch (e: ServerRefusal) {
         log.i { "a push's fetch was refused (${e.code ?: e.status})" }
+        if (e.code == ErrorCode.UPDATE_REQUIRED) throw PushNeedsUpdate((e as? UpdateRequired)?.minVersion)
         null
     } catch (e: Unreachable) {
         log.i(e) { "a push's fetch: no connection" }

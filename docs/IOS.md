@@ -289,7 +289,9 @@ keys:
 **As built (I4).** Both items, the session (`dev.whsp.session`) and the device's push keys (`dev.whsp.push`: the P-256 pair and
 the auth secret, made once per install by `PushKeyStore`), are in the access group `group.dev.whsp.app`, the App Group both
 targets' entitlements name, with `AfterFirstUnlockThisDeviceOnly`. `KeychainItem` (`mobile/push`) is the one piece of Keychain
-code, used by the app's `KeychainSecretStore` and by the extension. An item an earlier build left in the app's own group is
+code, used by the app's `KeychainSecretStore` and by the extension. A third, the update mark (`dev.whsp.update`), holds the
+server's minimum version while the app is under it (`KeychainUpdateMark`, design/force-update.md, Push): the extension shows
+"Update whsp" in place of a message while it's there, and writes it when one of its own fetches is refused. An item an earlier build left in the app's own group is
 moved: on each launch `KeychainSecretStore.prepare` looks for the service's items in any other group, writes one into the
 shared group if that is empty, and deletes the strays (on the first launch after an install it deletes them all, the push keys
 included, as before). `SharedKeychainTests` checks, in the app on a simulator, that what the app writes is read back through the

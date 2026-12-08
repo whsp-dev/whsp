@@ -1,7 +1,9 @@
 package dev.whsp.push
 
+import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.client.UpdateRequired
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PushCrypto
@@ -27,6 +29,7 @@ import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -90,7 +93,8 @@ private class Phone(val keys: PushKeyPair, val vaultKey: ByteArray) {
     var session: ByteArray? = null
     var pushKeys: ByteArray? = encodePushKeys(keys)
     var now = NOW
-    val reader = PushReader({ session }, { pushKeys }, fetch) { now }
+    var mark: String? = null
+    val reader = PushReader({ session }, { pushKeys }, fetch, { now }, "1.2.0") { mark }
 
     suspend fun vault(vararg topics: VaultTopic): EncryptedVaultRecord =
         EncryptedVaultRecord(1, WhspAccountCrypto.encryptVault(vaultKey, TopicVault(updatedAtMs = NOW, topics = topics.toList())), "wrapped", "wrapped", NOW)
@@ -173,6 +177,39 @@ class PushReaderTest {
         assertNull(phone.push(WebPushPayload(1, topic.topicId)))
         phone.fetch.failure = ServerRefusal(401, "invalid_token", "signed out")
         assertNull(phone.push(WebPushPayload(1, topic.topicId)))
+    }
+
+    @Test
+    fun `a fetch refused as too old for the server says to update`() = runTest {
+        val phone = phone()
+        val topic = WhspCrypto.generateTopicKeyPair()
+        phone.signIn(topic.inVault("backups"))
+        phone.fetch.failure = UpdateRequired("too old", "ios", "1.3.0")
+        assertEquals("1.3.0", assertFailsWith<PushNeedsUpdate> { phone.push(WebPushPayload(1, topic.topicId)) }.minVersion)
+        phone.fetch.failure = ServerRefusal(426, ErrorCode.UPDATE_REQUIRED, "too old")
+        assertNull(assertFailsWith<PushNeedsUpdate> { phone.push(WebPushPayload(1, topic.topicId)) }.minVersion)
+    }
+
+    @Test
+    fun `a push to an app under the update mark says to update without the server`() = runTest {
+        val phone = phone()
+        val topic = WhspCrypto.generateTopicKeyPair()
+        phone.signIn(topic.inVault("backups"))
+        phone.mark = "1.3.0"
+        val push = WebPushPayload(1, topic.topicId, topic.message("m1", "hi"))
+        assertEquals("1.3.0", assertFailsWith<PushNeedsUpdate> { phone.push(push) }.minVersion)
+        assertTrue(phone.fetch.asked.isEmpty())
+    }
+
+    @Test
+    fun `a push to an app the update mark is met by reads as ever`() = runTest {
+        val phone = phone()
+        val topic = WhspCrypto.generateTopicKeyPair()
+        phone.signIn(topic.inVault("backups"))
+        phone.mark = "1.2.0"
+        assertNotNull(phone.push(WebPushPayload(1, topic.topicId, topic.message("m1", "hi"))))
+        phone.mark = "not a version"
+        assertNotNull(phone.push(WebPushPayload(1, topic.topicId, topic.message("m2", "hi"))))
     }
 
     @Test

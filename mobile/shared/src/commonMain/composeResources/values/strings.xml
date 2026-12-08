@@ -615,4 +615,5 @@ The nightly backup still finished.</string>
     <string name="update_in_app_store">Update in the App Store</string>
     <string name="update_download">Download the update</string>
     <string name="update_footnote">Updating keeps your account, topics and keys. Messages sent meanwhile wait on the server until they expire.</string>
+    <string name="push_update">Update whsp to read new messages.</string>
 </resources>

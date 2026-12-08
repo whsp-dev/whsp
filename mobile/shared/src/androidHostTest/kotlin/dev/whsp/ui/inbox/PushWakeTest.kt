@@ -1,5 +1,7 @@
 package dev.whsp.ui.inbox
 
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.WhspCrypto
@@ -25,9 +27,14 @@ import kotlin.test.assertTrue
 private class FakeNotifier : Notifier {
     val shown = mutableListOf<Pair<String, String>>()
     val cancelled = mutableListOf<String>()
+    var updates = 0
 
     override suspend fun show(message: OpenedMessage, topicName: String) {
         shown += topicName to message.payload.body
+    }
+
+    override suspend fun showUpdate() {
+        updates++
     }
 
     override fun cancel(ids: Collection<String>) {
@@ -68,6 +75,17 @@ class PushWakeTest {
         inbox.publish(ci, NotificationPayload(title = "Deploy", body = "deploy failed", priority = 5))
         wake(unlocked()).wake()
         assertEquals(listOf("backups" to "backup finished", "ci" to "deploy failed"), notifier.shown.sortedBy { it.first })
+    }
+
+    @Test
+    fun `a wake-up too old for the server posts the one update notification in place of messages`() = test {
+        inbox.publish(backups, NotificationPayload(body = "backup finished"))
+        inbox.refreshFails = ServerRefusal(426, ErrorCode.UPDATE_REQUIRED, ErrorCode.UPDATE_REQUIRED)
+        val wake = wake(unlocked())
+        wake.wake()
+        wake.wake()
+        assertEquals(2, notifier.updates)
+        assertEquals(emptyList(), notifier.shown)
     }
 
     @Test

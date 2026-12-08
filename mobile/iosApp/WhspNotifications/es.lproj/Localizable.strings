@@ -1,1 +1,7 @@
 "push_expired" = "Llegó un mensaje después de haber caducado.";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "Actualiza whsp";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "Actualiza whsp para leer los mensajes nuevos.";

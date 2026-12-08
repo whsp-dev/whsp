@@ -44,6 +44,20 @@ class AppUpdateTest {
     }
 
     @Test
+    fun `the update mark keeps what the server last said until this version is current`() = runTest {
+        val kept = mutableListOf<String?>()
+        val update = AppUpdate(session, "1.2.1", backgroundScope, platform = "android", mark = { kept += it })
+        minimum("1.3.0")
+        update.check()
+        update.refused("1.4.0")
+        session.config = { throw Unreachable("http://whsp.test", "connection refused") }
+        update.check()
+        minimum("1.2.0")
+        update.check()
+        assertEquals(listOf("1.3.0", "1.4.0", null), kept)
+    }
+
+    @Test
     fun `a server that can't be asked changes nothing`() = runTest {
         val update = AppUpdate(session, "1.2.1", backgroundScope, platform = "android")
         minimum("1.3.0")

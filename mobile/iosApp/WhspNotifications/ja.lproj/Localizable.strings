@@ -1,2 +1,8 @@
 /* 通知の到着時点で既に有効期限が切れていたメッセージに対して、トピック名の下に表示する通知テキスト。 */
 "push_expired" = "有効期限が切れた後にメッセージが届きました。";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "whsp をアップデート";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "新しいメッセージを読むには whsp をアップデートしてください。";

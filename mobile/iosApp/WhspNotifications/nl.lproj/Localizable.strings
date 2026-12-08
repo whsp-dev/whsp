@@ -1,2 +1,8 @@
 /* Tekst van een melding voor een bericht dat al verlopen was toen het push-signaal aankwam, onder de naam van het topic. */
 "push_expired" = "Er is een bericht aangekomen nadat het was verlopen.";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "Werk whsp bij";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "Werk whsp bij om nieuwe berichten te lezen.";

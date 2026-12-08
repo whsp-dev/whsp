@@ -423,4 +423,5 @@
     <string name="update_in_app_store">App Store でアップデート</string>
     <string name="update_download">アップデートをダウンロード</string>
     <string name="update_footnote">アップデートしてもアカウント、トピック、キーはそのまま残ります。その間に送られたメッセージは、期限が切れるまでサーバーで待機します。</string>
+    <string name="push_update">新しいメッセージを読むには whsp をアップデートしてください。</string>
 </resources>

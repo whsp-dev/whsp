@@ -1,2 +1,8 @@
 /* Treść powiadomienia dla wiadomości, która wygasła przed dotarciem powiadomienia push, pod nazwą jej tematu. */
 "push_expired" = "Wiadomość dotarła już po wygaśnięciu.";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "Zaktualizuj whsp";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "Zaktualizuj whsp, aby czytać nowe wiadomości.";

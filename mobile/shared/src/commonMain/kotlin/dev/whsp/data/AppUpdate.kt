@@ -35,15 +35,30 @@ sealed interface UpdateNeed {
 }
 
 /**
+ * The update mark: what the app last learnt of the server's minimum, kept where the iPhone's notification extension can read it,
+ * since that opens most pushes without the server (design/force-update.md, Push). [keep] is given the minimum this version is
+ * under, or null once it's current. Android's pushes wake the app itself, so it keeps nothing ([None]).
+ */
+fun interface UpdateMark {
+    fun keep(minimum: String?)
+
+    companion object {
+        val None = UpdateMark { }
+    }
+}
+
+/**
  * Whether this app is too old to go on (design/force-update.md, Android and iOS): the server's minimum for [platform], read from
  * `/v1/config` at launch and each time the app comes to the front ([check]), or given by a refusal ([refused]); or a vault a newer
- * whsp saved, which [session] holds. [need] is null while the app is fine. The server can't be asked: nothing changes.
+ * whsp saved, which [session] holds. [need] is null while the app is fine. The server can't be asked: nothing changes. What the
+ * server said is kept as the [mark] too.
  */
 class AppUpdate(
     private val session: Session,
     private val version: String,
     private val scope: CoroutineScope,
     private val platform: String = clientPlatform,
+    private val mark: UpdateMark = UpdateMark.None,
 ) {
     private val minimum = MutableStateFlow<String?>(null)
 
@@ -81,6 +96,7 @@ class AppUpdate(
 
     private fun set(minVersion: String?) {
         minimum.value = minVersion
+        mark.keep(minVersion)
     }
 
     /** Whether this version is under [minimum]; one that isn't a version never asks for an update. */

@@ -8,6 +8,7 @@ import dev.whsp.data.Preferences
 import dev.whsp.data.SecretStore
 import dev.whsp.data.SharedPreferencesStore
 import dev.whsp.data.StoreUpdater
+import dev.whsp.data.UpdateMark
 import dev.whsp.data.Updater
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -18,6 +19,7 @@ actual val platformModule: Module = module {
     single<Preferences> { SharedPreferencesStore(androidContext()) }
     single<SqlDriver> { AndroidSqliteDriver(CacheDb.Schema, androidContext(), CACHE_FILE) }
     single<Updater> { StoreUpdater(androidContext()) }
+    single { UpdateMark.None }
 }
 
 /** The ciphertext cache's database, in the app's own databases folder, which no backup takes (backup_rules.xml). */

@@ -32,6 +32,9 @@ class FakeInbox(private val pageSize: Int = 3) : InboxSource {
     val held = mutableListOf<CachedMessage>()
     val pages = mutableListOf<Pair<CacheFilter, Long?>>()
     var deleteFails = false
+
+    /** A refresh is refused with this, while set: `update_required`, say. */
+    var refreshFails: Exception? = null
     private var seq = 0L
 
     override suspend fun page(filter: CacheFilter, before: Long?): InboxPage {
@@ -54,6 +57,7 @@ class FakeInbox(private val pageSize: Int = 3) : InboxSource {
     }
 
     override suspend fun refresh(): List<RelayMessage> {
+        refreshFails?.let { throw it }
         val added = incoming.toList()
         incoming.clear()
         added.forEach { held.add(0, CachedMessage(it, read = false)) }

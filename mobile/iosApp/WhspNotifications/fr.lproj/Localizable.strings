@@ -1,2 +1,8 @@
 /* Texte d’une notification pour un message déjà expiré à l’arrivée du push, sous le nom de son sujet. */
 "push_expired" = "Un message est arrivé après son expiration.";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "Mettre whsp à jour";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "Mettez whsp à jour pour lire les nouveaux messages.";

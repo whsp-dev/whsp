@@ -1,5 +1,6 @@
 package dev.whsp.data
 
+import dev.whsp.client.ErrorCode
 import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
@@ -48,6 +49,12 @@ class PushWake(
         val added = try {
             sync.refresh()
         } catch (e: ServerRefusal) {
+            if (e.code == ErrorCode.UPDATE_REQUIRED) {
+                // Too old to be given messages: one notification says to update, in place of theirs.
+                log.i { "a wake-up's sync: this version is too old for the server" }
+                notifier.showUpdate()
+                return
+            }
             // A revoked token has locked the app already; the next wake-up or launch tries anything else again.
             log.w(e) { "a wake-up's sync was refused" }
             return

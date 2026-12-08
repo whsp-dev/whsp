@@ -1,2 +1,8 @@
 /* 푸시가 도착했을 때 이미 만료된 메시지에 대해 토픽 이름 아래에 표시되는 알림 텍스트예요. */
 "push_expired" = "만료된 후 도착한 메시지예요.";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "whsp 업데이트";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "새 메시지를 읽으려면 whsp를 업데이트하세요.";

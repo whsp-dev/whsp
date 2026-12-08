@@ -72,7 +72,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     // Signing out (or deleting the account) deletes the cache with the keys.
     single { AccountSession(get(), get(), get(), get(), forgetCache = { get<MessageCache>().destroy() }) }
     single<AccountFeed> { ClientFeed(get(), get()) }
-    single { AppUpdate(get(), config.version, get()) }
+    single { AppUpdate(get(), config.version, get(), mark = get()) }
     single { InboxSync(get(), get(), get(), get(), clock = get(), updateRequired = { get<AppUpdate>().refused(null) }) }
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }

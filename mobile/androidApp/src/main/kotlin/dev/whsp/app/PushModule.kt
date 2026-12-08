@@ -29,10 +29,9 @@ val pushModule: Module = module {
     single(createdAtStart = true) { PushWake(get(), get(), get(), get(), get(), notifiesLive = true) }
 }
 
-/** The app, opening message [id]: a notification's tap. */
-fun openMessage(context: Context, id: String): Intent = Intent(context, MainActivity::class.java)
-    .setAction(ACTION_OPEN_MESSAGE)
-    .putExtra(EXTRA_MESSAGE_ID, id)
+/** The app, opening message [id], or as it was for none (Update whsp's notification): a notification's tap. */
+fun openMessage(context: Context, id: String?): Intent = Intent(context, MainActivity::class.java)
+    .apply { if (id != null) setAction(ACTION_OPEN_MESSAGE).putExtra(EXTRA_MESSAGE_ID, id) }
     .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
 const val ACTION_OPEN_MESSAGE = "dev.whsp.app.OPEN_MESSAGE"

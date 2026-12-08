@@ -5,7 +5,11 @@ import dev.whsp.client.WhspLog
 import dev.whsp.push.Interruption
 import dev.whsp.push.NoticeInfo
 import dev.whsp.push.noticeText
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.push_update
+import dev.whsp.ui.resources.update_title
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.jetbrains.compose.resources.getString
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationInterruptionLevel
@@ -46,6 +50,24 @@ class IosNotifier(private val now: () -> Long, private val center: UNUserNotific
         // Shown at once (no trigger); nothing shows while notifications are off for the app.
         center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(message.id, content, trigger = null)) { error ->
             if (error != null) log.w { "a notification wasn't shown (${error.domain} ${error.code})" }
+        }
+    }
+
+    override suspend fun showUpdate() {
+        val content = UNMutableNotificationContent().apply {
+            setTitle(getString(Res.string.update_title))
+            setBody(getString(Res.string.push_update))
+            setUserInfo(mapOf<Any?, Any?>(NoticeInfo.UPDATE to true))
+        }
+        // The extension's are found by what they carry and go first; this one's identifier replaces its own.
+        center.getDeliveredNotificationsWithCompletionHandler { shown ->
+            val identifiers = shown.orEmpty().filterIsInstance<UNNotification>()
+                .filter { it.request.content.userInfo[NoticeInfo.UPDATE] == true }
+                .map { it.request.identifier }
+            if (identifiers.isNotEmpty()) center.removeDeliveredNotificationsWithIdentifiers(identifiers)
+            center.addNotificationRequest(UNNotificationRequest.requestWithIdentifier(NoticeInfo.UPDATE, content, trigger = null)) { error ->
+                if (error != null) log.w { "the update notification wasn't shown (${error.domain} ${error.code})" }
+            }
         }
     }
 

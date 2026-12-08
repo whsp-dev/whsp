@@ -1,5 +1,7 @@
 package dev.whsp.data
 
+import android.Manifest
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.LocaleList
@@ -11,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.Locale
 import kotlin.test.assertEquals
@@ -86,6 +89,21 @@ class AndroidNotifierTest {
                 assertEquals(expectedGerman.getValue(channel), actual.name.toString())
                 assertEquals(getString(channel.label), actual.name.toString())
             }
+        }
+    }
+
+    @Test
+    fun `the update notification is one replaced with each push`() = runTest {
+        withLocale(Locale.UK) {
+            val context = RuntimeEnvironment.getApplication()
+            shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+            val manager = context.getSystemService(NotificationManager::class.java)
+            val notifier = AndroidNotifier(context, smallIcon = android.R.drawable.ic_dialog_info, now = { 0L }) { Intent() }
+            notifier.showUpdate()
+            notifier.showUpdate()
+            val shown = manager.activeNotifications.single()
+            assertEquals("Update whsp", shown.notification.extras.getString(Notification.EXTRA_TITLE))
+            assertEquals("Update whsp to read new messages.", shown.notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
         }
     }
 

@@ -1,2 +1,8 @@
 /* A notification's text for a message that had expired by the time its push arrived, under its topic's name. */
 "push_expired" = "有一条消息在送达前已过期。";
+
+/* The title of the one notification shown in place of new messages while this app is too old for its server. */
+"push_update_title" = "更新 whsp";
+
+/* Its text: a tap opens the app, which says how to update. */
+"push_update" = "请更新 whsp 以读取新消息。";

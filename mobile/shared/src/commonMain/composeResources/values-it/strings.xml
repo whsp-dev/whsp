@@ -441,4 +441,5 @@
     <string name="update_in_app_store">Aggiorna sull’App Store</string>
     <string name="update_download">Scarica l’aggiornamento</string>
     <string name="update_footnote">Aggiornando mantieni account, topic e chiavi. I messaggi inviati nel frattempo restano sul server fino alla scadenza.</string>
+    <string name="push_update">Aggiorna whsp per leggere i nuovi messaggi.</string>
 </resources>
