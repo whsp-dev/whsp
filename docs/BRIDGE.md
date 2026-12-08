@@ -5,8 +5,8 @@ sends to a bridge instead. The bridge takes ntfy's publishing format, seals each
 and posts only the ciphertext to the relay's `POST /v1/topics/{topicId}` (docs/PROTOCOL.md §3). The relay and its wire don't
 change, and the relay never sees the message (docs/ARCHITECTURE.md, Security model 11).
 
-The bridge runs where the person chooses: `whsp bridge` on their own machine, or (PLAN.md B2) their own Cloudflare Worker for
-services on the internet. Both take what this page describes and pass `protocol/bridge-cases.json`.
+The bridge runs where the person chooses: `whsp bridge` on their own machine or in Docker (Running it, below). It takes what
+this page describes and passes `protocol/bridge-cases.json`.
 
 ## Running it
 

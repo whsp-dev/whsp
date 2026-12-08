@@ -141,9 +141,9 @@ point them elsewhere, and it's free: no card needed.
 | Messages kept for up to | 24 hours |
 | Devices with notifications | 3 |
 
-Every feature is included, and that's enough for a home lab or a handful of servers. The hosted service can't read your
-messages any more than a server of your own could: a sealed topic's are sealed on the machine that sends them, every topic's
-are stored only as ciphertext, and they're opened only on your devices. We run the server, keep it updated and back it up, so there's nothing for you to look after.
+Every feature is included, and that's enough for a home lab or a handful of servers. The hosted service can't read a sealed
+topic's messages any more than a server of your own could: they're sealed on the machine that sends them and opened only on
+your devices, and every topic's are stored only as ciphertext. We run the server, keep it updated and back it up, so there's nothing for you to look after.
 
 [Make an account](https://whsp.dev/app) and follow the [quick start](#quick-start). Prefer to run it yourself? See
 [Self-hosting](#self-hosting-on-linux-systemd): the same binary, with your own limits, for personal and other noncommercial use.
@@ -335,7 +335,8 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
 
 ## Self-hosting on Linux (systemd)
 
-Most people don't need this: [whsp.dev](#hosted-at-whspdev) is free and can't read your messages either. If you like running
+Most people don't need this: [whsp.dev](#hosted-at-whspdev) is free, can't read a sealed topic's messages either, and keeps
+every topic's only as ciphertext. If you like running
 your own, run a relay with the same binary that serves whsp.dev, for personal and other noncommercial use (see
 [Licence](#licence)).
 

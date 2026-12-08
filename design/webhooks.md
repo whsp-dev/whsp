@@ -118,7 +118,7 @@ it's how a sender says "this is text, even if it starts with `{`". The forms:
 ## Docs and site this touches
 
 `docs/ARCHITECTURE.md` (Security model 3, 4 and 11), `docs/PROTOCOL.md` (§1, §3 routes and errors, §4 topic routes, §6
-setting), `AGENTS.md` (the first rule becomes "for a sealed topic"), `README.md`, the vault format (a topic's way and token),
+rate limits), `AGENTS.md` (the first rule becomes "for a sealed topic"), `README.md`, the vault format (a topic's way and token),
 the privacy policy (a section and a table, as mocked), the landing page and FAQ, `docs/BRIDGE.md` and PLAN.md's Webhooks
 section (the bridge stays the way to post to a sealed topic from a URL-only app; B2 may go), the store listings' privacy
 answers, the changelog, and all 14 locales.

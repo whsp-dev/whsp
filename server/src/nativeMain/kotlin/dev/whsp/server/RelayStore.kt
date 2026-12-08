@@ -569,5 +569,5 @@ class RelayStore(
     }
 }
 
-/** What registering a topic did: [created] when it's new, and a new webhook topic's [webhookToken], the only time it's given. */
+/** What registering a topic did: [created] when it's new. */
 data class Registered(val created: Boolean)
