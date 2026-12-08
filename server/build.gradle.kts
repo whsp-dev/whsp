@@ -22,10 +22,20 @@ kotlin {
                     linkerOpts("--allow-multiple-definition")
                     // Debian 12's SQLite needs glibc 2.34, newer than the toolchain's sysroot knows; the host has it.
                     linkerOpts("--allow-shlib-undefined")
+                    // Kotlin/Native links -lcrypt (and -lutil, -lresolv) that the server never calls, and libcrypt.so.1 isn't
+                    // installed on Fedora or Arch by default (only libcrypt.so.2): keep only what's used.
+                    linkerOpts("--as-needed")
                     linkerOpts("-L${rootProject.layout.buildDirectory.get().asFile}/linux-libs/${target.targetName}")
                     linkTaskProvider.configure { dependsOn(linuxLibs) }
                 }
             }
+        }
+    }
+
+    // Keeps the curl engine's OpenSSL off the system's openssl.cnf, which breaks it on Fedora (the .def says why).
+    listOf(linuxX64(), linuxArm64()).forEach { target ->
+        target.compilations.getByName("main").cinterops.create("opensslconf") {
+            definitionFile.set(file("src/nativeInterop/cinterop/opensslconf.def"))
         }
     }
 

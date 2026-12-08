@@ -35,6 +35,13 @@ kotlin {
         if (this is org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable) linkerOpts("-lsqlite3")
     }
 
+    // Keeps the curl engine's OpenSSL off the system's openssl.cnf, which breaks it on Fedora (the .def says why).
+    listOf(linuxX64(), linuxArm64()).forEach { target ->
+        target.compilations.getByName("main").cinterops.create("opensslconf") {
+            definitionFile.set(file("src/nativeInterop/cinterop/opensslconf.def"))
+        }
+    }
+
     applyDefaultHierarchyTemplate()
 
     sourceSets {

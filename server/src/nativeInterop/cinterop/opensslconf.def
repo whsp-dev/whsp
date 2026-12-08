@@ -1,0 +1,13 @@
+# Linux only; the same as client/src/nativeInterop/cinterop/opensslconf.def, since the server doesn't link the client. Ktor's curl
+# engine carries its own OpenSSL, which reads the system's openssl.cnf when curl starts it. Fedora's (and RHEL's) pulls in
+# crypto-policies settings only their patched OpenSSL knows (rh-allow-sha1-signatures), so the bundled one fails to start and
+# every request ends in CURLE_OUT_OF_MEMORY. Its built-in defaults are what whsp wants, so the system file isn't read, unless
+# OPENSSL_CONF names one on purpose. curl starts in an eager initializer, before main, so this is set by a C constructor, which
+# runs before the Kotlin runtime does.
+package = dev.whsp.server.opensslconf
+---
+#include <stdlib.h>
+
+__attribute__((constructor, used)) static void whsp_server_skip_system_openssl_conf(void) {
+    setenv("OPENSSL_CONF", "/dev/null", 0);
+}
