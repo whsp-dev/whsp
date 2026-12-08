@@ -801,6 +801,7 @@
 	"send_sent": "Gönderildi",
 	"send_submit": "Gönder",
 	"send_status_sending": "Burada mühürlenip gönderiliyor…",
+	"send_status_sending_webhook": "Webhook URL’sine gönderiliyor…",
 	"send_status_sent": "Bu tarayıcıda mühürlendi ve gönderildi. {#link}Gelen kutunda gör{/link}",
 	"send_status_sent_webhook": "Webhook URL’sine gönderildi ve sunucu tarafından mühürlendi. {#link}Gelen kutunda gör{/link}",
 	"cli_topic_count": [

@@ -776,6 +776,7 @@
 	"send_sent": "전송됨",
 	"send_submit": "보내기",
 	"send_status_sending": "여기서 봉인한 뒤 보내는 중…",
+	"send_status_sending_webhook": "웹훅 URL로 보내는 중…",
 	"send_status_sent": "이 브라우저에서 봉인해 보냈어요. {#link}받은 메시지에서 보기{/link}",
 	"send_status_sent_webhook": "웹훅 URL로 보냈고 서버가 봉인했어요. {#link}받은 메시지에서 보기{/link}",
 	"cli_topic_count": [

@@ -830,6 +830,7 @@
 	"send_sent": "Inviato",
 	"send_submit": "Invia",
 	"send_status_sending": "Sigillatura qui, poi invio…",
+	"send_status_sending_webhook": "Pubblicazione sull’URL del webhook…",
 	"send_status_sent": "Sigillato in questo browser e inviato. {#link}Vedilo nella Posta in arrivo{/link}",
 	"send_status_sent_webhook": "Pubblicato sull’URL del webhook e sigillato dal server. {#link}Vedilo nella Posta in arrivo{/link}",
 	"cli_topic_count": [

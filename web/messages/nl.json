@@ -801,6 +801,7 @@
 	"send_sent": "Verzonden",
 	"send_submit": "Verzenden",
 	"send_status_sending": "Hier verzegelen, daarna verzenden…",
+	"send_status_sending_webhook": "Posten naar de webhook-URL…",
 	"send_status_sent": "In deze browser verzegeld en verzonden. {#link}Bekijk het in Postvak IN{/link}",
 	"send_status_sent_webhook": "Naar de webhook-URL gepost en door de server verzegeld. {#link}Bekijk het in Postvak IN{/link}",
 	"cli_topic_count": [

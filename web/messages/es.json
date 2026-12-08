@@ -830,6 +830,7 @@
 	"send_sent": "Enviado",
 	"send_submit": "Enviar",
 	"send_status_sending": "Sellándolo aquí y enviando…",
+	"send_status_sending_webhook": "Publicándolo en la URL del webhook…",
 	"send_status_sent": "Sellado en este navegador y enviado. {#link}Verlo en tu bandeja de entrada{/link}",
 	"send_status_sent_webhook": "Publicado en la URL del webhook y sellado por el servidor. {#link}Verlo en tu bandeja de entrada{/link}",
 	"cli_topic_count": [

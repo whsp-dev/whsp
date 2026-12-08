@@ -830,6 +830,7 @@
 	"send_sent": "Envoyé",
 	"send_submit": "Envoyer",
 	"send_status_sending": "Scellement ici, puis envoi…",
+	"send_status_sending_webhook": "Publication sur l’URL du webhook…",
 	"send_status_sent": "Scellé dans ce navigateur et envoyé. {#link}Voir dans la boîte de réception{/link}",
 	"send_status_sent_webhook": "Publié sur l’URL du webhook et scellé par le serveur. {#link}Voir dans la boîte de réception{/link}",
 	"cli_topic_count": [

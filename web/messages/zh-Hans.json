@@ -776,6 +776,7 @@
 	"send_sent": "已发送",
 	"send_submit": "发送",
 	"send_status_sending": "正在本地封装并发送…",
+	"send_status_sending_webhook": "正在发送到 Webhook URL…",
 	"send_status_sent": "已在浏览器中封装并发送。{#link}在收件箱中查看{/link}",
 	"send_status_sent_webhook": "已发送到 Webhook URL，并由服务器封装。{#link}在收件箱中查看{/link}",
 	"cli_topic_count": [

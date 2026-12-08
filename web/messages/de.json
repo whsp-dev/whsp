@@ -801,6 +801,7 @@
 	"send_sent": "Gesendet",
 	"send_submit": "Senden",
 	"send_status_sending": "Wird hier versiegelt und dann gesendet…",
+	"send_status_sending_webhook": "Wird an die Webhook-URL gesendet…",
 	"send_status_sent": "In diesem Browser versiegelt und gesendet. {#link}Im Posteingang ansehen{/link}",
 	"send_status_sent_webhook": "An die Webhook-URL gesendet und vom Server versiegelt. {#link}Im Posteingang ansehen{/link}",
 	"cli_topic_count": [

@@ -776,6 +776,7 @@
 	"send_sent": "送信しました",
 	"send_submit": "送信",
 	"send_status_sending": "ここで封印してから送信しています…",
+	"send_status_sending_webhook": "Webhook URL に送信しています…",
 	"send_status_sent": "このブラウザーで封印して送信しました。{#link}受信トレイで確認{/link}",
 	"send_status_sent_webhook": "Webhook URL に送信し、サーバーが封印しました。{#link}受信トレイで確認{/link}",
 	"cli_topic_count": [

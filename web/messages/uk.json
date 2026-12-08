@@ -863,6 +863,7 @@
 	"send_sent": "Надіслано",
 	"send_submit": "Надіслати",
 	"send_status_sending": "Запечатування тут, а потім надсилання…",
+	"send_status_sending_webhook": "Надсилаємо на URL вебхука…",
 	"send_status_sent": "Запечатано в цьому браузері й надіслано. {#link}Переглянути у Вхідних{/link}",
 	"send_status_sent_webhook": "Надіслано на URL вебхука й запечатано сервером. {#link}Переглянути у Вхідних{/link}",
 	"cli_topic_count": [

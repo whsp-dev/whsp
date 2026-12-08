@@ -173,7 +173,7 @@
 		<!-- Holds its line even when empty, so what comes and goes here never moves the form. -->
 		<p role="status" class="min-h-5 text-fg-muted">
 			{#if busy}
-				<span in:fade={fadeIn}>{m.send_status_sending()}</span>
+				<span in:fade={fadeIn}>{webhook ? m.send_status_sending_webhook() : m.send_status_sending()}</span>
 			{:else if sent}
 				<span in:fly={rise}>
 					<ParaglideMessage message={webhook ? m.send_status_sent_webhook : m.send_status_sent} inputs={{}}>

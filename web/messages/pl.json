@@ -863,6 +863,7 @@
 	"send_sent": "Wysłano",
 	"send_submit": "Wyślij",
 	"send_status_sending": "Pieczętowanie tutaj, a potem wysyłanie…",
+	"send_status_sending_webhook": "Wysyłanie na URL webhooka…",
 	"send_status_sent": "Zapieczętowano w tej przeglądarce i wysłano. {#link}Zobacz w Odebranych{/link}",
 	"send_status_sent_webhook": "Wysłano na URL webhooka i zapieczętowano na serwerze. {#link}Zobacz w Odebranych{/link}",
 	"cli_topic_count": [
