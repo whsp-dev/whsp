@@ -132,7 +132,9 @@
 				<!-- Two equal ways in, fixed for the topic's life (design/webhooks.md); a server without webhooks offers only one. -->
 				{#snippet sealedNote()}
 					<ParaglideMessage message={m.topics_kind_sealed_note} inputs={{ command: 'whsp pub' }}>
-						{#snippet code({ children }: Markup)}<code class="font-mono">{@render children?.()}</code>{/snippet}
+						{#snippet code({ children }: Markup)}<code class="font-mono" translate="no">
+								{@render children?.()}
+							</code>{/snippet}
 					</ParaglideMessage>
 				{/snippet}
 				{#snippet webhookNote()}{m.topics_kind_webhook_note({ server: page.url.host })}{/snippet}

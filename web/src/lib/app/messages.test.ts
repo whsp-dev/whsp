@@ -3,7 +3,7 @@ import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError } from '$lib/crypto';
 import { errorMessage, newerVault, pairingMismatch, pairingTaken, waitFor } from './messages';
 import { PairingKeyMismatchError } from './pairing';
-import { VaultEditError } from './vault';
+import { VaultEditError, WebhookUrlMissingError, WebhookUrlStoppedError } from './vault';
 
 test('the message comes from the code and never from the server text', () => {
 	const error = new ApiError(401, 'invalid_credentials', 'anything the server says');
@@ -115,5 +115,17 @@ test('the webhook refusals say what happened', () => {
 	expect(errorMessage(new ApiError(409, 'wrong_topic_kind', 'x'), 'vault')).toContain('set when it was made');
 	expect(errorMessage(new ApiError(400, 'bad_payload', 'title: expected a string'), 'send')).toBe(
 		'The webhook refused this message. It needs a title or a message.'
+	);
+});
+
+test('a webhook topic with no url on this device says how to make one', () => {
+	expect(errorMessage(new WebhookUrlMissingError('topic-1'), 'vault')).toBe(
+		'This device has no URL for this topic. Make a new one to post here.'
+	);
+});
+
+test('a webhook url the server no longer takes says so and not that the topic went', () => {
+	expect(errorMessage(new WebhookUrlStoppedError('topic-1'), 'vault')).toBe(
+		'This URL no longer takes messages: a new one was made on another device, or this server stopped taking webhooks.'
 	);
 });

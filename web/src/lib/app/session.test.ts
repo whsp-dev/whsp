@@ -22,6 +22,7 @@ import { utf8 } from '$lib/crypto/bytes';
 import { gcmSeal } from '$lib/crypto/primitives';
 import { FakeWhspServer } from '$lib/testing/fakeWhspServer';
 import { memoryEmailMemory, SAVE_ATTEMPTS, Session, type EmailMemory } from './session.svelte';
+import { WebhookUrlMissingError, WebhookUrlStoppedError } from './vault';
 
 // Each session runs the real crypto against an in-memory server through the real ApiClient. PBKDF2 runs 1,000 rounds instead of
 // 600,000 to keep the suite quick; the account only has to use the same number throughout.
@@ -518,6 +519,44 @@ describe('webhook topics', () => {
 		expect(stored.ciphertext).toBe('sealed-by-the-server');
 		expect(server.published[0]).toEqual({ title: 'Door', body: 'opened', priority: 4, ttl_seconds: 3_600 });
 		expect(server.calls).toContain(`POST /v1/hook/${topic?.webhook_token ?? ''}`);
+	});
+
+	test('a test to a url replaced on another device says the url stopped and shows the new one', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.rotateWebhookToken(id);
+		await expect(session.publish(id, { body: 'opened' }, 3_600)).rejects.toBeInstanceOf(WebhookUrlStoppedError);
+		expect(session.vault?.topics[0]?.webhook_token).toBe(server.webhooks.get(id));
+		expect(await session.publish(id, { body: 'opened' }, 3_600)).toMatchObject({ topic_id: id });
+	});
+
+	test('a test while the server takes no webhooks says the url stopped', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		server.allowWebhooks = false;
+		await expect(session.publish(id, { body: 'opened' }, 3_600)).rejects.toBeInstanceOf(WebhookUrlStoppedError);
+		expect(session.vault?.topics[0]?.topic_id).toBe(id);
+	});
+
+	test('a webhook topic with no url in the vault says so instead of posting', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		// Another client saved the topic with no token, as a save that lost it would.
+		await (
+			await newerClient(server)
+		).write((vault) => ({
+			...vault,
+			topics: (vault.topics as VaultJson[]).map((topic) => ({ ...topic, webhook_token: null }))
+		}));
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await expect(other.publish(id, { body: 'opened' }, 3_600)).rejects.toBeInstanceOf(WebhookUrlMissingError);
+		expect(server.published).toEqual([]);
 	});
 });
 

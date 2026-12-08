@@ -22,6 +22,7 @@ import {
 	test,
 	topic,
 	topicKeys,
+	uniqueEmail,
 	unlock,
 	upgradeVault
 } from './fixtures';
@@ -69,7 +70,8 @@ test('what is new has no axe violations', async ({ page }) => {
 
 test('the recovery key step the topics and the lock screen have no axe violations', async ({ page }) => {
 	await page.goto('/app/sign-up');
-	await page.getByLabel('Email').fill(`a11y-${Date.now()}@example.com`);
+	// Unique across projects: two starting in the same millisecond made the same email, and the second sign-up was refused.
+	await page.getByLabel('Email').fill(uniqueEmail());
 	await page.getByLabel('Password', { exact: true }).fill('correct horse battery staple');
 	await page.getByRole('button', { name: 'Create account' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Save your recovery key' })).toBeVisible();

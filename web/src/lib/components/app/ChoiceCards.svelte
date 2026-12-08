@@ -56,9 +56,11 @@
 					bind:group={value}
 					{disabled}
 					class="mt-[calc((1lh-1em)/2)] grid size-[1em] shrink-0 cursor-pointer appearance-none place-items-center border border-hairline-strong outline-none after:size-[0.43em] after:bg-phosphor after:opacity-0 checked:after:opacity-100 disabled:cursor-not-allowed"
+					aria-labelledby={`${id}-label`}
 					aria-describedby={`${id}-description`}
 				/>
-				<span class="flex items-center gap-1.5 font-medium">
+				<!-- The card's name is its label alone; the sentence under it is its description, read once, after it. -->
+				<span id={`${id}-label`} class="flex items-center gap-1.5 font-medium">
 					<option.icon
 						class="size-[1em] text-fg-muted group-has-checked:text-phosphor"
 						strokeWidth={1.5}

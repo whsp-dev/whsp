@@ -35,6 +35,8 @@ import {
 	setTopicMuted,
 	setWebhookToken,
 	VaultEditError,
+	WebhookUrlMissingError,
+	WebhookUrlStoppedError,
 	type NewTopicKind
 } from './vault';
 
@@ -452,14 +454,20 @@ export class Session {
 		if (topicKind(topic) === 'webhook') {
 			// As any app would post it: the documented JSON, to the topic's URL, for the server to seal as it arrives.
 			const hook = topic.webhook_token ?? null;
-			if (hook === null) throw new ApiError(404, 'unknown_topic', 'No webhook URL in this vault');
+			if (hook === null) throw new WebhookUrlMissingError(topicId);
 			const title = payload.title ?? null;
-			return this.#api.publishWebhook(hook, {
-				...(title === null ? {} : { title }),
-				body: payload.body,
-				priority,
-				ttl_seconds: ttlSeconds
-			});
+			try {
+				return await this.#api.publishWebhook(hook, {
+					...(title === null ? {} : { title }),
+					body: payload.body,
+					priority,
+					ttl_seconds: ttlSeconds
+				});
+			} catch (error) {
+				if (!(error instanceof ApiError && error.code === 'unknown_topic')) throw error;
+				await this.#reloadQuietly();
+				throw new WebhookUrlStoppedError(topicId);
+			}
 		}
 		const ciphertext = await seal(topic.public_key, { ...payload, priority, sent_at_ms: this.#now() });
 		return this.#api.publish(topicId, {
@@ -558,6 +566,20 @@ export class Session {
 				this.#refused(error);
 				throw error;
 			}
+		}
+	}
+
+	/**
+	 * Fetches the vault again for what another device changed (a webhook URL it replaced), when the answer at hand is something
+	 * else: the caller reports its own error, so a failed fetch here only leaves the vault as it was.
+	 */
+	async #reloadQuietly(): Promise<void> {
+		const secrets = this.#secrets;
+		if (secrets === null) return;
+		try {
+			await this.#reload(secrets);
+		} catch {
+			// #reload has already locked the app on a refused token; anything else keeps the vault this device has.
 		}
 	}
 

@@ -1,4 +1,5 @@
 import { webhookPath } from '$lib/api/client';
+import { m } from '$lib/paraglide/messages';
 
 // What a webhook topic's card shows and copies (design/webhooks.md): its URL, and the two ways to post to it that need no
 // whsp at all, a curl line and Home Assistant's `rest_command`. The JSON is the documented shape, nothing looser.
@@ -47,7 +48,8 @@ export function homeAssistantName(topicName: string): string {
 
 /**
  * Home Assistant's `rest_command` that posts to [url], for `configuration.yaml`: an automation then calls it with a `title` and
- * a `message`, which `to_json` turns into the documented shape whatever they hold.
+ * a `message`, which `to_json` turns into the documented shape whatever they hold. Either may be left out: `to_json` refuses an
+ * undefined value, so each defaults to blank, which the server reads as absent (a title alone, or a message alone).
  */
 export function homeAssistantConfig(topicName: string, url: string): string {
 	return [
@@ -56,6 +58,15 @@ export function homeAssistantConfig(topicName: string, url: string): string {
 		`    url: "${url}"`,
 		'    method: post',
 		'    content_type: "application/json"',
-		`    payload: '{{ {"title": title, "body": message} | to_json }}'`
+		`    payload: '{{ {"title": title | default(""), "body": message | default("")} | to_json }}'`
 	].join('\n');
+}
+
+/**
+ * The line under New URL: with no URL on this device, how to get one (New URL, or a newer whsp where this vault is read only);
+ * just after one was made, that the old one stopped; otherwise, that making one stops the old.
+ */
+export function newUrlHint(state: { hasUrl: boolean; editable: boolean; rotated: boolean }): string {
+	if (!state.hasUrl) return state.editable ? m.topic_webhook_url_missing() : m.topic_webhook_url_missing_read_only();
+	return state.rotated ? m.topic_webhook_new_url_done() : m.topic_webhook_new_url_note();
 }

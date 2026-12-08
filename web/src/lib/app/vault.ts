@@ -37,6 +37,30 @@ export class VaultEditError extends Error {
 	}
 }
 
+/**
+ * A webhook topic whose URL this vault doesn't hold (a token lost before it was saved): there is nothing to post to until New URL
+ * makes one.
+ */
+export class WebhookUrlMissingError extends Error {
+	override readonly name = 'WebhookUrlMissingError';
+
+	constructor(readonly topicId: string) {
+		super('No webhook URL for this topic in the vault');
+	}
+}
+
+/**
+ * A webhook topic's URL the server no longer takes (`404 unknown_topic` on a post): most likely replaced on another device, or the
+ * server stopped taking webhooks. The topic itself may well still be there.
+ */
+export class WebhookUrlStoppedError extends Error {
+	override readonly name = 'WebhookUrlStoppedError';
+
+	constructor(readonly topicId: string) {
+		super('The server no longer takes this webhook URL');
+	}
+}
+
 /** The typed view of [vault], when this app may change it; a [VaultEditError] for a vault a newer client wrote. */
 function editable(vault: VaultJson): TopicVault {
 	const known = readVault(vault);
