@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Новий URL збережено, але сервер ще не перейшов на нього, тому старий поки працює. Його буде надіслано знову під час наступного завантаження ваших тем.</string>
     <string name="error_webhook_url_stopped">Цей URL більше не приймає повідомлень: на іншому пристрої створили новий.</string>
     <string name="error_payload_too_large_send">Це повідомлення завелике для надсилання: обмежте його приблизно до 48 КБ.</string>
+    <string name="error_payload_too_large_webhook">Це повідомлення завелике, щоб надіслати його на URL вебхука: обмежте його до 32 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше сховище завелике для збереження.</string>
     <string name="error_rate_limited">Забагато спроб. Зачекайте мить і спробуйте ще раз.</string>
     <string name="error_rate_limited_seconds">Забагато спроб. Спробуйте знову через %1$s с.</string>

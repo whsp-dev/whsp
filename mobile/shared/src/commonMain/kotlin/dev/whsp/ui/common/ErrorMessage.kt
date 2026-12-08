@@ -32,6 +32,7 @@ import dev.whsp.ui.resources.error_message_gone
 import dev.whsp.ui.resources.error_newer_vault
 import dev.whsp.ui.resources.error_payload_too_large_send
 import dev.whsp.ui.resources.error_payload_too_large_vault
+import dev.whsp.ui.resources.error_payload_too_large_webhook
 import dev.whsp.ui.resources.error_rate_limited
 import dev.whsp.ui.resources.error_rate_limited_minutes
 import dev.whsp.ui.resources.error_rate_limited_seconds
@@ -113,8 +114,14 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.TOPIC_TAKEN -> UiMessage(Res.string.error_topic_taken)
     ErrorCode.WRONG_TOPIC_KIND -> UiMessage(Res.string.error_wrong_topic_kind)
     ErrorCode.BAD_PAYLOAD -> UiMessage(Res.string.error_bad_payload)
-    ErrorCode.PAYLOAD_TOO_LARGE ->
-        UiMessage(if (doing.sends) Res.string.error_payload_too_large_send else Res.string.error_payload_too_large_vault)
+    ErrorCode.PAYLOAD_TOO_LARGE -> UiMessage(
+        when {
+            // A webhook's body has its own, smaller cap than a sealed message's (docs/PROTOCOL.md, Webhooks).
+            doing == Doing.Post -> Res.string.error_payload_too_large_webhook
+            doing.sends -> Res.string.error_payload_too_large_send
+            else -> Res.string.error_payload_too_large_vault
+        },
+    )
     ErrorCode.RATE_LIMITED -> rateLimited(error.retryAfterSeconds, doing.sends)
     ErrorCode.SERVER_BUSY -> UiMessage(Res.string.error_server_busy)
     else -> byStatus(error)

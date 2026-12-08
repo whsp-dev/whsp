@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">新しい URL は保存されましたが、サーバーはまだ切り替えていないため、古い URL はまだ使えます。次にトピックを読み込むときに再送信されます。</string>
     <string name="error_webhook_url_stopped">この URL はもうメッセージを受け付けません。別のデバイスで新しい URL が作られました。</string>
     <string name="error_payload_too_large_send">メッセージが大きすぎて送信できません。約 48 KB 未満に収めてください。</string>
+    <string name="error_payload_too_large_webhook">メッセージが大きすぎて Webhook URL に投稿できません。32 KB 未満に収めてください。</string>
     <string name="error_payload_too_large_vault">保管庫が大きすぎて保存できません。</string>
     <string name="error_rate_limited">試行回数が多すぎます。しばらく待ってからもう一度お試しください。</string>
     <string name="error_rate_limited_seconds">試行回数が多すぎます。%1$s 秒後にやり直してください。</string>

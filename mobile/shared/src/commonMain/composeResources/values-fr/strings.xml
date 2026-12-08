@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">La nouvelle URL est enregistrée, mais le serveur ne l’utilise pas encore : l’ancienne fonctionne donc toujours. Elle sera renvoyée au prochain chargement de vos sujets.</string>
     <string name="error_webhook_url_stopped">Cette URL n’accepte plus de messages : une nouvelle a été créée sur un autre appareil.</string>
     <string name="error_payload_too_large_send">Ce message est trop volumineux pour être envoyé : gardez-le sous environ 48 ko.</string>
+    <string name="error_payload_too_large_webhook">Ce message est trop volumineux pour être publié sur l’URL du webhook : gardez-le sous 32 ko.</string>
     <string name="error_payload_too_large_vault">Votre coffre est trop volumineux pour être enregistré.</string>
     <string name="error_rate_limited">Trop de tentatives. Patientez un instant et réessayez.</string>
     <string name="error_rate_limited_seconds">Trop de tentatives. Réessayez dans %1$s s.</string>

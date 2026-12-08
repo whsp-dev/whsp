@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Yeni URL kaydedildi ama sunucu henüz ona geçmedi, bu yüzden eskisi hâlâ çalışıyor. Konuların bir sonraki yüklenişinde yeniden gönderilecek.</string>
     <string name="error_webhook_url_stopped">Bu URL artık ileti almıyor: başka bir cihazda yenisi oluşturuldu.</string>
     <string name="error_payload_too_large_send">Bu ileti gönderilemeyecek kadar büyük: yaklaşık 48 KB’ın altında tut.</string>
+    <string name="error_payload_too_large_webhook">Bu ileti webhook URL’sine gönderilemeyecek kadar büyük: 32 KB’ın altında tut.</string>
     <string name="error_payload_too_large_vault">Kasan kaydedilemeyecek kadar büyük.</string>
     <string name="error_rate_limited">Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene.</string>
     <string name="error_rate_limited_seconds">Çok fazla deneme yapıldı. %1$s sn içinde tekrar dene.</string>

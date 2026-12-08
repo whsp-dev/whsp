@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">새 URL은 저장됐지만 서버가 아직 바꾸지 않아서 이전 URL이 계속 작동해요. 다음에 토픽을 불러올 때 다시 보내요.</string>
     <string name="error_webhook_url_stopped">이 URL은 더 이상 메시지를 받지 않아요. 다른 기기에서 새 URL을 만들었어요.</string>
     <string name="error_payload_too_large_send">메시지가 너무 커서 보낼 수 없어요. 약 48 KB 이하로 유지하세요.</string>
+    <string name="error_payload_too_large_webhook">메시지가 너무 커서 웹훅 URL로 게시할 수 없어요. 32 KB 미만으로 유지하세요.</string>
     <string name="error_payload_too_large_vault">금고가 너무 커서 저장할 수 없어요.</string>
     <string name="error_rate_limited">시도 횟수가 너무 많아요. 잠시 기다렸다가 다시 시도하세요.</string>
     <string name="error_rate_limited_seconds">시도 횟수가 너무 많아요. %1$s초 후에 다시 시도하세요.</string>

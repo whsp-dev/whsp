@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Nowy URL jest zapisany, ale serwer jeszcze go nie używa, więc stary nadal działa. Zostanie wysłany ponownie przy następnym wczytaniu twoich tematów.</string>
     <string name="error_webhook_url_stopped">Ten URL nie przyjmuje już wiadomości: na innym urządzeniu utworzono nowy.</string>
     <string name="error_payload_too_large_send">Ta wiadomość jest za duża do wysłania: zmieść ją poniżej około 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Ta wiadomość jest za duża, by wysłać ją na URL webhooka: zmieść ją poniżej 32 KB.</string>
     <string name="error_payload_too_large_vault">Twój sejf jest za duży do zapisania.</string>
     <string name="error_rate_limited">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
     <string name="error_rate_limited_seconds">Za dużo prób. Spróbuj ponownie za %1$s s.</string>

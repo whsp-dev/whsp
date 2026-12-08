@@ -9,6 +9,8 @@ import dev.whsp.client.WhspLog
 import dev.whsp.data.NewUrlUnsent
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_bad_payload
+import dev.whsp.ui.resources.error_payload_too_large_send
+import dev.whsp.ui.resources.error_payload_too_large_webhook
 import dev.whsp.ui.resources.error_unknown_topic
 import dev.whsp.ui.resources.error_webhook_new_url_unsent
 import dev.whsp.ui.resources.error_webhook_url_stopped
@@ -62,8 +64,13 @@ class ErrorMessageTest {
         val unknown = ServerRefusal(404, ErrorCode.UNKNOWN_TOPIC, ErrorCode.UNKNOWN_TOPIC)
         assertEquals(UiMessage(Res.string.error_webhook_url_stopped), errorMessage(unknown, Doing.Post))
         assertEquals(UiMessage(Res.string.error_unknown_topic), errorMessage(unknown, Doing.Send))
+    }
+
+    @Test
+    fun `a message too large for a webhook says the webhook cap not a sealed message's`() {
         val tooLarge = ServerRefusal(413, ErrorCode.PAYLOAD_TOO_LARGE, ErrorCode.PAYLOAD_TOO_LARGE)
-        assertEquals(errorMessage(tooLarge, Doing.Send), errorMessage(tooLarge, Doing.Post))
+        assertEquals(UiMessage(Res.string.error_payload_too_large_webhook), errorMessage(tooLarge, Doing.Post))
+        assertEquals(UiMessage(Res.string.error_payload_too_large_send), errorMessage(tooLarge, Doing.Send))
     }
 
     @Test

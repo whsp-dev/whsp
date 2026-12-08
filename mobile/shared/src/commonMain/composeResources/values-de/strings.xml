@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Die neue URL ist gespeichert, aber der Server nutzt sie noch nicht, daher funktioniert die alte weiter. Sie wird erneut gesendet, wenn deine Topics das nächste Mal laden.</string>
     <string name="error_webhook_url_stopped">Diese URL nimmt keine Nachrichten mehr an: Auf einem anderen Gerät wurde eine neue erstellt.</string>
     <string name="error_payload_too_large_send">Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Diese Nachricht ist zu groß, um sie an die Webhook-URL zu senden: Bleibe unter 32 KB.</string>
     <string name="error_payload_too_large_vault">Dein Tresor ist zum Speichern zu groß.</string>
     <string name="error_rate_limited">Zu viele Versuche. Warte einen Moment und versuche es erneut.</string>
     <string name="error_rate_limited_seconds">Zu viele Versuche. Versuche es in %1$s s erneut.</string>

@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">A nova URL foi salva, mas o servidor ainda não passou a usá-la, então a antiga continua funcionando. Ela será enviada de novo na próxima vez que seus tópicos carregarem.</string>
     <string name="error_webhook_url_stopped">Esta URL não aceita mais mensagens: uma nova foi criada em outro dispositivo.</string>
     <string name="error_payload_too_large_send">Esta mensagem é grande demais para enviar: mantenha abaixo de cerca de 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Esta mensagem é grande demais para publicar no URL do webhook: mantenha abaixo de 32 KB.</string>
     <string name="error_payload_too_large_vault">Seu cofre é grande demais para salvar.</string>
     <string name="error_rate_limited">Muitas tentativas. Aguarde um momento e tente novamente.</string>
     <string name="error_rate_limited_seconds">Muitas tentativas. Tente novamente em %1$s s.</string>
