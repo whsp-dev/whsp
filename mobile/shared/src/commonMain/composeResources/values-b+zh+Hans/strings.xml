@@ -109,6 +109,7 @@
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>
     <string name="error_wrong_topic_kind">此主题不以这种方式接收消息。它的接收方式在创建时就已确定。</string>
     <string name="error_bad_payload">Webhook 拒绝了这条消息。它需要标题或正文。</string>
+    <string name="error_webhook_new_url_unsent">新 URL 已保存，但服务器尚未切换到它，因此旧 URL 仍然有效。下次加载你的主题时会再次发送。</string>
     <string name="error_webhook_url_stopped">此 URL 已不再接收消息：已在另一台设备上生成了新的 URL。</string>
     <string name="error_payload_too_large_send">此消息过大，无法发送：请将其控制在约 48 KB 以内。</string>
     <string name="error_payload_too_large_vault">你的保险库过大，无法保存。</string>

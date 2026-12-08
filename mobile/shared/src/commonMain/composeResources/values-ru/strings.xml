@@ -109,6 +109,7 @@
     <string name="error_topic_taken">Эта тема принадлежит другому аккаунту. Попробуйте добавить её снова.</string>
     <string name="error_wrong_topic_kind">Эта тема не принимает сообщения таким способом. Способ приёма задан при её создании.</string>
     <string name="error_bad_payload">Вебхук отклонил это сообщение. Нужен заголовок или текст.</string>
+    <string name="error_webhook_new_url_unsent">Новый URL сохранён, но сервер ещё не перешёл на него, поэтому старый пока работает. Он будет отправлен снова при следующей загрузке ваших тем.</string>
     <string name="error_webhook_url_stopped">Этот URL больше не принимает сообщения: на другом устройстве создали новый.</string>
     <string name="error_payload_too_large_send">Это сообщение слишком велико для отправки: размер не должен превышать примерно 48 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше хранилище слишком велико для сохранения.</string>

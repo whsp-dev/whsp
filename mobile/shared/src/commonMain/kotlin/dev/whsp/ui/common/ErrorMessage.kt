@@ -11,6 +11,7 @@ import dev.whsp.client.VaultKeptChanging
 import dev.whsp.client.WhspLog
 import dev.whsp.core.NewerVaultException
 import dev.whsp.core.WhspProtocol
+import dev.whsp.data.NewUrlUnsent
 import dev.whsp.data.TopicNameRefused
 import dev.whsp.data.VaultUnreadable
 import dev.whsp.ui.resources.Res
@@ -51,6 +52,7 @@ import dev.whsp.ui.resources.error_unknown_topic
 import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.error_vault_conflict
 import dev.whsp.ui.resources.error_vault_unreadable
+import dev.whsp.ui.resources.error_webhook_new_url_unsent
 import dev.whsp.ui.resources.error_webhook_url_stopped
 import dev.whsp.ui.resources.error_wrong_topic_kind
 import kotlin.math.ceil
@@ -71,6 +73,7 @@ fun errorMessage(error: Throwable, doing: Doing): UiMessage {
         is ServerRefusal -> refusalMessage(error, doing)
         is VaultKeptChanging -> UiMessage(Res.string.error_vault_conflict)
         is TopicNameRefused -> topicNameMessage(error.problem)
+        is NewUrlUnsent -> UiMessage(Res.string.error_webhook_new_url_unsent)
         else -> UiMessage(Res.string.error_something)
     }
 }
@@ -82,6 +85,7 @@ private val uiLog = WhspLog.logger(LogTag.UI)
  * taken) is Info; no connection, a server's error and a vault that won't open are Warn; anything else is a bug, Error.
  */
 internal fun logLevel(error: Throwable): Severity = when {
+    error is NewUrlUnsent -> logLevel(error.cause)
     error is ServerRefusal && error.status < SERVER_ERRORS -> Severity.Info
     error is TopicNameRefused || error is VaultKeptChanging -> Severity.Info
     error is ServerRefusal || error is Unreachable || error is NewerVaultException || error is VaultUnreadable -> Severity.Warn

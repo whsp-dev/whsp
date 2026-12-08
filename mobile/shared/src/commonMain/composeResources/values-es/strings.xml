@@ -109,6 +109,7 @@
     <string name="error_topic_taken">Ese tema pertenece a otra cuenta. Intenta añadirlo de nuevo.</string>
     <string name="error_wrong_topic_kind">Este tema no recibe mensajes de esa forma. Cómo los recibe se fijó al crearlo.</string>
     <string name="error_bad_payload">El webhook rechazó este mensaje. Necesita un título o un texto.</string>
+    <string name="error_webhook_new_url_unsent">La nueva URL está guardada, pero el servidor aún no la usa, así que la anterior sigue funcionando. Se volverá a enviar la próxima vez que se carguen tus temas.</string>
     <string name="error_webhook_url_stopped">Esta URL ya no acepta mensajes: se creó una nueva en otro dispositivo.</string>
     <string name="error_payload_too_large_send">Este mensaje es demasiado grande para enviarlo: mantenlo por debajo de unos 48 KB.</string>
     <string name="error_payload_too_large_vault">Tu bóveda es demasiado grande para guardarla.</string>

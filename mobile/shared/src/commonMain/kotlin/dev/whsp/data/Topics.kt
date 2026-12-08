@@ -8,8 +8,11 @@ import dev.whsp.client.ServerRefusal
 import dev.whsp.client.TopicNameProblem
 import dev.whsp.client.TopicNames
 import dev.whsp.client.Unreachable
+import dev.whsp.client.VAULT_EDIT_TRIES
 import dev.whsp.client.VaultChange
+import dev.whsp.client.VaultKeptChanging
 import dev.whsp.client.WhspLog
+import dev.whsp.core.AccountTopic
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.TopicKind
@@ -24,6 +27,12 @@ import kotlin.time.Clock
 
 /** A name the vault won't take for a topic: blank, too long or already used ([TopicNames]). Nothing was saved. */
 class TopicNameRefused(val problem: TopicNameProblem) : Exception(problem.name)
+
+/**
+ * A webhook topic's new URL is in the vault, but the server didn't take it ([cause]: no connection, a refusal, a vault that kept
+ * changing), so the old one still works there. [Topics.refresh] sends it again.
+ */
+class NewUrlUnsent(override val cause: Exception) : Exception(cause)
 
 /**
  * The account's topics, as the vault holds them, and the changes the app makes to them (docs/MOBILE.md, A5). Keys are made on the
@@ -53,7 +62,10 @@ interface Topics {
     /** Webhook topic [topicId]'s URL for its [webhookToken], on this server: what an app posts to. */
     fun webhookUrl(webhookToken: String): String
 
-    /** Gives webhook topic [topicId] a new URL, kept in the vault for every device; the old one stops at once. */
+    /**
+     * Gives webhook topic [topicId] a new URL: made here, kept in the vault for every device, then given to the server, and the old
+     * one stops at once. Saved but not given to the server, it throws [NewUrlUnsent].
+     */
     suspend fun newWebhookUrl(topicId: String)
 
     /** Names topic [topicId] [name]; nothing when it's already so named or was deleted elsewhere. */
@@ -84,11 +96,20 @@ class AccountTopics(
 ) : Topics {
     override val vault: Flow<TopicVault?> = session.state.map { (it as? SessionState.Unlocked)?.vault }.distinctUntilChanged()
 
-    override suspend fun refresh() = session.refreshVault()
+    /**
+     * Fetches the vault, then gives the server every webhook token the vault holds that it lacks (a new URL whose call failed after
+     * the vault took it, here or on another device). Never throws.
+     */
+    override suspend fun refresh() {
+        session.refreshVault()
+        syncWebhooksQuietly()
+    }
 
     /**
-     * Registers the new topic's id to the account before it goes into the vault, as the CLI and the web do, so every topic in the
-     * vault is one the relay carries; if the vault isn't saved, the registration goes again.
+     * A sealed topic's id is registered to the account before the topic goes into the vault, as the CLI and the web do, so every
+     * topic in the vault is one the relay carries; if the vault isn't saved, the registration goes again. A webhook topic is the
+     * other way round: its token, made here, is saved in the vault before the server hears of it, so the URL is never the server's
+     * alone; if the server won't take it, it comes out of the vault again.
      */
     override suspend fun add(name: String, webhook: Boolean): VaultTopic {
         val trimmed = name.trim()
@@ -101,30 +122,44 @@ class AccountTopics(
             privateKey = keys.privateKey,
             createdAtMs = clock.now().toEpochMilliseconds(),
         )
-        val token = token()
-        val topic = if (webhook) {
-            // A new id is never held already, so the server gives the first token; if it somehow was, a new one is made, as the web does.
-            val hook = api.registerWebhookTopic(token, keys.topicId, keys.publicKey) ?: api.rotateWebhookToken(token, keys.topicId)
-            sealed.copy(kind = TopicKind.WEBHOOK, webhookToken = hook)
-        } else {
-            api.registerTopic(token, keys.topicId)
-            sealed
-        }
-        try {
-            session.editVault { current ->
-                checkName(current.topics, trimmed, null)
-                VaultChange.Add(topic)
+        if (webhook) {
+            val topic = sealed.copy(kind = TopicKind.WEBHOOK, webhookToken = WhspCrypto.newWebhookToken())
+            saveNew(topic)
+            try {
+                syncWebhook(topic.topicId)
+            } catch (
+                // Whatever kept the server from taking it (a cap reached, no connection), no URL was given out yet, so the topic comes
+                // out of the vault rather than stay there without the server carrying it.
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                if (e is CancellationException) throw e
+                removeQuietly(topic.topicId)
+                unregisterQuietly(token(), topic.topicId)
+                throw e
             }
+            return topic
+        }
+        val token = token()
+        api.registerTopic(token, keys.topicId)
+        try {
+            saveNew(sealed)
         } catch (
             // Whatever kept the topic out of the vault (a name taken meanwhile, no connection), its registration goes too, or it
             // would hold a place on the account no device can see.
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             if (e is CancellationException) throw e
-            unregisterQuietly(token, topic.topicId)
+            unregisterQuietly(token, sealed.topicId)
             throw e
         }
-        return topic
+        return sealed
+    }
+
+    private suspend fun saveNew(topic: VaultTopic) {
+        session.editVault { current ->
+            checkName(current.topics, topic.name, null)
+            VaultChange.Add(topic)
+        }
     }
 
     override suspend fun allowsWebhooks(): Boolean = try {
@@ -140,11 +175,72 @@ class AccountTopics(
 
     override fun webhookUrl(webhookToken: String): String = api.webhookUrl(webhookToken)
 
-    /** The server makes the token first; a vault that then can't be saved leaves this device with the old one, which fails. */
+    /**
+     * Makes the new token here and saves it in the vault, then gives it to the server, which stops the old URL. When the server
+     * can't be told, the new URL is safe in the vault and the next [refresh] sends it ([NewUrlUnsent]).
+     */
     override suspend fun newWebhookUrl(topicId: String) {
-        val hook = api.rotateWebhookToken(token(), topicId)
+        val made = WhspCrypto.newWebhookToken()
         session.editVault { current ->
-            VaultChange.SetWebhookToken(topicId, hook).takeIf { current.topics.any { it.topicId == topicId && it.isWebhook } }
+            VaultChange.SetWebhookToken(topicId, made).takeIf { current.topics.any { it.topicId == topicId && it.isWebhook } }
+        } ?: return
+        try {
+            syncWebhook(topicId)
+        } catch (e: Unreachable) {
+            throw NewUrlUnsent(e)
+        } catch (e: ServerRefusal) {
+            throw NewUrlUnsent(e)
+        } catch (e: VaultKeptChanging) {
+            throw NewUrlUnsent(e)
+        }
+    }
+
+    /**
+     * Gives the server the token webhook topic [topicId] has in the vault, registering the topic if the server doesn't hold it;
+     * nothing when it has that token. Sent with the revision the token was read at: when the vault changed meanwhile
+     * (`409 vault_conflict`), it's read again and the newest token sent, up to [VAULT_EDIT_TRIES] times. A topic gone from the
+     * vault, or one without a token, has nothing to send.
+     */
+    private suspend fun syncWebhook(topicId: String, held: List<AccountTopic>? = null) {
+        var listed = held
+        repeat(VAULT_EDIT_TRIES) { attempt ->
+            val snapshot = session.vaultSnapshot(fresh = attempt > 0)
+            val topic = snapshot.topics.firstOrNull { it.topicId == topicId && it.isWebhook } ?: return
+            val token = topic.webhookToken ?: return
+            try {
+                val server = (listed ?: api.topics(token())).firstOrNull { it.topicId == topicId }
+                when {
+                    server == null -> api.registerWebhookTopic(token(), topicId, topic.publicKey, token, snapshot.revision)
+                    server.webhookTokenHash != WhspCrypto.webhookTokenHash(token) -> api.setWebhookToken(token(), topicId, token, snapshot.revision)
+                }
+                return
+            } catch (e: ServerRefusal) {
+                if (e.code != ErrorCode.VAULT_CONFLICT) throw e
+                listed = null
+            }
+        }
+        throw VaultKeptChanging(VAULT_EDIT_TRIES)
+    }
+
+    /** [syncWebhook] for every webhook topic in the vault, against one listing of the server's topics. Never throws. */
+    private suspend fun syncWebhooksQuietly() {
+        try {
+            val hooks = session.vaultSnapshot(fresh = false).topics.filter { it.isWebhook && it.webhookToken != null }
+            if (hooks.isEmpty()) return
+            val held = api.topics(token())
+            hooks.forEach { syncWebhook(it.topicId, held) }
+        } catch (e: Unreachable) {
+            log.i(e) { "webhook tokens couldn't be checked: no connection" }
+        } catch (e: ServerRefusal) {
+            log.i(e) { "webhook tokens couldn't be given to the server" }
+        } catch (e: VaultKeptChanging) {
+            log.i(e) { "webhook tokens: the vault kept changing" }
+        } catch (
+            // It runs unattended as topics load, like the vault's refresh: a vault this app can't read leaves the tokens as they are.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            if (e is CancellationException) throw e
+            log.w(e) { "webhook tokens couldn't be checked" }
         }
     }
 
@@ -192,6 +288,19 @@ class AccountTopics(
 
     private fun checkName(topics: List<VaultTopic>, name: String, exceptId: String?) {
         TopicNames.problem(topics, name, exceptId)?.let { throw TopicNameRefused(it) }
+    }
+
+    /** Takes a new topic the server wouldn't carry out of the vault again; what brought this about is what gets reported. */
+    private suspend fun removeQuietly(topicId: String) {
+        try {
+            session.editVault { current -> VaultChange.Remove(topicId).takeIf { current.topics.any { it.topicId == topicId } } }
+        } catch (e: Unreachable) {
+            log.i(e) { "a new webhook topic stays in the vault: no connection" }
+        } catch (e: ServerRefusal) {
+            log.i(e) { "a new webhook topic stays in the vault: refused" }
+        } catch (e: VaultKeptChanging) {
+            log.i(e) { "a new webhook topic stays in the vault: it kept changing" }
+        }
     }
 
     private suspend fun unregisterQuietly(token: String, topicId: String) {

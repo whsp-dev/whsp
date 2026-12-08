@@ -176,6 +176,16 @@ class AccountSession(
         }
     }
 
+    /**
+     * The vault held here, at the revision it was read at: what a webhook token sent to the server is checked against (`vault_revision`).
+     * With [fresh], fetched from the server first, after it answered `409 vault_conflict`; that fetch throws as the server does.
+     */
+    internal suspend fun vaultSnapshot(fresh: Boolean): VaultSnapshot {
+        val account = checkNotNull(open)
+        if (fresh) adopt(account, api.vault(account.token))
+        return lock.withLock { VaultSnapshot(account.revision, account.vaultJson) }
+    }
+
     /** Takes [record], fetched for [account], as the vault held here, unless the account closed meanwhile. */
     private suspend fun adopt(account: OpenAccount, record: EncryptedVaultRecord) {
         val json = WhspAccountCrypto.decryptVaultJson(account.vaultDataKey, record.encryptedVault)

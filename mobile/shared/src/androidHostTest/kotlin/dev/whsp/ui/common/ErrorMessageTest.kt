@@ -6,9 +6,11 @@ import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
 import dev.whsp.client.WhspLog
+import dev.whsp.data.NewUrlUnsent
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_bad_payload
 import dev.whsp.ui.resources.error_unknown_topic
+import dev.whsp.ui.resources.error_webhook_new_url_unsent
 import dev.whsp.ui.resources.error_webhook_url_stopped
 import dev.whsp.ui.resources.error_wrong_topic_kind
 import java.net.SocketTimeoutException
@@ -62,6 +64,14 @@ class ErrorMessageTest {
         assertEquals(UiMessage(Res.string.error_unknown_topic), errorMessage(unknown, Doing.Send))
         val tooLarge = ServerRefusal(413, ErrorCode.PAYLOAD_TOO_LARGE, ErrorCode.PAYLOAD_TOO_LARGE)
         assertEquals(errorMessage(tooLarge, Doing.Send), errorMessage(tooLarge, Doing.Post))
+    }
+
+    @Test
+    fun `a new url the server didn't take says it's saved and logs as loud as what stopped it`() {
+        val refused = NewUrlUnsent(ServerRefusal(409, ErrorCode.WEBHOOK_TOKEN_TAKEN, ErrorCode.WEBHOOK_TOKEN_TAKEN))
+        assertEquals(UiMessage(Res.string.error_webhook_new_url_unsent), errorMessage(refused, Doing.Vault))
+        assertEquals(Severity.Info, logLevel(refused))
+        assertEquals(Severity.Warn, logLevel(NewUrlUnsent(Unreachable("http://192.168.1.20:8080", "connect timed out", null))))
     }
 
     private class Capture(private val lines: MutableList<String>) : LogWriter() {

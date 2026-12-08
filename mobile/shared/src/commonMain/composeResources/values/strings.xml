@@ -126,6 +126,7 @@
     <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
     <string name="error_wrong_topic_kind">This topic doesn’t receive messages that way. How it receives them was set when it was made.</string>
     <string name="error_bad_payload">The webhook refused this message. It needs a title or a message.</string>
+    <string name="error_webhook_new_url_unsent">The new URL is saved, but the server hasn’t switched to it yet, so the old one still works. It’s sent again when your topics next load.</string>
     <string name="error_webhook_url_stopped">This URL no longer takes messages: a new one was made on another device.</string>
     <string name="error_payload_too_large_send">This message is too large to send: keep it under about 48 KB.</string>
     <string name="error_payload_too_large_vault">Your vault is too large to save.</string>

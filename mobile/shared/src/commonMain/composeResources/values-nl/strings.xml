@@ -109,6 +109,7 @@
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>
     <string name="error_wrong_topic_kind">Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.</string>
     <string name="error_bad_payload">De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.</string>
+    <string name="error_webhook_new_url_unsent">De nieuwe URL is opgeslagen, maar de server gebruikt hem nog niet, dus de oude werkt nog. Hij wordt opnieuw verstuurd wanneer je topics de volgende keer laden.</string>
     <string name="error_webhook_url_stopped">Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt.</string>
     <string name="error_payload_too_large_send">Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.</string>
     <string name="error_payload_too_large_vault">Je kluis is te groot om op te slaan.</string>

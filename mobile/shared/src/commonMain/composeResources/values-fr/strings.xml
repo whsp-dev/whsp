@@ -109,6 +109,7 @@
     <string name="error_topic_taken">Ce sujet appartient à un autre compte. Essayez de l’ajouter à nouveau.</string>
     <string name="error_wrong_topic_kind">Ce sujet ne reçoit pas de messages de cette façon. Sa façon de les recevoir a été fixée à sa création.</string>
     <string name="error_bad_payload">Le webhook a refusé ce message. Il lui faut un titre ou un texte.</string>
+    <string name="error_webhook_new_url_unsent">La nouvelle URL est enregistrée, mais le serveur ne l’utilise pas encore : l’ancienne fonctionne donc toujours. Elle sera renvoyée au prochain chargement de vos sujets.</string>
     <string name="error_webhook_url_stopped">Cette URL n’accepte plus de messages : une nouvelle a été créée sur un autre appareil.</string>
     <string name="error_payload_too_large_send">Ce message est trop volumineux pour être envoyé : gardez-le sous environ 48 ko.</string>
     <string name="error_payload_too_large_vault">Votre coffre est trop volumineux pour être enregistré.</string>

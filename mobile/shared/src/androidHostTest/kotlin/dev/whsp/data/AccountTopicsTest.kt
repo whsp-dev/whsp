@@ -194,4 +194,96 @@ class AccountTopicsTest {
         assertEquals(ErrorCode.UNKNOWN_TOPIC, refused.code)
         assertEquals(server.hooks.getValue(topic.topicId), session.topics().single().webhookToken)
     }
+
+    @Test
+    fun `a new webhook topic is in the vault before its token reaches the server`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        var savedFirst = emptyList<String?>()
+        server.beforeHookSent = { savedFirst = session.topics().map { it.webhookToken } }
+        val topic = topics.add("front-door", webhook = true)
+        assertEquals(listOf(topic.webhookToken), savedFirst)
+        assertTrue(WhspCrypto.isValidWebhookToken(checkNotNull(topic.webhookToken)))
+        assertEquals(listOf(topic.topicId to topic.webhookToken), server.hookSent)
+        assertEquals(listOf(topic), session.saved())
+        topics.refresh()
+        assertEquals(1, server.hookSent.size)
+    }
+
+    @Test
+    fun `a token sent from a vault another device moved on is sent again from the newer one`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        server.beforeHookSent = { if (server.hookSent.size == 1) server.saveElsewhere(it) }
+        val topic = topics.add("front-door", webhook = true)
+        assertEquals(2, server.hookSent.size)
+        assertEquals(topic.webhookToken, server.hooks.getValue(topic.topicId))
+        assertEquals(listOf(topic), session.saved())
+    }
+
+    @Test
+    fun `a new webhook topic the server refuses comes out of the vault`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        server.hookRefusal = ErrorCode.WEBHOOK_TOKEN_TAKEN
+        val refused = assertFailsWith<ServerRefusal> { topics.add("front-door", webhook = true) }
+        assertEquals(ErrorCode.WEBHOOK_TOKEN_TAKEN, refused.code)
+        assertEquals(emptyList(), session.saved())
+        assertEquals(emptyList(), session.topics())
+        assertEquals(emptySet(), server.topics[EMAIL].orEmpty())
+    }
+
+    @Test
+    fun `a new url the server refuses stays in the vault and the old one works until topics load`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        for (code in listOf(ErrorCode.WEBHOOK_TOKEN_TAKEN, ErrorCode.WEBHOOK_TOKEN_DIFFERS)) {
+            server.hookRefusal = code
+            val unsent = assertFailsWith<NewUrlUnsent> { topics.newWebhookUrl(topic.topicId) }
+            assertEquals(code, assertIs<ServerRefusal>(unsent.cause).code)
+        }
+        val made = session.saved().single().webhookToken
+        assertTrue(made != topic.webhookToken)
+        assertEquals(made, session.topics().single().webhookToken)
+        assertEquals(topic.webhookToken, server.hooks.getValue(topic.topicId))
+
+        server.hookRefusal = null
+        topics.refresh()
+        assertEquals(made, server.hooks.getValue(topic.topicId))
+    }
+
+    @Test
+    fun `a new url made without a connection to the server is unsent`() = runTest {
+        server.allowWebhooks = true
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        // The vault save gets through; what follows it doesn't.
+        server.beforeVaultPut = { server.unreachable = true }
+        val unsent = assertFailsWith<NewUrlUnsent> { topics.newWebhookUrl(topic.topicId) }
+        assertIs<Unreachable>(unsent.cause)
+        server.unreachable = false
+        assertTrue(session.saved().single().webhookToken != topic.webhookToken)
+    }
+
+    @Test
+    fun `a webhook topic the server lost is registered again as topics load`() = runTest {
+        server.allowWebhooks = true
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        server.topics.getValue(EMAIL).clear()
+        server.hooks.clear()
+        val listed = server.topicsListed
+        topics.refresh()
+        assertEquals(listed + 1, server.topicsListed)
+        assertEquals(topic.webhookToken, server.hooks.getValue(topic.topicId))
+    }
+
+    @Test
+    fun `topics load without asking the server about webhooks when there are none`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        topics.refresh()
+        assertEquals(0, server.topicsListed)
+    }
 }
