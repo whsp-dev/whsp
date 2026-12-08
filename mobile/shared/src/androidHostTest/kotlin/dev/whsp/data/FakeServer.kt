@@ -230,7 +230,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         val listed = devices.value.filterValues { tokens[it.first] == email }.map { (id, held) ->
             val (created, registered) = deviceTimes[id] ?: (nowMs to nowMs)
             AccountDevice(id, held.second.platform, held.second.sealedName, created, registered, registered + DEVICE_LIFETIME_MS)
-        }.sortedByDescending { it.registeredAtMs }
+        }.sortedWith(compareByDescending<AccountDevice> { it.registeredAtMs }.thenBy { it.id })
         return ok(json.encodeToString(AccountDeviceList.serializer(), AccountDeviceList(listed, deviceCap)))
     }
 
@@ -243,6 +243,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         if (held.first != token) {
             tokens.remove(held.first)
             revoked += held.first
+            devices.update { all -> all.filterValues { it.first != held.first } }
         }
         return respond("", HttpStatusCode.NoContent)
     }
