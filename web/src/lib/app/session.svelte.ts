@@ -148,10 +148,12 @@ export class Session {
 	}
 
 	/**
-	 * Settles once this unlock has sent the server any webhook token the vault holds that it doesn't (#checkWebhookTokens); it never
-	 * rejects. Nothing waits for it but tests.
+	 * Settles once the latest check (an unlock, a load of the topics) has sent the server any webhook token the vault holds that it
+	 * doesn't (#checkWebhookTokens); it never rejects. Nothing waits for it but tests.
 	 */
 	webhookTokensChecked: Promise<void> = Promise.resolve();
+	/** The check running now and the unlock it belongs to, so a load of the topics while it runs doesn't start a second. */
+	#tokenCheck: { secrets: Secrets; done: Promise<void> } | null = null;
 
 	#secrets: Secrets | null = null;
 	/**
@@ -335,7 +337,7 @@ export class Session {
 			await this.#sendWebhookToken(keys.topicId, 'register');
 		} catch (error) {
 			// Refused outright (the topic cap, say): it leaves the vault again, and its id the server, should an earlier attempt have
-			// reached it. Without an answer it stays, and the next unlock registers it.
+			// reached it. Without an answer it stays, and the next load of the topics registers it.
 			if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.code !== 'invalid_token') {
 				await this.#edit((vault) => removeTopic(vault, keys.topicId)).catch(() => undefined);
 				const secrets = this.#secrets;
@@ -356,7 +358,7 @@ export class Session {
 
 	/**
 	 * A new URL for webhook topic [topicId]: a new token is made here and saved in the vault, then the server takes it and the old
-	 * one stops at once. Should that call fail, the old URL keeps working until the next unlock sends the new one again.
+	 * one stops at once. Should that call fail, the old URL keeps working until the next load of the topics sends the new one.
 	 */
 	async rotateWebhookToken(topicId: string): Promise<void> {
 		const token = newWebhookToken();
@@ -652,8 +654,26 @@ export class Session {
 	}
 
 	/**
-	 * After an unlock: sends again each webhook token the vault holds that the server doesn't (a topic it doesn't list, or lists with
-	 * another token's hash), as when a call failed after the vault was saved. Quietly: whatever fails is tried at the next unlock.
+	 * Sends the server any webhook token the vault holds that it doesn't, as an unlock does: each load of the topics calls it, so a
+	 * new URL or a topic whose call failed reaches the server without signing in again. One check at a time; it never rejects.
+	 */
+	checkWebhookTokens(): Promise<void> {
+		const secrets = this.#secrets;
+		if (secrets === null) return Promise.resolve();
+		if (this.#tokenCheck?.secrets !== secrets) {
+			const check = { secrets, done: Promise.resolve() };
+			check.done = this.#checkWebhookTokens(secrets).finally(() => {
+				if (this.#tokenCheck === check) this.#tokenCheck = null;
+			});
+			this.#tokenCheck = check;
+		}
+		this.webhookTokensChecked = this.#tokenCheck.done;
+		return this.#tokenCheck.done;
+	}
+
+	/**
+	 * After an unlock or on a load of the topics: sends again each webhook token the vault holds that the server doesn't (a topic it doesn't list, or lists with
+	 * another token's hash), as when a call failed after the vault was saved. Quietly: whatever fails is tried at the next check.
 	 */
 	async #checkWebhookTokens(secrets: Secrets): Promise<void> {
 		const hooks = readVault(secrets.vault).topics.filter((t) => topicKind(t) === 'webhook');
@@ -670,11 +690,11 @@ export class Session {
 					else if (held.kind === 'webhook' && held.webhook_token_hash !== (await webhookTokenHash(token)))
 						await this.#sendWebhookToken(topic.topic_id, 'set');
 				} catch {
-					// This topic waits for the next unlock; the others are still checked.
+					// This topic waits for the next check; the others are still checked.
 				}
 			}
 		} catch (error) {
-			// A refused token has locked the app already; anything else waits for the next unlock.
+			// A refused token has locked the app already; anything else waits for the next check.
 			this.#refused(error);
 		}
 	}
@@ -716,7 +736,7 @@ export class Session {
 		this.expired = false;
 		this.deleted = false;
 		this.#remembered.set(response.email);
-		this.webhookTokensChecked = this.#checkWebhookTokens(this.#secrets);
+		void this.checkWebhookTokens();
 	}
 
 	#close(status: SessionStatus): void {

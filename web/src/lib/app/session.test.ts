@@ -551,6 +551,33 @@ describe('webhook topics', () => {
 		expect(server.webhooks.get(id)).toBe(fresh);
 	});
 
+	test('a new url the server never heard of is sent when the topics next load', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		const id = session.vault?.topics[0]?.topic_id ?? '';
+		server.failingTokenSets = 1;
+		expect(await refusal(session.rotateWebhookToken(id))).toBeInstanceOf(WebhookUrlUnsentError);
+		await session.checkWebhookTokens();
+		expect(server.webhooks.get(id)).toBe(session.vault?.topics[0]?.webhook_token);
+	});
+
+	test('a webhook topic whose registration failed is registered when the topics next load', async () => {
+		const { server, session } = await signedUp();
+		server.failingTokenSets = 1;
+		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({ status: 503 });
+		const topic = session.vault?.topics[0];
+		await session.checkWebhookTokens();
+		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
+	});
+
+	test('a load of the topics while a check runs joins it instead of starting another', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('front door', 'webhook');
+		server.calls.length = 0;
+		await Promise.all([session.checkWebhookTokens(), session.checkWebhookTokens()]);
+		expect(server.calls).toEqual(['GET /v1/account/topics']);
+	});
+
 	test('an unlock whose vault matches the server sends no token', async () => {
 		const { server, session } = await signedUp();
 		await session.addTopic('front door', 'webhook');

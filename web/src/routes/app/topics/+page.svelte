@@ -41,6 +41,11 @@
 		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
 	});
 
+	// Each load of the topics sends the server any webhook URL it hasn't taken yet: a new one whose call failed, say.
+	$effect(() => {
+		if (session.status === 'unlocked') void session.checkWebhookTokens();
+	});
+
 	// Arriving from a link to the form (the inbox's "Add a topic"): the cursor goes straight to the name.
 	$effect(() => {
 		if (page.url.hash === '#new-topic') nameInput?.focus();
