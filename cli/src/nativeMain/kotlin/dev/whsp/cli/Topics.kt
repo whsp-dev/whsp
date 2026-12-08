@@ -84,6 +84,13 @@ class Topics(private val vault: Vault, private val server: String, private val c
 
     private suspend fun add(name: String, webhook: Boolean): Int {
         checkNameFree(vault.read().requireEditable(), name)
+        // An older server would register a sealed topic and give no token: ask first, as the web and the app do.
+        if (webhook && !vault.allowsWebhooks()) {
+            throw CommandFailure(
+                "this server doesn't make webhook topics (it's older than them, or its owner turned them off): " +
+                    "make a sealed one with 'whsp topics add ${shellQuoted(name)}'",
+            )
+        }
         val keys = WhspCrypto.generateTopicKeyPair()
         val sealed = VaultTopic(topicId = keys.topicId, name = name, publicKey = keys.publicKey, privateKey = keys.privateKey, createdAtMs = nowMs())
         val topic = if (webhook) {

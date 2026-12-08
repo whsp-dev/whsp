@@ -188,6 +188,20 @@ class AccountEndToEndTest {
     }
 
     @Test
+    fun `a webhook topic is refused before anything is registered when the server makes none`() =
+        withRelay(config = ServerConfig(allowWebhooks = false)) { http, relay ->
+            withTempDir { dir ->
+                val env = configEnv(dir)
+                val web = WebAccount.signUp(http, relay.url)
+                assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+                val add = runCli(http, "topics", "add", "door", "--webhook", env = env)
+                assertEquals(ExitCode.REFUSED, add.code)
+                assertTrue(add.err.single().contains("doesn't make webhook topics"), add.err.single())
+                assertEquals(emptyList(), web.vault().second.topics)
+            }
+        }
+
+    @Test
     fun `sub with no topic follows every unmuted topic and says which each message is from`() = withRelay { http, relay ->
         withTempDir { dir ->
             val env = configEnv(dir)
