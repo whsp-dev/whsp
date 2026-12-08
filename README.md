@@ -47,8 +47,9 @@ whsp pub alerts "backup finished"
 The demo from [whsp.dev](https://whsp.dev), where the encryption is real and runs in your browser: a message is sealed on the
 machine that sends it, the relay stores and forwards an envelope it can't open, and your devices open it with a key only they hold.
 
-- **Blind relay:** The relay server routes opaque ciphertext envelopes by hashed `topic_id`s and never sees notification content,
-  human topic names, or decryption keys.
+- **Blind relay:** The relay server routes opaque ciphertext envelopes by hashed `topic_id`s and never sees a sealed topic's
+  notification content, human topic names, or decryption keys. A webhook topic, if you choose one, is sealed by the server as
+  each message arrives (see Topics, below).
 - **Write-only publish keys (`whsp_pub_...`):** Hand servers, cron jobs, and CI pipelines a public key that can seal and send
   alerts without granting read access to the topic.
 - **Accounts like a password manager's:** Keys are made on your device, and the server stores only what it can't open. A
@@ -141,8 +142,8 @@ point them elsewhere, and it's free: no card needed.
 | Devices with notifications | 3 |
 
 Every feature is included, and that's enough for a home lab or a handful of servers. The hosted service can't read your
-messages any more than a server of your own could: they are sealed on the machine that sends them, stored only as ciphertext
-and opened only on your devices. We run the server, keep it updated and back it up, so there's nothing for you to look after.
+messages any more than a server of your own could: a sealed topic's are sealed on the machine that sends them, every topic's
+are stored only as ciphertext, and they're opened only on your devices. We run the server, keep it updated and back it up, so there's nothing for you to look after.
 
 [Make an account](https://whsp.dev/app) and follow the [quick start](#quick-start). Prefer to run it yourself? See
 [Self-hosting](#self-hosting-on-linux-systemd): the same binary, with your own limits, for personal and other noncommercial use.

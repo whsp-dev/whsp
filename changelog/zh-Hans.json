@@ -15,5 +15,6 @@
 	"wording-several-languages": "优化了多种语言的表述，例如主题的示例消息和浅色/深色设置的名称。",
 	"wording-device-limit": "账户设备数达到上限时的提示现在写的是“设备”而不是“手机”，因为平板电脑也算在内。",
 	"site-linux-packages": "网站的“开始使用”现在介绍如何在 Debian 和 Ubuntu 上用 apt、在 Fedora 上用 dnf、在 Arch Linux 上从 AUR 安装 CLI。",
-	"form-errors-on-their-field": "当你输入的内容有问题时，例如没有填写邮箱或密码太短，提示现在会显示在该字段下方，并且只有该字段会变红。"
+	"form-errors-on-their-field": "当你输入的内容有问题时，例如没有填写邮箱或密码太短，提示现在会显示在该字段下方，并且只有该字段会变红。",
+	"webhook-topics": "添加主题时现在可以选择 Webhook：它会获得一个私密 URL，Home Assistant、Uptime Kuma 或任何能调用 URL 的程序都可以向它发送，服务器会在每条消息到达时将其封装，而已封装主题仍保持端到端加密。"
 }

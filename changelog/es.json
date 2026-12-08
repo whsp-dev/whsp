@@ -15,5 +15,6 @@
 	"wording-several-languages": "Textos más claros en varios idiomas, como el mensaje de ejemplo de un tema y el nombre del ajuste de claro y oscuro.",
 	"wording-device-limit": "El aviso de que tu cuenta alcanzó su límite de dispositivos ahora dice dispositivos, no teléfonos, porque las tabletas también cuentan.",
 	"site-linux-packages": "La sección Empezar del sitio web muestra cómo instalar la CLI en Debian y Ubuntu con apt, en Fedora con dnf y en Arch Linux desde el AUR.",
-	"form-errors-on-their-field": "Cuando algo que escribiste no sirve, como un correo que falta o una contraseña demasiado corta, el mensaje aparece ahora bajo ese campo y solo ese campo se marca en rojo."
+	"form-errors-on-their-field": "Cuando algo que escribiste no sirve, como un correo que falta o una contraseña demasiado corta, el mensaje aparece ahora bajo ese campo y solo ese campo se marca en rojo.",
+	"webhook-topics": "Al añadir un tema ahora puedes elegir Webhook: recibe una URL privada a la que Home Assistant, Uptime Kuma o cualquier cosa que pueda llamar a una URL puede enviar, y el servidor sella cada mensaje al llegar, mientras que los temas sellados siguen cifrados de extremo a extremo."
 }
