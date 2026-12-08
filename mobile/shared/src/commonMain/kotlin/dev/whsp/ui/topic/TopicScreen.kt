@@ -72,6 +72,7 @@ import dev.whsp.ui.resources.topic_webhook_new_url_text
 import dev.whsp.ui.resources.topic_webhook_new_url_title
 import dev.whsp.ui.resources.topic_webhook_url_copy
 import dev.whsp.ui.resources.topic_webhook_url_help
+import dev.whsp.ui.resources.topic_webhook_url_hidden
 import dev.whsp.ui.resources.topic_webhook_url_hide
 import dev.whsp.ui.resources.topic_webhook_url_label
 import dev.whsp.ui.resources.topic_webhook_url_missing
@@ -180,6 +181,7 @@ private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () 
                             uiState.name,
                         ),
                         onReveal = { revealed = !revealed },
+                        concealedLabel = stringResource(Res.string.topic_webhook_url_hidden),
                     )
                     FieldHint(stringResource(Res.string.topic_webhook_url_help))
                 }

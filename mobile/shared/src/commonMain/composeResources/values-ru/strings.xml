@@ -410,6 +410,7 @@
     <string name="topic_webhook_url_copy">Скопировать URL вебхука темы %1$s</string>
     <string name="topic_webhook_url_reveal">Показать URL вебхука темы %1$s</string>
     <string name="topic_webhook_url_hide">Скрыть URL вебхука темы %1$s</string>
+    <string name="topic_webhook_url_hidden">URL скрыт</string>
     <string name="topic_webhook_new_url">Новый URL</string>
     <string name="topic_webhook_new_url_done">Новый URL создан. Старый больше не работает.</string>
     <string name="topic_webhook_new_url_title">Создать новый URL для «%1$s»?</string>

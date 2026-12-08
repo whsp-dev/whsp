@@ -392,6 +392,7 @@
     <string name="topic_webhook_url_copy">Webhook-URL van %1$s kopiëren</string>
     <string name="topic_webhook_url_reveal">Webhook-URL van %1$s tonen</string>
     <string name="topic_webhook_url_hide">Webhook-URL van %1$s verbergen</string>
+    <string name="topic_webhook_url_hidden">URL verborgen</string>
     <string name="topic_webhook_new_url">Nieuwe URL</string>
     <string name="topic_webhook_new_url_done">Nieuwe URL gemaakt. De oude werkt niet meer.</string>
     <string name="topic_webhook_new_url_title">Nieuwe URL maken voor “%1$s”?</string>

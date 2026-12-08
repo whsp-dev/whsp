@@ -383,6 +383,7 @@
     <string name="topic_webhook_url_copy">%1$s의 웹훅 URL 복사</string>
     <string name="topic_webhook_url_reveal">%1$s의 웹훅 URL 보기</string>
     <string name="topic_webhook_url_hide">%1$s의 웹훅 URL 숨기기</string>
+    <string name="topic_webhook_url_hidden">URL 숨김</string>
     <string name="topic_webhook_new_url">새 URL</string>
     <string name="topic_webhook_new_url_done">새 URL을 만들었어요. 이전 URL은 더 이상 작동하지 않아요.</string>
     <string name="topic_webhook_new_url_title">“%1$s”의 새 URL을 만들까요?</string>

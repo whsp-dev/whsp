@@ -392,6 +392,7 @@
     <string name="topic_webhook_url_copy">%1$s konusunun webhook URL’sini kopyala</string>
     <string name="topic_webhook_url_reveal">%1$s webhook URL’sini göster</string>
     <string name="topic_webhook_url_hide">%1$s webhook URL’sini gizle</string>
+    <string name="topic_webhook_url_hidden">URL gizli</string>
     <string name="topic_webhook_new_url">Yeni URL</string>
     <string name="topic_webhook_new_url_done">Yeni URL oluşturuldu. Eskisi artık çalışmıyor.</string>
     <string name="topic_webhook_new_url_title">“%1$s” için yeni URL oluşturulsun mu?</string>

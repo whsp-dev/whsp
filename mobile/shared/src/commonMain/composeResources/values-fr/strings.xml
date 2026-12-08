@@ -401,6 +401,7 @@
     <string name="topic_webhook_url_copy">Copier l’URL du webhook de %1$s</string>
     <string name="topic_webhook_url_reveal">Afficher l’URL du webhook de %1$s</string>
     <string name="topic_webhook_url_hide">Masquer l’URL du webhook de %1$s</string>
+    <string name="topic_webhook_url_hidden">URL masquée</string>
     <string name="topic_webhook_new_url">Nouvelle URL</string>
     <string name="topic_webhook_new_url_done">Nouvelle URL créée. L’ancienne ne fonctionne plus.</string>
     <string name="topic_webhook_new_url_title">Créer une nouvelle URL pour « %1$s » ?</string>

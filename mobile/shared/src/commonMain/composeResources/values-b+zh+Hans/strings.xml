@@ -383,6 +383,7 @@
     <string name="topic_webhook_url_copy">复制 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_url_reveal">显示 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_url_hide">隐藏 %1$s 的 Webhook URL</string>
+    <string name="topic_webhook_url_hidden">URL 已隐藏</string>
     <string name="topic_webhook_new_url">新 URL</string>
     <string name="topic_webhook_new_url_done">已生成新 URL。旧 URL 已失效。</string>
     <string name="topic_webhook_new_url_title">为“%1$s”生成新 URL？</string>

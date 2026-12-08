@@ -10,7 +10,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -23,7 +24,8 @@ import dev.whsp.ui.theme.WhspTheme
  * The button copies, or with [share] hands the value to the system's share sheet, which has Copy too: for a value meant to leave
  * the app (a topic's publish key). A phone has no room for both. [concealFrom] shows only that many characters, then dots in the
  * muted colour (a webhook URL's token, which anyone holding can post with); the button still copies the whole value. With
- * [onReveal], an eye before the copy button shows it whole while [revealed], named by [revealLabel] for what it does now.
+ * [onReveal], an eye before the copy button shows it whole while [revealed], named by [revealLabel] for what it does now. A screen
+ * reader hears the shown characters then [concealedLabel] ("URL hidden"), never the dots.
  */
 @Composable
 fun KeyField(
@@ -36,6 +38,7 @@ fun KeyField(
     revealed: Boolean = false,
     revealLabel: String = "",
     onReveal: (() -> Unit)? = null,
+    concealedLabel: String = "",
 ) {
     val colors = WhspTheme.colors
     Row(
@@ -45,11 +48,12 @@ fun KeyField(
             .frame(colors.border)
             .background(colors.bgSubtle),
     ) {
-        val shown = if (concealFrom == null || revealed) {
+        val concealed = concealFrom != null && !revealed
+        val shown = if (!concealed) {
             AnnotatedString(value)
         } else {
             buildAnnotatedString {
-                append(value.take(concealFrom))
+                append(value.take(checkNotNull(concealFrom)))
                 withStyle(SpanStyle(color = colors.fgMuted)) { append(MASK) }
             }
         }
@@ -60,7 +64,14 @@ fun KeyField(
             Modifier
                 .weight(1f)
                 .align(Alignment.CenterVertically)
-                .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two),
+                .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two)
+                .then(
+                    if (concealed) {
+                        Modifier.clearAndSetSemantics { contentDescription = "${value.take(checkNotNull(concealFrom))}, $concealedLabel" }
+                    } else {
+                        Modifier
+                    },
+                ),
         )
         if (concealFrom != null && onReveal != null) RevealButton(revealed, revealLabel, onReveal)
         if (share) ShareButton(value, label) else CopyButton(value, label, attached = true)

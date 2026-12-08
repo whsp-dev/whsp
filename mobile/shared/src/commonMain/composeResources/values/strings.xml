@@ -428,6 +428,7 @@ The nightly backup still finished.</string>
     <string name="topic_webhook_url_copy">Copy webhook URL of %1$s</string>
     <string name="topic_webhook_url_reveal">Reveal webhook URL of %1$s</string>
     <string name="topic_webhook_url_hide">Hide webhook URL of %1$s</string>
+    <string name="topic_webhook_url_hidden">URL hidden</string>
     <string name="topic_webhook_new_url">New URL</string>
     <string name="topic_webhook_new_url_done">New URL made. The old one no longer works.</string>
     <string name="topic_webhook_new_url_title">Make a new URL for “%1$s”?</string>
