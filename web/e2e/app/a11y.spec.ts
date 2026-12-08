@@ -109,8 +109,13 @@ test('a webhook topic with its url revealed and the way choice have no axe viola
 	await page.getByRole('button', { name: 'Add topic' }).click();
 	const card = topic(page, 'front-door');
 	await card.getByRole('button', { name: 'Reveal webhook URL of front-door' }).click();
-	await card.getByRole('button', { name: 'New URL' }).click();
 	await expect(card.getByTestId('webhook-url')).toContainText('/v1/hook/whsp_hook_');
+	await card.getByRole('button', { name: 'New URL' }).click();
+	await expect(page.getByRole('alertdialog')).toBeVisible();
+	await settle(page);
+	expect(await axe(page), 'new url dialog').toEqual([]);
+	await page.getByRole('button', { name: 'Make new URL' }).click();
+	await expect(page.getByRole('alertdialog')).toBeHidden();
 	await check(page, 'webhook topic');
 	await card.getByRole('tab', { name: 'Home Assistant' }).click();
 	await check(page, 'webhook topic home assistant');
