@@ -35,6 +35,7 @@ import {
 	setTopicMuted,
 	setWebhookToken,
 	VaultEditError,
+	WebhookUrlMissingError,
 	type NewTopicKind
 } from './vault';
 
@@ -452,7 +453,7 @@ export class Session {
 		if (topicKind(topic) === 'webhook') {
 			// As any app would post it: the documented JSON, to the topic's URL, for the server to seal as it arrives.
 			const hook = topic.webhook_token ?? null;
-			if (hook === null) throw new ApiError(404, 'unknown_topic', 'No webhook URL in this vault');
+			if (hook === null) throw new WebhookUrlMissingError(topicId);
 			const title = payload.title ?? null;
 			return this.#api.publishWebhook(hook, {
 				...(title === null ? {} : { title }),
