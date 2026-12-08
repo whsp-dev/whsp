@@ -26,6 +26,7 @@ export {
 	isValidTopicId,
 	type TopicKeyPair
 } from './keys';
+export { isValidWebhookToken, newWebhookToken, webhookTokenHash } from './webhookToken';
 export { open, openText, openWithStoredKey, seal, sealText, storedTopicKey, type StoredTopicKey } from './sealedBox';
 export {
 	decryptVault,

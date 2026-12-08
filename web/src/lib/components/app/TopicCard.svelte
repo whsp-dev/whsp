@@ -43,6 +43,7 @@
 	import FieldHint from './FieldHint.svelte';
 	import FormAlert from './FormAlert.svelte';
 	import KeyField from './KeyField.svelte';
+	import Masked from './Masked.svelte';
 	import SendForm from './SendForm.svelte';
 
 	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
@@ -87,10 +88,17 @@
 	const origin = $derived(page.url.origin);
 	const hookToken = $derived(topic.webhook_token ?? null);
 	const hookUrl = $derived(hookToken === null ? null : webhookUrl(origin, hookToken));
-	// What the lines show of the URL while it's concealed: its start, the token's prefix and a few dots.
-	const shownUrl = $derived(
-		hookUrl !== null && urlRevealed ? hookUrl : webhookUrl(origin, WEBHOOK_TOKEN_PREFIX) + MASK.slice(0, 4)
-	);
+	// What the lines show of the URL while it's concealed: its start and the token's prefix, then a few dots (Masked), which a
+	// screen reader hears as "URL hidden".
+	const concealed = $derived(hookUrl === null || !urlRevealed);
+	const urlStart = $derived(webhookUrl(origin, WEBHOOK_TOKEN_PREFIX));
+	const dots = MASK.slice(0, 4);
+	// Home Assistant's settings as shown, cut where the dots go while the URL is concealed.
+	const homeAssistantShown = $derived.by((): [string, string] => {
+		if (!concealed) return [homeAssistantConfig(topic.name, hookUrl ?? ''), ''];
+		const [before = '', after = ''] = homeAssistantConfig(topic.name, urlStart + dots).split(dots);
+		return [before, after];
+	});
 	const json = $derived(exampleJson(message, m.topic_webhook_example_body()));
 	const curl = $derived(curlLines(hookUrl ?? '', json));
 	const homeAssistant = $derived(homeAssistantConfig(topic.name, hookUrl ?? ''));
@@ -358,56 +366,59 @@
 						conceal={{
 							from: webhookUrlShown(origin),
 							reveal: m.topic_webhook_url_reveal({ name: topic.name }),
-							hide: m.topic_webhook_url_hide({ name: topic.name })
+							hide: m.topic_webhook_url_hide({ name: topic.name }),
+							hidden: m.topic_webhook_url_hidden()
 						}}
 						bind:revealed={urlRevealed}
 					/>
 				{/if}
 				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-					<AlertDialog.Root bind:open={confirmingUrl}>
-						<Button
-							variant="outline"
-							size="sm"
-							onclick={askNewUrl}
-							disabled={!session.editable}
-							aria-busy={working === 'rotate' && !confirmingUrl}
-							aria-describedby={`new-url-${topic.topic_id}`}
-						>
-							{#if working === 'rotate' && !confirmingUrl}
-								<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-							{:else}
-								<RotateCcw strokeWidth={1.5} aria-hidden="true" />
-							{/if}
-							{m.topic_webhook_new_url()}
-						</Button>
-						<AlertDialog.Content>
-							<AlertDialog.Title class="text-sm font-semibold">
-								{m.topic_webhook_new_url_title({ name: topic.name })}
-							</AlertDialog.Title>
-							<AlertDialog.Description class="font-sans text-sm text-fg-muted">
-								{m.topic_webhook_new_url_text()}
-							</AlertDialog.Description>
-							<div class="flex justify-end gap-2">
-								<AlertDialog.Cancel disabled={busy}>
-									{#snippet child({ props })}<Button variant="outline" {...props}>
-											{m.topic_webhook_new_url_keep()}
-										</Button>{/snippet}
-								</AlertDialog.Cancel>
-								<AlertDialog.Action onclick={newUrl} disabled={busy}>
-									{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
-											{#if working === 'rotate'}<LoaderCircle
-													class="motion-safe:animate-spin"
-													strokeWidth={1.5}
-													aria-hidden="true"
-												/>{/if}
-											{m.topic_webhook_new_url_confirm()}
-										</Button>{/snippet}
-								</AlertDialog.Action>
-							</div>
-						</AlertDialog.Content>
-					</AlertDialog.Root>
+					<!-- A vault a newer whsp saved is read only here: no New URL, as the app leaves it out. -->
+					{#if session.editable}
+						<AlertDialog.Root bind:open={confirmingUrl}>
+							<Button
+								variant="outline"
+								size="sm"
+								onclick={askNewUrl}
+								aria-busy={working === 'rotate' && !confirmingUrl}
+								aria-describedby={`new-url-${topic.topic_id}`}
+							>
+								{#if working === 'rotate' && !confirmingUrl}
+									<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+								{:else}
+									<RotateCcw strokeWidth={1.5} aria-hidden="true" />
+								{/if}
+								{m.topic_webhook_new_url()}
+							</Button>
+							<AlertDialog.Content>
+								<AlertDialog.Title class="text-sm font-semibold">
+									{m.topic_webhook_new_url_title({ name: topic.name })}
+								</AlertDialog.Title>
+								<AlertDialog.Description class="font-sans text-sm text-fg-muted">
+									{m.topic_webhook_new_url_text()}
+								</AlertDialog.Description>
+								<div class="flex justify-end gap-2">
+									<AlertDialog.Cancel disabled={busy}>
+										{#snippet child({ props })}<Button variant="outline" {...props}>
+												{m.topic_webhook_new_url_keep()}
+											</Button>{/snippet}
+									</AlertDialog.Cancel>
+									<AlertDialog.Action onclick={newUrl} disabled={busy}>
+										{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
+												{#if working === 'rotate'}<LoaderCircle
+														class="motion-safe:animate-spin"
+														strokeWidth={1.5}
+														aria-hidden="true"
+													/>{/if}
+												{m.topic_webhook_new_url_confirm()}
+											</Button>{/snippet}
+									</AlertDialog.Action>
+								</div>
+							</AlertDialog.Content>
+						</AlertDialog.Root>
+					{/if}
 					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
-						{newUrlHint({ hasUrl: hookUrl !== null, editable: session.editable, rotated })}
+						{newUrlHint({ hasUrl: hookUrl !== null, editable: session.editable, rotated }) ?? ''}
 					</FieldHint>
 				</div>
 			</dd>
@@ -473,13 +484,19 @@
 				{#if kind === 'webhook'}
 					<Tabs.Content value="curl" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
 						<pre class="px-3 py-2 break-all whitespace-pre-wrap" data-testid="webhook-curl"><code
-								><span class="text-fg-muted" aria-hidden="true">$ </span>curl {shownUrl} \
+								><span class="text-fg-muted" aria-hidden="true">$ </span>curl {#if concealed}{urlStart}<Masked
+										{dots}
+										label={m.topic_webhook_url_hidden()}
+									/>{:else}{hookUrl}{/if} \
   -d <span class="text-phosphor">{singleQuoted(json)}</span></code
 							></pre>
 					</Tabs.Content>
 					<Tabs.Content value="home-assistant" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
 						<pre class="px-3 py-2 break-all whitespace-pre-wrap" data-testid="webhook-home-assistant"><code
-								>{homeAssistantConfig(topic.name, shownUrl)}</code
+								>{homeAssistantShown[0]}{#if concealed}<Masked
+										{dots}
+										label={m.topic_webhook_url_hidden()}
+									/>{homeAssistantShown[1]}{/if}</code
 							></pre>
 					</Tabs.Content>
 				{:else}

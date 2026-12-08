@@ -18,6 +18,9 @@ export const WhspProtocol = {
 	PAIR_PUB_PREFIX: 'whsp_pair_pub_',
 	PAIR_SEC_PREFIX: 'whsp_pair_sec_',
 	TOKEN_PREFIX: 'whsp_tok_',
+	/** A webhook token's start (§1): the client makes the rest, Base64URL of [WEBHOOK_TOKEN_BYTES] random bytes. */
+	HOOK_PREFIX: 'whsp_hook_',
+	WEBHOOK_TOKEN_BYTES: 32,
 	PBKDF2_ITERATIONS: 600_000,
 	/**
 	 * How long the relay keeps a message: an hour at least, three days unless the sender says, seven at most unless its operator

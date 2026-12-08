@@ -1,11 +1,12 @@
 import { webhookPath } from '$lib/api/client';
+import { WhspProtocol } from '$lib/crypto';
 import { m } from '$lib/paraglide/messages';
 
 // What a webhook topic's card shows and copies (design/webhooks.md): its URL, and the two ways to post to it that need no
 // whsp at all, a curl line and Home Assistant's `rest_command`. The JSON is the documented shape, nothing looser.
 
 /** A token's fixed start, which a concealed URL still shows. */
-export const WEBHOOK_TOKEN_PREFIX = 'whsp_hook_';
+export const WEBHOOK_TOKEN_PREFIX = WhspProtocol.HOOK_PREFIX;
 
 /** The URL of webhook [token] on the server at [origin]: `<server>/v1/hook/<token>`. */
 export function webhookUrl(origin: string, token: string): string {
@@ -64,9 +65,11 @@ export function homeAssistantConfig(topicName: string, url: string): string {
 
 /**
  * The line under New URL: with no URL on this device, how to get one (New URL, or a newer whsp where this vault is read only);
- * just after one was made, that the old one stopped; otherwise, that making one stops the old.
+ * just after one was made, that the old one stopped; otherwise, that making one stops the old. Null on a read-only vault that has
+ * its URL: New URL isn't there, so there is nothing to say.
  */
-export function newUrlHint(state: { hasUrl: boolean; editable: boolean; rotated: boolean }): string {
+export function newUrlHint(state: { hasUrl: boolean; editable: boolean; rotated: boolean }): string | null {
 	if (!state.hasUrl) return state.editable ? m.topic_webhook_url_missing() : m.topic_webhook_url_missing_read_only();
+	if (!state.editable) return null;
 	return state.rotated ? m.topic_webhook_new_url_done() : m.topic_webhook_new_url_note();
 }

@@ -21,8 +21,8 @@ export interface ServerConfig {
 	max_daily_message_count: number | null;
 	max_ttl_seconds: number;
 	/**
-	 * Whether topics may receive messages by webhook (docs/PROTOCOL.md §6, `WHSP_ALLOW_WEBHOOKS`). An older server that doesn't say
-	 * has no webhooks at all, so false.
+	 * Whether topics may receive messages by webhook (docs/PROTOCOL.md §6): always true on a server that has webhook topics. An older
+	 * server doesn't say, and has none, so false.
 	 */
 	allow_webhooks: boolean;
 }
@@ -71,6 +71,13 @@ export interface AccountDeviceList {
 	devices: AccountDevice[];
 	max_device_count: number | null;
 }
+
+/**
+ * A topic the account registered (`GET /v1/account/topics`): a webhook topic with what the server keeps of its token, the hash a
+ * client compares with its vault's (docs/PROTOCOL.md §1). A kind this client doesn't know reads as sealed: it has no token to check.
+ */
+export type AccountTopic =
+	{ topic_id: string; kind: 'sealed' } | { topic_id: string; kind: 'webhook'; webhook_token_hash: string };
 
 /** The server's copy of a vault: ciphertext and both wrapped keys, with the revision a save must name. */
 export interface EncryptedVaultRecord {
@@ -310,21 +317,39 @@ export class ApiClient {
 	}
 
 	/**
-	 * Registers [topicId] as a webhook topic, with the public key the server seals its messages with (docs/PROTOCOL.md §4): the
-	 * topic's token, which only this answer carries. Null when the account already held it (a retry), which then needs a new token.
-	 * `403 webhooks_disabled` on a server that takes none; `409 wrong_topic_kind` when the account holds it as a sealed topic.
+	 * Registers [topicId] as a webhook topic (docs/PROTOCOL.md §4), with the public key the server seals its messages with and
+	 * [webhookToken], which this client made and saved in the vault at [vaultRevision] first: true when new. The account holding it
+	 * already with that token is fine, so a retry is safe. `409 webhook_token_differs` when it holds it with another token,
+	 * `409 vault_conflict` when the vault has moved past [vaultRevision], `409 wrong_topic_kind` when it holds it as a sealed topic.
 	 */
-	async registerWebhookTopic(token: string, topicId: string, publicKey: string): Promise<string | null> {
-		const body = { kind: 'webhook', public_key: publicKey };
-		return this.call('PUT', `/v1/account/topics/${encodeURIComponent(topicId)}`, body, token, (o) =>
-			o.webhook_token === undefined ? null : str(o, 'webhook_token')
-		);
+	async registerWebhookTopic(
+		token: string,
+		topicId: string,
+		publicKey: string,
+		webhookToken: string,
+		vaultRevision: number
+	): Promise<boolean> {
+		const body = { kind: 'webhook', public_key: publicKey, webhook_token: webhookToken, vault_revision: vaultRevision };
+		const response = await this.request('PUT', `/v1/account/topics/${encodeURIComponent(topicId)}`, body, token);
+		return response.status === 201;
 	}
 
-	/** A new token for webhook topic [topicId]; the old one stops at once (docs/PROTOCOL.md §4). */
-	async rotateWebhookToken(token: string, topicId: string): Promise<string> {
+	/**
+	 * Makes [webhookToken], saved in the vault at [vaultRevision] first, webhook topic [topicId]'s; the old one stops at once
+	 * (docs/PROTOCOL.md §4). Sending the token it has already succeeds too, so a retry is safe. `409 vault_conflict` when the vault
+	 * has moved past [vaultRevision].
+	 */
+	async setWebhookToken(token: string, topicId: string, webhookToken: string, vaultRevision: number): Promise<void> {
 		const path = `/v1/account/topics/${encodeURIComponent(topicId)}/webhook-token`;
-		return this.call('POST', path, null, token, (o) => str(o, 'webhook_token'));
+		await this.request('POST', path, { webhook_token: webhookToken, vault_revision: vaultRevision }, token);
+	}
+
+	/** The topics the account registered, oldest first, with each webhook topic's token hash (docs/PROTOCOL.md §4). */
+	async topics(token: string): Promise<AccountTopic[]> {
+		return this.call('GET', '/v1/account/topics', null, token, (o) => {
+			if (!Array.isArray(o.topics)) throw new Malformed('expected an array for topics');
+			return o.topics.map((t) => accountTopic(obj(t)));
+		});
 	}
 
 	/** Unregisters [topicId], deleting its stored messages; `404 unknown_topic` when the account doesn't hold it. */
@@ -513,6 +538,12 @@ function bool(o: Json, key: string): boolean {
 	const value = o[key];
 	if (typeof value !== 'boolean') throw new Malformed(`expected a boolean for ${key}`);
 	return value;
+}
+
+function accountTopic(o: Json): AccountTopic {
+	const kind = str(o, 'kind');
+	if (kind !== 'webhook') return { topic_id: str(o, 'topic_id'), kind: 'sealed' };
+	return { topic_id: str(o, 'topic_id'), kind, webhook_token_hash: str(o, 'webhook_token_hash') };
 }
 
 function accountDevice(o: Json): AccountDevice {

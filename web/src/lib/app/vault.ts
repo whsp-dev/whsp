@@ -50,14 +50,29 @@ export class WebhookUrlMissingError extends Error {
 }
 
 /**
- * A webhook topic's URL the server no longer takes (`404 unknown_topic` on a post): most likely replaced on another device, or the
- * server stopped taking webhooks. The topic itself may well still be there.
+ * A webhook topic's URL the server no longer takes (`404 unknown_topic` on a post): most likely replaced on another device. The
+ * topic itself may well still be there.
  */
 export class WebhookUrlStoppedError extends Error {
 	override readonly name = 'WebhookUrlStoppedError';
 
 	constructor(readonly topicId: string) {
 		super('The server no longer takes this webhook URL');
+	}
+}
+
+/**
+ * A new webhook URL saved in the vault that the server hasn't taken (the call failed after the save): the old URL still works until
+ * the next unlock sends the new one again. [cause] is why.
+ */
+export class WebhookUrlUnsentError extends Error {
+	override readonly name = 'WebhookUrlUnsentError';
+
+	constructor(
+		readonly topicId: string,
+		override readonly cause: unknown
+	) {
+		super('The new webhook URL is saved but the server has not taken it');
 	}
 }
 

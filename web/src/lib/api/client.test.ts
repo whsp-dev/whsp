@@ -63,31 +63,52 @@ describe('api client', () => {
 		expect((await client.config()).allow_webhooks).toBe(true);
 	});
 
-	test('a webhook topic is registered with its kind and public key and gets its token', async () => {
+	test('a webhook topic is registered with its kind public key token and vault revision', async () => {
 		const seen: { url: string; init: RequestInit | undefined }[] = [];
 		const client = new ApiClient((url, init) => {
 			seen.push({ url, init });
-			return answering(201, { webhook_token: 'whsp_hook_a' })(url, init);
+			return Promise.resolve(new Response(null, { status: 201 }));
 		});
-		expect(await client.registerWebhookTopic('tok', 'topic-1', 'whsp_pub_x')).toBe('whsp_hook_a');
+		expect(await client.registerWebhookTopic('tok', 'topic-1', 'whsp_pub_x', 'whsp_hook_a', 7)).toBe(true);
 		expect(seen[0]?.url).toBe('/v1/account/topics/topic-1');
 		expect(seen[0]?.init?.method).toBe('PUT');
-		expect(seen[0]?.init?.body).toBe('{"kind":"webhook","public_key":"whsp_pub_x"}');
+		expect(seen[0]?.init?.body).toBe(
+			'{"kind":"webhook","public_key":"whsp_pub_x","webhook_token":"whsp_hook_a","vault_revision":7}'
+		);
 	});
 
-	test('a webhook topic the account already held gets no token', async () => {
+	test('a webhook topic the account already held with that token is not new', async () => {
 		const client = new ApiClient(() => Promise.resolve(new Response(null, { status: 204 })));
-		expect(await client.registerWebhookTopic('tok', 'topic-1', 'whsp_pub_x')).toBeNull();
+		expect(await client.registerWebhookTopic('tok', 'topic-1', 'whsp_pub_x', 'whsp_hook_a', 7)).toBe(false);
 	});
 
-	test('a new webhook token comes from its own route', async () => {
-		const urls: string[] = [];
+	test('a new webhook token goes to its own route with the vault revision', async () => {
+		const seen: string[] = [];
 		const client = new ApiClient((url, init) => {
-			urls.push(`${init?.method ?? ''} ${url}`);
-			return answering(200, { webhook_token: 'whsp_hook_b' })(url, init);
+			seen.push(`${init?.method ?? ''} ${url} ${typeof init?.body === 'string' ? init.body : ''}`);
+			return Promise.resolve(new Response(null, { status: 204 }));
 		});
-		expect(await client.rotateWebhookToken('tok', 'topic-1')).toBe('whsp_hook_b');
-		expect(urls).toEqual(['POST /v1/account/topics/topic-1/webhook-token']);
+		await client.setWebhookToken('tok', 'topic-1', 'whsp_hook_b', 8);
+		expect(seen).toEqual([
+			'POST /v1/account/topics/topic-1/webhook-token {"webhook_token":"whsp_hook_b","vault_revision":8}'
+		]);
+	});
+
+	test('the account topics list each webhook topic with its token hash and an unknown kind as sealed', async () => {
+		const client = new ApiClient(
+			answering(200, {
+				topics: [
+					{ topic_id: 'a', kind: 'sealed' },
+					{ topic_id: 'b', kind: 'webhook', webhook_token_hash: 'h' },
+					{ topic_id: 'c', kind: 'carrier-pigeon' }
+				]
+			})
+		);
+		expect(await client.topics('tok')).toEqual([
+			{ topic_id: 'a', kind: 'sealed' },
+			{ topic_id: 'b', kind: 'webhook', webhook_token_hash: 'h' },
+			{ topic_id: 'c', kind: 'sealed' }
+		]);
 	});
 
 	test('a webhook message is posted to the topic url without a session', async () => {
