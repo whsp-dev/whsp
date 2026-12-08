@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import dev.whsp.ui.components.button.Button
-import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.field.FieldWithError
 import dev.whsp.ui.components.field.TextFieldWithButton
 import dev.whsp.ui.recovery.CONFIRM_CHARS
 import dev.whsp.ui.resources.Res
@@ -15,21 +15,20 @@ import dev.whsp.ui.resources.recovery_confirm_wrong
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
 
-/** The recovery key's check: at rest, then refused, its alert under the row. */
+/** The recovery key's check: at rest, then refused, why under the row. */
 @Composable
 internal fun FieldsWithButton() {
     val label = stringResource(Res.string.recovery_confirm_label, CONFIRM_CHARS)
     val button = stringResource(Res.string.recovery_confirm_button)
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
         TextFieldWithButton(rememberTextFieldState(), label = label, button = { Button(button, onClick = {}) })
-        Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+        FieldWithError(stringResource(Res.string.recovery_confirm_wrong, CONFIRM_CHARS)) {
             TextFieldWithButton(
                 rememberTextFieldState(WRONG_ENDING),
                 label = label,
                 button = { Button(button, onClick = {}) },
                 isError = true,
             )
-            FormAlert(stringResource(Res.string.recovery_confirm_wrong, CONFIRM_CHARS))
         }
     }
 }

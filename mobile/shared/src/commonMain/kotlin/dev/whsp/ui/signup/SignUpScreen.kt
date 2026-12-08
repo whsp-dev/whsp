@@ -30,6 +30,7 @@ import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.field.AccountContentTypes
+import dev.whsp.ui.components.field.FieldWithError
 import dev.whsp.ui.components.field.PasswordField
 import dev.whsp.ui.components.field.PasswordStrengthMeter
 import dev.whsp.ui.components.field.TextField
@@ -115,26 +116,32 @@ private fun Form(
         Text(stringResource(Res.string.sign_up_description), style = WhspTheme.type.prose, color = colors.fgMuted)
         Card(label = stringResource(Res.string.sign_up_card), meta = stringResource(Res.string.sign_up_meta)) {
             Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
-                TextField(
-                    state = email,
-                    label = stringResource(Res.string.email),
-                    enabled = !uiState.busy,
-                    contentType = AccountContentTypes.NewEmail,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
-                    ),
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
-                    PasswordField(
-                        state = password,
-                        label = stringResource(Res.string.password),
+                FieldWithError(uiState.emailError?.text()) {
+                    TextField(
+                        state = email,
+                        label = stringResource(Res.string.email),
                         enabled = !uiState.busy,
-                        contentType = ContentType.NewPassword,
+                        isError = uiState.emailError != null,
+                        contentType = AccountContentTypes.NewEmail,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next,
+                        ),
                     )
-                    StrengthFor(password.text.toString(), email.text.toString())
+                }
+                FieldWithError(uiState.passwordError?.text()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+                        PasswordField(
+                            state = password,
+                            label = stringResource(Res.string.password),
+                            enabled = !uiState.busy,
+                            isError = uiState.passwordError != null,
+                            contentType = ContentType.NewPassword,
+                        )
+                        StrengthFor(password.text.toString(), email.text.toString())
+                    }
                 }
                 if (uiState.humanCheckUrl != null) HumanCheck(uiState.humanCheckUrl, uiState, humanCheckShown, onHumanCheck)
                 FormAlert(uiState.error?.text())

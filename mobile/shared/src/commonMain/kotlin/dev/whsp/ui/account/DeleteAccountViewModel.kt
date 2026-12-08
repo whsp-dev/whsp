@@ -2,6 +2,8 @@ package dev.whsp.ui.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.ui.common.Doing
@@ -34,10 +36,10 @@ class DeleteAccountViewModel(private val session: Session, private val minBusyMs
     fun onDelete(password: String) {
         if (local.value.busy) return
         if (password.isEmpty()) {
-            local.update { it.copy(error = UiMessage(Res.string.sign_in_password_required)) }
+            local.update { it.copy(passwordError = UiMessage(Res.string.sign_in_password_required), error = null) }
             return
         }
-        local.update { it.copy(busy = true, error = null) }
+        local.update { it.copy(busy = true, passwordError = null, error = null) }
         viewModelScope.launch {
             try {
                 atLeast(minBusyMs) { session.deleteAccount(password) }
@@ -47,7 +49,10 @@ class DeleteAccountViewModel(private val session: Session, private val minBusyMs
                 // Every failure is the person's to read: a wrong password, no connection, the server's refusal.
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                local.update { it.copy(error = errorMessage(e, Doing.DeleteAccount)) }
+                val message = errorMessage(e, Doing.DeleteAccount)
+                // A wrong password is about the field; anything else, about the form.
+                val wrongPassword = e is ServerRefusal && e.code == ErrorCode.INVALID_CREDENTIALS
+                local.update { if (wrongPassword) it.copy(passwordError = message) else it.copy(error = message) }
             } finally {
                 local.update { it.copy(busy = false) }
             }

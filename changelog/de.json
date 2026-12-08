@@ -14,5 +14,6 @@
 	"app-keyboard-tap-away": "Ein Tippen neben ein Feld oder auf die Suchtaste blendet die Tastatur aus, und Fenster wie „Test senden“ rücken über die Tastatur, statt darunter zu verschwinden.",
 	"wording-several-languages": "Klarere Formulierungen in mehreren Sprachen, etwa bei der Beispielnachricht eines Topics und beim Namen der Einstellung für hell und dunkel.",
 	"wording-device-limit": "Der Hinweis, dass dein Konto die Höchstzahl an Geräten erreicht hat, spricht jetzt von Geräten statt Smartphones, denn Tablets zählen auch.",
-	"site-linux-packages": "Unter „Loslegen“ zeigt die Website, wie du die CLI unter Debian und Ubuntu mit apt, unter Fedora mit dnf und unter Arch Linux aus dem AUR installierst."
+	"site-linux-packages": "Unter „Loslegen“ zeigt die Website, wie du die CLI unter Debian und Ubuntu mit apt, unter Fedora mit dnf und unter Arch Linux aus dem AUR installierst.",
+	"form-errors-on-their-field": "Wenn etwas Eingegebenes nicht passt, etwa eine fehlende E-Mail-Adresse oder ein zu kurzes Passwort, steht die Meldung jetzt unter genau diesem Feld, und nur dieses Feld wird rot."
 }

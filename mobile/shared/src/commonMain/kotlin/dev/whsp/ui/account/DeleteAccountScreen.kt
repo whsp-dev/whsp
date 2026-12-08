@@ -16,6 +16,7 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.field.FieldWithError
 import dev.whsp.ui.components.field.PasswordField
 import dev.whsp.ui.components.navigation.BackBar
 import dev.whsp.ui.components.surface.Card
@@ -70,13 +71,15 @@ fun DeleteAccountScreen(uiState: DeleteAccountUiState, onBack: () -> Unit, onDel
                 Text(stringResource(Res.string.delete_account_explainer), style = WhspTheme.type.prose, color = colors.fgMuted)
                 Text(stringResource(Res.string.delete_account_backups), style = WhspTheme.type.prose, color = colors.fgMuted)
                 TextLink(stringResource(Res.string.delete_account_whats_kept), onClick = onReadMore)
-                PasswordField(
-                    state = password,
-                    label = stringResource(Res.string.delete_account_password),
-                    enabled = !uiState.busy,
-                    isError = uiState.error != null,
-                    onKeyboardAction = { submit() },
-                )
+                FieldWithError(uiState.passwordError?.text()) {
+                    PasswordField(
+                        state = password,
+                        label = stringResource(Res.string.delete_account_password),
+                        enabled = !uiState.busy,
+                        isError = uiState.passwordError != null,
+                        onKeyboardAction = { submit() },
+                    )
+                }
                 FormAlert(uiState.error?.text())
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
                     Button(

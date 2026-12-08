@@ -32,16 +32,17 @@ class DeleteAccountViewModelTest {
     fun `an empty password asks for it and deletes nothing`() {
         val model = DeleteAccountViewModel(session, minBusyMs = 0)
         model.onDelete("")
-        assertEquals(UiMessage(Res.string.sign_in_password_required), model.uiState.value.error)
+        assertEquals(UiMessage(Res.string.sign_in_password_required), model.uiState.value.passwordError)
         assertTrue(session.deletes.isEmpty())
     }
 
     @Test
-    fun `a wrong password says nothing was deleted`() {
+    fun `a wrong password says nothing was deleted under the field`() {
         session.deleteFails = ServerRefusal(401, ErrorCode.INVALID_CREDENTIALS, "wrong", null)
         val model = DeleteAccountViewModel(session, minBusyMs = 0)
         model.onDelete("wrong")
-        assertEquals(UiMessage(Res.string.error_invalid_password), model.uiState.value.error)
+        assertEquals(UiMessage(Res.string.error_invalid_password), model.uiState.value.passwordError)
+        assertEquals(null, model.uiState.value.error)
         assertFalse(model.uiState.value.busy)
         assertTrue(session.state.value is SessionState.Unlocked)
     }

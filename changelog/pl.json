@@ -14,5 +14,6 @@
 	"app-keyboard-tap-away": "Dotknięcie poza polem lub klawisza wyszukiwania chowa klawiaturę, a panele takie jak wysyłanie testu wysuwają się nad klawiaturę, zamiast chować się pod nią.",
 	"wording-several-languages": "Jaśniejsze teksty w kilku językach, np. przykładowa wiadomość tematu i nazwa ustawienia jasnego i ciemnego wyglądu.",
 	"wording-device-limit": "Komunikat o osiągnięciu limitu urządzeń na koncie mówi teraz o urządzeniach, a nie o telefonach, bo tablety też się liczą.",
-	"site-linux-packages": "Sekcja Zacznij na stronie pokazuje, jak zainstalować CLI na Debianie i Ubuntu przez apt, na Fedorze przez dnf i na Arch Linux z AUR."
+	"site-linux-packages": "Sekcja Zacznij na stronie pokazuje, jak zainstalować CLI na Debianie i Ubuntu przez apt, na Fedorze przez dnf i na Arch Linux z AUR.",
+	"form-errors-on-their-field": "Gdy coś, co wpisano, się nie nadaje, na przykład brakuje adresu e-mail albo hasło jest za krótkie, komunikat pojawia się teraz pod tym polem i tylko ono zmienia kolor na czerwony."
 }

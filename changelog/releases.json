@@ -15,7 +15,8 @@
 		"app-priority-labels": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"app-keyboard-tap-away": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"wording-several-languages": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
-		"wording-device-limit": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false }
+		"wording-device-limit": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
+		"form-errors-on-their-field": { "kind": "fixed", "clients": ["android", "ios"], "notable": false }
 	},
 	"releases": [
 		{ "client": "web", "id": "2026-12-08", "date": "2026-12-08", "items": ["devices-list", "wording-device-limit", "site-linux-packages"] },

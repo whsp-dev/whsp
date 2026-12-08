@@ -14,5 +14,6 @@
 	"app-keyboard-tap-away": "Toucher en dehors d’un champ, ou la touche de recherche, masque le clavier, et les panneaux comme l’envoi d’un test passent au-dessus du clavier au lieu de rester dessous.",
 	"wording-several-languages": "Des formulations plus claires dans plusieurs langues, comme le message d’exemple d’un sujet et le nom du réglage clair ou sombre.",
 	"wording-device-limit": "Le message indiquant que votre compte a atteint sa limite d’appareils parle désormais d’appareils et non de téléphones, car les tablettes comptent aussi.",
-	"site-linux-packages": "La section Commencer du site montre comment installer la CLI sur Debian et Ubuntu avec apt, sur Fedora avec dnf et sur Arch Linux depuis l’AUR."
+	"site-linux-packages": "La section Commencer du site montre comment installer la CLI sur Debian et Ubuntu avec apt, sur Fedora avec dnf et sur Arch Linux depuis l’AUR.",
+	"form-errors-on-their-field": "Quand une saisie ne convient pas, comme une adresse e-mail manquante ou un mot de passe trop court, le message s’affiche désormais sous ce champ, et seul ce champ passe en rouge."
 }

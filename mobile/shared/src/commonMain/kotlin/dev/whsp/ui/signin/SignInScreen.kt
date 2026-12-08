@@ -25,6 +25,7 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.field.AccountContentTypes
+import dev.whsp.ui.components.field.FieldWithError
 import dev.whsp.ui.components.field.PasswordField
 import dev.whsp.ui.components.field.TextField
 import dev.whsp.ui.components.surface.Card
@@ -105,26 +106,31 @@ private fun SignInCard(uiState: SignInUiState, email: TextFieldState, password: 
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
             if (!locked) {
-                TextField(
-                    state = email,
-                    label = stringResource(Res.string.email),
+                FieldWithError(uiState.emailError?.text()) {
+                    TextField(
+                        state = email,
+                        label = stringResource(Res.string.email),
+                        enabled = !uiState.busy,
+                        isError = uiState.emailError != null,
+                        contentType = AccountContentTypes.Email,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next,
+                        ),
+                    )
+                }
+            }
+            FieldWithError(uiState.passwordError?.text()) {
+                PasswordField(
+                    state = password,
+                    label = stringResource(Res.string.password),
                     enabled = !uiState.busy,
-                    contentType = AccountContentTypes.Email,
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Email,
-                        imeAction = ImeAction.Next,
-                    ),
+                    isError = uiState.passwordError != null,
+                    onKeyboardAction = { onSubmit() },
                 )
             }
-            PasswordField(
-                state = password,
-                label = stringResource(Res.string.password),
-                enabled = !uiState.busy,
-                isError = uiState.error != null,
-                onKeyboardAction = { onSubmit() },
-            )
             FormAlert(uiState.error?.text())
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
                 Button(

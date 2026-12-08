@@ -64,16 +64,11 @@ class SignUpViewModel(private val session: Session, private val config: AppConfi
     fun onSubmit(email: String, password: String) {
         val form = state.value as? SignUpUiState.Ready ?: return
         if (form.busy) return
-        val problem = when {
-            email.isBlank() -> UiMessage(Res.string.sign_in_email_required)
-            !isLongEnough(password) -> UiMessage(Res.string.sign_up_password_short, listOf(PASSWORD_MIN.toString()))
-            else -> null
-        }
-        if (problem != null || form.awaitingCheck) {
-            ready { it.copy(error = problem) }
-            return
-        }
-        ready { it.copy(error = null) }
+        val emailError = if (email.isBlank()) UiMessage(Res.string.sign_in_email_required) else null
+        val passwordError =
+            if (isLongEnough(password)) null else UiMessage(Res.string.sign_up_password_short, listOf(PASSWORD_MIN.toString()))
+        ready { it.copy(emailError = emailError, passwordError = passwordError, error = null) }
+        if (emailError != null || passwordError != null || form.awaitingCheck) return
         viewModelScope.launch {
             try {
                 atLeast(minBusyMs) { session.signUp(email.trim(), password, captchaToken) { step -> ready { it.copy(step = step) } } }

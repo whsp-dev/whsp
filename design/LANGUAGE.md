@@ -178,7 +178,7 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Focus | A ring just outside: 1 px phosphor on fields, tabs (inset), links and toggles; 3 px phosphor at 50 % on buttons, whose border turns phosphor too | The same rings, drawn only for keyboard or switch focus, never on a tap (`FocusRingIndication`). A focused field: phosphor border plus the 1 px ring |
 | Disabled | 50 % opacity, no pointer events | 50 % opacity, no clicks |
 | Busy | A spinner in place of the icon, `aria-disabled` so the button keeps focus; a `role="status"` line with a spinner and a sentence (`Busy`) | `Button(busy = true)`, `Busy`; the line is a polite live region |
-| Error | The field's border in danger (`aria-invalid`); the sentence in a `FormAlert` under the form, read out at once | `TextField(isError = true)`; `FormAlert` is an assertive live region |
+| Error | About one field: its border in danger (`aria-invalid`) and the sentence in a danger `FieldHint` under that field, read out at once. Anything else (no connection, a refusal about the whole form): a `FormAlert` under the form, no field marked | `TextField(isError = true)` in a `FieldWithError`; `FormAlert` is an assertive live region |
 | Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted` |
 
 **Buttons, which look.** The same rule on the site, the web app and the app:
@@ -308,7 +308,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Live status | `app/LiveStatus.svelte` | `feedback/LiveStatus.kt` with `LiveState` | The inbox's live dot |
 | Filter select | `app/FilterSelect.svelte` (options in groups, an `icon` before the closed value) | `selection/FilterChip.kt` (`muted`, a `description`) | The app filters with a row of chips that scrolls sideways instead: picked, a chip takes the theme toggle's picked look. A muted topic comes last: on the web under a Muted group with a bell-off before it once picked (a native list can't be dashed), on the app a dashed `hairline-strong` chip with a 13 bell-off |
 | Search field | The inbox's `message-search` input | `field/SearchField.kt` | The text field with the search icon at its start, and a hint under it |
-| Field hint | `app/FieldHint.svelte` | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name) |
+| Field hint | `app/FieldHint.svelte` | `field/FieldHint.kt` | What a field takes, or, in danger and read out at once, why what's in it won't do (the search field's hint, a topic's name); `field/FieldWithError.kt` sets the danger one under its field |
 | List heading | The inbox's `messages-heading` | `text/ListHeading.kt` | Muted capitals spaced wide, a count after it in phosphor; the app's day headings too |
 | Or divider | The inbox's "or" line above `CliPanel` (`inbox_cli_or`) | `text/OrDivider.kt` | "or" in `caption` between two hairlines: two ways to do one thing, so the second doesn't read as a step after the first (a topic's command, then Send a test message) |
 | Load older | `app/LoadOlder.svelte` | None | The end of a paged list: presses itself when scrolled to, says when the history ends |

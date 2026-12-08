@@ -1,7 +1,5 @@
 package dev.whsp.ui.recovery
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -14,7 +12,7 @@ import dev.whsp.ui.common.text
 import dev.whsp.ui.components.brand.Logo
 import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.code.KeyField
-import dev.whsp.ui.components.feedback.FormAlert
+import dev.whsp.ui.components.field.FieldWithError
 import dev.whsp.ui.components.field.TextFieldWithButton
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.PageHeading
@@ -44,7 +42,7 @@ fun RecoveryKeyScreen(uiState: RecoveryKeyUiState, onConfirm: (typed: String) ->
         Card(label = stringResource(Res.string.recovery_card), meta = uiState.email) {
             KeyField(uiState.recoveryKey, label = stringResource(Res.string.recovery_share), accent = true, share = true)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
+        FieldWithError(uiState.error?.text()) {
             TextFieldWithButton(
                 state = typed,
                 label = stringResource(Res.string.recovery_confirm_label, CONFIRM_CHARS),
@@ -57,7 +55,6 @@ fun RecoveryKeyScreen(uiState: RecoveryKeyUiState, onConfirm: (typed: String) ->
                 ),
                 onKeyboardAction = { onConfirm(typed.text.toString()) },
             )
-            FormAlert(uiState.error?.text())
         }
     }
 }

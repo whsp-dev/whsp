@@ -32,6 +32,8 @@ import dev.whsp.ui.resources.error_invalid_credentials
 import dev.whsp.ui.resources.error_invalid_password
 import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.recovery_confirm_wrong
+import dev.whsp.ui.resources.sign_in_email_required
+import dev.whsp.ui.resources.sign_in_password_required
 import dev.whsp.ui.settings.SettingsScreen
 import dev.whsp.ui.settings.SettingsUiState
 import dev.whsp.ui.signin.SignInScreen
@@ -55,6 +57,14 @@ internal const val SAMPLE_RECOVERY_KEY = "whsp_rec_Hs4mmCQkMVSrKLokmdetwfXz0_DUh
 /** Each screen in each state worth seeing, by name: what [ScreenScreenshotTest] pins. */
 private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "sign-in" to { SignIn(SignInUiState()) },
+    "sign-in-empty" to {
+        SignIn(
+            SignInUiState(
+                emailError = UiMessage(Res.string.sign_in_email_required),
+                passwordError = UiMessage(Res.string.sign_in_password_required),
+            ),
+        )
+    },
     "sign-in-refused" to { SignIn(SignInUiState(error = UiMessage(Res.string.error_invalid_credentials))) },
     "sign-in-deriving" to { SignIn(SignInUiState(step = SignInStep.DerivingKeys)) },
     "unlock-expired" to { SignIn(SignInUiState(lockedEmail = SAMPLE_EMAIL, expired = true)) },
@@ -117,7 +127,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topic-send-sheet" to { SendSheet() },
     "topic-send-sheet-busy" to { SendSheet(busy = true) },
     "topic-send-sheet-sent" to { SendSheet(sent = true) },
-    "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, error = UiMessage(Res.string.error_invalid_password))) },
+    "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, passwordError = UiMessage(Res.string.error_invalid_password))) },
 )
 
 private val apache = Licence("The Apache License, Version 2.0", "https://www.apache.org/licenses/LICENSE-2.0.txt")

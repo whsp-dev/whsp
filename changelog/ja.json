@@ -14,5 +14,6 @@
 	"app-keyboard-tap-away": "入力欄の外や検索キーをタップするとキーボードが閉じ、テスト送信などのシートはキーボードに隠れず、その上に表示されます。",
 	"wording-several-languages": "トピックのメッセージ例や、ライト／ダーク設定の名前など、いくつかの言語で表現をわかりやすくしました。",
 	"wording-device-limit": "アカウントのデバイス上限に達したときのメッセージは、タブレットも含まれるため「スマートフォン」ではなく「デバイス」と表示するようになりました。",
-	"site-linux-packages": "Web サイトの「はじめに」で、Debian と Ubuntu では apt、Fedora では dnf、Arch Linux では AUR から CLI をインストールする方法を案内するようになりました。"
+	"site-linux-packages": "Web サイトの「はじめに」で、Debian と Ubuntu では apt、Fedora では dnf、Arch Linux では AUR から CLI をインストールする方法を案内するようになりました。",
+	"form-errors-on-their-field": "メールアドレスの入力漏れや短すぎるパスワードなど、入力内容に問題があるときは、そのフィールドの下にメッセージが表示され、そのフィールドだけが赤くなるようになりました。"
 }

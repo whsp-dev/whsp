@@ -24,12 +24,18 @@ class SignInViewModelTest {
     private val session = FakeSession()
 
     @Test
-    fun `an empty email or password is asked for before anything is sent`() {
+    fun `an empty email or password is asked for under its own field before anything is sent`() {
         val viewModel = SignInViewModel(session, minBusyMs = 0)
         viewModel.onSubmit(" ", "secret")
-        assertEquals(Res.string.sign_in_email_required, viewModel.uiState.value.error?.resource)
+        assertEquals(Res.string.sign_in_email_required, viewModel.uiState.value.emailError?.resource)
+        assertNull(viewModel.uiState.value.passwordError)
+        assertNull(viewModel.uiState.value.error)
         viewModel.onSubmit("alice@example.com", "")
-        assertEquals(Res.string.sign_in_password_required, viewModel.uiState.value.error?.resource)
+        assertNull(viewModel.uiState.value.emailError)
+        assertEquals(Res.string.sign_in_password_required, viewModel.uiState.value.passwordError?.resource)
+        viewModel.onSubmit("", "")
+        assertEquals(Res.string.sign_in_email_required, viewModel.uiState.value.emailError?.resource)
+        assertEquals(Res.string.sign_in_password_required, viewModel.uiState.value.passwordError?.resource)
         assertTrue(session.signIns.isEmpty())
     }
 

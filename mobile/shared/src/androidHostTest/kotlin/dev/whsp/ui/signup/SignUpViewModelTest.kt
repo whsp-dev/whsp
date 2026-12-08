@@ -62,10 +62,12 @@ class SignUpViewModelTest {
     }
 
     @Test
-    fun `a short password is refused before anything is sent`() {
+    fun `a short password is refused under its field before anything is sent`() {
         val viewModel = SignUpViewModel(session, config, minBusyMs = 0)
         viewModel.onSubmit("alice@example.com", "short")
-        assertEquals(Res.string.sign_up_password_short, viewModel.ready().error?.resource)
+        assertEquals(Res.string.sign_up_password_short, viewModel.ready().passwordError?.resource)
+        assertEquals(null, viewModel.ready().emailError)
+        assertEquals(null, viewModel.ready().error)
         assertTrue(session.signUps.isEmpty())
     }
 

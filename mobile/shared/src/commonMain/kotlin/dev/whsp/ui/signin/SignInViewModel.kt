@@ -40,16 +40,10 @@ class SignInViewModel(private val session: Session, private val minBusyMs: Long 
     fun onSubmit(email: String, password: String) {
         if (local.value.busy) return
         val account = uiState.value.lockedEmail ?: email.trim()
-        val missing = when {
-            account.isEmpty() -> UiMessage(Res.string.sign_in_email_required)
-            password.isEmpty() -> UiMessage(Res.string.sign_in_password_required)
-            else -> null
-        }
-        if (missing != null) {
-            local.update { it.copy(error = missing) }
-            return
-        }
-        local.update { it.copy(error = null) }
+        val emailError = if (account.isEmpty()) UiMessage(Res.string.sign_in_email_required) else null
+        val passwordError = if (password.isEmpty()) UiMessage(Res.string.sign_in_password_required) else null
+        local.update { it.copy(emailError = emailError, passwordError = passwordError, error = null) }
+        if (emailError != null || passwordError != null) return
         viewModelScope.launch {
             try {
                 atLeast(minBusyMs) { session.signIn(account, password) { step -> local.update { it.copy(step = step) } } }

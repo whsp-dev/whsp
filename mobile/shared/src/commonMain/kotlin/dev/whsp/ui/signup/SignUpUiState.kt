@@ -18,6 +18,7 @@ sealed interface SignUpUiState {
     /**
      * The form. [humanCheckUrl] is the server's human check page when it asks for one, and [humanCheckAttempt] counts fresh checks
      * (a pass works once, so a refused sign-up asks for a new one). [checkPassed] once it passed, [checkFailed] when it couldn't load.
+     * [emailError] and [passwordError] say why that field won't do, under it; [error] why the sign-up failed, under the form.
      */
     data class Ready(
         val humanCheckUrl: String? = null,
@@ -25,6 +26,8 @@ sealed interface SignUpUiState {
         val checkPassed: Boolean = false,
         val checkFailed: Boolean = false,
         val step: SignInStep? = null,
+        val emailError: UiMessage? = null,
+        val passwordError: UiMessage? = null,
         val error: UiMessage? = null,
     ) : SignUpUiState {
         val busy: Boolean get() = step != null

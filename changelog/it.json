@@ -14,5 +14,6 @@
 	"app-keyboard-tap-away": "Toccando fuori da un campo, o il tasto di ricerca, la tastiera si chiude, e i pannelli come l’invio di una prova salgono sopra la tastiera invece di restarci sotto.",
 	"wording-several-languages": "Testi più chiari in diverse lingue, come il messaggio di esempio di un topic e il nome dell’impostazione chiaro e scuro.",
 	"wording-device-limit": "L’avviso che il tuo account ha raggiunto il limite di dispositivi ora dice dispositivi, non telefoni, perché contano anche i tablet.",
-	"site-linux-packages": "La sezione Inizia del sito mostra come installare la CLI su Debian e Ubuntu con apt, su Fedora con dnf e su Arch Linux da AUR."
+	"site-linux-packages": "La sezione Inizia del sito mostra come installare la CLI su Debian e Ubuntu con apt, su Fedora con dnf e su Arch Linux da AUR.",
+	"form-errors-on-their-field": "Quando qualcosa che hai scritto non va, come un’email mancante o una password troppo corta, il messaggio ora compare sotto quel campo e solo quel campo diventa rosso."
 }
