@@ -32,6 +32,8 @@ android {
         buildConfigField("String", "WHSP_SERVER", "\"https://whsp.dev\"")
         // The build ID About shows: the commit the app was built from, and the build number once releases have one (R-A3).
         buildConfigField("String", "BUILD_ID", "\"${gitCommit()}\"")
+        // A version the app claims in place of its own, to try Update whsp against a local server: debug builds only (below).
+        buildConfigField("String", "WHSP_CLAIMED_VERSION", "\"\"")
         firebaseResources().forEach { (name, value) -> resValue("string", name, value) }
     }
 
@@ -60,6 +62,10 @@ android {
         debug {
             val server = providers.gradleProperty("whsp.server").orElse("https://whsp.dev").get()
             buildConfigField("String", "WHSP_SERVER", "\"$server\"")
+            // And claim an older version, so a server's minimum opens Update whsp (design/force-update.md):
+            // `-Pwhsp.claimVersion=0.1.0`. Empty, the default, claims none.
+            val claimed = providers.gradleProperty("whsp.claimVersion").orElse("").get()
+            buildConfigField("String", "WHSP_CLAIMED_VERSION", "\"$claimed\"")
         }
     }
 

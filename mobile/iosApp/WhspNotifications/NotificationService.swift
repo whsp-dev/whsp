@@ -47,10 +47,12 @@ final class NotificationService: UNNotificationServiceExtension {
     }
 
     /// The Kotlin side, for the server the build names (Info.plist, as the app's); nil if it names none, and every push then
-    /// keeps its placeholder. It tells the server it's the app's version, which the extension shares.
+    /// keeps its placeholder. It tells the server it's the app's version, which the extension shares, or the one a Debug build
+    /// claims (WhspClaimedVersion, as the app's).
     private static func makeHandler() -> PushHandler? {
         guard let server = Bundle.main.infoDictionary?["WhspServer"] as? String, !server.isEmpty else { return nil }
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+        let claimed = Bundle.main.infoDictionary?["WhspClaimedVersion"] as? String ?? ""
+        let version = claimed.isEmpty ? Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0" : claimed
         #if DEBUG
             let debug = true
         #else

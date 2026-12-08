@@ -5,6 +5,11 @@
 WHSP_RELEASE_SERVER = https:/$()/whsp.dev
 WHSP_DEBUG_SERVER = $(WHSP_RELEASE_SERVER)
 
+// A version Debug builds claim in place of their own, app and extension alike, to try Update whsp against a local server
+// (design/force-update.md), as -Pwhsp.claimVersion is on Android: WHSP_DEBUG_CLAIMED_VERSION, in Local.xcconfig or on
+// xcodebuild's command line (WHSP_DEBUG_CLAIMED_VERSION=0.1.0). Empty claims none; Release builds never do.
+WHSP_DEBUG_CLAIMED_VERSION =
+
 // Which of Apple's two push services a build's device token belongs to (docs/PROTOCOL.md §4, Devices): each configuration sets
 // WHSP_APNS_ENVIRONMENT, which becomes both the app's aps-environment entitlement (Whsp/Whsp.entitlements) and what the app tells
 // the server (WhspApnsEnvironment in Info.plist), so the two can't disagree. A Release build signed for development (run on a

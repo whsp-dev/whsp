@@ -242,10 +242,10 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
 - **A5** is done: topics in the app (`ui/topics`, `ui/topic`, `data/Topics.kt`), reached from a **Topics** button in the inbox's
   top bar. Add makes the keys on the phone and saves the vault (`client`'s `editVault`, retried on `vault_conflict`); rename,
   mute (which also updates S2's `muted_topic_ids`) and delete (asked first) save it the same way, and a vault a newer whsp saved
-  opens Update whsp (`ui/update`, design/force-update.md), as the server's minimum version does. A topic's screen gives its
-  publish key and `whsp pub` line to copy or share (`platform/ShareText.kt`) and sends a test from a sheet (`PriorityPicker`). On
-  a tablet Topics and a topic share the screen, as the inbox and a message do. The inbox's empty states open Topics instead of
-  the web app.
+  opens Update whsp (`ui/update`, design/force-update.md), as the server's minimum version does (a debug build can claim an older
+  version to try it: `-Pwhsp.claimVersion`, `WHSP_DEBUG_CLAIMED_VERSION`). A topic's screen gives its publish key and `whsp pub`
+  line to copy or share (`platform/ShareText.kt`) and sends a test from a sheet (`PriorityPicker`). On a tablet Topics and a
+  topic share the screen, as the inbox and a message do. The inbox's empty states open Topics instead of the web app.
 - **A6** is done: push (decision 2) through FCM. The build reads Firebase's settings from the project's `google-services.json`
   outside the repository (README), so the app builds without it, with no wake-ups. The app registers with FCM only once someone signs in
   (auto-init is off), by Firebase installation id (registration tokens are deprecated), and `data/PushRegistrar.kt` registers the device (S2) after signing in, on each new installation id, when the vault's

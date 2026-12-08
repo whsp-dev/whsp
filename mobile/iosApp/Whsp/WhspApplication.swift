@@ -9,11 +9,14 @@ struct WhspApplication: App {
     init() {
         let info = Bundle.main.infoDictionary ?? [:]
         guard let server = info["WhspServer"] as? String,
-            let version = info["CFBundleShortVersionString"] as? String,
+            let ownVersion = info["CFBundleShortVersionString"] as? String,
             let buildId = info["WhspBuildId"] as? String
         else {
             fatalError("Info.plist lacks WhspServer, CFBundleShortVersionString or WhspBuildId")
         }
+        // A Debug build may claim an older version (WHSP_DEBUG_CLAIMED_VERSION, Config/Base.xcconfig); a Release build never does.
+        let claimed = info["WhspClaimedVersion"] as? String ?? ""
+        let version = claimed.isEmpty ? ownVersion : claimed
         #if DEBUG
             let debug = true
         #else

@@ -493,6 +493,9 @@ adb reverse tcp:8080 tcp:8080                                              # the
 Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
 `10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
 
+To try Update whsp, start the server with a minimum (`WHSP_MIN_ANDROID_VERSION=9.0.0`), or have a debug build claim an older
+version than its own: `-Pwhsp.claimVersion=0.1.0` (iPhone: `WHSP_DEBUG_CLAIMED_VERSION=0.1.0`). A release build claims none.
+
 <details>
 <summary><strong>Push wake-ups (Firebase)</strong></summary>
 

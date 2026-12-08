@@ -24,7 +24,9 @@ class WhspApplication : Application() {
         super.onCreate()
         // To Logcat, redacted (docs/MOBILE.md, Logging): debug builds from Debug, release builds only warnings and errors.
         WhspLog.start(if (BuildConfig.DEBUG) Severity.Debug else Severity.Warn)
-        val config = AppConfig(ServerUrl.parse(BuildConfig.WHSP_SERVER), BuildConfig.VERSION_NAME, BuildConfig.BUILD_ID)
+        // A debug build may claim an older version (-Pwhsp.claimVersion), to try Update whsp; a release build never does.
+        val version = BuildConfig.WHSP_CLAIMED_VERSION.ifEmpty { BuildConfig.VERSION_NAME }
+        val config = AppConfig(ServerUrl.parse(BuildConfig.WHSP_SERVER), version, BuildConfig.BUILD_ID)
         // Written by the AboutLibraries plugin on each build (build.gradle.kts).
         val licences = LicenceSource {
             withContext(Dispatchers.IO) { resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() } }
