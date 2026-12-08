@@ -73,10 +73,12 @@ the CLI is installed from, all in the same session; a release without CLI change
    `brew install` + `brew test` on Linux (the `homebrew/brew` image).
 4. AUR: in `whsp-dev/packages`, `whsp-cli-bin` and `whsp-cli` bumped (its `AGENTS.md`, Releasing), then each folder pushed to
    `ssh://aur@aur.archlinux.org/<name>.git` with the key `~/.ssh/aur`.
-5. Check what people get: the release's files against `SHA256SUMS`, and each AUR page's version.
+5. apt and dnf: in `whsp-dev/packages`, `deb-rpm/build.sh <version>` then `deb-rpm/deploy.sh` (`pkg.whsp.dev`).
+6. Check what people get: the release's files against `SHA256SUMS`, each AUR page's version, and an install from
+   `pkg.whsp.dev` on Debian, Ubuntu, Fedora and Rocky Linux.
 
 Replacing a release's files instead (a fix to one platform's build) updates `SHA256SUMS`, the formula's sha256s and the AUR
-packages' checksums (`pkgrel` + 1) the same way.
+packages' checksums (`pkgrel` + 1) the same way, and rebuilds and deploys `pkg.whsp.dev`.
 
 ## Code conventions
 
