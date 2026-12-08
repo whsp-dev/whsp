@@ -17,6 +17,7 @@ import dev.whsp.data.PushRegistrar
 import dev.whsp.di.pushModule
 import dev.whsp.di.whspModules
 import dev.whsp.ui.app.WhspApp
+import dev.whsp.ui.components.platform.watchNotificationSettings
 import dev.whsp.ui.resources.Res
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -46,6 +47,8 @@ fun startWhsp(server: String, version: String, buildId: String, apnsEnvironment:
     val licences = LicenceSource { Res.readBytes(LICENCES).decodeToString() }
     val koin = startKoin { modules(whspModules(config, licences) + pushModule(apnsEnvironment)) }.koin
     notifications = NotificationDelegate(koin.get<NotificationTaps>()).also { UNUserNotificationCenter.currentNotificationCenter().delegate = it }
+    // Settings shows whether notifications are allowed without waiting for iOS to answer.
+    watchNotificationSettings()
 }
 
 // The notification centre keeps its delegate weakly: kept here for as long as the process runs.
