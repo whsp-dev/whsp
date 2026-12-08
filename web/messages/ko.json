@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "서버도 {#last}읽을 수 없는{/last} 푸시 알림.",
 	"site_hero_lead": "어느 스크립트, 서버, CI 작업에서든 한 줄로 알림을 보내세요: {#code}{command}{/code}. 메시지는 내 기기에서 봉인되고, 릴레이는 암호문만 전달하며, 오직 내 기기에서만 열 수 있어요.",
+	"site_hero_webhook": "{#strong}아니면 웹훅 토픽으로 설정을 건너뛰세요.{/strong} URL을 Home Assistant, Uptime Kuma 또는 Grafana에 붙여 넣으면 {server}가 각 메시지를 도착하는 즉시 봉인해요. 방식은 토픽마다 고를 수 있어요.",
 	"site_hero_open_app": "웹 앱 열기",
 	"site_hero_install": "CLI 설치",
 	"site_hero_how_to_start": "시작 방법",
@@ -188,7 +189,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "종단간 암호화: 서버는 메시지도 키도 절대 볼 수 없어요.",
+	"site_footer_promise_sealed": "봉인된 토픽은 종단간 암호화: 서버는 그 메시지도 키도 절대 볼 수 없어요.",
 	"site_footer_nav_label": "법적 고지 및 소스",
 	"site_footer_privacy": "개인정보 처리방침",
 	"site_footer_terms": "이용약관",

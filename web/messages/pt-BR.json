@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Notificações push que o servidor não consegue {#last}ler.{/last}",
 	"site_hero_lead": "Envie um alerta de qualquer script, servidor ou job de CI com uma linha: {#code}{command}{/code}. Ele é selado na sua máquina, o relay transporta apenas texto cifrado e só os seus dispositivos conseguem abri-lo.",
+	"site_hero_webhook": "{#strong}Ou pule a configuração com um tópico de webhook.{/strong} Cole a URL dele no Home Assistant, no Uptime Kuma ou no Grafana; {server} sela cada mensagem assim que ela chega. Você escolhe a forma para cada tópico.",
 	"site_hero_open_app": "Abrir o aplicativo web",
 	"site_hero_install": "Instalar a CLI",
 	"site_hero_how_to_start": "Como começar",
@@ -194,7 +195,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "Criptografado de ponta a ponta: o servidor nunca vê suas mensagens nem suas chaves.",
+	"site_footer_promise_sealed": "Criptografado de ponta a ponta nos tópicos selados: o servidor nunca vê as mensagens deles nem suas chaves.",
 	"site_footer_nav_label": "Termos legais e código-fonte",
 	"site_footer_privacy": "Privacidade",
 	"site_footer_terms": "Termos",

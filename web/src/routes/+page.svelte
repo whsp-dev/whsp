@@ -169,6 +169,17 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 					<p class="max-w-prose font-sans text-base leading-relaxed text-fg-muted sm:text-lg">
 						<ParaglideMessage message={m.site_hero_lead} inputs={{ command: 'whsp pub "backup finished"' }} {code} />
 					</p>
+					<!-- The other way in (design/webhooks.md): said once, calmly, under the sealed way it sits beside. -->
+					<p
+						class="max-w-[64ch] border-l-2 border-hairline-strong pl-3 font-sans text-sm leading-relaxed text-fg-muted"
+						data-testid="hero-webhook"
+					>
+						<ParaglideMessage message={m.site_hero_webhook} inputs={{ server: 'whsp.dev' }}>
+							{#snippet strong({ children }: Markup)}<strong class="font-semibold text-fg">
+									{@render children?.()}
+								</strong>{/snippet}
+						</ParaglideMessage>
+					</p>
 					<div class="flex flex-wrap items-center gap-3">
 						<Button href={appHref} size="lg">{m.site_hero_open_app()}</Button>
 						<Button href="#start" variant="outline" size="lg">

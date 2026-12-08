@@ -95,8 +95,9 @@
 
 <h2>7. What you send</h2>
 <p>
-	Your messages and vault are yours. We claim no rights in them beyond storing and delivering the ciphertext, which is
-	all we ever receive. Because we can’t read what you send, we don’t review it, and <strong>
+	Your messages and vault are yours. We claim no rights in them beyond sealing, storing and delivering them. A sealed
+	topic’s messages reach us only as ciphertext, and a webhook topic’s are sealed as they arrive and never kept as they
+	were sent. We don’t review what you send, and <strong>
 		you alone are responsible for its content and for having the right to send it
 	</strong>.
 </p>

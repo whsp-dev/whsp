@@ -130,7 +130,7 @@
 		text-align: left;
 		vertical-align: top;
 	}
-	.legal :global(th) {
+	.legal :global(:is(thead th, thead td)) {
 		font-family: var(--font-mono-stack);
 		font-size: 0.75rem;
 		font-weight: 500;
@@ -139,11 +139,12 @@
 		color: var(--fg-muted);
 		background: var(--bg-surface);
 	}
-	.legal :global(td) {
+	.legal :global(tbody :is(th, td)) {
 		color: var(--fg-muted);
 		border-top: 1px solid var(--border-hairline);
 	}
-	.legal :global(td:first-child) {
+	/* The first column names the row, whether a td or a row header (th scope="row"). */
+	.legal :global(tbody :is(th, td):first-child) {
 		font-weight: 500;
 		color: var(--fg-primary);
 	}

@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Push notifications the server can’t {#last}read.{/last}",
 	"site_hero_lead": "Send an alert from any script, server or CI job with one line: {#code}{command}{/code}. It’s sealed on your machine, the relay carries only ciphertext, and only your devices can open it.",
+	"site_hero_webhook": "{#strong}Or skip the setup with a webhook topic.{/strong} Paste its URL into Home Assistant, Uptime Kuma or Grafana; {server} seals each message as it arrives. You pick the way for each topic.",
 	"site_hero_open_app": "Open the web app",
 	"site_hero_install": "Install the CLI",
 	"site_hero_how_to_start": "How to start",
@@ -191,7 +192,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "End-to-end encrypted: the server never sees your messages or your keys.",
+	"site_footer_promise_sealed": "End-to-end encrypted on sealed topics: the server never sees their messages or your keys.",
 	"site_footer_nav_label": "Legal and source",
 	"site_footer_privacy": "Privacy",
 	"site_footer_terms": "Terms",

@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Powiadomienia push, których serwer nie {#last}przeczyta.{/last}",
 	"site_hero_lead": "Wyślij powiadomienie z dowolnego skryptu, serwera lub zadania CI jedną linijką: {#code}{command}{/code}. Wiadomość jest zapieczętowana na twoim komputerze, przekaźnik przesyła tylko szyfrogram, a otworzyć ją mogą wyłącznie twoje urządzenia.",
+	"site_hero_webhook": "{#strong}Albo pomiń konfigurację dzięki tematowi webhook.{/strong} Wklej jego URL do Home Assistant, Uptime Kuma lub Grafany; {server} pieczętuje każdą wiadomość, gdy tylko dotrze. Sposób wybierasz dla każdego tematu.",
 	"site_hero_open_app": "Otwórz aplikację webową",
 	"site_hero_install": "Zainstaluj CLI",
 	"site_hero_how_to_start": "Jak zacząć",
@@ -197,7 +198,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "Szyfrowane od końca do końca: serwer nigdy nie widzi twoich wiadomości ani twoich kluczy.",
+	"site_footer_promise_sealed": "Szyfrowane od końca do końca w zapieczętowanych tematach: serwer nigdy nie widzi ich wiadomości ani twoich kluczy.",
 	"site_footer_nav_label": "Dokumenty prawne i kod",
 	"site_footer_privacy": "Prywatność",
 	"site_footer_terms": "Warunki",

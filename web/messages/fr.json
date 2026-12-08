@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Des notifications push que le serveur ne peut pas {#last}lire.{/last}",
 	"site_hero_lead": "Envoyez une alerte depuis n’importe quel script, serveur ou tâche CI en une ligne : {#code}{command}{/code}. Elle est scellée sur votre machine, le relais ne transporte que du texte chiffré, et seuls vos appareils peuvent l’ouvrir.",
+	"site_hero_webhook": "{#strong}Ou passez la configuration avec un sujet webhook.{/strong} Collez son URL dans Home Assistant, Uptime Kuma ou Grafana ; {server} scelle chaque message dès son arrivée. Vous choisissez la façon pour chaque sujet.",
 	"site_hero_open_app": "Ouvrir l’application web",
 	"site_hero_install": "Installer la CLI",
 	"site_hero_how_to_start": "Comment démarrer",
@@ -194,7 +195,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "Chiffré de bout en bout : le serveur ne voit jamais vos messages ni vos clés.",
+	"site_footer_promise_sealed": "Chiffré de bout en bout sur les sujets scellés : le serveur ne voit jamais leurs messages ni vos clés.",
 	"site_footer_nav_label": "Mentions légales et code source",
 	"site_footer_privacy": "Confidentialité",
 	"site_footer_terms": "Conditions",

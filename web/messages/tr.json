@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Sunucunun {#last}okuyamadığı{/last} anlık bildirimler.",
 	"site_hero_lead": "Herhangi bir betik, sunucu veya CI işinden tek satırla uyarı gönder: {#code}{command}{/code}. Kendi makinende mühürlenir, aktarıcı yalnızca şifreli metni taşır ve sadece senin cihazların açabilir.",
+	"site_hero_webhook": "{#strong}Ya da bir webhook konusuyla kurulumu atla.{/strong} URL’sini Home Assistant, Uptime Kuma ya da Grafana’ya yapıştır; {server} her iletiyi ulaştığı anda mühürler. Yolu her konu için sen seçersin.",
 	"site_hero_open_app": "Web uygulamasını aç",
 	"site_hero_install": "CLI’yı yükle",
 	"site_hero_how_to_start": "Nasıl başlanır",
@@ -191,7 +192,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "Uçtan uca şifreli: sunucu iletilerini veya anahtarlarını asla görmez.",
+	"site_footer_promise_sealed": "Mühürlü konularda uçtan uca şifreli: sunucu onların iletilerini veya anahtarlarını asla görmez.",
 	"site_footer_nav_label": "Yasal ve kaynak",
 	"site_footer_privacy": "Gizlilik",
 	"site_footer_terms": "Koşullar",

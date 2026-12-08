@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "サーバーが読めないプッシュ{#last}通知。{/last}",
 	"site_hero_lead": "スクリプトやサーバー、CI ジョブから 1 行で通知を送信できます: {#code}{command}{/code}。送信元のマシンで封印し、リレーは暗号文だけを運び、開けるのはお使いのデバイスだけです。",
+	"site_hero_webhook": "{#strong}または、Webhook トピックなら設定は不要です。{/strong}その URL を Home Assistant、Uptime Kuma、Grafana に貼り付けるだけで、{server} が各メッセージを届いた時点で封印します。方法はトピックごとに選べます。",
 	"site_hero_open_app": "ウェブアプリを開く",
 	"site_hero_install": "CLI をインストール",
 	"site_hero_how_to_start": "始め方",
@@ -188,7 +189,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "エンドツーエンド暗号化: サーバーがメッセージやキーを見ることは決してありません。",
+	"site_footer_promise_sealed": "封印済みのトピックはエンドツーエンド暗号化: サーバーがそのメッセージやキーを見ることは決してありません。",
 	"site_footer_nav_label": "法的情報とソース",
 	"site_footer_privacy": "プライバシー",
 	"site_footer_terms": "利用規約",

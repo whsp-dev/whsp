@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Notifiche push che il server non può {#last}leggere.{/last}",
 	"site_hero_lead": "Invia un avviso da qualsiasi script, server o job CI con una sola riga: {#code}{command}{/code}. Viene sigillato sulla tua macchina, il relay trasporta solo testo cifrato e solo i tuoi dispositivi possono aprirlo.",
+	"site_hero_webhook": "{#strong}Oppure salta la configurazione con un topic webhook.{/strong} Incolla il suo URL in Home Assistant, Uptime Kuma o Grafana; {server} sigilla ogni messaggio appena arriva. Scegli tu il modo per ogni topic.",
 	"site_hero_open_app": "Apri la web app",
 	"site_hero_install": "Installa la CLI",
 	"site_hero_how_to_start": "Come iniziare",
@@ -194,7 +195,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "Crittografato end-to-end: il server non vede mai i tuoi messaggi né le tue chiavi.",
+	"site_footer_promise_sealed": "Crittografato end-to-end sui topic sigillati: il server non vede mai i loro messaggi né le tue chiavi.",
 	"site_footer_nav_label": "Note legali e codice",
 	"site_footer_privacy": "Privacy",
 	"site_footer_terms": "Termini",

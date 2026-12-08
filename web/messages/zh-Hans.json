@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "服务器无法读取的推送{#last}通知。{/last}",
 	"site_hero_lead": "只需一行命令即可从任意脚本、服务器或 CI 任务发送提醒：{#code}{command}{/code}。消息在你的设备上封装，中继仅传输密文，只有你的设备能打开它。",
+	"site_hero_webhook": "{#strong}或者用 Webhook 主题省去设置。{/strong}把它的 URL 粘贴到 Home Assistant、Uptime Kuma 或 Grafana；{server} 会在每条消息到达时将其封装。每个主题的方式由你选择。",
 	"site_hero_open_app": "打开网页应用",
 	"site_hero_install": "安装 CLI",
 	"site_hero_how_to_start": "如何开始",
@@ -188,7 +189,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "端到端加密：服务器永远看不到你的消息或密钥。",
+	"site_footer_promise_sealed": "已封装的主题端到端加密：服务器永远看不到其中的消息或你的密钥。",
 	"site_footer_nav_label": "法律声明与源代码",
 	"site_footer_privacy": "隐私政策",
 	"site_footer_terms": "服务条款",

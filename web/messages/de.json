@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Push-Benachrichtigungen, die der Server nicht lesen {#last}kann.{/last}",
 	"site_hero_lead": "Sende einen Hinweis aus jedem Skript, von jedem Server oder CI-Job mit einer Zeile: {#code}{command}{/code}. Die Nachricht wird auf deinem Rechner versiegelt, das Relay überträgt nur Geheimtext, und nur deine Geräte können sie öffnen.",
+	"site_hero_webhook": "{#strong}Oder spar dir die Einrichtung mit einem Webhook-Topic.{/strong} Füge seine URL in Home Assistant, Uptime Kuma oder Grafana ein; {server} versiegelt jede Nachricht, sobald sie ankommt. Den Weg wählst du für jedes Topic.",
 	"site_hero_open_app": "Web-App öffnen",
 	"site_hero_install": "CLI installieren",
 	"site_hero_how_to_start": "So startest du",
@@ -191,7 +192,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "Ende-zu-Ende-verschlüsselt: Der Server sieht weder deine Nachrichten noch deine Schlüssel.",
+	"site_footer_promise_sealed": "Ende-zu-Ende-verschlüsselt bei versiegelten Topics: Der Server sieht weder ihre Nachrichten noch deine Schlüssel.",
 	"site_footer_nav_label": "Rechtliches und Quellcode",
 	"site_footer_privacy": "Datenschutz",
 	"site_footer_terms": "Nutzungsbedingungen",

@@ -12,6 +12,7 @@
 	"site_nav_github": "GitHub",
 	"site_hero_heading": "Pushmeldingen die de server niet kan {#last}lezen.{/last}",
 	"site_hero_lead": "Verstuur een melding vanuit elk script, elke server of elke CI-taak met één regel: {#code}{command}{/code}. Het bericht wordt op je machine verzegeld, de relay vervoert alleen cijfertekst en alleen jouw apparaten kunnen het openen.",
+	"site_hero_webhook": "{#strong}Of sla de installatie over met een webhook-topic.{/strong} Plak de URL in Home Assistant, Uptime Kuma of Grafana; {server} verzegelt elk bericht zodra het aankomt. Je kiest de manier per topic.",
 	"site_hero_open_app": "Webapp openen",
 	"site_hero_install": "CLI installeren",
 	"site_hero_how_to_start": "Zo begin je",
@@ -191,7 +192,7 @@
 			}
 		}
 	],
-	"site_footer_promise": "End-to-end versleuteld: de server ziet nooit je berichten of je sleutels.",
+	"site_footer_promise_sealed": "End-to-end versleuteld bij verzegelde topics: de server ziet nooit hun berichten of je sleutels.",
 	"site_footer_nav_label": "Juridisch en broncode",
 	"site_footer_privacy": "Privacy",
 	"site_footer_terms": "Voorwaarden",
