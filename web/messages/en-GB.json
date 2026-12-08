@@ -759,7 +759,7 @@
 	"topic_send_copy": "Copy the {command} lines for {name}",
 	"topic_send_copy_settings": "Copy the {app} settings for {name}",
 	"topic_webhook_example_body": "It came by webhook.",
-	"topic_webhook_shape_note": "Expects JSON in this shape (a title or a body, the rest optional), or plain text for the body alone. Anything else is refused with what to fix.",
+	"topic_webhook_shape_note": "Expects JSON in this shape (a title or a body, the rest optional), or plain text for the body alone. A JSON object that doesn’t fit is refused with what to fix.",
 	"topic_secret_key_label": "Secret key",
 	"topic_secret_hide": "Hide secret key",
 	"topic_secret_reveal": "Reveal secret key",

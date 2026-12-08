@@ -786,7 +786,7 @@
 	"topic_send_copy": "Copiar las líneas de {command} para {name}",
 	"topic_send_copy_settings": "Copiar la configuración de {app} para {name}",
 	"topic_webhook_example_body": "Llegó por webhook.",
-	"topic_webhook_shape_note": "Espera JSON con esta forma (un título o un texto, lo demás opcional), o texto sin formato solo para el texto. Cualquier otra cosa se rechaza indicando qué corregir.",
+	"topic_webhook_shape_note": "Espera JSON con esta forma (un título o un texto, lo demás opcional), o texto sin formato solo para el texto. Un objeto JSON que no encaje se rechaza indicando qué corregir.",
 	"topic_secret_key_label": "Clave secreta",
 	"topic_secret_hide": "Ocultar clave secreta",
 	"topic_secret_reveal": "Mostrar clave secreta",

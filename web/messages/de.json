@@ -759,7 +759,7 @@
 	"topic_send_copy": "{command}-Zeilen für {name} kopieren",
 	"topic_send_copy_settings": "{app}-Einstellungen für {name} kopieren",
 	"topic_webhook_example_body": "Sie kam per Webhook.",
-	"topic_webhook_shape_note": "Erwartet JSON in dieser Form (ein Titel oder ein Text, der Rest optional) oder reinen Text nur für den Text. Alles andere wird abgelehnt, mit dem Hinweis, was zu ändern ist.",
+	"topic_webhook_shape_note": "Erwartet JSON in dieser Form (ein Titel oder ein Text, der Rest optional) oder reinen Text nur für den Text. Ein JSON-Objekt, das nicht passt, wird abgelehnt, mit dem Hinweis, was zu ändern ist.",
 	"topic_secret_key_label": "Geheimschlüssel",
 	"topic_secret_hide": "Geheimschlüssel verbergen",
 	"topic_secret_reveal": "Geheimschlüssel anzeigen",

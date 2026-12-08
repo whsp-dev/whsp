@@ -736,7 +736,7 @@
 	"topic_send_copy": "复制 {name} 的 {command} 命令",
 	"topic_send_copy_settings": "复制 {name} 的 {app} 设置",
 	"topic_webhook_example_body": "它通过 Webhook 送达。",
-	"topic_webhook_shape_note": "接受这种形式的 JSON（标题或正文二选一，其余可选），或仅作为正文的纯文本。其他内容都会被拒绝，并说明需要修改什么。",
+	"topic_webhook_shape_note": "接受这种形式的 JSON（标题或正文二选一，其余可选），或仅作为正文的纯文本。不符合的 JSON 对象会被拒绝，并说明需要修改什么。",
 	"topic_secret_key_label": "秘密密钥",
 	"topic_secret_hide": "隐藏秘密密钥",
 	"topic_secret_reveal": "显示秘密密钥",

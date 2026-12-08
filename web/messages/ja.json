@@ -736,7 +736,7 @@
 	"topic_send_copy": "{name} 用の {command} コマンドをコピー",
 	"topic_send_copy_settings": "{name} 用の {app} 設定をコピー",
 	"topic_webhook_example_body": "Webhook 経由で届きました。",
-	"topic_webhook_shape_note": "この形の JSON（タイトルか本文のどちらか、ほかは任意）、または本文だけのプレーンテキストを受け付けます。それ以外は、直すべき点を示して拒否されます。",
+	"topic_webhook_shape_note": "この形の JSON（タイトルか本文のどちらか、ほかは任意）、または本文だけのプレーンテキストを受け付けます。合わない JSON オブジェクトは、直すべき点を示して拒否されます。",
 	"topic_secret_key_label": "秘密キー",
 	"topic_secret_hide": "秘密キーを隠す",
 	"topic_secret_reveal": "秘密キーを表示",

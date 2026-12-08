@@ -759,7 +759,7 @@
 	"topic_send_copy": "{name} için {command} satırlarını kopyala",
 	"topic_send_copy_settings": "{name} için {app} ayarlarını kopyala",
 	"topic_webhook_example_body": "Webhook ile geldi.",
-	"topic_webhook_shape_note": "Bu biçimde JSON (bir başlık ya da metin, gerisi isteğe bağlı) ya da yalnızca metin için düz metin bekler. Başka her şey, neyin düzeltileceği belirtilerek reddedilir.",
+	"topic_webhook_shape_note": "Bu biçimde JSON (bir başlık ya da metin, gerisi isteğe bağlı) ya da yalnızca metin için düz metin bekler. Uymayan bir JSON nesnesi, neyin düzeltileceği belirtilerek reddedilir.",
 	"topic_secret_key_label": "Gizli anahtar",
 	"topic_secret_hide": "Gizli anahtarı gizle",
 	"topic_secret_reveal": "Gizli anahtarı göster",

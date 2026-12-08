@@ -759,7 +759,7 @@
 	"topic_send_copy": "De {command}-regels voor {name} kopiëren",
 	"topic_send_copy_settings": "De {app}-instellingen voor {name} kopiëren",
 	"topic_webhook_example_body": "Het kwam via een webhook.",
-	"topic_webhook_shape_note": "Verwacht JSON in deze vorm (een titel of een tekst, de rest optioneel), of platte tekst voor alleen de tekst. Al het andere wordt geweigerd, met wat je moet aanpassen.",
+	"topic_webhook_shape_note": "Verwacht JSON in deze vorm (een titel of een tekst, de rest optioneel), of platte tekst voor alleen de tekst. Een JSON-object dat niet past, wordt geweigerd, met wat je moet aanpassen.",
 	"topic_secret_key_label": "Geheime sleutel",
 	"topic_secret_hide": "Geheime sleutel verbergen",
 	"topic_secret_reveal": "Geheime sleutel tonen",

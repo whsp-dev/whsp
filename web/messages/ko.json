@@ -736,7 +736,7 @@
 	"topic_send_copy": "{name}용 {command} 명령 복사",
 	"topic_send_copy_settings": "{name}용 {app} 설정 복사",
 	"topic_webhook_example_body": "웹훅으로 왔어요.",
-	"topic_webhook_shape_note": "이 형태의 JSON(제목이나 내용 중 하나, 나머지는 선택) 또는 내용만 담은 일반 텍스트를 받아요. 그 밖의 것은 무엇을 고쳐야 하는지 알려 주며 거부돼요.",
+	"topic_webhook_shape_note": "이 형태의 JSON(제목이나 내용 중 하나, 나머지는 선택) 또는 내용만 담은 일반 텍스트를 받아요. 맞지 않는 JSON 객체는 무엇을 고쳐야 하는지 알려 주며 거부돼요.",
 	"topic_secret_key_label": "비밀 키",
 	"topic_secret_hide": "비밀 키 숨기기",
 	"topic_secret_reveal": "비밀 키 보기",
