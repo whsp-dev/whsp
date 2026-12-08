@@ -96,7 +96,7 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    keeps no plain copy: nothing of it is logged, and what is stored is ciphertext like any other topic's. Reading still needs
    the secret key, which the server never holds, so its earlier and later messages stay closed to it; what it is trusted with
    is each message in passing. Whoever holds the URL can send to the topic, as with a publish key; a new URL stops the old one
-   at once. A server can turn webhooks off (`WHSP_ALLOW_WEBHOOKS=false`). For end-to-end sealing from a URL-only service, a
+   at once. For end-to-end sealing from a URL-only service, a
    bridge the person runs on their own host (PLAN.md, Bridge) seals with a sealed topic's publish key and can send but never
    read.
 

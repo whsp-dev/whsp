@@ -107,7 +107,6 @@
     <string name="error_daily_limit">I tuoi topic hanno raggiunto il limite di %1$s messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_daily_limit_any">I tuoi topic hanno inviato tutti i messaggi accettati da questo server in un giorno. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_topic_taken">Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.</string>
-    <string name="error_webhooks_disabled">Questo server non accetta topic webhook. Crea invece un topic sigillato.</string>
     <string name="error_wrong_topic_kind">Questo topic non riceve messaggi in questo modo. Come li riceve è stato deciso quando è stato creato.</string>
     <string name="error_bad_payload">Il webhook ha rifiutato questo messaggio. Serve un titolo o un testo.</string>
     <string name="error_webhook_url_stopped">Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo, oppure questo server non accetta più webhook.</string>

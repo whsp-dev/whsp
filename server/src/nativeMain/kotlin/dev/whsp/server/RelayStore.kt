@@ -1,5 +1,6 @@
 package dev.whsp.server
 
+import dev.whsp.core.AccountTopic
 import dev.whsp.core.LiveEvent
 import dev.whsp.core.MessagePage
 import dev.whsp.core.PublishEnvelope
@@ -11,6 +12,7 @@ import dev.whsp.core.TopicRegistration
 import dev.whsp.core.TopicRemovedEvent
 import dev.whsp.core.WebhookPayload
 import dev.whsp.core.WebhookPayloadException
+import dev.whsp.core.WebhookTokenUpdate
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
 import dev.whsp.server.db.Message
@@ -91,8 +93,7 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  *
  * A topic is sealed or webhook, fixed when it's registered (docs/PROTOCOL.md §1). A sealed topic takes envelopes its senders sealed
  * ([publish]); a webhook topic takes bodies posted to its URL ([publishWebhook]), which are sealed here with its public key and
- * then stored exactly as an envelope is. The server keeps only `SHA-256` of a webhook token. With [allowWebhooks] off, no webhook
- * topic is registered and none takes a message.
+ * then stored exactly as an envelope is. The server keeps only `SHA-256` of a webhook token.
  *
  * Every account has the same caps (docs/PROTOCOL.md §3, `GET /v1/config`): [maxTopicsPerAccount] registered, [maxMessagesPerDay]
  * stored across its topics in a UTC day (none when null), each kept at most [maxTtlSeconds]. An account already over a cap the
@@ -105,7 +106,6 @@ class RelayStore(
     private val maxTopicsPerAccount: Int = MAX_TOPICS_PER_ACCOUNT,
     private val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
     private val maxMessagesPerDay: Int? = null,
-    private val allowWebhooks: Boolean = true,
     private val onStored: (Published) -> Unit = {},
 ) {
     private val q get() = database.q
@@ -115,8 +115,9 @@ class RelayStore(
 
     /**
      * Registers [topicId] to [accountId] with the kind [registration] names. A webhook topic's `public_key` must be the key of
-     * [topicId]; a new one gets its first token, which is never given again. Registering a topic the account holds with the same kind
-     * changes nothing (and gives no token); with the other kind it's `409 wrong_topic_kind`.
+     * [topicId], and it brings its token, which the client made and saved in its vault first, with that vault's revision: the server
+     * keeps only the token's hash. Registering a topic the account holds with the same kind (and token) changes nothing; with the
+     * other kind it's `409 wrong_topic_kind`, with another token `409 webhook_token_differs`.
      */
     suspend fun register(accountId: String, topicId: String, registration: TopicRegistration = TopicRegistration()): Registered {
         if (!WhspCrypto.isValidTopicId(topicId)) badRequest("bad_topic_id", "Invalid topic_id format")
@@ -126,42 +127,62 @@ class RelayStore(
             else -> badRequest("bad_request", "kind is \"sealed\" or \"webhook\"")
         }
         val publicKey = if (webhook) webhookKey(topicId, registration.publicKey) else null
-        val token = if (webhook) newWebhookToken() else null
+        val hash = if (webhook) webhookTokenHash(registration.webhookToken) else null
         return mutex.withLock {
             database.db.transactionWithResult {
+                if (hash != null) requireVaultRevision(accountId, registration.vaultRevision)
                 val held = q.topicById(topicId).executeAsOneOrNull()
                 when {
                     held?.account_id == accountId && held.kind != registration.kind -> {
                         conflict("wrong_topic_kind", "This topic is ${held.kind}: a topic's kind is fixed when it's made")
                     }
-                    held?.account_id == accountId -> Registered(created = false)
+                    held?.account_id == accountId -> {
+                        if (hash != null && !hash.contentEquals(held.webhook_token_hash)) {
+                            conflict("webhook_token_differs", "This webhook topic has another token: send the new one to its webhook-token route")
+                        }
+                        Registered(created = false)
+                    }
                     held != null -> conflict("topic_taken", "Another account holds this topic id")
                     q.countTopicsForAccount(accountId).executeAsOne() >= maxTopicsPerAccount -> {
                         forbidden("topic_limit", "An account holds at most $maxTopicsPerAccount topics: remove one first", maxTopicsPerAccount)
                     }
                     else -> {
-                        q.insertTopic(topicId, accountId, clock.nowMs(), registration.kind, publicKey, token?.let(::hashToken))
-                        Registered(created = true, webhookToken = token)
+                        if (hash != null) requireTokenFree(hash, topicId)
+                        q.insertTopic(topicId, accountId, clock.nowMs(), registration.kind, publicKey, hash)
+                        Registered(created = true)
                     }
                 }
             }
         }
     }
 
-    /** Gives a webhook topic [accountId] holds a new token, which it returns; the old one stops at once. */
-    suspend fun rotateWebhookToken(accountId: String, topicId: String): String = mutex.withLock {
-        val held = q.topicById(topicId).executeAsOneOrNull()
-        if (held?.account_id != accountId) unknownTopic()
-        if (held.kind != TopicKind.WEBHOOK) conflict("wrong_topic_kind", "A sealed topic has no webhook URL")
-        val token = newWebhookToken()
-        q.setWebhookToken(hashToken(token), topicId, accountId)
-        token
+    /**
+     * Makes [update]'s token the one of webhook topic [topicId], which [accountId] holds; the old one stops at once. Sending the
+     * token it has already changes nothing, so a client may send again whenever it isn't sure the server heard.
+     */
+    suspend fun setWebhookToken(accountId: String, topicId: String, update: WebhookTokenUpdate) {
+        val hash = webhookTokenHash(update.webhookToken)
+        mutex.withLock {
+            database.db.transaction {
+                val held = q.topicById(topicId).executeAsOneOrNull()
+                if (held?.account_id != accountId) unknownTopic()
+                if (held.kind != TopicKind.WEBHOOK) conflict("wrong_topic_kind", "A sealed topic has no webhook URL")
+                requireVaultRevision(accountId, update.vaultRevision)
+                requireTokenFree(hash, topicId)
+                q.setWebhookToken(hash, topicId, accountId)
+            }
+        }
+    }
+
+    /** Every topic [accountId] holds, oldest first, with its kind and a webhook topic's token hash (docs/PROTOCOL.md §4). */
+    suspend fun topicList(accountId: String): List<AccountTopic> = mutex.withLock {
+        q.topicListForAccount(accountId).executeAsList().map { AccountTopic(it.id, it.kind, it.webhook_token_hash?.let(ServerCrypto::encode)) }
     }
 
     /**
      * Seals [body] (sent as [contentType]) with the public key of the webhook topic whose token is [token] and stores it as [publish]
-     * stores an envelope, with `via: webhook` in the payload. An unknown or replaced token, or any while webhooks are off, is
-     * `404 unknown_topic`; a body that doesn't fit the shape is `400 bad_payload`. Nothing of the body is kept but the sealed copy.
+     * stores an envelope, with `via: webhook` in the payload. An unknown or replaced token is `404 unknown_topic`; a body that
+     * doesn't fit the shape is `400 bad_payload`. Nothing of the body is kept but the sealed copy.
      */
     suspend fun publishWebhook(token: String, body: ByteArray, contentType: String?): RelayMessage {
         if (body.size > WhspProtocol.MAX_WEBHOOK_BODY_BYTES) {
@@ -189,21 +210,41 @@ class RelayStore(
     }
 
     private suspend fun webhookTopic(hash: ByteArray) = mutex.withLock {
-        q.topicByWebhookToken(hash).executeAsOneOrNull()?.takeIf { allowWebhooks } ?: unknownTopic()
+        q.topicByWebhookToken(hash).executeAsOneOrNull() ?: unknownTopic()
     }
 
     /**
-     * [publicKey] when it's a `whsp_pub_` key, a point on P-256 (or every post would fail to seal), whose topic id is [topicId], and
-     * webhooks are on.
+     * [publicKey] when it's a `whsp_pub_` key, a point on P-256 (or every post would fail to seal), whose topic id is [topicId].
      */
     private suspend fun webhookKey(topicId: String, publicKey: String?): String {
-        if (!allowWebhooks) forbidden("webhooks_disabled", "This server doesn't make webhook topics")
         val derived = publicKey?.takeIf { WhspCrypto.isValidPublicKey(it) }?.let { WhspCrypto.deriveTopicIdFromPublic(it) }
         if (publicKey == null || derived != topicId) badRequest("bad_key", "A webhook topic sends public_key, the whsp_pub_ key whose topic id this is")
         return publicKey
     }
 
-    private fun newWebhookToken(): String = WhspProtocol.HOOK_PREFIX + ServerCrypto.randomId(WEBHOOK_TOKEN_BYTES)
+    /** The hash the server keeps of [token], when it's a webhook token the way clients make them. */
+    private fun webhookTokenHash(token: String?): ByteArray {
+        if (token == null || !WhspCrypto.isValidWebhookToken(token)) {
+            badRequest("bad_webhook_token", "webhook_token is whsp_hook_ and 32 random bytes in Base64URL, made by the client")
+        }
+        return hashToken(token)
+    }
+
+    /**
+     * A token is set only from the account's newest vault: one read from an older vault (a device that hasn't seen another's newer
+     * token) would put back a URL that was replaced.
+     */
+    private fun requireVaultRevision(accountId: String, revision: Long?) {
+        if (revision == null) badRequest("bad_request", "A webhook token comes with vault_revision, the revision of the vault it was read from")
+        val current = q.vaultByAccount(accountId).executeAsOneOrNull()?.revision
+        if (current != revision) conflict("vault_conflict", "The vault changed since revision $revision: read it again and send the token it holds")
+    }
+
+    /** Two topics can't share a token: each URL names one topic. */
+    private fun requireTokenFree(hash: ByteArray, topicId: String) {
+        val holder = q.topicByWebhookToken(hash).executeAsOneOrNull()?.id
+        if (holder != null && holder != topicId) conflict("webhook_token_taken", "Another topic has this webhook token: make a new one")
+    }
 
     private fun hashToken(token: String): ByteArray = ServerCrypto.sha256(token.encodeToByteArray())
 
@@ -518,12 +559,10 @@ class RelayStore(
     companion object {
         const val MAX_TOPICS_PER_ACCOUNT = WhspProtocol.MAX_TOPICS_PER_ACCOUNT
 
-        private const val WEBHOOK_TOKEN_BYTES = 32
-
         private const val MS_PER_SECOND = 1_000L
         private const val MS_PER_DAY = 86_400_000L
     }
 }
 
 /** What registering a topic did: [created] when it's new, and a new webhook topic's [webhookToken], the only time it's given. */
-data class Registered(val created: Boolean, val webhookToken: String? = null)
+data class Registered(val created: Boolean)

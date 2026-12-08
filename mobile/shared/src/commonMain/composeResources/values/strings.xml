@@ -124,7 +124,6 @@
     <string name="error_daily_limit">Your topics have sent their %1$s messages for today, the most this server takes. Sending works again when the next day starts (UTC).</string>
     <string name="error_daily_limit_any">Your topics have sent all the messages this server takes in a day. Sending works again when the next day starts (UTC).</string>
     <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
-    <string name="error_webhooks_disabled">This server doesn’t take webhook topics. Make a sealed topic instead.</string>
     <string name="error_wrong_topic_kind">This topic doesn’t receive messages that way. How it receives them was set when it was made.</string>
     <string name="error_bad_payload">The webhook refused this message. It needs a title or a message.</string>
     <string name="error_webhook_url_stopped">This URL no longer takes messages: a new one was made on another device, or this server stopped taking webhooks.</string>

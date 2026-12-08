@@ -107,7 +107,6 @@
     <string name="error_daily_limit">Je topics hebben vandaag hun %1$s berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_daily_limit_any">Je topics hebben alle berichten verstuurd die deze server op één dag accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>
-    <string name="error_webhooks_disabled">Deze server neemt geen webhook-topics aan. Maak in plaats daarvan een verzegeld topic.</string>
     <string name="error_wrong_topic_kind">Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.</string>
     <string name="error_bad_payload">De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.</string>
     <string name="error_webhook_url_stopped">Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt, of deze server neemt geen webhooks meer aan.</string>

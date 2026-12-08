@@ -37,16 +37,27 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
 
 - **Vault (`VaultTopic`, web `vault.ts`):** two new fields, both ignored by older clients: `kind` (`"sealed"` or
   `"webhook"`, absent means `"sealed"`) and `webhook_token` (the topic's current token, present only on a webhook topic).
-- **Token:** `whsp_hook_` + Base64URL (no padding) of 32 random bytes, made by the server. The server keeps only
-  `SHA-256(token)`; the token goes in the vault so every device can show the URL. The URL is
-  `<server>/v1/hook/<token>`.
+- **Token:** `whsp_hook_` + Base64URL (no padding) of 32 random bytes, made by the client and saved in the vault before the
+  server hears of it: the vault is the source of truth, so a failed call never loses a URL. The server keeps only
+  `SHA-256(token)`. The URL is `<server>/v1/hook/<token>`.
 - **Registering:** `PUT /v1/account/topics/{topicId}`, as today. No body (or `{"kind":"sealed"}`) registers a sealed
-  topic, unchanged. A webhook topic sends `{"kind":"webhook","public_key":"whsp_pub_..."}`; the server checks the key
-  derives `{topicId}` (`400 bad_key` if not) and answers `201` with `{"webhook_token":"whsp_hook_..."}`. Registering a
-  topic the account already holds with the same kind answers `204` as today (a webhook topic gets no token then: a client
-  that lost it rotates). A different kind for a held topic is `409 wrong_topic_kind`.
-- **Rotating:** `POST /v1/account/topics/{topicId}/webhook-token`, Bearer, no body: `200 {"webhook_token": "..."}`, the old
-  token stops at once. `404 unknown_topic` if the account doesn't hold it, `409 wrong_topic_kind` on a sealed topic.
+  topic, unchanged. A webhook topic sends `{"kind":"webhook","public_key":"whsp_pub_...","webhook_token":"whsp_hook_...",
+  "vault_revision":n}`, after saving the token in the vault, with the revision that vault has; the server checks the key
+  derives `{topicId}` (`400 bad_key` if not) and the token's shape (`400 bad_webhook_token`), and answers `201` with no body.
+  The same again answers `204`; another token for a held webhook topic is `409 webhook_token_differs` (that's the token
+  route's job), a token another topic has is `409 webhook_token_taken`, and a different kind for a held topic is
+  `409 wrong_topic_kind`.
+- **New token:** `POST /v1/account/topics/{topicId}/webhook-token`, Bearer, `{"webhook_token":"whsp_hook_...",
+  "vault_revision":n}`, the token saved in the vault first: `204`, and the old token stops at once. The token the topic has
+  already is `204` too, so a client can send again blindly. `404 unknown_topic` if the account doesn't hold it,
+  `409 wrong_topic_kind` on a sealed topic.
+- **The vault's revision:** both carry the revision of the vault the token was read from, and the server refuses one that
+  isn't the vault's revision now with `409 vault_conflict`. Without it, a device holding an older vault could put back a token
+  another device had just replaced.
+- **Mending:** `GET /v1/account/topics` lists the account's topics with their kind and, for a webhook topic,
+  `webhook_token_hash` (Base64URL of `SHA-256` of the token). A client whose vault holds a webhook topic the list lacks, or
+  one whose token hashes differently (a new token saved whose call failed), sends the vault's token again. The CLI does this
+  on `whsp topics url`; the web and the app when they load topics.
 - **Publishing:** `POST /v1/hook/{token}` (no session), body as in Payload below. `202` with the `RelayMessage`, as the
   sealed route. The server seals the payload with the topic's public key (the same `v1` sealed box, `core`'s `seal`) and
   stores it through the same path, so the 64 KB ciphertext cap, TTL rules, `daily_limit`, the 200-message cap, sync, live
@@ -55,11 +66,11 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
 - **`via`:** the server sets `"via": "webhook"` in the `NotificationPayload` it seals. Absent on everything else. Clients
   that don't know it ignore it.
 - **Sealed route on a webhook topic:** `POST /v1/topics/{topicId}` for a webhook topic is `409 wrong_topic_kind`.
-- **Setting:** `WHSP_ALLOW_WEBHOOKS` (default `true`), read in `ServerConfig.fromEnvironment`; `/v1/config` gains
-  `"allow_webhooks": bool`. Off: registering a webhook topic is `403 webhooks_disabled`, and `POST /v1/hook/...` is
-  `404 unknown_topic` (existing webhook topics stop taking messages; nothing is deleted).
+- **Always on:** webhook topics are a core feature, with no setting to turn them off. `/v1/config` gains
+  `"allow_webhooks": true` on every server that has them; an older server leaves it out, and clients read that as none.
 - **New error codes** (PROTOCOL.md Errors table, `ApiConventionsTest`): `400 bad_payload` (the webhook body: wrong type,
-  no `title` or `body`, not UTF-8; the message names the field), `409 wrong_topic_kind`, `403 webhooks_disabled`.
+  no `title` or `body`, not UTF-8; the message names the field), `400 bad_webhook_token`, `409 wrong_topic_kind`,
+  `409 webhook_token_differs`, `409 webhook_token_taken`.
 - **Logs** never carry the token, its hash, the body or the headers.
 
 ## Payload

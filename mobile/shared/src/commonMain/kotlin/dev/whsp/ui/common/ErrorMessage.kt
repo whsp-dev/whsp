@@ -52,7 +52,6 @@ import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.error_vault_conflict
 import dev.whsp.ui.resources.error_vault_unreadable
 import dev.whsp.ui.resources.error_webhook_url_stopped
-import dev.whsp.ui.resources.error_webhooks_disabled
 import dev.whsp.ui.resources.error_wrong_topic_kind
 import kotlin.math.ceil
 import kotlin.math.max
@@ -108,7 +107,6 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.DAILY_LIMIT ->
         error.limit?.let { UiMessage(Res.string.error_daily_limit, listOf(it.toString())) } ?: UiMessage(Res.string.error_daily_limit_any)
     ErrorCode.TOPIC_TAKEN -> UiMessage(Res.string.error_topic_taken)
-    ErrorCode.WEBHOOKS_DISABLED -> UiMessage(Res.string.error_webhooks_disabled)
     ErrorCode.WRONG_TOPIC_KIND -> UiMessage(Res.string.error_wrong_topic_kind)
     ErrorCode.BAD_PAYLOAD -> UiMessage(Res.string.error_bad_payload)
     ErrorCode.PAYLOAD_TOO_LARGE ->

@@ -32,7 +32,7 @@ fun main(args: Array<String>) {
     val services = WhspServices(config, database)
 
     log.i { "listening on http://${config.host}:${config.port}" }
-    log.i { "data ${config.dataDir}/whsp.db, sign-up ${if (config.allowSignup) "open" else "closed"}, webhooks ${if (config.allowWebhooks) "on" else "off"}" }
+    log.i { "data ${config.dataDir}/whsp.db, sign-up ${if (config.allowSignup) "open" else "closed"}" }
     config.webDir?.let { log.i { "web $it" } }
     val android = config.fcm?.let { "through FCM, project ${it.projectId}" } ?: "off"
     val iphones = config.apns?.let { "through APNs, topic ${it.topic}" } ?: "off"

@@ -24,7 +24,6 @@ fun interface Clock {
  * - `WHSP_HOST` (`127.0.0.1`), `WHSP_PORT` (`8080`)
  * - `WHSP_DATA_DIR` (`./data`): where `whsp.db` lives
  * - `WHSP_ALLOW_SIGNUP` (`true`): set `false` on a private server once your own account exists
- * - `WHSP_ALLOW_WEBHOOKS` (`true`): set `false` to make no webhook topics, and have those there are take no messages
  * - `WHSP_TURNSTILE_SITE_KEY` + `WHSP_TURNSTILE_SECRET`: require a Cloudflare Turnstile pass on signup (both or neither)
  * - `WHSP_WEB_DIR`: a built `web/` (`web/build`) to serve the site and `/app` from the same origin
  * - `WHSP_CORS_ORIGINS`: comma-separated origins allowed to call the API from a browser on another origin
@@ -48,7 +47,6 @@ data class ServerConfig(
     val port: Int = 8080,
     val dataDir: String = "data",
     val allowSignup: Boolean = true,
-    val allowWebhooks: Boolean = true,
     val turnstileSiteKey: String? = null,
     val turnstileSecret: String? = null,
     val webDir: String? = null,
@@ -107,7 +105,6 @@ data class ServerConfig(
                 port = port,
                 dataDir = env("WHSP_DATA_DIR") ?: "data",
                 allowSignup = onUnlessOff(env("WHSP_ALLOW_SIGNUP")),
-                allowWebhooks = onUnlessOff(env("WHSP_ALLOW_WEBHOOKS")),
                 turnstileSiteKey = env("WHSP_TURNSTILE_SITE_KEY"),
                 turnstileSecret = env("WHSP_TURNSTILE_SECRET"),
                 webDir = env("WHSP_WEB_DIR"),
