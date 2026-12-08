@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">La nueva URL está guardada, pero el servidor aún no la usa, así que la anterior sigue funcionando. Se volverá a enviar la próxima vez que se carguen tus temas.</string>
     <string name="error_webhook_url_stopped">Esta URL ya no acepta mensajes: se creó una nueva en otro dispositivo.</string>
     <string name="error_payload_too_large_send">Este mensaje es demasiado grande para enviarlo: mantenlo por debajo de unos 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Este mensaje es demasiado grande para publicarlo en la URL del webhook: mantenlo por debajo de 32 KB.</string>
     <string name="error_payload_too_large_vault">Tu bóveda es demasiado grande para guardarla.</string>
     <string name="error_rate_limited">Demasiados intentos. Espera un momento e inténtalo de nuevo.</string>
     <string name="error_rate_limited_seconds">Demasiados intentos. Inténtalo de nuevo en %1$s s.</string>
@@ -173,7 +174,7 @@
     <string name="notification_channel_low">Prioridad baja</string>
     <string name="notification_channel_min">Prioridad mínima</string>
     <string name="notifications_card_label">notificaciones</string>
-    <string name="notifications_card_ask">Activa las notificaciones para enterarte de los mensajes mientras whsp está cerrado. Se abren en este dispositivo: el servidor nunca ve lo que dicen.</string>
+    <string name="notifications_card_ask">Activa las notificaciones para enterarte de los mensajes mientras whsp está cerrado. Se abren en este dispositivo: el servidor solo guarda la copia sellada.</string>
     <string name="notifications_card_settings">Las notificaciones de whsp están desactivadas. Actívalas en los ajustes de tu dispositivo para enterarte de los mensajes mientras la aplicación está cerrada.</string>
     <string name="notifications_turn_on">Activar notificaciones</string>
     <string name="notifications_open_settings">Abrir ajustes</string>

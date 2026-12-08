@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">De nieuwe URL is opgeslagen, maar de server gebruikt hem nog niet, dus de oude werkt nog. Hij wordt opnieuw verstuurd wanneer je topics de volgende keer laden.</string>
     <string name="error_webhook_url_stopped">Deze URL neemt geen berichten meer aan: er is op een ander apparaat een nieuwe gemaakt.</string>
     <string name="error_payload_too_large_send">Dit bericht is te groot om te verzenden: houd het onder ongeveer 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Dit bericht is te groot om naar de webhook-URL te posten: houd het onder 32 KB.</string>
     <string name="error_payload_too_large_vault">Je kluis is te groot om op te slaan.</string>
     <string name="error_rate_limited">Te veel pogingen. Wacht even en probeer het opnieuw.</string>
     <string name="error_rate_limited_seconds">Te veel pogingen. Probeer het opnieuw over %1$s s.</string>
@@ -173,7 +174,7 @@
     <string name="notification_channel_low">Lage prioriteit</string>
     <string name="notification_channel_min">Minimale prioriteit</string>
     <string name="notifications_card_label">meldingen</string>
-    <string name="notifications_card_ask">Schakel meldingen in om over berichten te horen terwijl whsp gesloten is. Ze worden op dit apparaat geopend: de server ziet nooit wat erin staat.</string>
+    <string name="notifications_card_ask">Schakel meldingen in om over berichten te horen terwijl whsp gesloten is. Ze worden op dit apparaat geopend: de server bewaart alleen de verzegelde kopie.</string>
     <string name="notifications_card_settings">Meldingen staan uit voor whsp. Zet ze aan in de instellingen van je apparaat om over berichten te horen terwijl de app gesloten is.</string>
     <string name="notifications_turn_on">Meldingen inschakelen</string>
     <string name="notifications_open_settings">Instellingen openen</string>

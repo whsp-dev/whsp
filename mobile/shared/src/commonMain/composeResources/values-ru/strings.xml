@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Новый URL сохранён, но сервер ещё не перешёл на него, поэтому старый пока работает. Он будет отправлен снова при следующей загрузке ваших тем.</string>
     <string name="error_webhook_url_stopped">Этот URL больше не принимает сообщения: на другом устройстве создали новый.</string>
     <string name="error_payload_too_large_send">Это сообщение слишком велико для отправки: размер не должен превышать примерно 48 КБ.</string>
+    <string name="error_payload_too_large_webhook">Это сообщение слишком велико для отправки на URL вебхука: размер должен быть меньше 32 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше хранилище слишком велико для сохранения.</string>
     <string name="error_rate_limited">Слишком много попыток. Подождите немного и попробуйте снова.</string>
     <string name="error_rate_limited_seconds">Слишком много попыток. Попробуйте снова через %1$s с.</string>
@@ -173,7 +174,7 @@
     <string name="notification_channel_low">Низкий приоритет</string>
     <string name="notification_channel_min">Минимальный приоритет</string>
     <string name="notifications_card_label">уведомления</string>
-    <string name="notifications_card_ask">Включите уведомления, чтобы узнавать о сообщениях, пока whsp закрыт. Они открываются на этом устройстве: сервер никогда не видит их содержимого.</string>
+    <string name="notifications_card_ask">Включите уведомления, чтобы узнавать о сообщениях, пока whsp закрыт. Они открываются на этом устройстве: на сервере хранится только запечатанная копия.</string>
     <string name="notifications_card_settings">Уведомления для whsp выключены. Включите их в настройках устройства, чтобы узнавать о сообщениях, пока приложение закрыто.</string>
     <string name="notifications_turn_on">Включить уведомления</string>
     <string name="notifications_open_settings">Открыть настройки</string>

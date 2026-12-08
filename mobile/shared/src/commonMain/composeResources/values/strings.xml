@@ -129,6 +129,7 @@
     <string name="error_webhook_new_url_unsent">The new URL is saved, but the server hasn’t switched to it yet, so the old one still works. It’s sent again when your topics next load.</string>
     <string name="error_webhook_url_stopped">This URL no longer takes messages: a new one was made on another device.</string>
     <string name="error_payload_too_large_send">This message is too large to send: keep it under about 48 KB.</string>
+    <string name="error_payload_too_large_webhook">This message is too large to post to the webhook URL: keep it under 32 KB.</string>
     <string name="error_payload_too_large_vault">Your vault is too large to save.</string>
     <string name="error_rate_limited">Too many attempts. Wait a moment and try again.</string>
     <string name="error_rate_limited_seconds">Too many attempts. Try again in %1$s s.</string>
@@ -328,7 +329,7 @@ The nightly backup still finished.</string>
     <string name="notification_channel_low">Low priority</string>
     <string name="notification_channel_min">Min priority</string>
     <string name="notifications_card_label">notifications</string>
-    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this device: the server never sees what they say.</string>
+    <string name="notifications_card_ask">Turn on notifications to hear about messages while whsp is closed. They’re opened on this device: the server holds only the sealed copy.</string>
     <string name="notifications_card_settings">Notifications are off for whsp. Turn them on in your device’s settings to hear about messages while the app is closed.</string>
     <string name="notifications_turn_on">Turn on notifications</string>
     <string name="notifications_open_settings">Open settings</string>

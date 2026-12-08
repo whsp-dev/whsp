@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Il nuovo URL è salvato, ma il server non lo usa ancora, quindi quello vecchio funziona ancora. Verrà inviato di nuovo al prossimo caricamento dei tuoi topic.</string>
     <string name="error_webhook_url_stopped">Questo URL non accetta più messaggi: ne è stato creato uno nuovo su un altro dispositivo.</string>
     <string name="error_payload_too_large_send">Questo messaggio è troppo grande per essere inviato: mantienilo sotto circa 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Questo messaggio è troppo grande per essere pubblicato sull’URL del webhook: mantienilo sotto i 32 KB.</string>
     <string name="error_payload_too_large_vault">La tua cassaforte è troppo grande per essere salvata.</string>
     <string name="error_rate_limited">Troppi tentativi. Attendi un momento e riprova.</string>
     <string name="error_rate_limited_seconds">Troppi tentativi. Riprova tra %1$s s.</string>
@@ -173,7 +174,7 @@
     <string name="notification_channel_low">Priorità bassa</string>
     <string name="notification_channel_min">Priorità minima</string>
     <string name="notifications_card_label">notifiche</string>
-    <string name="notifications_card_ask">Attiva le notifiche per ricevere avvisi sui messaggi mentre whsp è chiuso. Vengono aperti su questo dispositivo: il server non vede mai cosa dicono.</string>
+    <string name="notifications_card_ask">Attiva le notifiche per ricevere avvisi sui messaggi mentre whsp è chiuso. Vengono aperti su questo dispositivo: il server conserva solo la copia sigillata.</string>
     <string name="notifications_card_settings">Le notifiche sono disattivate per whsp. Attivale nelle impostazioni del dispositivo per ricevere avvisi sui messaggi mentre l’app è chiusa.</string>
     <string name="notifications_turn_on">Attiva notifiche</string>
     <string name="notifications_open_settings">Apri impostazioni</string>

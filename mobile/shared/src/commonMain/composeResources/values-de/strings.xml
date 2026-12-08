@@ -27,10 +27,10 @@
     <string name="message_opened_webhook">Per Webhook gekommen und bei der Ankunft versiegelt. Auf diesem Gerät geöffnet.</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
-    <string name="topic_added_sealed">seit %1$s · versiegelt</string>
-    <string name="topic_added_webhook">seit %1$s · Webhook</string>
-    <string name="topic_added_sealed_muted">seit %1$s · versiegelt · stummgeschaltet</string>
-    <string name="topic_added_webhook_muted">seit %1$s · Webhook · stummgeschaltet</string>
+    <string name="topic_added_sealed">hinzugefügt am %1$s · versiegelt</string>
+    <string name="topic_added_webhook">hinzugefügt am %1$s · Webhook</string>
+    <string name="topic_added_sealed_muted">hinzugefügt am %1$s · versiegelt · stummgeschaltet</string>
+    <string name="topic_added_webhook_muted">hinzugefügt am %1$s · Webhook · stummgeschaltet</string>
 
     <string name="email">E-Mail</string>
     <string name="password">Passwort</string>
@@ -112,6 +112,7 @@
     <string name="error_webhook_new_url_unsent">Die neue URL ist gespeichert, aber der Server nutzt sie noch nicht, daher funktioniert die alte weiter. Sie wird erneut gesendet, wenn deine Topics das nächste Mal laden.</string>
     <string name="error_webhook_url_stopped">Diese URL nimmt keine Nachrichten mehr an: Auf einem anderen Gerät wurde eine neue erstellt.</string>
     <string name="error_payload_too_large_send">Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.</string>
+    <string name="error_payload_too_large_webhook">Diese Nachricht ist zu groß, um sie an die Webhook-URL zu senden: Bleibe unter 32 KB.</string>
     <string name="error_payload_too_large_vault">Dein Tresor ist zum Speichern zu groß.</string>
     <string name="error_rate_limited">Zu viele Versuche. Warte einen Moment und versuche es erneut.</string>
     <string name="error_rate_limited_seconds">Zu viele Versuche. Versuche es in %1$s s erneut.</string>
@@ -173,7 +174,7 @@
     <string name="notification_channel_low">Niedrige Priorität</string>
     <string name="notification_channel_min">Minimale Priorität</string>
     <string name="notifications_card_label">Benachrichtigungen</string>
-    <string name="notifications_card_ask">Schalte Benachrichtigungen ein, um über Nachrichten informiert zu werden, solange whsp geschlossen ist. Sie werden auf diesem Gerät geöffnet: Der Server sieht nie, was darin steht.</string>
+    <string name="notifications_card_ask">Schalte Benachrichtigungen ein, um über Nachrichten informiert zu werden, solange whsp geschlossen ist. Sie werden auf diesem Gerät geöffnet: Der Server hält nur die versiegelte Kopie.</string>
     <string name="notifications_card_settings">Benachrichtigungen für whsp sind aus. Schalte sie in den Geräteeinstellungen ein, um über Nachrichten informiert zu werden, solange die App geschlossen ist.</string>
     <string name="notifications_turn_on">Benachrichtigungen einschalten</string>
     <string name="notifications_open_settings">Einstellungen öffnen</string>
