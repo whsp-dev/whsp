@@ -799,6 +799,7 @@
 	"topic_webhook_url_copy": "Kopiuj URL webhooka tematu {name}",
 	"topic_webhook_url_reveal": "Odkryj URL webhooka tematu {name}",
 	"topic_webhook_url_hide": "Ukryj URL webhooka tematu {name}",
+	"topic_webhook_url_hidden": "URL ukryty",
 	"topic_webhook_new_url": "Nowy URL",
 	"topic_webhook_new_url_note": "Stary przestaje działać.",
 	"topic_webhook_new_url_done": "Utworzono nowy URL. Stary już nie działa.",

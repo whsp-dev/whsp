@@ -718,6 +718,7 @@
 	"topic_webhook_url_copy": "复制 {name} 的 Webhook URL",
 	"topic_webhook_url_reveal": "显示 {name} 的 Webhook URL",
 	"topic_webhook_url_hide": "隐藏 {name} 的 Webhook URL",
+	"topic_webhook_url_hidden": "URL 已隐藏",
 	"topic_webhook_new_url": "新 URL",
 	"topic_webhook_new_url_note": "旧 URL 将失效。",
 	"topic_webhook_new_url_done": "已生成新 URL。旧 URL 已失效。",

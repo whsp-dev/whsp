@@ -768,6 +768,7 @@
 	"topic_webhook_url_copy": "Copia l’URL del webhook di {name}",
 	"topic_webhook_url_reveal": "Mostra l’URL del webhook di {name}",
 	"topic_webhook_url_hide": "Nascondi l’URL del webhook di {name}",
+	"topic_webhook_url_hidden": "URL nascosto",
 	"topic_webhook_new_url": "Nuovo URL",
 	"topic_webhook_new_url_note": "Quello vecchio smette di funzionare.",
 	"topic_webhook_new_url_done": "Nuovo URL creato. Quello vecchio non funziona più.",

@@ -718,6 +718,7 @@
 	"topic_webhook_url_copy": "{name} の Webhook URL をコピー",
 	"topic_webhook_url_reveal": "{name} の Webhook URL を表示",
 	"topic_webhook_url_hide": "{name} の Webhook URL を隠す",
+	"topic_webhook_url_hidden": "URL は非表示",
 	"topic_webhook_new_url": "新しい URL",
 	"topic_webhook_new_url_note": "古い URL は使えなくなります。",
 	"topic_webhook_new_url_done": "新しい URL を作成しました。古い URL はもう使えません。",

@@ -741,6 +741,7 @@
 	"topic_webhook_url_copy": "Copy webhook URL of {name}",
 	"topic_webhook_url_reveal": "Reveal webhook URL of {name}",
 	"topic_webhook_url_hide": "Hide webhook URL of {name}",
+	"topic_webhook_url_hidden": "URL hidden",
 	"topic_webhook_new_url": "New URL",
 	"topic_webhook_new_url_note": "The old one stops working.",
 	"topic_webhook_new_url_done": "New URL made. The old one no longer works.",

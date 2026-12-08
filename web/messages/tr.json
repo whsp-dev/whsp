@@ -741,6 +741,7 @@
 	"topic_webhook_url_copy": "{name} webhook URL’sini kopyala",
 	"topic_webhook_url_reveal": "{name} webhook URL’sini göster",
 	"topic_webhook_url_hide": "{name} webhook URL’sini gizle",
+	"topic_webhook_url_hidden": "URL gizli",
 	"topic_webhook_new_url": "Yeni URL",
 	"topic_webhook_new_url_note": "Eskisi çalışmayı bırakır.",
 	"topic_webhook_new_url_done": "Yeni URL oluşturuldu. Eskisi artık çalışmıyor.",

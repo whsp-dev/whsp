@@ -73,10 +73,14 @@ test('a webhook topic shows its url masked and takes a post at it', async ({ pag
 	await expect(card.getByTestId('publish-key')).toHaveCount(0);
 	await expect(card.getByTestId('webhook-url')).toContainText(HIDDEN);
 	await expect(card.getByTestId('webhook-curl')).toContainText(HIDDEN);
+	// A screen reader hears "URL hidden", not the dots, wherever the URL is concealed.
+	for (const where of ['webhook-url', 'webhook-curl', 'webhook-home-assistant'])
+		await expect(card.getByTestId(where).getByText('URL hidden', { exact: true })).toHaveClass(/sr-only/);
 
 	const url = await revealedUrl(page, 'front-door');
 	await expect(card.getByRole('button', { name: 'Hide webhook URL of front-door' })).toBeVisible();
 	await expect(card.getByTestId('webhook-curl')).toContainText(url);
+	await expect(card.getByTestId('webhook-curl')).not.toContainText('URL hidden');
 
 	const posted = await request.post(url, { data: { title: 'Door', body: 'Someone is at the door.' } });
 	expect(posted.status()).toBe(202);

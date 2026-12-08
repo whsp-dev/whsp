@@ -799,6 +799,7 @@
 	"topic_webhook_url_copy": "Скопіювати URL вебхука теми {name}",
 	"topic_webhook_url_reveal": "Показати URL вебхука теми {name}",
 	"topic_webhook_url_hide": "Приховати URL вебхука теми {name}",
+	"topic_webhook_url_hidden": "URL приховано",
 	"topic_webhook_new_url": "Новий URL",
 	"topic_webhook_new_url_note": "Старий перестає працювати.",
 	"topic_webhook_new_url_done": "Новий URL створено. Старий більше не працює.",
