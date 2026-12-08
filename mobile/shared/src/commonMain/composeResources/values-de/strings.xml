@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Dieser Server nimmt keine Webhook-Topics an. Erstelle stattdessen ein versiegeltes Topic.</string>
     <string name="error_wrong_topic_kind">Dieses Topic empfängt Nachrichten nicht auf diesem Weg. Wie es sie empfängt, wurde beim Erstellen festgelegt.</string>
     <string name="error_bad_payload">Der Webhook hat diese Nachricht abgelehnt. Sie braucht einen Titel oder einen Text.</string>
+    <string name="error_webhook_url_stopped">Diese URL nimmt keine Nachrichten mehr an: Auf einem anderen Gerät wurde eine neue erstellt, oder dieser Server nimmt keine Webhooks mehr an.</string>
     <string name="error_payload_too_large_send">Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.</string>
     <string name="error_payload_too_large_vault">Dein Tresor ist zum Speichern zu groß.</string>
     <string name="error_rate_limited">Zu viele Versuche. Warte einen Moment und versuche es erneut.</string>

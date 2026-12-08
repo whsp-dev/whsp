@@ -221,7 +221,7 @@ class TopicViewModel(
                 // Anything that kept it from going is said in the sheet, the text kept, so Send can be pressed again.
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                local.update { it.copy(working = null, sendError = errorMessage(e, Doing.Send)) }
+                local.update { it.copy(working = null, sendError = errorMessage(e, if (uiState.value.webhook) Doing.Post else Doing.Send)) }
             }
         }
     }

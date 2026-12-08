@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Цей сервер не приймає теми з вебхуком. Створіть запечатану тему.</string>
     <string name="error_wrong_topic_kind">Ця тема не приймає повідомлення таким способом. Спосіб приймання задано під час її створення.</string>
     <string name="error_bad_payload">Вебхук відхилив це повідомлення. Потрібен заголовок або текст.</string>
+    <string name="error_webhook_url_stopped">Цей URL більше не приймає повідомлень: на іншому пристрої створили новий, або цей сервер перестав приймати вебхуки.</string>
     <string name="error_payload_too_large_send">Це повідомлення завелике для надсилання: обмежте його приблизно до 48 КБ.</string>
     <string name="error_payload_too_large_vault">Ваше сховище завелике для збереження.</string>
     <string name="error_rate_limited">Забагато спроб. Зачекайте мить і спробуйте ще раз.</string>

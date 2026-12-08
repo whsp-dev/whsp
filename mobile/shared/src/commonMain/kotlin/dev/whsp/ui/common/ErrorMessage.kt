@@ -51,6 +51,7 @@ import dev.whsp.ui.resources.error_unknown_topic
 import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.error_vault_conflict
 import dev.whsp.ui.resources.error_vault_unreadable
+import dev.whsp.ui.resources.error_webhook_url_stopped
 import dev.whsp.ui.resources.error_webhooks_disabled
 import dev.whsp.ui.resources.error_wrong_topic_kind
 import kotlin.math.ceil
@@ -97,7 +98,7 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.CAPTCHA_FAILED -> UiMessage(Res.string.error_captcha_failed)
     ErrorCode.CAPTCHA_UNAVAILABLE -> UiMessage(Res.string.error_captcha_unavailable)
     ErrorCode.NOT_FOUND -> if (doing == Doing.Delete) UiMessage(Res.string.error_message_gone) else byStatus(error)
-    ErrorCode.UNKNOWN_TOPIC -> UiMessage(Res.string.error_unknown_topic)
+    ErrorCode.UNKNOWN_TOPIC -> UiMessage(if (doing == Doing.Post) Res.string.error_webhook_url_stopped else Res.string.error_unknown_topic)
     ErrorCode.BAD_TTL -> UiMessage(Res.string.error_bad_ttl)
     ErrorCode.INVALID_TOKEN -> UiMessage(Res.string.error_invalid_token)
     ErrorCode.VAULT_CONFLICT -> UiMessage(Res.string.error_vault_conflict)
@@ -111,8 +112,8 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.WRONG_TOPIC_KIND -> UiMessage(Res.string.error_wrong_topic_kind)
     ErrorCode.BAD_PAYLOAD -> UiMessage(Res.string.error_bad_payload)
     ErrorCode.PAYLOAD_TOO_LARGE ->
-        UiMessage(if (doing == Doing.Send) Res.string.error_payload_too_large_send else Res.string.error_payload_too_large_vault)
-    ErrorCode.RATE_LIMITED -> rateLimited(error.retryAfterSeconds, doing == Doing.Send)
+        UiMessage(if (doing.sends) Res.string.error_payload_too_large_send else Res.string.error_payload_too_large_vault)
+    ErrorCode.RATE_LIMITED -> rateLimited(error.retryAfterSeconds, doing.sends)
     ErrorCode.SERVER_BUSY -> UiMessage(Res.string.error_server_busy)
     else -> byStatus(error)
 }
@@ -152,3 +153,6 @@ private fun byStatus(error: ServerRefusal): UiMessage = if (error.status >=
 private const val WAIT_IN_SECONDS_BELOW = 90
 private const val SECONDS_PER_MINUTE = 60.0
 private const val SERVER_ERRORS = 500
+
+// A message going out, sealed here or posted to a webhook URL: the two say a size or a rate limit the same way.
+private val Doing.sends: Boolean get() = this == Doing.Send || this == Doing.Post

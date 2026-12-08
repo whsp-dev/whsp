@@ -110,6 +110,7 @@
     <string name="error_webhooks_disabled">Este servidor não aceita tópicos de webhook. Crie um tópico selado no lugar.</string>
     <string name="error_wrong_topic_kind">Este tópico não recebe mensagens dessa forma. Como ele as recebe foi definido quando ele foi criado.</string>
     <string name="error_bad_payload">O webhook recusou esta mensagem. Ela precisa de um título ou de um texto.</string>
+    <string name="error_webhook_url_stopped">Esta URL não aceita mais mensagens: uma nova foi criada em outro dispositivo, ou este servidor deixou de aceitar webhooks.</string>
     <string name="error_payload_too_large_send">Esta mensagem é grande demais para enviar: mantenha abaixo de cerca de 48 KB.</string>
     <string name="error_payload_too_large_vault">Seu cofre é grande demais para salvar.</string>
     <string name="error_rate_limited">Muitas tentativas. Aguarde um momento e tente novamente.</string>

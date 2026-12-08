@@ -1,6 +1,8 @@
 package dev.whsp.ui.topic
 
 import androidx.lifecycle.SavedStateHandle
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
 import dev.whsp.data.FakeTopics
 import dev.whsp.ui.MainDispatcherRule
@@ -8,6 +10,7 @@ import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_topic_name_taken
 import dev.whsp.ui.resources.error_unreachable
+import dev.whsp.ui.resources.error_webhook_url_stopped
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
 import kotlin.test.Test
@@ -258,5 +261,14 @@ class TopicViewModelTest {
         val saved = SavedStateHandle()
         TopicViewModel("t3", hooks, saved, minBusyMs = 0).onNewUrl()
         assertTrue(TopicViewModel("t3", hooks, saved, minBusyMs = 0).uiState.value.confirmingNewUrl)
+    }
+
+    @Test
+    fun `a test to a webhook url the server no longer knows says the url stopped`() {
+        hooks.fails = ServerRefusal(404, ErrorCode.UNKNOWN_TOPIC, ErrorCode.UNKNOWN_TOPIC)
+        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        model.onSend()
+        model.onSubmitSend("", "Opened")
+        assertEquals(UiMessage(Res.string.error_webhook_url_stopped), model.uiState.value.sendError)
     }
 }
