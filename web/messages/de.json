@@ -564,6 +564,7 @@
 	"error_webhooks_disabled": "Dieser Server nimmt keine Webhook-Topics an. Erstelle stattdessen ein versiegeltes Topic.",
 	"error_wrong_topic_kind": "Dieses Topic empfängt Nachrichten nicht auf diesem Weg. Wie es sie empfängt, wurde beim Erstellen festgelegt.",
 	"error_bad_payload": "Der Webhook hat diese Nachricht abgelehnt. Sie braucht einen Titel oder einen Text.",
+	"error_webhook_url_stopped": "Diese URL nimmt keine Nachrichten mehr an: Auf einem anderen Gerät wurde eine neue erstellt, oder dieser Server nimmt keine Webhooks mehr an.",
 	"error_message_too_large": "Diese Nachricht ist zum Senden zu groß: Bleibe unter etwa 48 KB.",
 	"error_vault_too_large": "Dein Tresor ist zum Speichern zu groß.",
 	"error_rate_limited_send": "Von hier wurden zu viele Nachrichten gesendet. Warte einen Moment und versuche es erneut.",

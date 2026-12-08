@@ -2,7 +2,13 @@ import { ApiError } from '$lib/api/client';
 import { NewerVaultError, WhspCryptoError, WhspProtocol } from '$lib/crypto';
 import { m } from '$lib/paraglide/messages';
 import { PairingKeyMismatchError } from './pairing';
-import { TOPIC_NAME_MAX, VaultEditError, WebhookUrlMissingError, type VaultEditProblem } from './vault';
+import {
+	TOPIC_NAME_MAX,
+	VaultEditError,
+	WebhookUrlMissingError,
+	WebhookUrlStoppedError,
+	type VaultEditProblem
+} from './vault';
 
 // What the app tells a person when something is refused. It goes by the server's `error` code (docs/PROTOCOL.md, Errors) and the
 // status, never by the server's `message`, which is for people reading logs and may change.
@@ -63,6 +69,7 @@ export function errorMessage(error: unknown, doing: Doing): string {
 	if (error instanceof NewerVaultError) return newerVault();
 	if (error instanceof PairingKeyMismatchError) return pairingMismatch();
 	if (error instanceof WebhookUrlMissingError) return m.topic_webhook_url_missing();
+	if (error instanceof WebhookUrlStoppedError) return m.error_webhook_url_stopped();
 	if (error instanceof WhspCryptoError) {
 		return doing === 'recover'
 			? m.error_recovery_key_malformed({ prefix: WhspProtocol.REC_PREFIX })
