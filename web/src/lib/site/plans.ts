@@ -1,7 +1,8 @@
 import { getLocale } from '$lib/paraglide/runtime';
 
-// The limits of whsp.dev's plans, as the landing states them (PLAN.md, Limits). The server applies its own from settings
-// (docs/PROTOCOL.md §6, deploy/whsp.env.example): a change here is a change there too, and to the privacy policy and terms.
+// The limits of whsp.dev's plans, as the landing and the terms state them (PLAN.md, Limits). The server applies its own from
+// settings (docs/PROTOCOL.md §6), and the web app and the phone app show whatever it says, so a new free limit is this file,
+// deploy/whsp.env.example's free plan line (plans.test.ts holds the two together) and the host's settings.
 export interface Plan {
 	/** Euros a month. */
 	price: number;

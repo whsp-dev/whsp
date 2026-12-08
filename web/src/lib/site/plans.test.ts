@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { FREE, PRO, formatCount, formatEuros } from './plans';
+import envExample from '../../../../deploy/whsp.env.example?raw';
+
+/** whsp.dev's own settings, as deploy/whsp.env.example names them: the server's side of the free plan. */
+function whspDevSetting(name: string): string | undefined {
+	const freePlan = envExample.split('whsp.dev runs the free plan:')[1]?.split('.')[0] ?? '';
+	return new RegExp(`${name}=(\\w+)`).exec(freePlan)?.[1];
+}
 
 describe('plans', () => {
 	it('writes a whole price in euros without decimals', () => {
@@ -21,5 +28,12 @@ describe('plans', () => {
 		expect(PRO.messagesPerDay).toBeGreaterThanOrEqual(FREE.messagesPerDay);
 		expect(PRO.keptHours).toBeGreaterThanOrEqual(FREE.keptHours);
 		expect(PRO.devices).toBeGreaterThanOrEqual(FREE.devices);
+	});
+
+	it('states the free plan whsp.dev runs', () => {
+		expect(whspDevSetting('WHSP_MAX_TOPICS')).toBe(String(FREE.topics));
+		expect(whspDevSetting('WHSP_DAILY_MESSAGES')).toBe(String(FREE.messagesPerDay));
+		expect(whspDevSetting('WHSP_MAX_DEVICES')).toBe(String(FREE.devices));
+		expect(whspDevSetting('WHSP_MAX_TTL')).toBe(`${FREE.keptHours}h`);
 	});
 });

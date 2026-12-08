@@ -2,10 +2,12 @@
 	import { resolve } from '$app/paths';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
 	import { legal } from '$lib/site/legal';
+	import { FREE } from '$lib/site/plans';
 	import { LICENCE } from '$lib/site/project';
 
 	// The terms for using whsp.dev. They cover the hosted service only: the software is under its licence, which these
-	// terms never narrow. The limits named here come from docs/PROTOCOL.md: change this page with them.
+	// terms never narrow. The free plan's limits come from FREE, as the landing's do, so a new limit is changed there once;
+	// the others named here come from docs/PROTOCOL.md: change this page with them.
 	const mail = `mailto:${legal.contact}`;
 </script>
 
@@ -57,10 +59,11 @@
 <h2>4. A free service, run on a best-effort basis</h2>
 <p>
 	The service is free. It is run by one person, on hardware we operate ourselves, with no guaranteed uptime, support or
-	response time. Limits apply and may change, including the number of topics per account (currently 5), the messages an
-	account’s topics take a day (currently 250), the devices getting notifications per account (currently 3), message size
-	(currently 64 KB), the messages kept per topic (currently 200), message lifetime (currently 1 to 24 hours) and rate
-	limits. We may close sign-up, change or remove features, or limit the service at any time.
+	response time. Limits apply and may change, including the number of topics per account (currently {FREE.topics}), the
+	messages an account’s topics take a day (currently {FREE.messagesPerDay}), the devices getting notifications per
+	account (currently {FREE.devices}), message size (currently 64 KB), the messages kept per topic (currently 200),
+	message lifetime (currently 1 to {FREE.keptHours} hours) and rate limits. We may close sign-up, change or remove features,
+	or limit the service at any time.
 </p>
 
 <h2>5. Your account and your keys</h2>
