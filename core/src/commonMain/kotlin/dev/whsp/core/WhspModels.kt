@@ -297,13 +297,6 @@ data class MinVersions(val android: String? = null, val ios: String? = null, val
         ClientPlatform.BRIDGE -> bridge
         else -> null
     }
-
-    /**
-     * Whether a new format first read by [version] (a vault `version`, a field older clients would get wrong) may be written: only
-     * once the Android, iOS and CLI minimums are all set and at least [version], so no platform is put on an Update screen while
-     * its update is still in review. Unset anywhere (a self-hosted server), the old format is kept.
-     */
-    fun allRead(version: String): Boolean = listOf(android, ios, cli).all { it != null && Versions.compare(it, version) >= 0 }
 }
 
 @Serializable

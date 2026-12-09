@@ -299,7 +299,7 @@ A client under its platform's minimum is refused with `426 update_required`:
 {"error":"update_required","message":"This version of whsp is too old for this server. Update to 1.3.0 or later: https://whsp.dev/update","platform":"android","min_version":"1.3.0"}
 ```
 
-`message` names the version and `https://whsp.dev/update`, because it's all a client from before this check can show. There's
+`message` names the version and `https://whsp.dev/update`, the page with each platform's way to update. There's
 no `Upgrade` header, which RFC 9110 asks a `426` to carry: there's no protocol to switch to, and clients go by `error`. A socket is
 accepted and then closed with `1008` and `update_required` as the reason, the account socket at once for a header and at the
 subscribe frame for a frame's `client`, before its token is read.
@@ -307,10 +307,7 @@ subscribe frame for a frame's `client`, before its token is read.
 A socket is checked only when it opens. Raising a minimum takes a restart, which closes every socket, so each is checked again
 as it reconnects.
 
-A request that names no client (one from before this check, or someone's own code) is refused only where it needs a session
-(`Authorization: Bearer`, the account socket), and only once the Android, iOS and CLI minimums are all set: then with the lowest
-of the three as `min_version` and no `platform`, since only whsp's own clients hold a session and which one it is can't be told.
-On the key routes it's never refused: an old `whsp pub --pub` there can't be told from a script.
+A request that names no client (someone's own code) isn't checked: every whsp client names itself.
 
 An app reads `/v1/config`'s `min_versions` at launch, before anyone signs in, and asks to be updated when its own version is
 under its platform's (the web has none: the server serves the current web). The server's log names the platform and version of
@@ -364,7 +361,7 @@ by ([Sync](#sync), Expiry on the client); a browser on another origin can read b
 | 409 | `pairing_not_minted` | `approve` before this account called `mint-token` |
 | 410 | `cursor_expired` | Sync: the cursor is older than the oldest tombstone kept, or newer than the account's newest change ([Sync](#sync)); start over |
 | 413 | `payload_too_large` | A body over `2 MB`, a publish body over `68 KB`, a webhook body over `32 KB`, `encrypted_vault` over `1 MB` or `ciphertext` over `64 KB` |
-| 426 | `update_required` | A client under this server's minimum for its platform ([Client versions](#client-versions), §6); `min_version` names it, and `platform` the client's platform when it named one. Also the close reason for a socket |
+| 426 | `update_required` | A client under this server's minimum for its platform ([Client versions](#client-versions), §6); `min_version` names it, and `platform` the client's platform. Also the close reason for a socket |
 | 429 | `rate_limited` | Too many requests from this address (§6); `Retry-After` gives the seconds to wait |
 | 500 | `server_error` | Anything unexpected; the message carries only the request id |
 | 503 | `captcha_unavailable` | Turnstile can't be reached: sign-up waits rather than skipping the check |
@@ -389,7 +386,7 @@ With `normalizedEmail = lowercase(trim(email))`:
 - On signup, the client generates:
   - A random `32 B` `vault_data_key` (`AES-256-GCM`) used to encrypt `TopicVault` JSON (`AAD = "whsp-vault-v1"`).
     A client that changes the vault writes back every field it doesn't know as it read it (top level and per topic), so an older client never drops what a newer one added.
-    A vault whose `version` is higher than the client knows (`1` today), or isn't a whole number, is **refused, and the client asks to be updated** (the apps' Update screen, the CLI's update line, a reload on the web): a newer whsp saved it. It never re-encrypts or saves that vault, so a newer client's data can't be damaged. A client writes a new vault `version` (or any format older clients would get wrong) only once `/v1/config`'s Android, iOS and CLI minimums are all set and at least the first version that reads it ([Client versions](#client-versions)), so the store holding that update has it for every platform; where any is unset, it keeps the old format. A missing `version` is `1`.
+    A vault whose `version` is higher than the client knows (`1` today), or isn't a whole number, is **refused, and the client asks to be updated** (the apps' Update screen, the CLI's update line, a reload on the web): a newer whsp saved it. It never re-encrypts or saves that vault, so a newer client's data can't be damaged. A missing `version` is `1`.
     A topic's `muted` (default `false`) is a client-side preference: a client following all of an account's topics (`whsp sub` with no topic) leaves muted ones out. The server never sees it, and it doesn't stop delivery, nor a client that names the topic.
   - A random `32 B` Recovery Key encoded as `whsp_rec_<base64url(rawRecovery)>` (displayed once).
 - Derive split recovery subkeys via `HKDF-SHA256(salt = empty)` on the `32 B` raw recovery secret:

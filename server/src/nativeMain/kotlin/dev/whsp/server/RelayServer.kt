@@ -290,8 +290,7 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "bad_topic_id"))
             return@webSocket
         }
-        // A key route: a client that doesn't name itself is never refused here.
-        updateRefusal(minimums, call.whspClient, needsSession = false)?.let {
+        updateRefusal(minimums, call.whspClient)?.let {
             close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, it.code))
             return@webSocket
         }
@@ -309,7 +308,7 @@ private fun Route.topicRoutes(relay: RelayStore, auth: AuthService, limits: Rate
         // A client that names itself on the handshake is checked now; one that doesn't (the web) may in its subscribe frame.
         val handshake = call.whspClient
         if (handshake != null) {
-            updateRefusal(minimums, handshake, needsSession = true)?.let {
+            updateRefusal(minimums, handshake)?.let {
                 close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, it.code))
                 return@webSocket
             }
@@ -473,7 +472,7 @@ private suspend fun answer(text: String, auth: AuthService, relay: RelayStore, c
 private fun refusalOf(request: LiveSubscribeFrame, connection: AccountConnection): String? {
     // Before anything else, as a request's header is: the frame's `client` counts where the handshake named none.
     val outdated = connection.handshake == null &&
-        updateRefusal(connection.minimums, WhspClient.parse(request.client), needsSession = true) != null
+        updateRefusal(connection.minimums, WhspClient.parse(request.client)) != null
     // A list of topics beside the whole account would send their events twice.
     val topicsBesideAccount = request.since == null && connection.followsAccount
     val malformed = request.type != LiveSubscribeFrame.TYPE || request.topicIds.size > WhspProtocol.MAX_TOPICS_PER_ACCOUNT ||

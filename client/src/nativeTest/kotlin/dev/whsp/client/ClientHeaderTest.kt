@@ -11,7 +11,7 @@ import kotlin.test.assertFailsWith
 
 /**
  * The client names itself on the WebSocket handshakes too, not only on requests: a CLI minimum only refuses a socket that carries
- * the header, since naming none is never refused on a key route, nor on the account socket until all three minimums are set.
+ * the header, since a client that names none is never checked.
  */
 class ClientHeaderTest {
     private val cliMinimum = ServerConfig(minVersions = MinVersions(cli = "99.0.0"))

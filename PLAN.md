@@ -82,8 +82,7 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   "Test from here", posting to the URL.
 - [x] **H5** Mobile (Android and iOS): the sheet's choice, the topic list's icons and way, the topic page's Webhook URL with
   Send a test and New URL, the message page's line for `via` ("Came by webhook and sealed when it arrived."). Strings in all
-  locales, Roborazzi screenshots recorded after the change, a What's new item. An app older than this shows a webhook topic
-  as sealed (it ignores the vault's new fields); its publish key is refused, nothing worse. Shipped: `ChoiceCards` in the sheet (Webhook offered when `/v1/config` allows it), the lock or webhook
+  locales, Roborazzi screenshots recorded after the change, a What's new item. Shipped: `ChoiceCards` in the sheet (Webhook offered when `/v1/config` allows it), the lock or webhook
   badge and word on every topic, the URL concealed after `whsp_hook_` with copy, Send a test posting the documented JSON
   (`RelayClient.publishWebhook`) and New URL, the message page's line, the three errors, 14 locales and the screenshots.
 - [ ] **H6** Site, legal and listings: the landing line and FAQ, the privacy policy's Webhook topics section and table
@@ -136,10 +135,8 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
 - [x] **F5** The release checklists, each a step done by hand: AGENTS.md's Releasing the CLI (step 7, after the checks),
   docs/MOBILE.md Phase R and docs/IOS.md's App Store review (24 h after 100 % or released, the OS floor unchanged, only
   when the release needs it, a version that platform shipped, the CLI's glibc and macOS floors unchanged), and docs/BRIDGE.md's In Docker for the bridge (once its image is pushed under the version's tag). `README.md`'s running section names the settings.
-- [ ] **F6** Once the webhook release is fully live on Play, the App Store, Homebrew, AUR and pkg.whsp.dev: set the Android,
-  iOS and CLI minimums to it on whsp.dev (the bridge's once its first image is published), once whsp.dev's logs show
-  few session requests still without the header (1.2.x Android apps stop showing notifications then), then retire what was kept for older clients: H5's note about older apps showing webhook
-  topics as sealed, and anything else for clients before it.
+- [ ] **F6** Set a minimum the first time a release needs one (F5's checklists); none is needed for the webhook release, since
+  there are no users on older versions.
 
 ### Bridge: posting to a sealed topic from services that can't seal
 

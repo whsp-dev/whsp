@@ -22,9 +22,7 @@ export interface ServerConfig {
 	max_ttl_seconds: number;
 	/**
 	 * The oldest whsp each platform may run here (docs/PROTOCOL.md §3; null: no minimum). The web has none: the server always
-	 * serves the current one. A new vault format or anything else older clients can't read is written only once Android, iOS and
-	 * the CLI are all set and at least the first version that reads it (design/force-update.md, New formats wait for the
-	 * minimums). An older server doesn't say, so none.
+	 * serves the current one.
 	 */
 	min_versions: MinVersions;
 }

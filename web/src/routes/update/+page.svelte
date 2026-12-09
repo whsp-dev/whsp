@@ -23,9 +23,8 @@
 		MAC_ARCHIVE_INSTALL
 	} from '$lib/site/project';
 
-	// Where every "update whsp" leads (design/force-update.md, The /update page): a server's refusal names this address, so even a
-	// client from before forced updates, which shows only that, finds each platform's way to update here. The CLI's commands are
-	// the ones its own line names for how it was installed.
+	// Where every "update whsp" leads (design/force-update.md, The /update page): a server's refusal names this address, and it lists
+	// each platform's way to update. The CLI's commands are the ones its own line names for how it was installed.
 </script>
 
 <PageHead title={m.page_title({ page: m.update_title() })} description={m.update_description()} />

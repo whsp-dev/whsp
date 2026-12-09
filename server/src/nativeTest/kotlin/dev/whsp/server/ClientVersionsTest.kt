@@ -32,7 +32,6 @@ import kotlin.test.assertNull
 
 class ClientVersionsTest {
     private val cliOnly = ServerConfig(minVersions = MinVersions(cli = "1.3.0"))
-    private val allThree = ServerConfig(minVersions = MinVersions(android = "1.4.0", ios = "1.3.0", cli = "1.3.2", bridge = "1.0.0"))
 
     @Test
     fun `config names each platform's minimum and is never checked`() = withServer(cliOnly) { _, client ->
@@ -97,28 +96,11 @@ class ClientVersionsTest {
     }
 
     @Test
-    fun `a client that names none is let through until android ios and cli all have minimums`() =
-        withServer(cliOnly.copy(minVersions = MinVersions(android = "1.3.0", cli = "1.3.0"))) { _, client ->
-            val owned = client.ownedTopic()
-            assertEquals(HttpStatusCode.OK, client.get("/v1/account/topics") { bearer(owned.token) }.status)
-        }
-
-    @Test
-    fun `a signed-in client that names none is refused with the lowest of the three`() = withServer(allThree) { _, _ ->
-        val current = namedClient("cli/1.3.2")
-        val owned = current.ownedTopic()
+    fun `a client that names none is never checked`() = withServer(cliOnly) { _, _ ->
+        val owned = namedClient("cli/1.3.0").ownedTopic()
         val anonymous = namedClient(null)
-        val refused = anonymous.get("/v1/account/topics") { bearer(owned.token) }
-        refused.assertError(HttpStatusCode.UpgradeRequired, "update_required")
-        val error = refused.body<RelayError>()
-        assertEquals(null to "1.3.0", error.platform to error.minVersion)
-
-        // Without a session, and on the key routes, it never is: an old `whsp pub` can't be told from a script.
+        assertEquals(HttpStatusCode.OK, anonymous.get("/v1/account/topics") { bearer(owned.token) }.status)
         assertEquals(HttpStatusCode.OK, anonymous.get("/v1/topics/${owned.topicId}/messages").status)
-        anonymous.post("/v1/auth/login") {
-            json()
-            setBody("{}")
-        }.assertError(HttpStatusCode.BadRequest, "bad_request")
     }
 
     @Test
