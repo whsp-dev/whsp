@@ -70,7 +70,7 @@
 	"site_ways_sealed_title": "已封装",
 	"site_ways_sealed_text": "在发送它的设备上封装，因此服务器永远看不到内容：也就是上面演示所展示的方式。适用于能运行 {#code}{command}{/code} 的脚本、服务器和 CI 任务。",
 	"site_ways_webhook_title": "Webhook",
-	"site_ways_webhook_text": "一个私密 URL，适用于 Home Assistant、Uptime Kuma、Grafana 或任何能调用 URL 的服务，无需安装任何东西。服务器在每条消息到达的那一刻将其封装，不保留任何可读副本。",
+	"site_ways_webhook_text": "一个私密 URL，适用于 Home Assistant、Uptime Kuma、Grafana、带 ntfy 设置的应用或任何能调用 URL 的服务，无需安装任何东西。服务器在每条消息到达的那一刻将其封装，不保留任何可读副本。",
 	"site_runs_title": "运行环境",
 	"site_runs_intro": "从执行任务的机器发送，在随身携带的设备上阅读。",
 	"site_runs_kind_browser": "浏览器",

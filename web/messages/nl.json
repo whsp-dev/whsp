@@ -71,7 +71,7 @@
 	"site_ways_sealed_title": "Verzegeld",
 	"site_ways_sealed_text": "Verzegeld op de machine die het verstuurt, dus de server ziet nooit wat erin staat: wat de demo hierboven laat zien. Voor scripts, servers en CI-jobs die {#code}{command}{/code} kunnen draaien.",
 	"site_ways_webhook_title": "Webhook",
-	"site_ways_webhook_text": "Een privé-URL voor Home Assistant, Uptime Kuma, Grafana of alles wat een URL kan aanroepen, zonder iets te installeren. De server verzegelt elk bericht zodra het aankomt en bewaart geen leesbare kopie.",
+	"site_ways_webhook_text": "Een privé-URL voor Home Assistant, Uptime Kuma, Grafana, elke app met een ntfy-instelling of alles wat een URL kan aanroepen, zonder iets te installeren. De server verzegelt elk bericht zodra het aankomt en bewaart geen leesbare kopie.",
 	"site_runs_title": "Waar het draait",
 	"site_runs_intro": "Verzend vanaf de machines die het werk doen. Lees op de apparaten die je bij je hebt.",
 	"site_runs_kind_browser": "browser",

@@ -71,7 +71,7 @@
 	"site_ways_sealed_title": "Mühürlü",
 	"site_ways_sealed_text": "Gönderen makinede mühürlenir, böylece sunucu içinde ne yazdığını asla görmez: yukarıdaki demonun gösterdiği bu. {#code}{command}{/code} çalıştırabilen betikler, sunucular ve CI işleri için.",
 	"site_ways_webhook_title": "Webhook",
-	"site_ways_webhook_text": "Home Assistant, Uptime Kuma, Grafana ya da URL çağırabilen başka her şey için özel bir URL; hiçbir şey kurman gerekmez. Sunucu her iletiyi ulaştığı anda mühürler ve okunabilir bir kopyasını tutmaz.",
+	"site_ways_webhook_text": "Home Assistant, Uptime Kuma, Grafana, ntfy ayarı olan her uygulama ya da URL çağırabilen başka her şey için özel bir URL; hiçbir şey kurman gerekmez. Sunucu her iletiyi ulaştığı anda mühürler ve okunabilir bir kopyasını tutmaz.",
 	"site_runs_title": "Nerede çalışır",
 	"site_runs_intro": "İşi yapan makinelerden gönder. Yanında taşıdığın cihazlarda oku.",
 	"site_runs_kind_browser": "tarayıcı",

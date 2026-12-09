@@ -71,7 +71,7 @@
 	"site_ways_sealed_title": "Versiegelt",
 	"site_ways_sealed_text": "Versiegelt auf dem Rechner, der sie sendet, sodass der Server nie sieht, was drinsteht: das, was die Demo oben zeigt. Für Skripte, Server und CI-Jobs, die {#code}{command}{/code} ausführen können.",
 	"site_ways_webhook_title": "Webhook",
-	"site_ways_webhook_text": "Eine private URL für Home Assistant, Uptime Kuma, Grafana oder alles andere, das eine URL aufrufen kann, ohne etwas zu installieren. Der Server versiegelt jede Nachricht, sobald sie ankommt, und behält keine lesbare Kopie.",
+	"site_ways_webhook_text": "Eine private URL für Home Assistant, Uptime Kuma, Grafana, jede App mit einer ntfy-Einstellung oder alles andere, das eine URL aufrufen kann, ohne etwas zu installieren. Der Server versiegelt jede Nachricht, sobald sie ankommt, und behält keine lesbare Kopie.",
 	"site_runs_title": "Wo es läuft",
 	"site_runs_intro": "Sende von den Rechnern, die die Arbeit machen. Lies auf den Geräten, die du dabeihast.",
 	"site_runs_kind_browser": "Browser",

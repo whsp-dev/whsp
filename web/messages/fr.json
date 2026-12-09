@@ -72,7 +72,7 @@
 	"site_ways_sealed_title": "Scellé",
 	"site_ways_sealed_text": "Scellé sur la machine qui l’envoie, donc le serveur ne voit jamais ce qu’il dit : c’est ce que montre la démo ci-dessus. Pour les scripts, serveurs et tâches de CI qui peuvent exécuter {#code}{command}{/code}.",
 	"site_ways_webhook_title": "Webhook",
-	"site_ways_webhook_text": "Une URL privée pour Home Assistant, Uptime Kuma, Grafana ou tout ce qui sait appeler une URL, sans rien installer. Le serveur scelle chaque message dès son arrivée et n’en garde aucune copie lisible.",
+	"site_ways_webhook_text": "Une URL privée pour Home Assistant, Uptime Kuma, Grafana, toute app dotée d’un réglage ntfy ou tout ce qui sait appeler une URL, sans rien installer. Le serveur scelle chaque message dès son arrivée et n’en garde aucune copie lisible.",
 	"site_runs_title": "Où l’utiliser",
 	"site_runs_intro": "Envoyez depuis les machines qui travaillent. Lisez sur les appareils que vous emportez.",
 	"site_runs_kind_browser": "navigateur",

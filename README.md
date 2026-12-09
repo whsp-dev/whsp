@@ -269,9 +269,9 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
   again, and `--rotate` replaces it, stopping the old one at once. The body's shape is in
   [docs/PROTOCOL.md](docs/PROTOCOL.md) (§3, Webhooks).
 - **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) post to
-  a webhook topic, or, to keep a topic sealed end to end, send to
-  `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key in the request's
-  path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
+  a webhook topic (an ntfy setting takes its URL as the server, with any word as the topic), or, to keep a topic sealed end to
+  end, send to `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key
+  in the request's path, where ntfy has a topic name: `curl -d "Backup done" http://127.0.0.1:8090/whsp_pub_...`. It listens on `127.0.0.1:8090`
   unless `--listen 0.0.0.0:8090` opens it to the network, which then carries plain text to it: keep it on a network you trust.
   In Docker: `scripts/bridge-image.sh`, then `docker run -d -p 8090:8090 whsp-bridge:dev`. [docs/BRIDGE.md](docs/BRIDGE.md) has
   the headers, the JSON, the answers and the image.

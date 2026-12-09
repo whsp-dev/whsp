@@ -70,7 +70,7 @@
 	"site_ways_sealed_title": "封印済み",
 	"site_ways_sealed_text": "送信するマシンで封印されるため、サーバーが内容を見ることはありません。上のデモで示しているのがこの方法です。{#code}{command}{/code} を実行できるスクリプト、サーバー、CI ジョブ向けです。",
 	"site_ways_webhook_title": "Webhook",
-	"site_ways_webhook_text": "Home Assistant、Uptime Kuma、Grafana など、URL を呼び出せるものなら何でも使えるプライベート URL です。インストールは不要です。サーバーは各メッセージを届いた瞬間に封印し、読める形のコピーは残しません。",
+	"site_ways_webhook_text": "Home Assistant、Uptime Kuma、Grafana、ntfy の設定があるアプリなど、URL を呼び出せるものなら何でも使えるプライベート URL です。インストールは不要です。サーバーは各メッセージを届いた瞬間に封印し、読める形のコピーは残しません。",
 	"site_runs_title": "動作環境",
 	"site_runs_intro": "処理を行うマシンから送信し、手元のデバイスで読み取れます。",
 	"site_runs_kind_browser": "ブラウザー",
