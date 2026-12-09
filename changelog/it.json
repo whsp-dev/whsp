@@ -19,5 +19,6 @@
 	"webhook-topics": "Quando aggiungi un topic ora puoi scegliere Webhook: riceve un URL privato a cui Home Assistant, Uptime Kuma o qualsiasi cosa sappia chiamare un URL può inviare, e il server sigilla ogni messaggio all’arrivo, mentre i topic sigillati restano cifrati end-to-end.",
 	"app-notification-beside-inbox": "Su un tablet, toccare una notifica apre il messaggio accanto alla posta in arrivo con la sua riga selezionata, e un messaggio o un argomento mostrato da solo ha sempre la freccia per tornare indietro.",
 	"update-when-too-old": "Quando un’app è troppo vecchia per il server, ora mostra un’unica schermata «Aggiorna whsp» con il pulsante dello store, invece di non funzionare qua e là. Una scheda lasciata aperta ora propone di ricaricare quando whsp viene aggiornato, e whsp.dev/update spiega come aggiornare le app e la CLI.",
-	"web-whats-new-got-it": "«Ho capito» ora chiude Novità sul telefono, che restava aperto finché non si ricaricava la pagina."
+	"web-whats-new-got-it": "«Ho capito» ora chiude Novità sul telefono, che restava aperto finché non si ricaricava la pagina.",
+	"app-field-above-keyboard": "Un campo di testo toccato in fondo allo schermo ora sale del tutto sopra la tastiera, insieme al pulsante sotto, come la password di Elimina account."
 }
