@@ -20,11 +20,6 @@ export interface ServerConfig {
 	max_device_count: number | null;
 	max_daily_message_count: number | null;
 	max_ttl_seconds: number;
-	/**
-	 * Whether topics may receive messages by webhook (docs/PROTOCOL.md §6): always true on a server that has webhook topics. An older
-	 * server doesn't say, and has none, so false.
-	 */
-	allow_webhooks: boolean;
 }
 
 /**
@@ -229,8 +224,7 @@ export class ApiClient {
 			max_topic_count: numOr(o, 'max_topic_count', WhspProtocol.MAX_TOPICS_PER_ACCOUNT),
 			max_device_count: nullableNum(o, 'max_device_count'),
 			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
-			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS),
-			allow_webhooks: o.allow_webhooks === undefined ? false : bool(o, 'allow_webhooks')
+			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS)
 		}));
 	}
 

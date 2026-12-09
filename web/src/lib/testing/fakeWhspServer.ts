@@ -42,8 +42,6 @@ export class FakeWhspServer {
 	readonly topics = new Map<string, string>();
 	/** Webhook topics' current tokens, by topic id; a topic not here is sealed. The real server keeps only each token's hash. */
 	readonly webhooks = new Map<string, string>();
-	/** `allow_webhooks`: false stands for a server older than webhook topics, whose config doesn't offer them. */
-	allowWebhooks = true;
 	topicLimit = 100;
 	/** `max_device_count`: null is no cap. */
 	deviceLimit: number | null = 20;
@@ -174,8 +172,7 @@ export class FakeWhspServer {
 					allow_signup: this.allowSignup,
 					turnstile_site_key: this.turnstileSiteKey,
 					max_topic_count: this.topicLimit,
-					max_device_count: this.deviceLimit,
-					allow_webhooks: this.allowWebhooks
+					max_device_count: this.deviceLimit
 				});
 			case 'POST /v1/auth/signup':
 				return this.#signup(body);

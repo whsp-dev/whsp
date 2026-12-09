@@ -29,7 +29,7 @@
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
-	/** How the new topic receives messages: sealed when the form opens, and the only way where the server takes no webhooks. */
+	/** How the new topic receives messages: sealed when the form opens. */
 	let kind = $state<TopicKind>('sealed');
 	let busy = $state<string | null>(null);
 	let error = $state<string | null>(null);
@@ -57,7 +57,7 @@
 		nameError = null;
 		busy = m.topics_adding();
 		try {
-			await atLeast(session.addTopic(name, limits.webhooks ? kind : 'sealed'));
+			await atLeast(session.addTopic(name, kind));
 			name = '';
 			kind = 'sealed';
 		} catch (caught) {
@@ -133,30 +133,28 @@
 			{#if nameError !== null}
 				<FieldHint id="new-topic-error" danger class="-mt-1.5">{nameError}</FieldHint>
 			{/if}
-			{#if limits.webhooks}
-				<!-- Two equal ways in, fixed for the topic's life (design/webhooks.md); a server without webhooks offers only one. -->
-				{#snippet sealedNote()}
-					<ParaglideMessage message={m.topics_kind_sealed_note} inputs={{ command: 'whsp pub' }}>
-						{#snippet code({ children }: Markup)}<code class="font-mono" translate="no">
-								{@render children?.()}
-							</code>{/snippet}
-					</ParaglideMessage>
-				{/snippet}
-				{#snippet webhookNote()}{m.topics_kind_webhook_note({ server: page.url.host })}{/snippet}
-				{#snippet fixed()}{m.topics_kind_fixed()}{/snippet}
-				<ChoiceCards
-					legend={m.topics_kind_label()}
-					name="new-topic-kind"
-					bind:value={kind}
-					disabled={busy !== null || !session.editable}
-					options={[
-						{ value: 'sealed', label: m.topics_kind_sealed(), icon: Lock, description: sealedNote },
-						{ value: 'webhook', label: m.topics_kind_webhook(), icon: Webhook, description: webhookNote }
-					]}
-					hint={fixed}
-					class="mt-1"
-				/>
-			{/if}
+			<!-- Two equal ways in, fixed for the topic's life (design/webhooks.md). -->
+			{#snippet sealedNote()}
+				<ParaglideMessage message={m.topics_kind_sealed_note} inputs={{ command: 'whsp pub' }}>
+					{#snippet code({ children }: Markup)}<code class="font-mono" translate="no">
+							{@render children?.()}
+						</code>{/snippet}
+				</ParaglideMessage>
+			{/snippet}
+			{#snippet webhookNote()}{m.topics_kind_webhook_note({ server: page.url.host })}{/snippet}
+			{#snippet fixed()}{m.topics_kind_fixed()}{/snippet}
+			<ChoiceCards
+				legend={m.topics_kind_label()}
+				name="new-topic-kind"
+				bind:value={kind}
+				disabled={busy !== null || !session.editable}
+				options={[
+					{ value: 'sealed', label: m.topics_kind_sealed(), icon: Lock, description: sealedNote },
+					{ value: 'webhook', label: m.topics_kind_webhook(), icon: Webhook, description: webhookNote }
+				]}
+				hint={fixed}
+				class="mt-1"
+			/>
 			<FormAlert message={error} />
 			<!-- Out of the layout, so an idle form has no gap where the status would be. -->
 			<p role="status" class="sr-only">{busy ?? ''}</p>
