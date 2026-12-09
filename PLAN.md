@@ -137,6 +137,11 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
   when the release needs it, a version that platform shipped, the CLI's glibc and macOS floors unchanged), and docs/BRIDGE.md's In Docker for the bridge (once its image is pushed under the version's tag). `README.md`'s running section names the settings.
 - [ ] **F6** Set a minimum the first time a release needs one (F5's checklists); none is needed for the webhook release, since
   there are no users on older versions.
+- [ ] **F7** A server too old for the client, built with the first release that needs something new from the server. That
+  release bumps `/v1/config`'s protocol `version`; the apps, the CLI and the web read it at launch, as they read
+  `min_versions`, and a server under the one they need gets one plain screen or line: "This server runs an older whsp. Ask
+  its owner to update it." No server version label in Settings. whsp.dev is always deployed before the apps, so only
+  self-hosted servers can hit this.
 
 ### Bridge: posting to a sealed topic from services that can't seal
 
