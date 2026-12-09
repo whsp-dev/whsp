@@ -70,8 +70,9 @@ class WebhookTopicsTest {
         val hook = WhspCrypto.newWebhookToken()
         relay.account.registerWebhookTopic(token, keys.topicId, keys.publicKey, hook, relay.account.vault(token).revision)
         val posted = relay.relay.publishWebhook(hook, title = "Door", body = "Opened", priority = 4)
-        assertEquals(keys.topicId, posted.topicId)
-        val opened = WhspCrypto.open(keys.privateKey, keys.topicId, relay.relay.history(keys.topicId).single().ciphertext)
+        val stored = relay.relay.history(keys.topicId).single()
+        assertEquals(stored.id, posted.id)
+        val opened = WhspCrypto.open(keys.privateKey, keys.topicId, stored.ciphertext)
         assertEquals(listOf("Door", "Opened", 4, "webhook"), listOf(opened.title, opened.body, opened.priority, opened.via))
         val gone = assertFailsWith<ServerRefusal> { relay.relay.publishWebhook(hook + "x", null, "Hi", 3) }
         assertEquals(ErrorCode.UNKNOWN_TOPIC, gone.code)

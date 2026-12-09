@@ -58,9 +58,9 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
   `webhook_token_hash` (Base64URL of `SHA-256` of the token). A client whose vault holds a webhook topic the list lacks, or
   one whose token hashes differently (a new token saved whose call failed), sends the vault's token again. The CLI does this
   on `whsp topics url`; the web and the app when they load topics.
-- **Publishing:** `POST /v1/hook/{token}` (no session), body as in Payload below. `202` with the `RelayMessage`, as the
-  sealed route. The server seals the payload with the topic's public key (the same `v1` sealed box, `core`'s `seal`) and
-  stores it through the same path, so the 64 KB ciphertext cap, TTL rules, `daily_limit`, the 200-message cap, sync, live
+- **Publishing:** `POST /v1/hook/{token}` (no session), body as in Payload below. `202` with only the stored message's `id`
+  and `expires_at_ms` (docs/PROTOCOL.md §3). The server seals the payload with the topic's public key (the same `v1` sealed
+  box, `core`'s `seal`) and stores it through the same path, so the 64 KB ciphertext cap, TTL rules, `daily_limit`, the 200-message cap, sync, live
   events and push are unchanged. An unknown or rotated token is `404 unknown_topic`. A body over `32 KB` is
   `413 payload_too_large`. Rate limit: the same per-address limit as `POST /v1/topics/{topicId}` (§6 table).
 - **`via`:** the server sets `"via": "webhook"` in the `NotificationPayload` it seals. Absent on everything else. Clients

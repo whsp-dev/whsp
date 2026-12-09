@@ -21,6 +21,7 @@ import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.SignupRequest
 import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WebhookReceipt
 import dev.whsp.core.WebhookTokenUpdate
 import dev.whsp.core.WhspCrypto
 import dev.whsp.ui.theme.ThemeChoice
@@ -305,8 +306,13 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private suspend fun MockRequestHandleScope.postHook(hook: String, request: HttpRequestData): HttpResponseData {
         val topicId = hooks.entries.firstOrNull { it.value == hook }?.key ?: return refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
         hooked += topicId to request.text()
-        val message = RelayMessage("h${hooked.size}", topicId, ciphertext = "sealed", createdAtMs = UPDATED_AT_MS, priority = 3)
-        return respond(json.encodeToString(RelayMessage.serializer(), message), HttpStatusCode.Accepted, headersOf(HttpHeaders.ContentType, "application/json"))
+        // As the real server answers a webhook post: only the stored message's id and when it runs out.
+        val receipt = WebhookReceipt("h${hooked.size}", expiresAtMs = UPDATED_AT_MS + 86_400_000L)
+        return respond(
+            json.encodeToString(WebhookReceipt.serializer(), receipt),
+            HttpStatusCode.Accepted,
+            headersOf(HttpHeaders.ContentType, "application/json"),
+        )
     }
 
     private fun MockRequestHandleScope.logIn(request: LoginRequest): HttpResponseData {

@@ -3,6 +3,7 @@ package dev.whsp.client
 import dev.whsp.core.LiveEvent
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayMessage
+import dev.whsp.core.WebhookReceipt
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.delete
@@ -39,9 +40,10 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
     /**
      * Posts a message to a webhook topic's URL, for its [webhookToken], as any app would (docs/PROTOCOL.md §3): the documented JSON,
      * a [body] with its [title] when there's one, at [priority]. The server seals it as it arrives. `404` [ErrorCode.UNKNOWN_TOPIC]
-     * for a token that was replaced, `400` [ErrorCode.BAD_PAYLOAD] naming what's wrong.
+     * for a token that was replaced, `400` [ErrorCode.BAD_PAYLOAD] naming what's wrong. The answer is the stored message's id and
+     * when it runs out, as any sender gets.
      */
-    suspend fun publishWebhook(webhookToken: String, title: String?, body: String, priority: Int): RelayMessage {
+    suspend fun publishWebhook(webhookToken: String, title: String?, body: String, priority: Int): WebhookReceipt {
         val message = buildJsonObject {
             if (title != null) put("title", title)
             put("body", body)

@@ -12,6 +12,7 @@ import dev.whsp.core.RelayMessage
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WebhookReceipt
 import dev.whsp.core.WebhookTokenUpdate
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
@@ -30,6 +31,8 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.writeFully
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -139,10 +142,13 @@ class WebhookTest {
             setBody("""{"title":"Front door opened","body":"Opened at 21:04","priority":4,"tags":["door"],"ttl_seconds":7200}""")
         }
         assertEquals(HttpStatusCode.Accepted, posted.status, posted.bodyAsText())
-        val message = posted.body<RelayMessage>()
-        assertEquals(4, message.priority)
-        assertEquals(message.createdAtMs + 7_200_000L, message.expiresAtMs)
+        // Only the id and when it runs out: the stored message's ciphertext and topic id are nothing a sender needs.
+        assertEquals(setOf("id", "expires_at_ms"), Json.parseToJsonElement(posted.bodyAsText()).jsonObject.keys)
+        val receipt = posted.body<WebhookReceipt>()
         val stored = client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>().single()
+        assertEquals(stored.id, receipt.id)
+        assertEquals(4, stored.priority)
+        assertEquals(stored.createdAtMs + 7_200_000L, receipt.expiresAtMs)
         val payload = WhspCrypto.open(keys.privateKey, keys.topicId, stored.ciphertext)
         val expected = NotificationPayload(title = "Front door opened", body = "Opened at 21:04", priority = 4, tags = listOf("door"))
         assertEquals(expected, payload.copy(sentAtMs = null, via = null))

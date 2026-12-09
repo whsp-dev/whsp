@@ -1,4 +1,11 @@
-import { ApiError, type ApiClient, type AuthSession, type PairingLookup, type RelayMessage } from '$lib/api/client';
+import {
+	ApiError,
+	type ApiClient,
+	type AuthSession,
+	type PairingLookup,
+	type RelayMessage,
+	type WebhookReceipt
+} from '$lib/api/client';
 import {
 	decryptVault,
 	decryptVaultJson,
@@ -471,9 +478,14 @@ export class Session {
 
 	/**
 	 * Seals [payload] here with the topic's publish key and sends only the ciphertext, which the relay keeps for [ttlSeconds]. The
-	 * message comes back on the live connection like any other.
+	 * message comes back on the live connection like any other. A webhook topic's is posted to its URL instead, as any app would, and
+	 * answered with only the stored message's id and when it runs out.
 	 */
-	async publish(topicId: string, payload: NotificationInput, ttlSeconds: number): Promise<RelayMessage> {
+	async publish(
+		topicId: string,
+		payload: NotificationInput,
+		ttlSeconds: number
+	): Promise<RelayMessage | WebhookReceipt> {
 		const topic = this.vault?.topics.find((t) => t.topic_id === topicId);
 		if (topic === undefined) throw new ApiError(404, 'unknown_topic', 'No such topic in this vault');
 		const priority = payload.priority ?? 3;

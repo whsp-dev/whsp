@@ -155,6 +155,15 @@ export interface RelayMessage {
 	expires_at_ms?: number;
 }
 
+/**
+ * What a post to a webhook URL is answered with (docs/PROTOCOL.md §3): the stored message's id and when it runs out, by the server's
+ * clock. Nothing else of the stored message.
+ */
+export interface WebhookReceipt {
+	id: string;
+	expires_at_ms: number;
+}
+
 /** A message with its place among the account's changes (docs/PROTOCOL.md §3, Sync): what the sync and history routes send. */
 export interface NumberedMessage extends RelayMessage {
 	seq: number;
@@ -392,10 +401,10 @@ export class ApiClient {
 
 	/**
 	 * Posts [message] to a webhook topic's URL, as any app would (docs/PROTOCOL.md §3): no session, the token is the permission. The
-	 * server seals it as it arrives and answers with what it stored.
+	 * server seals it as it arrives and answers with the stored message's id and when it runs out.
 	 */
-	async publishWebhook(webhookToken: string, message: WebhookMessage): Promise<RelayMessage> {
-		return this.call('POST', webhookPath(webhookToken), message, null, relayMessage);
+	async publishWebhook(webhookToken: string, message: WebhookMessage): Promise<WebhookReceipt> {
+		return this.call('POST', webhookPath(webhookToken), message, null, webhookReceipt);
 	}
 
 	/**
@@ -573,6 +582,10 @@ export function relayMessage(o: Json): RelayMessage {
 	};
 	if (o.expires_at_ms !== undefined && o.expires_at_ms !== null) message.expires_at_ms = num(o, 'expires_at_ms');
 	return message;
+}
+
+export function webhookReceipt(o: Json): WebhookReceipt {
+	return { id: str(o, 'id'), expires_at_ms: num(o, 'expires_at_ms') };
 }
 
 /** A relay message with its `seq`, from a history page or an event on a connection following the account. */

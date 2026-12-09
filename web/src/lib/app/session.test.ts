@@ -487,7 +487,7 @@ describe('webhook topics', () => {
 		await other.signIn(EMAIL, PASSWORD);
 		await other.webhookTokensChecked;
 		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
-		expect(await session.publish(topic?.topic_id ?? '', { body: 'opened' }, 3_600)).toMatchObject({ priority: 3 });
+		expect(await session.publish(topic?.topic_id ?? '', { body: 'opened' }, 3_600)).toHaveProperty('id');
 	});
 
 	test('a webhook topic refused for an outdated client keeps its url and the next load registers it', async () => {
@@ -630,8 +630,9 @@ describe('webhook topics', () => {
 		const { server, session } = await signedUp();
 		await session.addTopic('front door', 'webhook');
 		const topic = session.vault?.topics[0];
-		const stored = await session.publish(topic?.topic_id ?? '', { title: 'Door', body: 'opened', priority: 4 }, 3_600);
-		expect(stored.ciphertext).toBe('sealed-by-the-server');
+		const receipt = await session.publish(topic?.topic_id ?? '', { title: 'Door', body: 'opened', priority: 4 }, 3_600);
+		expect(Object.keys(receipt).sort()).toEqual(['expires_at_ms', 'id']);
+		expect(server.messages.get(receipt.id)?.ciphertext).toBe('sealed-by-the-server');
 		expect(server.published[0]).toEqual({ title: 'Door', body: 'opened', priority: 4, ttl_seconds: 3_600 });
 		expect(server.calls).toContain(`POST /v1/hook/${topic?.webhook_token ?? ''}`);
 	});
@@ -645,7 +646,8 @@ describe('webhook topics', () => {
 		await other.rotateWebhookToken(id);
 		await expect(session.publish(id, { body: 'opened' }, 3_600)).rejects.toBeInstanceOf(WebhookUrlStoppedError);
 		expect(session.vault?.topics[0]?.webhook_token).toBe(server.webhooks.get(id));
-		expect(await session.publish(id, { body: 'opened' }, 3_600)).toMatchObject({ topic_id: id });
+		const receipt = await session.publish(id, { body: 'opened' }, 3_600);
+		expect(server.messages.get(receipt.id)?.topic_id).toBe(id);
 	});
 
 	test('a webhook topic with no url in the vault says so instead of posting', async () => {
@@ -922,7 +924,7 @@ describe('messages', () => {
 		const topic = session.vault?.topics[0];
 		if (topic === undefined) throw new Error('no topic');
 		const stored = await session.publish(topic.topic_id, { title: 'Disk', body: 'nearly full', priority: 4 }, 3_600);
-		expect(stored.topic_id).toBe(topic.topic_id);
+		expect(server.messages.get(stored.id)?.topic_id).toBe(topic.topic_id);
 		const sent = server.published[0] ?? {};
 		expect(Object.keys(sent).sort()).toEqual(['ciphertext', 'priority', 'ttl_seconds', 'version']);
 		expect(sent).toMatchObject({ version: 1, priority: 4, ttl_seconds: 3_600 });

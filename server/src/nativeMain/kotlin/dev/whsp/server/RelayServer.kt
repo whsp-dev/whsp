@@ -23,6 +23,7 @@ import dev.whsp.core.SignupRequest
 import dev.whsp.core.SyncedEvent
 import dev.whsp.core.TopicErrorEvent
 import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WebhookReceipt
 import dev.whsp.core.WebhookTokenUpdate
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
@@ -565,7 +566,7 @@ private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: Ra
         // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: the store refuses it.
         val body = call.receiveChannel().readBuffer(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1L).readByteArray()
         val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, call.request.headers[HttpHeaders.ContentType])
-        call.respond(HttpStatusCode.Accepted, message)
+        call.respond(HttpStatusCode.Accepted, WebhookReceipt(message.id, checkNotNull(message.expiresAtMs)))
     }
 
     // The token is in the body: nothing here logs it.

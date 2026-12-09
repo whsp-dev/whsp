@@ -106,7 +106,7 @@ describe('api client', () => {
 	});
 
 	test('a webhook message is posted to the topic url without a session', async () => {
-		const sent = { id: 'm1', topic_id: 't', version: 1, ciphertext: 'c', created_at_ms: 5, priority: 4 };
+		const sent = { id: 'm1', expires_at_ms: 5 };
 		const seen: RequestInit[] = [];
 		const client = new ApiClient((url, init) => {
 			expect(url).toBe('/v1/hook/whsp_hook_a');

@@ -44,6 +44,7 @@ import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WebPushKeys
 import dev.whsp.core.WebPushPayload
+import dev.whsp.core.WebhookReceipt
 import dev.whsp.core.WebhookTokenUpdate
 import io.ktor.http.HttpStatusCode
 import kotlinx.io.buffered
@@ -81,6 +82,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     TopicRemovedEvent.serializer(), SyncPage.serializer(), MessagePage.serializer(), DeviceRegistration.serializer(),
     WebPushKeys.serializer(), WebPushPayload.serializer(), AccountDevice.serializer(), AccountDeviceList.serializer(),
     TopicRegistration.serializer(), WebhookTokenUpdate.serializer(), AccountTopic.serializer(), AccountTopicsResponse.serializer(),
+    WebhookReceipt.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */

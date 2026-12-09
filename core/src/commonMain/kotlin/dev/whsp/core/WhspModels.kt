@@ -75,6 +75,13 @@ data class RelayMessage(
     @SerialName("expires_at_ms") @EncodeDefault(EncodeDefault.Mode.NEVER) val expiresAtMs: Long? = null,
 ) : LiveEvent
 
+/**
+ * What `POST /v1/hook/{token}` answers: the stored message's [id] and when it runs out by the server's clock, [expiresAtMs] (a
+ * `ttl_seconds` over the server's longest shows here shortened). Nothing else of the stored message: a sender has no use for it.
+ */
+@Serializable
+data class WebhookReceipt(val id: String, @SerialName("expires_at_ms") val expiresAtMs: Long)
+
 /** The relay no longer holds message [id] (it expired, was deleted or was pushed out by the topic's cap): drop it wherever it's shown. */
 @OptIn(ExperimentalSerializationApi::class)
 @SerialName("removed")

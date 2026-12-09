@@ -130,7 +130,7 @@ export class FakeWhspServer {
 			if (topicId === undefined) return refuse(404, 'unknown_topic', 'No such webhook');
 			if (typeof body.title !== 'string' && typeof body.body !== 'string')
 				return refuse(400, 'bad_payload', 'A message needs a title or a body');
-			return this.#store(topicId, body, 'sealed-by-the-server');
+			return this.#store(topicId, body, 'sealed-by-the-server', true);
 		}
 		const publish = /^POST \/v1\/topics\/([^/]+)$/.exec(route);
 		if (publish !== null) {
@@ -299,7 +299,8 @@ export class FakeWhspServer {
 	}
 
 	/** A message as the relay stores it, after the checks every publish route shares. */
-	#store(topicId: string, body: Record<string, unknown>, ciphertext: string): Response {
+	/** Stores a message; [receipt], for a webhook post, answers as the real server does there: only its id and when it runs out. */
+	#store(topicId: string, body: Record<string, unknown>, ciphertext: string, receipt = false): Response {
 		const ttl = typeof body.ttl_seconds === 'number' ? body.ttl_seconds : 259_200;
 		if (ttl < 3_600) return refuse(400, 'bad_ttl', 'ttl_seconds under an hour');
 		const message = {
@@ -312,6 +313,7 @@ export class FakeWhspServer {
 		};
 		this.messages.set(message.id, message);
 		this.published.push(body);
+		if (receipt) return json(202, { id: message.id, expires_at_ms: message.created_at_ms + ttl * 1000 });
 		return json(202, message);
 	}
 
