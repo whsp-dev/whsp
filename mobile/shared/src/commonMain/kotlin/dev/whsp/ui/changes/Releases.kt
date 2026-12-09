@@ -16,7 +16,9 @@ import dev.whsp.ui.resources.changelog_app_topics
 import dev.whsp.ui.resources.changelog_devices_list
 import dev.whsp.ui.resources.changelog_form_errors_on_their_field
 import dev.whsp.ui.resources.changelog_recovery_key_check_row
+import dev.whsp.ui.resources.changelog_topic_added_confirm
 import dev.whsp.ui.resources.changelog_update_when_too_old
+import dev.whsp.ui.resources.changelog_webhook_ntfy_settings
 import dev.whsp.ui.resources.changelog_webhook_topics
 import dev.whsp.ui.resources.changelog_wording_device_limit
 import dev.whsp.ui.resources.changelog_wording_several_languages
@@ -59,6 +61,20 @@ internal val RELEASES: List<Release> = listOf(
                 id = "app-devices-row-fits",
                 kind = ChangeKind.Fixed,
                 text = Res.string.changelog_app_devices_row_fits,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "webhook-ntfy-settings",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_webhook_ntfy_settings,
+                notable = true,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "topic-added-confirm",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_topic_added_confirm,
                 notable = false,
                 platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
             ),

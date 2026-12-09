@@ -6,6 +6,8 @@
     <string name="changelog_update_when_too_old">앱이 서버에 비해 너무 오래되면 여기저기서 실패하는 대신 스토어 버튼이 있는 ‘whsp 업데이트’ 화면 하나를 보여 줘요. 열어 둔 탭에서 whsp가 업데이트되면 새로고침을 안내하고, whsp.dev/update에서 앱과 CLI를 업데이트하는 방법을 볼 수 있어요.</string>
     <string name="changelog_app_field_above_keyboard">화면 아래쪽의 입력란을 탭하면 이제 그 아래 버튼과 함께 키보드 위로 완전히 올라와요(예: 계정 삭제의 비밀번호).</string>
     <string name="changelog_app_devices_row_fits">설정의 기기 행 이름이 한 줄에 유지돼요. 개수 옆의 네모가 들어갈 자리가 없으면 생략하고 개수만 표시해요.</string>
+    <string name="changelog_webhook_ntfy_settings">Uptime Kuma, Healthchecks.io, Node-RED처럼 ntfy 설정이 있는 앱도 이제 웹훅 토픽으로 보낼 수 있어요. 서버에는 그 URL을, 토픽에는 아무 단어나 넣으면 돼요.</string>
+    <string name="changelog_topic_added_confirm">토픽을 추가하면 이제 완료되었음을 알려 줘요. ‘보내기’가 ‘전송됨’으로 바뀌듯 ‘토픽 추가’가 잠시 ‘추가됨’으로 바뀌어요.</string>
     <string name="changelog_app_keyboard_tap_away">입력란 바깥이나 검색 키를 누르면 키보드가 닫히고, 테스트 보내기 같은 시트는 키보드에 가려지지 않고 그 위로 올라와요.</string>
     <string name="changelog_form_errors_on_their_field">이메일을 비워 두었거나 비밀번호가 너무 짧은 등 입력한 내용에 문제가 있으면, 이제 해당 필드 아래에 메시지가 표시되고 그 필드만 빨간색으로 바뀌어요.</string>
     <string name="changelog_devices_list">계정 페이지와 앱 설정에 알림을 받는 기기와 브라우저가 표시되며, 이름은 봉인되어 내 기기만 읽을 수 있고, 계정이 가득 차면 가장 오래 활동하지 않은 기기를 바꿀 수 있어요.</string>
