@@ -259,7 +259,6 @@ data class EncryptedVaultRecord(
  * Public deployment configuration returned by `GET /v1/config`, with the caps every account here has (docs/PROTOCOL.md §3): topics
  * registered, devices getting push (null: no cap), messages stored across its topics in a UTC day (null: no cap), and the
  * longest a message is kept. A client shows them and offers lifetimes up to [maxTtlSeconds]; the server enforces them whatever a client offers.
- * [allowWebhooks] is true from every server that makes webhook topics; a server older than them leaves it out, read as false.
  */
 @Serializable
 data class ServerPublicConfig(
@@ -271,7 +270,6 @@ data class ServerPublicConfig(
     @SerialName("max_device_count") val maxDeviceCount: Int? = null,
     @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
     @SerialName("max_ttl_seconds") val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
-    @SerialName("allow_webhooks") val allowWebhooks: Boolean = false,
 )
 
 @Serializable

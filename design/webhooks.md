@@ -66,8 +66,8 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
 - **`via`:** the server sets `"via": "webhook"` in the `NotificationPayload` it seals. Absent on everything else. Clients
   that don't know it ignore it.
 - **Sealed route on a webhook topic:** `POST /v1/topics/{topicId}` for a webhook topic is `409 wrong_topic_kind`.
-- **Always on:** webhook topics are a core feature, with no setting to turn them off. `/v1/config` gains
-  `"allow_webhooks": true` on every server that has them; an older server leaves it out, and clients read that as none.
+- **Always on:** webhook topics are a core feature, with no setting to turn them off and no flag in `/v1/config`: every
+  client offers them.
 - **New error codes** (PROTOCOL.md Errors table, `ApiConventionsTest`): `400 bad_payload` (the webhook body: wrong type,
   no `title` or `body`, not UTF-8; the message names the field), `400 bad_webhook_token`, `409 wrong_topic_kind`,
   `409 webhook_token_differs`, `409 webhook_token_taken`.

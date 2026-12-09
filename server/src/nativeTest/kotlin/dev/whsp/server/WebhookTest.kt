@@ -8,7 +8,6 @@ import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
 import dev.whsp.core.RelayMessage
-import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicRegistration
@@ -292,11 +291,6 @@ class WebhookTest {
         assertEquals(ServerCrypto.sha256(hook.encodeToByteArray()).hex().uppercase(), hash)
         val everything = services.database.query("SELECT quote(id) || quote(account_id) || quote(kind) || quote(public_key) FROM topic")
         assertTrue(everything.none { hook in it.single().orEmpty() })
-    }
-
-    @Test
-    fun `the config says this server makes webhook topics`() = withServer { _, client ->
-        assertEquals(true, client.get("/v1/config").body<ServerPublicConfig>().allowWebhooks)
     }
 
     @Test

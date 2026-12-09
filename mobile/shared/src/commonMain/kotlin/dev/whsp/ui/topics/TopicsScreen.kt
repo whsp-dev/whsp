@@ -110,11 +110,7 @@ fun TopicsScreen(
         sheetError = uiState.sheetError?.text(),
         onSubmit = onSubmit,
         onDismiss = onDismissAdd,
-        choice = if (uiState.webhooks) {
-            { WayChoice(uiState.webhook, uiState.server, enabled = !uiState.busy, onWay = onWay) }
-        } else {
-            null
-        },
+        choice = { WayChoice(uiState.webhook, uiState.server, enabled = !uiState.busy, onWay = onWay) },
     )
 }
 

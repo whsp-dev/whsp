@@ -50,9 +50,6 @@ class Vault(private val account: AccountClient, private val session: Session, pr
     /** Registers a new topic id to the account: the relay carries only registered topics (docs/PROTOCOL.md §4). */
     suspend fun registerTopic(topicId: String) = account.registerTopic(session.token, topicId)
 
-    /** Whether the signed-in server makes webhook topics (`allow_webhooks`, true on every server that does; an older one leaves it out). */
-    suspend fun allowsWebhooks(): Boolean = account.config().allowWebhooks
-
     /**
      * Gives the server the token webhook topic [topic] has in the newest vault, registering the topic when the server doesn't hold
      * it: a token is saved in the vault before the server is told, so one whose call failed is sent again here. Sends nothing when

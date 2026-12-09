@@ -86,11 +86,11 @@ internal fun OverDialog(screen: @Composable () -> Unit, dialog: @Composable () -
 }
 
 /**
- * The Add sheet over the list: typing, saving, or the name refused. With [ways] (the server makes webhook topics) it offers how the
- * topic receives messages, [webhook] picked or Sealed.
+ * The Add sheet over the list: typing, saving, or the name refused, with how the topic receives messages, [webhook] picked or
+ * Sealed.
  */
 @Composable
-internal fun AddSheet(busy: Boolean = false, error: UiMessage? = null, ways: Boolean = false, webhook: Boolean = false) =
+internal fun AddSheet(busy: Boolean = false, error: UiMessage? = null, webhook: Boolean = false) =
     OverSheet({ Topics(topicsList) }, stringResource(Res.string.topic_new)) {
         TopicNameForm(
             remember { TextFieldState(if (webhook) "front-door" else "nas-backups") },
@@ -102,11 +102,7 @@ internal fun AddSheet(busy: Boolean = false, error: UiMessage? = null, ways: Boo
             nameError = error?.text(),
             sheetError = null,
             onSubmit = {},
-            choice = if (ways) {
-                { WayChoice(webhook, "whsp.dev", enabled = !busy, onWay = {}) }
-            } else {
-                null
-            },
+            choice = { WayChoice(webhook, "whsp.dev", enabled = !busy, onWay = {}) },
         )
     }
 

@@ -53,12 +53,6 @@ interface Topics {
      */
     suspend fun add(name: String, webhook: Boolean = false): VaultTopic
 
-    /**
-     * Whether the server makes webhook topics (`/v1/config`'s `allow_webhooks`, absent from a server older than them); false when it
-     * can't be asked. Never throws.
-     */
-    suspend fun allowsWebhooks(): Boolean
-
     /** Webhook topic [topicId]'s URL for its [webhookToken], on this server: what an app posts to. */
     fun webhookUrl(webhookToken: String): String
 
@@ -171,17 +165,6 @@ class AccountTopics(
             checkName(current.topics, topic.name, null)
             VaultChange.Add(topic)
         }
-    }
-
-    override suspend fun allowsWebhooks(): Boolean = try {
-        api.config().allowWebhooks
-    } catch (e: Unreachable) {
-        // Offline, only sealed topics are offered: making one needs the server anyway, which says why.
-        log.i(e) { "the server's settings couldn't be read" }
-        false
-    } catch (e: ServerRefusal) {
-        log.i(e) { "the server's settings couldn't be read" }
-        false
     }
 
     override fun webhookUrl(webhookToken: String): String = api.webhookUrl(webhookToken)

@@ -65,9 +65,8 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   payload's `via` (`"webhook"`, set by the server); §3 `POST /v1/hook/{token}` and its body rules; §4 registering a topic
   with its kind (a webhook topic registers with its public key and the token its client made and saved in the vault first,
   with that vault's `vault_revision`) and `POST .../webhook-token`; errors
-  (`bad_payload`, and a webhook topic refusing sealed envelopes); §3 `/v1/config`'s
-  `allow_webhooks`; the rate limits table. `core`: `NotificationPayload.via`, `VaultTopic.kind` and `webhook_token` (unknown
-  to older clients, which ignore them), and the strict body parser (the one documented JSON shape, found by type or by
+  (`bad_payload`, and a webhook topic refusing sealed envelopes); the rate limits table. `core`: `NotificationPayload.via`,
+  `VaultTopic.kind` and `webhook_token` (unknown to older clients, which ignore them), and the strict body parser (the one documented JSON shape, found by type or by
   sniffing, or plain text; anything else `400 bad_payload` naming the field) with its cases in
   `protocol/webhook-cases.json`, so the bridge (B1) can share it. Vectors: a payload with `via`.
 - [x] **H2** Server: migration 8 (the topic's kind, public key, `SHA-256(token)`; `MigrationTest`, the `SchemaTest` pin);
