@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
-    <string name="changelog_webhook_topics">Bir konu eklerken artık Webhook’u seçebilirsiniz: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır.</string>
+    <string name="changelog_webhook_topics">Bir konu eklerken artık Webhook’u seçebilirsin: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır.</string>
     <string name="changelog_app_notification_beside_inbox">Tablette bir bildirime dokunmak, mesajını gelen kutusunun yanında satırı seçili olarak açar; tek başına gösterilen bir mesaj veya konunun her zaman geri oku vardır.</string>
     <string name="changelog_update_when_too_old">Bir uygulama sunucu için fazla eskiyse artık orada burada hata vermek yerine mağazanın düğmesiyle tek bir “whsp’yi güncelle” ekranı gösteriyor. Açık bırakılan bir sekme artık whsp güncellendiğinde yeniden yüklemeyi öneriyor ve whsp.dev/update, uygulamaları ve CLI’ı nasıl güncelleyeceğini gösteriyor.</string>
     <string name="changelog_app_field_above_keyboard">Ekranın altına yakın dokunduğun bir metin alanı artık altındaki düğmeyle birlikte klavyenin tamamen üstüne çıkıyor; Hesabı sil’deki parola gibi.</string>
