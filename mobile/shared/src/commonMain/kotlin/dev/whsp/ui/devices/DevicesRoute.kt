@@ -16,6 +16,8 @@ fun DevicesRoute(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: D
         onRemove = viewModel::onRemove,
         onReplace = viewModel::onReplace,
         onRetry = viewModel::onRetry,
+        onKeep = viewModel::onKeep,
+        onAsk = viewModel::onAsk,
         modifier = modifier,
     )
 }

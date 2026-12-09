@@ -494,7 +494,6 @@
 	"account_devices_remove_keep": "Conservalo",
 	"account_devices_remove_confirm_device": "Rimuovi dispositivo",
 	"account_devices_remove_confirm_browser": "Rimuovi browser",
-	"account_devices_busy_remove": "Rimozione…",
 	"account_devices_sealed_note": "{#strong}Sigillato:{/strong} il nome di ogni dispositivo. Viene sigillato sul dispositivo prima di essere salvato, e solo i tuoi dispositivi possono leggerlo.",
 	"account_devices_server_note": "{#strong}Il server vede:{/strong} se è un dispositivo o un browser, quando è stato aggiunto e quando è stato attivo l’ultima volta. Gli servono per consegnare le notifiche e rimuovere i dispositivi che nessuno usa.",
 	"account_devices_limit_note": [
@@ -732,6 +731,10 @@
 	"message_tags_label": "Etichette",
 	"message_delete_label": "Elimina messaggio: {title}",
 	"message_delete": "Elimina",
+	"message_delete_title": "Eliminare questo messaggio?",
+	"message_delete_description": "Sparisce dal server e da ogni dispositivo, e non si potrà più aprire.",
+	"message_delete_keep": "Conservalo",
+	"message_delete_confirm": "Elimina messaggio",
 	"topics_adding": "Creazione delle chiavi del topic e salvataggio della cassaforte…",
 	"topics_title": "Topic",
 	"topics_intro": "Ogni topic ha le proprie chiavi. Dai una chiave di pubblicazione a ciò che invia avvisi: può inviare a quel topic e a nient’altro. La chiave segreta li legge e resta nella tua cassaforte.",

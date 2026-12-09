@@ -1,13 +1,20 @@
 package dev.whsp.ui.screens
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import dev.whsp.core.NotificationAction
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.RelayMessage
 import dev.whsp.data.OpenedMessage
 import dev.whsp.ui.common.UiMessage
+import dev.whsp.ui.common.text
 import dev.whsp.ui.components.feedback.LiveState
+import dev.whsp.ui.components.overlay.ConfirmActions
+import dev.whsp.ui.components.overlay.DialogPanelContent
+import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.inbox.InboxEmpty
 import dev.whsp.ui.inbox.InboxFilter
 import dev.whsp.ui.inbox.InboxRow
@@ -21,6 +28,11 @@ import dev.whsp.ui.message.MessageScreen
 import dev.whsp.ui.message.MessageUiState
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_unreachable
+import dev.whsp.ui.resources.message_delete_confirm
+import dev.whsp.ui.resources.message_delete_keep
+import dev.whsp.ui.resources.message_delete_text
+import dev.whsp.ui.resources.message_delete_title
+import org.jetbrains.compose.resources.stringResource
 
 // 2026-12-06 12:00 UTC: the screenshots run in UTC, so today and yesterday fall where they should.
 internal const val NOW = 1_796_558_400_000L
@@ -124,3 +136,23 @@ internal fun Inbox(state: InboxUiState, notificationAsk: NotificationAsk? = null
 
 @Composable
 internal fun Message(state: MessageUiState, besideList: Boolean = false) = MessageScreen(state, onBack = {}, onDelete = {}, besideList = besideList)
+
+/** Delete asks first, over the message: asking, deleting, or refused ([state]'s `deleting` and `error`). */
+@Composable
+internal fun MessageConfirm(state: MessageUiState) = OverDialog({ Message(messageOpen) }) {
+    DialogPanelContent(
+        title = stringResource(Res.string.message_delete_title),
+        text = stringResource(Res.string.message_delete_text),
+        modifier = Modifier.padding(16.dp),
+        error = state.error?.text(),
+    ) {
+        ConfirmActions(
+            keep = stringResource(Res.string.message_delete_keep),
+            confirm = stringResource(Res.string.message_delete_confirm),
+            icon = Lucide.Trash2,
+            busy = state.deleting,
+            onConfirm = {},
+            onKeep = {},
+        )
+    }
+}

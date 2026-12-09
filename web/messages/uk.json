@@ -503,7 +503,6 @@
 	"account_devices_remove_keep": "Залишити",
 	"account_devices_remove_confirm_device": "Видалити пристрій",
 	"account_devices_remove_confirm_browser": "Видалити браузер",
-	"account_devices_busy_remove": "Видалення…",
 	"account_devices_sealed_note": "{#strong}Запечатано:{/strong} назву кожного пристрою. Її запечатують на пристрої перед збереженням, і прочитати її можуть лише ваші пристрої.",
 	"account_devices_server_note": "{#strong}Сервер бачить:{/strong} чи це пристрій, чи браузер, коли його додано і коли він востаннє був активний. Це потрібно йому, щоб доставляти сповіщення й прибирати пристрої, якими ніхто не користується.",
 	"account_devices_limit_note": [
@@ -762,6 +761,10 @@
 	"message_tags_label": "Теги",
 	"message_delete_label": "Видалити повідомлення: {title}",
 	"message_delete": "Видалити",
+	"message_delete_title": "Видалити це повідомлення?",
+	"message_delete_description": "Воно зникне з сервера й з усіх пристроїв, і відкрити його знову буде не можна.",
+	"message_delete_keep": "Залишити",
+	"message_delete_confirm": "Видалити повідомлення",
 	"topics_adding": "Створення ключів теми й збереження вашого сховища…",
 	"topics_title": "Теми",
 	"topics_intro": "Кожна тема має власні ключі. Передайте ключ публікації всьому, що надсилає сповіщення: він може надсилати лише в цю тему й більше нікуди. Секретний ключ читає їх і залишається у вашому сховищі.",

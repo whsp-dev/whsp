@@ -476,7 +476,6 @@
 	"account_devices_remove_keep": "残す",
 	"account_devices_remove_confirm_device": "デバイスを削除",
 	"account_devices_remove_confirm_browser": "ブラウザーを削除",
-	"account_devices_busy_remove": "削除しています…",
 	"account_devices_sealed_note": "{#strong}封印済み:{/strong} 各デバイスの名前。保存される前にそのデバイス上で封印され、読めるのはお使いのデバイスだけです。",
 	"account_devices_server_note": "{#strong}サーバーに見えるもの:{/strong} デバイスかブラウザーかの区別と、追加された日時、最後にアクティブだった日時。通知を届けることと、誰も使っていないデバイスを整理することに必要です。",
 	"account_devices_limit_note": [
@@ -684,6 +683,10 @@
 	"message_tags_label": "タグ",
 	"message_delete_label": "メッセージを削除: {title}",
 	"message_delete": "削除",
+	"message_delete_title": "このメッセージを削除しますか？",
+	"message_delete_description": "サーバーとすべてのデバイスから消え、二度と開けなくなります。",
+	"message_delete_keep": "残す",
+	"message_delete_confirm": "メッセージを削除",
 	"topics_adding": "トピックのキーを作成して保管庫を保存しています…",
 	"topics_title": "トピック",
 	"topics_intro": "各トピックは独自のキーを持ちます。通知を送る側には送信キーを渡してください（そのトピックへの送信のみ可能です）。秘密キーはメッセージを読み取るためのもので、保管庫に留まります。",

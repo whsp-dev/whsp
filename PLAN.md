@@ -225,8 +225,8 @@ The target, decided 2026-12-06:
   `upstream-base-url` does; the relay decides who may use it (free and rate-limited at personal scale). Without it a self-hosted
   phone gets messages only while the app is open (iOS) or through a connection it holds open (Android).
 - **M5** Localised store listings (`mobile/store/listing.md`) and localised store screenshots from `StoreScreenshotTest` for Google Play and the App Store before shipping non-English store releases.
-- **U1** Undo a message delete, web and app: the message leaves the list at once and the `DELETE` goes out after about five
-  seconds unless **Undo** is pressed (a snackbar). The app's swipe deletes at 40% of the row, easy to hit while scrolling.
+- **U1** The app's swipe deletes a message at 40% of the row, without asking: easy to hit while scrolling. A higher threshold, or
+  one that wants a deliberate fling.
 - **U2** Change the password while signed in, with the current one, on the web's account page and in the app's settings: today
   only recovery changes it, which spends the recovery key's flow on someone who knows their password.
 - **U3** In the app, a card that says why before the system's notification prompt, as the web's banner does, rather than asking

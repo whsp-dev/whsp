@@ -9,6 +9,7 @@
 	import type { Markup } from '$lib/i18n';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { tick } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import Busy from '$lib/components/app/Busy.svelte';
@@ -23,10 +24,11 @@
 	import { Label } from '$lib/components/ui/label';
 	import { limits, session } from '$lib/app/instance';
 	import { atLeast } from '$lib/app/busy';
+	import { inPlaceOf } from '$lib/app/focus';
 	import { m } from '$lib/paraglide/messages';
 	import { errorMessage, isAboutTopicName } from '$lib/app/messages';
 	import { signInHref } from '$lib/app/returnTo';
-	import type { TopicKind } from '$lib/crypto';
+	import type { TopicKind, VaultTopic } from '$lib/crypto';
 
 	// The topics in the decrypted vault. Adding one makes its keys here; every change is saved encrypted, against the revision read.
 	let name = $state('');
@@ -42,7 +44,16 @@
 	/** How long the button says "Added" before it's ready again, as Send says "Sent". */
 	const ADDED_MS = 2000;
 	const fadeIn = $derived({ duration: prefersReducedMotion.current ? 0 : 180 });
-	const topics = $derived(session.vault?.topics ?? []);
+	const vaultTopics = $derived(session.vault?.topics ?? []);
+	/** The topic being deleted, kept where it was until its confirm has closed: the card stays as it is until then. */
+	let held = $state<{ topic: VaultTopic; index: number } | null>(null);
+	const topics = $derived.by(() => {
+		if (held === null || vaultTopics.some((t) => t.topic_id === held?.topic.topic_id)) return vaultTopics;
+		return [...vaultTopics.slice(0, held.index), held.topic, ...vaultTopics.slice(held.index)];
+	});
+	let cards = $state<Record<string, HTMLElement | null | undefined>>({});
+	/** The page's heading, which takes focus once the last topic is deleted. */
+	let heading = $state<HTMLHeadingElement | null>(null);
 
 	$effect(() => {
 		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
@@ -59,6 +70,32 @@
 	});
 
 	$effect(() => () => clearTimeout(settle));
+
+	/** Deletes [topic] from the vault, its card kept meanwhile; a topic already gone counts as deleted. Throws a refusal. */
+	async function deleteTopic(topic: VaultTopic) {
+		held = {
+			topic,
+			index: Math.max(
+				0,
+				topics.findIndex((t) => t.topic_id === topic.topic_id)
+			)
+		};
+		try {
+			await atLeast(session.deleteTopic(topic.topic_id));
+		} catch (caught) {
+			held = null;
+			throw caught;
+		}
+	}
+
+	/** The confirm has closed: the card goes, and focus moves to the topic that took its place, else the page's heading. */
+	async function deleted(topicId: string) {
+		const index = topics.findIndex((t) => t.topic_id === topicId);
+		held = null;
+		await tick();
+		const next = inPlaceOf(topics, index);
+		((next === undefined ? null : cards[next.topic_id]) ?? heading)?.focus();
+	}
 
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
@@ -87,7 +124,7 @@
 {#if session.status === 'unlocked'}
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-10">
 		<div class="flex flex-wrap items-end justify-between gap-6">
-			<PageHeading title={m.topics_title()}>
+			<PageHeading title={m.topics_title()} bind:heading>
 				{m.topics_intro()}
 			</PageHeading>
 			<!-- One quiet line, as the inbox shows its connection: what the vault holds. -->
@@ -202,7 +239,14 @@
 			<ul class="grid grid-cols-[minmax(0,1fr)] gap-5" aria-label={m.topics_list_label()}>
 				{#each topics as topic (topic.topic_id)}
 					<li>
-						<TopicCard {topic} {session} maxTtlSeconds={limits.maxTtlSeconds} ondeleted={() => nameInput?.focus()} />
+						<TopicCard
+							{topic}
+							{session}
+							maxTtlSeconds={limits.maxTtlSeconds}
+							ondelete={() => deleteTopic(topic)}
+							ondeleted={() => void deleted(topic.topic_id)}
+							bind:ref={cards[topic.topic_id]}
+						/>
 					</li>
 				{/each}
 			</ul>

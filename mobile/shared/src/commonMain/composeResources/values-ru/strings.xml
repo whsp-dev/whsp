@@ -21,7 +21,10 @@
     <string name="priority_max">максимальный</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Удалить</string>
-    <string name="message_deleting">Удаление…</string>
+    <string name="message_delete_title">Удалить это сообщение?</string>
+    <string name="message_delete_text">Оно исчезнет с сервера и со всех устройств, и открыть его снова будет нельзя.</string>
+    <string name="message_delete_keep">Оставить</string>
+    <string name="message_delete_confirm">Удалить сообщение</string>
     <string name="message_open_link">Открыть ссылку</string>
     <string name="message_opened_here">Открыто на этом устройстве. На сервере хранится только запечатанная копия.</string>
     <string name="message_opened_webhook">Пришло через вебхук и запечатано по прибытии. Открыто на этом устройстве.</string>

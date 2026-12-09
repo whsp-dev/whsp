@@ -485,7 +485,6 @@
 	"account_devices_remove_keep": "Behalten",
 	"account_devices_remove_confirm_device": "Gerät entfernen",
 	"account_devices_remove_confirm_browser": "Browser entfernen",
-	"account_devices_busy_remove": "Wird entfernt…",
 	"account_devices_sealed_note": "{#strong}Versiegelt:{/strong} der Name jedes Geräts. Er wird auf dem Gerät versiegelt, bevor er gespeichert wird, und nur deine Geräte können ihn lesen.",
 	"account_devices_server_note": "{#strong}Der Server sieht:{/strong} ob es ein Gerät oder ein Browser ist und wann es hinzugefügt wurde und zuletzt aktiv war. Er braucht das, um Benachrichtigungen zuzustellen und Geräte zu entfernen, die niemand nutzt.",
 	"account_devices_limit_note": [
@@ -706,6 +705,10 @@
 	"message_tags_label": "Tags",
 	"message_delete_label": "Nachricht löschen: {title}",
 	"message_delete": "Löschen",
+	"message_delete_title": "Diese Nachricht löschen?",
+	"message_delete_description": "Sie verschwindet vom Server und von jedem Gerät und lässt sich nicht wieder öffnen.",
+	"message_delete_keep": "Behalten",
+	"message_delete_confirm": "Nachricht löschen",
 	"topics_adding": "Schlüssel des Topics werden erstellt und dein Tresor gespeichert…",
 	"topics_title": "Topics",
 	"topics_intro": "Jedes Topic hat eigene Schlüssel. Gib einen Sendeschlüssel an alles, was Hinweise sendet: Er kann an dieses Topic senden und sonst nichts. Der Geheimschlüssel liest sie und bleibt in deinem Tresor.",

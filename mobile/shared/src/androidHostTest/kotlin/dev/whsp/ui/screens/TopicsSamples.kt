@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.text
 import dev.whsp.ui.components.layout.ColumnMax
+import dev.whsp.ui.components.overlay.ConfirmActions
 import dev.whsp.ui.components.overlay.DialogPanelContent
 import dev.whsp.ui.components.overlay.SCRIM
 import dev.whsp.ui.components.overlay.SheetPanelContent
@@ -24,17 +25,18 @@ import dev.whsp.ui.resources.error_topic_name_taken
 import dev.whsp.ui.resources.send_title
 import dev.whsp.ui.resources.topic_adding
 import dev.whsp.ui.resources.topic_adding_button
+import dev.whsp.ui.resources.topic_delete
+import dev.whsp.ui.resources.topic_delete_keep
 import dev.whsp.ui.resources.topic_delete_text
 import dev.whsp.ui.resources.topic_delete_title
 import dev.whsp.ui.resources.topic_example_message
 import dev.whsp.ui.resources.topic_new
+import dev.whsp.ui.resources.topic_webhook_new_url_confirm
+import dev.whsp.ui.resources.topic_webhook_new_url_keep
 import dev.whsp.ui.resources.topic_webhook_new_url_text
 import dev.whsp.ui.resources.topic_webhook_new_url_title
 import dev.whsp.ui.resources.topics_add
 import dev.whsp.ui.topic.DEFAULT_PRIORITY
-import dev.whsp.ui.topic.DeleteActions
-import dev.whsp.ui.topic.NewUrlActions
-import dev.whsp.ui.topic.NewUrlButtons
 import dev.whsp.ui.topic.SendActions
 import dev.whsp.ui.topic.SendTestForm
 import dev.whsp.ui.topic.TopicScreen
@@ -165,12 +167,22 @@ internal fun SendSheet(busy: Boolean = false, sent: Boolean = false, webhook: Bo
 
 /** Delete asks first, over the topic. */
 @Composable
-internal fun DeleteConfirm(busy: Boolean = false) = OverDialog({ Topic(topicOpen) }) {
+internal fun DeleteConfirm(busy: Boolean = false, error: UiMessage? = null) = OverDialog({ Topic(topicOpen) }) {
     DialogPanelContent(
         title = stringResource(Res.string.topic_delete_title, topicOpen.name),
         text = stringResource(Res.string.topic_delete_text),
         modifier = Modifier.padding(16.dp),
-    ) { DeleteActions(busy, onConfirmDelete = {}, onKeep = {}) }
+        error = error?.text(),
+    ) {
+        ConfirmActions(
+            keep = stringResource(Res.string.topic_delete_keep),
+            confirm = stringResource(Res.string.topic_delete),
+            icon = Lucide.Trash2,
+            busy = busy,
+            onConfirm = {},
+            onKeep = {},
+        )
+    }
 }
 
 /** New URL asks first, over the webhook topic: the old URL stops at once. */
@@ -180,5 +192,15 @@ internal fun NewUrlConfirm(busy: Boolean = false) = OverDialog({ Topic(topicWebh
         title = stringResource(Res.string.topic_webhook_new_url_title, topicWebhook.name),
         text = stringResource(Res.string.topic_webhook_new_url_text),
         modifier = Modifier.padding(16.dp),
-    ) { NewUrlButtons(busy, NewUrlActions()) }
+    ) {
+        ConfirmActions(
+            keep = stringResource(Res.string.topic_webhook_new_url_keep),
+            confirm = stringResource(Res.string.topic_webhook_new_url_confirm),
+            icon = Lucide.RotateCcw,
+            busy = busy,
+            onConfirm = {},
+            onKeep = {},
+            destructive = false,
+        )
+    }
 }

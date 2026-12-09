@@ -15,6 +15,8 @@ import dev.whsp.data.InboxVisibility
 import dev.whsp.data.searchTerms
 import dev.whsp.ui.changes.WhatsNew
 import dev.whsp.ui.changes.WhatsNewSheet
+import dev.whsp.ui.common.DeletedHere
+import dev.whsp.ui.common.rememberListFocus
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
@@ -38,6 +40,7 @@ fun InboxRoute(
     settings: AppSettings = koinInject(),
     visibility: InboxVisibility = koinInject(),
     whatsNew: WhatsNew = koinInject(),
+    deletedHere: DeletedHere = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val owner = remember { Any() }
@@ -52,6 +55,7 @@ fun InboxRoute(
     val notifications = rememberNotificationPrompt(settings)
     InboxScreen(
         uiState = uiState,
+        focus = rememberListFocus(uiState.rows.map { it.id }, deletedHere),
         search = search,
         nowMs = now,
         onSettings = onSettings,

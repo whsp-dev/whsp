@@ -20,10 +20,7 @@ private fun textFor(size: ButtonSize, type: WhspType): TextStyle = when (size) {
     ButtonSize.Default, ButtonSize.Lg -> type.button
 }
 
-/**
- * A button with [text] and, before it, an optional Lucide [icon] (`ui/button`). While [busy] a spinner takes the icon's place and
- * a press does nothing, but the button keeps its focus, as the web's `aria-disabled` does.
- */
+/** A button with [text] and, before it, an optional Lucide [icon] (`ui/button`). One that can be busy is the other [Button]. */
 @Composable
 fun Button(
     text: String,
@@ -33,7 +30,35 @@ fun Button(
     size: ButtonSize = ButtonSize.Default,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    busy: Boolean = false,
+) = ButtonContent(text, onClick, variant, size, icon, enabled, busy = false, modifier = modifier)
+
+/**
+ * A button that can be [busy]: while it is, a spinner takes its [icon]'s place, so it never changes size (design/LANGUAGE.md,
+ * Busy), and a press does nothing, but the button keeps its focus, as the web's `aria-disabled` does. The icon is required: a
+ * spinner added before a word would widen it.
+ */
+@Composable
+fun Button(
+    text: String,
+    onClick: () -> Unit,
+    icon: ImageVector,
+    busy: Boolean,
+    modifier: Modifier = Modifier,
+    variant: ButtonVariant = ButtonVariant.Primary,
+    size: ButtonSize = ButtonSize.Default,
+    enabled: Boolean = true,
+) = ButtonContent(text, onClick, variant, size, icon, enabled, busy, modifier = modifier)
+
+@Composable
+private fun ButtonContent(
+    text: String,
+    onClick: () -> Unit,
+    variant: ButtonVariant,
+    size: ButtonSize,
+    icon: ImageVector?,
+    enabled: Boolean,
+    busy: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     ButtonFrame(
         onClick = { if (!busy) onClick() },

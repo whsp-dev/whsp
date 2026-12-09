@@ -54,7 +54,7 @@ internal fun Buttons() {
         }
         FlowRow(horizontalArrangement = gap, itemVerticalAlignment = Alignment.CenterVertically) {
             Button(stringResource(Res.string.sample_button_large), onClick = {}, size = ButtonSize.Lg)
-            Button(stringResource(Res.string.sample_button_deleting), onClick = {}, variant = ButtonVariant.Secondary, busy = true)
+            Button(stringResource(Res.string.sample_button_deleting), onClick = {}, icon = Lucide.Trash2, busy = true, variant = ButtonVariant.Secondary)
             IconButton(Lucide.Bell, label = stringResource(Res.string.sample_mute, topic), onClick = {})
             IconButton(Lucide.Pencil, label = stringResource(Res.string.sample_rename, topic), onClick = {})
             IconButton(Lucide.Trash2, label = stringResource(Res.string.sample_delete, topic), onClick = {}, variant = ButtonVariant.Secondary)

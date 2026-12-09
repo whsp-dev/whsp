@@ -100,13 +100,38 @@ class TopicViewModelTest {
     }
 
     @Test
-    fun `a delete that fails keeps the topic and says why`() {
+    fun `a topic being deleted shows as it was until the delete is done`() {
+        val hold = CompletableDeferred<Unit>().also { topics.hold = it }
+        val model = viewModel()
+        model.onDelete()
+        model.onConfirmDelete()
+        // Out of the vault, the server not yet told: as the real delete does it.
+        topics.vault.value = checkNotNull(topics.vault.value).copy(topics = checkNotNull(topics.vault.value).topics.drop(1))
+        val deleting = model.uiState.value
+        assertEquals("backups", deleting.name)
+        assertTrue(deleting.confirmingDelete)
+        assertEquals(TopicWork.Delete, deleting.working)
+        assertFalse(deleting.gone)
+        assertFalse(deleting.deleted)
+        hold.complete(Unit)
+        val done = model.uiState.value
+        assertTrue(done.deleted)
+        assertEquals("backups", done.name)
+        assertFalse(done.gone)
+    }
+
+    @Test
+    fun `a delete that fails keeps the topic and says why in the confirm`() {
         topics.fails = Unreachable("whsp.test", "connection refused")
         val model = viewModel()
         model.onDelete()
         model.onConfirmDelete()
         assertFalse(model.uiState.value.deleted)
+        assertTrue(model.uiState.value.confirmingDelete)
         assertEquals(UiMessage(Res.string.error_unreachable), model.uiState.value.error)
+        model.onKeep()
+        assertFalse(model.uiState.value.confirmingDelete)
+        assertNull(model.uiState.value.error)
     }
 
     @Test

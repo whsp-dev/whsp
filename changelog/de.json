@@ -26,5 +26,6 @@
 	"topic-added-confirm": "Beim Hinzufügen eines Topics siehst du jetzt, dass es geklappt hat: „Topic hinzufügen“ zeigt kurz „Hinzugefügt“, so wie „Senden“ „Gesendet“ zeigt.",
 	"app-message-at-once": "Auf einem Tablet erscheint eine Nachricht, die du im Posteingang auswählst, sofort daneben, ohne kurz leer zu bleiben oder zu verrutschen.",
 	"app-topic-pane-title": "Auf einem Tablet zeigt Topics neben der Liste „Kein Topic geöffnet“, bis du eines auswählst, so wie der Posteingang bei Nachrichten.",
-	"app-priority-picker-clearer": "Beim Senden eines Tests hebt sich die gewählte Priorität jetzt in beiden Designs deutlich ab."
+	"app-priority-picker-clearer": "Beim Senden eines Tests hebt sich die gewählte Priorität jetzt in beiden Designs deutlich ab.",
+	"delete-asks-first": "Eine Nachricht, ein Topic oder ein Gerät mit seiner Schaltfläche zu löschen fragt jetzt überall gleich zuerst nach und schließt erst, wenn es weg ist; lehnt der Server ab, bleibt die Frage offen und sagt warum. Ein Wischen im Posteingang löscht weiterhin sofort."
 }

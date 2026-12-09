@@ -485,7 +485,6 @@
 	"account_devices_remove_keep": "Behouden",
 	"account_devices_remove_confirm_device": "Apparaat verwijderen",
 	"account_devices_remove_confirm_browser": "Browser verwijderen",
-	"account_devices_busy_remove": "Verwijderen…",
 	"account_devices_sealed_note": "{#strong}Verzegeld:{/strong} de naam van elk apparaat. Die wordt op het apparaat verzegeld voordat hij wordt opgeslagen, en alleen jouw apparaten kunnen hem lezen.",
 	"account_devices_server_note": "{#strong}De server ziet:{/strong} of het een apparaat of een browser is, en wanneer het is toegevoegd en voor het laatst actief was. Die gegevens zijn nodig om meldingen te bezorgen en apparaten op te ruimen die niemand gebruikt.",
 	"account_devices_limit_note": [
@@ -706,6 +705,10 @@
 	"message_tags_label": "Tags",
 	"message_delete_label": "Bericht verwijderen: {title}",
 	"message_delete": "Verwijderen",
+	"message_delete_title": "Dit bericht verwijderen?",
+	"message_delete_description": "Het verdwijnt van de server en van elk apparaat, en kan niet meer worden geopend.",
+	"message_delete_keep": "Behouden",
+	"message_delete_confirm": "Bericht verwijderen",
 	"topics_adding": "Sleutels van het topic aanmaken en je kluis opslaan…",
 	"topics_title": "Topics",
 	"topics_intro": "Elk topic heeft zijn eigen sleutels. Geef een publicatiesleutel aan wat meldingen verstuurt: die kan naar dat topic verzenden en niets anders. De geheime sleutel leest ze en blijft in je kluis.",

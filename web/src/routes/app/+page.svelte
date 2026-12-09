@@ -7,6 +7,7 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Search from '@lucide/svelte/icons/search';
 	import Square from '@lucide/svelte/icons/square';
+	import Trash from '@lucide/svelte/icons/trash-2';
 	import { onDestroy, tick, untrack } from 'svelte';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { goto } from '$app/navigation';
@@ -14,6 +15,7 @@
 	import { page, updated } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import CliPanel from '$lib/components/app/CliPanel.svelte';
+	import ConfirmDialog from '$lib/components/app/ConfirmDialog.svelte';
 	import EmptyState from '$lib/components/app/EmptyState.svelte';
 	import FieldHint from '$lib/components/app/FieldHint.svelte';
 	import FilterSelect from '$lib/components/app/FilterSelect.svelte';
@@ -36,6 +38,7 @@
 	import { PageWindow } from '$lib/app/pageWindow';
 	import { dateLocale } from '$lib/i18n';
 	import { atLeast } from '$lib/app/busy';
+	import { inPlaceOf } from '$lib/app/focus';
 	import { m } from '$lib/paraglide/messages';
 
 	// The inbox: messages from every unmuted topic, or from the one topic picked, muted or not, newest first, as the relay holds
@@ -126,8 +129,10 @@
 	let filter = $state('all');
 	let priority = $state('1');
 	let searchText = $state('');
-	let deleting = $state<ReadonlySet<string>>(new Set());
-	let deleteErrors = $state<ReadonlyMap<string, string>>(new Map());
+	/** The message whose delete is being confirmed, while its confirm is open. */
+	let confirming = $state<InboxMessage | null>(null);
+	let deleting = $state(false);
+	let deleteError = $state<string | null>(null);
 	let cards = $state<Record<string, HTMLElement | null | undefined>>({});
 	let listHeading = $state<HTMLHeadingElement | null>(null);
 	/** The measured height of each released page, so its placeholder holds its place. */
@@ -248,28 +253,46 @@
 		if (target === null || shown.some((m) => m.id === target.id)) return;
 		refocus = null;
 		void tick().then(() => {
-			const next = shown[Math.min(target.index, shown.length - 1)];
+			const next = inPlaceOf(shown, target.index);
 			((next === undefined ? null : cards[next.id]) ?? listHeading)?.focus();
 		});
 	});
 
-	async function remove(message: InboxMessage) {
+	// A message that leaves the list while its confirm is open (deleted elsewhere, expired) closes it: there's nothing to delete.
+	$effect(() => {
+		const message = confirming;
+		if (message !== null && !deleting && !shown.some((m) => m.id === message.id)) confirming = null;
+	});
+
+	function askDelete(message: InboxMessage) {
+		deleteError = null;
+		confirming = message;
+	}
+
+	// The card stays as it is while the delete runs (the feed keeps it from the relay's removal), and goes once the confirm has
+	// closed. One the relay no longer has is deleted too.
+	async function remove() {
+		const message = confirming;
+		if (message === null || deleting) return;
 		const { id, topicId } = message;
-		deleting = new Set([...deleting, id]);
-		deleteErrors = new Map([...deleteErrors].filter(([key]) => key !== id));
-		refocus = { id, index: shown.findIndex((m) => m.id === id) };
+		deleting = true;
+		deleteError = null;
+		feed.keep(id);
 		try {
 			await atLeast(session.deleteMessage(topicId, id));
 		} catch (caught) {
 			if (caught instanceof ApiError && caught.code === 'not_found') {
 				inbox.gone(topicId, id);
 			} else {
-				refocus = null;
-				deleteErrors = new Map([...deleteErrors, [id, errorMessage(caught, 'delete')]]);
+				deleteError = errorMessage(caught, 'delete');
+				feed.letGo();
+				return;
 			}
 		} finally {
-			deleting = new Set([...deleting].filter((key) => key !== id));
+			deleting = false;
 		}
+		refocus = { id, index: shown.findIndex((m) => m.id === id) };
+		confirming = null;
 	}
 
 	// Unmuting from the note keeps the topic picked: the note goes and the topic moves up among the others.
@@ -297,15 +320,30 @@
 	<MessageCard
 		{message}
 		topicName={names.get(message.topicId) ?? m.inbox_unknown_topic()}
-		deleting={deleting.has(message.id)}
-		error={deleteErrors.get(message.id) ?? null}
-		ondelete={() => remove(message)}
+		ondelete={() => askDelete(message)}
 		bind:ref={cards[message.id]}
 	/>
 {/snippet}
 
 {#if session.status === 'unlocked'}
 	<WhatsNewDialog />
+	<ConfirmDialog
+		bind:open={
+			() => confirming !== null,
+			(open) => {
+				if (!open) confirming = null;
+			}
+		}
+		title={m.message_delete_title()}
+		description={m.message_delete_description()}
+		keep={m.message_delete_keep()}
+		confirm={m.message_delete_confirm()}
+		icon={Trash}
+		busy={deleting}
+		error={deleteError}
+		onconfirm={remove}
+		ondone={() => feed.letGo()}
+	/>
 	<div class="grid grid-cols-[minmax(0,1fr)] gap-8">
 		<PageHeading title={m.inbox_title()}>
 			{m.inbox_intro()}
@@ -343,7 +381,11 @@
 				{#snippet action()}
 					<div class="flex flex-wrap items-center gap-2">
 						<Button size="sm" disabled={pushBusy} onclick={turnOnPush}>
-							{#if pushBusy}<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />{/if}
+							{#if pushBusy}<LoaderCircle
+									class="motion-safe:animate-spin"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>{:else}<Bell strokeWidth={1.5} aria-hidden="true" />{/if}
 							{m.account_push_enable()}
 						</Button>
 						<Button variant="ghost" size="sm" disabled={pushBusy} onclick={putOffPush}>{m.inbox_push_not_now()}</Button>
@@ -357,7 +399,11 @@
 				{#snippet action()}
 					<div class="flex flex-wrap items-center gap-2">
 						<Button size="sm" disabled={pushBusy} onclick={showContent}>
-							{#if pushBusy}<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />{/if}
+							{#if pushBusy}<LoaderCircle
+									class="motion-safe:animate-spin"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>{:else}<Eye strokeWidth={1.5} aria-hidden="true" />{/if}
 							{m.account_push_content_enable()}
 						</Button>
 						<Button variant="ghost" size="sm" disabled={pushBusy} onclick={() => (askContent = false)}>

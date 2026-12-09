@@ -41,6 +41,16 @@ class DevicesViewModel(private val devices: Devices, wakeUps: WakeUps, private v
     /** Removes device [id] (after the dialog asked): it's signed out there. */
     fun onRemove(id: String) = act(id, replace = false)
 
+    /** Remove asks first: what went wrong before isn't this removal's, so it goes, and the dialog starts clean. */
+    fun onAsk() = clearError()
+
+    /** Keep it in the dialog that asked: why a removal was refused goes with it. */
+    fun onKeep() = clearError()
+
+    private fun clearError() {
+        state.update { (it as? DevicesUiState.Success)?.copy(error = null) ?: it }
+    }
+
     /** Removes device [id] to make room, and this device registers again. */
     fun onReplace(id: String) = act(id, replace = true)
 

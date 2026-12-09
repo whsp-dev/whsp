@@ -21,7 +21,10 @@
     <string name="priority_max">máxima</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Excluir</string>
-    <string name="message_deleting">Excluindo…</string>
+    <string name="message_delete_title">Excluir esta mensagem?</string>
+    <string name="message_delete_text">Ela sai do servidor e de todos os dispositivos, e não poderá ser aberta de novo.</string>
+    <string name="message_delete_keep">Manter</string>
+    <string name="message_delete_confirm">Excluir mensagem</string>
     <string name="message_open_link">Abrir link</string>
     <string name="message_opened_here">Aberta neste dispositivo. O servidor guarda apenas a cópia selada.</string>
     <string name="message_opened_webhook">Chegou por webhook e foi selada ao chegar. Aberta neste dispositivo.</string>

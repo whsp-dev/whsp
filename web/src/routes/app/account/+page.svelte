@@ -57,7 +57,6 @@
 	// here. [refused] is a `device_limit` this browser just got: no room, so the notifications panel suggests one to replace.
 	let devices = $state<DeviceList | null>(null);
 	let devicesError = $state<string | null>(null);
-	let devicesBusy = $state<string | null>(null);
 	let refused = $state(false);
 	let now = $state(serverClock.now());
 	let currentId = $state(storedDeviceId());
@@ -118,20 +117,22 @@
 		});
 	}
 
-	/** Removes another device from the list; with no room for this browser, turns notifications on here in its place. */
-	async function removeDevice(device: DeviceEntry) {
+	/**
+	 * Removes another device from the list, in the panel's confirm: gives why it was refused, or null once it's gone. With no room
+	 * for this browser, notifications then turn on here in its place.
+	 */
+	async function removeDevice(device: DeviceEntry): Promise<string | null> {
 		const retry = noRoom;
-		devicesError = null;
-		devicesBusy = m.account_devices_busy_remove();
 		try {
 			await atLeast(session.removeDevice(device.id));
 		} catch (caught) {
-			devicesError = errorMessage(caught, 'notifications');
-		} finally {
-			devicesBusy = null;
+			// One already removed (elsewhere, or expired) is what was asked for.
+			if (!(caught instanceof ApiError && caught.code === 'not_found')) return errorMessage(caught, 'notifications');
 		}
-		if (retry && devicesError === null) await changePush('switch', m.account_push_busy_enable(), enablePush);
-		else await loadDevices();
+		if (devices !== null) devices = { ...devices, devices: devices.devices.filter((d) => d.id !== device.id) };
+		if (retry) void changePush('switch', m.account_push_busy_enable(), enablePush);
+		else void loadDevices();
+		return null;
 	}
 
 	async function remove(event: SubmitEvent) {
@@ -265,7 +266,7 @@
 			</div>
 		</Panel>
 
-		<DevicesPanel list={devices} {currentId} {now} error={devicesError} busy={devicesBusy} onremove={removeDevice} />
+		<DevicesPanel list={devices} {currentId} {now} error={devicesError} onremove={removeDevice} />
 
 		<Panel
 			label={m.account_language_panel()}

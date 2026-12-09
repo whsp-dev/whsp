@@ -26,7 +26,7 @@ import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.navigation.BackBar
-import dev.whsp.ui.components.overlay.Dialog
+import dev.whsp.ui.components.overlay.ConfirmDialog
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.Footnote
 import dev.whsp.ui.components.text.PageHeading
@@ -82,6 +82,8 @@ fun DevicesScreen(
     onReplace: (String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onKeep: () -> Unit = {},
+    onAsk: () -> Unit = {},
 ) {
     var confirming by rememberSaveable { mutableStateOf<String?>(null) }
     val max = (uiState as? DevicesUiState.Success)?.list?.max
@@ -105,44 +107,45 @@ fun DevicesScreen(
                 FormAlert(uiState.message.text())
                 Button(stringResource(Res.string.retry), onClick = onRetry, variant = ButtonVariant.Secondary)
             }
-            is DevicesUiState.Success -> Devices(uiState, onAsk = { confirming = it }, onReplace = onReplace)
+            is DevicesUiState.Success -> Devices(
+                uiState,
+                onAsk = {
+                    onAsk()
+                    confirming = it
+                },
+                onReplace = onReplace,
+                asking = confirming != null,
+            )
         }
     }
     val shown = uiState as? DevicesUiState.Success
     val asked = shown?.list?.devices?.firstOrNull { it.id == confirming }
     // Closed once the device has gone (or was never there), so a removal that went through takes the dialog away.
-    Dialog(
+    ConfirmDialog(
         visible = asked != null,
-        onDismiss = { confirming = null },
         title = stringResource(Res.string.devices_remove_title, asked?.title().orEmpty()),
         text = stringResource(Res.string.devices_remove_text),
-    ) {
-        RemoveActions(
-            busy = asked != null && shown.removing == asked.id,
-            browser = asked?.browser == true,
-            onRemove = { asked?.let { onRemove(it.id) } },
-            onKeep = { confirming = null },
-        )
-    }
-}
-
-/** Keep it, and the red Remove device (or browser), which spins while it goes. */
-// Both go into the dialog's row of actions, which lays them out; a wrapper here would break that row.
-@Suppress("MultipleEmitters")
-@Composable
-internal fun RemoveActions(busy: Boolean, browser: Boolean, onRemove: () -> Unit, onKeep: () -> Unit) {
-    Button(stringResource(Res.string.devices_keep), onClick = onKeep, variant = ButtonVariant.Secondary, enabled = !busy)
-    val remove = if (browser) Res.string.devices_remove_confirm_browser else Res.string.devices_remove_confirm
-    Button(stringResource(remove), onClick = onRemove, variant = ButtonVariant.Destructive, busy = busy)
+        keep = stringResource(Res.string.devices_keep),
+        confirm = stringResource(if (asked?.browser == true) Res.string.devices_remove_confirm_browser else Res.string.devices_remove_confirm),
+        icon = Lucide.X,
+        busy = asked != null && shown.removing == asked.id,
+        onConfirm = { asked?.let { onRemove(it.id) } },
+        onKeep = {
+            confirming = null
+            onKeep()
+        },
+        error = shown?.error?.takeIf { asked != null }?.text(),
+    )
 }
 
 // Its parts go straight into the screen's column, 24 dp apart as every part of a screen; a wrapper would lose that spacing.
 @Suppress("MultipleEmitters")
 @Composable
-private fun Devices(uiState: DevicesUiState.Success, onAsk: (String) -> Unit, onReplace: (String) -> Unit) {
+private fun Devices(uiState: DevicesUiState.Success, onAsk: (String) -> Unit, onReplace: (String) -> Unit, asking: Boolean = false) {
     val list = uiState.list
     val suggestion = list.suggestion.takeIf { uiState.waiting }
-    FormAlert(uiState.error?.text())
+    // While the dialog asks, why a removal was refused is said in it.
+    FormAlert(uiState.error?.takeUnless { asking }?.text())
     when {
         uiState.waiting -> FormAlert(stringResource(Res.string.devices_waiting), tone = AlertTone.Warning, icon = Lucide.TriangleAlert)
         list.full -> FormAlert(stringResource(Res.string.devices_full), tone = AlertTone.Warning, icon = Lucide.TriangleAlert)

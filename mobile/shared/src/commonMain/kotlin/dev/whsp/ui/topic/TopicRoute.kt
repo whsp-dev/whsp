@@ -10,10 +10,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.whsp.ui.common.DeletedHere
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.topic_example_message
 import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -25,6 +27,7 @@ fun TopicRoute(
     modifier: Modifier = Modifier,
     besideList: Boolean = false,
     viewModel: TopicViewModel = koinViewModel(key = id) { parametersOf(id) },
+    deletedHere: DeletedHere = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val name = rememberTextFieldState()
@@ -33,7 +36,12 @@ fun TopicRoute(
     val example = stringResource(Res.string.topic_example_message, uiState.name)
     LaunchedEffect(name) { snapshotFlow { name.text.toString() }.drop(1).collect { viewModel.onNameEdited() } }
     val back by rememberUpdatedState(onBack)
-    LaunchedEffect(uiState.deleted) { if (uiState.deleted) back() }
+    LaunchedEffect(uiState.deleted) {
+        if (uiState.deleted) {
+            deletedHere.deleted(id)
+            back()
+        }
+    }
     // A test that went clears the sheet, as the web's form does: the next one starts fresh.
     LaunchedEffect(uiState.justSent) {
         if (uiState.justSent) {

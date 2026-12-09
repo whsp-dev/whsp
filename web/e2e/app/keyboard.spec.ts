@@ -44,6 +44,13 @@ test('an account is made and a topic added muted and deleted from the keyboard',
 	await page.keyboard.press('Enter');
 	const card = page.getByRole('article', { name: 'alerts' });
 	await expect(card).toBeVisible();
+	// A second topic, which later takes the deleted one's place and its focus: typed into the field once it's ready again.
+	await expect(newTopic).toBeEnabled();
+	await newTopic.focus();
+	await page.keyboard.type('backups');
+	await page.keyboard.press('Enter');
+	const backups = page.getByRole('article', { name: 'backups' });
+	await expect(backups).toBeVisible();
 
 	const mute = card.getByRole('button', { name: 'Mute alerts' });
 	await tabTo(page, mute);
@@ -65,14 +72,31 @@ test('an account is made and a topic added muted and deleted from the keyboard',
 	await page.keyboard.press('Enter');
 	await expect(card.getByTestId('secret-key')).toBeVisible();
 
-	await tabTo(page, card.getByRole('button', { name: 'Delete alerts' }));
+	const remove = card.getByRole('button', { name: 'Delete alerts' });
+	await tabTo(page, remove);
 	await page.keyboard.press('Enter');
 	const dialog = page.getByRole('alertdialog');
+	// It takes focus as it opens (pressed sooner, Escape would close it before that and lose the focus).
+	await expect(dialog).toBeFocused();
+	// Escape keeps it, and focus goes back to Delete.
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(remove).toBeFocused();
+	await page.keyboard.press('Enter');
 	await expect(dialog).toBeVisible();
 	await tabTo(page, dialog.getByRole('button', { name: 'Delete topic' }), 5);
 	await page.keyboard.press('Enter');
+	await expect(dialog.getByRole('button', { name: 'Delete topic' })).toHaveAttribute('aria-busy', 'true');
+	await expect(card).toBeVisible();
 	await expect(card).toHaveCount(0);
-	await expect(newTopic).toBeFocused();
+	await expect(backups).toBeFocused();
+
+	await tabTo(page, backups.getByRole('button', { name: 'Delete backups' }));
+	await page.keyboard.press('Enter');
+	await tabTo(page, dialog.getByRole('button', { name: 'Delete topic' }), 5);
+	await page.keyboard.press('Enter');
+	await expect(backups).toHaveCount(0);
+	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeFocused();
 });
 
 test('the account is deleted from the keyboard', async ({ page }) => {
@@ -127,7 +151,12 @@ test('a message is sent from a topic and deleted from the inbox by keyboard', as
 
 	await tabTo(page, card.getByRole('button', { name: 'Delete message: Deploy' }));
 	await page.keyboard.press('Enter');
+	const dialog = page.getByRole('alertdialog', { name: 'Delete this message?' });
+	await expect(dialog).toBeVisible();
+	await tabTo(page, dialog.getByRole('button', { name: 'Delete message' }), 5);
+	await page.keyboard.press('Enter');
 	await expect(card).toHaveCount(0);
+	await expect(dialog).toBeHidden();
 	await expect(page.getByRole('heading', { level: 2, name: /Messages/ })).toBeFocused();
 });
 

@@ -98,6 +98,9 @@ export class Feed {
 	#searchedPages = new Set<number>();
 	/** The older page on its way, if any. */
 	#loading: Promise<void> | null = null;
+	/** The message kept in the list while its delete is confirmed ([keep]), and the removals of it held until it's let go. */
+	#kept: string | null = null;
+	#held: { ids: ReadonlySet<string>; topics: ReadonlyMap<string, number> }[] = [];
 	/** Opening and changing the list, one step at a time: a removal never overtakes a page being opened. */
 	#queue: Promise<void> = Promise.resolve();
 
@@ -349,17 +352,36 @@ export class Feed {
 		if (this.#before === null) this.#before = opened.at(-1)?.seq ?? null;
 	}
 
+	/**
+	 * Keeps the message [id] in the list as it is while its delete is confirmed: a removal of it (the relay's, as the delete lands)
+	 * waits until [letGo], so it leaves only once the confirm has closed. One at a time.
+	 */
+	keep(id: string): void {
+		this.#kept = id;
+	}
+
+	/** Lets the kept message go: a removal that came for it meanwhile takes it out now. */
+	letGo(): void {
+		this.#kept = null;
+		const held = this.#held;
+		this.#held = [];
+		for (const removal of held) this.#removed(removal.ids, removal.topics);
+	}
+
 	#removed(ids: ReadonlySet<string>, topics: ReadonlyMap<string, number>): void {
-		const gone = (e: FeedEntry) => {
+		const kept = this.#kept;
+		const removes = (e: FeedEntry) => {
 			const left = topics.get(e.topicId);
 			return ids.has(e.id) || (left !== undefined && e.seq < left);
 		};
+		const gone = (e: FeedEntry) => e.id !== kept && removes(e);
+		if (this.pages.some((p) => p.entries.some((e) => e.id === kept && removes(e)))) this.#held.push({ ids, topics });
 		if (!this.pages.some((p) => p.entries.some(gone))) return;
 		this.pages = this.pages
 			.map((p) => ({ ...p, entries: p.entries.filter((e) => !gone(e)) }))
 			.filter((p) => p.entries.length > 0);
 		this.opened = new Map([...this.opened].filter(([, m]) => !gone(m)));
-		if ([...this.matched].some((id) => ids.has(id) || !this.opened.has(id)))
+		if ([...this.matched].some((id) => (ids.has(id) && id !== kept) || !this.opened.has(id)))
 			this.matched = new Set([...this.matched].filter((id) => this.opened.has(id)));
 	}
 

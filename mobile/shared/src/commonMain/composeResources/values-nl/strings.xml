@@ -21,7 +21,10 @@
     <string name="priority_max">maximaal</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Verwijderen</string>
-    <string name="message_deleting">Verwijderen…</string>
+    <string name="message_delete_title">Dit bericht verwijderen?</string>
+    <string name="message_delete_text">Het verdwijnt van de server en van elk apparaat, en kan niet meer worden geopend.</string>
+    <string name="message_delete_keep">Behouden</string>
+    <string name="message_delete_confirm">Bericht verwijderen</string>
     <string name="message_open_link">Link openen</string>
     <string name="message_opened_here">Geopend op dit apparaat. De server bewaart alleen de verzegelde kopie.</string>
     <string name="message_opened_webhook">Via webhook gekomen en bij aankomst verzegeld. Geopend op dit apparaat.</string>

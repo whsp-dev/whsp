@@ -8,7 +8,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.whsp.ui.common.DeletedHere
+import dev.whsp.ui.common.rememberListFocus
 import kotlinx.coroutines.flow.drop
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -24,6 +27,7 @@ fun TopicsRoute(
     startAdding: Boolean = false,
     selected: String? = null,
     viewModel: TopicsViewModel = koinViewModel { parametersOf(startAdding) },
+    deletedHere: DeletedHere = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val name = rememberTextFieldState()
@@ -32,6 +36,7 @@ fun TopicsRoute(
     LaunchedEffect(uiState.adding) { if (!uiState.adding && !uiState.busy) name.clearText() }
     TopicsScreen(
         uiState = uiState,
+        focus = rememberListFocus(uiState.topics.map { it.id }, deletedHere),
         name = name,
         onBack = onBack,
         onOpen = onOpen,

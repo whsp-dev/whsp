@@ -503,7 +503,6 @@
 	"account_devices_remove_keep": "Zachowaj",
 	"account_devices_remove_confirm_device": "Usuń urządzenie",
 	"account_devices_remove_confirm_browser": "Usuń przeglądarkę",
-	"account_devices_busy_remove": "Usuwanie…",
 	"account_devices_sealed_note": "{#strong}Zapieczętowane:{/strong} nazwa każdego urządzenia. Jest pieczętowana na urządzeniu, zanim zostanie zapisana, i odczytać ją mogą tylko twoje urządzenia.",
 	"account_devices_server_note": "{#strong}Serwer widzi:{/strong} czy to urządzenie, czy przeglądarka, oraz datę dodania i ostatniej aktywności. Potrzebuje tego, aby dostarczać powiadomienia i usuwać urządzenia, których nikt nie używa.",
 	"account_devices_limit_note": [
@@ -762,6 +761,10 @@
 	"message_tags_label": "Tagi",
 	"message_delete_label": "Usuń wiadomość: {title}",
 	"message_delete": "Usuń",
+	"message_delete_title": "Usunąć tę wiadomość?",
+	"message_delete_description": "Zniknie z serwera i ze wszystkich urządzeń, i nie da się jej już otworzyć.",
+	"message_delete_keep": "Zachowaj",
+	"message_delete_confirm": "Usuń wiadomość",
 	"topics_adding": "Tworzenie kluczy tematu i zapisywanie sejfu…",
 	"topics_title": "Tematy",
 	"topics_intro": "Każdy temat ma własne klucze. Podaj klucz publikacji wszystkiemu, co wysyła powiadomienia: może wysyłać tylko na ten temat i nic więcej. Klucz tajny je odczytuje i zostaje w twoim sejfie.",

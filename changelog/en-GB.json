@@ -26,5 +26,6 @@
 	"topic-added-confirm": "Adding a topic now says it worked: Add topic reads Added for a moment, the way Send reads Sent.",
 	"app-message-at-once": "On a tablet, a message you pick in the inbox shows beside it at once, without a blank moment or the page shifting.",
 	"app-topic-pane-title": "On a tablet, Topics says No topic open beside the list until you pick one, as the inbox does for messages.",
-	"app-priority-picker-clearer": "When you send a test, the priority you picked now stands out clearly, in both themes."
+	"app-priority-picker-clearer": "When you send a test, the priority you picked now stands out clearly, in both themes.",
+	"delete-asks-first": "Deleting a message, a topic or a device with its button now asks first, the same way everywhere, and closes only once it’s gone; if the server refuses, the question stays open and says why. A swipe in the inbox still deletes at once."
 }

@@ -116,6 +116,17 @@ class AccountTopicsTest {
     }
 
     @Test
+    fun `a topic out of the vault is deleted even when unregistering it fails`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        // The server no longer knows it, so unregistering is refused: the delete goes through all the same.
+        server.topics.getValue(EMAIL).clear()
+        topics.delete(topic.topicId)
+        assertEquals(emptyList(), session.saved())
+        assertEquals(emptyList(), session.topics())
+    }
+
+    @Test
     fun `renaming to a name another topic has is refused`() = runTest {
         val (_, topics) = backgroundScope.signedUp()
         topics.add("backups")

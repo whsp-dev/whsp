@@ -4,7 +4,6 @@
 	import ChevronsDown from '@lucide/svelte/icons/chevrons-down';
 	import ChevronsUp from '@lucide/svelte/icons/chevrons-up';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Trash from '@lucide/svelte/icons/trash-2';
 	import { Button } from '$lib/components/ui/button';
 	import { priorityLabel, priorityLevel } from '$lib/app/compose';
@@ -12,22 +11,18 @@
 	import { LINK_REL, safeLink } from '$lib/app/links';
 	import { dateLocale } from '$lib/i18n';
 	import { m } from '$lib/paraglide/messages';
-	import FormAlert from './FormAlert.svelte';
 
 	// One message, as the sender wrote it and the relay keeps it. The title and body are text, never HTML: Svelte escapes them, and
 	// the body keeps its line breaks. Only an http or https URL becomes a link; anything else is shown as the text it is.
+	// [ondelete] asks to delete it: the page's confirm does the rest.
 	let {
 		message,
 		topicName,
-		deleting,
-		error,
 		ondelete,
 		ref = $bindable()
 	}: {
 		message: InboxMessage;
 		topicName: string;
-		deleting: boolean;
-		error: string | null;
 		ondelete: () => void;
 		ref?: HTMLElement | null | undefined;
 	} = $props();
@@ -142,22 +137,9 @@
 	{/if}
 
 	<footer class="flex items-center justify-end">
-		<Button
-			variant="ghost"
-			size="xs"
-			aria-label={m.message_delete_label({ title: label })}
-			aria-disabled={deleting}
-			onclick={() => {
-				if (!deleting) ondelete();
-			}}
-		>
-			{#if deleting}
-				<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-			{:else}
-				<Trash strokeWidth={1.5} aria-hidden="true" />
-			{/if}
+		<Button variant="ghost" size="xs" aria-label={m.message_delete_label({ title: label })} onclick={ondelete}>
+			<Trash strokeWidth={1.5} aria-hidden="true" />
 			{m.message_delete()}
 		</Button>
 	</footer>
-	<FormAlert message={error} />
 </article>

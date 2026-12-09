@@ -494,7 +494,6 @@
 	"account_devices_remove_keep": "Manter",
 	"account_devices_remove_confirm_device": "Remover dispositivo",
 	"account_devices_remove_confirm_browser": "Remover navegador",
-	"account_devices_busy_remove": "Removendo…",
 	"account_devices_sealed_note": "{#strong}Selado:{/strong} o nome de cada dispositivo. Ele é selado no dispositivo antes de ser salvo, e só os seus dispositivos conseguem lê-lo.",
 	"account_devices_server_note": "{#strong}O servidor vê:{/strong} se é um dispositivo ou um navegador, e quando foi adicionado e esteve ativo pela última vez. Ele precisa disso para entregar as notificações e remover dispositivos que ninguém usa.",
 	"account_devices_limit_note": [
@@ -732,6 +731,10 @@
 	"message_tags_label": "Etiquetas",
 	"message_delete_label": "Excluir mensagem: {title}",
 	"message_delete": "Excluir",
+	"message_delete_title": "Excluir esta mensagem?",
+	"message_delete_description": "Ela sai do servidor e de todos os dispositivos, e não poderá ser aberta de novo.",
+	"message_delete_keep": "Manter",
+	"message_delete_confirm": "Excluir mensagem",
 	"topics_adding": "Gerando as chaves do tópico e salvando seu cofre…",
 	"topics_title": "Tópicos",
 	"topics_intro": "Cada tópico tem suas próprias chaves. Dê uma chave de publicação a quem envia alertas: ela pode enviar para esse tópico e nada mais. A chave secreta lê as mensagens e fica no seu cofre.",

@@ -225,6 +225,33 @@ test('the inbox empty with messages and reconnecting and a topic’s send form h
 	await page.getByTestId('cli-panel').locator('summary').click();
 	await check(page, 'inbox with messages and the terminal steps open');
 
+	// The confirm before a message is deleted, as it asks and with a refusal in it, in each theme. A theme is picked before it
+	// opens: the page under it can't be reached while it's open.
+	const dialog = page.getByRole('alertdialog', { name: 'Delete this message?' });
+	const route = /\/v1\/topics\/[^/]+\/messages\/[^/?]+$/;
+	await page.route(route, (r) => r.abort('internetdisconnected'));
+	for (const theme of ['dark', 'light'] as const) {
+		await page.getByRole('radio', { name: theme === 'dark' ? m.app_theme_dark() : m.app_theme_light() }).check();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+		await page
+			.getByTestId('message')
+			.first()
+			.getByRole('button', { name: /^Delete message/ })
+			.click();
+		await expect(dialog).toBeVisible();
+		await settle(page);
+		expect(await axe(page), `message delete confirm, ${theme}`).toEqual([]);
+		await dialog.getByRole('button', { name: 'Delete message' }).click();
+		await expect(dialog.getByRole('alert')).not.toBeEmpty();
+		// Off the button it pressed: axe measures the button at rest, not its hover.
+		await page.mouse.move(0, 0);
+		await settle(page);
+		expect(await axe(page), `message delete confirm refused, ${theme}`).toEqual([]);
+		await dialog.getByRole('button', { name: 'Keep it' }).click();
+		await expect(dialog).toBeHidden();
+	}
+	await page.unroute(route);
+
 	await live.drop();
 	await expect(page.getByTestId('live-status')).toHaveText('Reconnecting…');
 	await check(page, 'inbox reconnecting');

@@ -21,7 +21,10 @@
     <string name="priority_max">最高</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">削除</string>
-    <string name="message_deleting">削除しています…</string>
+    <string name="message_delete_title">このメッセージを削除しますか？</string>
+    <string name="message_delete_text">サーバーとすべてのデバイスから消え、二度と開けなくなります。</string>
+    <string name="message_delete_keep">残す</string>
+    <string name="message_delete_confirm">メッセージを削除</string>
     <string name="message_open_link">リンクを開く</string>
     <string name="message_opened_here">このデバイスで開きました。サーバーが保持しているのは封印済みのコピーのみです。</string>
     <string name="message_opened_webhook">Webhook で届き、到着時に封印されました。このデバイスで開きました。</string>

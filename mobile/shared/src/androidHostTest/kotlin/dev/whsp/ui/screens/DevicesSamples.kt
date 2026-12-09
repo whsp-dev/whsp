@@ -13,14 +13,17 @@ import androidx.compose.ui.unit.dp
 import dev.whsp.data.Device
 import dev.whsp.data.DeviceList
 import dev.whsp.ui.components.layout.ColumnMax
+import dev.whsp.ui.components.overlay.ConfirmActions
 import dev.whsp.ui.components.overlay.DialogPanelContent
 import dev.whsp.ui.components.overlay.SheetPanelContent
 import dev.whsp.ui.devices.DevicesScreen
 import dev.whsp.ui.devices.DevicesUiState
 import dev.whsp.ui.devices.NoRoom
-import dev.whsp.ui.devices.RemoveActions
+import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.devices_keep
 import dev.whsp.ui.resources.devices_no_room_label
+import dev.whsp.ui.resources.devices_remove_confirm
 import dev.whsp.ui.resources.devices_remove_text
 import dev.whsp.ui.resources.devices_remove_title
 import dev.whsp.ui.settings.SettingsScreen
@@ -79,7 +82,16 @@ internal fun RemoveConfirm(list: DeviceList = devicesFull) = Box(Modifier.fillMa
             title = stringResource(Res.string.devices_remove_title, galaxy.name.orEmpty()),
             text = stringResource(Res.string.devices_remove_text),
             modifier = Modifier.padding(16.dp),
-        ) { RemoveActions(busy = false, browser = false, onRemove = {}, onKeep = {}) }
+        ) {
+            ConfirmActions(
+                keep = stringResource(Res.string.devices_keep),
+                confirm = stringResource(Res.string.devices_remove_confirm),
+                icon = Lucide.X,
+                busy = false,
+                onConfirm = {},
+                onKeep = {},
+            )
+        }
     }
 }
 

@@ -29,7 +29,7 @@ import dev.whsp.ui.components.layout.ButtonPair
 import dev.whsp.ui.components.layout.ColumnMax
 import dev.whsp.ui.components.navigation.BackBar
 import dev.whsp.ui.components.navigation.SettingRow
-import dev.whsp.ui.components.overlay.Dialog
+import dev.whsp.ui.components.overlay.ConfirmDialog
 import dev.whsp.ui.components.selection.Toggle
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.OrDivider
@@ -115,7 +115,8 @@ fun TopicScreen(
         }
         val added = formatDate(uiState.addedAtMs)
         PageHeading(uiState.name, meta = stringResource(addedLine(uiState.webhook, uiState.muted), added))
-        FormAlert(uiState.error?.text())
+        // While a confirm is up, why it was refused is said in it.
+        FormAlert(uiState.error?.takeUnless { uiState.confirmingDelete || uiState.confirmingNewUrl }?.text())
         if (uiState.webhook) {
             WebhookCard(uiState, onSend = send.onOpen, onNewUrl = newUrl.onOpen)
         } else {
@@ -258,7 +259,7 @@ private fun RenameSheet(uiState: TopicUiState, name: TextFieldState, onSubmitRen
         submit = stringResource(Res.string.topic_rename_save),
         busySubmit = stringResource(Res.string.topic_rename_save),
         busyMessage = stringResource(Res.string.topic_saving),
-        icon = null,
+        icon = Lucide.Check,
         busy = uiState.working == TopicWork.Rename,
         nameError = uiState.nameError?.text(),
         sheetError = uiState.sheetError?.text(),
@@ -290,42 +291,36 @@ private fun SendSheet(uiState: TopicUiState, send: SendActions) {
 /** Delete asks first, with the web's words: what goes, and that it can't come back. */
 @Composable
 private fun DeleteConfirm(uiState: TopicUiState, onConfirmDelete: () -> Unit, onKeep: () -> Unit) {
-    Dialog(
+    ConfirmDialog(
         visible = uiState.confirmingDelete,
-        onDismiss = onKeep,
         title = stringResource(Res.string.topic_delete_title, uiState.name),
         text = stringResource(Res.string.topic_delete_text),
-    ) { DeleteActions(uiState.working == TopicWork.Delete, onConfirmDelete, onKeep) }
+        keep = stringResource(Res.string.topic_delete_keep),
+        confirm = stringResource(Res.string.topic_delete),
+        icon = Lucide.Trash2,
+        busy = uiState.working == TopicWork.Delete,
+        onConfirm = onConfirmDelete,
+        onKeep = onKeep,
+        error = uiState.error?.text(),
+    )
 }
 
 /** New URL asks first while there's a URL to lose: it stops working at once, and whatever posts to it needs the new one. */
 @Composable
 private fun NewUrlConfirm(uiState: TopicUiState, actions: NewUrlActions) {
-    val busy = uiState.working == TopicWork.NewUrl
-    Dialog(
+    ConfirmDialog(
         visible = uiState.confirmingNewUrl,
-        onDismiss = actions.onKeep,
         title = stringResource(Res.string.topic_webhook_new_url_title, uiState.name),
         text = stringResource(Res.string.topic_webhook_new_url_text),
-    ) { NewUrlButtons(busy, actions) }
-}
-
-/** Keep this URL, and Make new URL, which spins while the server makes it. */
-// Both go into the dialog's row of actions, which lays them out; a wrapper here would break that row.
-@Suppress("MultipleEmitters")
-@Composable
-internal fun NewUrlButtons(busy: Boolean, actions: NewUrlActions) {
-    Button(stringResource(Res.string.topic_webhook_new_url_keep), onClick = actions.onKeep, variant = ButtonVariant.Secondary, enabled = !busy)
-    Button(stringResource(Res.string.topic_webhook_new_url_confirm), onClick = actions.onConfirm, busy = busy)
-}
-
-/** Keep it, and the red Delete topic, which spins while the topic goes. */
-// Both go into the dialog's row of actions, which lays them out; a wrapper here would break that row.
-@Suppress("MultipleEmitters")
-@Composable
-internal fun DeleteActions(busy: Boolean, onConfirmDelete: () -> Unit, onKeep: () -> Unit) {
-    Button(stringResource(Res.string.topic_delete_keep), onClick = onKeep, variant = ButtonVariant.Secondary, enabled = !busy)
-    Button(stringResource(Res.string.topic_delete), onClick = onConfirmDelete, variant = ButtonVariant.Destructive, busy = busy)
+        keep = stringResource(Res.string.topic_webhook_new_url_keep),
+        confirm = stringResource(Res.string.topic_webhook_new_url_confirm),
+        icon = Lucide.RotateCcw,
+        busy = uiState.working == TopicWork.NewUrl,
+        onConfirm = actions.onConfirm,
+        onKeep = actions.onKeep,
+        error = uiState.error?.text(),
+        destructive = false,
+    )
 }
 
 /**

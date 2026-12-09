@@ -476,7 +476,6 @@
 	"account_devices_remove_keep": "保留",
 	"account_devices_remove_confirm_device": "移除设备",
 	"account_devices_remove_confirm_browser": "移除浏览器",
-	"account_devices_busy_remove": "正在移除…",
 	"account_devices_sealed_note": "{#strong}已封装：{/strong}每个设备的名称。名称在保存前就已在设备上封装，只有你的设备能读取。",
 	"account_devices_server_note": "{#strong}服务器可见：{/strong}它是设备还是浏览器，以及添加时间和最后活跃时间。服务器需要这些信息来投递通知，并清理无人使用的设备。",
 	"account_devices_limit_note": [
@@ -684,6 +683,10 @@
 	"message_tags_label": "标签",
 	"message_delete_label": "删除消息：{title}",
 	"message_delete": "删除",
+	"message_delete_title": "删除这条消息？",
+	"message_delete_description": "它会从服务器和所有设备上消失，且无法再次打开。",
+	"message_delete_keep": "保留",
+	"message_delete_confirm": "删除消息",
 	"topics_adding": "正在生成主题密钥并保存你的保险库…",
 	"topics_title": "主题",
 	"topics_intro": "每个主题都有自己的密钥。将发送密钥提供给需要发送提醒的程序：它只能向该主题发送消息，无法做其他操作。秘密密钥用于读取消息，并保留在你的保险库中。",

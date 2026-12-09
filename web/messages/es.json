@@ -494,7 +494,6 @@
 	"account_devices_remove_keep": "Conservarlo",
 	"account_devices_remove_confirm_device": "Quitar dispositivo",
 	"account_devices_remove_confirm_browser": "Quitar navegador",
-	"account_devices_busy_remove": "Quitando…",
 	"account_devices_sealed_note": "{#strong}Sellado:{/strong} el nombre de cada dispositivo. Se sella en el dispositivo antes de guardarse, y solo tus dispositivos pueden leerlo.",
 	"account_devices_server_note": "{#strong}El servidor ve:{/strong} si es un dispositivo o un navegador, y cuándo se añadió y estuvo activo por última vez. Lo necesita para entregar las notificaciones y quitar los dispositivos que nadie usa.",
 	"account_devices_limit_note": [
@@ -732,6 +731,10 @@
 	"message_tags_label": "Etiquetas",
 	"message_delete_label": "Eliminar mensaje: {title}",
 	"message_delete": "Eliminar",
+	"message_delete_title": "¿Eliminar este mensaje?",
+	"message_delete_description": "Desaparece del servidor y de todos los dispositivos, y no se podrá volver a abrir.",
+	"message_delete_keep": "Conservarlo",
+	"message_delete_confirm": "Eliminar mensaje",
 	"topics_adding": "Creando las claves del tema y guardando tu bóveda…",
 	"topics_title": "Temas",
 	"topics_intro": "Cada tema tiene sus propias claves. Entrega una clave de publicación a lo que envíe alertas: puede enviar a ese tema y nada más. La clave secreta los lee y permanece en tu bóveda.",

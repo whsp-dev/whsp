@@ -21,7 +21,10 @@
     <string name="priority_max">en yüksek</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Sil</string>
-    <string name="message_deleting">Siliniyor…</string>
+    <string name="message_delete_title">Bu ileti silinsin mi?</string>
+    <string name="message_delete_text">Sunucudan ve tüm cihazlardan kalkar, bir daha açılamaz.</string>
+    <string name="message_delete_keep">Kalsın</string>
+    <string name="message_delete_confirm">İletiyi sil</string>
     <string name="message_open_link">Bağlantıyı aç</string>
     <string name="message_opened_here">Bu cihazda açıldı. Sunucu yalnızca mühürlü kopyayı tutar.</string>
     <string name="message_opened_webhook">Webhook ile geldi ve ulaştığında mühürlendi. Bu cihazda açıldı.</string>

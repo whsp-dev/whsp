@@ -494,7 +494,6 @@
 	"account_devices_remove_keep": "Le garder",
 	"account_devices_remove_confirm_device": "Retirer l’appareil",
 	"account_devices_remove_confirm_browser": "Retirer le navigateur",
-	"account_devices_busy_remove": "Retrait…",
 	"account_devices_sealed_note": "{#strong}Scellé :{/strong} le nom de chaque appareil. Il est scellé sur l’appareil avant d’être enregistré, et seuls vos appareils peuvent le lire.",
 	"account_devices_server_note": "{#strong}Le serveur voit :{/strong} s’il s’agit d’un appareil ou d’un navigateur, quand il a été ajouté et quand il a été actif pour la dernière fois. Il en a besoin pour acheminer les notifications et retirer les appareils que personne n’utilise.",
 	"account_devices_limit_note": [
@@ -732,6 +731,10 @@
 	"message_tags_label": "Étiquettes",
 	"message_delete_label": "Supprimer le message : {title}",
 	"message_delete": "Supprimer",
+	"message_delete_title": "Supprimer ce message ?",
+	"message_delete_description": "Il disparaît du serveur et de chaque appareil, et ne pourra plus être ouvert.",
+	"message_delete_keep": "Le garder",
+	"message_delete_confirm": "Supprimer le message",
 	"topics_adding": "Création des clés du sujet et enregistrement de votre coffre…",
 	"topics_title": "Sujets",
 	"topics_intro": "Chaque sujet possède ses propres clés. Donnez une clé de publication à ce qui envoie des alertes : elle permet d’envoyer vers ce sujet et rien d’autre. La clé secrète permet de les lire et reste dans votre coffre.",

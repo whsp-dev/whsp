@@ -156,6 +156,19 @@ class DevicesViewModelTest {
     }
 
     @Test
+    fun `asking to remove again starts without the last refusal`() = runTest {
+        val (_, devices) = backgroundScope.signedUp()
+        server.addDevice(EMAIL, "lost")
+        val model = model(devices)
+        model.shown()
+        server.unreachable = true
+        model.onRemove("lost")
+        model.uiState.first { (it as? DevicesUiState.Success)?.error != null }
+        model.onAsk()
+        assertNull(assertIs<DevicesUiState.Success>(model.uiState.value).error)
+    }
+
+    @Test
     fun `the list is read again when this device's registration is refused`() = runTest {
         val (_, devices) = backgroundScope.signedUp()
         val model = model(devices)

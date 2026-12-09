@@ -32,6 +32,7 @@ import dev.whsp.ui.account.DeleteAccountViewModel
 import dev.whsp.ui.app.OpenRequests
 import dev.whsp.ui.changes.ChangesViewModel
 import dev.whsp.ui.changes.WhatsNew
+import dev.whsp.ui.common.DeletedHere
 import dev.whsp.ui.devices.DevicesViewModel
 import dev.whsp.ui.inbox.InboxViewModel
 import dev.whsp.ui.licence.LicenceViewModel
@@ -83,6 +84,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
     single { MessageHandoff() }
+    single { DeletedHere() }
     single { WakeUps() }
     single<Devices> { AccountDevices(get(), get(), get(), get()) }
     single { InboxVisibility() }
@@ -91,7 +93,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { SignUpViewModel(get(), get()) }
     viewModelOf(::RecoveryKeyViewModel)
     viewModel { InboxViewModel(get(), get(), get(), wakeUps = get(), handoff = get()) }
-    viewModel { (id: String) -> MessageViewModel(id, get(), get(), handoff = get()) }
+    viewModel { (id: String) -> MessageViewModel(id, get(), get(), handoff = get(), savedState = get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { DevicesViewModel(get(), get()) }
     viewModel { AboutViewModel(get(), get()) }

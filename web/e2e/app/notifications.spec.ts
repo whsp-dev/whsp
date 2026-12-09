@@ -326,9 +326,23 @@ test('the devices panel lists this browser and removing another signs that one o
 	await dialog.getByRole('button', { name: 'Keep it' }).click();
 	await expect(rows).toHaveCount(2);
 
+	// A refusal shows in the confirm, which stays for another try.
+	let refuse = true;
+	await page.route('**/v1/account/devices/*', async (route) => {
+		if (!refuse || route.request().method() !== 'DELETE') return route.fallback();
+		refuse = false;
+		return route.abort('internetdisconnected');
+	});
 	await devices.getByRole('button', { name: 'Remove Pixel 8' }).click();
-	await page.getByRole('alertdialog').getByRole('button', { name: 'Remove device' }).click();
+	const confirm = dialog.getByRole('button', { name: 'Remove device' });
+	await confirm.click();
+	await expect(dialog.getByRole('alert')).not.toBeEmpty();
+	await expect(rows).toHaveCount(2);
+	await confirm.click();
+	await expect(dialog).toBeHidden();
 	await expect(rows).toHaveCount(1);
+	// Focus goes to the row that took its place: this browser's, the one before it.
+	await expect(devices.getByRole('listitem').first()).toBeFocused();
 	await expect(devices.getByTestId('device-count')).toHaveText(/1 of 20 devices/);
 	const signedOut = await request.get('/v1/account/vault', { headers: { authorization: `Bearer ${otherToken}` } });
 	expect(signedOut.status()).toBe(401);

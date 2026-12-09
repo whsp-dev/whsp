@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -13,6 +14,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
+import dev.whsp.ui.common.ListFocus
 import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.common.formatDate
 import dev.whsp.ui.common.text
@@ -52,7 +54,7 @@ private val Chevron = 16.dp
  * Topics (docs/MOBILE.md, A5): what a topic is, **Add topic** at the top whether the list is empty or not (so nothing moves when
  * the first arrives), every topic as a [TopicRow] that opens its screen, muted ones dashed, and what the server holds of them.
  * [selected] is the topic open beside the list on a wide window,
- * which also takes the heading's cursor.
+ * which also takes the heading's cursor. A topic deleted from its screen leaves focus where it was ([focus]).
  */
 @Composable
 fun TopicsScreen(
@@ -66,10 +68,16 @@ fun TopicsScreen(
     modifier: Modifier = Modifier,
     selected: String? = null,
     onWay: (Boolean) -> Unit = {},
+    focus: ListFocus = remember { ListFocus() },
 ) {
     ScreenColumn(modifier) {
         BackBar(onBack)
-        PageHeading(stringResource(Res.string.topics_title), description = stringResource(Res.string.topics_intro), cursor = selected == null)
+        PageHeading(
+            stringResource(Res.string.topics_title),
+            focus.heading(),
+            description = stringResource(Res.string.topics_intro),
+            cursor = selected == null,
+        )
         // Says Added for a moment once a topic was added (design/LANGUAGE.md, Done), read out as it changes.
         Button(
             stringResource(if (uiState.justAdded) Res.string.topics_added else Res.string.topics_add),
@@ -88,7 +96,7 @@ fun TopicsScreen(
                         added = formatDate(topic.addedAtMs),
                         muted = topic.muted,
                         webhook = topic.webhook,
-                        modifier = Modifier.semantics { contentDescription = label },
+                        modifier = focus.row(topic.id).semantics { contentDescription = label },
                         onClick = { onOpen(topic.id) },
                         selected = topic.id == selected,
                     ) {

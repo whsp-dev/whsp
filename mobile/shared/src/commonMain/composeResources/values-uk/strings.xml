@@ -21,7 +21,10 @@
     <string name="priority_max">максимальний</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Видалити</string>
-    <string name="message_deleting">Видалення…</string>
+    <string name="message_delete_title">Видалити це повідомлення?</string>
+    <string name="message_delete_text">Воно зникне з сервера й з усіх пристроїв, і відкрити його знову буде не можна.</string>
+    <string name="message_delete_keep">Залишити</string>
+    <string name="message_delete_confirm">Видалити повідомлення</string>
     <string name="message_open_link">Відкрити посилання</string>
     <string name="message_opened_here">Відкрито на цьому пристрої. Сервер зберігає лише запечатану копію.</string>
     <string name="message_opened_webhook">Надійшло через вебхук і запечатано після надходження. Відкрито на цьому пристрої.</string>

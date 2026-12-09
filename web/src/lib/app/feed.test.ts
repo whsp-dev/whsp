@@ -136,6 +136,30 @@ test('removals take messages and topics out of the list', async () => {
 	expect(bodies(feed)).toEqual(['n0']);
 });
 
+test('a kept message leaves only once it is let go', async () => {
+	const a = await generateTopicKeyPair();
+	const relay = await relayWith(3, a);
+	const { feed, last, inbox } = await shown(relay, [a]);
+	feed.keep('m2');
+	last().event(relay.remove('m2'));
+	last().event(relay.remove('m1'));
+	await inbox.settled();
+	// m2 is n1, kept; m1 is n0, gone at once.
+	expect(bodies(feed)).toEqual(['n2', 'n1']);
+	feed.letGo();
+	expect(bodies(feed)).toEqual(['n2']);
+	expect(feed.opened.size).toBe(1);
+});
+
+test('letting go a kept message nobody removed leaves it in the list', async () => {
+	const a = await generateTopicKeyPair();
+	const relay = await relayWith(2, a);
+	const { feed } = await shown(relay, [a]);
+	feed.keep('m1');
+	feed.letGo();
+	expect(bodies(feed)).toEqual(['n1', 'n0']);
+});
+
 test('topic and priority filters page through the server’s filters', async () => {
 	const a = await generateTopicKeyPair();
 	const b = await generateTopicKeyPair();

@@ -47,7 +47,7 @@ class KoinGraphTest {
         assertNotNull(koin.get<SignUpViewModel>())
         assertNotNull(koin.get<RecoveryKeyViewModel>())
         assertNotNull(koin.get<InboxViewModel>())
-        assertNotNull(koin.get<MessageViewModel> { parametersOf("id") })
+        assertNotNull(koin.get<MessageViewModel> { parametersOf("id", SavedStateHandle()) })
         assertNotNull(koin.get<SettingsViewModel>())
         assertNotNull(koin.get<AboutViewModel>())
         assertNotNull(koin.get<LicenceViewModel> { parametersOf("id") })

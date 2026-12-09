@@ -63,11 +63,99 @@ test('a message sent from a topic appears live and a delete in one tab removes i
 		}
 
 		await inboxMessage(other, 'Backup').getByRole('button', { name: 'Delete message: Backup' }).click();
+		await other
+			.getByRole('alertdialog', { name: 'Delete this message?' })
+			.getByRole('button', { name: 'Delete message' })
+			.click();
 		for (const tab of [other, page]) await expect(inboxMessage(tab, 'Backup')).toHaveCount(0);
 		await expect(other.getByRole('heading', { level: 2, name: /Messages/ })).toBeFocused();
 	} finally {
 		await other.close();
 	}
+});
+
+test('a message delete asks first and spins in its confirm until done with a refusal shown there', async ({
+	page,
+	request
+}) => {
+	await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	for (const title of ['First', 'Second', 'Third']) await publish(request, keys, { title, body: 'nas-01' });
+	await expect(page.getByTestId('message')).toHaveCount(3);
+	// Newest first: Third, Second, First.
+	const second = inboxMessage(page, 'Second');
+	const dialog = page.getByRole('alertdialog', { name: 'Delete this message?' });
+	const confirm = dialog.getByRole('button', { name: 'Delete message' });
+	const keep = dialog.getByRole('button', { name: 'Keep it' });
+
+	// Keep it changes nothing.
+	await second.getByRole('button', { name: 'Delete message: Second' }).click();
+	await expect(dialog).toContainText('It leaves the server and every device, and can’t be opened again.');
+	await keep.click();
+	await expect(dialog).toBeHidden();
+	await expect(page.getByTestId('message')).toHaveCount(3);
+
+	// A refusal shows in the confirm, which stays open for another try.
+	const route = /\/v1\/topics\/[^/]+\/messages\/[^/?]+$/;
+	await page.route(route, (r) => r.abort('internetdisconnected'), { times: 1 });
+	await second.getByRole('button', { name: 'Delete message: Second' }).click();
+	await confirm.click();
+	await expect(dialog.getByRole('alert')).not.toBeEmpty();
+	await expect(dialog).toBeVisible();
+	await expect(second).toBeVisible();
+
+	// While it works only the confirm's button spins, Keep it and Escape do nothing, and the card stays as it was.
+	let answer = (): void => undefined;
+	const answered = new Promise<void>((resolve) => (answer = resolve));
+	await page.route(route, async (r) => {
+		await answered;
+		await r.continue();
+	});
+	// Its spinner takes its icon's place, so it keeps its size (design/LANGUAGE.md, Busy). Only its size: the dialog moves up as the
+	// refusal above clears.
+	const size = async () => {
+		const box = await confirm.boundingBox();
+		return { width: box?.width, height: box?.height };
+	};
+	const before = await size();
+	await confirm.click();
+	await expect(confirm).toHaveAttribute('aria-busy', 'true');
+	await expect(confirm.locator('svg[class*="animate-spin"]')).toHaveCount(1);
+	expect(await size()).toEqual(before);
+	await expect(dialog.getByRole('alert')).toHaveCount(0);
+	await expect(keep).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeVisible();
+	await expect(second).toBeVisible();
+	await expect(second.getByRole('button', { name: 'Delete message: Second' })).not.toHaveAttribute('aria-busy', 'true');
+	answer();
+
+	// Done: the confirm closes, the card goes and focus moves to the card that took its place.
+	await expect(dialog).toBeHidden();
+	await expect(second).toHaveCount(0);
+	await expect(inboxMessage(page, 'First')).toBeFocused();
+	await page.unroute(route);
+});
+
+test('a message deleted elsewhere closes its open confirm', async ({ page, request }) => {
+	const { email } = await signUp(page);
+	await addTopic(page, 'alerts');
+	const keys = await topicKeys(page, 'alerts');
+	await openInbox(page);
+	await expect(page.getByTestId('live-status')).toHaveText('Live');
+	const doomed = await publish(request, keys, { title: 'Doomed', body: 'nas-01' });
+	const card = inboxMessage(page, 'Doomed');
+	await card.getByRole('button', { name: 'Delete message: Doomed' }).click();
+	const dialog = page.getByRole('alertdialog', { name: 'Delete this message?' });
+	await expect(dialog).toBeVisible();
+	const deleted = await request.delete(`/v1/topics/${keys.topicId}/messages/${doomed.id}`, {
+		headers: { authorization: `Bearer ${await accountToken(request, email)}` }
+	});
+	expect(deleted.status()).toBe(204);
+	await expect(card).toHaveCount(0);
+	await expect(dialog).toBeHidden();
 });
 
 test('an inbox with no topics sends you to the new topic field', async ({ page }) => {
@@ -429,6 +517,7 @@ test.describe('with the real cli', () => {
 			const read = await runCli(['sub', 'alerts', '--once', '--json'], configDir);
 			expect(read.stdout).toContain('"body":"Release v1.0 is live"');
 			await card.getByRole('button', { name: 'Delete message: Deploy' }).click();
+			await page.getByRole('alertdialog').getByRole('button', { name: 'Delete message' }).click();
 			await expect(card).toHaveCount(0);
 			expect((await runCli(['sub', 'alerts', '--once'], configDir)).stdout).toBe('');
 		} finally {

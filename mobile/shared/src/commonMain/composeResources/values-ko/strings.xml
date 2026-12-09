@@ -21,7 +21,10 @@
     <string name="priority_max">최대</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">삭제</string>
-    <string name="message_deleting">삭제 중…</string>
+    <string name="message_delete_title">이 메시지를 삭제할까요?</string>
+    <string name="message_delete_text">서버와 모든 기기에서 사라지며 다시 열 수 없어요.</string>
+    <string name="message_delete_keep">유지</string>
+    <string name="message_delete_confirm">메시지 삭제</string>
     <string name="message_open_link">링크 열기</string>
     <string name="message_opened_here">이 기기에서 열렸어요. 서버는 봉인된 사본만 보관해요.</string>
     <string name="message_opened_webhook">웹훅으로 와서 도착할 때 봉인됐어요. 이 기기에서 열렸어요.</string>

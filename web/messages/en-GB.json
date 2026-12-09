@@ -485,7 +485,6 @@
 	"account_devices_remove_keep": "Keep it",
 	"account_devices_remove_confirm_device": "Remove device",
 	"account_devices_remove_confirm_browser": "Remove browser",
-	"account_devices_busy_remove": "Removing…",
 	"account_devices_sealed_note": "{#strong}Sealed:{/strong} each device’s name. It’s sealed on the device before it’s saved, and only your devices can read it.",
 	"account_devices_server_note": "{#strong}The server sees:{/strong} whether it’s a device or a browser, and when it was added and last active. It needs these to deliver notifications and to clear out devices nobody uses.",
 	"account_devices_limit_note": [
@@ -706,6 +705,10 @@
 	"message_tags_label": "Tags",
 	"message_delete_label": "Delete message: {title}",
 	"message_delete": "Delete",
+	"message_delete_title": "Delete this message?",
+	"message_delete_description": "It leaves the server and every device, and can’t be opened again.",
+	"message_delete_keep": "Keep it",
+	"message_delete_confirm": "Delete message",
 	"topics_adding": "Making the topic’s keys and saving your vault…",
 	"topics_title": "Topics",
 	"topics_intro": "Each topic has its own keys. Give a publish key to whatever sends alerts: it can send to that topic and nothing else. The secret key reads them, and stays in your vault.",

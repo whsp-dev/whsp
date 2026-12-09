@@ -178,7 +178,7 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Focus | A ring just outside: 1 px phosphor on fields, tabs (inset), links and toggles; 3 px phosphor at 50 % on buttons, whose border turns phosphor too | The same rings, drawn only for keyboard or switch focus, never on a tap (`FocusRingIndication`). A focused field: phosphor border plus the 1 px ring |
 | Disabled | 50 % opacity, no pointer events | 50 % opacity, no clicks |
 | Busy | A spinner in place of the icon, `aria-disabled` so the button keeps focus; a `role="status"` line with a spinner and a sentence (`Busy`) | `Button(busy = true)`, `Busy`; the line is a polite live region |
-| Error | About one field: its border in danger (`aria-invalid`) and the sentence in a danger `FieldHint` under that field, read out at once. Anything else (no connection, a refusal about the whole form): a `FormAlert` under the form, no field marked | `TextField(isError = true)` in a `FieldWithError`; `FormAlert` is an assertive live region |
+| Error | About one field: its border in danger (`aria-invalid`) and the sentence in a danger `FieldHint` under that field, read out at once. Anything else (no connection, a refusal about the whole form): a `FormAlert` under the form, no field marked. A confirm is a form: refused, it stays open with the `FormAlert` under its text | `TextField(isError = true)` in a `FieldWithError`; `FormAlert` is an assertive live region |
 | Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted`. A segmented choice (below) |
 
 **Buttons, which look.** The same rule on the site, the web app and the app:
@@ -191,12 +191,29 @@ Line height is CSS's: half the leading above the line and half below, never trim
 - **Destructive** (danger) only inside the confirm that asks about it; the row or icon that opens the confirm stays plain.
 - **Ghost** for an action inside a row or a bar (an icon button, the inbox's Topics).
 
+**Confirms, the rules.** One way to delete, the same for a message, a topic and a device, on the web and in the app:
+
+- **A Delete button asks first**: a confirm (`ConfirmDialog` on both) with a danger top rule, a
+  question, what it costs, then Keep it and the destructive verb. **A swipe deletes without asking**: the inbox's row goes at once
+  and comes back, with why, if the server refuses. There's no undo anywhere.
+- **Only the confirm's own button spins** while it goes, in place of its action's icon (a trash to delete, an X to remove a
+  device, a turning arrow for a new URL); Keep it is disabled, and the confirm can't be dismissed (Back, the back
+  gesture, a press outside, Escape) until it's done. The button that opened it never spins.
+- **The page underneath stays exactly as it was** until it's done; then the confirm and the page close together (beside a list,
+  the pane says nothing is open). An item that vanishes while its confirm is open (expired, deleted elsewhere) closes the confirm,
+  and the page says it's gone.
+- **Refused** (nothing was deleted), the confirm stays open with a `FormAlert` under its text, to try again or keep it.
+- **Focus** goes to the row that took the deleted one's place: the next, else the one before, else the list's heading.
+
 **Busy, the rules.** Every action that waits on the server or the keys says so, the same way everywhere:
 
 - **Where.** A form's submit (sign in, sign up, recover, pair, add a topic, Account) gets the `Busy` line *beside* its button, in
   the button's row: never as a row of its own under a form or panel, where its reserved height reads as an empty gap. A small
   action on a card or list (Save a rename, delete a topic or a message, the inbox's notification offers) gets the spinner *inside*
-  the button that was pressed, in place of its icon or before its word, and the line stays out of the layout (`sr-only`).
+  the button that was pressed, in place of its icon, and the line stays out of the layout (`sr-only`).
+- **Size.** A button that can be busy has an icon, so its spinner never changes its size: the spinner swaps in for the icon,
+  never in front of the word. The app's `Button` takes `busy` only with an `icon`; the web's `conventions.test.ts` fails on a
+  spinner that's only added.
 - **How long.** Once shown, a busy state stays at least `MIN_BUSY_MS`, 700 ms (`web/src/lib/app/busy.ts`: wrap the awaited work in
   `atLeast(...)`), and its button stays disabled for the same time. Most answers take milliseconds; without it "Saving…" flashes
   past and reads as a glitch. One value for the whole app: no screen sets its own.
@@ -277,7 +294,8 @@ From the copy the web ships (`web/messages/en-GB.json`, ready for translation li
   account with this email. Sign in instead." Never blame the reader, never a raw error code.
 - **Progress is the present continuous with an ellipsis**: "Opening your messages…", "Checking the code with the server…".
 - **Buttons are verbs, specific to what they do**: "Delete topic", "Keep it", "Retry now", "Reveal secret key", "Send a test
-  message". A destructive question names its subject: "Delete “alerts”?".
+  message". A destructive question names its subject: "Delete “alerts”?", except a message, whose title may be
+  empty or long: "Delete this message?".
 - **Sentence case** everywhere; capitals only through the `overline` style. Meta is lower case and joined with a middle dot:
   "added 4 Dec 2026 · muted".
 - **Typography:** curly quotes and apostrophes (’ “ ”), a real ellipsis (…), and `whsp` always lower case.
@@ -330,6 +348,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
 | Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | Five segments, min to max, a field's width, the picked one in the segmented choice's look (States); the web keeps its select |
 | Dialog | `ui/alert-dialog/` | `overlay/Dialog.kt`, `overlay/DialogPanelContent.kt` | |
+| Confirm | `app/ConfirmDialog.svelte` (on `ui/alert-dialog/`) | `overlay/ConfirmDialog.kt`, `overlay/ConfirmActions.kt` | Confirms, the rules (Buttons) |
 | Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
 | Busy | `app/Busy.svelte` | `feedback/Busy.kt`, `feedback/Spinner.kt` | |
 | Copy button | `app/CopyButton.svelte` | `code/CopyButton.kt` | |

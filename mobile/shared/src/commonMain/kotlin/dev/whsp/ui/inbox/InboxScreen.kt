@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
+import dev.whsp.ui.common.ListFocus
 import dev.whsp.ui.common.formatDay
 import dev.whsp.ui.common.formatTime
 import dev.whsp.ui.common.localDay
@@ -120,6 +121,7 @@ fun InboxScreen(
     onHideDevicesFull: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     selected: String? = null,
+    focus: ListFocus = remember { ListFocus() },
 ) {
     // A filter's rows replacing another's show at once: moving every row would only draw them over each other.
     var shownList by remember { mutableIntStateOf(uiState.list) }
@@ -160,7 +162,7 @@ fun InboxScreen(
                     IconButton(Lucide.Settings, label = stringResource(Res.string.home_settings), onClick = onSettings)
                 }
             }
-            item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title), cursor = selected == null) }
+            item(key = HEADING) { PageHeading(title = stringResource(Res.string.inbox_title), focus.heading(), cursor = selected == null) }
             // No room for this device: that card instead of asking, as a permission then would do nothing (design/devices.html, P7).
             val full = uiState.devicesFull
             when {
@@ -171,7 +173,7 @@ fun InboxScreen(
                 InboxEmpty.NoTopics -> item(key = EMPTY) { InboxEmptyState(uiState, onTopics) }
                 else -> messages(
                     uiState, animate, search, nowMs, selected,
-                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onTopics, onUnmute,
+                    onOpen, onFilter, onLoadOlder, onDelete, onMarkRead, onStopSearch, onResumeSearch, onTopics, onUnmute, focus,
                 )
             }
         }
@@ -194,6 +196,7 @@ private fun LazyListScope.messages(
     onResumeSearch: () -> Unit,
     onTopics: (add: Boolean) -> Unit,
     onUnmute: () -> Unit,
+    focus: ListFocus,
 ) {
     item(key = SEARCH) {
         SearchField(
@@ -240,7 +243,7 @@ private fun LazyListScope.messages(
     when {
         waiting -> item(key = OPENING) { Box(placement(animate)) { Busy(stringResource(Res.string.inbox_opening_messages)) } }
         uiState.empty != null -> item(key = EMPTY) { Box(placement(animate)) { InboxEmptyState(uiState, onTopics) } }
-        else -> rows(uiState.rows, uiState.opening, animate, nowMs, selected, onOpen, onDelete, onMarkRead)
+        else -> rows(uiState.rows, uiState.opening, animate, nowMs, selected, onOpen, onDelete, onMarkRead, focus)
     }
     if (uiState.searching) {
         item(key = FOOTER) { Box(placement(animate)) { SearchFooter(uiState, onStopSearch, onResumeSearch) } }
@@ -260,6 +263,7 @@ private fun LazyListScope.rows(
     onOpen: (String) -> Unit,
     onDelete: (String) -> Unit,
     onMarkRead: (String) -> Unit,
+    focus: ListFocus,
 ) {
     var day: Long? = null
     rows.forEach { row ->
@@ -278,7 +282,7 @@ private fun LazyListScope.rows(
                     SwipeActions(
                         onDelete = { onDelete(row.id) },
                         onMarkRead = if (message.read) null else ({ onMarkRead(row.id) }),
-                        modifier = moving.alpha(alpha),
+                        modifier = moving.alpha(alpha).then(focus.row(row.id)),
                     ) {
                         MessageRow(
                             topic = row.topicName,

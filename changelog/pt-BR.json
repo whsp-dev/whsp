@@ -26,5 +26,6 @@
 	"topic-added-confirm": "Adicionar um tópico agora confirma que deu certo: “Adicionar tópico” mostra “Adicionado” por um momento, como “Enviar” mostra “Enviada”.",
 	"app-message-at-once": "No tablet, a mensagem que você escolhe na caixa de entrada aparece na hora ao lado, sem um instante em branco nem a página pulando.",
 	"app-topic-pane-title": "No tablet, Tópicos mostra “Nenhum tópico aberto” ao lado da lista até você escolher um, como a caixa de entrada faz com as mensagens.",
-	"app-priority-picker-clearer": "Ao enviar um teste, a prioridade escolhida agora se destaca com clareza, nos dois temas."
+	"app-priority-picker-clearer": "Ao enviar um teste, a prioridade escolhida agora se destaca com clareza, nos dois temas.",
+	"delete-asks-first": "Excluir uma mensagem, um tópico ou um dispositivo pelo botão agora pergunta antes, do mesmo jeito em todo lugar, e só fecha quando já foi; se o servidor recusar, a pergunta fica aberta e diz por quê. Deslizar na caixa de entrada continua excluindo na hora."
 }

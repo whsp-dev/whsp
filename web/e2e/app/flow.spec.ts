@@ -217,10 +217,22 @@ test('a topic is renamed shows its secret key on request and is deleted after co
 	const dialog = page.getByRole('alertdialog', { name: 'Delete “pager”?' });
 	await dialog.getByRole('button', { name: 'Keep it' }).click();
 	await expect(pager).toBeVisible();
+	// A refusal (here, no connection) shows in the confirm, which stays for another try; the card stays as it was.
+	let refuse = true;
+	await page.route('**/v1/account/vault', async (route) => {
+		if (!refuse || route.request().method() !== 'PUT') return route.fallback();
+		refuse = false;
+		return route.abort('internetdisconnected');
+	});
 	await pager.getByRole('button', { name: 'Delete pager' }).click();
 	await dialog.getByRole('button', { name: 'Delete topic' }).click();
+	await expect(dialog.getByRole('alert')).not.toBeEmpty();
+	await expect(pager).toBeVisible();
+	await dialog.getByRole('button', { name: 'Delete topic' }).click();
 	await expect(pager).toHaveCount(0);
+	await expect(dialog).toBeHidden();
 	await expect(page.getByText('No topics yet.')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeFocused();
 });
 
 test('a topic is muted and unmuted and stays so after a reload', async ({ page }) => {

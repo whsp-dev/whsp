@@ -3,6 +3,7 @@ package dev.whsp.ui.topic
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.whsp.core.VaultTopic
 import dev.whsp.data.TopicNameRefused
 import dev.whsp.data.Topics
 import dev.whsp.ui.common.Doing
@@ -26,7 +27,8 @@ import kotlinx.coroutines.launch
 /**
  * One topic, by [topicId] (docs/MOBILE.md, A5): its publish key and the `whsp pub` line, which need no network, and mute, rename
  * and delete, which save the vault, and a test sent from here. A webhook topic has its URL instead, and New URL, which replaces it. Which sheet or confirm is up (and the priority picked) is kept in
- * [savedState], so it survives the process being stopped.
+ * [savedState], so it survives the process being stopped. Deleting takes it out of the vault before the delete is done: the screen
+ * shows it as it was, Delete's spinner up, until the delete is, then closes.
  */
 class TopicViewModel(
     private val topicId: String,
@@ -62,18 +64,23 @@ class TopicViewModel(
     )
     private var settle: Job? = null
 
+    /** The topic as last seen in the vault: shown while it's being deleted here, after it has left the vault. */
+    private var last: VaultTopic? = null
+
     // How much of a webhook URL stays shown while it's concealed: up to and including the token's fixed start.
     private val webhookUrlShown = topics.webhookUrl(WEBHOOK_TOKEN_PREFIX).length
 
     val uiState: StateFlow<TopicUiState> =
         combine(topics.vault, local, sheets) { vault, local, sheets ->
-            val topic = vault?.topics?.firstOrNull { it.topicId == topicId }
+            val found = vault?.topics?.firstOrNull { it.topicId == topicId }
+            if (found != null) last = found
+            val topic = found ?: last.takeIf { local.working == TopicWork.Delete || local.deleted }
             TopicUiState(
                 name = topic?.name.orEmpty(),
                 addedAtMs = topic?.createdAtMs ?: 0,
                 publicKey = topic?.publicKey.orEmpty(),
                 muted = local.muting ?: topic?.muted ?: false,
-                gone = vault != null && topic == null && !local.deleted && local.working != TopicWork.Delete,
+                gone = vault != null && found == null && !local.deleted && local.working != TopicWork.Delete,
                 deleted = local.deleted,
                 working = local.working,
                 error = local.error,
@@ -143,18 +150,20 @@ class TopicViewModel(
         setConfirming(true)
     }
 
-    /** Keep it, or the confirm dismissed: not while the topic is being deleted. */
+    /** Keep it, or the confirm dismissed: not while the topic is being deleted. Why it was refused goes with it. */
     fun onKeep() {
         if (local.value.working == TopicWork.Delete) return
+        local.update { it.copy(error = null) }
         setConfirming(false)
     }
 
+    /** Deletes it; refused, the confirm stays up with why, to try again. */
     fun onConfirmDelete() {
         if (local.value.working != null) return
         local.update { it.copy(working = TopicWork.Delete, error = null) }
         viewModelScope.launch {
             val error = attempt { atLeast(minBusyMs) { topics.delete(topicId) } }
-            setConfirming(false)
+            if (error == null) setConfirming(false)
             local.update { it.copy(working = null, error = error, deleted = error == null) }
         }
     }
@@ -169,19 +178,23 @@ class TopicViewModel(
         if (uiState.value.webhookUrl != null) setConfirmingNewUrl(true) else onConfirmNewUrl()
     }
 
-    /** Keep this URL, or the confirm dismissed: not while the new one is being made. */
+    /** Keep this URL, or the confirm dismissed: not while the new one is being made. Why it was refused goes with it. */
     fun onKeepUrl() {
         if (local.value.working == TopicWork.NewUrl) return
+        local.update { it.copy(error = null) }
         setConfirmingNewUrl(false)
     }
 
-    /** Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said under the heading. */
+    /**
+     * Makes a new URL for this webhook topic; the old one stops at once. What went wrong is said in the confirm, which stays up to
+     * try again, or under the heading when there was nothing to confirm.
+     */
     fun onConfirmNewUrl() {
         if (local.value.working != null) return
         local.update { it.copy(working = TopicWork.NewUrl, error = null, newUrl = false) }
         viewModelScope.launch {
             val error = attempt { atLeast(minBusyMs) { topics.newWebhookUrl(topicId) } }
-            setConfirmingNewUrl(false)
+            if (error == null) setConfirmingNewUrl(false)
             local.update { it.copy(working = null, error = error, newUrl = error == null) }
         }
     }

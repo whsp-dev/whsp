@@ -485,7 +485,6 @@
 	"account_devices_remove_keep": "Kalsın",
 	"account_devices_remove_confirm_device": "Cihazı kaldır",
 	"account_devices_remove_confirm_browser": "Tarayıcıyı kaldır",
-	"account_devices_busy_remove": "Kaldırılıyor…",
 	"account_devices_sealed_note": "{#strong}Mühürlü:{/strong} her cihazın adı. Ad kaydedilmeden önce cihazda mühürlenir ve onu yalnızca senin cihazların okuyabilir.",
 	"account_devices_server_note": "{#strong}Sunucunun gördükleri:{/strong} bunun bir cihaz mı yoksa tarayıcı mı olduğu, ne zaman eklendiği ve en son ne zaman etkin olduğu. Bildirimleri iletmek ve kimsenin kullanmadığı cihazları temizlemek için bunlara ihtiyacı var.",
 	"account_devices_limit_note": [
@@ -706,6 +705,10 @@
 	"message_tags_label": "Etiketler",
 	"message_delete_label": "İletiyi sil: {title}",
 	"message_delete": "Sil",
+	"message_delete_title": "Bu ileti silinsin mi?",
+	"message_delete_description": "Sunucudan ve tüm cihazlardan kalkar, bir daha açılamaz.",
+	"message_delete_keep": "Kalsın",
+	"message_delete_confirm": "İletiyi sil",
 	"topics_adding": "Konunun anahtarları oluşturuluyor ve kasan kaydediliyor…",
 	"topics_title": "Konular",
 	"topics_intro": "Her konunun kendi anahtarları vardır. Uyarı gönderen her şeye bir yayınlama anahtarı ver: yalnızca o konuya gönderebilir, başka hiçbir şeye. Gizli anahtar ise bunları okur ve kasanda kalır.",

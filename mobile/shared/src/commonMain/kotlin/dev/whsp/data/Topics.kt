@@ -259,10 +259,23 @@ class AccountTopics(
         }
     }
 
-    /** Out of the vault first, then unregistered: even when another device took it out, one that stopped before unregistering leaves this to do. */
+    /**
+     * Out of the vault first, then unregistered: even when another device took it out, one that stopped before unregistering leaves
+     * this to do. Out of the vault, it's deleted: nothing can read it any more, so an unregistering that fails is let go, and what
+     * the server still sends it is never opened.
+     */
     override suspend fun delete(topicId: String) {
         session.editVault { current -> VaultChange.Remove(topicId).takeIf { current.topics.any { it.topicId == topicId } } }
-        api.unregisterTopic(token(), topicId)
+        try {
+            api.unregisterTopic(token(), topicId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // Any failure: the topic is gone either way, and the server's registration is all that's left of it.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            log.i(e) { "a deleted topic couldn't be unregistered: let go" }
+        }
     }
 
     override suspend fun send(topicId: String, title: String?, body: String, priority: Int) {

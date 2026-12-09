@@ -21,7 +21,10 @@
     <string name="priority_max">最高</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">删除</string>
-    <string name="message_deleting">正在删除…</string>
+    <string name="message_delete_title">删除这条消息？</string>
+    <string name="message_delete_text">它会从服务器和所有设备上消失，且无法再次打开。</string>
+    <string name="message_delete_keep">保留</string>
+    <string name="message_delete_confirm">删除消息</string>
     <string name="message_open_link">打开链接</string>
     <string name="message_opened_here">已在此设备上打开。服务器仅保存已封装的副本。</string>
     <string name="message_opened_webhook">通过 Webhook 送达，并在到达时封装。已在此设备上打开。</string>

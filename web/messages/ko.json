@@ -476,7 +476,6 @@
 	"account_devices_remove_keep": "유지",
 	"account_devices_remove_confirm_device": "기기 제거",
 	"account_devices_remove_confirm_browser": "브라우저 제거",
-	"account_devices_busy_remove": "제거 중…",
 	"account_devices_sealed_note": "{#strong}봉인됨:{/strong} 각 기기의 이름. 저장되기 전에 기기에서 봉인되며, 내 기기만 읽을 수 있어요.",
 	"account_devices_server_note": "{#strong}서버가 보는 정보:{/strong} 기기인지 브라우저인지, 그리고 추가된 시점과 마지막 활동 시점. 알림을 전달하고 아무도 쓰지 않는 기기를 정리하는 데 필요해요.",
 	"account_devices_limit_note": [
@@ -684,6 +683,10 @@
 	"message_tags_label": "태그",
 	"message_delete_label": "메시지 삭제: {title}",
 	"message_delete": "삭제",
+	"message_delete_title": "이 메시지를 삭제할까요?",
+	"message_delete_description": "서버와 모든 기기에서 사라지며 다시 열 수 없어요.",
+	"message_delete_keep": "유지",
+	"message_delete_confirm": "메시지 삭제",
 	"topics_adding": "토픽 키를 만들고 금고를 저장하는 중…",
 	"topics_title": "토픽",
 	"topics_intro": "각 토픽에는 고유한 키가 있어요. 알림을 보내는 곳에 전송 키를 주세요. 해당 토픽으로만 보낼 수 있고 다른 일은 할 수 없어요. 비밀 키는 메시지를 읽으며 금고에 보관돼요.",

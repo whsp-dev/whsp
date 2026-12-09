@@ -2,6 +2,7 @@
 	import type { Markup } from '$lib/i18n';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
+	import Check from '@lucide/svelte/icons/check';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import House from '@lucide/svelte/icons/house';
@@ -18,7 +19,6 @@
 	import { Tabs } from 'bits-ui';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { page } from '$app/state';
-	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
@@ -40,6 +40,7 @@
 	import { atLeast } from '$lib/app/busy';
 	import { MASK } from '$lib/app/text';
 	import { m } from '$lib/paraglide/messages';
+	import ConfirmDialog from './ConfirmDialog.svelte';
 	import CopyButton from './CopyButton.svelte';
 	import FieldHint from './FieldHint.svelte';
 	import FormAlert from './FormAlert.svelte';
@@ -52,13 +53,24 @@
 	// A webhook topic (design/webhooks.md) has its URL where a sealed one has its publish key, with New URL, and its ways to send
 	// are curl, Home Assistant, an app's ntfy settings (the URL as the server, any word as the topic) and a test from here. The badge and the added line say
 	// which way the topic receives messages, the same way for both.
-	// [maxTtlSeconds] is the longest this server keeps a message, which the send form offers lifetimes up to.
+	// [maxTtlSeconds] is the longest this server keeps a message, which the send form offers lifetimes up to. Delete asks first;
+	// [ondelete] deletes the topic (keeping its card as it is meanwhile) and throws a refusal, and [ondeleted] runs once the confirm
+	// has closed, to let the card go and move focus to what takes its place.
 	let {
 		topic,
 		session,
 		maxTtlSeconds,
-		ondeleted
-	}: { topic: VaultTopic; session: Session; maxTtlSeconds: number; ondeleted: () => void } = $props();
+		ondelete,
+		ondeleted,
+		ref = $bindable()
+	}: {
+		topic: VaultTopic;
+		session: Session;
+		maxTtlSeconds: number;
+		ondelete: () => Promise<void>;
+		ondeleted: () => void;
+		ref?: HTMLElement | null | undefined;
+	} = $props();
 
 	let renaming = $state(false);
 	let newName = $state('');
@@ -77,6 +89,8 @@
 	let working = $state<'rename' | 'mute' | 'delete' | 'rotate' | null>(null);
 	const busy = $derived(working !== null);
 	let error = $state<string | null>(null);
+	/** Why the last delete or new URL was refused, shown in its confirm. */
+	let confirmError = $state<string | null>(null);
 	let nameError = $state<string | null>(null);
 	let renameButton = $state<HTMLButtonElement | null>(null);
 	let renameInput = $state<HTMLInputElement | null>(null);
@@ -167,36 +181,47 @@
 	/** New URL: asks first while the topic has a URL to lose; with none on this device there is nothing to lose. */
 	function askNewUrl() {
 		if (hookUrl === null) void newUrl();
-		else confirmingUrl = true;
+		else {
+			confirmError = null;
+			confirmingUrl = true;
+		}
 	}
 
+	/** Makes a new URL: asked in its confirm, a refusal shows there; with nothing to lose, under the card. */
 	async function newUrl() {
 		if (busy) return;
 		working = 'rotate';
 		error = null;
+		confirmError = null;
 		rotated = false;
 		try {
 			await atLeast(session.rotateWebhookToken(topic.topic_id));
 			rotated = true;
 			urlRevealed = false;
-		} catch (caught) {
-			error = errorMessage(caught, 'vault');
-		} finally {
 			confirmingUrl = false;
+		} catch (caught) {
+			if (confirmingUrl) confirmError = errorMessage(caught, 'vault');
+			else error = errorMessage(caught, 'vault');
+		} finally {
 			working = null;
 		}
 	}
 
+	function askDelete() {
+		confirmError = null;
+		confirming = true;
+	}
+
 	async function remove() {
+		if (busy) return;
 		working = 'delete';
 		error = null;
+		confirmError = null;
 		try {
-			await atLeast(session.deleteTopic(topic.topic_id));
+			await ondelete();
 			confirming = false;
-			ondeleted();
 		} catch (caught) {
-			confirming = false;
-			error = errorMessage(caught, 'vault');
+			confirmError = errorMessage(caught, 'vault');
 		} finally {
 			working = null;
 		}
@@ -204,9 +229,12 @@
 </script>
 
 <article
+	bind:this={ref}
+	tabindex="-1"
 	aria-labelledby={`name-${topic.topic_id}`}
 	data-muted={topic.muted}
-	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] focus-within:border-t-phosphor hover:border-t-phosphor data-[muted=true]:border-dashed"
+	data-testid="topic-card"
+	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] outline-none focus-within:border-t-phosphor hover:border-t-phosphor focus-visible:ring-1 focus-visible:ring-phosphor data-[muted=true]:border-dashed"
 >
 	<header class="flex items-center justify-between gap-3 border-b border-dashed border-hairline px-4 py-3">
 		{#if renaming}
@@ -227,7 +255,7 @@
 							class="motion-safe:animate-spin"
 							strokeWidth={1.5}
 							aria-hidden="true"
-						/>{/if}
+						/>{:else}<Check strokeWidth={1.5} aria-hidden="true" />{/if}
 					{m.topic_rename_save()}
 				</Button>
 				<Button variant="ghost" onclick={stopRename}>{m.topic_rename_cancel()}</Button>
@@ -310,43 +338,28 @@
 				>
 					<Pencil strokeWidth={1.5} aria-hidden="true" />
 				</Button>
-				<AlertDialog.Root bind:open={confirming}>
-					<Button
-						variant="ghost"
-						size="icon"
-						onclick={() => (confirming = true)}
-						aria-label={m.topic_delete_button_label({ name: topic.name })}
-						title={m.topic_delete_hint()}
-						class="hover:text-danger"
-						aria-busy={working === 'delete'}
-					>
-						{#if working === 'delete'}
-							<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-						{:else}
-							<Trash strokeWidth={1.5} aria-hidden="true" />
-						{/if}
-					</Button>
-					<AlertDialog.Content>
-						<AlertDialog.Title class="text-sm font-semibold">
-							{m.topic_delete_title({ name: topic.name })}
-						</AlertDialog.Title>
-						<AlertDialog.Description class="font-sans text-sm text-fg-muted">
-							{m.topic_delete_description()}
-						</AlertDialog.Description>
-						<div class="flex justify-end gap-2">
-							<AlertDialog.Cancel>
-								{#snippet child({ props })}<Button variant="outline" {...props}>
-										{m.topic_delete_keep()}
-									</Button>{/snippet}
-							</AlertDialog.Cancel>
-							<AlertDialog.Action onclick={remove} disabled={busy}>
-								{#snippet child({ props })}<Button variant="destructive" {...props}>
-										{m.topic_delete_confirm()}
-									</Button>{/snippet}
-							</AlertDialog.Action>
-						</div>
-					</AlertDialog.Content>
-				</AlertDialog.Root>
+				<Button
+					variant="ghost"
+					size="icon"
+					onclick={askDelete}
+					aria-label={m.topic_delete_button_label({ name: topic.name })}
+					title={m.topic_delete_hint()}
+					class="hover:text-danger"
+				>
+					<Trash strokeWidth={1.5} aria-hidden="true" />
+				</Button>
+				<ConfirmDialog
+					bind:open={confirming}
+					title={m.topic_delete_title({ name: topic.name })}
+					description={m.topic_delete_description()}
+					keep={m.topic_delete_keep()}
+					confirm={m.topic_delete_confirm()}
+					icon={Trash}
+					busy={working === 'delete'}
+					error={confirmError}
+					onconfirm={remove}
+					ondone={ondeleted}
+				/>
 			</div>
 		{/if}
 	</header>
@@ -376,47 +389,32 @@
 					/>
 				{/if}
 				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-					<AlertDialog.Root bind:open={confirmingUrl}>
-						<Button
-							variant="outline"
-							size="sm"
-							onclick={askNewUrl}
-							aria-busy={working === 'rotate' && !confirmingUrl}
-							aria-describedby={`new-url-${topic.topic_id}`}
-						>
-							{#if working === 'rotate' && !confirmingUrl}
-								<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-							{:else}
-								<RotateCcw strokeWidth={1.5} aria-hidden="true" />
-							{/if}
-							{m.topic_webhook_new_url()}
-						</Button>
-						<AlertDialog.Content>
-							<AlertDialog.Title class="text-sm font-semibold">
-								{m.topic_webhook_new_url_title({ name: topic.name })}
-							</AlertDialog.Title>
-							<AlertDialog.Description class="font-sans text-sm text-fg-muted">
-								{m.topic_webhook_new_url_text()}
-							</AlertDialog.Description>
-							<div class="flex justify-end gap-2">
-								<AlertDialog.Cancel disabled={busy}>
-									{#snippet child({ props })}<Button variant="outline" {...props}>
-											{m.topic_webhook_new_url_keep()}
-										</Button>{/snippet}
-								</AlertDialog.Cancel>
-								<AlertDialog.Action onclick={newUrl} disabled={busy}>
-									{#snippet child({ props })}<Button {...props} aria-busy={working === 'rotate'}>
-											{#if working === 'rotate'}<LoaderCircle
-													class="motion-safe:animate-spin"
-													strokeWidth={1.5}
-													aria-hidden="true"
-												/>{/if}
-											{m.topic_webhook_new_url_confirm()}
-										</Button>{/snippet}
-								</AlertDialog.Action>
-							</div>
-						</AlertDialog.Content>
-					</AlertDialog.Root>
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={askNewUrl}
+						aria-busy={working === 'rotate' && !confirmingUrl}
+						aria-describedby={`new-url-${topic.topic_id}`}
+					>
+						{#if working === 'rotate' && !confirmingUrl}
+							<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+						{:else}
+							<RotateCcw strokeWidth={1.5} aria-hidden="true" />
+						{/if}
+						{m.topic_webhook_new_url()}
+					</Button>
+					<ConfirmDialog
+						bind:open={confirmingUrl}
+						title={m.topic_webhook_new_url_title({ name: topic.name })}
+						description={m.topic_webhook_new_url_text()}
+						keep={m.topic_webhook_new_url_keep()}
+						confirm={m.topic_webhook_new_url_confirm()}
+						icon={RotateCcw}
+						busy={working === 'rotate'}
+						error={confirmError}
+						destructive={false}
+						onconfirm={newUrl}
+					/>
 					<FieldHint id={`new-url-${topic.topic_id}`} role="status">
 						{newUrlHint({ hasUrl: hookUrl !== null, rotated })}
 					</FieldHint>

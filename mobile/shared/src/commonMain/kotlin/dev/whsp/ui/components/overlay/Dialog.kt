@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.composables.core.Dialog
 import com.composables.core.DialogPanel
+import com.composables.core.DialogProperties
 import com.composables.core.Scrim
 import com.composables.core.rememberDialogState
 
@@ -25,17 +26,27 @@ internal const val FADE_MS = 150
 
 /**
  * A question that stops everything else until it's answered (the web's alert dialog: "Delete “alerts”?"), shown while [visible].
- * Back and a tap outside answer it with [onDismiss].
+ * Back and a tap outside answer it with [onDismiss], unless it's [busy]: what it asked is under way and can't be called back.
+ * [error] says why it was refused.
  */
 @Composable
-fun Dialog(visible: Boolean, onDismiss: () -> Unit, title: String, text: String, destructive: Boolean = true, actions: @Composable () -> Unit) {
+fun Dialog(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    title: String,
+    text: String,
+    destructive: Boolean = true,
+    busy: Boolean = false,
+    error: String? = null,
+    actions: @Composable () -> Unit,
+) {
     val state = rememberDialogState(initiallyVisible = visible)
     LaunchedEffect(visible) { state.visible = visible }
-    Dialog(state = state, onDismiss = onDismiss) {
+    Dialog(state = state, properties = DialogProperties(dismissOnBackPress = !busy, dismissOnClickOutside = !busy), onDismiss = onDismiss) {
         Scrim(scrimColor = Color.Black.copy(alpha = SCRIM), enter = fadeIn(tween(FADE_MS)), exit = fadeOut(tween(FADE_MS)))
         Box(Modifier.fillMaxSize().padding(ScreenMargin), contentAlignment = Alignment.Center) {
             DialogPanel(enter = fadeIn(tween(FADE_MS)), exit = fadeOut(tween(FADE_MS))) {
-                DialogPanelContent(title = title, text = text, destructive = destructive, actions = actions)
+                DialogPanelContent(title = title, text = text, destructive = destructive, error = error, actions = actions)
             }
         }
     }

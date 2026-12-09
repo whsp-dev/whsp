@@ -21,7 +21,10 @@
     <string name="priority_max">maximale</string>
     <string name="message_label">#%1$s</string>
     <string name="message_delete">Supprimer</string>
-    <string name="message_deleting">Suppression…</string>
+    <string name="message_delete_title">Supprimer ce message ?</string>
+    <string name="message_delete_text">Il disparaît du serveur et de chaque appareil, et ne pourra plus être ouvert.</string>
+    <string name="message_delete_keep">Le garder</string>
+    <string name="message_delete_confirm">Supprimer le message</string>
     <string name="message_open_link">Ouvrir le lien</string>
     <string name="message_opened_here">Ouvert sur cet appareil. Le serveur ne conserve que la copie scellée.</string>
     <string name="message_opened_webhook">Arrivé par webhook et scellé à son arrivée. Ouvert sur cet appareil.</string>
