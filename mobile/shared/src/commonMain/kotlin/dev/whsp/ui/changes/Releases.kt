@@ -6,13 +6,18 @@ import dev.whsp.ui.resources.changelog_app_devices_row_fits
 import dev.whsp.ui.resources.changelog_app_field_above_keyboard
 import dev.whsp.ui.resources.changelog_app_foreground_notifications
 import dev.whsp.ui.resources.changelog_app_keyboard_tap_away
+import dev.whsp.ui.resources.changelog_app_message_at_once
 import dev.whsp.ui.resources.changelog_app_muted_topics_readable
 import dev.whsp.ui.resources.changelog_app_notification_beside_inbox
 import dev.whsp.ui.resources.changelog_app_password_manager
 import dev.whsp.ui.resources.changelog_app_priority_labels
+import dev.whsp.ui.resources.changelog_app_priority_picker_clearer
 import dev.whsp.ui.resources.changelog_app_send_test
 import dev.whsp.ui.resources.changelog_app_share_topic_key
+import dev.whsp.ui.resources.changelog_app_topic_pane_title
 import dev.whsp.ui.resources.changelog_app_topics
+import dev.whsp.ui.resources.changelog_busy_in_button
+import dev.whsp.ui.resources.changelog_delete_asks_first
 import dev.whsp.ui.resources.changelog_devices_list
 import dev.whsp.ui.resources.changelog_form_errors_on_their_field
 import dev.whsp.ui.resources.changelog_recovery_key_check_row
@@ -26,13 +31,20 @@ import dev.whsp.ui.resources.changelog_wording_several_languages
 /** The app's releases, newest first, each change with the platforms it reaches. */
 internal val RELEASES: List<Release> = listOf(
     Release(
-        version = "1.3.0",
+        version = "1.3.1",
         date = "2026-12-09",
         changes = listOf(
             Change(
                 id = "webhook-topics",
                 kind = ChangeKind.New,
                 text = Res.string.changelog_webhook_topics,
+                notable = true,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "webhook-ntfy-settings",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_webhook_ntfy_settings,
                 notable = true,
                 platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
             ),
@@ -65,16 +77,44 @@ internal val RELEASES: List<Release> = listOf(
                 platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
             ),
             Change(
-                id = "webhook-ntfy-settings",
-                kind = ChangeKind.Better,
-                text = Res.string.changelog_webhook_ntfy_settings,
-                notable = true,
-                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
-            ),
-            Change(
                 id = "topic-added-confirm",
                 kind = ChangeKind.Better,
                 text = Res.string.changelog_topic_added_confirm,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-message-at-once",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_message_at_once,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-topic-pane-title",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_app_topic_pane_title,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-priority-picker-clearer",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_app_priority_picker_clearer,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "delete-asks-first",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_delete_asks_first,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "busy-in-button",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_busy_in_button,
                 notable = false,
                 platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
             ),

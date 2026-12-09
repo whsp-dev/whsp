@@ -29,12 +29,11 @@
 		"app-topic-pane-title": { "kind": "better", "clients": ["android", "ios"], "notable": false },
 		"app-priority-picker-clearer": { "kind": "better", "clients": ["android", "ios"], "notable": false },
 		"delete-asks-first": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
-		"busy-in-button": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
-		"app-topic-pane-title": { "kind": "better", "clients": ["android", "ios"], "notable": false }
+		"busy-in-button": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false }
 	},
 	"releases": [
+		{ "client": "app", "id": "1.3.1", "date": "2026-12-09", "items": ["webhook-topics", "webhook-ntfy-settings", "app-notification-beside-inbox", "update-when-too-old", "app-field-above-keyboard", "app-devices-row-fits", "topic-added-confirm", "app-message-at-once", "app-topic-pane-title", "app-priority-picker-clearer", "delete-asks-first", "busy-in-button"] },
 		{ "client": "web", "id": "2026-12-09", "date": "2026-12-09", "items": ["webhook-topics", "update-when-too-old", "web-whats-new-got-it", "webhook-ntfy-settings", "topic-added-confirm"] },
-		{ "client": "app", "id": "1.3.0", "date": "2026-12-09", "items": ["webhook-topics", "app-notification-beside-inbox", "update-when-too-old", "app-field-above-keyboard", "app-devices-row-fits", "webhook-ntfy-settings", "topic-added-confirm"] },
 		{ "client": "app", "id": "1.2.1", "date": "2026-12-08", "items": ["app-keyboard-tap-away", "form-errors-on-their-field"] },
 		{ "client": "web", "id": "2026-12-08", "date": "2026-12-08", "items": ["devices-list", "wording-device-limit", "site-linux-packages", "form-errors-on-their-field"] },
 		{ "client": "app", "id": "1.2.0", "date": "2026-12-08", "items": ["devices-list", "wording-device-limit"] },
