@@ -89,8 +89,9 @@ fun WhspApp(modifier: Modifier = Modifier, session: Session = koinInject(), sett
 
 /**
  * One gate's screens: a back stack from [root], each entry with its own saved state and ViewModels. Signed in, a message a
- * notification asked to open ([OpenRequests]) goes on top. On a wide window the inbox and a message share the screen
- * ([ListDetailStrategy]): the stack is the same, so turning or folding the device keeps the open message open.
+ * notification asked to open ([OpenRequests]) goes on top, or, on a wide window, beside the inbox ([openRequestedMessage]). On a
+ * wide window the inbox and a message share the screen ([ListDetailStrategy]): the stack is the same, so turning or folding the
+ * device keeps the open message open. A message or topic hides its back arrow only while its list is beside it ([below]).
  */
 @Composable
 private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
@@ -103,7 +104,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
         LaunchedEffect(requested, root) {
             val id = requested ?: return@LaunchedEffect
             if (root != AppKey.Home) return@LaunchedEffect
-            backStack.openMessage(id, besideList)
+            backStack.openRequestedMessage(id, besideList)
             requests.opened()
         }
         val strategy = remember(panes) { ListDetailStrategy<NavKey>(panes) }
@@ -135,7 +136,7 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                     }
                 }
                 entry<AppKey.Message>(metadata = detailPane) { key ->
-                    Opaque { MessageRoute(key.id, onBack = { backStack.pop() }, besideList = besideList) }
+                    Opaque { MessageRoute(key.id, onBack = { backStack.pop() }, besideList = besideList && backStack.below(key) == AppKey.Home) }
                 }
                 settingsEntries(backStack)
                 topicEntries(backStack) { besideList }
@@ -177,7 +178,7 @@ private fun EntryProviderScope<NavKey>.topicEntries(backStack: NavBackStack<NavK
         }
     }
     entry<AppKey.Topic>(metadata = detailPane) { key ->
-        Opaque { TopicRoute(key.id, onBack = { backStack.pop() }, besideList = besideList()) }
+        Opaque { TopicRoute(key.id, onBack = { backStack.pop() }, besideList = besideList() && backStack.below(key) is AppKey.Topics) }
     }
 }
 
@@ -185,29 +186,6 @@ private fun EntryProviderScope<NavKey>.topicEntries(backStack: NavBackStack<NavK
 @Composable
 private fun Opaque(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas)) { content() }
-}
-
-/**
- * Opens message [id] on top, unless it's already there. [besideList], it takes the place of a message open beside the inbox, so
- * Back goes to the inbox rather than through every message read.
- */
-private fun NavBackStack<NavKey>.openMessage(id: String, besideList: Boolean) {
-    val key = AppKey.Message(id)
-    when {
-        lastOrNull() == key -> Unit
-        besideList && lastOrNull() is AppKey.Message -> set(lastIndex, key)
-        else -> add(key)
-    }
-}
-
-/** Opens topic [id] as [openMessage] opens a message: [besideList], it takes the place of the one open beside Topics. */
-private fun NavBackStack<NavKey>.openTopic(id: String, besideList: Boolean) {
-    val key = AppKey.Topic(id)
-    when {
-        lastOrNull() == key -> Unit
-        besideList && lastOrNull() is AppKey.Topic -> set(lastIndex, key)
-        else -> add(key)
-    }
 }
 
 /** The system's Back: it never signs anyone in, so [autofill] is cancelled first, or Android offers to save what was typed once the fields leave. */

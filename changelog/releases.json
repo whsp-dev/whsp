@@ -17,7 +17,8 @@
 		"wording-several-languages": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
 		"wording-device-limit": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
 		"form-errors-on-their-field": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
-		"webhook-topics": { "kind": "new", "clients": ["web", "android", "ios"], "notable": true }
+		"webhook-topics": { "kind": "new", "clients": ["web", "android", "ios"], "notable": true },
+		"app-notification-beside-inbox": { "kind": "fixed", "clients": ["android", "ios"], "notable": false }
 	},
 	"releases": [
 		{ "client": "app", "id": "1.2.1", "date": "2026-12-08", "items": ["app-keyboard-tap-away", "form-errors-on-their-field"] },
