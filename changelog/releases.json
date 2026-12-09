@@ -20,7 +20,9 @@
 		"webhook-topics": { "kind": "new", "clients": ["web", "android", "ios"], "notable": true },
 		"app-notification-beside-inbox": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"update-when-too-old": { "kind": "new", "clients": ["web", "android", "ios"], "notable": false },
-		"web-whats-new-got-it": { "kind": "fixed", "clients": ["web"], "notable": false }
+		"web-whats-new-got-it": { "kind": "fixed", "clients": ["web"], "notable": false },
+		"app-field-above-keyboard": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
+		"app-devices-row-fits": { "kind": "fixed", "clients": ["android", "ios"], "notable": false }
 	},
 	"releases": [
 		{ "client": "app", "id": "1.2.1", "date": "2026-12-08", "items": ["app-keyboard-tap-away", "form-errors-on-their-field"] },

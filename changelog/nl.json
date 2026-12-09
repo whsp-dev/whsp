@@ -19,5 +19,7 @@
 	"webhook-topics": "Bij het toevoegen van een topic kun je nu Webhook kiezen: het krijgt een privé-URL waarnaar Home Assistant, Uptime Kuma of alles wat een URL kan aanroepen kan posten, en de server verzegelt elk bericht zodra het binnenkomt, terwijl verzegelde topics end-to-end versleuteld blijven.",
 	"app-notification-beside-inbox": "Op een tablet opent een tik op een melding het bericht naast de inbox met de rij geselecteerd, en een bericht of onderwerp dat los wordt getoond heeft altijd zijn terugpijl.",
 	"update-when-too-old": "Is een app te oud voor de server, dan toont hij nu één scherm ‘Werk whsp bij’ met de knop van de winkel, in plaats van hier en daar te haperen. Een tabblad dat open blijft, biedt nu aan te herladen zodra whsp is bijgewerkt, en whsp.dev/update laat zien hoe je de apps en de CLI bijwerkt.",
-	"web-whats-new-got-it": "‘Begrepen’ sluit Wat is er nieuw nu ook op een telefoon; het bleef open tot de pagina opnieuw werd geladen."
+	"web-whats-new-got-it": "‘Begrepen’ sluit Wat is er nieuw nu ook op een telefoon; het bleef open tot de pagina opnieuw werd geladen.",
+	"app-field-above-keyboard": "Een tekstveld dat je onderaan het scherm aantikt, komt nu helemaal boven het toetsenbord, met de knop eronder, zoals het wachtwoord bij Account verwijderen.",
+	"app-devices-row-fits": "De rij Apparaten in Instellingen houdt de naam op één regel: passen de vakjes van het aantal er niet naast, dan vallen ze weg en blijft het aantal staan."
 }

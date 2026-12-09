@@ -19,5 +19,7 @@
 	"webhook-topics": "Al añadir un tema ahora puedes elegir Webhook: recibe una URL privada a la que Home Assistant, Uptime Kuma o cualquier cosa que pueda llamar a una URL puede enviar, y el servidor sella cada mensaje al llegar, mientras que los temas sellados siguen cifrados de extremo a extremo.",
 	"app-notification-beside-inbox": "En una tableta, tocar una notificación abre su mensaje junto a la bandeja de entrada con su fila seleccionada, y un mensaje o tema que se muestra solo siempre tiene su flecha para volver.",
 	"update-when-too-old": "Cuando una app es demasiado antigua para el servidor, ahora muestra una sola pantalla «Actualiza whsp» con el botón de la tienda, en vez de fallar aquí y allá. Una pestaña que dejas abierta ahora ofrece recargar cuando whsp se actualiza, y whsp.dev/update muestra cómo actualizar las apps y la CLI.",
-	"web-whats-new-got-it": "«Entendido» ahora cierra Novedades en el móvil, que seguía abierto hasta recargar la página."
+	"web-whats-new-got-it": "«Entendido» ahora cierra Novedades en el móvil, que seguía abierto hasta recargar la página.",
+	"app-field-above-keyboard": "Un campo de texto que tocas cerca del final de la pantalla ahora sube por completo sobre el teclado, con el botón de debajo, como la contraseña de Eliminar cuenta.",
+	"app-devices-row-fits": "La fila Dispositivos de Ajustes mantiene su nombre en una línea: cuando los cuadros del recuento no caben a su lado, se omiten y el recuento queda."
 }

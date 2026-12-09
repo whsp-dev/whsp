@@ -19,5 +19,7 @@
 	"webhook-topics": "Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.",
 	"app-notification-beside-inbox": "Na tablecie stuknięcie powiadomienia otwiera wiadomość obok skrzynki odbiorczej z zaznaczonym wierszem, a wiadomość lub temat wyświetlany osobno zawsze ma strzałkę wstecz.",
 	"update-when-too-old": "Gdy aplikacja jest za stara dla serwera, pokazuje teraz jeden ekran „Zaktualizuj whsp” z przyciskiem sklepu, zamiast zawodzić tu i ówdzie. Pozostawiona otwarta karta proponuje teraz odświeżenie, gdy whsp zostanie zaktualizowany, a whsp.dev/update pokazuje, jak zaktualizować aplikacje i CLI.",
-	"web-whats-new-got-it": "„Rozumiem” zamyka teraz Co nowego na telefonie; wcześniej okno zostawało otwarte do przeładowania strony."
+	"web-whats-new-got-it": "„Rozumiem” zamyka teraz Co nowego na telefonie; wcześniej okno zostawało otwarte do przeładowania strony.",
+	"app-field-above-keyboard": "Pole tekstowe dotknięte przy dole ekranu wysuwa się teraz całe nad klawiaturę, razem z przyciskiem pod nim, jak hasło w Usuń konto.",
+	"app-devices-row-fits": "Wiersz Urządzenia w ustawieniach mieści nazwę w jednej linii: gdy kwadraciki licznika nie zmieszczą się obok, znikają, a licznik zostaje."
 }
