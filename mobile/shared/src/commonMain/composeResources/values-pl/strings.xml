@@ -408,6 +408,7 @@
     <string name="topic_send_test">Wyślij wiadomość testową</string>
     <string name="topic_webhook_url_label">URL webhooka</string>
     <string name="topic_webhook_url_help">Wklej go tam, gdzie aplikacja prosi o URL webhooka. Każdy, kto go ma, może tu wysyłać.</string>
+    <string name="topic_webhook_ntfy_help">W ustawieniach ntfy aplikacji użyj go jako serwera, z dowolnym słowem jako tematem.</string>
     <string name="topic_webhook_url_copy">Kopiuj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_url_reveal">Odkryj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_url_hide">Ukryj URL webhooka tematu %1$s</string>

@@ -17,6 +17,7 @@
 	"site-linux-packages": "웹사이트의 시작하기에서 Debian과 Ubuntu는 apt로, Fedora는 dnf로, Arch Linux는 AUR에서 CLI를 설치하는 방법을 안내해요.",
 	"form-errors-on-their-field": "이메일을 비워 두었거나 비밀번호가 너무 짧은 등 입력한 내용에 문제가 있으면, 이제 해당 필드 아래에 메시지가 표시되고 그 필드만 빨간색으로 바뀝니다.",
 	"webhook-topics": "이제 토픽을 추가할 때 웹훅을 선택할 수 있습니다. Home Assistant, Uptime Kuma 등 URL을 호출할 수 있는 것이라면 무엇이든 보낼 수 있는 비공개 URL이 생기고, 서버가 도착한 각 메시지를 바로 봉인하며, 봉인된 토픽은 계속 종단 간 암호화됩니다.",
+	"webhook-ntfy-settings": "Uptime Kuma, Healthchecks.io, Node-RED처럼 ntfy 설정이 있는 앱도 이제 웹훅 토픽으로 보낼 수 있어요. 서버에는 그 URL을, 토픽에는 아무 단어나 넣으면 돼요.",
 	"app-notification-beside-inbox": "태블릿에서 알림을 탭하면 받은편지함 옆에 메시지가 열리고 해당 행이 선택되며, 단독으로 표시되는 메시지나 토픽에는 항상 뒤로 화살표가 있습니다.",
 	"update-when-too-old": "앱이 서버에 비해 너무 오래되면 여기저기서 실패하는 대신 스토어 버튼이 있는 ‘whsp 업데이트’ 화면 하나를 보여 줘요. 열어 둔 탭에서 whsp가 업데이트되면 새로고침을 안내하고, whsp.dev/update에서 앱과 CLI를 업데이트하는 방법을 볼 수 있어요.",
 	"web-whats-new-got-it": "이제 휴대폰에서 '확인'을 누르면 새로운 기능 안내가 닫힙니다. 이전에는 페이지를 새로 고칠 때까지 열려 있었습니다.",

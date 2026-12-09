@@ -408,6 +408,7 @@
     <string name="topic_send_test">Отправить тестовое сообщение</string>
     <string name="topic_webhook_url_label">URL вебхука</string>
     <string name="topic_webhook_url_help">Вставьте его туда, где приложение просит URL вебхука. Любой, у кого он есть, может отправлять сюда.</string>
+    <string name="topic_webhook_ntfy_help">В настройках ntfy приложения укажите его как сервер, а темой — любое слово.</string>
     <string name="topic_webhook_url_copy">Скопировать URL вебхука темы %1$s</string>
     <string name="topic_webhook_url_reveal">Показать URL вебхука темы %1$s</string>
     <string name="topic_webhook_url_hide">Скрыть URL вебхука темы %1$s</string>

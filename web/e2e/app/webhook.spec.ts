@@ -183,6 +183,31 @@ test('the send tabs show curl without a content type home assistant and a test f
 	await expect(inboxMessage(page, 'Test')).toContainText('Posted from the browser.');
 });
 
+test('the ntfy tab gives the url as the server and a word as the topic and an ntfy post arrives', async ({
+	page,
+	request
+}) => {
+	await signUp(page);
+	await addWebhookTopic(page, 'front-door');
+	const card = topic(page, 'front-door');
+	const url = await revealedUrl(page, 'front-door');
+
+	await card.getByRole('tab', { name: 'ntfy' }).click();
+	await expect(card.getByText(m.topic_webhook_ntfy_intro())).toBeVisible();
+	await expect(card.getByTestId('webhook-ntfy-server')).toHaveText(url);
+	const word = (await card.getByTestId('webhook-ntfy-topic').textContent())?.trim() ?? '';
+	expect(word).toBe('whsp');
+
+	// As an ntfy node posts it, given those two: server + "/" + topic, the text as the body and the rest in headers.
+	const posted = await request.post(`${url}/${word}`, {
+		data: 'Washer done.',
+		headers: { 'content-type': 'text/plain', title: 'Laundry', priority: 'high', tags: 'washer' }
+	});
+	expect(posted.status()).toBe(200);
+	await openInbox(page);
+	await expect(inboxMessage(page, 'Laundry')).toContainText('Washer done.');
+});
+
 test.describe('on a 375 px phone', () => {
 	test.use({ viewport: { width: 375, height: 812 } });
 
@@ -191,7 +216,7 @@ test.describe('on a 375 px phone', () => {
 		await addWebhookTopic(page, 'front-door');
 		await revealedUrl(page, 'front-door');
 		const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-		for (const name of ['curl', 'Home Assistant', 'Test from here']) {
+		for (const name of ['curl', 'Home Assistant', 'ntfy', 'Test from here']) {
 			await topic(page, 'front-door').getByRole('tab', { name }).click();
 			expect(await overflow(), name).toBeLessThanOrEqual(0);
 		}

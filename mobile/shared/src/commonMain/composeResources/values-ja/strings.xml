@@ -381,6 +381,7 @@
     <string name="topic_send_test">テストメッセージを送信</string>
     <string name="topic_webhook_url_label">Webhook URL</string>
     <string name="topic_webhook_url_help">アプリが Webhook URL を求める場所に貼り付けてください。知っている人は誰でもここに送信できます。</string>
+    <string name="topic_webhook_ntfy_help">アプリの ntfy 設定で、これをサーバーとして使い、トピックには任意の単語を入れてください。</string>
     <string name="topic_webhook_url_copy">%1$s の Webhook URL をコピー</string>
     <string name="topic_webhook_url_reveal">%1$s の Webhook URL を表示</string>
     <string name="topic_webhook_url_hide">%1$s の Webhook URL を隠す</string>

@@ -381,6 +381,7 @@
     <string name="topic_send_test">테스트 메시지 보내기</string>
     <string name="topic_webhook_url_label">웹훅 URL</string>
     <string name="topic_webhook_url_help">앱이 웹훅 URL을 요구하는 곳에 붙여 넣으세요. URL이 있으면 누구나 여기로 보낼 수 있어요.</string>
+    <string name="topic_webhook_ntfy_help">앱의 ntfy 설정에서 이 URL을 서버로 쓰고, 토픽에는 아무 단어나 넣으세요.</string>
     <string name="topic_webhook_url_copy">%1$s의 웹훅 URL 복사</string>
     <string name="topic_webhook_url_reveal">%1$s의 웹훅 URL 보기</string>
     <string name="topic_webhook_url_hide">%1$s의 웹훅 URL 숨기기</string>

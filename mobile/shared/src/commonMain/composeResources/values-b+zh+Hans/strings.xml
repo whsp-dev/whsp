@@ -381,6 +381,7 @@
     <string name="topic_send_test">发送测试消息</string>
     <string name="topic_webhook_url_label">Webhook URL</string>
     <string name="topic_webhook_url_help">在应用要求填写 Webhook URL 的地方粘贴它。任何持有它的人都能向这里发送。</string>
+    <string name="topic_webhook_ntfy_help">在应用的 ntfy 设置中，把它用作服务器，主题填任意词。</string>
     <string name="topic_webhook_url_copy">复制 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_url_reveal">显示 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_url_hide">隐藏 %1$s 的 Webhook URL</string>

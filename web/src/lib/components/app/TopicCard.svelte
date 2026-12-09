@@ -29,6 +29,7 @@
 		curlLines,
 		exampleJson,
 		homeAssistantConfig,
+		NTFY_TOPIC,
 		singleQuoted,
 		WEBHOOK_TOKEN_PREFIX,
 		newUrlHint,
@@ -49,7 +50,7 @@
 	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
 	// a test from this browser), the secret key behind a reveal, and mute, rename and delete.
 	// A webhook topic (design/webhooks.md) has its URL where a sealed one has its publish key, with New URL, and its ways to send
-	// are curl, Home Assistant and a test from here, all posting the documented JSON to the URL. The badge and the added line say
+	// are curl, Home Assistant, an app's ntfy settings (the URL as the server, any word as the topic) and a test from here. The badge and the added line say
 	// which way the topic receives messages, the same way for both.
 	// [maxTtlSeconds] is the longest this server keeps a message, which the send form offers lifetimes up to.
 	let {
@@ -457,6 +458,10 @@
 								<House class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
 								<span translate="no">Home Assistant</span>
 							</Tabs.Trigger>
+							<Tabs.Trigger value="ntfy" class={tab}>
+								<Bell class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+								<span translate="no">ntfy</span>
+							</Tabs.Trigger>
 						{:else}
 							<Tabs.Trigger value="terminal" class={tab}>
 								<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
@@ -499,6 +504,36 @@
 										label={m.topic_webhook_url_hidden()}
 									/>{homeAssistantShown[1]}{/if}</code
 							></pre>
+					</Tabs.Content>
+					<Tabs.Content
+						value="ntfy"
+						class="grid gap-3 p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor"
+					>
+						<FieldHint>{m.topic_webhook_ntfy_intro()}</FieldHint>
+						{#if hookUrl !== null}
+							<div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
+								<span class="text-fg-muted">{m.topic_webhook_ntfy_server()}</span>
+								<KeyField
+									value={hookUrl}
+									copyLabel={m.topic_webhook_ntfy_server_copy({ name: topic.name })}
+									testid="webhook-ntfy-server"
+									conceal={{
+										from: webhookUrlShown(origin),
+										reveal: m.topic_webhook_url_reveal({ name: topic.name }),
+										hide: m.topic_webhook_url_hide({ name: topic.name }),
+										hidden: m.topic_webhook_url_hidden()
+									}}
+									bind:revealed={urlRevealed}
+								/>
+								<span class="text-fg-muted">{m.topic_webhook_ntfy_topic()}</span>
+								<KeyField
+									value={NTFY_TOPIC}
+									copyLabel={m.topic_webhook_ntfy_topic_copy({ name: topic.name })}
+									testid="webhook-ntfy-topic"
+								/>
+							</div>
+						{/if}
+						<FieldHint>{m.topic_webhook_ntfy_note()}</FieldHint>
 					</Tabs.Content>
 				{:else}
 					<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">

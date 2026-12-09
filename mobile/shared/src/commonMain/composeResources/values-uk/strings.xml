@@ -408,6 +408,7 @@
     <string name="topic_send_test">Надіслати тест</string>
     <string name="topic_webhook_url_label">URL вебхука</string>
     <string name="topic_webhook_url_help">Вставте його туди, де застосунок просить URL вебхука. Будь-хто, у кого він є, може надсилати сюди.</string>
+    <string name="topic_webhook_ntfy_help">У налаштуваннях ntfy застосунку вкажіть його як сервер, а темою — будь-яке слово.</string>
     <string name="topic_webhook_url_copy">Скопіювати URL вебхука теми %1$s</string>
     <string name="topic_webhook_url_reveal">Показати URL вебхука теми %1$s</string>
     <string name="topic_webhook_url_hide">Приховати URL вебхука теми %1$s</string>

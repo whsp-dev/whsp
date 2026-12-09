@@ -8,6 +8,12 @@ import { m } from '$lib/paraglide/messages';
 /** A token's fixed start, which a concealed URL still shows. */
 export const WEBHOOK_TOKEN_PREFIX = WhspProtocol.HOOK_PREFIX;
 
+/**
+ * The topic an app's ntfy settings get beside the webhook URL as the server. Any word does: the server ignores one path segment
+ * after the token, so it works whether the app posts to the server or to server + `/` + topic (docs/PROTOCOL.md §3).
+ */
+export const NTFY_TOPIC = 'whsp';
+
 /** The URL of webhook [token] on the server at [origin]: `<server>/v1/hook/<token>`. */
 export function webhookUrl(origin: string, token: string): string {
 	return origin + webhookPath(token);

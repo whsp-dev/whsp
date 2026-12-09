@@ -390,6 +390,7 @@
     <string name="topic_send_test">Testbericht verzenden</string>
     <string name="topic_webhook_url_label">Webhook-URL</string>
     <string name="topic_webhook_url_help">Plak hem waar een app om een webhook-URL vraagt. Iedereen die hem heeft, kan hierheen posten.</string>
+    <string name="topic_webhook_ntfy_help">Gebruik hem in de ntfy-instellingen van een app als server, met een willekeurig woord als topic.</string>
     <string name="topic_webhook_url_copy">Webhook-URL van %1$s kopiëren</string>
     <string name="topic_webhook_url_reveal">Webhook-URL van %1$s tonen</string>
     <string name="topic_webhook_url_hide">Webhook-URL van %1$s verbergen</string>

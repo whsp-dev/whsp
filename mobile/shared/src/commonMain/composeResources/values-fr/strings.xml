@@ -399,6 +399,7 @@
     <string name="topic_send_test">Envoyer un message de test</string>
     <string name="topic_webhook_url_label">URL du webhook</string>
     <string name="topic_webhook_url_help">Collez-la là où une app demande une URL de webhook. Quiconque l’a peut publier ici.</string>
+    <string name="topic_webhook_ntfy_help">Dans les réglages ntfy d’une app, utilisez-la comme serveur, avec n’importe quel mot comme sujet.</string>
     <string name="topic_webhook_url_copy">Copier l’URL du webhook de %1$s</string>
     <string name="topic_webhook_url_reveal">Afficher l’URL du webhook de %1$s</string>
     <string name="topic_webhook_url_hide">Masquer l’URL du webhook de %1$s</string>

@@ -426,6 +426,7 @@ The nightly backup still finished.</string>
     <string name="topic_send_test">Send a test message</string>
     <string name="topic_webhook_url_label">webhook URL</string>
     <string name="topic_webhook_url_help">Paste it where an app asks for a webhook URL. Anyone with it can post here.</string>
+    <string name="topic_webhook_ntfy_help">In an app’s ntfy settings, use it as the server, with any word as the topic.</string>
     <string name="topic_webhook_url_copy">Copy webhook URL of %1$s</string>
     <string name="topic_webhook_url_reveal">Reveal webhook URL of %1$s</string>
     <string name="topic_webhook_url_hide">Hide webhook URL of %1$s</string>

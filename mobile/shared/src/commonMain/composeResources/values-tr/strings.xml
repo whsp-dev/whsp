@@ -390,6 +390,7 @@
     <string name="topic_send_test">Test iletisi gönder</string>
     <string name="topic_webhook_url_label">Webhook URL’si</string>
     <string name="topic_webhook_url_help">Bir uygulamanın webhook URL’si istediği yere yapıştır. Elinde olan herkes buraya gönderebilir.</string>
+    <string name="topic_webhook_ntfy_help">Bir uygulamanın ntfy ayarlarında bunu sunucu olarak, herhangi bir kelimeyi de konu olarak kullan.</string>
     <string name="topic_webhook_url_copy">%1$s konusunun webhook URL’sini kopyala</string>
     <string name="topic_webhook_url_reveal">%1$s webhook URL’sini göster</string>
     <string name="topic_webhook_url_hide">%1$s webhook URL’sini gizle</string>

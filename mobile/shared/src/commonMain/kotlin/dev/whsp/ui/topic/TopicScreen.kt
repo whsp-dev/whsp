@@ -69,6 +69,7 @@ import dev.whsp.ui.resources.topic_webhook_new_url_done
 import dev.whsp.ui.resources.topic_webhook_new_url_keep
 import dev.whsp.ui.resources.topic_webhook_new_url_text
 import dev.whsp.ui.resources.topic_webhook_new_url_title
+import dev.whsp.ui.resources.topic_webhook_ntfy_help
 import dev.whsp.ui.resources.topic_webhook_url_copy
 import dev.whsp.ui.resources.topic_webhook_url_help
 import dev.whsp.ui.resources.topic_webhook_url_hidden
@@ -178,6 +179,7 @@ private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () 
                         concealedLabel = stringResource(Res.string.topic_webhook_url_hidden),
                     )
                     FieldHint(stringResource(Res.string.topic_webhook_url_help))
+                    FieldHint(stringResource(Res.string.topic_webhook_ntfy_help))
                 }
             } else {
                 FieldHint(stringResource(Res.string.topic_webhook_url_missing))
