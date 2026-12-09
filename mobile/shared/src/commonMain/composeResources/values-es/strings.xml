@@ -364,6 +364,7 @@
     <string name="topics_title">Temas</string>
     <string name="topics_intro">Cada tema tiene sus propias claves. Entrega la clave de publicación a lo que envíe alertas: puede enviar a ese tema y nada más.</string>
     <string name="topics_add">Añadir tema</string>
+    <string name="topics_added">Añadido</string>
     <string name="topics_empty_title">Aún no hay temas.</string>
     <string name="topics_empty_body">Añade uno para obtener una clave de publicación para tus scripts, servidores y CI. Después, una línea envía una notificación sellada antes de salir de la máquina.</string>
     <string name="topics_sealed">Los nombres y las claves se sellan en este dispositivo antes de guardarse. El servidor solo guarda la copia sellada.</string>

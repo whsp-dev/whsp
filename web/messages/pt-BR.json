@@ -750,6 +750,8 @@
 	"topics_new_label": "Novo tópico",
 	"topics_new_placeholder": "um nome, como nas-backups",
 	"topics_add": "Adicionar tópico",
+	"topics_added": "Adicionado",
+	"topics_status_added": "Tópico {name} adicionado.",
 	"topics_kind_label": "Como ele recebe mensagens",
 	"topics_kind_sealed": "Selado",
 	"topics_kind_sealed_note": "Envie com {#code}{command}{/code}, um script ou a ponte. Cada mensagem é selada antes de sair, então só os seus dispositivos podem lê-la.",

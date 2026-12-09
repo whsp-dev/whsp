@@ -700,6 +700,8 @@
 	"topics_new_label": "新建主题",
 	"topics_new_placeholder": "输入名称，例如 nas-backups",
 	"topics_add": "添加主题",
+	"topics_added": "已添加",
+	"topics_status_added": "已添加主题 {name}。",
 	"topics_kind_label": "接收消息的方式",
 	"topics_kind_sealed": "已封装",
 	"topics_kind_sealed_note": "使用 {#code}{command}{/code}、脚本或桥接发送。每条消息在发出前就已封装，因此只有你的设备能读取。",

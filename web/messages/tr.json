@@ -723,6 +723,8 @@
 	"topics_new_label": "Yeni konu",
 	"topics_new_placeholder": "örneğin nas-backups gibi bir ad",
 	"topics_add": "Konu ekle",
+	"topics_added": "Eklendi",
+	"topics_status_added": "{name} konusu eklendi.",
 	"topics_kind_label": "İletileri nasıl alır",
 	"topics_kind_sealed": "Mühürlü",
 	"topics_kind_sealed_note": "{#code}{command}{/code}, bir betik ya da köprüyle gönder. Her ileti yola çıkmadan mühürlenir, böylece yalnızca senin cihazların okuyabilir.",

@@ -364,6 +364,7 @@
     <string name="topics_title">Topic</string>
     <string name="topics_intro">Ogni topic ha le proprie chiavi. Dai la chiave di pubblicazione a ciò che invia avvisi: può inviare a quel topic e a nient’altro.</string>
     <string name="topics_add">Aggiungi topic</string>
+    <string name="topics_added">Aggiunto</string>
     <string name="topics_empty_title">Ancora nessun topic.</string>
     <string name="topics_empty_body">Aggiungine uno per ottenere una chiave di pubblicazione per i tuoi script, server e CI. Poi una riga invia una notifica, sigillata prima di lasciare la macchina.</string>
     <string name="topics_sealed">Nomi e chiavi vengono sigillati su questo dispositivo prima di essere salvati. Il server conserva solo la copia sigillata.</string>

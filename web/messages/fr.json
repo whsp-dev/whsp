@@ -750,6 +750,8 @@
 	"topics_new_label": "Nouveau sujet",
 	"topics_new_placeholder": "un nom, comme nas-backups",
 	"topics_add": "Ajouter un sujet",
+	"topics_added": "Ajouté",
+	"topics_status_added": "Sujet {name} ajouté.",
 	"topics_kind_label": "Comment il reçoit les messages",
 	"topics_kind_sealed": "Scellé",
 	"topics_kind_sealed_note": "Envoyez avec {#code}{command}{/code}, un script ou le pont. Chaque message est scellé avant de partir, si bien que seuls vos appareils peuvent le lire.",

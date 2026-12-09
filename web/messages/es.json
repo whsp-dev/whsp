@@ -750,6 +750,8 @@
 	"topics_new_label": "Nuevo tema",
 	"topics_new_placeholder": "un nombre, como copias-nas",
 	"topics_add": "Añadir tema",
+	"topics_added": "Añadido",
+	"topics_status_added": "Tema {name} añadido.",
 	"topics_kind_label": "Cómo recibe los mensajes",
 	"topics_kind_sealed": "Sellado",
 	"topics_kind_sealed_note": "Envía con {#code}{command}{/code}, un script o el puente. Cada mensaje se sella antes de salir, así que solo tus dispositivos pueden leerlo.",

@@ -53,6 +53,25 @@ class TopicsViewModelTest {
     }
 
     @Test
+    fun `add topic reads added for a moment once a topic is added`() {
+        val model = viewModel()
+        model.onAdd()
+        assertFalse(model.uiState.value.justAdded)
+        model.onSubmit("nas")
+        assertTrue(model.uiState.value.justAdded)
+        main.dispatcher.scheduler.advanceUntilIdle()
+        assertFalse(model.uiState.value.justAdded)
+    }
+
+    @Test
+    fun `a topic refused never reads added`() {
+        val model = viewModel()
+        model.onAdd()
+        model.onSubmit("Backups")
+        assertFalse(model.uiState.value.justAdded)
+    }
+
+    @Test
     fun `the sheet stays busy while the topic is saved and can't be closed`() {
         val hold = CompletableDeferred<Unit>().also { topics.hold = it }
         val model = viewModel()

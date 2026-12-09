@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Lock from '@lucide/svelte/icons/lock';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
@@ -8,6 +9,8 @@
 	import type { Markup } from '$lib/i18n';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { fade } from 'svelte/transition';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import ChoiceCards from '$lib/components/app/ChoiceCards.svelte';
 	import Cursor from '$lib/components/app/Cursor.svelte';
@@ -33,6 +36,12 @@
 	let error = $state<string | null>(null);
 	let nameError = $state<string | null>(null);
 	let nameInput = $state<HTMLInputElement | null>(null);
+	/** The topic just added, while Add says so (design/LANGUAGE.md, Done): its name for the status line. */
+	let added = $state<string | null>(null);
+	let settle: ReturnType<typeof setTimeout> | undefined;
+	/** How long the button says "Added" before it's ready again, as Send says "Sent". */
+	const ADDED_MS = 2000;
+	const fadeIn = $derived({ duration: prefersReducedMotion.current ? 0 : 180 });
 	const topics = $derived(session.vault?.topics ?? []);
 
 	$effect(() => {
@@ -49,13 +58,19 @@
 		if (page.url.hash === '#new-topic') nameInput?.focus();
 	});
 
+	$effect(() => () => clearTimeout(settle));
+
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
+		clearTimeout(settle);
+		added = null;
 		error = null;
 		nameError = null;
 		busy = m.topics_adding();
 		try {
 			await atLeast(session.addTopic(name, kind));
+			added = name.trim();
+			settle = setTimeout(() => (added = null), ADDED_MS);
 			name = '';
 			kind = 'sealed';
 		} catch (caught) {
@@ -111,13 +126,28 @@
 						aria-describedby={nameError !== null ? 'new-topic-error' : undefined}
 					/>
 				</div>
-				<Button type="submit" disabled={busy !== null}>
-					{#if busy === null}
-						<Plus strokeWidth={1.5} aria-hidden="true" />
-					{:else}
-						<LoaderCircle class="motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
-					{/if}
-					{m.topics_add()}
+				<!-- Keeps its size throughout (the idle label, hidden, holds it): what changes is its icon and word. -->
+				<Button type="submit" disabled={busy !== null} data-phase={added !== null ? 'added' : 'idle'}>
+					<span class="grid">
+						<span class="invisible col-start-1 row-start-1 inline-flex items-center gap-2" aria-hidden="true">
+							<Plus class="size-4" strokeWidth={1.5} />
+							{m.topics_add()}
+						</span>
+						{#key added !== null}
+							<span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-2" in:fade={fadeIn}>
+								{#if busy !== null}
+									<LoaderCircle class="size-4 motion-safe:animate-spin" strokeWidth={1.5} aria-hidden="true" />
+									{m.topics_add()}
+								{:else if added !== null}
+									<Check class="size-4" strokeWidth={2} aria-hidden="true" />
+									{m.topics_added()}
+								{:else}
+									<Plus class="size-4" strokeWidth={1.5} aria-hidden="true" />
+									{m.topics_add()}
+								{/if}
+							</span>
+						{/key}
+					</span>
 				</Button>
 			</div>
 			{#if nameError !== null}
@@ -147,7 +177,9 @@
 			/>
 			<FormAlert message={error} />
 			<!-- Out of the layout, so an idle form has no gap where the status would be. -->
-			<p role="status" class="sr-only">{busy ?? ''}</p>
+			<p role="status" class="sr-only">
+				{#if busy !== null}{busy}{:else if added !== null}{m.topics_status_added({ name: added })}{/if}
+			</p>
 		</form>
 
 		{#if topics.length === 0}

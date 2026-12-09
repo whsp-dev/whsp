@@ -700,6 +700,8 @@
 	"topics_new_label": "新しいトピック",
 	"topics_new_placeholder": "nas-backups のような名前",
 	"topics_add": "トピックを追加",
+	"topics_added": "追加しました",
+	"topics_status_added": "トピック {name} を追加しました。",
 	"topics_kind_label": "メッセージの受け取り方",
 	"topics_kind_sealed": "封印済み",
 	"topics_kind_sealed_note": "{#code}{command}{/code}、スクリプト、またはブリッジで送信します。各メッセージは送信前に封印されるため、読めるのはあなたのデバイスだけです。",

@@ -21,5 +21,6 @@
 	"update-when-too-old": "Quando um app está antigo demais para o servidor, agora ele mostra uma única tela “Atualize o whsp” com o botão da loja, em vez de falhar aqui e ali. Uma aba deixada aberta agora oferece recarregar quando o whsp é atualizado, e whsp.dev/update mostra como atualizar os apps e a CLI.",
 	"web-whats-new-got-it": "“Entendi” agora fecha Novidades no celular, que ficava aberto até a página ser recarregada.",
 	"app-field-above-keyboard": "Um campo de texto tocado perto do fim da tela agora sobe inteiro acima do teclado, com o botão abaixo dele, como a senha de Excluir conta.",
-	"app-devices-row-fits": "A linha Dispositivos dos Ajustes mantém o nome em uma linha: quando os quadradinhos da contagem não cabem ao lado, eles somem e a contagem fica."
+	"app-devices-row-fits": "A linha Dispositivos dos Ajustes mantém o nome em uma linha: quando os quadradinhos da contagem não cabem ao lado, eles somem e a contagem fica.",
+	"topic-added-confirm": "Adicionar um tópico agora confirma que deu certo: “Adicionar tópico” mostra “Adicionado” por um momento, como “Enviar” mostra “Enviada”."
 }

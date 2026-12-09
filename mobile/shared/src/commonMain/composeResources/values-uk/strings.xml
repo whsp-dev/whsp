@@ -373,6 +373,7 @@
     <string name="topics_title">Теми</string>
     <string name="topics_intro">Кожна тема має власні ключі. Передайте ключ публікації всьому, що надсилає сповіщення: він може надсилати лише в цю тему й більше нікуди.</string>
     <string name="topics_add">Додати тему</string>
+    <string name="topics_added">Додано</string>
     <string name="topics_empty_title">Тем поки немає.</string>
     <string name="topics_empty_body">Додайте тему, щоб отримати ключ публікації для ваших скриптів, серверів і CI. Після цього один рядок надсилає сповіщення, запечатане ще до виходу з машини.</string>
     <string name="topics_sealed">Назви й ключі запечатуються на цьому пристрої перед збереженням. Сервер зберігає лише запечатану копію.</string>

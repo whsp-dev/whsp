@@ -355,6 +355,7 @@
     <string name="topics_title">Konular</string>
     <string name="topics_intro">Her konunun kendi anahtarları vardır. Uyarı gönderen her şeye yayınlama anahtarını ver: yalnızca o konuya gönderebilir, başka hiçbir şeye.</string>
     <string name="topics_add">Konu ekle</string>
+    <string name="topics_added">Eklendi</string>
     <string name="topics_empty_title">Henüz konu yok.</string>
     <string name="topics_empty_body">Betiklerin, sunucuların ve CI için bir yayınlama anahtarı almak üzere bir konu ekle. Ardından tek satır, makineden çıkmadan mühürlenmiş bir bildirim gönderir.</string>
     <string name="topics_sealed">Adlar ve anahtarlar kaydedilmeden önce bu cihazda mühürlenir. Sunucuda yalnızca mühürlü kopya bulunur.</string>

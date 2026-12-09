@@ -781,6 +781,8 @@
 	"topics_new_label": "Нова тема",
 	"topics_new_placeholder": "назва, наприклад nas-backups",
 	"topics_add": "Додати тему",
+	"topics_added": "Додано",
+	"topics_status_added": "Тему {name} додано.",
 	"topics_kind_label": "Як вона приймає повідомлення",
 	"topics_kind_sealed": "Запечатана",
 	"topics_kind_sealed_note": "Надсилайте через {#code}{command}{/code}, скрипт або міст. Кожне повідомлення запечатується до відправлення, тож прочитати його можуть лише ваші пристрої.",

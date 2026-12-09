@@ -205,7 +205,9 @@ Line height is CSS's: half the leading above the line and half below, never trim
   of its own ("Sent"), keeping its size (`min-w-28`), and the status line beside it says what happened and where to see it,
   until the next press. While it goes, the button reads "Sending…" with its spinner and the line beside it has the words alone
   (one spinner, not two). A form that sends (a test) clears once it went, so the next one starts fresh. Never an alert, which is
-  for what went wrong or what's worth turning on. The app's send sheet and the web's send form are the two that do it.
+  for what went wrong or what's worth turning on. The app's send sheet and the web's send form do it, and so does Add topic,
+  which reads Added (its status line read out, not shown): the new topic joins a list that may be out of view. In the app the
+  sheet closes, so the Add topic button it was opened from says it.
 - **Exceptions.** A toggle whose own look is the result (the mute bell) shows no spinner and has no minimum: a quick second press
   must not be ignored. Paging ("Load older messages") has no minimum, as it runs itself while you scroll. Opening a page (`Busy`
   while a screen loads) has none either: it's not a press.

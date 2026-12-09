@@ -373,6 +373,7 @@
     <string name="topics_title">Tematy</string>
     <string name="topics_intro">Każdy temat ma własne klucze. Podaj klucz publikacji wszystkiemu, co wysyła powiadomienia: może wysyłać tylko na ten temat i nic więcej.</string>
     <string name="topics_add">Dodaj temat</string>
+    <string name="topics_added">Dodano</string>
     <string name="topics_empty_title">Jeszcze brak tematów.</string>
     <string name="topics_empty_body">Dodaj temat, aby dostać klucz publikacji dla swoich skryptów, serwerów i CI. Jedna linijka wyśle powiadomienie, zapieczętowane przed opuszczeniem maszyny.</string>
     <string name="topics_sealed">Nazwy i klucze są pieczętowane na tym urządzeniu przed zapisaniem. Serwer przechowuje tylko zapieczętowaną kopię.</string>

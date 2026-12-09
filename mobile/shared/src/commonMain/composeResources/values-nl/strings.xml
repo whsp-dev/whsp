@@ -355,6 +355,7 @@
     <string name="topics_title">Topics</string>
     <string name="topics_intro">Elk topic heeft zijn eigen sleutels. Geef de publicatiesleutel aan wat meldingen verstuurt: die kan naar dat topic verzenden en niets anders.</string>
     <string name="topics_add">Topic toevoegen</string>
+    <string name="topics_added">Toegevoegd</string>
     <string name="topics_empty_title">Nog geen topics.</string>
     <string name="topics_empty_body">Voeg er een toe om een publicatiesleutel voor je scripts, servers en CI te krijgen. Daarna stuurt één regel een melding, verzegeld voordat hij de machine verlaat.</string>
     <string name="topics_sealed">Namen en sleutels worden op dit apparaat verzegeld voordat ze worden opgeslagen. De server bewaart alleen de verzegelde kopie.</string>

@@ -346,6 +346,7 @@
     <string name="topics_title">トピック</string>
     <string name="topics_intro">各トピックは独自のキーを持ちます。通知を送る側には送信キーを渡してください（そのトピックへの送信のみ可能です）。</string>
     <string name="topics_add">トピックを追加</string>
+    <string name="topics_added">追加しました</string>
     <string name="topics_empty_title">トピックがまだありません。</string>
     <string name="topics_empty_body">追加してスクリプト、サーバー、CI 用の送信キーを取得してください。あとは 1 行のコマンドで、マシンを出る前に封印された通知を送信できます。</string>
     <string name="topics_sealed">名前とキーは、保存する前にこのデバイス上で封印されます。サーバーが保持するのは封印されたコピーだけです。</string>

@@ -355,6 +355,7 @@
     <string name="topics_title">Topics</string>
     <string name="topics_intro">Jedes Topic hat eigene Schlüssel. Gib den Sendeschlüssel an alles, was Hinweise sendet: Damit kann es an dieses Topic senden und sonst nichts.</string>
     <string name="topics_add">Topic hinzufügen</string>
+    <string name="topics_added">Hinzugefügt</string>
     <string name="topics_empty_title">Noch keine Topics.</string>
     <string name="topics_empty_body">Füge eines hinzu, um einen Sendeschlüssel für deine Skripte, Server und CI zu erhalten. Dann sendet eine Zeile eine Benachrichtigung, versiegelt, bevor sie den Rechner verlässt.</string>
     <string name="topics_sealed">Namen und Schlüssel werden auf diesem Gerät versiegelt, bevor sie gespeichert werden. Der Server hält nur die versiegelte Kopie.</string>
