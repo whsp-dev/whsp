@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.whsp.data.InboxEvent
 import dev.whsp.data.InboxSource
+import dev.whsp.data.OpenedMessage
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.data.openMessage
@@ -21,8 +22,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The message [id] on its own, opened from the cache with its topic's key: opening it marks it read on this phone. It's gone when
- * the server no longer holds it, whoever deleted it; deleting it here closes the screen.
+ * The message [id] on its own, opened from the cache with its topic's key, or shown at once when the inbox [handoff] has it open
+ * already: opening it marks it read on this phone. It's gone when the server no longer holds it, whoever deleted it; deleting it
+ * here closes the screen.
  */
 class MessageViewModel(
     private val id: String,
@@ -30,8 +32,9 @@ class MessageViewModel(
     private val session: Session,
     private val opening: CoroutineDispatcher = Dispatchers.Default,
     private val minBusyMs: Long = MIN_BUSY_MS,
+    handoff: MessageHandoff = MessageHandoff(),
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(MessageUiState())
+    private val mutableState = MutableStateFlow(handedOver(handoff.take(id)))
     val uiState: StateFlow<MessageUiState> = mutableState.asStateFlow()
 
     init {
@@ -66,8 +69,16 @@ class MessageViewModel(
         }
     }
 
+    private fun topics() = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty().associateBy { it.topicId }
+
+    private fun handedOver(message: OpenedMessage?) = MessageUiState(message = message, topicName = message?.let { topics()[it.topicId]?.name }.orEmpty())
+
     private suspend fun open() {
-        val topics = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty().associateBy { it.topicId }
+        mutableState.value.message?.let { given ->
+            if (!given.read) source.markRead(listOf(id))
+            return
+        }
+        val topics = topics()
         val cached = source.get(listOf(id)).firstOrNull()
         val message = cached?.let { withContext(opening) { openMessage(it, topics) } }
         if (message == null) {

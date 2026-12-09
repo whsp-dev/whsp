@@ -55,7 +55,10 @@ fun InboxRoute(
         search = search,
         nowMs = now,
         onSettings = onSettings,
-        onOpen = onOpen,
+        onOpen = { id ->
+            viewModel.onOpen(id)
+            onOpen(id)
+        },
         onFilter = viewModel::onFilter,
         onVisible = viewModel::onVisible,
         onLoadOlder = viewModel::onLoadOlder,

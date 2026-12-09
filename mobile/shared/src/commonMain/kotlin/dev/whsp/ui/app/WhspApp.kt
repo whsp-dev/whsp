@@ -158,7 +158,8 @@ private fun GateScreens(root: AppKey, requests: OpenRequests = koinInject()) {
                     }
                 }
                 entry<AppKey.Message>(metadata = detailPane) { key ->
-                    Opaque { MessageRoute(key.id, onBack = { backStack.pop() }, besideList = besideList && backStack.below(key) == AppKey.Home) }
+                    val below = remember(key) { Below(key) }.of(backStack)
+                    Opaque { MessageRoute(key.id, onBack = { backStack.pop() }, besideList = besideList && below == AppKey.Home) }
                 }
                 settingsEntries(backStack)
                 topicEntries(backStack) { besideList }
@@ -200,7 +201,8 @@ private fun EntryProviderScope<NavKey>.topicEntries(backStack: NavBackStack<NavK
         }
     }
     entry<AppKey.Topic>(metadata = detailPane) { key ->
-        Opaque { TopicRoute(key.id, onBack = { backStack.pop() }, besideList = besideList() && backStack.below(key) is AppKey.Topics) }
+        val below = remember(key) { Below(key) }.of(backStack)
+        Opaque { TopicRoute(key.id, onBack = { backStack.pop() }, besideList = besideList() && below is AppKey.Topics) }
     }
 }
 

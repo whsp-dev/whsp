@@ -23,5 +23,6 @@
 	"web-whats-new-got-it": "« Compris » ferme maintenant Nouveautés sur téléphone, qui restait ouvert jusqu’au rechargement de la page.",
 	"app-field-above-keyboard": "Un champ que vous touchez en bas de l’écran remonte désormais entièrement au-dessus du clavier, avec le bouton qui le suit, comme le mot de passe de Supprimer le compte.",
 	"app-devices-row-fits": "La ligne Appareils des réglages garde son nom sur une ligne : quand les carrés du décompte ne tiennent pas à côté, ils sont retirés et le décompte reste.",
-	"topic-added-confirm": "Ajouter un sujet indique maintenant que c’est fait : « Ajouter un sujet » affiche « Ajouté » un instant, comme « Envoyer » affiche « Envoyé »."
+	"topic-added-confirm": "Ajouter un sujet indique maintenant que c’est fait : « Ajouter un sujet » affiche « Ajouté » un instant, comme « Envoyer » affiche « Envoyé ».",
+	"app-message-at-once": "Sur une tablette, le message que vous choisissez dans la boîte de réception s’affiche aussitôt à côté, sans moment vide ni page qui bouge."
 }

@@ -45,3 +45,16 @@ internal fun MutableList<NavKey>.openTopic(id: String, besideList: Boolean) {
  * under it ([ListDetailStrategy]); over anything else it's a screen of its own, back arrow and all, however wide the window.
  */
 internal fun List<NavKey>.below(key: NavKey): NavKey? = getOrNull(lastIndexOf(key) - 1)
+
+/**
+ * What's [below] [key], kept once [key] leaves the stack: a message replaced beside the inbox, or closing, is still drawn for a frame
+ * or two (its exit), and should keep the look it had rather than turn into a screen of its own, back arrow and all.
+ */
+internal class Below(private val key: NavKey) {
+    private var last: NavKey? = null
+
+    fun of(stack: List<NavKey>): NavKey? {
+        if (key in stack) last = stack.below(key)
+        return last
+    }
+}

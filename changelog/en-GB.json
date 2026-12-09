@@ -23,5 +23,6 @@
 	"web-whats-new-got-it": "Got it now closes What’s new on a phone, which had stayed open until the page was reloaded.",
 	"app-field-above-keyboard": "A text field you tap near the bottom of the screen now rises fully above the keyboard, with the button under it, such as the password on Delete account.",
 	"app-devices-row-fits": "Settings’ Devices row keeps its name on one line: when the count’s squares wouldn’t fit beside it, they’re left out and the count stays.",
-	"topic-added-confirm": "Adding a topic now says it worked: Add topic reads Added for a moment, the way Send reads Sent."
+	"topic-added-confirm": "Adding a topic now says it worked: Add topic reads Added for a moment, the way Send reads Sent.",
+	"app-message-at-once": "On a tablet, a message you pick in the inbox shows beside it at once, without a blank moment or the page shifting."
 }

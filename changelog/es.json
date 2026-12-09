@@ -23,5 +23,6 @@
 	"web-whats-new-got-it": "«Entendido» ahora cierra Novedades en el móvil, que seguía abierto hasta recargar la página.",
 	"app-field-above-keyboard": "Un campo de texto que tocas cerca del final de la pantalla ahora sube por completo sobre el teclado, con el botón de debajo, como la contraseña de Eliminar cuenta.",
 	"app-devices-row-fits": "La fila Dispositivos de Ajustes mantiene su nombre en una línea: cuando los cuadros del recuento no caben a su lado, se omiten y el recuento queda.",
-	"topic-added-confirm": "Al añadir un tema ahora ves que ha funcionado: «Añadir tema» muestra «Añadido» un momento, como «Enviar» muestra «Enviado»."
+	"topic-added-confirm": "Al añadir un tema ahora ves que ha funcionado: «Añadir tema» muestra «Añadido» un momento, como «Enviar» muestra «Enviado».",
+	"app-message-at-once": "En una tableta, el mensaje que eliges en la bandeja de entrada aparece al instante a su lado, sin un momento en blanco ni saltos en la página."
 }

@@ -50,4 +50,13 @@ class BackStackTest {
         val keys = stack(AppKey.Home, AppKey.Message("m1"), AppKey.Settings)
         assertEquals(AppKey.Home, keys.below(AppKey.Message("m1")))
     }
+
+    @Test
+    fun `a message replaced beside the inbox keeps its place as it leaves`() {
+        val keys = stack(AppKey.Home, AppKey.Message("m1"))
+        val below = Below(AppKey.Message("m1"))
+        assertEquals(AppKey.Home, below.of(keys))
+        keys.openMessage("m2", besideList = true)
+        assertEquals(AppKey.Home, below.of(keys))
+    }
 }

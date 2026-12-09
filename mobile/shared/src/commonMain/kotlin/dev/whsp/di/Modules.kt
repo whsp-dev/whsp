@@ -35,6 +35,7 @@ import dev.whsp.ui.changes.WhatsNew
 import dev.whsp.ui.devices.DevicesViewModel
 import dev.whsp.ui.inbox.InboxViewModel
 import dev.whsp.ui.licence.LicenceViewModel
+import dev.whsp.ui.message.MessageHandoff
 import dev.whsp.ui.message.MessageViewModel
 import dev.whsp.ui.recovery.RecoveryKeyViewModel
 import dev.whsp.ui.settings.SettingsViewModel
@@ -81,6 +82,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single(createdAtStart = true) { WhatsNew(get()) }
     single<Topics> { AccountTopics(get(), get(), get()) }
     single { OpenRequests() }
+    single { MessageHandoff() }
     single { WakeUps() }
     single<Devices> { AccountDevices(get(), get(), get(), get()) }
     single { InboxVisibility() }
@@ -88,8 +90,8 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { SignInViewModel(get()) }
     viewModel { SignUpViewModel(get(), get()) }
     viewModelOf(::RecoveryKeyViewModel)
-    viewModel { InboxViewModel(get(), get(), get(), wakeUps = get()) }
-    viewModel { (id: String) -> MessageViewModel(id, get(), get()) }
+    viewModel { InboxViewModel(get(), get(), get(), wakeUps = get(), handoff = get()) }
+    viewModel { (id: String) -> MessageViewModel(id, get(), get(), handoff = get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { DevicesViewModel(get(), get()) }
     viewModel { AboutViewModel(get(), get()) }

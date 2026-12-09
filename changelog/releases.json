@@ -24,7 +24,8 @@
 		"web-whats-new-got-it": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"app-field-above-keyboard": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"app-devices-row-fits": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
-		"topic-added-confirm": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false }
+		"topic-added-confirm": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
+		"app-message-at-once": { "kind": "fixed", "clients": ["android", "ios"], "notable": false }
 	},
 	"releases": [
 		{ "client": "web", "id": "2026-12-09", "date": "2026-12-09", "items": ["webhook-topics", "update-when-too-old", "web-whats-new-got-it", "webhook-ntfy-settings", "topic-added-confirm"] },

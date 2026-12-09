@@ -23,5 +23,6 @@
 	"web-whats-new-got-it": "„Verstanden“ schließt „Neuigkeiten“ jetzt auch auf dem Handy; bisher blieb es offen, bis die Seite neu geladen wurde.",
 	"app-field-above-keyboard": "Ein Textfeld, das du weit unten auf dem Bildschirm antippst, rückt jetzt ganz über die Tastatur, samt der Schaltfläche darunter, etwa das Passwort unter „Konto löschen“.",
 	"app-devices-row-fits": "Die Zeile „Geräte“ in den Einstellungen bleibt einzeilig: Passen die Kästchen der Anzahl nicht daneben, entfallen sie und die Anzahl bleibt.",
-	"topic-added-confirm": "Beim Hinzufügen eines Topics siehst du jetzt, dass es geklappt hat: „Topic hinzufügen“ zeigt kurz „Hinzugefügt“, so wie „Senden“ „Gesendet“ zeigt."
+	"topic-added-confirm": "Beim Hinzufügen eines Topics siehst du jetzt, dass es geklappt hat: „Topic hinzufügen“ zeigt kurz „Hinzugefügt“, so wie „Senden“ „Gesendet“ zeigt.",
+	"app-message-at-once": "Auf einem Tablet erscheint eine Nachricht, die du im Posteingang auswählst, sofort daneben, ohne kurz leer zu bleiben oder zu verrutschen."
 }

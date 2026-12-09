@@ -22,6 +22,7 @@ import dev.whsp.ui.common.Doing
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.components.feedback.LiveState
+import dev.whsp.ui.message.MessageHandoff
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,7 @@ class InboxViewModel(
     private val topicStore: Topics,
     private val opening: CoroutineDispatcher = Dispatchers.Default,
     private val wakeUps: WakeUps = WakeUps(),
+    private val handoff: MessageHandoff = MessageHandoff(),
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(InboxUiState())
     val uiState: StateFlow<InboxUiState> = mutableState.asStateFlow()
@@ -201,6 +203,11 @@ class InboxViewModel(
                 publish()
             }
         }
+    }
+
+    /** Hands the message about to open to its screen, so it shows at once ([MessageHandoff]). */
+    fun onOpen(id: String) {
+        opened[id]?.let(handoff::give)
     }
 
     fun onMarkRead(id: String) {
