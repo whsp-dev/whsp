@@ -25,9 +25,8 @@ import kotlinx.coroutines.launch
 /**
  * The topics list and its Add sheet (docs/MOBILE.md, A5). The vault is in memory once unlocked, so the list shows at once; opening
  * it fetches the vault again quietly, for a topic made elsewhere. Whether the sheet is up is kept in [savedState], so it survives the
- * process being stopped, and so is the way picked for the new topic; [startAdding] opens it once, for the inbox's Add topic. Webhook
- * is offered once [server] says it makes webhook topics, asked as the screen opens and again as the sheet does, since it may
- * have been out of reach at first.
+ * process being stopped, and so is the way picked for the new topic: Sealed or Webhook, [server] sealing a webhook topic's
+ * messages. [startAdding] opens it once, for the inbox's Add topic.
  */
 class TopicsViewModel(
     private val topics: Topics,
@@ -38,14 +37,12 @@ class TopicsViewModel(
 ) : ViewModel() {
     private data class Local(val busy: Boolean = false, val nameError: UiMessage? = null, val sheetError: UiMessage? = null)
 
-    private data class Way(val offered: Boolean, val webhook: Boolean)
-
     private val adding = MutableStateFlow(savedState.get<Boolean>(ADDING) ?: false)
     private val local = MutableStateFlow(Local())
-    private val way = MutableStateFlow(Way(offered = false, webhook = savedState.get<Boolean>(WEBHOOK) ?: false))
+    private val webhook = MutableStateFlow(savedState.get<Boolean>(WEBHOOK) ?: false)
 
     val uiState: StateFlow<TopicsUiState> =
-        combine(topics.vault, adding, local, way) { vault, open, local, way ->
+        combine(topics.vault, adding, local, webhook) { vault, open, local, webhook ->
             TopicsUiState(
                 topics = vault?.topics.orEmpty().map { TopicItem(it.topicId, it.name, it.createdAtMs, it.muted, it.isWebhook) },
                 editable = vault?.isEditable ?: true,
@@ -53,8 +50,7 @@ class TopicsViewModel(
                 busy = local.busy,
                 nameError = local.nameError,
                 sheetError = local.sheetError,
-                webhooks = way.offered,
-                webhook = way.offered && way.webhook,
+                webhook = webhook,
                 server = server,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicsUiState(adding = adding.value, server = server))
@@ -63,29 +59,19 @@ class TopicsViewModel(
         if (startAdding && savedState.get<Boolean>(STARTED) == null) setAdding(true)
         savedState[STARTED] = true
         viewModelScope.launch { topics.refresh() }
-        askWebhooks()
-    }
-
-    /** Asks the server whether it makes webhook topics; offline that's no, so the sheet asks again as it opens. */
-    private fun askWebhooks() {
-        viewModelScope.launch {
-            val offered = topics.allowsWebhooks()
-            way.update { it.copy(offered = offered) }
-        }
     }
 
     /** The way the new topic receives messages was picked: by [webhook], or sealed. Not while it's being made. */
     fun onWay(webhook: Boolean) {
         if (local.value.busy) return
         savedState[WEBHOOK] = webhook
-        way.update { it.copy(webhook = webhook) }
+        this.webhook.value = webhook
     }
 
     /** The sheet opens as the form opens on the web: sealed picked, whatever was picked the last time. */
     fun onAdd() {
         local.value = Local()
         onWay(false)
-        askWebhooks()
         setAdding(true)
     }
 

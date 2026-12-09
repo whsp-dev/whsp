@@ -138,31 +138,10 @@ class TopicsViewModelTest {
     }
 
     @Test
-    fun `only sealed is offered until the server says it makes webhook topics`() {
-        val model = viewModel()
-        model.onAdd()
-        model.onWay(true)
-        assertFalse(model.uiState.value.webhooks)
-        assertFalse(model.uiState.value.webhook)
-        model.onSubmit("nas")
-        assertEquals(listOf(false, false, false), topics.vault.value?.topics?.map { it.isWebhook })
-    }
-
-    @Test
-    fun `the sheet asks the server again as it opens so webhook appears once it's reachable`() {
-        val model = viewModel()
-        assertFalse(model.uiState.value.webhooks)
-        topics.webhooks = true
-        model.onAdd()
-        assertTrue(model.uiState.value.webhooks)
-    }
-
-    @Test
     fun `a webhook topic is made when webhook is picked and the next sheet opens on sealed`() {
-        topics.webhooks = true
         val model = viewModel()
         model.onAdd()
-        assertEquals(true to false, model.uiState.value.webhooks to model.uiState.value.webhook)
+        assertFalse(model.uiState.value.webhook)
         assertEquals(SERVER, model.uiState.value.server)
         model.onWay(true)
         assertTrue(model.uiState.value.webhook)
@@ -175,7 +154,6 @@ class TopicsViewModelTest {
 
     @Test
     fun `the way picked survives the process being stopped`() {
-        topics.webhooks = true
         val saved = SavedStateHandle()
         viewModel(saved).apply {
             onAdd()

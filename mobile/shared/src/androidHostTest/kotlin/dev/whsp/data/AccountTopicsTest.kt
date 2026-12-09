@@ -141,9 +141,7 @@ class AccountTopicsTest {
 
     @Test
     fun `a webhook topic is registered with its key and saved with its token`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
-        assertTrue(topics.allowsWebhooks())
         val topic = topics.add("front-door", webhook = true)
         assertTrue(topic.isWebhook)
         assertEquals(server.hooks.getValue(topic.topicId), topic.webhookToken)
@@ -152,16 +150,7 @@ class AccountTopicsTest {
     }
 
     @Test
-    fun `a server older than webhook topics doesn't say it makes them`() = runTest {
-        val (_, topics) = backgroundScope.signedUp()
-        assertFalse(topics.allowsWebhooks())
-        server.allowWebhooks = true
-        assertTrue(topics.allowsWebhooks())
-    }
-
-    @Test
     fun `a new url is kept in the vault for every device and the old one stops`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         topics.newWebhookUrl(topic.topicId)
@@ -173,7 +162,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a test to a webhook topic is posted to its url as json`() = runTest {
-        server.allowWebhooks = true
         val (_, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         topics.send(topic.topicId, title = null, body = "Opened", priority = 4)
@@ -183,7 +171,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a test to a url replaced on another device is refused and the new url is fetched`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         val other = AccountSession(server.client, MemorySecretStore(), MemoryPreferences(), backgroundScope, iterations = ROUNDS)
@@ -198,7 +185,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new webhook topic is in the vault before its token reaches the server`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         var savedFirst = emptyList<String?>()
         server.beforeHookSent = { savedFirst = session.topics().map { it.webhookToken } }
@@ -213,7 +199,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a token sent from a vault another device moved on is sent again from the newer one`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         server.beforeHookSent = { if (server.hookSent.size == 1) server.saveElsewhere(it) }
         val topic = topics.add("front-door", webhook = true)
@@ -224,7 +209,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new webhook topic the server refuses comes out of the vault`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         server.hookRefusal = ErrorCode.WEBHOOK_TOKEN_TAKEN
         val refused = assertFailsWith<ServerRefusal> { topics.add("front-door", webhook = true) }
@@ -236,7 +220,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new webhook topic the server can't be asked about stays in the vault and goes to it as topics load`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         // The vault save gets through; what follows it doesn't.
         server.afterVaultPut = { server.unreachable = true }
@@ -252,7 +235,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new webhook topic refused as the app is too old stays in the vault`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         server.hookRefusal = "update_required"
         server.hookRefusalStatus = HttpStatusCode.fromValue(426)
@@ -268,7 +250,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new webhook topic whose session ended stays in the vault and locks`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         // A copy: locking wipes the session's own.
         val key = checkNotNull(session.account).vaultDataKey.copyOf()
@@ -282,7 +263,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new url whose session ended locks instead of waiting to be sent`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         server.afterVaultPut = { server.revokeAll() }
@@ -293,7 +273,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new url the server refuses stays in the vault and the old one works until topics load`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         for (code in listOf(ErrorCode.WEBHOOK_TOKEN_TAKEN, ErrorCode.WEBHOOK_TOKEN_DIFFERS)) {
@@ -313,7 +292,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a new url made without a connection to the server is unsent`() = runTest {
-        server.allowWebhooks = true
         val (session, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         // The vault save gets through; what follows it doesn't.
@@ -326,7 +304,6 @@ class AccountTopicsTest {
 
     @Test
     fun `a webhook topic the server lost is registered again as topics load`() = runTest {
-        server.allowWebhooks = true
         val (_, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
         server.topics.getValue(EMAIL).clear()

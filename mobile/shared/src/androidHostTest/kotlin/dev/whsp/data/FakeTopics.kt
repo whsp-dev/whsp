@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  * A [Topics] the ViewModel tests drive: the vault set by hand, each change made to it as the real one would, and [fails] thrown
  * instead when set. [hold] keeps the next change waiting until it's completed, to see the screen while it's busy.
  */
-class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1, var webhooks: Boolean = false) : Topics {
+class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Topics {
     override val vault = MutableStateFlow<TopicVault?>(TopicVault(version = version, updatedAtMs = 1, topics = topics))
 
     var fails: Exception? = null
@@ -33,8 +33,6 @@ class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1, var w
         set(held + topic)
         return topic
     }
-
-    override suspend fun allowsWebhooks(): Boolean = webhooks
 
     override fun webhookUrl(webhookToken: String): String = HOOKS + webhookToken
 

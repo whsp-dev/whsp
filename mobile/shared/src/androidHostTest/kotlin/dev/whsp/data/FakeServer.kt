@@ -46,7 +46,7 @@ import java.io.IOException
  * that work until logged out or [revokeAll]. It holds what the real server holds, ciphertext and `auth_key` alone. [unreachable]
  * drops every connection.
  */
-class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, var allowWebhooks: Boolean = false) {
+class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private val json = Json { ignoreUnknownKeys = true }
     private val accounts = mutableMapOf<String, SignupRequest>()
     private val tokens = mutableMapOf<String, String>()
@@ -164,7 +164,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null, v
         topicRoute(path, request)?.let { return it }
         return when {
             path == "/v1/config" ->
-                ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey, allowWebhooks = allowWebhooks)))
+                ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey)))
             path == "/v1/auth/signup" -> signUp(json.decodeFromString(SignupRequest.serializer(), request.text()))
             path == "/v1/auth/login" -> logIn(json.decodeFromString(LoginRequest.serializer(), request.text()))
             path == "/v1/auth/logout" -> withToken(request) { token ->
