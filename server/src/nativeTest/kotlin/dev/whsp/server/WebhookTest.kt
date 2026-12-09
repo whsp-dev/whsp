@@ -7,6 +7,7 @@ import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.NotificationPayload
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.PutVaultRequest
+import dev.whsp.core.RelayError
 import dev.whsp.core.RelayMessage
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.core.TopicKind
@@ -217,7 +218,10 @@ class WebhookTest {
             val set = client.post("/v1/account/topics/${keys.topicId}/webhook-token") { tokenBody(token, new, client.vaultRevision(token)) }
             assertEquals(HttpStatusCode.NoContent, set.status, set.bodyAsText())
         }
-        client.post("/v1/hook/$old") { setBody("Hi") }.assertError(HttpStatusCode.NotFound, "unknown_topic")
+        val stopped = client.post("/v1/hook/$old") { setBody("Hi") }
+        stopped.assertError(HttpStatusCode.NotFound, "unknown_topic")
+        // Said of the URL, not of signing in: whoever posts to a replaced URL has no session to sign in with.
+        assertTrue("replaced" in stopped.body<RelayError>().message, stopped.bodyAsText())
         assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$new") { setBody("Hi") }.status)
         client.post("/v1/hook/whsp_hook_made-up") { setBody("Hi") }.assertError(HttpStatusCode.NotFound, "unknown_topic")
     }

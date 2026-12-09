@@ -202,20 +202,20 @@ class RelayStore(
         }
         val ttlSeconds = message.ttlSeconds ?: WhspProtocol.DEFAULT_TTL_SECONDS
         requireTtl(ttlSeconds)
-        val ciphertext = WhspCrypto.seal(topic.public_key ?: unknownTopic(), message.payload)
+        val ciphertext = WhspCrypto.seal(topic.public_key ?: unknownWebhook(), message.payload)
         if (ciphertext.length > WhspProtocol.MAX_CIPHERTEXT_CHARS) {
             throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "The sealed message exceeds 64 KB")
         }
         val envelope = PublishEnvelope(ciphertext = ciphertext, ttlSeconds = ttlSeconds, priority = message.payload.priority)
         return mutex.withLock {
             // The token may have been replaced, or the topic removed, while the body was sealed.
-            if (q.topicByWebhookToken(hash).executeAsOneOrNull()?.id != topic.id) unknownTopic()
+            if (q.topicByWebhookToken(hash).executeAsOneOrNull()?.id != topic.id) unknownWebhook()
             store(topic.id, topic.account_id, envelope)
         }
     }
 
     private suspend fun webhookTopic(hash: ByteArray) = mutex.withLock {
-        q.topicByWebhookToken(hash).executeAsOneOrNull() ?: unknownTopic()
+        q.topicByWebhookToken(hash).executeAsOneOrNull() ?: unknownWebhook()
     }
 
     /**
@@ -517,6 +517,12 @@ class RelayStore(
     }
 
     private fun unknownTopic(): Nothing = notFound("unknown_topic", "No account holds this topic: topics are made while signed in")
+
+    /** A webhook URL no topic has: never made, replaced by a new one, or its topic deleted. */
+    private fun unknownWebhook(): Nothing = notFound(
+        "unknown_topic",
+        "No topic has this webhook URL: it may have been replaced by a new one or its topic deleted",
+    )
 
     /** An unknown [sinceId] (expired, trimmed, deleted or made up) replays everything still stored. */
     private fun readSince(topicId: String, sinceId: String?): List<RelayMessage> {
