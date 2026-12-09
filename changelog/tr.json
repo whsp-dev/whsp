@@ -20,5 +20,6 @@
 	"app-notification-beside-inbox": "Tablette bir bildirime dokunmak, mesajını gelen kutusunun yanında satırı seçili olarak açar; tek başına gösterilen bir mesaj veya konunun her zaman geri oku vardır.",
 	"update-when-too-old": "Bir uygulama sunucu için fazla eskiyse artık orada burada hata vermek yerine mağazanın düğmesiyle tek bir “whsp’yi güncelle” ekranı gösteriyor. Açık bırakılan bir sekme artık whsp güncellendiğinde yeniden yüklemeyi öneriyor ve whsp.dev/update, uygulamaları ve CLI’ı nasıl güncelleyeceğini gösteriyor.",
 	"web-whats-new-got-it": "“Anladım” artık telefonda Yenilikler’i kapatıyor; önceden sayfa yenilenene kadar açık kalıyordu.",
-	"app-field-above-keyboard": "Ekranın altına yakın dokunduğun bir metin alanı artık altındaki düğmeyle birlikte klavyenin tamamen üstüne çıkıyor; Hesabı sil’deki parola gibi."
+	"app-field-above-keyboard": "Ekranın altına yakın dokunduğun bir metin alanı artık altındaki düğmeyle birlikte klavyenin tamamen üstüne çıkıyor; Hesabı sil’deki parola gibi.",
+	"app-devices-row-fits": "Ayarlar’daki Cihazlar satırı adını tek satırda tutuyor: sayının kareleri yanına sığmazsa gizleniyor, sayı kalıyor."
 }

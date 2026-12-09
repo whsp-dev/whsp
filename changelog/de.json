@@ -20,5 +20,6 @@
 	"app-notification-beside-inbox": "Auf einem Tablet öffnet ein Tippen auf eine Benachrichtigung die Nachricht neben dem Posteingang mit markierter Zeile, und eine allein angezeigte Nachricht oder ein Thema hat immer den Zurück-Pfeil.",
 	"update-when-too-old": "Ist eine App zu alt für den Server, zeigt sie jetzt einen Bildschirm „whsp aktualisieren“ mit dem Button des Stores, statt mal hier, mal da zu scheitern. Ein offen gelassener Tab bietet jetzt an, neu zu laden, sobald whsp aktualisiert wurde, und whsp.dev/update zeigt, wie du die Apps und die CLI aktualisierst.",
 	"web-whats-new-got-it": "„Verstanden“ schließt „Neuigkeiten“ jetzt auch auf dem Handy; bisher blieb es offen, bis die Seite neu geladen wurde.",
-	"app-field-above-keyboard": "Ein Textfeld, das du weit unten auf dem Bildschirm antippst, rückt jetzt ganz über die Tastatur, samt der Schaltfläche darunter, etwa das Passwort unter „Konto löschen“."
+	"app-field-above-keyboard": "Ein Textfeld, das du weit unten auf dem Bildschirm antippst, rückt jetzt ganz über die Tastatur, samt der Schaltfläche darunter, etwa das Passwort unter „Konto löschen“.",
+	"app-devices-row-fits": "Die Zeile „Geräte“ in den Einstellungen bleibt einzeilig: Passen die Kästchen der Anzahl nicht daneben, entfallen sie und die Anzahl bleibt."
 }
