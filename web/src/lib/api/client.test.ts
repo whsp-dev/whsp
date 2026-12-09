@@ -53,14 +53,8 @@ describe('api client', () => {
 			max_topic_count: 100,
 			max_device_count: null,
 			max_daily_message_count: null,
-			max_ttl_seconds: 604_800,
-			allow_webhooks: false
+			max_ttl_seconds: 604_800
 		});
-	});
-
-	test('a server says whether it takes webhooks', async () => {
-		const client = new ApiClient(answering(200, { version: 1, allow_signup: true, allow_webhooks: true }));
-		expect((await client.config()).allow_webhooks).toBe(true);
 	});
 
 	test('a webhook topic is registered with its kind public key token and vault revision', async () => {
