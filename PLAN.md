@@ -96,10 +96,11 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   URL (`?template=github`; the name is the only thing the URL carries) that maps the service's own JSON onto the strict shape,
   cases from real payloads in `protocol/webhook-cases.json`, and a per-service setup guide the topic card links to (a picker
   of services on its Send tabs). The webhook already takes ntfy's JSON and headers (design/webhooks.md, Payload, which has the
-  research: about 50 services in six shapes). What's left: setup guides for the tools where a person writes the body (Home
+  research: about 50 services in six shapes), and `?template=` reads fixed JSON (GitHub, Grafana, Alertmanager, Servarr, diun,
+  Netdata Cloud: docs/PROTOCOL.md §3, Templates). What's left: setup guides for the tools where a person writes the body (Home
   Assistant's `rest_command`, Uptime Kuma's custom body, Proxmox, Grafana 12, Alertmanager 0.32, Apprise
-  `jsons://…?:message=body`, Shoutrrr `generic://…?template=json&messagekey=body`), then templates for fixed JSON (GitHub,
-  Grafana 11, Alertmanager, Servarr, diun, Netdata Cloud).
+  `jsons://…?:message=body`, Shoutrrr `generic://…?template=json&messagekey=body`) and for each template's service, and the picker of services on a webhook topic's Send tabs, which gives
+  the URL with its `?template=`. Netdata's test payload is undocumented: check the fallback shows its token on a real one.
 
 ### Forced updates: a minimum version per platform
 

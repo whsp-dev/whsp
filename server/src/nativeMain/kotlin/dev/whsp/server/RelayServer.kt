@@ -634,12 +634,21 @@ private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: Ra
         // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: the store refuses it.
         val body = call.receiveChannel().readBuffer(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1L).readByteArray()
         val headers = call.request.headers
-        val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, headers[HttpHeaders.ContentType]) { headers[it] }
+        // The one query parameter read: a template's name says nothing of the message, unlike text that a proxy's log would keep.
+        val template = call.request.queryParameters["template"]
+        val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, headers[HttpHeaders.ContentType], template) { headers[it] }
         call.respond(HttpStatusCode.OK, WebhookReceipt(message.id, checkNotNull(message.expiresAtMs)))
+    }
+    // Diun sends its JSON by GET unless told otherwise, so a URL naming a template takes GET too. Without one, GET finds
+    // nothing, as on any path that isn't there: a link preview or a crawler fetching the URL never reaches the store.
+    val hookByGet: RoutingHandler = {
+        if (call.request.queryParameters["template"] == null) notFound("not_found", "Not found")
+        hook(this)
     }
     for (path in listOf("/v1/hook/{token}", "/v1/hook/{token}/", "/v1/hook/{token}/{topic}", "/v1/hook/{token}/{topic}/")) {
         post(path, hook)
         put(path, hook)
+        get(path, hookByGet)
     }
 
     // The token is in the body: nothing here logs it.

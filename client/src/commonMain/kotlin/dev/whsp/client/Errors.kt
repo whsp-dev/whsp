@@ -49,6 +49,7 @@ object ErrorCode {
     const val BAD_DEVICE = "bad_device"
     const val BAD_TTL = "bad_ttl"
     const val BAD_PAYLOAD = "bad_payload"
+    const val BAD_TEMPLATE = "bad_template"
     const val BAD_WEBHOOK_TOKEN = "bad_webhook_token"
     const val INVALID_TOKEN = "invalid_token"
     const val INVALID_CREDENTIALS = "invalid_credentials"
@@ -89,6 +90,7 @@ object ErrorCode {
     val STATUS: Map<String, Int> = mapOf(
         BAD_REQUEST to 400, BAD_TOPIC_ID to 400, BAD_VERSION to 400, BAD_CIPHERTEXT to 400, BAD_EMAIL to 400, BAD_KEY to 400,
         BAD_VAULT to 400, BAD_BUNDLE to 400, BAD_DEVICE to 400, BAD_TTL to 400, BAD_PAYLOAD to 400, BAD_WEBHOOK_TOKEN to 400,
+        BAD_TEMPLATE to 400,
         INVALID_TOKEN to 401, INVALID_CREDENTIALS to 401, INVALID_RECOVERY_KEY to 401, INVALID_SIGNATURE to 401,
         SIGNUP_CLOSED to 403, CAPTCHA_FAILED to 403, TOPIC_LIMIT to 403, DEVICE_LIMIT to 403, DAILY_LIMIT to 403,
         TOPIC_DISABLED to 403,

@@ -12,6 +12,7 @@ import dev.whsp.core.TopicRegistration
 import dev.whsp.core.TopicRemovedEvent
 import dev.whsp.core.WebhookPayload
 import dev.whsp.core.WebhookPayloadException
+import dev.whsp.core.WebhookTemplate
 import dev.whsp.core.WebhookTokenUpdate
 import dev.whsp.core.WhspCrypto
 import dev.whsp.core.WhspProtocol
@@ -191,18 +192,31 @@ class RelayStore(
     }
 
     /**
-     * Seals [body] (sent as [contentType], with ntfy's headers found by [header]) with the public key of the webhook topic whose token is [token] and stores it as [publish]
+     * Seals [body] (sent as [contentType], with ntfy's headers found by [header], or a service's JSON read by the template
+     * [templateName] names, `400 bad_template` when there's none by that name) with the public key of the webhook topic whose token is [token] and stores it as [publish]
      * stores an envelope, with `via: webhook` in the payload. An unknown or replaced token is `404 unknown_topic`; a body that
      * doesn't fit the shape is `400 bad_payload`. Nothing of the body is kept but the sealed copy.
      */
-    suspend fun publishWebhook(token: String, body: ByteArray, contentType: String?, header: (String) -> String? = { null }): RelayMessage {
+    suspend fun publishWebhook(
+        token: String,
+        body: ByteArray,
+        contentType: String?,
+        templateName: String? = null,
+        header: (String) -> String? = { null },
+    ): RelayMessage {
+        val template = templateName?.let {
+            WebhookTemplate.named(it) ?: badRequest(
+                "bad_template",
+                "There's no webhook template \"$it\": use one of ${WebhookTemplate.entries.joinToString { t -> t.id }}",
+            )
+        }
         if (body.size > WhspProtocol.MAX_WEBHOOK_BODY_BYTES) {
             throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "A webhook body is at most 32 KB")
         }
         val hash = hashToken(token)
         val topic = webhookTopic(hash)
         val message = try {
-            WebhookPayload.parse(body, contentType, clock.nowMs(), header)
+            WebhookPayload.parse(body, contentType, clock.nowMs(), template, header)
         } catch (e: WebhookPayloadException) {
             badRequest("bad_payload", e.message.orEmpty())
         }

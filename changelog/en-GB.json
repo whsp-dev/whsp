@@ -18,6 +18,7 @@
 	"form-errors-on-their-field": "When something you typed won’t do, such as a missing email or a password that’s too short, the message now shows under that field and only that field turns red.",
 	"webhook-topics": "When you add a topic you can now choose Webhook: it gets a private URL that Home Assistant, Uptime Kuma or anything else that can call a URL can post to, and the server seals each message as it arrives, while sealed topics stay end-to-end.",
 	"webhook-ntfy-settings": "Apps with an ntfy setting, such as Uptime Kuma, Healthchecks.io and Node-RED, can now post to a webhook topic: give them its URL as the server and any word as the topic.",
+	"webhook-templates": "Services that send a fixed webhook of their own, such as GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun and Netdata, can now post to a webhook topic: add ?template= and the service’s name to its URL.",
 	"app-notification-beside-inbox": "On a tablet, tapping a notification opens its message beside the inbox with its row selected, and a message or topic shown on its own always has its back arrow.",
 	"update-when-too-old": "When an app is too old for the server, it now shows one Update whsp screen with the store’s button instead of failing here and there. A tab left open now offers to reload once whsp is updated, and whsp.dev/update shows how to update the apps and the CLI.",
 	"web-whats-new-got-it": "Got it now closes What’s new on a phone, which had stayed open until the page was reloaded.",

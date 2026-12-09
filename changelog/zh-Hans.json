@@ -18,6 +18,7 @@
 	"form-errors-on-their-field": "当你输入的内容有问题时，例如没有填写邮箱或密码太短，提示现在会显示在该字段下方，并且只有该字段会变红。",
 	"webhook-topics": "添加主题时现在可以选择 Webhook：它会获得一个私密 URL，Home Assistant、Uptime Kuma 或任何能调用 URL 的程序都可以向它发送，服务器会在每条消息到达时将其封装，而已封装主题仍保持端到端加密。",
 	"webhook-ntfy-settings": "带 ntfy 设置的应用（如 Uptime Kuma、Healthchecks.io 和 Node-RED）现在可以向 Webhook 主题发送：把它的 URL 填为服务器，主题填任意词。",
+	"webhook-templates": "自带固定格式 Webhook 的服务（如 GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun 和 Netdata）现在可以向 Webhook 主题发送：在它的 URL 后加上 ?template= 和服务名。",
 	"app-notification-beside-inbox": "在平板电脑上，点按通知会在收件箱旁打开该消息并选中其所在行；单独显示的消息或主题始终带有返回箭头。",
 	"update-when-too-old": "当应用对服务器来说太旧时，现在会显示一个带有应用商店按钮的“更新 whsp”页面，而不是四处出错。保持打开的标签页现在会在 whsp 更新后提示重新加载，whsp.dev/update 则说明如何更新应用和 CLI。",
 	"web-whats-new-got-it": "在手机上点“知道了”现在会关闭“新功能”，此前它会一直开着，直到重新加载页面。",

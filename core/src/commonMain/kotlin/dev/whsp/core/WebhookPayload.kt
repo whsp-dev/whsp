@@ -33,15 +33,24 @@ object WebhookPayload {
 
     /**
      * The message [body] (sent with [contentType], if any) makes, sealed with `via: webhook` and [nowMs] as its `sent_at_ms`.
+     * With a [template] (the URL's `?template=`), the body is that service's JSON, read by [WebhookTemplate] instead.
      * [header] looks up a request header by name, case ignored (null: not sent). The caller has already refused a body over
      * [WhspProtocol.MAX_WEBHOOK_BODY_BYTES].
      */
-    fun parse(body: ByteArray, contentType: String?, nowMs: Long?, header: (String) -> String? = { null }): WebhookMessage {
+    fun parse(body: ByteArray, contentType: String?, nowMs: Long?, template: WebhookTemplate? = null, header: (String) -> String? = { null }): WebhookMessage {
         val text = try {
             // A file saved with a byte order mark (Notepad's UTF-8) and posted as it is starts with one: it isn't part of the text.
             body.decodeToString(throwOnInvalidSequence = true).removePrefix(BYTE_ORDER_MARK)
         } catch (_: CharacterCodingException) {
             refuse(null, "the body isn't UTF-8 text")
+        }
+        if (template != null) {
+            // A service's own JSON, whatever its Content-Type says (diun sends none); ntfy's headers aren't read. GitHub's form
+            // setting sends the same JSON as a form's one field, payload=<JSON>.
+            val obj = parseObject(text) ?: formPayload(text)?.let(::parseObject)
+                ?: refuse(null, "the ${template.id} template reads ${template.service}'s JSON, and the body isn't a JSON object")
+            val payload = template.read(obj, text, header)
+            return WebhookMessage(payload.copy(sentAtMs = nowMs, via = NotificationPayload.VIA_WEBHOOK), ttlSeconds = null)
         }
         val headers = NtfyHeaders.read(header)
         val type = contentType?.substringBefore(';')?.trim()?.lowercase()
@@ -52,6 +61,43 @@ object WebhookPayload {
         }
         return message.copy(payload = message.payload.copy(sentAtMs = nowMs, via = NotificationPayload.VIA_WEBHOOK))
     }
+
+    /** The `payload` field of a form ([text] as `application/x-www-form-urlencoded`), decoded; null when there's none. */
+    private fun formPayload(text: String): String? {
+        val field = text.trim().split('&').firstOrNull { it.startsWith("payload=") } ?: return null
+        return percentDecode(field.removePrefix("payload="))
+    }
+
+    /** A form value's text: `+` is a space and `%XX` a byte, the bytes UTF-8; null when an escape or the bytes don't fit. */
+    private fun percentDecode(value: String): String? {
+        val bytes = ArrayList<Byte>(value.length)
+        var i = 0
+        while (i < value.length) {
+            val c = value[i]
+            when (c) {
+                '+' -> bytes.add(' '.code.toByte())
+                '%' -> {
+                    val byte =
+                        value.substring(i + 1, minOf(i + 3, value.length)).takeIf { hex ->
+                            hex.length == 2 &&
+                                hex.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+                        }?.toInt(HEX)
+                            ?: return null
+                    bytes.add(byte.toByte())
+                    i += 2
+                }
+                else -> c.toString().encodeToByteArray().forEach(bytes::add)
+            }
+            i++
+        }
+        return try {
+            bytes.toByteArray().decodeToString(throwOnInvalidSequence = true)
+        } catch (_: CharacterCodingException) {
+            null
+        }
+    }
+
+    private const val HEX = 16
 
     /** [text] as a JSON object, or null when it isn't one. */
     private fun parseObject(text: String): JsonObject? {

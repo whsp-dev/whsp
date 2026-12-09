@@ -207,6 +207,49 @@ class WebhookTest {
     }
 
     @Test
+    fun `a template named on the url reads a service's own json and an unknown one is bad_template`() = withServer { _, client ->
+        val (token, keys) = client.signUp()
+        val hook = client.registerWebhook(token, keys)
+        // As Alertmanager posts it: no title or body of the documented shape, refused without the template.
+        val alert = """{"version":"4","status":"firing","receiver":"ops","alerts":[{"status":"firing","labels":{"alertname":"DiskFull",""" +
+            """"severity":"critical"},"annotations":{"summary":"The disk is full"}}],"commonLabels":{"alertname":"DiskFull","severity":"critical"}}"""
+        client.post("/v1/hook/$hook") {
+            contentType(ContentType.Application.Json)
+            setBody(alert)
+        }.assertError(HttpStatusCode.BadRequest, "bad_payload")
+        val posted = client.post("/v1/hook/$hook/whsp?template=Alertmanager") {
+            contentType(ContentType.Application.Json)
+            setBody(alert)
+        }
+        assertEquals(HttpStatusCode.OK, posted.status, posted.bodyAsText())
+        val stored = client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>().single()
+        assertEquals(5, stored.priority)
+        val expected = NotificationPayload(title = "[FIRING:1] DiskFull", body = "The disk is full", priority = 5, tags = listOf("critical"))
+        assertEquals(expected, WhspCrypto.open(keys.privateKey, keys.topicId, stored.ciphertext).copy(sentAtMs = null, via = null))
+        client.post("/v1/hook/$hook?template=jenkins") { setBody(alert) }.assertError(HttpStatusCode.BadRequest, "bad_template")
+        // Other parameters are never read, as before.
+        client.post("/v1/hook/$hook?title=x") { setBody("Hi") }.let { assertEquals(HttpStatusCode.OK, it.status) }
+    }
+
+    @Test
+    fun `a url naming a template takes get as diun sends it and without one get is refused`() = withServer { _, client ->
+        val (token, keys) = client.signUp()
+        val hook = client.registerWebhook(token, keys)
+        // As Diun sends it by default: GET, the JSON as the body, no Content-Type.
+        val diun = """{"diun_version":"4.24.0","hostname":"myserver","status":"update","provider":"docker","image":"docker.io/library/nginx:latest"}"""
+        val got = client.get("/v1/hook/$hook?template=diun") { setBody(diun) }
+        assertEquals(HttpStatusCode.OK, got.status, got.bodyAsText())
+        val payload = WhspCrypto.open(
+            keys.privateKey,
+            keys.topicId,
+            client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>().single().ciphertext,
+        )
+        assertEquals("docker.io/library/nginx:latest has been updated", payload.title)
+        // A link preview fetching the bare URL reaches nothing.
+        client.get("/v1/hook/$hook").assertError(HttpStatusCode.NotFound, "not_found")
+    }
+
+    @Test
     fun `a ttl too large for a whole number type is kept for the longest as on the sealed route`() = withServer { _, client ->
         val (token, keys) = client.signUp()
         val hook = client.registerWebhook(token, keys)

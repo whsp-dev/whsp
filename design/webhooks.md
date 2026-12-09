@@ -80,8 +80,9 @@ The webhook takes one documented shape, and ntfy's dialect of it: most tools tha
 Gatus, borgmatic, Node-RED's and n8n's ntfy nodes, Tautulli, Netdata…) send ntfy's JSON or its headers to the URL a person gives
 them, and with it they work with nothing to set up. Researched 2026-12-09 from each tool's source: about 50 services, in six
 shapes (ntfy's JSON, ntfy's headers, ntfy's query string, ntfy's topic in the body, a body the person writes, a fixed JSON of
-the service's own). The first two work; a body the person writes needs a setup guide; a fixed JSON (GitHub, Grafana 11,
-Alertmanager, Servarr) comes later, as named integrations built on this shape (PLAN.md H7). The query string and a topic in the
+the service's own). The first two work; a body the person writes needs a setup guide; a fixed JSON (GitHub, Grafana,
+Alertmanager, Servarr, Diun, Netdata Cloud) is read by a template named on the URL, `?template=github` (docs/PROTOCOL.md §3,
+Templates). The query string and a topic in the
 body are not taken (below).
 
 The body is JSON when it says so (`Content-Type: application/json`) or when it looks like it: no type, or any type but
