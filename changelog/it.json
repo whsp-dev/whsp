@@ -17,5 +17,6 @@
 	"site-linux-packages": "La sezione Inizia del sito mostra come installare la CLI su Debian e Ubuntu con apt, su Fedora con dnf e su Arch Linux da AUR.",
 	"form-errors-on-their-field": "Quando qualcosa che hai scritto non va, come un’email mancante o una password troppo corta, il messaggio ora compare sotto quel campo e solo quel campo diventa rosso.",
 	"webhook-topics": "Quando aggiungi un topic ora puoi scegliere Webhook: riceve un URL privato a cui Home Assistant, Uptime Kuma o qualsiasi cosa sappia chiamare un URL può inviare, e il server sigilla ogni messaggio all’arrivo, mentre i topic sigillati restano cifrati end-to-end.",
-	"app-notification-beside-inbox": "Su un tablet, toccare una notifica apre il messaggio accanto alla posta in arrivo con la sua riga selezionata, e un messaggio o un argomento mostrato da solo ha sempre la freccia per tornare indietro."
+	"app-notification-beside-inbox": "Su un tablet, toccare una notifica apre il messaggio accanto alla posta in arrivo con la sua riga selezionata, e un messaggio o un argomento mostrato da solo ha sempre la freccia per tornare indietro.",
+	"web-whats-new-got-it": "«Ho capito» ora chiude Novità sul telefono, che restava aperto finché non si ricaricava la pagina."
 }

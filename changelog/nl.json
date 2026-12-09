@@ -17,5 +17,6 @@
 	"site-linux-packages": "Aan de slag op de website laat zien hoe je de CLI installeert op Debian en Ubuntu met apt, op Fedora met dnf en op Arch Linux uit de AUR.",
 	"form-errors-on-their-field": "Klopt iets wat je hebt ingevuld niet, zoals een ontbrekend e-mailadres of een te kort wachtwoord, dan staat de melding nu onder dat veld en wordt alleen dat veld rood.",
 	"webhook-topics": "Bij het toevoegen van een topic kun je nu Webhook kiezen: het krijgt een privé-URL waarnaar Home Assistant, Uptime Kuma of alles wat een URL kan aanroepen kan posten, en de server verzegelt elk bericht zodra het binnenkomt, terwijl verzegelde topics end-to-end versleuteld blijven.",
-	"app-notification-beside-inbox": "Op een tablet opent een tik op een melding het bericht naast de inbox met de rij geselecteerd, en een bericht of onderwerp dat los wordt getoond heeft altijd zijn terugpijl."
+	"app-notification-beside-inbox": "Op een tablet opent een tik op een melding het bericht naast de inbox met de rij geselecteerd, en een bericht of onderwerp dat los wordt getoond heeft altijd zijn terugpijl.",
+	"web-whats-new-got-it": "‘Begrepen’ sluit Wat is er nieuw nu ook op een telefoon; het bleef open tot de pagina opnieuw werd geladen."
 }

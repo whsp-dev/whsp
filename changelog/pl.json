@@ -17,5 +17,6 @@
 	"site-linux-packages": "Sekcja Zacznij na stronie pokazuje, jak zainstalować CLI na Debianie i Ubuntu przez apt, na Fedorze przez dnf i na Arch Linux z AUR.",
 	"form-errors-on-their-field": "Gdy coś, co wpisano, się nie nadaje, na przykład brakuje adresu e-mail albo hasło jest za krótkie, komunikat pojawia się teraz pod tym polem i tylko ono zmienia kolor na czerwony.",
 	"webhook-topics": "Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.",
-	"app-notification-beside-inbox": "Na tablecie stuknięcie powiadomienia otwiera wiadomość obok skrzynki odbiorczej z zaznaczonym wierszem, a wiadomość lub temat wyświetlany osobno zawsze ma strzałkę wstecz."
+	"app-notification-beside-inbox": "Na tablecie stuknięcie powiadomienia otwiera wiadomość obok skrzynki odbiorczej z zaznaczonym wierszem, a wiadomość lub temat wyświetlany osobno zawsze ma strzałkę wstecz.",
+	"web-whats-new-got-it": "„Rozumiem” zamyka teraz Co nowego na telefonie; wcześniej okno zostawało otwarte do przeładowania strony."
 }
