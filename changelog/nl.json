@@ -25,5 +25,6 @@
 	"app-devices-row-fits": "De rij Apparaten in Instellingen houdt de naam op één regel: passen de vakjes van het aantal er niet naast, dan vallen ze weg en blijft het aantal staan.",
 	"topic-added-confirm": "Een topic toevoegen laat nu zien dat het gelukt is: ‘Topic toevoegen’ toont even ‘Toegevoegd’, zoals ‘Verzenden’ ‘Verzonden’ toont.",
 	"app-message-at-once": "Op een tablet verschijnt een bericht dat je in de inbox kiest meteen ernaast, zonder leeg moment of verspringende pagina.",
-	"app-topic-pane-title": "Op een tablet toont Topics naast de lijst ‘Geen topic geopend’ tot je er een kiest, zoals de inbox dat voor berichten doet."
+	"app-topic-pane-title": "Op een tablet toont Topics naast de lijst ‘Geen topic geopend’ tot je er een kiest, zoals de inbox dat voor berichten doet.",
+	"app-priority-picker-clearer": "Als je een test verstuurt, valt de gekozen prioriteit nu duidelijk op, in beide thema’s."
 }

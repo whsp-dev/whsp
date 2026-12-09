@@ -25,5 +25,6 @@
 	"app-devices-row-fits": "Ayarlar’daki Cihazlar satırı adını tek satırda tutuyor: sayının kareleri yanına sığmazsa gizleniyor, sayı kalıyor.",
 	"topic-added-confirm": "Konu eklemek artık işe yaradığını gösteriyor: “Gönder” düğmesinin “Gönderildi” göstermesi gibi, “Konu ekle” bir an “Eklendi” gösteriyor.",
 	"app-message-at-once": "Tablette gelen kutusunda seçtiğin mesaj, boş bir an ya da kayan sayfa olmadan hemen yanında açılır.",
-	"app-topic-pane-title": "Tablette Konular, sen bir konu seçene kadar listenin yanında “Açık konu yok” der; gelen kutusunun iletiler için yaptığı gibi."
+	"app-topic-pane-title": "Tablette Konular, sen bir konu seçene kadar listenin yanında “Açık konu yok” der; gelen kutusunun iletiler için yaptığı gibi.",
+	"app-priority-picker-clearer": "Test gönderirken seçtiğin öncelik artık iki temada da açıkça görünüyor."
 }

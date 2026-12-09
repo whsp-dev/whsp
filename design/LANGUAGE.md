@@ -179,7 +179,7 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Disabled | 50 % opacity, no pointer events | 50 % opacity, no clicks |
 | Busy | A spinner in place of the icon, `aria-disabled` so the button keeps focus; a `role="status"` line with a spinner and a sentence (`Busy`) | `Button(busy = true)`, `Busy`; the line is a polite live region |
 | Error | About one field: its border in danger (`aria-invalid`) and the sentence in a danger `FieldHint` under that field, read out at once. Anything else (no connection, a refusal about the whole form): a `FormAlert` under the form, no field marked | `TextField(isError = true)` in a `FieldWithError`; `FormAlert` is an assertive live region |
-| Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted` |
+| Selected | Tabs: phosphor underline, `fgPrimary`. Theme toggle: `bgElevated`, `fgPrimary` | The same; a switch that's on: phosphor border and thumb on `accentMuted`. A segmented choice (below) |
 
 **Buttons, which look.** The same rule on the site, the web app and the app:
 
@@ -228,6 +228,15 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Action | A button at the end of the line, wrapping under the sentence when there's no room (the sentence's basis is 240): Retry now, Turn on, Unmute. On the app, so far only the muted note's Unmute |
 
 A form's refusal sits under the form, after its button, with the field's border in danger: never a toast, never inside the field.
+
+**Segmented choice.** One of a few values in a row of segments (the app's priority picker): the picked segment is set apart
+from the elevated sheet it sits on, sunk to `bgCanvas` in dark and raised to `bgSurface` in light, in a 1 px `hairline-strong`
+frame, its name in `fgPrimary` and semibold; the rest `fgMuted` on nothing, split by hairlines in a `hairline-strong` box. Quiet on
+purpose, the owner's choice: never phosphor, which is the primary button's and would read as a second Send beside it. What carries
+it is the name (`fgPrimary` and semibold against `fgMuted`, so not by colour alone); the fill and frame are quiet (fill 1.15:1 on
+the sheet, frame 1.9:1 dark and 2.3:1 light), so it belongs on `bgElevated`, where a picked fill of `bgElevated` itself vanished.
+Names are measured at the picked weight, so picking one never reflows the row. A web segmented choice, if one comes, takes the same
+look.
 
 ## Motion
 
@@ -319,7 +328,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Back bar | None | `navigation/BackBar.kt` | A ghost back arrow above a screen opened from another, 12 dp above its heading as the inbox's top bar is; the web has the browser's |
 | Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
-| Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | Five segments, min to max, in the theme toggle's look and a field's width; the web keeps its select |
+| Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | Five segments, min to max, a field's width, the picked one in the segmented choice's look (States); the web keeps its select |
 | Dialog | `ui/alert-dialog/` | `overlay/Dialog.kt`, `overlay/DialogPanelContent.kt` | |
 | Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
 | Busy | `app/Busy.svelte` | `feedback/Busy.kt`, `feedback/Spinner.kt` | |
@@ -360,3 +369,7 @@ The app matches each component's web twin as it is today.
     should match.
 11. **The `select` in the inbox filter** Resolved in W6: `FilterSelect`, a native `select` with its own chevron.
 12. **The live dot** Resolved in W6: `LiveStatus`, and its twin in the app's inbox (A4).
+13. **Weak picked looks.** The theme toggle (both clients) and the app's filter chips still mark the picked one with `bgElevated`
+    and `fgPrimary` alone, which barely shows on `bgSurface` or `bgCanvas` in dark. The segmented choice (States) sets the picked
+    one apart from its surface and sets its name semibold; they could take the same idea, the web's and the app's together, to
+    stay twins.

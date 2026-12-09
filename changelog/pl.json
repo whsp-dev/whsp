@@ -25,5 +25,6 @@
 	"app-devices-row-fits": "Wiersz Urządzenia w ustawieniach mieści nazwę w jednej linii: gdy kwadraciki licznika nie zmieszczą się obok, znikają, a licznik zostaje.",
 	"topic-added-confirm": "Dodanie tematu teraz potwierdza, że się udało: „Dodaj temat” przez chwilę pokazuje „Dodano”, tak jak „Wyślij” pokazuje „Wysłano”.",
 	"app-message-at-once": "Na tablecie wiadomość wybrana w skrzynce odbiorczej od razu pojawia się obok, bez pustej chwili i bez przeskakiwania strony.",
-	"app-topic-pane-title": "Na tablecie Tematy pokazują obok listy „Brak otwartego tematu”, dopóki nie wybierzesz jednego, tak jak skrzynka odbiorcza przy wiadomościach."
+	"app-topic-pane-title": "Na tablecie Tematy pokazują obok listy „Brak otwartego tematu”, dopóki nie wybierzesz jednego, tak jak skrzynka odbiorcza przy wiadomościach.",
+	"app-priority-picker-clearer": "Przy wysyłaniu testu wybrany priorytet jest teraz wyraźnie widoczny w obu motywach."
 }

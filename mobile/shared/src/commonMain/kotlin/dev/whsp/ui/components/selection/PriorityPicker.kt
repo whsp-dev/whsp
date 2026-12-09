@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
@@ -52,15 +54,21 @@ private val priorities: List<Pair<Int, StringResource>> = listOf(
 )
 
 /**
- * A message's priority as five radios in one box, min to max (the [ThemeToggle]'s look, as wide as a field): the picked one on
- * the elevated background in a strong frame, in the primary colour, the others muted. [label] names the group, as a field's label does.
+ * A message's priority as five radios in one box, min to max, as wide as a field. The picked one is design/LANGUAGE.md's segmented
+ * choice: set apart from the sheet it sits on, the darkest surface in dark and the lightest in light, in a strong frame, its name
+ * in the primary colour and semibold; the others muted on nothing. Quiet on purpose, not a second primary button beside Send (a
+ * fill of `bgElevated` on the elevated sheet vanished). [label] names the group, as a field's label does.
  * The segments are equal where every name fits one; in a language with longer names each is as wide as its own needs, and all
  * are set smaller together when that is still too wide: a name is never broken.
  */
 @Composable
 fun PriorityPicker(priority: Int, onPriority: (Int) -> Unit, label: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val colors = WhspTheme.colors
-    val style = WhspTheme.type.caption
+    // Measured semibold, the picked one's weight, so a name never outgrows its segment when it's picked.
+    val style = WhspTheme.type.caption.copy(fontWeight = FontWeight.SemiBold)
+    val rest = WhspTheme.type.caption
+    // Set apart from the elevated sheet: sunk into the canvas in dark, raised to the surface's white in light.
+    val pickedFill = if (WhspTheme.isDark) colors.bgCanvas else colors.bgSurface
     val names = priorities.map { stringResource(it.second) }
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -70,7 +78,7 @@ fun PriorityPicker(priority: Int, onPriority: (Int) -> Unit, label: String, modi
             val room = constraints.maxWidth - (priorities.size - 1) * WhspGeometry.borderWidth.toPx()
             segmentFit(widths, padding, room)
         }
-        val text = if (fit.scale < 1f) style.copy(fontSize = style.fontSize * fit.scale) else style
+        val scaled = { s: TextStyle -> if (fit.scale < 1f) s.copy(fontSize = s.fontSize * fit.scale) else s }
         Row(
             Modifier
                 .fillMaxWidth()
@@ -87,11 +95,16 @@ fun PriorityPicker(priority: Int, onPriority: (Int) -> Unit, label: String, modi
                     Modifier
                         .weight(fit.weights[index])
                         .height(SegmentHeight)
-                        .then(if (picked) Modifier.background(colors.bgElevated).frame(colors.borderStrong) else Modifier)
+                        .then(if (picked) Modifier.background(pickedFill).frame(colors.borderStrong) else Modifier)
                         .selectable(selected = picked, enabled = enabled, role = Role.RadioButton, onClick = { onPriority(value) }),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(names[index], style = text, color = if (picked) colors.fgPrimary else colors.fgMuted, singleLine = true)
+                    Text(
+                        names[index],
+                        style = scaled(if (picked) style else rest),
+                        color = if (picked) colors.fgPrimary else colors.fgMuted,
+                        singleLine = true,
+                    )
                 }
             }
         }

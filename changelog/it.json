@@ -25,5 +25,6 @@
 	"app-devices-row-fits": "La riga Dispositivi delle impostazioni tiene il nome su una riga: quando i quadratini del conteggio non ci stanno accanto, vengono tolti e il conteggio resta.",
 	"topic-added-confirm": "Aggiungere un topic ora conferma che è andata: «Aggiungi topic» mostra «Aggiunto» per un momento, come «Invia» mostra «Inviato».",
 	"app-message-at-once": "Su un tablet, il messaggio che scegli nella posta in arrivo appare subito accanto, senza un attimo vuoto né la pagina che si sposta.",
-	"app-topic-pane-title": "Su un tablet, Topic mostra «Nessun topic aperto» accanto all’elenco finché non ne scegli uno, come fa la posta in arrivo con i messaggi."
+	"app-topic-pane-title": "Su un tablet, Topic mostra «Nessun topic aperto» accanto all’elenco finché non ne scegli uno, come fa la posta in arrivo con i messaggi.",
+	"app-priority-picker-clearer": "Quando invii un test, la priorità scelta ora si distingue chiaramente, in entrambi i temi."
 }

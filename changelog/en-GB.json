@@ -25,5 +25,6 @@
 	"app-devices-row-fits": "Settings’ Devices row keeps its name on one line: when the count’s squares wouldn’t fit beside it, they’re left out and the count stays.",
 	"topic-added-confirm": "Adding a topic now says it worked: Add topic reads Added for a moment, the way Send reads Sent.",
 	"app-message-at-once": "On a tablet, a message you pick in the inbox shows beside it at once, without a blank moment or the page shifting.",
-	"app-topic-pane-title": "On a tablet, Topics says No topic open beside the list until you pick one, as the inbox does for messages."
+	"app-topic-pane-title": "On a tablet, Topics says No topic open beside the list until you pick one, as the inbox does for messages.",
+	"app-priority-picker-clearer": "When you send a test, the priority you picked now stands out clearly, in both themes."
 }

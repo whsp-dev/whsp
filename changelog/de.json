@@ -25,5 +25,6 @@
 	"app-devices-row-fits": "Die Zeile „Geräte“ in den Einstellungen bleibt einzeilig: Passen die Kästchen der Anzahl nicht daneben, entfallen sie und die Anzahl bleibt.",
 	"topic-added-confirm": "Beim Hinzufügen eines Topics siehst du jetzt, dass es geklappt hat: „Topic hinzufügen“ zeigt kurz „Hinzugefügt“, so wie „Senden“ „Gesendet“ zeigt.",
 	"app-message-at-once": "Auf einem Tablet erscheint eine Nachricht, die du im Posteingang auswählst, sofort daneben, ohne kurz leer zu bleiben oder zu verrutschen.",
-	"app-topic-pane-title": "Auf einem Tablet zeigt Topics neben der Liste „Kein Topic geöffnet“, bis du eines auswählst, so wie der Posteingang bei Nachrichten."
+	"app-topic-pane-title": "Auf einem Tablet zeigt Topics neben der Liste „Kein Topic geöffnet“, bis du eines auswählst, so wie der Posteingang bei Nachrichten.",
+	"app-priority-picker-clearer": "Beim Senden eines Tests hebt sich die gewählte Priorität jetzt in beiden Designs deutlich ab."
 }

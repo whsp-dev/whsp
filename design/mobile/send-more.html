@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: send with more</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+  --prio-1: #5c7062; --prio-2: #8ca192; --prio-3: #22d045; --prio-4: #f59e0b; --prio-5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+  --prio-1: #637869; --prio-2: #3f5245; --prio-3: #0b5e26; --prio-4: #b45309; --prio-5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro { max-width: 1400px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.intro b { font-family: var(--mono); }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 32px 0 12px; }
+.strip { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; max-width: 360px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* A 360 x 800 dp phone. */
+.phone { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+/* ScreenColumn: 16 dp gutter, 24 dp between parts. The inbox's lazy list: 12 dp. */
+.screen { display: flex; flex-direction: column; gap: 24px; padding: 16px; }
+.screen.tight { gap: 12px; }
+
+/* Top bars: the inbox's (logo, Topics, settings) and BackBar. */
+.topbar { display: flex; align-items: center; height: 32px; }
+.topbar .grow { flex: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); margin: -4px -10px; }
+.icon-btn + .icon-btn { margin-left: 4px; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.backbar { display: flex; align-items: center; justify-content: space-between; height: 32px; margin: 0 -10px; }
+
+/* PageHeading: mono text-2xl semibold tracking-tight, the block cursor after the last word. */
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.sub { font-size: 12px; line-height: 16px; color: var(--fg-muted); margin-top: 4px; }
+.head { display: grid; gap: 0; }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); }
+.sentence code, .sentence .mono { font-family: var(--mono); font-size: 13px; color: var(--fg-primary); }
+
+/* Buttons: md 36, sm 32; mono medium tracking-wide. */
+.btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid transparent; white-space: nowrap; }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 14px; }
+.btn.block { display: flex; width: 100%; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); }
+.btn.secondary { background: var(--bg-surface); border-color: var(--border-strong); color: var(--fg-primary); }
+.btn.ghost { color: var(--fg-primary); padding: 0 10px; }
+.btn.danger { background: var(--danger); color: var(--accent-fg); }
+[data-theme="dark"] .btn.danger { color: #1a0505; }
+[data-theme="light"] .btn.danger { color: #fff; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btns.end { justify-content: flex-end; }
+.btns .btn { flex: 1; }
+.spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+
+/* EmptyState: a dashed strong frame, p-6, 12 dp between its parts. */
+.empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; justify-items: start; }
+.empty .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* Search, chips, count: the inbox as it ships. */
+.field { display: grid; gap: 8px; }
+.field .label { font-size: 14px; line-height: 20px; color: var(--fg-muted); display: flex; gap: 8px; }
+.field .label .hint { color: var(--fg-subtle); }
+.box { min-height: 36px; border: 1px solid var(--border-strong); background: var(--bg-subtle); display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.box.search { background: var(--bg-elevated); color: var(--fg-muted); }
+.box.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.box.area { min-height: 76px; align-items: flex-start; }
+.box .ph { color: var(--fg-subtle); }
+.box .caret { display: inline-block; width: 1px; height: 18px; background: var(--accent); margin-left: 1px; vertical-align: -3px; }
+.help { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.chips { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; margin-right: -16px; }
+.chips .label { color: var(--fg-muted); }
+/* The chip row scrolled to its end, to show the last chips. */
+.chips.end { justify-content: flex-end; margin: 0 -16px 0 -16px; padding-right: 16px; }
+.chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 13px; }
+.chip.on { background: var(--bg-elevated); border-color: var(--border-strong); }
+.chip.muted { border-style: dashed; color: var(--fg-muted); }
+.chip svg { width: 13px; height: 13px; }
+.count { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.count b { color: var(--accent); font-weight: 400; margin-left: 8px; }
+.count .live { display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: 0; }
+.count .live i { width: 8px; height: 8px; background: var(--accent); }
+
+/* MessageRow. */
+.mrow { border: 1px solid var(--border); border-left: 2px solid var(--rule, var(--border-strong)); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 8px; }
+.mrow .top { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
+.mrow .dot { width: 6px; height: 6px; background: var(--accent); }
+.mrow .time { margin-left: auto; color: var(--fg-muted); }
+.mrow .title { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mrow .text { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { border: 1px solid var(--border); padding: 1px 6px; font-size: 12px; line-height: 16px; }
+.prio { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 12px; }
+.prio svg { width: 14px; height: 14px; color: var(--prio-4); }
+
+/* TopicRow as it ships: hairline frame, 2 dp top rule (strong at rest), 36 dp badge; muted is dashed. Here with a chevron. */
+.trows { display: grid; gap: 8px; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-surface); border: 1px solid var(--border); border-top: 2px solid var(--border-strong); }
+.trow.muted { border: 1px dashed var(--border); }
+.trow.selected { background: var(--bg-elevated); border-color: var(--border-strong); border-top-color: var(--accent); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.badge { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-muted); color: var(--accent); }
+.trow.muted .badge { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--fg-muted); }
+.trow .name { font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow.muted .name { color: var(--fg-muted); }
+.trow .added { font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+.trow .grow { flex: 1; min-width: 0; }
+.trow .chev { color: var(--fg-muted); }
+
+/* Card: hairline frame, 2 dp phosphor top rule, a label strip with a dashed divider. */
+.card { border: 1px solid var(--border); border-top: 2px solid var(--accent); background: var(--bg-surface); }
+.card .strip { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+.card .strip .note { font-family: var(--sans); font-size: 12px; color: var(--fg-subtle); }
+.card .body { padding: 16px; display: grid; gap: 12px; }
+/* SettingRow, edge to edge in a Card(padded = false). */
+.srow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-size: 15px; }
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .v { margin-left: auto; color: var(--fg-muted); font-size: 14px; }
+.srow .chev { color: var(--fg-muted); margin-left: auto; }
+.srow.danger { color: var(--danger); }
+.toggle { margin-left: auto; width: 40px; height: 22px; border: 1px solid var(--border-strong); background: var(--bg-elevated); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--fg-subtle); }
+.toggle.on { border-color: var(--accent); background: var(--accent-muted); }
+.toggle.on::after { left: 21px; background: var(--accent); }
+
+/* KeyField and CodeBlock: a well with the copy button attached. */
+.well { display: flex; border: 1px solid var(--border); background: var(--bg-subtle); }
+.well .txt { flex: 1; min-width: 0; padding: 8px 12px; font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.well .txt.key { color: var(--accent); }
+.well .txt .c { color: var(--fg-muted); word-break: normal; }
+.well .txt .p { color: var(--accent); }
+.well .copy { width: 40px; flex: none; display: grid; place-items: center; border-left: 1px solid var(--border); color: var(--fg-primary); }
+.well .copy svg { width: 18px; height: 18px; stroke-width: 1.75; }
+
+/* Footer: a dashed hairline, then a caption. */
+.foot { border-top: 1px dashed var(--border); padding-top: 16px; display: flex; gap: 8px; font-size: 12px; line-height: 16px; color: var(--fg-subtle); }
+.foot svg { width: 14px; height: 14px; margin-top: 1px; }
+
+/* Overlays: black scrim at 60 %, sheet slides from the bottom (elevated, accent rule), dialog centred (danger rule). */
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg-elevated); border-top: 2px solid var(--accent); }
+.sheet .strip { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 13px; color: var(--fg-muted); height: 44px; }
+.sheet .strip svg { width: 18px; height: 18px; color: var(--fg-primary); }
+.sheet .body { padding: 16px 16px 24px; display: grid; gap: 16px; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); background: var(--bg-elevated); border: 1px solid var(--border); border-top: 2px solid var(--danger); padding: 20px; display: grid; gap: 16px; }
+.dialog .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.seg { display: flex; border: 1px solid var(--border-strong); }
+.seg span { flex: 1; height: 32px; display: grid; place-items: center; font-size: 13px; color: var(--fg-muted); }
+.seg span + span { border-left: 1px solid var(--border); }
+.seg span.on { background: var(--bg-canvas); color: var(--fg-primary); font-weight: 600; box-shadow: inset 0 0 0 1px var(--border-strong); }
+[data-theme="light"] .seg span.on { background: var(--bg-surface); }
+.alert { border: 1px solid var(--border); border-left: 2px solid var(--accent); background: var(--bg-surface); padding: 8px 12px; display: flex; gap: 8px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.alert svg { color: var(--accent); margin-top: 2px; }
+.keyboard { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; background: var(--bg-subtle); border-top: 1px solid var(--border); display: grid; place-items: center; font-size: 11px; letter-spacing: .1em; color: var(--fg-subtle); text-transform: uppercase; }
+
+/* A Pixel Tablet: 1280 x 800 dp. */
+.tablet { width: 1280px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); display: flex; }
+.tablet .list { width: 400px; flex: none; border-right: 1px solid var(--border); }
+.tablet .detail { flex: 1; min-width: 0; padding: 16px 32px; }
+.tablet .detail .screen { padding: 0; max-width: 720px; }
+.notes { max-width: 1400px; font-family: var(--sans); font-size: 14px; line-height: 1.6; margin: 8px 0 0; }
+.notes li { margin: 4px 0 4px 20px; }
+
+/* New for this mock. */
+.disclose { white-space: nowrap; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-muted); }
+.disclose svg { width: 14px; height: 14px; }
+.disclose .dhint { margin-left: auto; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--fg-subtle); }
+.morerow { display: flex; align-items: center; gap: 8px; height: 40px; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); font-size: 13px; color: var(--fg-primary); }
+.morerow .what { color: var(--fg-subtle); font-size: 12px; }
+.morerow svg:last-child { margin-left: auto; color: var(--fg-muted); }
+.linkbtn { font-size: 13px; color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+.linkbtn svg { width: 14px; height: 14px; }
+.headrow { display: flex; justify-content: space-between; align-items: center; }
+.tagbox { flex-wrap: wrap; gap: 6px; }
+.tagbox .tag { display: inline-flex; gap: 4px; align-items: center; background: var(--bg-elevated); }
+.tagbox .tag svg { width: 11px; height: 11px; color: var(--fg-muted); }
+.pair { display: grid; grid-template-columns: 1fr 1.6fr 28px; gap: 6px; align-items: center; }
+.pair .box { min-height: 32px; padding: 4px 8px; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pair .rm { color: var(--fg-muted); display: grid; place-items: center; }
+.sheet.tall { top: 40px; overflow: hidden; }
+.sheet.tall .body { gap: 14px; }
+.card .body { grid-template-columns: minmax(0, 1fr); }
+.cmd .txt { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: 12px; line-height: 18px; }
+.cmd .f { color: var(--fg-muted); }
+.cmd .s { color: var(--fg-primary); }
+.btnrow { display: flex; gap: 8px; }
+.btnrow .btn.primary { flex: 1; }
+/* MessageDetail, abbreviated: what the example arrives as. */
+.mdetail { display: grid; gap: 12px; }
+.mdetail .meta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--fg-muted); flex-wrap: wrap; }
+.mdetail .t { font-family: var(--sans); font-size: 18px; font-weight: 600; line-height: 26px; }
+.mdetail .b { font-family: var(--sans); font-size: 14px; line-height: 1.625; }
+.mdetail .link { font-size: 13px; color: var(--accent); display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+
+<p class="intro">
+  <b>Mock: sending with more than a message.</b> A payload carries a title, the message, a priority, tags, a link it opens
+  (<b>click_url</b>) and up to three buttons (<b>actions</b>), and <b>whsp pub</b> has a flag for each, but the topic screen shows
+  only a one-line <b>whsp pub "…"</b> and the test sheet only title, message and priority. The idea: keep both as simple as they
+  are by default, and put the rest one tap away, with a ready example so nobody has to type four URLs to see what it does.
+  Built from shipped pieces (<b>Card</b>, <b>CodeBlock</b>, <b>BottomSheet</b>, <b>TextField</b>, <b>PriorityPicker</b>,
+  <b>Button</b>); new: a <b>Disclosure</b> row, a <b>TagField</b> and an <b>ActionRows</b> editor. Dark, then light.
+</p>
+
+<div id="out"></div>
+
+<h2 class="section">Notes for the owner</h2>
+<ul class="notes">
+  <li><b>The topic's line</b> stays one line. Under it, <b>Full example</b> swaps it for a multi-line command with every flag
+    filled in (<b>\</b> continuations, so it still pastes into a shell as one command). Copy and Share take whichever is shown.
+    A webhook topic gets the same: a <b>curl</b> with the JSON body, since that's what its users paste.</li>
+  <li><b>The test sheet</b> opens exactly as today. A <b>More</b> row (tags, link, buttons) expands below priority; it says how many
+    are filled when closed, so nothing hidden is sent by surprise. <b>Fill an example</b> fills every field at once: the quickest
+    way to see a rich notification on your own phone.</li>
+  <li><b>Copy as command</b> beside Send turns what you typed into the <b>whsp pub</b> line (or the curl, for a webhook topic):
+    the sheet teaches the flags by doing, and the card can stay short.</li>
+  <li>Not here, on purpose: the lifetime (server default, as now) and a live preview of the notification; the sent message
+    lands in the inbox seconds later, which is the real preview.</li>
+  <li>Same change on the web's <b>SendForm</b> and topic page, to keep the twins matched.</li>
+</ul>
+
+<script>
+const I = {
+  logo: '<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5" stroke-width="3.2" stroke-linecap="butt" stroke-linejoin="miter"/>',
+  gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  term: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  belloff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
+  send: '<path d="M14.54 21.69a.5.5 0 0 0 .93-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+};
+const svg = (k) => `<svg viewBox="${k === 'logo' ? '2 4 28 22' : '0 0 24 24'}">${I[k]}</svg>`;
+const KEY = 'BHk3f9Qa2xLwT0nN8yZr4cVd6uEo1pJm5sKg7hWi3bXq';
+
+Object.assign(I, {
+  chevdown: '<path d="m6 9 6 6 6-6"/>',
+  wand: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
+  term: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+});
+const PK = 'BHk3f9Qa…Wi3bXq';
+
+const backBar = () => `<div class="backbar"><span class="icon-btn" style="margin:0">${svg('back')}</span></div>`;
+const h1 = (t) => `<div class="h1">${t}<span class="cursor"></span></div>`;
+const head = (t, sub) => `<div class="head">${h1(t)}<div class="sub">${sub}</div></div>`;
+const keyCard = () => `<div class="card"><div class="strip"><span>publish key</span><span class="note">can send, can’t read</span></div><div class="body">
+  <div class="well"><div class="txt key">${KEY}</div><span class="copy">${svg('copy')}</span><span class="copy">${svg('share')}</span></div></div></div>`;
+const well = (inner, cmd = false) => `<div class="well${cmd ? ' cmd' : ''}"><div class="txt">${inner}</div><span class="copy">${svg('copy')}</span><span class="copy">${svg('share')}</span></div>`;
+const f = (flag, val) => `  <span class="f">${flag}</span> <span class="s">${val}</span> \\`;
+
+const simpleLine = () => well(`<span class="p">$</span> whsp pub --pub ${KEY} "Hello from backups"`);
+const fullLine = () => well(`<span class="p">$</span> whsp pub --pub ${PK} \\
+${f('--title', '"Backup finished"')}
+${f('--priority', 'high')}
+${f('--tag', 'backup,nas')}
+${f('--click', 'https://nas.example.com/logs')}
+${f('--action', '"Open logs=https://nas.example.com/logs"')}
+${f('--action', '"Run again=https://nas.example.com/run"')}
+  "412 GB in 18 min, 0 errors"`, true);
+
+const sendCard = (full) => `<div class="card"><div class="strip"><span>send</span><span class="note">from a script, or a test from here</span></div><div class="body">
+  ${full ? fullLine() : simpleLine()}
+  <div class="disclose">${svg(full ? 'up' : 'chevdown')}${full ? 'Just the message' : 'Full example'}<span class="dhint">${full ? '' : 'title, tags, link, buttons'}</span></div>
+  <span class="btn primary block">${svg('send')}Send a test message</span></div></div>`;
+
+const S = {};
+S.topic = () => `<div class="screen">${backBar()}${head('backups', 'added 4 Dec 2026')}${keyCard()}${sendCard(false)}</div>`;
+S.topicFull = () => `<div class="screen">${backBar()}${head('backups', 'added 4 Dec 2026')}${sendCard(true)}</div>`;
+
+const WH = 'https://whsp.example.com/v1/hook/wh_7Qx…a91';
+S.webhookFull = () => `<div class="screen">${backBar()}${head('home', 'added 2 Dec 2026 · webhook')}
+  <div class="card"><div class="strip"><span>webhook URL</span><span class="note">anyone with it can post</span></div><div class="body">
+  <div class="well"><div class="txt">••••••••••••••••••••••••</div><span class="copy">${svg('copy')}</span></div>
+  ${well(`<span class="p">$</span> curl ${WH} \\
+  <span class="f">-H</span> <span class="s">'Content-Type: application/json'</span> \\
+  <span class="f">-d</span> <span class="s">'{
+    "title": "Front door opened",
+    "body": "Opened at 21:04, nobody home",
+    "priority": 4,
+    "tags": ["door"],
+    "click_url": "https://ha.example.com/door",
+    "actions": [{"label": "Open camera",
+      "url": "https://ha.example.com/cam"}]
+  }'</span>`, true)}
+  <div class="disclose">${svg('up')}Just the URL</div>
+  <span class="btn primary block">${svg('send')}Send a test message</span></div></div></div>`;
+
+const sheetHead = (tall) => `<div class="scrim"></div><div class="sheet${tall ? ' tall' : ''}"><div class="strip"><span>Send a test to backups</span>${svg('x')}</div><div class="body">`;
+const intro = () => `<div class="headrow"><span></span><span class="linkbtn">${svg('wand')}Fill an example</span></div>`;
+const prio = (on) => `<div class="field"><div class="label">Priority</div><div class="seg">${['min', 'low', 'default', 'high', 'max'].map((p) => `<span${p === on ? ' class="on"' : ''}>${p}</span>`).join('')}</div></div>`;
+const actionsRow = (sent) => `<div class="btnrow"><span class="btn secondary">${svg('term')}Copy as command</span><span class="btn primary">${svg(sent ? 'check' : 'send')}${sent ? 'Sent' : 'Send'}</span></div>`;
+
+S.sheet = () => `${S.topic()}${sheetHead(false)}
+  <p class="sentence">Sealed on this phone, as <code>whsp pub</code> would. The server sees the priority, never the rest.</p>
+  <div class="field"><div class="label">Title <span class="hint">(optional)</span></div><div class="box"></div></div>
+  <div class="field"><div class="label">Message</div><div class="box area">Hello from backups</div></div>
+  ${prio('default')}
+  <div class="morerow">More<span class="what">tags, link, buttons</span>${svg('chevdown')}</div>
+  <div class="headrow"><span class="linkbtn">${svg('wand')}Fill an example</span></div>
+  ${actionsRow(false)}</div></div>`;
+
+S.sheetFull = () => `${S.topic()}${sheetHead(true)}
+  <div class="field"><div class="label">Title <span class="hint">(optional)</span></div><div class="box">Backup finished</div></div>
+  <div class="field"><div class="label">Message</div><div class="box area" style="min-height:56px">412 GB in 18 min, 0 errors</div></div>
+  ${prio('high')}
+  <div class="morerow">More<span class="what">3 set</span>${svg('up')}</div>
+  <div class="field"><div class="label">Tags <span class="hint">(searchable as #tag)</span></div>
+    <div class="box tagbox"><span class="tag">backup ${svg('x')}</span><span class="tag">nas ${svg('x')}</span><span class="caret"></span></div></div>
+  <div class="field"><div class="label">Opens <span class="hint">(on tap)</span></div><div class="box">https://nas.example.com/logs</div></div>
+  <div class="field"><div class="label">Buttons <span class="hint">(up to 3)</span></div>
+    <div class="pair"><div class="box">Open logs</div><div class="box">https://nas.example.com/logs</div><span class="rm">${svg('x')}</span></div>
+    <div class="pair"><div class="box">Run again</div><div class="box">https://nas.example.com/run</div><span class="rm">${svg('x')}</span></div>
+    <span class="linkbtn">${svg('plus')}Add a button</span></div>
+  ${actionsRow(false)}</div></div>`;
+
+S.received = () => `<div class="screen">${backBar()}
+  <div class="mdetail" style="border-left:2px solid var(--prio-4);padding-left:12px">
+    <div class="meta"><span>backups</span><span>·</span><span>21:04</span><span class="prio">${svg('alert')}high</span></div>
+    <div class="t">Backup finished</div>
+    <div class="b">412 GB in 18 min, 0 errors</div>
+    <div class="meta"><span class="tag">backup</span><span class="tag">nas</span></div>
+    <div class="link">${svg('ext')}nas.example.com/logs</div>
+    <div class="btns"><span class="btn secondary">Open logs</span><span class="btn secondary">Run again</span></div>
+  </div>
+  <p class="help">What Fill an example arrives as (MessageDetail, abbreviated): every field shows, so the test is also the tour.</p></div>`;
+
+const PHONES = [
+  ['topic', 'Topic: the one-liner as today, with Full example under it'],
+  ['topicFull', 'Topic: Full example open (every flag, still one pasteable command)'],
+  ['webhookFull', 'Webhook topic: the same, as curl with the JSON body'],
+  ['sheet', 'Send a test: as today, plus a closed More row and Fill an example'],
+  ['sheetFull', 'Send a test: example filled, More open (sheet scrolled)'],
+  ['received', 'What arrives'],
+];
+const out = document.getElementById('out');
+let html = '';
+for (const [key, label] of PHONES) {
+  html += `<h2 class="section">${label}</h2><div class="strip">`;
+  for (const theme of ['dark', 'light']) html += `<figure><figcaption>${theme}</figcaption><div class="phone" data-theme="${theme}">${S[key]()}</div></figure>`;
+  html += '</div>';
+}
+out.innerHTML = html;
+</script>
+</body>
+</html>
