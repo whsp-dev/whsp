@@ -551,8 +551,6 @@ private fun Route.configRoute(services: WhspServices) {
                 maxDeviceCount = services.config.maxDevices,
                 maxDailyMessageCount = services.config.dailyMessages,
                 maxTtlSeconds = services.config.maxTtlSeconds,
-                // Every server with webhook topics says so; an older one leaves it out, which reads as false.
-                allowWebhooks = true,
             ),
         )
     }

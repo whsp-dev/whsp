@@ -91,16 +91,10 @@ suspend fun runCli(
 }
 
 /**
- * A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. [olderThanWebhooks]
- * answers `GET /v1/config` as a server from before webhook topics did, without `allow_webhooks`. While [updateRequired] is set,
- * it refuses to register a topic as a server that wants a newer client does, `426 update_required`.
+ * A whsp server, in process, listening on a local port over an in-memory database that outlives a restart. While [updateRequired]
+ * is set, it refuses to register a topic as a server that wants a newer client does, `426 update_required`.
  */
-class LocalRelay(
-    private val database: WhspDatabase,
-    private val clock: Clock = Clock.System,
-    private val config: ServerConfig = ServerConfig(),
-    private val olderThanWebhooks: Boolean = false,
-) {
+class LocalRelay(private val database: WhspDatabase, private val clock: Clock = Clock.System, private val config: ServerConfig = ServerConfig()) {
     private var engine: EmbeddedServer<*, *>? = null
     private var port = 0
     private var accounts = 0
@@ -122,14 +116,6 @@ class LocalRelay(
                 reuseAddress = true
             },
         ) {
-            if (olderThanWebhooks) {
-                intercept(ApplicationCallPipeline.Plugins) {
-                    if (call.request.path() == "/v1/config") {
-                        call.respondText("""{"version":1,"allow_signup":true}""", ContentType.Application.Json)
-                        finish()
-                    }
-                }
-            }
             intercept(ApplicationCallPipeline.Plugins) {
                 if (updateRequired && call.request.httpMethod == HttpMethod.Put && call.request.path().startsWith("/v1/account/topics/")) {
                     val body = """{"error":"update_required","message":"This version of whsp is too old for this server: update it"}"""
@@ -157,14 +143,9 @@ class LocalRelay(
  * Runs [block] against a fresh [LocalRelay], with the HTTP client the CLI uses. A real server, not Ktor's test engine: that has no
  * WebSockets on Kotlin/Native.
  */
-fun withRelay(
-    clock: Clock = Clock.System,
-    config: ServerConfig = ServerConfig(),
-    olderThanWebhooks: Boolean = false,
-    block: suspend (http: HttpClient, relay: LocalRelay) -> Unit,
-) = runBlocking {
+fun withRelay(clock: Clock = Clock.System, config: ServerConfig = ServerConfig(), block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
     val database = WhspDatabase.inMemory()
-    val relay = LocalRelay(database, clock, config, olderThanWebhooks)
+    val relay = LocalRelay(database, clock, config)
     val http = HttpClient { configureWhsp() }
     try {
         relay.start()
