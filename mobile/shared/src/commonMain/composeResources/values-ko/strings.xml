@@ -421,6 +421,7 @@
     <string name="update_versions">이 앱 %1$s · 필요 %2$s</string>
     <string name="update_in_google_play">Google Play에서 업데이트</string>
     <string name="update_in_app_store">App Store에서 업데이트</string>
+    <string name="update_download">업데이트 다운로드</string>
     <string name="update_footnote">업데이트해도 계정, 토픽, 키는 그대로예요. 그동안 보낸 메시지는 만료될 때까지 서버에서 기다려요.</string>
     <string name="push_update">새 메시지를 읽으려면 whsp를 업데이트하세요.</string>
 </resources>

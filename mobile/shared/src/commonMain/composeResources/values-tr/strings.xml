@@ -430,6 +430,7 @@
     <string name="update_versions">bu uygulama %1$s · gereken %2$s</string>
     <string name="update_in_google_play">Google Play’de güncelle</string>
     <string name="update_in_app_store">App Store’da güncelle</string>
+    <string name="update_download">Güncellemeyi indir</string>
     <string name="update_footnote">Güncellemek hesabını, konularını ve anahtarlarını korur. Bu arada gönderilen iletiler süreleri dolana kadar sunucuda bekler.</string>
     <string name="push_update">Yeni iletileri okumak için whsp’yi güncelle.</string>
 </resources>

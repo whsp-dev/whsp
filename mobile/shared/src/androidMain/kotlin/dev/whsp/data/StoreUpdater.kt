@@ -8,14 +8,19 @@ import dev.whsp.client.LogTag
 import dev.whsp.client.WhspLog
 
 /**
- * Google Play's listing, however this copy was installed: the APK on GitHub releases is Play's own, so Play updates it too.
+ * Google Play's listing for the app under its own id, however it was installed (the APK on GitHub releases is Play's own, so
+ * Play updates it too); any other build (a fork's) gets whsp.dev/update ([UPDATE_PAGE]).
  */
 class StoreUpdater(private val context: Context) : Updater {
-    override val source: UpdateSource = UpdateSource.GooglePlay
+    override val source: UpdateSource =
+        if (context.packageName == APP_ID) UpdateSource.GooglePlay else UpdateSource.Download
 
-    // The Play app's listing; a phone without it opens the web's.
     override fun open() {
-        view(PLAY_APP) || view(PLAY_PAGE)
+        when (source) {
+            // The Play app's listing; a phone without it opens the web's.
+            UpdateSource.GooglePlay -> view(PLAY_APP) || view(PLAY_PAGE)
+            else -> view(UPDATE_PAGE)
+        }
     }
 
     private fun view(uri: String): Boolean = try {
@@ -28,9 +33,8 @@ class StoreUpdater(private val context: Context) : Updater {
 
     private companion object {
         val log = WhspLog.logger(LogTag.UI)
-
-        /** The release's id on Play: a debug build's own id has no listing. */
-        const val PLAY_APP = "market://details?id=dev.whsp.app"
-        const val PLAY_PAGE = "https://play.google.com/store/apps/details?id=dev.whsp.app"
+        const val APP_ID = "dev.whsp.app"
+        const val PLAY_APP = "market://details?id=$APP_ID"
+        const val PLAY_PAGE = "https://play.google.com/store/apps/details?id=$APP_ID"
     }
 }

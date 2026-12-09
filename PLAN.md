@@ -124,7 +124,7 @@ release as webhook topics, which sets no minimum; F6 follows once that release i
   and Running it. A CLI release follows with the webhook release.
 - [x] **F3** Mobile (Android and iOS). The Update whsp screen at the root (shipped components only), opened by `/v1/config`
   at launch and on resume, by any `update_required`, and by a newer vault; Google Play (for the GitHub APK too:
-  it's Play's own) or the App Store. No Play in-app update library: the GitHub APK must work without Play services. The push path's one replaced "Update whsp to read new messages."
+  it's Play's own) or the App Store under the app's own id, `whsp.dev/update` under any other. No Play in-app update library: the GitHub APK must work without Play services. The push path's one replaced "Update whsp to read new messages."
   notification (Android after a refused sync; the iOS extension from an "update required" mark the app keeps in a
   keychain item the two share, since it opens pushes without the server). A debug-only setting to claim an older version, for trying it
   against a local server. The read-only mode goes: a newer vault opens the Update screen, and its

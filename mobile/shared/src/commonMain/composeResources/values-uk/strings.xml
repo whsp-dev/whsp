@@ -448,6 +448,7 @@
     <string name="update_versions">цей застосунок %1$s · потрібна %2$s</string>
     <string name="update_in_google_play">Оновити в Google Play</string>
     <string name="update_in_app_store">Оновити в App Store</string>
+    <string name="update_download">Завантажити оновлення</string>
     <string name="update_footnote">Під час оновлення обліковий запис, теми й ключі зберігаються. Повідомлення, надіслані тим часом, чекають на сервері, доки не спливе їхній термін.</string>
     <string name="push_update">Оновіть whsp, щоб читати нові повідомлення.</string>
 </resources>

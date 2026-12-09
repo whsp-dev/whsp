@@ -439,6 +439,7 @@
     <string name="update_versions">este app %1$s · precisa de %2$s</string>
     <string name="update_in_google_play">Atualizar no Google Play</string>
     <string name="update_in_app_store">Atualizar na App Store</string>
+    <string name="update_download">Baixar a atualização</string>
     <string name="update_footnote">Atualizar mantém sua conta, seus tópicos e suas chaves. As mensagens enviadas nesse meio-tempo esperam no servidor até expirarem.</string>
     <string name="push_update">Atualize o whsp para ler as novas mensagens.</string>
 </resources>

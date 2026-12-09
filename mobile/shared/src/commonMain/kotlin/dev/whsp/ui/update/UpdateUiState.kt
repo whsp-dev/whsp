@@ -9,4 +9,4 @@ import dev.whsp.data.UpdateSource
  * [server]'s host and this app's [version] for the sentence, and where it updates from ([source]), for the button.
  */
 @Immutable
-data class UpdateUiState(val need: UpdateNeed? = null, val server: String = "", val version: String = "", val source: UpdateSource = UpdateSource.GooglePlay)
+data class UpdateUiState(val need: UpdateNeed? = null, val server: String = "", val version: String = "", val source: UpdateSource = UpdateSource.Download)

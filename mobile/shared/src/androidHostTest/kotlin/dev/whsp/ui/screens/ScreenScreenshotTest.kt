@@ -120,7 +120,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "delete-account" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL)) },
     "update" to { Update(updateFromPlay) },
     "update-app-store" to { Update(updateFromPlay.copy(source = UpdateSource.AppStore)) },
-    "update-newer-vault" to { Update(UpdateUiState(UpdateNeed.NewerVault, "whsp.dev", "1.2.1", UpdateSource.GooglePlay)) },
+    "update-newer-vault" to { Update(UpdateUiState(UpdateNeed.NewerVault, "whsp.dev", "1.2.1", UpdateSource.Download)) },
     "topics" to { Topics(topicsList) },
     "topics-empty" to { Topics(topicsEmpty) },
     "topics-add-sheet" to { AddSheet() },
