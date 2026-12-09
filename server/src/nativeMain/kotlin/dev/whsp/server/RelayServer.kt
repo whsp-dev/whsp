@@ -55,6 +55,7 @@ import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
+import io.ktor.server.routing.RoutingHandler
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -595,13 +596,20 @@ private fun Route.configRoute(services: WhspServices) {
 /** A webhook topic's URL, and giving one a new token (docs/PROTOCOL.md §3 Webhooks, §4). */
 private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: RateLimits) {
     // A webhook topic's URL (docs/PROTOCOL.md §3, Webhooks). The token is in the path, so nothing here logs the path, a header or
-    // the body.
-    post("/v1/hook/{token}") {
+    // the body. ntfy takes PUT as well as POST, and a trailing slash, and answers 200: so does this, for the tools that post to it
+    // (some count only a 200 as sent). One word after the token is ignored: an ntfy setting asks for a server and a topic, and some
+    // tools post to server + "/" + topic, so "the URL as the server, any word as the topic" works whichever way a tool joins them.
+    val hook: RoutingHandler = {
         limits.check(call, RateLimit.PUBLISH)
         // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: the store refuses it.
         val body = call.receiveChannel().readBuffer(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1L).readByteArray()
-        val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, call.request.headers[HttpHeaders.ContentType])
-        call.respond(HttpStatusCode.Accepted, WebhookReceipt(message.id, checkNotNull(message.expiresAtMs)))
+        val headers = call.request.headers
+        val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, headers[HttpHeaders.ContentType]) { headers[it] }
+        call.respond(HttpStatusCode.OK, WebhookReceipt(message.id, checkNotNull(message.expiresAtMs)))
+    }
+    for (path in listOf("/v1/hook/{token}", "/v1/hook/{token}/", "/v1/hook/{token}/{topic}", "/v1/hook/{token}/{topic}/")) {
+        post(path, hook)
+        put(path, hook)
     }
 
     // The token is in the body: nothing here logs it.

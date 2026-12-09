@@ -28,8 +28,9 @@ private fun checkCase(case: JsonObject): String? {
     val name = case.getValue("name").jsonPrimitive.content
     val body = case["body_base64"]?.let { b64.decode(it.jsonPrimitive.content) } ?: case.getValue("body").jsonPrimitive.content.encodeToByteArray()
     val contentType = case["content_type"]?.jsonPrimitive?.content
+    val headers = case["headers"]?.jsonObject.orEmpty().mapKeys { it.key.lowercase() }.mapValues { it.value.jsonPrimitive.content }
     val result = try {
-        WebhookPayload.parse(body, contentType, NOW)
+        WebhookPayload.parse(body, contentType, NOW) { headers[it.lowercase()] }
     } catch (e: WebhookPayloadException) {
         val wanted = case["error"] ?: return "$name: refused (${e.field}: ${e.message}) but should read"
         val field = case["field"]?.jsonPrimitive?.content

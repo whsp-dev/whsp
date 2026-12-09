@@ -69,7 +69,7 @@ For every published `NotificationPayload`:
 | `GET /.well-known/assetlinks.json` | The Android apps this domain's logins are shared with | Digital Asset Links: one `delegate_permission/common.get_login_creds` statement per package, with every certificate fingerprint `WHSP_ANDROID_APPS` (§6) gives it; `404 not_found` when unset |
 | `GET /v1/config` | Deployment capabilities | Returns `{"version":1,"allow_signup":bool,"turnstile_site_key":string\|null,"web_push_key":string,"max_topic_count":int,"max_device_count":int\|null,"max_daily_message_count":int\|null,"max_ttl_seconds":int,"min_versions":{"android":string\|null,"ios":string\|null,"cli":string\|null,"bridge":string\|null}}`: `web_push_key` is the server's VAPID public key (§4, Push), the `applicationServerKey` a browser subscribes with. The `max_` fields are the caps every account here has (§6): topics registered, devices getting push (`null`: no cap), messages its topics take in a UTC day (`null`: no cap), and the longest a message is kept. A client shows them and offers lifetimes up to `max_ttl_seconds`; the server enforces them whatever a client offers. `min_versions` is the oldest version of each platform's client the server takes, `null` where it has none ([Client versions](#client-versions)); absent from an older server, it has none |
 | `POST /v1/topics/{topicId}` | Publish opaque `PublishEnvelope` | Rejects a topic no account registered (`404 unknown_topic`), a webhook topic (`409 wrong_topic_kind`), `> 64 KB` ciphertext or a body over `68 KB` (`413`) or malformed `topicId` (`400`); responds `202 Accepted` with assigned `RelayMessage`, whose `expires_at_ms` is when it runs out by the server's clock. `ttl_seconds` (absent: `259200`, 3 d) is at least `3600` (1 h), under that `400 bad_ttl`; one over the server's longest (`max_ttl_seconds`, `604800` or 7 d unless `WHSP_MAX_TTL` changes it) is shortened to it, which `expires_at_ms` shows: a sender holding only a publish key can't know the server's longest. Each message counts against the day of the account holding the topic: past `max_daily_message_count` it's `403 daily_limit`, stored nowhere. Each topic keeps its newest `200` messages: one pushed out is a removal (Live events) |
-| `POST /v1/hook/{token}` | Post to a webhook topic | No session: the token is the credential. The body is JSON or text ([Webhooks](#webhooks)); the server seals it with the topic's public key and stores it exactly as a sealed publish, so the ciphertext cap, `ttl_seconds` (from the JSON; absent, `259200`), `bad_ttl`, `daily_limit`, the `200`-message cap, sync, live events and push all apply as above. `202 Accepted` with `{"id":"…","expires_at_ms":…}`: the stored message's id and when it runs out (a `ttl_seconds` over `max_ttl_seconds` shows here shortened), and nothing else of it. An unknown or replaced token is `404 unknown_topic`; a body over `32 KB` is `413 payload_too_large`; a body that doesn't fit is `400 bad_payload` |
+| `POST /v1/hook/{token}` | Post to a webhook topic | No session: the token is the credential. `PUT`, the path with a trailing `/`, and the path with one more segment (`/v1/hook/{token}/{topic}`, the segment ignored) are the same: an ntfy setting asks for a server and a topic, and given the URL as the server and any word as the topic, some tools post to the server and some to server + `/` + topic. The body is JSON or text ([Webhooks](#webhooks)); the server seals it with the topic's public key and stores it exactly as a sealed publish, so the ciphertext cap, `ttl_seconds` (from the JSON; absent, `259200`), `bad_ttl`, `daily_limit`, the `200`-message cap, sync, live events and push all apply as above. `200 OK` with `{"id":"…","expires_at_ms":…}`: the stored message's id and when it runs out (a `ttl_seconds` over `max_ttl_seconds` shows here shortened), and nothing else of it. An unknown or replaced token is `404 unknown_topic`; a body over `32 KB` is `413 payload_too_large`; a body that doesn't fit is `400 bad_payload` |
 | `GET /v1/topics/{topicId}/messages?since=<id>` | Fetch recent opaque messages | Returns stored non-expired `RelayMessage[]` after optional `since` cursor (an unknown cursor replays everything still stored) |
 | `DELETE /v1/topics/{topicId}/messages/{id}` | Delete opaque message | Bearer of the account holding the topic; `204`, `404 not_found` if no such message, `404 unknown_topic` if the account doesn't hold the topic |
 | `WS /v1/topics/{topicId}/ws?since=<id>` | Follow one topic | No session. Replays the stored messages after `since`, then streams the topic's live events (below). A refused topic is accepted and closed at once with code `1008` and the error code as the reason (`bad_topic_id`, `unknown_topic`); so is a topic unregistered while followed |
@@ -236,12 +236,11 @@ replay isn't compressed.
 
 ### Webhooks
 
-`POST /v1/hook/{token}` takes one documented shape and nothing looser, so every message maps onto a notification. The body is JSON
-when its `Content-Type` is `application/json` (parameters such as `charset` aside), or when the type is anything else but
-`text/plain`, or absent, and the body, trimmed, parses as a JSON object: `curl -d '{"title": "…"}' <url>` works without a header,
-though curl labels it a form. A leading UTF-8 byte order mark is dropped. `text/plain` is never parsed, so a sender can send text
-that starts with `{`. Headers (`Title`, `X-Priority`) and query parameters are not read: headers are ASCII only, and query strings
-end up in proxies' access logs.
+`POST /v1/hook/{token}` takes one documented shape, and ntfy's dialect of it, so the tools that send to ntfy send here too. The
+body is JSON when its `Content-Type` is `application/json` (parameters such as `charset` aside), or when the type is anything else
+but `text/plain`, or absent, and the body, trimmed, parses as a JSON object: `curl -d '{"title": "…"}' <url>` works without a
+header, though curl labels it a form. A leading UTF-8 byte order mark is dropped. `text/plain` is never parsed, so a sender can
+send text that starts with `{`. Query parameters are never read: query strings end up in proxies' access logs.
 
 - **JSON** uses the sealed payload's field names (§2):
 
@@ -257,15 +256,23 @@ end up in proxies' access logs.
   }
   ```
 
-  A message needs a non-blank `title` or `body`, strings; a `title` alone is sealed with an empty `body`. The rest is optional:
-  `priority` a whole number from `1` to `5` (default `3`), `tags` a list of strings, `click_url` and each action's `url` an `https`
-  or `http` URL, each action a non-blank `label`, at most `3` actions, `ttl_seconds` a whole number, read by the server like the
-  sealed route's and not sealed. `null` reads as absent. A field of the wrong type, a value out of range, or JSON with neither
-  `title` nor `body` is `400 bad_payload`, with a message naming the field. Fields the server doesn't know are ignored, so new ones
-  can come without breaking older senders; `sent_at_ms` (the server's clock) and `via` (`"webhook"`) are the server's, and a
-  sender's are ignored.
+  ntfy's names are read too: `message` for `body` and `click` for `click_url` (ours win when both are sent); of ntfy's actions
+  (`{"action": "view", …}`) only a `view` is kept, others are dropped. A message needs a non-blank `title` or `body`, strings; a
+  `title` alone is sealed with an empty `body`. The rest is optional: `priority` `1` to `5` (default `3`), as a number, a string,
+  or ntfy's name (`min` `1`, `low` `2`, `default` `3`, `high` `4`, `max` and `urgent` `5`), `tags` a list of strings, `click_url`
+  and each action's `url` an `https` or `http` URL, each action a non-blank `label`, at most `3` actions, `ttl_seconds` a whole
+  number, read by the server like the sealed route's and not sealed. `null` reads as absent. A field of the wrong type, a value
+  out of range, or JSON with neither `title` nor `body` is `400 bad_payload`, with a message naming the field. Fields the server
+  doesn't know are ignored, so new ones can come without breaking older senders; `sent_at_ms` (the server's clock) and `via`
+  (`"webhook"`) are the server's, and a sender's are ignored.
 - **Plain text** (`text/plain`, or a body that isn't a JSON object): the whole body, less trailing line breaks, is the `body`.
-  Bytes that aren't UTF-8, or a blank body, are `400 bad_payload`.
+  Bytes that aren't UTF-8, or a blank body with no `Title` or `Message` header, are `400 bad_payload`.
+- **ntfy's headers**, for either form, fill in what the body doesn't say: `Title` (or `X-Title`, `t`), `Priority` (`X-Priority`,
+  `prio`, `p`), `Tags` (`X-Tags`, `Tag`, `ta`; comma-separated), `Click` (`X-Click`) and `Message` (`X-Message`, `m`; the text
+  when the body is empty). Names are case-insensitive; a value may be RFC 2047-encoded (`=?UTF-8?B?…?=`), and raw UTF-8 is read
+  as UTF-8. An `X-Priority` (`prio`, `p`) or `Click` that doesn't fit is `400 bad_payload` naming the header; a bare `Priority` that
+  isn't ntfy's is ignored, since it's HTTP's too (RFC 9218: browsers send `Priority: u=3, i`). Other headers (`Actions`, `Delay`…)
+  are not read.
 
 [protocol/webhook-cases.json](../protocol/webhook-cases.json) holds what bodies become and which are refused; `core`'s
 `WebhookPayload` passes it.

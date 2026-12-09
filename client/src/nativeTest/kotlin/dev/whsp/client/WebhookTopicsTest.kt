@@ -30,7 +30,7 @@ class WebhookTopicsTest {
         val url = relay.account.webhookUrl(hook)
         assertEquals(relay.server.http + "/v1/hook/" + hook, url)
         val posted = relay.http.post(url) { setBody(TextContent("""{"title":"Door"}""", ContentType.Application.Json)) }
-        assertEquals(202, posted.status.value, posted.bodyAsText())
+        assertEquals(200, posted.status.value, posted.bodyAsText())
         val stored = relay.relay.history(keys.topicId).single()
         assertEquals("webhook", WhspCrypto.open(keys.privateKey, keys.topicId, stored.ciphertext).via)
         assertEquals(

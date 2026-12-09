@@ -185,18 +185,18 @@ class RelayStore(
     }
 
     /**
-     * Seals [body] (sent as [contentType]) with the public key of the webhook topic whose token is [token] and stores it as [publish]
+     * Seals [body] (sent as [contentType], with ntfy's headers found by [header]) with the public key of the webhook topic whose token is [token] and stores it as [publish]
      * stores an envelope, with `via: webhook` in the payload. An unknown or replaced token is `404 unknown_topic`; a body that
      * doesn't fit the shape is `400 bad_payload`. Nothing of the body is kept but the sealed copy.
      */
-    suspend fun publishWebhook(token: String, body: ByteArray, contentType: String?): RelayMessage {
+    suspend fun publishWebhook(token: String, body: ByteArray, contentType: String?, header: (String) -> String? = { null }): RelayMessage {
         if (body.size > WhspProtocol.MAX_WEBHOOK_BODY_BYTES) {
             throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "A webhook body is at most 32 KB")
         }
         val hash = hashToken(token)
         val topic = webhookTopic(hash)
         val message = try {
-            WebhookPayload.parse(body, contentType, clock.nowMs())
+            WebhookPayload.parse(body, contentType, clock.nowMs(), header)
         } catch (e: WebhookPayloadException) {
             badRequest("bad_payload", e.message.orEmpty())
         }

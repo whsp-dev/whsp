@@ -20,6 +20,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -45,14 +46,14 @@ class WebhookTest {
     fun `a webhook topic registers with the token its client made and again changes nothing`() = withServer { _, client ->
         val (token, keys) = client.signUp()
         val hook = client.registerWebhook(token, keys)
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
         val again = client.put("/v1/account/topics/${keys.topicId}") { webhookBody(keys, token, hook, client.vaultRevision(token)) }
         assertEquals(HttpStatusCode.NoContent, again.status)
         assertEquals("", again.bodyAsText())
         // Another token for a topic that has one goes to the token route, never here.
         client.put("/v1/account/topics/${keys.topicId}") { webhookBody(keys, token, WhspCrypto.newWebhookToken(), client.vaultRevision(token)) }
             .assertError(HttpStatusCode.Conflict, "webhook_token_differs")
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
     }
 
     @Test
@@ -73,7 +74,7 @@ class WebhookTest {
         client.bumpVault(token)
         client.post("/v1/account/topics/${keys.topicId}/webhook-token") { tokenBody(token, WhspCrypto.newWebhookToken(), stale) }
             .assertError(HttpStatusCode.Conflict, "vault_conflict")
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("Hi") }.status, "the token stayed")
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$hook") { setBody("Hi") }.status, "the token stayed")
     }
 
     @Test
@@ -90,7 +91,7 @@ class WebhookTest {
         // Another token from the same stale vault is still refused.
         client.post("/v1/account/topics/${keys.topicId}/webhook-token") { tokenBody(token, WhspCrypto.newWebhookToken(), stale) }
             .assertError(HttpStatusCode.Conflict, "vault_conflict")
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$hook") { setBody("Hi") }.status)
     }
 
     @Test
@@ -113,7 +114,7 @@ class WebhookTest {
             .assertError(HttpStatusCode.Conflict, "webhook_token_taken")
         client.post("/v1/account/topics/${keys.topicId}/webhook-token") { tokenBody(token, "whsp_hook_short", client.vaultRevision(token)) }
             .assertError(HttpStatusCode.BadRequest, "bad_webhook_token")
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$own") { setBody("Hi") }.status)
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$own") { setBody("Hi") }.status)
     }
 
     @Test
@@ -141,7 +142,7 @@ class WebhookTest {
             contentType(ContentType.Application.Json)
             setBody("""{"title":"Front door opened","body":"Opened at 21:04","priority":4,"tags":["door"],"ttl_seconds":7200}""")
         }
-        assertEquals(HttpStatusCode.Accepted, posted.status, posted.bodyAsText())
+        assertEquals(HttpStatusCode.OK, posted.status, posted.bodyAsText())
         // Only the id and when it runs out: the stored message's ciphertext and topic id are nothing a sender needs.
         assertEquals(setOf("id", "expires_at_ms"), Json.parseToJsonElement(posted.bodyAsText()).jsonObject.keys)
         val receipt = posted.body<WebhookReceipt>()
@@ -170,6 +171,42 @@ class WebhookTest {
     }
 
     @Test
+    fun `an ntfy sender's json and headers arrive by put or post with a trailing slash or a topic after the token`() = withServer { _, client ->
+        val (token, keys) = client.signUp()
+        val hook = client.registerWebhook(token, keys)
+        // As Uptime Kuma's ntfy provider posts it: ntfy's field names, a topic and markdown this server doesn't use.
+        val kuma = client.post("/v1/hook/$hook") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"topic":"x","title":"Web Down","message":"timeout","priority":5,"click":"https://example.com","markdown":true}""")
+        }
+        assertEquals(HttpStatusCode.OK, kuma.status, kuma.bodyAsText())
+        // As Woodpecker's ntfy plugin sends it: PUT, the text as the body and the rest in headers.
+        val woodpecker = client.put("/v1/hook/$hook/") {
+            header("Title", "Build failed")
+            header("X-Priority", "high")
+            header("Tags", "ci,red")
+            setBody("main #42")
+        }
+        assertEquals(HttpStatusCode.OK, woodpecker.status, woodpecker.bodyAsText())
+        // As Node-RED's ntfy node sends it, given the URL as the server and a word as the topic: server + "/" + topic.
+        val nodeRed = client.post("/v1/hook/$hook/whsp") { setBody("Washer done") }
+        assertEquals(HttpStatusCode.OK, nodeRed.status, nodeRed.bodyAsText())
+        client.post("/v1/hook/$hook/whsp/more") { setBody("Hi") }.let { assertEquals(HttpStatusCode.NotFound, it.status) }
+        val opened = client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>()
+            .map { WhspCrypto.open(keys.privateKey, keys.topicId, it.ciphertext).copy(sentAtMs = null, via = null) }
+        val expected = listOf(
+            NotificationPayload(title = "Web Down", body = "timeout", priority = 5, clickUrl = "https://example.com"),
+            NotificationPayload(title = "Build failed", body = "main #42", priority = 4, tags = listOf("ci", "red")),
+            NotificationPayload(body = "Washer done"),
+        )
+        assertEquals(expected, opened)
+        client.post("/v1/hook/$hook") {
+            header("X-Priority", "loud")
+            setBody("Hi")
+        }.assertError(HttpStatusCode.BadRequest, "bad_payload")
+    }
+
+    @Test
     fun `a ttl too large for a whole number type is kept for the longest as on the sealed route`() = withServer { _, client ->
         val (token, keys) = client.signUp()
         val hook = client.registerWebhook(token, keys)
@@ -177,7 +214,7 @@ class WebhookTest {
             contentType(ContentType.Application.Json)
             setBody("""{"body":"Hi","ttl_seconds":99999999999999999999999}""")
         }
-        assertEquals(HttpStatusCode.Accepted, posted.status, posted.bodyAsText())
+        assertEquals(HttpStatusCode.OK, posted.status, posted.bodyAsText())
         val message = client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>().single()
         assertEquals(WhspProtocol.MAX_TTL_SECONDS * 1000L, assertNotNull(message.expiresAtMs) - message.createdAtMs)
     }
@@ -188,7 +225,7 @@ class WebhookTest {
         val hook = client.registerWebhook(token, keys)
         client.post("/v1/hook/$hook") {
             contentType(ContentType.Application.Json)
-            setBody("""{"body":"Hi","priority":"high"}""")
+            setBody("""{"body":"Hi","priority":"loud"}""")
         }.assertError(HttpStatusCode.BadRequest, "bad_payload")
         // As curl -d sends it: labelled a form, read as JSON.
         client.post("/v1/hook/$hook") {
@@ -228,7 +265,7 @@ class WebhookTest {
         stopped.assertError(HttpStatusCode.NotFound, "unknown_topic")
         // Said of the URL, not of signing in: whoever posts to a replaced URL has no session to sign in with.
         assertTrue("replaced" in stopped.body<RelayError>().message, stopped.bodyAsText())
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$new") { setBody("Hi") }.status)
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$new") { setBody("Hi") }.status)
         client.post("/v1/hook/whsp_hook_made-up") { setBody("Hi") }.assertError(HttpStatusCode.NotFound, "unknown_topic")
     }
 
@@ -307,7 +344,7 @@ class WebhookTest {
     fun `a webhook post counts against the account's day`() = withServer(ServerConfig(dailyMessages = 1)) { _, client ->
         val (token, keys) = client.signUp()
         val hook = client.registerWebhook(token, keys)
-        assertEquals(HttpStatusCode.Accepted, client.post("/v1/hook/$hook") { setBody("one") }.status)
+        assertEquals(HttpStatusCode.OK, client.post("/v1/hook/$hook") { setBody("one") }.status)
         client.post("/v1/hook/$hook") { setBody("two") }.assertError(HttpStatusCode.Forbidden, "daily_limit")
     }
 

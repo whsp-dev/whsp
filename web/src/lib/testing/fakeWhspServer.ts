@@ -321,7 +321,7 @@ export class FakeWhspServer {
 		};
 		this.messages.set(message.id, message);
 		this.published.push(body);
-		if (receipt) return json(202, { id: message.id, expires_at_ms: message.created_at_ms + ttl * 1000 });
+		if (receipt) return json(200, { id: message.id, expires_at_ms: message.created_at_ms + ttl * 1000 });
 		return json(202, message);
 	}
 

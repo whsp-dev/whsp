@@ -148,7 +148,7 @@ class AccountEndToEndTest {
             assertTrue(list.out[1].split(Regex(" +")).let { it[1] == "webhook" && it.last() == "-" }, list.out[1])
             assertEquals(listOf(url), runCli(http, "topics", "url", "door", env = env).out)
             val posted = http.post(url) { setBody(TextContent("""{"title":"Door","body":"Opened"}""", ContentType.Application.Json)) }
-            assertEquals(202, posted.status.value)
+            assertEquals(200, posted.status.value)
             val sub = runCli(http, "sub", "door", "--once", "--json", env = env)
             assertEquals("Opened", Json.parseToJsonElement(sub.out.single()).jsonObject.getValue("body").jsonPrimitive.content)
 
@@ -207,10 +207,10 @@ class AccountEndToEndTest {
             assertEquals(404, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
 
             assertEquals(listOf(hookUrl(relay, saved)), runCli(http, "topics", "url", "door", env = env).out)
-            assertEquals(202, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+            assertEquals(200, http.post(hookUrl(relay, saved)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
             assertEquals(404, http.post(first) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value, "the old one stopped")
             assertEquals(listOf(hookUrl(relay, orphan)), runCli(http, "topics", "url", "garage", env = env).out)
-            assertEquals(202, http.post(hookUrl(relay, orphan)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+            assertEquals(200, http.post(hookUrl(relay, orphan)) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
         }
     }
 
@@ -481,7 +481,7 @@ class AccountEndToEndTest {
             val url = runCli(http, "topics", "url", "door", env = env)
             assertEquals(ExitCode.OK, url.code, url.err.joinToString("\n"))
             assertEquals(listOf(hookUrl(relay, assertNotNull(kept.webhookToken))), url.out)
-            assertEquals(202, http.post(url.out.single()) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+            assertEquals(200, http.post(url.out.single()) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
         }
     }
 
@@ -503,7 +503,7 @@ class AccountEndToEndTest {
             val url = runCli(http, "topics", "url", "door", env = env)
             assertEquals(ExitCode.OK, url.code, url.err.joinToString("\n"))
             assertEquals(listOf(hookUrl(relay, assertNotNull(kept.webhookToken))), url.out)
-            assertEquals(202, http.post(url.out.single()) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
+            assertEquals(200, http.post(url.out.single()) { setBody(TextContent("Hi", ContentType.Text.Plain)) }.status.value)
         }
     }
 

@@ -93,13 +93,13 @@ test('a webhook topic shows its url masked and takes a post at it', async ({ pag
 	await expect(card.getByTestId('webhook-curl')).not.toContainText('URL hidden');
 
 	const posted = await request.post(url, { data: { title: 'Door', body: 'Someone is at the door.' } });
-	expect(posted.status()).toBe(202);
+	expect(posted.status()).toBe(200);
 	await openInbox(page);
 	await expect(inboxMessage(page, 'Door')).toContainText('Someone is at the door.');
 
 	// Plain text is the body alone; anything else is refused with what to fix.
 	const text = await request.post(url, { data: 'The door opened.', headers: { 'content-type': 'text/plain' } });
-	expect(text.status()).toBe(202);
+	expect(text.status()).toBe(200);
 	const refused = await request.post(url, { data: { priority: 4 } });
 	expect(refused.status()).toBe(400);
 	expect(((await refused.json()) as { error: string }).error).toBe('bad_payload');
@@ -135,7 +135,7 @@ test('new url asks first then makes a new one and the old one stops working', as
 	expect(after).not.toBe(before);
 
 	expect((await request.post(before, { data: { body: 'old' } })).status()).toBe(404);
-	expect((await request.post(after, { data: { body: 'new' } })).status()).toBe(202);
+	expect((await request.post(after, { data: { body: 'new' } })).status()).toBe(200);
 });
 
 test('a webhook topic with no url offers no test from here', async ({ page, request }) => {

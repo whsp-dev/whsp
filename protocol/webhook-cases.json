@@ -1,5 +1,5 @@
 {
-    "description": "What the server makes of a webhook body (POST /v1/hook/{token}, docs/PROTOCOL.md §3, Webhooks): the payload it seals and the ttl_seconds it was asked for, or the 400 bad_payload it answers with the field at fault (none when it's the body as a whole). content_type is the request's Content-Type (absent: none sent); body is the body as text, body_base64 its bytes when they aren't UTF-8. A payload leaves out sent_at_ms (the server's clock) and via (always \"webhook\"); a field it leaves out has its default (title and click_url null, body empty, priority 3, tags and actions empty), and ttl_seconds left out means none was asked for.",
+    "description": "What the server makes of a webhook body (POST /v1/hook/{token}, docs/PROTOCOL.md §3, Webhooks): the payload it seals and the ttl_seconds it was asked for, or the 400 bad_payload it answers with the field at fault (none when it's the body as a whole). content_type is the request's Content-Type (absent: none sent), headers any other request headers (ntfy's Title, Priority, Tags, Click and Message, by any of their names, case ignored); body is the body as text, body_base64 its bytes when they aren't UTF-8. A payload leaves out sent_at_ms (the server's clock) and via (always \"webhook\"); a field it leaves out has its default (title and click_url null, body empty, priority 3, tags and actions empty), and ttl_seconds left out means none was asked for.",
     "cases": [
         {
             "name": "json with every field",
@@ -96,6 +96,91 @@
             "payload": { "body": "Hi", "click_url": "http://192.168.1.20:8123/" }
         },
         {
+            "name": "ntfy json reads message as the body and click as the click url",
+            "content_type": "application/json",
+            "body": "{\"topic\": \"alerts\", \"title\": \"Web Down\", \"message\": \"timeout\", \"priority\": 5, \"tags\": [\"red_circle\"], \"click\": \"https://status.example.com\", \"markdown\": true, \"actions\": [{\"action\": \"view\", \"label\": \"Open Web\", \"url\": \"https://web.example.com\", \"clear\": true}]}",
+            "payload": {
+                "title": "Web Down",
+                "body": "timeout",
+                "priority": 5,
+                "tags": ["red_circle"],
+                "click_url": "https://status.example.com",
+                "actions": [{ "label": "Open Web", "url": "https://web.example.com" }]
+            }
+        },
+        {
+            "name": "body wins over message and click url over click",
+            "content_type": "application/json",
+            "body": "{\"body\": \"Mine\", \"message\": \"Theirs\", \"click_url\": \"https://a.example.com\", \"click\": \"https://b.example.com\"}",
+            "payload": { "body": "Mine", "click_url": "https://a.example.com" }
+        },
+        {
+            "name": "ntfy actions that open no url are dropped",
+            "content_type": "application/json",
+            "body": "{\"message\": \"Hi\", \"actions\": [{\"action\": \"http\", \"label\": \"Restart\", \"url\": \"https://x.example.com\", \"method\": \"POST\"}, {\"action\": \"view\", \"label\": \"Open\", \"url\": \"https://y.example.com\"}, {\"action\": \"copy\", \"label\": \"Copy\", \"value\": \"123\"}]}",
+            "payload": { "body": "Hi", "actions": [{ "label": "Open", "url": "https://y.example.com" }] }
+        },
+        {
+            "name": "a priority as a numeric string",
+            "body": "{\"body\": \"Hi\", \"priority\": \"4\"}",
+            "payload": { "body": "Hi", "priority": 4 }
+        },
+        {
+            "name": "a priority by its ntfy name",
+            "body": "{\"body\": \"Hi\", \"priority\": \"Urgent\"}",
+            "payload": { "body": "Hi", "priority": 5 }
+        },
+        {
+            "name": "plain text with ntfy headers",
+            "content_type": "text/plain",
+            "headers": { "Title": "Backup done", "Priority": "high", "Tags": "floppy_disk, ok", "Click": "https://nas.example.com" },
+            "body": "3 files, 12 MB\n",
+            "payload": {
+                "title": "Backup done",
+                "body": "3 files, 12 MB",
+                "priority": 4,
+                "tags": ["floppy_disk", "ok"],
+                "click_url": "https://nas.example.com"
+            }
+        },
+        {
+            "name": "ntfy header names are any case and any alias",
+            "headers": { "x-title": "Disk", "p": "2", "ta": "disk" },
+            "body": "Nearly full",
+            "payload": { "title": "Disk", "body": "Nearly full", "priority": 2, "tags": ["disk"] }
+        },
+        {
+            "name": "an empty body with a title header is a title alone",
+            "headers": { "Title": "Pipeline finished" },
+            "body": "",
+            "payload": { "title": "Pipeline finished", "body": "" }
+        },
+        {
+            "name": "an empty body takes the message header",
+            "headers": { "X-Message": "Triggered" },
+            "body": "",
+            "payload": { "body": "Triggered" }
+        },
+        {
+            "name": "an rfc 2047 encoded title header is decoded",
+            "headers": { "Title": "=?UTF-8?B?Q2Fmw6kg4piV?=" },
+            "body": "Open",
+            "payload": { "title": "Café ☕", "body": "Open" }
+        },
+        {
+            "name": "a q encoded title header is decoded",
+            "headers": { "Title": "=?utf-8?Q?Caf=C3=A9_open?=" },
+            "body": "Hi",
+            "payload": { "title": "Café open", "body": "Hi" }
+        },
+        {
+            "name": "headers fill in what json leaves out and json wins",
+            "content_type": "application/json",
+            "headers": { "X-Title": "From header", "X-Priority": "5", "X-Tags": "h" },
+            "body": "{\"message\": \"Hi\", \"priority\": 2}",
+            "payload": { "title": "From header", "body": "Hi", "priority": 2, "tags": ["h"] }
+        },
+        {
             "name": "json labelled as json that isn't an object",
             "content_type": "application/json",
             "body": "[\"Hi\"]",
@@ -133,8 +218,8 @@
             "field": "body"
         },
         {
-            "name": "a priority as a string",
-            "body": "{\"body\": \"Hi\", \"priority\": \"high\"}",
+            "name": "a priority word that means nothing",
+            "body": "{\"body\": \"Hi\", \"priority\": \"loud\"}",
             "error": "bad_payload",
             "field": "priority"
         },
@@ -222,6 +307,32 @@
             "content_type": "text/plain",
             "body_base64": "SGkg_yE",
             "error": "bad_payload"
+        },
+        {
+            "name": "a browser's http priority header is not ntfy's and is ignored",
+            "headers": { "Priority": "u=3, i" },
+            "body": "Hi",
+            "payload": { "body": "Hi" }
+        },
+        {
+            "name": "an x priority header that means nothing",
+            "headers": { "X-Priority": "loud" },
+            "body": "Hi",
+            "error": "bad_payload",
+            "field": "Priority"
+        },
+        {
+            "name": "a click header that isn't http",
+            "headers": { "Click": "ftp://example.com" },
+            "body": "Hi",
+            "error": "bad_payload",
+            "field": "Click"
+        },
+        {
+            "name": "a click that isn't http",
+            "body": "{\"message\": \"Hi\", \"click\": \"javascript:alert(1)\"}",
+            "error": "bad_payload",
+            "field": "click"
         }
     ]
 }

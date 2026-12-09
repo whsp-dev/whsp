@@ -95,9 +95,11 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   pre-defined templates, such as GitHub, Grafana and Alertmanager) and support each one fully: a named template on the webhook
   URL (`?template=github`; the name is the only thing the URL carries) that maps the service's own JSON onto the strict shape,
   cases from real payloads in `protocol/webhook-cases.json`, and a per-service setup guide the topic card links to (a picker
-  of services on its Send tabs). Include ntfy's own JSON (`message` for the text, which Home Assistant's REST notifier also
-  sends): today it is ignored as an unknown field, so such a sender's text is lost. Until then the webhook takes only its own
-  shape.
+  of services on its Send tabs). The webhook already takes ntfy's JSON and headers (design/webhooks.md, Payload, which has the
+  research: about 50 services in six shapes). What's left: setup guides for the tools where a person writes the body (Home
+  Assistant's `rest_command`, Uptime Kuma's custom body, Proxmox, Grafana 12, Alertmanager 0.32, Apprise
+  `jsons://…?:message=body`, Shoutrrr `generic://…?template=json&messagekey=body`), then templates for fixed JSON (GitHub,
+  Grafana 11, Alertmanager, Servarr, diun, Netdata Cloud).
 
 ### Forced updates: a minimum version per platform
 

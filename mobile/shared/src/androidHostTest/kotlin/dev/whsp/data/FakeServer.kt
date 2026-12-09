@@ -310,7 +310,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         val receipt = WebhookReceipt("h${hooked.size}", expiresAtMs = UPDATED_AT_MS + 86_400_000L)
         return respond(
             json.encodeToString(WebhookReceipt.serializer(), receipt),
-            HttpStatusCode.Accepted,
+            HttpStatusCode.OK,
             headersOf(HttpHeaders.ContentType, "application/json"),
         )
     }

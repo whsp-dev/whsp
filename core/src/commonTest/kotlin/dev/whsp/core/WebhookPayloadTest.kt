@@ -19,6 +19,16 @@ class WebhookPayloadTest {
     }
 
     @Test
+    fun `a header read byte by byte is read again as utf-8`() {
+        // A server that reads header bytes as ISO-8859-1 gives each byte of "Café" a character: é arrives as two.
+        val asBytes = "Café ☕".encodeToByteArray().map { (it.toInt() and 0xFF).toChar() }.joinToString("")
+        assertEquals("Café ☕", NtfyHeaders.decode(asBytes))
+        assertEquals("Ünïcode", NtfyHeaders.decode("Ünïcode"), "real text isn't mangled")
+        assertEquals("=?ISO-8859-1?Q?caf=E9?=", NtfyHeaders.decode("=?ISO-8859-1?Q?caf=E9?="), "only utf-8 is decoded")
+        assertEquals("ab", NtfyHeaders.decode("=?UTF-8?B?YQ==?= =?UTF-8?B?Yg==?="), "space between encoded words goes")
+    }
+
+    @Test
     fun `a publish key is valid only when its bytes are a point on the curve`() = runTest {
         assertTrue(WhspCrypto.isValidPublicKey(WhspCrypto.generateTopicKeyPair().publicKey))
         assertFalse(WhspCrypto.isValidPublicKey(offCurveKey()), "65 bytes off the curve")

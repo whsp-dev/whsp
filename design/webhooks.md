@@ -58,7 +58,8 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
   `webhook_token_hash` (Base64URL of `SHA-256` of the token). A client whose vault holds a webhook topic the list lacks, or
   one whose token hashes differently (a new token saved whose call failed), sends the vault's token again. The CLI does this
   on `whsp topics url`; the web and the app when they load topics.
-- **Publishing:** `POST /v1/hook/{token}` (no session), body as in Payload below. `202` with only the stored message's `id`
+- **Publishing:** `POST /v1/hook/{token}` (no session; `PUT`, a trailing slash and one more path segment too, so "the URL as
+  the server, any word as the topic" works in every ntfy setting), body as in Payload below. `200` with only the stored message's `id`
   and `expires_at_ms` (docs/PROTOCOL.md §3). The server seals the payload with the topic's public key (the same `v1` sealed
   box, `core`'s `seal`) and stores it through the same path, so the 64 KB ciphertext cap, TTL rules, `daily_limit`, the 200-message cap, sync, live
   events and push are unchanged. An unknown or rotated token is `404 unknown_topic`. A body over `32 KB` is
@@ -75,8 +76,13 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
 
 ## Payload
 
-The webhook takes one documented shape and nothing looser, so every message maps cleanly onto a notification. Services that
-post their own JSON (GitHub, Grafana and the like) come later, as named integrations built on this shape (PLAN.md H7).
+The webhook takes one documented shape, and ntfy's dialect of it: most tools that "support ntfy" (Uptime Kuma, Healthchecks.io,
+Gatus, borgmatic, Node-RED's and n8n's ntfy nodes, Tautulli, Netdata…) send ntfy's JSON or its headers to the URL a person gives
+them, and with it they work with nothing to set up. Researched 2026-12-09 from each tool's source: about 50 services, in six
+shapes (ntfy's JSON, ntfy's headers, ntfy's query string, ntfy's topic in the body, a body the person writes, a fixed JSON of
+the service's own). The first two work; a body the person writes needs a setup guide; a fixed JSON (GitHub, Grafana 11,
+Alertmanager, Servarr) comes later, as named integrations built on this shape (PLAN.md H7). The query string and a topic in the
+body are not taken (below).
 
 The body is JSON when it says so (`Content-Type: application/json`) or when it looks like it: no type, or any type but
 `text/plain`, and the body, trimmed, is a JSON object. So `curl -d '{"title": "…"}' <url>` works without a header (curl's
@@ -98,7 +104,10 @@ it's how a sender says "this is text, even if it starts with `{`". The forms:
   }
   ```
 
-  A message needs a `title` or a `body` (strings); the rest is optional. `priority` is an integer from 1 to 5 (default 3),
+  ntfy's names are read too: `message` for `body` and `click` for `click_url` (ours win when both are sent), and of ntfy's
+  actions only a `view` is kept, the one kind that opens a URL. A message needs a `title` or a `body` (strings); the rest is
+  optional. `priority` is 1 to 5 (default 3), as a number, a string, or ntfy's name for it (`min` `low` `default` `high`
+  `max` `urgent`),
   `tags` a list of strings, `click_url` and each action's `url` an `https` or `http` URL, at most 3 `actions`. `ttl_seconds`
   is read by the server, like the sealed route's, and is not sealed. A field with the wrong type, or JSON with neither
   `title` nor `body`, is `400 bad_payload`, with a message naming the field, so a sender sees what to fix. Fields the
@@ -106,10 +115,14 @@ it's how a sender says "this is text, even if it starts with `{`". The forms:
   older senders.
 - **Plain text** (`text/plain`, or a body that isn't a JSON object): the whole body becomes the message `body`, for apps
   that can only send a fixed string. Bytes that aren't UTF-8 are `400 bad_payload`.
-- **Not taken:** headers (`Title`, `X-Priority`…) and query parameters (`?title=`, `GET …/publish`). Headers are ASCII
-  only, so a title in Japanese or with an emoji needs RFC 2047 encoding (ntfy documents that workaround). Query strings end
-  up in the access logs of every proxy in front of the server, which would put message text on disk. If a real app turns out
-  to need ntfy's headers (B1 tests them on a NAS), a compatibility layer can be added then.
+- **ntfy's headers** fill in what the body doesn't say: `Title`, `Priority`, `Tags` (comma-separated), `Click` and `Message`
+  (the text when the body is empty), by any of ntfy's names (`X-Title`, `t`, `p`…). A bare `Priority` that isn't ntfy's is
+  ignored: it's also HTTP's own (RFC 9218), which browsers send on every request. A value may be RFC 2047-encoded, as
+  ntfy takes text that isn't ASCII. `Actions` and the rest are not read.
+- **Not taken:** query parameters (`?title=`, `GET …/publish`): query strings end up in the access logs of every proxy in
+  front of the server, which would put message text on disk. That leaves out Radarr, Sonarr and Prowlarr's ntfy connection,
+  which sends everything that way. Nor ntfy's topic in the body, posted to the server's root (Home Assistant's ntfy
+  integration, Apprise's and newer Shoutrrr's `ntfy://`): the token would leave the path.
 - **Attachments, later:** a JSON field `attachments: [{url, name, type}]` for files linked by URL, and
   `multipart/form-data` for uploads: a `payload` part holding the JSON above, plus one part per file (the shape Discord and
   Slack webhooks use). Both fit beside the forms above without changing them. Files would be sealed the same way as the
