@@ -421,7 +421,6 @@
     <string name="update_versions">此应用 %1$s · 需要 %2$s</string>
     <string name="update_in_google_play">在 Google Play 中更新</string>
     <string name="update_in_app_store">在 App Store 中更新</string>
-    <string name="update_download">下载更新</string>
     <string name="update_footnote">更新会保留你的账户、主题和密钥。在此期间发送的消息会在服务器上等待，直到过期。</string>
     <string name="push_update">请更新 whsp 以读取新消息。</string>
 </resources>

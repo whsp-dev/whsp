@@ -13,7 +13,6 @@ import dev.whsp.ui.components.text.Footnote
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
-import dev.whsp.ui.resources.update_download
 import dev.whsp.ui.resources.update_footnote
 import dev.whsp.ui.resources.update_in_app_store
 import dev.whsp.ui.resources.update_in_google_play
@@ -52,7 +51,6 @@ fun UpdateScreen(uiState: UpdateUiState, onUpdate: () -> Unit, modifier: Modifie
                 when (uiState.source) {
                     UpdateSource.GooglePlay -> Res.string.update_in_google_play
                     UpdateSource.AppStore -> Res.string.update_in_app_store
-                    UpdateSource.Download -> Res.string.update_download
                 },
             ),
             onClick = onUpdate,

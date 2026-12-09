@@ -430,7 +430,6 @@
     <string name="update_versions">deze app %1$s · vereist %2$s</string>
     <string name="update_in_google_play">Bijwerken in Google Play</string>
     <string name="update_in_app_store">Bijwerken in de App Store</string>
-    <string name="update_download">Update downloaden</string>
     <string name="update_footnote">Bijwerken houdt je account, topics en sleutels. Berichten die intussen worden verstuurd, wachten op de server tot ze verlopen.</string>
     <string name="push_update">Werk whsp bij om nieuwe berichten te lezen.</string>
 </resources>

@@ -448,7 +448,6 @@
     <string name="update_versions">это приложение %1$s · нужна %2$s</string>
     <string name="update_in_google_play">Обновить в Google Play</string>
     <string name="update_in_app_store">Обновить в App Store</string>
-    <string name="update_download">Скачать обновление</string>
     <string name="update_footnote">При обновлении аккаунт, темы и ключи сохраняются. Сообщения, отправленные за это время, ждут на сервере, пока не истекут.</string>
     <string name="push_update">Обновите whsp, чтобы читать новые сообщения.</string>
 </resources>

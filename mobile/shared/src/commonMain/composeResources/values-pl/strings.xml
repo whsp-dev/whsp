@@ -448,7 +448,6 @@
     <string name="update_versions">ta aplikacja %1$s · wymaga %2$s</string>
     <string name="update_in_google_play">Zaktualizuj w Google Play</string>
     <string name="update_in_app_store">Zaktualizuj w App Store</string>
-    <string name="update_download">Pobierz aktualizację</string>
     <string name="update_footnote">Aktualizacja zachowuje konto, tematy i klucze. Wiadomości wysłane w międzyczasie czekają na serwerze, aż wygasną.</string>
     <string name="push_update">Zaktualizuj whsp, aby czytać nowe wiadomości.</string>
 </resources>

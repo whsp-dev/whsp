@@ -90,9 +90,8 @@ and on a vault newer than the app knows.
   Update to 1.3.0 or later to read your messages and change your topics." (the server's host, the minimum).
 - A meta line in `caption`: "this app 1.2.1 · needs 1.3.0".
 - The one primary button, full width: **Update in Google Play** (`market://details?id=dev.whsp.app`, falling back to the
-  https listing) or **Update in the App Store** (`itms-apps://apps.apple.com/app/id6843646378`). An Android app not
-  installed by Play (the APK from GitHub releases; the installer from `getInstallSourceInfo`) gets **Download the update**,
-  opening `https://whsp.dev/update`.
+  https listing) or **Update in the App Store** (`itms-apps://apps.apple.com/app/id6843646378`). Android always opens Play, however the app was
+  installed: the APK on GitHub releases is Play's own, so Play updates it.
 - A `Footnote` (the lock): "Updating keeps your account, topics and keys. Messages sent meanwhile wait on the server until
   they expire."
 - Opened for a newer vault, with no minimum from the server, the sentence says "Your topics were saved by a newer whsp.
