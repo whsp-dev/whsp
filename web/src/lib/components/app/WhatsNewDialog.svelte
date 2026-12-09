@@ -19,7 +19,8 @@
 
 	// The pop-up after an update (design/changelog.md, When the pop-up shows): once, over the inbox, when a release this browser
 	// hasn't shown has a notable change; what a browser new here has seen is set as the app loads (startSeen). Got it, See every
-	// change or Escape keep the newest as seen; a tab closed first leaves it to show next time.
+	// change or Escape keep the newest as seen; a tab closed first leaves it to show next time. bits-ui's Action and a bound
+	// `open` set here don't close it or call onOpenChange, so the buttons do both themselves.
 	const newest = newestRelease();
 	const seen = readSeen();
 	const { shown, more } = popupChanges(unseenReleases(seen));
@@ -40,8 +41,13 @@
 		if (!next && newest !== null) writeSeen(newest.id);
 	}
 
-	function seeAll() {
+	function dismiss() {
+		close(false);
 		open = false;
+	}
+
+	function seeAll() {
+		dismiss();
 		void goto(resolve('/app/changes'));
 	}
 </script>
@@ -66,9 +72,7 @@
 			{#if more > 0}<p class="text-xs text-fg-muted">{m.changes_popup_more({ count: more })}</p>{/if}
 			<div class="flex flex-wrap justify-end gap-2">
 				<Button variant="outline" onclick={seeAll}>{m.changes_popup_all()}</Button>
-				<AlertDialog.Action>
-					{#snippet child({ props })}<Button {...props}>{m.changes_popup_ok()}</Button>{/snippet}
-				</AlertDialog.Action>
+				<Button onclick={dismiss}>{m.changes_popup_ok()}</Button>
 			</div>
 		</AlertDialog.Content>
 	</AlertDialog.Root>

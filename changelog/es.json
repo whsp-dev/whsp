@@ -18,5 +18,6 @@
 	"form-errors-on-their-field": "Cuando algo que escribiste no sirve, como un correo que falta o una contraseña demasiado corta, el mensaje aparece ahora bajo ese campo y solo ese campo se marca en rojo.",
 	"webhook-topics": "Al añadir un tema ahora puedes elegir Webhook: recibe una URL privada a la que Home Assistant, Uptime Kuma o cualquier cosa que pueda llamar a una URL puede enviar, y el servidor sella cada mensaje al llegar, mientras que los temas sellados siguen cifrados de extremo a extremo.",
 	"app-notification-beside-inbox": "En una tableta, tocar una notificación abre su mensaje junto a la bandeja de entrada con su fila seleccionada, y un mensaje o tema que se muestra solo siempre tiene su flecha para volver.",
-	"update-when-too-old": "Cuando una app es demasiado antigua para el servidor, ahora muestra una sola pantalla «Actualiza whsp» con el botón de la tienda, en vez de fallar aquí y allá. Una pestaña que dejas abierta ahora ofrece recargar cuando whsp se actualiza, y whsp.dev/update muestra cómo actualizar las apps y la CLI."
+	"update-when-too-old": "Cuando una app es demasiado antigua para el servidor, ahora muestra una sola pantalla «Actualiza whsp» con el botón de la tienda, en vez de fallar aquí y allá. Una pestaña que dejas abierta ahora ofrece recargar cuando whsp se actualiza, y whsp.dev/update muestra cómo actualizar las apps y la CLI.",
+	"web-whats-new-got-it": "«Entendido» ahora cierra Novedades en el móvil, que seguía abierto hasta recargar la página."
 }
