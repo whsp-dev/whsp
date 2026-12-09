@@ -420,7 +420,8 @@
     <string name="topic_delete_text">As chaves dele saem do seu cofre em todos os dispositivos. Tudo o que continuar publicando com a chave de publicação dele enviará para um tópico que ninguém pode ler, e as mensagens não poderão mais ser abertas.</string>
     <string name="topic_delete_keep">Manter</string>
     <string name="topic_gone">Este tópico foi excluído em outro dispositivo.</string>
-    <string name="topic_none_open">Escolha um tópico para ver a chave de publicação dele.</string>
+    <string name="topic_none_title">Nenhum tópico aberto</string>
+    <string name="topic_none_body">Escolha um tópico para ver a chave de publicação dele.</string>
     <string name="send_title">enviar um teste para %1$s</string>
     <string name="send_intro">Selada neste dispositivo, como o whsp pub faria. O servidor vê a prioridade, nunca o título nem a mensagem.</string>
     <string name="send_title_label">Título (opcional)</string>

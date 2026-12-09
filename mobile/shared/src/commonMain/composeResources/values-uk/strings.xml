@@ -429,7 +429,8 @@
     <string name="topic_delete_text">Її ключі зникнуть із вашого сховища на кожному пристрої. Усе, що досі надсилатиме через її ключ публікації, надсилатиме в тему, яку ніхто не зможе прочитати, а її повідомлення більше не вдасться відкрити.</string>
     <string name="topic_delete_keep">Залишити</string>
     <string name="topic_gone">Цю тему видалено на іншому пристрої.</string>
-    <string name="topic_none_open">Виберіть тему, щоб побачити її ключ публікації.</string>
+    <string name="topic_none_title">Немає відкритої теми</string>
+    <string name="topic_none_body">Виберіть тему, щоб побачити її ключ публікації.</string>
     <string name="send_title">надіслати тест у %1$s</string>
     <string name="send_intro">Запечатується на цьому пристрої, як це зробив би whsp pub. Сервер бачить пріоритет, але не заголовок і не повідомлення.</string>
     <string name="send_title_label">Заголовок (необов’язково)</string>

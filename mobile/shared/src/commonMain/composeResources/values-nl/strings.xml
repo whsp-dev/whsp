@@ -411,7 +411,8 @@
     <string name="topic_delete_text">De sleutels verdwijnen op elk apparaat uit je kluis. Alles wat nog met de publicatiesleutel blijft verzenden, stuurt naar een topic dat niemand kan lezen en de berichten kunnen nooit meer worden geopend.</string>
     <string name="topic_delete_keep">Behouden</string>
     <string name="topic_gone">Dit topic is op een ander apparaat verwijderd.</string>
-    <string name="topic_none_open">Kies een topic om de publicatiesleutel te zien.</string>
+    <string name="topic_none_title">Geen topic geopend</string>
+    <string name="topic_none_body">Kies een topic om de publicatiesleutel te zien.</string>
     <string name="send_title">test naar %1$s verzenden</string>
     <string name="send_intro">Op dit apparaat verzegeld, zoals whsp pub dat doet. De server ziet de prioriteit, nooit de titel of het bericht.</string>
     <string name="send_title_label">Titel (optioneel)</string>

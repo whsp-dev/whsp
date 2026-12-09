@@ -447,7 +447,8 @@ The nightly backup still finished.</string>
     <string name="topic_delete_text">Its keys leave your vault on every device. Anything still publishing with its publish key will send to a topic nobody can read, and its messages can’t be opened again.</string>
     <string name="topic_delete_keep">Keep it</string>
     <string name="topic_gone">This topic was deleted on another device.</string>
-    <string name="topic_none_open">Pick a topic to see its publish key.</string>
+    <string name="topic_none_title">No topic open</string>
+    <string name="topic_none_body">Pick a topic to see its publish key.</string>
 
     <!-- Send a test (docs/MOBILE.md, A5): a sheet on the topic's screen, and the priority it goes at. -->
     <string name="send_title">send a test to %1$s</string>

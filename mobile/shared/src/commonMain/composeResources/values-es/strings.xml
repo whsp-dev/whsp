@@ -420,7 +420,8 @@
     <string name="topic_delete_text">Sus claves desaparecen de tu bóveda en todos los dispositivos. Lo que siga publicando con su clave de publicación enviará a un tema que nadie puede leer, y sus mensajes no podrán abrirse de nuevo.</string>
     <string name="topic_delete_keep">Conservarlo</string>
     <string name="topic_gone">Este tema se eliminó en otro dispositivo.</string>
-    <string name="topic_none_open">Elige un tema para ver su clave de publicación.</string>
+    <string name="topic_none_title">Ningún tema abierto</string>
+    <string name="topic_none_body">Elige un tema para ver su clave de publicación.</string>
     <string name="send_title">enviar una prueba a %1$s</string>
     <string name="send_intro">Sellado en este dispositivo, como haría whsp pub. El servidor ve la prioridad, nunca el título ni el mensaje.</string>
     <string name="send_title_label">Título (opcional)</string>

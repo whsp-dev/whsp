@@ -429,7 +429,8 @@
     <string name="topic_delete_text">Её ключи исчезнут из вашего хранилища на всех устройствах. Всё, что продолжит отправлять с её ключом публикации, будет писать в тему, которую никто не сможет прочитать, а её сообщения больше нельзя будет открыть.</string>
     <string name="topic_delete_keep">Оставить</string>
     <string name="topic_gone">Эта тема удалена на другом устройстве.</string>
-    <string name="topic_none_open">Выберите тему, чтобы увидеть её ключ публикации.</string>
+    <string name="topic_none_title">Тема не открыта</string>
+    <string name="topic_none_body">Выберите тему, чтобы увидеть её ключ публикации.</string>
     <string name="send_title">отправить тест в %1$s</string>
     <string name="send_intro">Запечатывается на этом устройстве, как это сделал бы whsp pub. Сервер видит приоритет, но не заголовок и не сообщение.</string>
     <string name="send_title_label">Заголовок (необязательно)</string>

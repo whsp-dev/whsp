@@ -402,7 +402,8 @@
     <string name="topic_delete_text">이 토픽의 키가 모든 기기의 금고에서 삭제돼요. 전송 키로 계속 메시지를 보내더라도 아무도 읽을 수 없는 토픽으로 전송되며, 기존 메시지도 다시 열 수 없게 돼요.</string>
     <string name="topic_delete_keep">유지</string>
     <string name="topic_gone">이 토픽은 다른 기기에서 삭제되었어요.</string>
-    <string name="topic_none_open">토픽을 선택하면 전송 키를 볼 수 있어요.</string>
+    <string name="topic_none_title">열린 토픽 없음</string>
+    <string name="topic_none_body">토픽을 선택하면 전송 키를 볼 수 있어요.</string>
     <string name="send_title">%1$s에 테스트 보내기</string>
     <string name="send_intro">whsp pub처럼 이 기기에서 봉인해요. 서버에는 우선순위만 보이고 제목이나 메시지는 보이지 않아요.</string>
     <string name="send_title_label">제목(선택 사항)</string>

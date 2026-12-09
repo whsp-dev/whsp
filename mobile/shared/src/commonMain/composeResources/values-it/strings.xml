@@ -420,7 +420,8 @@
     <string name="topic_delete_text">Le sue chiavi lasceranno la tua cassaforte su ogni dispositivo. Tutto ciò che invia ancora con la sua chiave di pubblicazione invierà a un topic che nessuno può leggere, e i suoi messaggi non potranno più essere aperti.</string>
     <string name="topic_delete_keep">Conservalo</string>
     <string name="topic_gone">Questo topic è stato eliminato su un altro dispositivo.</string>
-    <string name="topic_none_open">Scegli un topic per vedere la sua chiave di pubblicazione.</string>
+    <string name="topic_none_title">Nessun topic aperto</string>
+    <string name="topic_none_body">Scegli un topic per vedere la sua chiave di pubblicazione.</string>
     <string name="send_title">invia una prova a %1$s</string>
     <string name="send_intro">Sigillato su questo dispositivo, come farebbe whsp pub. Il server vede la priorità, mai il titolo né il messaggio.</string>
     <string name="send_title_label">Titolo (opzionale)</string>

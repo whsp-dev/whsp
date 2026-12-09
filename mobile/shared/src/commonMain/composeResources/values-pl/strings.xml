@@ -429,7 +429,8 @@
     <string name="topic_delete_text">Jego klucze znikną z sejfu na każdym urządzeniu. Wszystko, co dalej wysyła z jego kluczem publikacji, trafi do tematu, którego nikt nie przeczyta, a jego wiadomości nie będzie już można otworzyć.</string>
     <string name="topic_delete_keep">Zachowaj</string>
     <string name="topic_gone">Ten temat usunięto na innym urządzeniu.</string>
-    <string name="topic_none_open">Wybierz temat, aby zobaczyć jego klucz publikacji.</string>
+    <string name="topic_none_title">Brak otwartego tematu</string>
+    <string name="topic_none_body">Wybierz temat, aby zobaczyć jego klucz publikacji.</string>
     <string name="send_title">wyślij test do %1$s</string>
     <string name="send_intro">Zapieczętowane na tym urządzeniu, tak jak zrobiłby to whsp pub. Serwer widzi priorytet, nigdy tytułu ani wiadomości.</string>
     <string name="send_title_label">Tytuł (opcjonalnie)</string>

@@ -411,7 +411,8 @@
     <string name="topic_delete_text">Seine Schlüssel verschwinden auf jedem Gerät aus deinem Tresor. Alles, was weiter mit seinem Sendeschlüssel sendet, schickt an ein Topic, das niemand mehr lesen kann, und seine Nachrichten lassen sich nicht mehr öffnen.</string>
     <string name="topic_delete_keep">Behalten</string>
     <string name="topic_gone">Dieses Topic wurde auf einem anderen Gerät gelöscht.</string>
-    <string name="topic_none_open">Wähle ein Topic, um seinen Sendeschlüssel zu sehen.</string>
+    <string name="topic_none_title">Kein Topic geöffnet</string>
+    <string name="topic_none_body">Wähle ein Topic, um seinen Sendeschlüssel zu sehen.</string>
     <string name="send_title">Test an %1$s senden</string>
     <string name="send_intro">Auf diesem Gerät versiegelt, so wie whsp pub es tut. Der Server sieht die Priorität, nie den Titel oder die Nachricht.</string>
     <string name="send_title_label">Titel (optional)</string>

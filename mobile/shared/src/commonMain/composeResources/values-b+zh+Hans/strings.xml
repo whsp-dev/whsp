@@ -402,7 +402,8 @@
     <string name="topic_delete_text">它的密钥会从你所有设备上的保险库中移除。任何仍在使用其发送密钥的程序都会把消息发往一个无人能读的主题，且现有消息也无法再被打开。</string>
     <string name="topic_delete_keep">保留</string>
     <string name="topic_gone">此主题已在另一台设备上删除。</string>
-    <string name="topic_none_open">选择一个主题以查看其发送密钥。</string>
+    <string name="topic_none_title">未打开主题</string>
+    <string name="topic_none_body">选择一个主题以查看其发送密钥。</string>
     <string name="send_title">向 %1$s 发送测试</string>
     <string name="send_intro">在这台设备上封装，与 whsp pub 一样。服务器只能看到优先级，看不到标题和消息。</string>
     <string name="send_title_label">标题（可选）</string>

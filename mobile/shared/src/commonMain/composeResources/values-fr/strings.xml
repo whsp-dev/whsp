@@ -420,7 +420,8 @@
     <string name="topic_delete_text">Ses clés quittent votre coffre sur tous vos appareils. Tout ce qui publie encore avec sa clé de publication enverra vers un sujet que personne ne peut lire, et ses messages ne pourront plus être ouverts.</string>
     <string name="topic_delete_keep">Le garder</string>
     <string name="topic_gone">Ce sujet a été supprimé sur un autre appareil.</string>
-    <string name="topic_none_open">Choisissez un sujet pour voir sa clé de publication.</string>
+    <string name="topic_none_title">Aucun sujet ouvert</string>
+    <string name="topic_none_body">Choisissez un sujet pour voir sa clé de publication.</string>
     <string name="send_title">envoyer un test à %1$s</string>
     <string name="send_intro">Scellé sur cet appareil, comme le ferait whsp pub. Le serveur voit la priorité, jamais le titre ni le message.</string>
     <string name="send_title_label">Titre (facultatif)</string>
