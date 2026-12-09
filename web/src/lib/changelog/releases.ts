@@ -17,6 +17,15 @@ export interface Release {
 /** The web's releases, newest first. */
 export const RELEASES: readonly Release[] = [
 	{
+		id: '2026-12-09',
+		date: '2026-12-09',
+		changes: [
+			{ id: 'webhook-topics', kind: 'new', notable: true },
+			{ id: 'update-when-too-old', kind: 'new', notable: false },
+			{ id: 'web-whats-new-got-it', kind: 'fixed', notable: false },
+		],
+	},
+	{
 		id: '2026-12-08',
 		date: '2026-12-08',
 		changes: [
@@ -42,6 +51,9 @@ export const RELEASES: readonly Release[] = [
 /** Each change's sentence, by locale: every locale has every one. */
 export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 	'en-GB': {
+		'webhook-topics': 'When you add a topic you can now choose Webhook: it gets a private URL that Home Assistant, Uptime Kuma or anything else that can call a URL can post to, and the server seals each message as it arrives, while sealed topics stay end-to-end.',
+		'update-when-too-old': 'When an app is too old for the server, it now shows one Update whsp screen with the store’s button instead of failing here and there. A tab left open now offers to reload once whsp is updated, and whsp.dev/update shows how to update the apps and the CLI.',
+		'web-whats-new-got-it': 'Got it now closes What’s new on a phone, which had stayed open until the page was reloaded.',
 		'devices-list': 'Your account page and the app’s settings now list the devices and browsers getting notifications, their names sealed so only your devices can read them, and when your account is full you can replace the one inactive the longest.',
 		'wording-device-limit': 'The notice that your account has reached its limit of devices now says devices, not phones, since tablets count too.',
 		'site-linux-packages': 'The website’s Get started shows how to install the CLI on Debian and Ubuntu with apt, on Fedora with dnf and on Arch Linux from the AUR.',
@@ -53,6 +65,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Clearer wording in several languages, such as a topic’s example message and the name of the light and dark setting.',
 	},
 	'de': {
+		'webhook-topics': 'Beim Hinzufügen eines Topics kannst du jetzt Webhook wählen: Es bekommt eine private URL, an die Home Assistant, Uptime Kuma oder alles andere, das eine URL aufrufen kann, senden kann, und der Server versiegelt jede Nachricht beim Eintreffen, während versiegelte Topics Ende-zu-Ende-verschlüsselt bleiben.',
+		'update-when-too-old': 'Ist eine App zu alt für den Server, zeigt sie jetzt einen Bildschirm „whsp aktualisieren“ mit dem Button des Stores, statt mal hier, mal da zu scheitern. Ein offen gelassener Tab bietet jetzt an, neu zu laden, sobald whsp aktualisiert wurde, und whsp.dev/update zeigt, wie du die Apps und die CLI aktualisierst.',
+		'web-whats-new-got-it': '„Verstanden“ schließt „Neuigkeiten“ jetzt auch auf dem Handy; bisher blieb es offen, bis die Seite neu geladen wurde.',
 		'devices-list': 'Deine Kontoseite und die Einstellungen der App listen jetzt die Geräte und Browser auf, die Benachrichtigungen bekommen, ihre Namen so versiegelt, dass nur deine Geräte sie lesen können, und ist dein Konto voll, kannst du das am längsten inaktive ersetzen.',
 		'wording-device-limit': 'Der Hinweis, dass dein Konto die Höchstzahl an Geräten erreicht hat, spricht jetzt von Geräten statt Smartphones, denn Tablets zählen auch.',
 		'site-linux-packages': 'Unter „Loslegen“ zeigt die Website, wie du die CLI unter Debian und Ubuntu mit apt, unter Fedora mit dnf und unter Arch Linux aus dem AUR installierst.',
@@ -64,6 +79,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Klarere Formulierungen in mehreren Sprachen, etwa bei der Beispielnachricht eines Topics und beim Namen der Einstellung für hell und dunkel.',
 	},
 	'fr': {
+		'webhook-topics': 'En ajoutant un sujet, vous pouvez désormais choisir Webhook : il reçoit une URL privée à laquelle Home Assistant, Uptime Kuma ou tout ce qui sait appeler une URL peut envoyer, et le serveur scelle chaque message à son arrivée, tandis que les sujets scellés restent chiffrés de bout en bout.',
+		'update-when-too-old': 'Quand une application est trop ancienne pour le serveur, elle affiche désormais un seul écran « Mettre whsp à jour » avec le bouton du store, au lieu d’échouer çà et là. Un onglet resté ouvert propose désormais de recharger dès que whsp est mis à jour, et whsp.dev/update explique comment mettre à jour les applications et la CLI.',
+		'web-whats-new-got-it': '« Compris » ferme maintenant Nouveautés sur téléphone, qui restait ouvert jusqu’au rechargement de la page.',
 		'devices-list': 'La page de votre compte et les réglages de l’app listent désormais les appareils et navigateurs qui reçoivent des notifications, leurs noms scellés pour que seuls vos appareils puissent les lire, et quand votre compte est plein, vous pouvez remplacer celui qui est inactif depuis le plus longtemps.',
 		'wording-device-limit': 'Le message indiquant que votre compte a atteint sa limite d’appareils parle désormais d’appareils et non de téléphones, car les tablettes comptent aussi.',
 		'site-linux-packages': 'La section Commencer du site montre comment installer la CLI sur Debian et Ubuntu avec apt, sur Fedora avec dnf et sur Arch Linux depuis l’AUR.',
@@ -75,6 +93,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Des formulations plus claires dans plusieurs langues, comme le message d’exemple d’un sujet et le nom du réglage clair ou sombre.',
 	},
 	'es': {
+		'webhook-topics': 'Al añadir un tema ahora puedes elegir Webhook: recibe una URL privada a la que Home Assistant, Uptime Kuma o cualquier cosa que pueda llamar a una URL puede enviar, y el servidor sella cada mensaje al llegar, mientras que los temas sellados siguen cifrados de extremo a extremo.',
+		'update-when-too-old': 'Cuando una app es demasiado antigua para el servidor, ahora muestra una sola pantalla «Actualiza whsp» con el botón de la tienda, en vez de fallar aquí y allá. Una pestaña que dejas abierta ahora ofrece recargar cuando whsp se actualiza, y whsp.dev/update muestra cómo actualizar las apps y la CLI.',
+		'web-whats-new-got-it': '«Entendido» ahora cierra Novedades en el móvil, que seguía abierto hasta recargar la página.',
 		'devices-list': 'La página de tu cuenta y los ajustes de la app ahora muestran los dispositivos y navegadores que reciben notificaciones, con sus nombres sellados para que solo tus dispositivos puedan leerlos, y cuando tu cuenta está llena puedes reemplazar el que lleva más tiempo inactivo.',
 		'wording-device-limit': 'El aviso de que tu cuenta alcanzó su límite de dispositivos ahora dice dispositivos, no teléfonos, porque las tabletas también cuentan.',
 		'site-linux-packages': 'La sección Empezar del sitio web muestra cómo instalar la CLI en Debian y Ubuntu con apt, en Fedora con dnf y en Arch Linux desde el AUR.',
@@ -86,6 +107,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Textos más claros en varios idiomas, como el mensaje de ejemplo de un tema y el nombre del ajuste de claro y oscuro.',
 	},
 	'pt-BR': {
+		'webhook-topics': 'Ao adicionar um tópico, agora você pode escolher Webhook: ele ganha uma URL privada para a qual o Home Assistant, o Uptime Kuma ou qualquer coisa que consiga chamar uma URL pode enviar, e o servidor sela cada mensagem ao chegar, enquanto os tópicos selados continuam criptografados de ponta a ponta.',
+		'update-when-too-old': 'Quando um app está antigo demais para o servidor, agora ele mostra uma única tela “Atualize o whsp” com o botão da loja, em vez de falhar aqui e ali. Uma aba deixada aberta agora oferece recarregar quando o whsp é atualizado, e whsp.dev/update mostra como atualizar os apps e a CLI.',
+		'web-whats-new-got-it': '“Entendi” agora fecha Novidades no celular, que ficava aberto até a página ser recarregada.',
 		'devices-list': 'A página da sua conta e as configurações do app agora listam os dispositivos e navegadores que recebem notificações, com os nomes selados para que só os seus dispositivos possam lê-los, e quando a conta está cheia você pode substituir o que está inativo há mais tempo.',
 		'wording-device-limit': 'O aviso de que sua conta atingiu o limite de dispositivos agora fala em dispositivos, não em celulares, porque tablets também contam.',
 		'site-linux-packages': 'A seção Começar do site mostra como instalar a CLI no Debian e no Ubuntu com apt, no Fedora com dnf e no Arch Linux pelo AUR.',
@@ -97,6 +121,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Textos mais claros em vários idiomas, como a mensagem de exemplo de um tópico e o nome do ajuste de claro e escuro.',
 	},
 	'it': {
+		'webhook-topics': 'Quando aggiungi un topic ora puoi scegliere Webhook: riceve un URL privato a cui Home Assistant, Uptime Kuma o qualsiasi cosa sappia chiamare un URL può inviare, e il server sigilla ogni messaggio all’arrivo, mentre i topic sigillati restano cifrati end-to-end.',
+		'update-when-too-old': 'Quando un’app è troppo vecchia per il server, ora mostra un’unica schermata «Aggiorna whsp» con il pulsante dello store, invece di non funzionare qua e là. Una scheda lasciata aperta ora propone di ricaricare quando whsp viene aggiornato, e whsp.dev/update spiega come aggiornare le app e la CLI.',
+		'web-whats-new-got-it': '«Ho capito» ora chiude Novità sul telefono, che restava aperto finché non si ricaricava la pagina.',
 		'devices-list': 'La pagina del tuo account e le impostazioni dell’app ora elencano i dispositivi e i browser che ricevono notifiche, con i nomi sigillati perché solo i tuoi dispositivi possano leggerli, e quando l’account è pieno puoi sostituire quello inattivo da più tempo.',
 		'wording-device-limit': 'L’avviso che il tuo account ha raggiunto il limite di dispositivi ora dice dispositivi, non telefoni, perché contano anche i tablet.',
 		'site-linux-packages': 'La sezione Inizia del sito mostra come installare la CLI su Debian e Ubuntu con apt, su Fedora con dnf e su Arch Linux da AUR.',
@@ -108,6 +135,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Testi più chiari in diverse lingue, come il messaggio di esempio di un topic e il nome dell’impostazione chiaro e scuro.',
 	},
 	'nl': {
+		'webhook-topics': 'Bij het toevoegen van een topic kun je nu Webhook kiezen: het krijgt een privé-URL waarnaar Home Assistant, Uptime Kuma of alles wat een URL kan aanroepen kan posten, en de server verzegelt elk bericht zodra het binnenkomt, terwijl verzegelde topics end-to-end versleuteld blijven.',
+		'update-when-too-old': 'Is een app te oud voor de server, dan toont hij nu één scherm ‘Werk whsp bij’ met de knop van de winkel, in plaats van hier en daar te haperen. Een tabblad dat open blijft, biedt nu aan te herladen zodra whsp is bijgewerkt, en whsp.dev/update laat zien hoe je de apps en de CLI bijwerkt.',
+		'web-whats-new-got-it': '‘Begrepen’ sluit Wat is er nieuw nu ook op een telefoon; het bleef open tot de pagina opnieuw werd geladen.',
 		'devices-list': 'Je accountpagina en de instellingen van de app tonen nu de apparaten en browsers die meldingen krijgen, met hun namen verzegeld zodat alleen jouw apparaten ze kunnen lezen, en als je account vol is, kun je het apparaat vervangen dat het langst inactief is.',
 		'wording-device-limit': 'De melding dat je account het maximum aantal apparaten heeft bereikt, spreekt nu van apparaten in plaats van telefoons, want tablets tellen ook mee.',
 		'site-linux-packages': 'Aan de slag op de website laat zien hoe je de CLI installeert op Debian en Ubuntu met apt, op Fedora met dnf en op Arch Linux uit de AUR.',
@@ -119,6 +149,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Duidelijkere teksten in meerdere talen, zoals het voorbeeldbericht van een topic en de naam van de instelling voor licht en donker.',
 	},
 	'pl': {
+		'webhook-topics': 'Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.',
+		'update-when-too-old': 'Gdy aplikacja jest za stara dla serwera, pokazuje teraz jeden ekran „Zaktualizuj whsp” z przyciskiem sklepu, zamiast zawodzić tu i ówdzie. Pozostawiona otwarta karta proponuje teraz odświeżenie, gdy whsp zostanie zaktualizowany, a whsp.dev/update pokazuje, jak zaktualizować aplikacje i CLI.',
+		'web-whats-new-got-it': '„Rozumiem” zamyka teraz Co nowego na telefonie; wcześniej okno zostawało otwarte do przeładowania strony.',
 		'devices-list': 'Strona konta i ustawienia aplikacji pokazują teraz urządzenia i przeglądarki, które dostają powiadomienia, z nazwami zapieczętowanymi tak, że odczytają je tylko twoje urządzenia, a gdy konto jest pełne, możesz zastąpić to nieaktywne najdłużej.',
 		'wording-device-limit': 'Komunikat o osiągnięciu limitu urządzeń na koncie mówi teraz o urządzeniach, a nie o telefonach, bo tablety też się liczą.',
 		'site-linux-packages': 'Sekcja Zacznij na stronie pokazuje, jak zainstalować CLI na Debianie i Ubuntu przez apt, na Fedorze przez dnf i na Arch Linux z AUR.',
@@ -130,6 +163,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Jaśniejsze teksty w kilku językach, np. przykładowa wiadomość tematu i nazwa ustawienia jasnego i ciemnego wyglądu.',
 	},
 	'tr': {
+		'webhook-topics': 'Bir konu eklerken artık Webhook’u seçebilirsiniz: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır.',
+		'update-when-too-old': 'Bir uygulama sunucu için fazla eskiyse artık orada burada hata vermek yerine mağazanın düğmesiyle tek bir “whsp’yi güncelle” ekranı gösteriyor. Açık bırakılan bir sekme artık whsp güncellendiğinde yeniden yüklemeyi öneriyor ve whsp.dev/update, uygulamaları ve CLI’ı nasıl güncelleyeceğini gösteriyor.',
+		'web-whats-new-got-it': '“Anladım” artık telefonda Yenilikler’i kapatıyor; önceden sayfa yenilenene kadar açık kalıyordu.',
 		'devices-list': 'Hesap sayfan ve uygulamanın ayarları artık bildirim alan cihazları ve tarayıcıları listeliyor, adları yalnızca senin cihazlarının okuyabileceği şekilde mühürlü ve hesabın dolduğunda en uzun süredir etkin olmayanı değiştirebilirsin.',
 		'wording-device-limit': 'Hesabının cihaz sınırına ulaştığını söyleyen mesaj artık telefon değil cihaz diyor, çünkü tabletler de sayılıyor.',
 		'site-linux-packages': 'Web sitesindeki Başlarken bölümü, CLI’ı Debian ve Ubuntu’da apt ile, Fedora’da dnf ile ve Arch Linux’ta AUR’dan nasıl kuracağını gösterir.',
@@ -141,6 +177,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Birkaç dilde daha anlaşılır ifadeler: örneğin bir konunun örnek iletisi ve açık/koyu ayarının adı.',
 	},
 	'ru': {
+		'webhook-topics': 'Добавляя тему, теперь можно выбрать вебхук: тема получает приватный URL, на который могут отправлять Home Assistant, Uptime Kuma или что угодно, умеющее вызывать URL, а сервер запечатывает каждое сообщение при получении, тогда как запечатанные темы остаются со сквозным шифрованием.',
+		'update-when-too-old': 'Если приложение слишком старое для сервера, оно теперь показывает один экран «Обновите whsp» с кнопкой магазина, а не сбоит то тут, то там. Оставленная открытой вкладка теперь предлагает перезагрузиться после обновления whsp, а на whsp.dev/update написано, как обновить приложения и CLI.',
+		'web-whats-new-got-it': '«Понятно» теперь закрывает «Что нового» на телефоне: раньше окно оставалось открытым до перезагрузки страницы.',
 		'devices-list': 'Страница аккаунта и настройки приложения теперь показывают устройства и браузеры, которые получают уведомления, их названия запечатаны, чтобы прочитать их могли только ваши устройства, а когда аккаунт заполнен, можно заменить то, что неактивно дольше всех.',
 		'wording-device-limit': 'Сообщение о том, что в аккаунте достигнут предел устройств, теперь говорит об устройствах, а не о телефонах: планшеты тоже считаются.',
 		'site-linux-packages': 'Раздел «Начало работы» на сайте показывает, как установить CLI в Debian и Ubuntu через apt, в Fedora через dnf и в Arch Linux из AUR.',
@@ -152,6 +191,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Более понятные формулировки на нескольких языках, например в примере сообщения темы и в названии настройки светлого и тёмного оформления.',
 	},
 	'uk': {
+		'webhook-topics': 'Додаючи тему, тепер можна вибрати вебхук: тема отримує приватний URL, на який можуть надсилати Home Assistant, Uptime Kuma або будь-що, що вміє викликати URL, а сервер запечатує кожне повідомлення під час отримання, тоді як запечатані теми лишаються з наскрізним шифруванням.',
+		'update-when-too-old': 'Якщо застосунок застарий для сервера, він тепер показує один екран «Оновіть whsp» із кнопкою магазину, а не збоїть то тут, то там. Залишена відкритою вкладка тепер пропонує перезавантажитися після оновлення whsp, а на whsp.dev/update написано, як оновити застосунки й CLI.',
+		'web-whats-new-got-it': '«Зрозуміло» тепер закриває «Що нового» на телефоні: раніше вікно лишалося відкритим до перезавантаження сторінки.',
 		'devices-list': 'Сторінка акаунта й налаштування застосунку тепер показують пристрої та браузери, що отримують сповіщення, їхні назви запечатано, щоб прочитати їх могли лише ваші пристрої, а коли акаунт заповнено, можна замінити той, що найдовше неактивний.',
 		'wording-device-limit': 'Повідомлення про те, що в акаунті досягнуто межі пристроїв, тепер говорить про пристрої, а не про телефони: планшети теж рахуються.',
 		'site-linux-packages': 'Розділ «Початок роботи» на сайті показує, як установити CLI в Debian і Ubuntu через apt, у Fedora через dnf і в Arch Linux з AUR.',
@@ -163,6 +205,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'Зрозуміліші формулювання кількома мовами, наприклад у прикладі повідомлення теми та в назві налаштування світлого й темного оформлення.',
 	},
 	'ja': {
+		'webhook-topics': 'トピックを追加するときに Webhook を選べるようになりました。Home Assistant や Uptime Kuma など、URL を呼び出せるものなら何でも送信できるプライベート URL が付き、サーバーが届いた各メッセージをその場で封印します。封印済みトピックはこれまでどおりエンドツーエンドです。',
+		'update-when-too-old': 'アプリがサーバーに対して古すぎる場合、あちこちで失敗する代わりに、ストアのボタン付きの「whsp をアップデート」画面を 1 つ表示するようになりました。開いたままのタブで whsp が更新されると再読み込みを案内するようになり、whsp.dev/update ではアプリと CLI のアップデート方法を確認できます。',
+		'web-whats-new-got-it': 'スマートフォンで「OK」を押すと「新機能」が閉じるようになりました。これまではページを再読み込みするまで開いたままでした。',
 		'devices-list': 'アカウントページとアプリの設定に、通知を受け取るデバイスとブラウザが一覧表示されるようになりました。名前は封印され、あなたのデバイスだけが読めます。アカウントが上限に達したときは、最も長く使われていないものを置き換えられます。',
 		'wording-device-limit': 'アカウントのデバイス上限に達したときのメッセージは、タブレットも含まれるため「スマートフォン」ではなく「デバイス」と表示するようになりました。',
 		'site-linux-packages': 'Web サイトの「はじめに」で、Debian と Ubuntu では apt、Fedora では dnf、Arch Linux では AUR から CLI をインストールする方法を案内するようになりました。',
@@ -174,6 +219,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': 'トピックのメッセージ例や、ライト／ダーク設定の名前など、いくつかの言語で表現をわかりやすくしました。',
 	},
 	'ko': {
+		'webhook-topics': '이제 토픽을 추가할 때 웹훅을 선택할 수 있습니다. Home Assistant, Uptime Kuma 등 URL을 호출할 수 있는 것이라면 무엇이든 보낼 수 있는 비공개 URL이 생기고, 서버가 도착한 각 메시지를 바로 봉인하며, 봉인된 토픽은 계속 종단 간 암호화됩니다.',
+		'update-when-too-old': '앱이 서버에 비해 너무 오래되면 여기저기서 실패하는 대신 스토어 버튼이 있는 ‘whsp 업데이트’ 화면 하나를 보여 줘요. 열어 둔 탭에서 whsp가 업데이트되면 새로고침을 안내하고, whsp.dev/update에서 앱과 CLI를 업데이트하는 방법을 볼 수 있어요.',
+		'web-whats-new-got-it': '이제 휴대폰에서 \'확인\'을 누르면 새로운 기능 안내가 닫힙니다. 이전에는 페이지를 새로 고칠 때까지 열려 있었습니다.',
 		'devices-list': '계정 페이지와 앱 설정에 알림을 받는 기기와 브라우저가 표시되며, 이름은 봉인되어 내 기기만 읽을 수 있고, 계정이 가득 차면 가장 오래 활동하지 않은 기기를 바꿀 수 있어요.',
 		'wording-device-limit': '태블릿도 포함되므로 계정의 기기 한도에 도달했다는 안내가 이제 휴대폰이 아니라 기기라고 말해요.',
 		'site-linux-packages': '웹사이트의 시작하기에서 Debian과 Ubuntu는 apt로, Fedora는 dnf로, Arch Linux는 AUR에서 CLI를 설치하는 방법을 안내해요.',
@@ -185,6 +233,9 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 		'wording-several-languages': '토픽의 예시 메시지, 밝은/어두운 설정의 이름 등 여러 언어의 표현을 더 알기 쉽게 다듬었어요.',
 	},
 	'zh-Hans': {
+		'webhook-topics': '添加主题时现在可以选择 Webhook：它会获得一个私密 URL，Home Assistant、Uptime Kuma 或任何能调用 URL 的程序都可以向它发送，服务器会在每条消息到达时将其封装，而已封装主题仍保持端到端加密。',
+		'update-when-too-old': '当应用对服务器来说太旧时，现在会显示一个带有应用商店按钮的“更新 whsp”页面，而不是四处出错。保持打开的标签页现在会在 whsp 更新后提示重新加载，whsp.dev/update 则说明如何更新应用和 CLI。',
+		'web-whats-new-got-it': '在手机上点“知道了”现在会关闭“新功能”，此前它会一直开着，直到重新加载页面。',
 		'devices-list': '账户页面和应用设置现在会列出接收通知的设备和浏览器，它们的名称经过密封，只有你的设备能读取；账户已满时，你可以替换不活跃时间最长的那一个。',
 		'wording-device-limit': '账户设备数达到上限时的提示现在写的是“设备”而不是“手机”，因为平板电脑也算在内。',
 		'site-linux-packages': '网站的“开始使用”现在介绍如何在 Debian 和 Ubuntu 上用 apt、在 Fedora 上用 dnf、在 Arch Linux 上从 AUR 安装 CLI。',

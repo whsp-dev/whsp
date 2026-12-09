@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_webhook_topics">Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.</string>
+    <string name="changelog_app_notification_beside_inbox">Na tablecie stuknięcie powiadomienia otwiera wiadomość obok skrzynki odbiorczej z zaznaczonym wierszem, a wiadomość lub temat wyświetlany osobno zawsze ma strzałkę wstecz.</string>
+    <string name="changelog_update_when_too_old">Gdy aplikacja jest za stara dla serwera, pokazuje teraz jeden ekran „Zaktualizuj whsp” z przyciskiem sklepu, zamiast zawodzić tu i ówdzie. Pozostawiona otwarta karta proponuje teraz odświeżenie, gdy whsp zostanie zaktualizowany, a whsp.dev/update pokazuje, jak zaktualizować aplikacje i CLI.</string>
+    <string name="changelog_app_field_above_keyboard">Pole tekstowe dotknięte przy dole ekranu wysuwa się teraz całe nad klawiaturę, razem z przyciskiem pod nim, jak hasło w Usuń konto.</string>
+    <string name="changelog_app_devices_row_fits">Wiersz Urządzenia w ustawieniach mieści nazwę w jednej linii: gdy kwadraciki licznika nie zmieszczą się obok, znikają, a licznik zostaje.</string>
     <string name="changelog_app_keyboard_tap_away">Dotknięcie poza polem lub klawisza wyszukiwania chowa klawiaturę, a panele takie jak wysyłanie testu wysuwają się nad klawiaturę, zamiast chować się pod nią.</string>
     <string name="changelog_form_errors_on_their_field">Gdy coś, co wpisano, się nie nadaje, na przykład brakuje adresu e-mail albo hasło jest za krótkie, komunikat pojawia się teraz pod tym polem i tylko ono zmienia kolor na czerwony.</string>
     <string name="changelog_devices_list">Strona konta i ustawienia aplikacji pokazują teraz urządzenia i przeglądarki, które dostają powiadomienia, z nazwami zapieczętowanymi tak, że odczytają je tylko twoje urządzenia, a gdy konto jest pełne, możesz zastąpić to nieaktywne najdłużej.</string>

@@ -2,9 +2,12 @@
 package dev.whsp.ui.changes
 
 import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.changelog_app_devices_row_fits
+import dev.whsp.ui.resources.changelog_app_field_above_keyboard
 import dev.whsp.ui.resources.changelog_app_foreground_notifications
 import dev.whsp.ui.resources.changelog_app_keyboard_tap_away
 import dev.whsp.ui.resources.changelog_app_muted_topics_readable
+import dev.whsp.ui.resources.changelog_app_notification_beside_inbox
 import dev.whsp.ui.resources.changelog_app_password_manager
 import dev.whsp.ui.resources.changelog_app_priority_labels
 import dev.whsp.ui.resources.changelog_app_send_test
@@ -13,11 +16,54 @@ import dev.whsp.ui.resources.changelog_app_topics
 import dev.whsp.ui.resources.changelog_devices_list
 import dev.whsp.ui.resources.changelog_form_errors_on_their_field
 import dev.whsp.ui.resources.changelog_recovery_key_check_row
+import dev.whsp.ui.resources.changelog_update_when_too_old
+import dev.whsp.ui.resources.changelog_webhook_topics
 import dev.whsp.ui.resources.changelog_wording_device_limit
 import dev.whsp.ui.resources.changelog_wording_several_languages
 
 /** The app's releases, newest first, each change with the platforms it reaches. */
 internal val RELEASES: List<Release> = listOf(
+    Release(
+        version = "1.3.0",
+        date = "2026-12-09",
+        changes = listOf(
+            Change(
+                id = "webhook-topics",
+                kind = ChangeKind.New,
+                text = Res.string.changelog_webhook_topics,
+                notable = true,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-notification-beside-inbox",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_notification_beside_inbox,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "update-when-too-old",
+                kind = ChangeKind.New,
+                text = Res.string.changelog_update_when_too_old,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-field-above-keyboard",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_field_above_keyboard,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-devices-row-fits",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_devices_row_fits,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+        ),
+    ),
     Release(
         version = "1.2.1",
         date = "2026-12-08",
