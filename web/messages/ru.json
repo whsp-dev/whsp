@@ -781,6 +781,8 @@
 	"topics_new_label": "Новая тема",
 	"topics_new_placeholder": "название, например nas-backups",
 	"topics_add": "Добавить тему",
+	"topics_added": "Добавлено",
+	"topics_status_added": "Тема {name} добавлена.",
 	"topics_kind_label": "Как она принимает сообщения",
 	"topics_kind_sealed": "Запечатанная",
 	"topics_kind_sealed_note": "Отправляйте через {#code}{command}{/code}, скрипт или мост. Каждое сообщение запечатывается до отправки, поэтому прочитать его могут только ваши устройства.",

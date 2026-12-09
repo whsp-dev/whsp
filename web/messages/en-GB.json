@@ -723,6 +723,8 @@
 	"topics_new_label": "New topic",
 	"topics_new_placeholder": "a name, like nas-backups",
 	"topics_add": "Add topic",
+	"topics_added": "Added",
+	"topics_status_added": "Topic {name} added.",
 	"topics_kind_label": "How it receives messages",
 	"topics_kind_sealed": "Sealed",
 	"topics_kind_sealed_note": "Send with {#code}{command}{/code}, a script or the bridge. Each message is sealed before it leaves, so only your devices can read it.",

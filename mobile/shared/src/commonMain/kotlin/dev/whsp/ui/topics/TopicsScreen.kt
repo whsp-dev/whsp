@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
@@ -35,6 +37,7 @@ import dev.whsp.ui.resources.topic_kind_webhook_note
 import dev.whsp.ui.resources.topic_new
 import dev.whsp.ui.resources.topic_open
 import dev.whsp.ui.resources.topics_add
+import dev.whsp.ui.resources.topics_added
 import dev.whsp.ui.resources.topics_empty_body
 import dev.whsp.ui.resources.topics_empty_title
 import dev.whsp.ui.resources.topics_intro
@@ -67,7 +70,13 @@ fun TopicsScreen(
     ScreenColumn(modifier) {
         BackBar(onBack)
         PageHeading(stringResource(Res.string.topics_title), description = stringResource(Res.string.topics_intro), cursor = selected == null)
-        Button(stringResource(Res.string.topics_add), onClick = onAdd, modifier = Modifier.fillMaxWidth(), icon = Lucide.Plus)
+        // Says Added for a moment once a topic was added (design/LANGUAGE.md, Done), read out as it changes.
+        Button(
+            stringResource(if (uiState.justAdded) Res.string.topics_added else Res.string.topics_add),
+            onClick = onAdd,
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+            icon = if (uiState.justAdded) Lucide.Check else Lucide.Plus,
+        )
         if (uiState.topics.isEmpty()) {
             EmptyState(stringResource(Res.string.topics_empty_title), text = stringResource(Res.string.topics_empty_body))
         } else {

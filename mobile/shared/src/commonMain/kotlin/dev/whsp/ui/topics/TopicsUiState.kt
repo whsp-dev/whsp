@@ -14,7 +14,7 @@ data class TopicItem(val id: String, val name: String, val addedAtMs: Long, val 
  * Topics (docs/MOBILE.md, A5): the vault's [topics] in its order. [adding] while the Add sheet is up, [busy] while its topic is made and saved, with what went wrong under
  * the name ([nameError]: the name, or the account's cap) or above the button ([sheetError]: no connection, a refusal). The sheet
  * offers how the topic receives messages, Sealed or Webhook ([server] seals a webhook topic's); [webhook] is the way picked,
- * sealed until another is.
+ * sealed until another is. [justAdded] for the moment Add topic says a topic was added.
  */
 @Immutable
 data class TopicsUiState(
@@ -25,4 +25,5 @@ data class TopicsUiState(
     val sheetError: UiMessage? = null,
     val webhook: Boolean = false,
     val server: String = "",
+    val justAdded: Boolean = false,
 )

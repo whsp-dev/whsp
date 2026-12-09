@@ -346,6 +346,7 @@
     <string name="topics_title">토픽</string>
     <string name="topics_intro">각 토픽에는 고유한 키가 있어요. 알림을 보내는 곳에 전송 키를 주세요. 해당 토픽으로만 보낼 수 있고 다른 일은 할 수 없어요.</string>
     <string name="topics_add">토픽 추가</string>
+    <string name="topics_added">추가됨</string>
     <string name="topics_empty_title">아직 토픽이 없어요.</string>
     <string name="topics_empty_body">토픽을 추가해 스크립트, 서버, CI용 전송 키를 받으세요. 그러면 한 줄의 명령으로 기기를 떠나기 전에 봉인된 알림을 보낼 수 있어요.</string>
     <string name="topics_sealed">이름과 키는 저장하기 전에 이 기기에서 봉인돼요. 서버에는 봉인된 사본만 남아요.</string>

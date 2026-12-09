@@ -14,6 +14,8 @@ import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.common.topicNameMessage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +28,7 @@ import kotlinx.coroutines.launch
  * The topics list and its Add sheet (docs/MOBILE.md, A5). The vault is in memory once unlocked, so the list shows at once; opening
  * it fetches the vault again quietly, for a topic made elsewhere. Whether the sheet is up is kept in [savedState], so it survives the
  * process being stopped, and so is the way picked for the new topic: Sealed or Webhook, [server] sealing a webhook topic's
- * messages. [startAdding] opens it once, for the inbox's Add topic.
+ * messages. [startAdding] opens it once, for the inbox's Add topic. Once a topic is added, Add topic reads Added for a moment.
  */
 class TopicsViewModel(
     private val topics: Topics,
@@ -35,11 +37,14 @@ class TopicsViewModel(
     startAdding: Boolean = false,
     private val minBusyMs: Long = MIN_BUSY_MS,
 ) : ViewModel() {
-    private data class Local(val busy: Boolean = false, val nameError: UiMessage? = null, val sheetError: UiMessage? = null)
+    private data class Local(val busy: Boolean = false, val nameError: UiMessage? = null, val sheetError: UiMessage? = null, val justAdded: Boolean = false)
 
     private val adding = MutableStateFlow(savedState.get<Boolean>(ADDING) ?: false)
     private val local = MutableStateFlow(Local())
     private val webhook = MutableStateFlow(savedState.get<Boolean>(WEBHOOK) ?: false)
+
+    // Turns Added back into Add topic.
+    private var settle: Job? = null
 
     val uiState: StateFlow<TopicsUiState> =
         combine(topics.vault, adding, local, webhook) { vault, open, local, webhook ->
@@ -49,6 +54,7 @@ class TopicsViewModel(
                 busy = local.busy,
                 nameError = local.nameError,
                 sheetError = local.sheetError,
+                justAdded = local.justAdded,
                 webhook = webhook,
                 server = server,
             )
@@ -88,13 +94,18 @@ class TopicsViewModel(
 
     fun onSubmit(name: String) {
         if (local.value.busy) return
+        settle?.cancel()
         local.value = Local(busy = true)
         viewModelScope.launch {
             try {
                 val webhook = uiState.value.webhook
                 atLeast(minBusyMs) { topics.add(name, webhook) }
-                local.value = Local()
+                local.value = Local(justAdded = true)
                 setAdding(false)
+                settle = viewModelScope.launch {
+                    delay(ADDED_MS)
+                    local.update { it.copy(justAdded = false) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: TopicNameRefused) {
@@ -121,6 +132,9 @@ class TopicsViewModel(
 
         // The way picked in the sheet: true for webhook.
         const val WEBHOOK = "webhook"
+
+        // How long Add topic reads Added after a topic was added, as Send reads Sent.
+        const val ADDED_MS = 2000L
     }
 }
 

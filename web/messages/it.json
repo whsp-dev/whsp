@@ -750,6 +750,8 @@
 	"topics_new_label": "Nuovo topic",
 	"topics_new_placeholder": "un nome, ad esempio nas-backups",
 	"topics_add": "Aggiungi topic",
+	"topics_added": "Aggiunto",
+	"topics_status_added": "Topic {name} aggiunto.",
 	"topics_kind_label": "Come riceve i messaggi",
 	"topics_kind_sealed": "Sigillato",
 	"topics_kind_sealed_note": "Invia con {#code}{command}{/code}, uno script o il bridge. Ogni messaggio viene sigillato prima di partire, così solo i tuoi dispositivi possono leggerlo.",

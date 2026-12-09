@@ -700,6 +700,8 @@
 	"topics_new_label": "새 토픽",
 	"topics_new_placeholder": "예: nas-backups 같은 이름",
 	"topics_add": "토픽 추가",
+	"topics_added": "추가됨",
+	"topics_status_added": "토픽 {name}을(를) 추가했습니다.",
 	"topics_kind_label": "메시지를 받는 방식",
 	"topics_kind_sealed": "봉인됨",
 	"topics_kind_sealed_note": "{#code}{command}{/code}, 스크립트 또는 브리지로 보내요. 각 메시지는 보내기 전에 봉인되어 내 기기만 읽을 수 있어요.",

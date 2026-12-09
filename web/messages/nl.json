@@ -723,6 +723,8 @@
 	"topics_new_label": "Nieuw topic",
 	"topics_new_placeholder": "een naam, zoals nas-backups",
 	"topics_add": "Topic toevoegen",
+	"topics_added": "Toegevoegd",
+	"topics_status_added": "Topic {name} toegevoegd.",
 	"topics_kind_label": "Hoe het berichten ontvangt",
 	"topics_kind_sealed": "Verzegeld",
 	"topics_kind_sealed_note": "Verstuur met {#code}{command}{/code}, een script of de bridge. Elk bericht wordt verzegeld voordat het vertrekt, zodat alleen je apparaten het kunnen lezen.",

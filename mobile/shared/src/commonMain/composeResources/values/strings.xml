@@ -389,6 +389,7 @@ The nightly backup still finished.</string>
     <string name="topics_title">Topics</string>
     <string name="topics_intro">Each topic has its own keys. Give its publish key to whatever sends alerts: it can send to that topic and nothing else.</string>
     <string name="topics_add">Add topic</string>
+    <string name="topics_added">Added</string>
     <string name="topics_empty_title">No topics yet.</string>
     <string name="topics_empty_body">Add one to get a publish key for your scripts, servers and CI. Then one line sends a notification, sealed before it leaves the machine.</string>
     <string name="topics_sealed">Names and keys are sealed on this device before they’re saved. The server holds only the sealed copy.</string>

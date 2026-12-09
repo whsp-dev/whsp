@@ -346,6 +346,7 @@
     <string name="topics_title">主题</string>
     <string name="topics_intro">每个主题都有自己的密钥。将发送密钥提供给需要发送提醒的程序：它只能向该主题发送消息，无法做其他操作。</string>
     <string name="topics_add">添加主题</string>
+    <string name="topics_added">已添加</string>
     <string name="topics_empty_title">还没有主题。</string>
     <string name="topics_empty_body">添加一个主题以获取用于脚本、服务器和 CI 的发送密钥。之后只需一行命令即可发送通知，且消息会在离开机器前封装。</string>
     <string name="topics_sealed">名称和密钥会先在此设备上封装，再保存。服务器只保存封装后的副本。</string>

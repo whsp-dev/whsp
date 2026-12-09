@@ -364,6 +364,7 @@
     <string name="topics_title">Tópicos</string>
     <string name="topics_intro">Cada tópico tem suas próprias chaves. Dê a chave de publicação a quem envia alertas: ela pode enviar para esse tópico e nada mais.</string>
     <string name="topics_add">Adicionar tópico</string>
+    <string name="topics_added">Adicionado</string>
     <string name="topics_empty_title">Nenhum tópico ainda.</string>
     <string name="topics_empty_body">Adicione um para obter uma chave de publicação para seus scripts, servidores e CI. Depois, uma linha envia uma notificação, selada antes de sair da máquina.</string>
     <string name="topics_sealed">Nomes e chaves são selados neste dispositivo antes de serem salvos. O servidor guarda apenas a cópia selada.</string>

@@ -364,6 +364,7 @@
     <string name="topics_title">Sujets</string>
     <string name="topics_intro">Chaque sujet possède ses propres clés. Donnez la clé de publication à ce qui envoie des alertes : elle permet d’envoyer vers ce sujet et rien d’autre.</string>
     <string name="topics_add">Ajouter un sujet</string>
+    <string name="topics_added">Ajouté</string>
     <string name="topics_empty_title">Aucun sujet pour l’instant.</string>
     <string name="topics_empty_body">Ajoutez-en un pour obtenir une clé de publication pour vos scripts, serveurs et CI. Une seule ligne enverra alors une notification, scellée avant de quitter la machine.</string>
     <string name="topics_sealed">Les noms et les clés sont scellés sur cet appareil avant d’être enregistrés. Le serveur ne détient que la copie scellée.</string>

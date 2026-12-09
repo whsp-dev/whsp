@@ -781,6 +781,8 @@
 	"topics_new_label": "Nowy temat",
 	"topics_new_placeholder": "nazwa, np. nas-backups",
 	"topics_add": "Dodaj temat",
+	"topics_added": "Dodano",
+	"topics_status_added": "Dodano temat {name}.",
 	"topics_kind_label": "Jak odbiera wiadomości",
 	"topics_kind_sealed": "Zapieczętowany",
 	"topics_kind_sealed_note": "Wysyłaj przez {#code}{command}{/code}, skrypt lub most. Każda wiadomość jest pieczętowana przed wysłaniem, więc tylko twoje urządzenia mogą ją przeczytać.",

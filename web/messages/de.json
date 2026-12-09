@@ -723,6 +723,8 @@
 	"topics_new_label": "Neues Topic",
 	"topics_new_placeholder": "ein Name, z. B. nas-backups",
 	"topics_add": "Topic hinzufügen",
+	"topics_added": "Hinzugefügt",
+	"topics_status_added": "Topic {name} hinzugefügt.",
 	"topics_kind_label": "Wie es Nachrichten empfängt",
 	"topics_kind_sealed": "Versiegelt",
 	"topics_kind_sealed_note": "Sende mit {#code}{command}{/code}, einem Skript oder der Bridge. Jede Nachricht wird versiegelt, bevor sie losgeht, sodass nur deine Geräte sie lesen können.",
