@@ -16,5 +16,6 @@
 	"wording-device-limit": "Hesabının cihaz sınırına ulaştığını söyleyen mesaj artık telefon değil cihaz diyor, çünkü tabletler de sayılıyor.",
 	"site-linux-packages": "Web sitesindeki Başlarken bölümü, CLI’ı Debian ve Ubuntu’da apt ile, Fedora’da dnf ile ve Arch Linux’ta AUR’dan nasıl kuracağını gösterir.",
 	"form-errors-on-their-field": "Yazdığın bir şey uygun olmadığında, örneğin e-posta boş kaldığında ya da parola çok kısa olduğunda, mesaj artık o alanın altında görünüyor ve yalnızca o alan kırmızı oluyor.",
-	"webhook-topics": "Bir konu eklerken artık Webhook’u seçebilirsiniz: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır."
+	"webhook-topics": "Bir konu eklerken artık Webhook’u seçebilirsiniz: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır.",
+	"app-notification-beside-inbox": "Tablette bir bildirime dokunmak, mesajını gelen kutusunun yanında satırı seçili olarak açar; tek başına gösterilen bir mesaj veya konunun her zaman geri oku vardır."
 }

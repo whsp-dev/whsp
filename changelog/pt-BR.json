@@ -16,5 +16,6 @@
 	"wording-device-limit": "O aviso de que sua conta atingiu o limite de dispositivos agora fala em dispositivos, não em celulares, porque tablets também contam.",
 	"site-linux-packages": "A seção Começar do site mostra como instalar a CLI no Debian e no Ubuntu com apt, no Fedora com dnf e no Arch Linux pelo AUR.",
 	"form-errors-on-their-field": "Quando algo que você digitou não serve, como um e-mail em branco ou uma senha curta demais, a mensagem agora aparece abaixo desse campo e só ele fica vermelho.",
-	"webhook-topics": "Ao adicionar um tópico, agora você pode escolher Webhook: ele ganha uma URL privada para a qual o Home Assistant, o Uptime Kuma ou qualquer coisa que consiga chamar uma URL pode enviar, e o servidor sela cada mensagem ao chegar, enquanto os tópicos selados continuam criptografados de ponta a ponta."
+	"webhook-topics": "Ao adicionar um tópico, agora você pode escolher Webhook: ele ganha uma URL privada para a qual o Home Assistant, o Uptime Kuma ou qualquer coisa que consiga chamar uma URL pode enviar, e o servidor sela cada mensagem ao chegar, enquanto os tópicos selados continuam criptografados de ponta a ponta.",
+	"app-notification-beside-inbox": "No tablet, tocar em uma notificação abre a mensagem ao lado da caixa de entrada com a linha selecionada, e uma mensagem ou tópico mostrado sozinho sempre tem a seta de voltar."
 }
