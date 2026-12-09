@@ -27,5 +27,6 @@
 	"app-message-at-once": "Op een tablet verschijnt een bericht dat je in de inbox kiest meteen ernaast, zonder leeg moment of verspringende pagina.",
 	"app-topic-pane-title": "Op een tablet toont Topics naast de lijst ‘Geen topic geopend’ tot je er een kiest, zoals de inbox dat voor berichten doet.",
 	"app-priority-picker-clearer": "Als je een test verstuurt, valt de gekozen prioriteit nu duidelijk op, in beide thema’s.",
-	"delete-asks-first": "Een bericht, topic of apparaat met zijn knop verwijderen vraagt nu eerst, overal op dezelfde manier, en sluit pas als het weg is; weigert de server, dan blijft de vraag open en zegt waarom. Vegen in de inbox verwijdert nog steeds meteen."
+	"delete-asks-first": "Een bericht, topic of apparaat met zijn knop verwijderen vraagt nu eerst, overal op dezelfde manier, en sluit pas als het weg is; weigert de server, dan blijft de vraag open en zegt waarom. Vegen in de inbox verwijdert nog steeds meteen.",
+	"busy-in-button": "Een knop die bezig is, draait nu overal op de plek van zijn pictogram en houdt zijn kleur en grootte: bij inloggen, registreren, verwijderen en opslaan."
 }

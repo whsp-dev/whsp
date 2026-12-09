@@ -87,9 +87,9 @@ fun DeleteAccountScreen(uiState: DeleteAccountUiState, onBack: () -> Unit, onDel
                         onClick = submit,
                         variant = ButtonVariant.Destructive,
                         icon = Lucide.Trash2,
-                        enabled = !uiState.busy,
+                        busy = uiState.busy,
                     )
-                    Busy(if (uiState.busy) stringResource(Res.string.delete_account_busy) else null)
+                    Busy(if (uiState.busy) stringResource(Res.string.delete_account_busy) else null, spinner = false)
                 }
             }
         }

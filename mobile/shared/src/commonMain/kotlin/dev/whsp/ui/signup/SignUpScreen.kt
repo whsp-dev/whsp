@@ -39,6 +39,7 @@ import dev.whsp.ui.components.platform.HumanCheckFrame
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.components.text.TextLink
+import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.email
 import dev.whsp.ui.resources.password
@@ -145,21 +146,7 @@ private fun Form(
                 }
                 if (uiState.humanCheckUrl != null) HumanCheck(uiState.humanCheckUrl, uiState, humanCheckShown, onHumanCheck)
                 FormAlert(uiState.error?.text())
-                FlowRow(
-                    verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
-                    horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(
-                        text = stringResource(Res.string.sign_up_button),
-                        onClick = { onSubmit(email.text.toString(), password.text.toString()) },
-                        enabled = !uiState.busy && !uiState.awaitingCheck,
-                    )
-                    Busy(uiState.step?.text(makingAccount = true))
-                    if (uiState.awaitingCheck && !uiState.checkFailed && !uiState.busy) {
-                        Text(stringResource(Res.string.sign_up_check_hint), style = WhspTheme.type.sentence, color = colors.fgMuted)
-                    }
-                }
+                SubmitRow(uiState) { onSubmit(email.text.toString(), password.text.toString()) }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.one)) {
@@ -192,4 +179,26 @@ private fun HumanCheck(url: String, uiState: SignUpUiState.Ready, shown: Boolean
         Spacer(Modifier.fillMaxWidth().height(HumanCheckHeight))
     }
     if (uiState.checkFailed) FormAlert(stringResource(Res.string.sign_up_check_failed))
+}
+
+/** Create account, what it's doing while it works (the words alone: the button spins), or that the human check comes first. */
+@Composable
+private fun SubmitRow(uiState: SignUpUiState.Ready, onSubmit: () -> Unit) {
+    FlowRow(
+        verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
+        horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Button(
+            text = stringResource(Res.string.sign_up_button),
+            onClick = onSubmit,
+            icon = Lucide.UserPlus,
+            busy = uiState.busy,
+            enabled = !uiState.awaitingCheck,
+        )
+        Busy(uiState.step?.text(makingAccount = true), spinner = false)
+        if (uiState.awaitingCheck && !uiState.checkFailed && !uiState.busy) {
+            Text(stringResource(Res.string.sign_up_check_hint), style = WhspTheme.type.sentence, color = WhspTheme.colors.fgMuted)
+        }
+    }
 }

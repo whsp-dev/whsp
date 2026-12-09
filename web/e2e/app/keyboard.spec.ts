@@ -106,8 +106,12 @@ test('the account is deleted from the keyboard', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1, name: 'Account' })).toBeVisible();
 	await tabTo(page, page.getByLabel('Your password', { exact: true }));
 	await page.keyboard.type(PASSWORD);
-	await tabTo(page, page.getByRole('button', { name: 'Delete account' }), 5);
+	const submit = page.getByRole('button', { name: 'Delete account' });
+	await tabTo(page, submit, 5);
 	await page.keyboard.press('Enter');
+	// Busy, it spins in place of its icon and keeps the focus a disabled button would drop (design/LANGUAGE.md, Busy).
+	await expect(submit).toHaveAttribute('aria-busy', 'true');
+	await expect(submit).toBeFocused();
 	await expect(page.getByTestId('account-deleted')).toBeVisible();
 });
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import UserPlus from '@lucide/svelte/icons/user-plus';
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { onMount, tick } from 'svelte';
@@ -58,6 +60,8 @@
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
+		// Busy, the button keeps its focus (aria-disabled) but a second press does nothing.
+		if (busy !== null) return;
 		error = null;
 		// Each problem with what was typed goes under its own field.
 		emailError = email.trim() === '' ? m.app_email_required() : null;
@@ -164,12 +168,19 @@
 					<div class="flex flex-wrap items-center gap-4">
 						<Button
 							type="submit"
-							disabled={busy !== null || awaitingCheck}
+							disabled={awaitingCheck}
+							aria-disabled={busy !== null}
+							aria-busy={busy !== null}
 							aria-describedby={awaitingCheck && !captchaFailed ? 'check-hint' : undefined}
 						>
+							{#if busy !== null}<LoaderCircle
+									class="motion-safe:animate-spin"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>{:else}<UserPlus strokeWidth={1.5} aria-hidden="true" />{/if}
 							{m.signup_submit()}
 						</Button>
-						<Busy message={busy} />
+						<Busy message={busy} spinner={false} />
 						{#if awaitingCheck && !captchaFailed && busy === null}
 							<FieldHint id="check-hint">{m.signup_captcha_hint()}</FieldHint>
 						{/if}

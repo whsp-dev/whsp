@@ -27,5 +27,6 @@
 	"app-message-at-once": "Na tablecie wiadomość wybrana w skrzynce odbiorczej od razu pojawia się obok, bez pustej chwili i bez przeskakiwania strony.",
 	"app-topic-pane-title": "Na tablecie Tematy pokazują obok listy „Brak otwartego tematu”, dopóki nie wybierzesz jednego, tak jak skrzynka odbiorcza przy wiadomościach.",
 	"app-priority-picker-clearer": "Przy wysyłaniu testu wybrany priorytet jest teraz wyraźnie widoczny w obu motywach.",
-	"delete-asks-first": "Usuwanie wiadomości, tematu lub urządzenia przyciskiem najpierw pyta, wszędzie tak samo, i zamyka się dopiero, gdy go już nie ma; jeśli serwer odmówi, pytanie zostaje otwarte i mówi dlaczego. Przesunięcie w skrzynce odbiorczej nadal usuwa od razu."
+	"delete-asks-first": "Usuwanie wiadomości, tematu lub urządzenia przyciskiem najpierw pyta, wszędzie tak samo, i zamyka się dopiero, gdy go już nie ma; jeśli serwer odmówi, pytanie zostaje otwarte i mówi dlaczego. Przesunięcie w skrzynce odbiorczej nadal usuwa od razu.",
+	"busy-in-button": "Przycisk, który pracuje, kręci się teraz wszędzie w miejscu swojej ikony i zachowuje kolor oraz rozmiar: przy logowaniu, rejestracji, usuwaniu i zapisywaniu."
 }

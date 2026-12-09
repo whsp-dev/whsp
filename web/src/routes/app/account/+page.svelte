@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import Bell from '@lucide/svelte/icons/bell';
@@ -94,7 +95,10 @@
 		}
 	}
 
+	const ContentIcon = $derived(webPush.content ? EyeOff : Eye);
+
 	async function changePush(at: 'switch' | 'content', busyMessage: string, change: () => Promise<void>) {
+		if (pushBusy !== null) return;
 		pushError = null;
 		pushBusyAt = at;
 		pushBusy = busyMessage;
@@ -137,6 +141,8 @@
 
 	async function remove(event: SubmitEvent) {
 		event.preventDefault();
+		// Busy, the button keeps its focus (aria-disabled) but a second press does nothing.
+		if (busy !== null) return;
 		error = null;
 		passwordError = password === '' ? m.app_password_required() : null;
 		if (passwordError !== null) return;
@@ -203,11 +209,20 @@
 						>
 							<DeviceRow device={suggested} {now} />
 							<div class="flex flex-wrap items-center gap-4 px-4 pb-4 sm:px-5">
-								<Button class="w-full" disabled={pushBusy !== null} onclick={() => replace(suggested)}>
-									<Repeat strokeWidth={1.5} aria-hidden="true" />
+								<Button
+									class="w-full"
+									aria-disabled={pushBusy !== null}
+									aria-busy={pushBusy !== null && pushBusyAt === 'switch'}
+									onclick={() => replace(suggested)}
+								>
+									{#if pushBusy !== null && pushBusyAt === 'switch'}<LoaderCircle
+											class="motion-safe:animate-spin"
+											strokeWidth={1.5}
+											aria-hidden="true"
+										/>{:else}<Repeat strokeWidth={1.5} aria-hidden="true" />{/if}
 									{m.account_push_replace({ name: suggested.name ?? m.account_devices_unnamed() })}
 								</Button>
-								<Busy message={pushBusyAt === 'switch' ? pushBusy : null} />
+								<Busy message={pushBusyAt === 'switch' ? pushBusy : null} spinner={false} />
 							</div>
 						</Panel>
 						<p class="font-sans text-xs text-fg-quiet">{m.account_push_full_other()}</p>
@@ -216,23 +231,33 @@
 					<div class="flex flex-wrap items-center gap-4">
 						{#if webPush.status === 'off'}
 							<Button
-								disabled={pushBusy !== null}
+								aria-disabled={pushBusy !== null}
+								aria-busy={pushBusy !== null && pushBusyAt === 'switch'}
 								onclick={() => changePush('switch', m.account_push_busy_enable(), enablePush)}
 							>
-								<Bell strokeWidth={1.5} aria-hidden="true" />
+								{#if pushBusy !== null && pushBusyAt === 'switch'}<LoaderCircle
+										class="motion-safe:animate-spin"
+										strokeWidth={1.5}
+										aria-hidden="true"
+									/>{:else}<Bell strokeWidth={1.5} aria-hidden="true" />{/if}
 								{m.account_push_enable()}
 							</Button>
 						{:else}
 							<Button
 								variant="outline"
-								disabled={pushBusy !== null}
+								aria-disabled={pushBusy !== null}
+								aria-busy={pushBusy !== null && pushBusyAt === 'switch'}
 								onclick={() => changePush('switch', m.account_push_busy_disable(), () => webPush.disable())}
 							>
-								<BellOff strokeWidth={1.5} aria-hidden="true" />
+								{#if pushBusy !== null && pushBusyAt === 'switch'}<LoaderCircle
+										class="motion-safe:animate-spin"
+										strokeWidth={1.5}
+										aria-hidden="true"
+									/>{:else}<BellOff strokeWidth={1.5} aria-hidden="true" />{/if}
 								{m.account_push_disable()}
 							</Button>
 						{/if}
-						<Busy message={pushBusyAt === 'switch' ? pushBusy : null} />
+						<Busy message={pushBusyAt === 'switch' ? pushBusy : null} spinner={false} />
 					</div>
 				{/if}
 				{#if webPush.status === 'on'}
@@ -246,19 +271,19 @@
 						<div class="flex flex-wrap items-center gap-4">
 							<Button
 								variant="outline"
-								disabled={pushBusy !== null}
+								aria-disabled={pushBusy !== null}
+								aria-busy={pushBusy !== null && pushBusyAt === 'content'}
 								onclick={() =>
 									changePush('content', m.account_push_busy_content(), () => webPush.setContent(!webPush.content))}
 							>
-								{#if webPush.content}
-									<EyeOff strokeWidth={1.5} aria-hidden="true" />
-									{m.account_push_content_disable()}
-								{:else}
-									<Eye strokeWidth={1.5} aria-hidden="true" />
-									{m.account_push_content_enable()}
-								{/if}
+								{#if pushBusy !== null && pushBusyAt === 'content'}<LoaderCircle
+										class="motion-safe:animate-spin"
+										strokeWidth={1.5}
+										aria-hidden="true"
+									/>{:else}<ContentIcon strokeWidth={1.5} aria-hidden="true" />{/if}
+								{webPush.content ? m.account_push_content_disable() : m.account_push_content_enable()}
 							</Button>
-							<Busy message={pushBusyAt === 'content' ? pushBusy : null} />
+							<Busy message={pushBusyAt === 'content' ? pushBusy : null} spinner={false} />
 						</div>
 					</div>
 				{/if}
@@ -304,11 +329,15 @@
 				/>
 				<FormAlert message={error} />
 				<div class="flex flex-wrap items-center gap-4">
-					<Button type="submit" variant="destructive" disabled={busy !== null}>
-						<Trash strokeWidth={1.5} aria-hidden="true" />
+					<Button type="submit" variant="destructive" aria-disabled={busy !== null} aria-busy={busy !== null}>
+						{#if busy !== null}<LoaderCircle
+								class="motion-safe:animate-spin"
+								strokeWidth={1.5}
+								aria-hidden="true"
+							/>{:else}<Trash strokeWidth={1.5} aria-hidden="true" />{/if}
 						{m.account_delete_submit()}
 					</Button>
-					<Busy message={busy} />
+					<Busy message={busy} spinner={false} />
 				</div>
 			</form>
 		</Panel>

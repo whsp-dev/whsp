@@ -31,6 +31,7 @@ import dev.whsp.ui.components.field.TextField
 import dev.whsp.ui.components.surface.Card
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.components.text.TextLink
+import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.email
 import dev.whsp.ui.resources.password
@@ -136,9 +137,10 @@ private fun SignInCard(uiState: SignInUiState, email: TextFieldState, password: 
                 Button(
                     text = stringResource(if (locked) Res.string.unlock else Res.string.sign_in),
                     onClick = onSubmit,
-                    enabled = !uiState.busy,
+                    icon = if (locked) Lucide.LockOpen else Lucide.LogIn,
+                    busy = uiState.busy,
                 )
-                Busy(uiState.step?.text())
+                Busy(uiState.step?.text(), spinner = false)
             }
         }
     }

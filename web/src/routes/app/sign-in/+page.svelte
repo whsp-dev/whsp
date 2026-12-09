@@ -1,4 +1,7 @@
 <script lang="ts">
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import LockOpen from '@lucide/svelte/icons/lock-open';
+	import LogIn from '@lucide/svelte/icons/log-in';
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { goto } from '$app/navigation';
@@ -35,8 +38,12 @@
 		if (session.status === 'unlocked') void goto(back.next, { replaceState: true });
 	});
 
+	const SubmitIcon = $derived(locked ? LockOpen : LogIn);
+
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
+		// Busy, the button keeps its focus (aria-disabled) but a second press does nothing.
+		if (busy !== null) return;
 		error = null;
 		// Each missing field is asked for under itself.
 		emailError = !locked && email.trim() === '' ? m.app_email_required() : null;
@@ -115,10 +122,15 @@
 				/>
 				<FormAlert message={error} />
 				<div class="flex flex-wrap items-center gap-4">
-					<Button type="submit" disabled={busy !== null}>
+					<Button type="submit" aria-disabled={busy !== null} aria-busy={busy !== null}>
+						{#if busy !== null}<LoaderCircle
+								class="motion-safe:animate-spin"
+								strokeWidth={1.5}
+								aria-hidden="true"
+							/>{:else}<SubmitIcon strokeWidth={1.5} aria-hidden="true" />{/if}
 						{locked ? m.signin_submit_unlock() : m.signin_submit()}
 					</Button>
-					<Busy message={busy} />
+					<Busy message={busy} spinner={false} />
 				</div>
 			</form>
 		</Panel>

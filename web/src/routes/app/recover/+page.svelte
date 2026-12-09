@@ -1,4 +1,7 @@
 <script lang="ts">
+	import KeyRound from '@lucide/svelte/icons/key-round';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Lock from '@lucide/svelte/icons/lock';
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import { tick } from 'svelte';
@@ -57,6 +60,8 @@
 
 	async function checkKey(event: SubmitEvent) {
 		event.preventDefault();
+		// Busy, the button keeps its focus (aria-disabled) but a second press does nothing.
+		if (busy !== null) return;
 		error = null;
 		// Each missing field is asked for under itself.
 		emailError = email.trim() === '' ? m.app_email_required() : null;
@@ -76,6 +81,7 @@
 
 	async function setPassword(event: SubmitEvent) {
 		event.preventDefault();
+		if (busy !== null) return;
 		error = null;
 		passwordError = null;
 		if (ticket === null) return;
@@ -168,8 +174,15 @@
 					</div>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">
-						<Button type="submit" disabled={busy !== null}>{m.recover_key_submit()}</Button>
-						<Busy message={busy} />
+						<Button type="submit" aria-disabled={busy !== null} aria-busy={busy !== null}>
+							{#if busy !== null}<LoaderCircle
+									class="motion-safe:animate-spin"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>{:else}<KeyRound strokeWidth={1.5} aria-hidden="true" />{/if}
+							{m.recover_key_submit()}
+						</Button>
+						<Busy message={busy} spinner={false} />
 					</div>
 				</form>
 			</Panel>
@@ -204,8 +217,15 @@
 					/>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-4">
-						<Button type="submit" disabled={busy !== null}>{m.recover_password_submit()}</Button>
-						<Busy message={busy} />
+						<Button type="submit" aria-disabled={busy !== null} aria-busy={busy !== null}>
+							{#if busy !== null}<LoaderCircle
+									class="motion-safe:animate-spin"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>{:else}<Lock strokeWidth={1.5} aria-hidden="true" />{/if}
+							{m.recover_password_submit()}
+						</Button>
+						<Busy message={busy} spinner={false} />
 					</div>
 				</form>
 			</Panel>

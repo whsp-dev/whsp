@@ -207,15 +207,17 @@ Line height is CSS's: half the leading above the line and half below, never trim
 
 **Busy, the rules.** Every action that waits on the server or the keys says so, the same way everywhere:
 
-- **Where.** A form's submit (sign in, sign up, recover, pair, add a topic, Account) gets the `Busy` line *beside* its button, in
-  the button's row: never as a row of its own under a form or panel, where its reserved height reads as an empty gap. A small
-  action on a card or list (Save a rename, delete a topic or a message, the inbox's notification offers) gets the spinner *inside*
-  the button that was pressed, in place of its icon, and the line stays out of the layout (`sr-only`).
+- **Where.** Every busy button spins *inside* itself, in place of its icon, and stays at full strength: never faded like a
+  disabled one, and it keeps its focus (`aria-disabled`, `aria-busy`; the app's `Button(busy = true)`). Its fields are
+  disabled meanwhile. Only the slow forms, which derive keys from a password and go through steps (sign in, unlock, sign up,
+  recover, pair, delete the account, and Account's notification switches), say what's happening in a `Busy` line *beside* the
+  button, in its row, with the words alone (`spinner` off: one spinner, not two). Everything else (Add topic, Save a rename, a
+  confirm's Delete, the inbox's notification offers) has no words on screen; they're read out from the button.
 - **Size.** A button that can be busy has an icon, so its spinner never changes its size: the spinner swaps in for the icon,
   never in front of the word. The app's `Button` takes `busy` only with an `icon`; the web's `conventions.test.ts` fails on a
   spinner that's only added.
 - **How long.** Once shown, a busy state stays at least `MIN_BUSY_MS`, 700 ms (`web/src/lib/app/busy.ts`: wrap the awaited work in
-  `atLeast(...)`), and its button stays disabled for the same time. Most answers take milliseconds; without it "Saving…" flashes
+  `atLeast(...)`), and its button stays busy for the same time. Most answers take milliseconds; without it "Saving…" flashes
   past and reads as a glitch. One value for the whole app: no screen sets its own.
 - **No silent actions.** A press that waits must show one of the two; disabling the button alone isn't feedback.
 - **Done.** When what a press did happens out of sight (a test sent), the button says so for 2 s, a check and its word in place

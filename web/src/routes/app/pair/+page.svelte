@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
 	import Check from '@lucide/svelte/icons/check';
@@ -105,6 +106,8 @@
 	}
 
 	async function approve() {
+		// Busy, the button keeps its focus (aria-disabled) but a second press does nothing.
+		if (busy !== null) return;
 		if (view.kind !== 'ready' || code === null || cliPublicKey === null) return;
 		const lookup = view.lookup;
 		error = null;
@@ -164,12 +167,16 @@
 					<FieldHint>{m.pair_explainer()}</FieldHint>
 					<FormAlert message={error} />
 					<div class="flex flex-wrap items-center gap-3">
-						<Button onclick={approve} disabled={busy !== null}>
-							<Check strokeWidth={1.5} aria-hidden="true" />
+						<Button onclick={approve} aria-disabled={busy !== null} aria-busy={busy !== null}>
+							{#if busy !== null}<LoaderCircle
+									class="motion-safe:animate-spin"
+									strokeWidth={1.5}
+									aria-hidden="true"
+								/>{:else}<Check strokeWidth={1.5} aria-hidden="true" />{/if}
 							{m.pair_approve()}
 						</Button>
 						<Button variant="outline" href={resolve('/app')}>{m.pair_decline()}</Button>
-						<Busy message={busy} />
+						<Busy message={busy} spinner={false} />
 					</div>
 				</div>
 			</Panel>

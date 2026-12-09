@@ -27,5 +27,6 @@
 	"app-message-at-once": "Tablette gelen kutusunda seçtiğin mesaj, boş bir an ya da kayan sayfa olmadan hemen yanında açılır.",
 	"app-topic-pane-title": "Tablette Konular, sen bir konu seçene kadar listenin yanında “Açık konu yok” der; gelen kutusunun iletiler için yaptığı gibi.",
 	"app-priority-picker-clearer": "Test gönderirken seçtiğin öncelik artık iki temada da açıkça görünüyor.",
-	"delete-asks-first": "Bir iletiyi, konuyu ya da cihazı düğmesiyle silmek artık her yerde aynı şekilde önce soruyor ve ancak silindiğinde kapanıyor; sunucu reddederse soru açık kalıp nedenini söylüyor. Gelen kutusunda kaydırmak hâlâ hemen siliyor."
+	"delete-asks-first": "Bir iletiyi, konuyu ya da cihazı düğmesiyle silmek artık her yerde aynı şekilde önce soruyor ve ancak silindiğinde kapanıyor; sunucu reddederse soru açık kalıp nedenini söylüyor. Gelen kutusunda kaydırmak hâlâ hemen siliyor.",
+	"busy-in-button": "Çalışan bir düğme artık her yerde simgesinin yerinde dönüyor ve rengini ve boyutunu koruyor: giriş, kayıt, silme ve kaydetmede aynı şekilde."
 }

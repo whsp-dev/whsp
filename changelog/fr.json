@@ -27,5 +27,6 @@
 	"app-message-at-once": "Sur une tablette, le message que vous choisissez dans la boîte de réception s’affiche aussitôt à côté, sans moment vide ni page qui bouge.",
 	"app-topic-pane-title": "Sur une tablette, Sujets affiche « Aucun sujet ouvert » à côté de la liste jusqu’à ce que vous en choisissiez un, comme la boîte de réception pour les messages.",
 	"app-priority-picker-clearer": "Quand tu envoies un test, la priorité choisie se voit maintenant nettement, dans les deux thèmes.",
-	"delete-asks-first": "Supprimer un message, un sujet ou un appareil avec son bouton demande désormais d’abord, partout de la même façon, et ne se ferme qu’une fois la suppression faite ; si le serveur refuse, la question reste ouverte et dit pourquoi. Un balayage dans la boîte de réception supprime toujours tout de suite."
+	"delete-asks-first": "Supprimer un message, un sujet ou un appareil avec son bouton demande désormais d’abord, partout de la même façon, et ne se ferme qu’une fois la suppression faite ; si le serveur refuse, la question reste ouverte et dit pourquoi. Un balayage dans la boîte de réception supprime toujours tout de suite.",
+	"busy-in-button": "Un bouton à l’œuvre tourne désormais à la place de son icône et garde sa couleur et sa taille, partout : connexion, inscription, suppression et enregistrement."
 }

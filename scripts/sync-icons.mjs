@@ -34,6 +34,8 @@ const icons = [
 	'info',
 	'loader-circle',
 	'lock',
+	'lock-open',
+	'log-in',
 	'monitor',
 	'monitor-smartphone',
 	'moon',
@@ -50,6 +52,7 @@ const icons = [
 	'terminal',
 	'trash-2',
 	'triangle-alert',
+	'user-plus',
 	'webhook',
 	'x',
 ];

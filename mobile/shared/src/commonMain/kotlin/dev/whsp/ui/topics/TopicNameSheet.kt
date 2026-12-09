@@ -8,6 +8,10 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import dev.whsp.client.TopicNames
@@ -25,9 +29,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * A topic's name in a sheet: adding one ("New topic", Add) or renaming one (filled in, Save). Under the field, what a name takes,
- * then [busyMessage] while it's saved, or [nameError] when the name won't do; then [choice], when there's more to pick than the
- * name (how a new topic receives messages); [sheetError] (no connection, a refusal) above the button. The name stays as typed
- * through a failure.
+ * or [nameError] when the name won't do; then [choice], when there's more to pick than the name (how a new topic receives
+ * messages); [sheetError] (no connection, a refusal) above the button, which spins while it's saved and reads out [busyMessage].
+ * The name stays as typed through a failure.
  */
 @Composable
 fun TopicNameSheet(
@@ -77,12 +81,22 @@ internal fun TopicNameForm(
             )
             when {
                 nameError != null -> FieldHint(nameError, error = true)
-                busy -> FieldHint(busyMessage)
                 else -> FieldHint(stringResource(Res.string.topic_name_help, TopicNames.MAX.toString()))
             }
         }
         choice?.invoke()
         FormAlert(sheetError)
-        Button(if (busy) busySubmit else submit, onClick = onSubmit, modifier = Modifier.fillMaxWidth(), icon = icon, busy = busy)
+        // Quick, so no words on screen (design/LANGUAGE.md, Busy): what it's doing is read out from the button.
+        Button(
+            if (busy) busySubmit else submit,
+            onClick = onSubmit,
+            icon = icon,
+            busy = busy,
+            modifier =
+            Modifier.fillMaxWidth().semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (busy) stateDescription = busyMessage
+            },
+        )
     }
 }

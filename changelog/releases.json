@@ -29,6 +29,7 @@
 		"app-topic-pane-title": { "kind": "better", "clients": ["android", "ios"], "notable": false },
 		"app-priority-picker-clearer": { "kind": "better", "clients": ["android", "ios"], "notable": false },
 		"delete-asks-first": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
+		"busy-in-button": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
 		"app-topic-pane-title": { "kind": "better", "clients": ["android", "ios"], "notable": false }
 	},
 	"releases": [

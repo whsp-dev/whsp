@@ -179,6 +179,23 @@ object Lucide {
         )
     }
 
+    val LockOpen: ImageVector by lazy {
+        icon(
+            "lock-open",
+            "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2Z",
+            "M7 11V7a5 5 0 0 1 9.9-1",
+        )
+    }
+
+    val LogIn: ImageVector by lazy {
+        icon(
+            "log-in",
+            "m10 17 5-5-5-5",
+            "M15 12H3",
+            "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4",
+        )
+    }
+
     val Monitor: ImageVector by lazy {
         icon(
             "monitor",
@@ -321,6 +338,16 @@ object Lucide {
             "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
             "M12 9v4",
             "M12 17h.01",
+        )
+    }
+
+    val UserPlus: ImageVector by lazy {
+        icon(
+            "user-plus",
+            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+            "M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
+            "M19 8L19 14",
+            "M22 11L16 11",
         )
     }
 

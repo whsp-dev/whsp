@@ -14,17 +14,18 @@ import dev.whsp.ui.theme.WhspTheme
 
 /**
  * What the screen is doing while it waits (`Busy.svelte`): a spinner and [message], read out politely. With [message] null the
- * line keeps its height and shows nothing, so the layout doesn't jump.
+ * line keeps its height and shows nothing, so the layout doesn't jump. Beside a busy button, whose own spinner says it's working,
+ * [spinner] is false and the line has the words alone (design/LANGUAGE.md, Busy: one spinner, not two).
  */
 @Composable
-fun Busy(message: String?, modifier: Modifier = Modifier) {
+fun Busy(message: String?, modifier: Modifier = Modifier, spinner: Boolean = true) {
     Row(
         modifier = modifier.heightIn(min = MinHeight).semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (message != null) {
-            Spinner(tint = WhspTheme.colors.fgMuted)
+            if (spinner) Spinner(tint = WhspTheme.colors.fgMuted)
             Text(message, style = WhspTheme.type.caption, color = WhspTheme.colors.fgMuted)
         }
     }
