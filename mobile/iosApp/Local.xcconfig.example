@@ -4,9 +4,9 @@
 // account's Membership page or Xcode's Settings, Accounts. Simulator builds need none.
 DEVELOPMENT_TEAM =
 
-// Debug builds' server, for a whsp-server run for development. The simulator reaches this Mac as localhost; a phone needs the
-// Mac's address on the local network. `//` starts a comment here, hence `$()`.
-// WHSP_DEBUG_SERVER = http:/$()/localhost:8080
+// Debug builds' server, when it isn't the development server on this Mac (scripts/dev-server.sh, which the simulator reaches as
+// localhost): a phone needs the Mac's address on the local network. `//` starts a comment here, hence `$()`.
+// WHSP_DEBUG_SERVER = http:/$()/192.168.1.20:8080
 
 // A version Debug builds claim in place of their own, so the server's minimum opens Update whsp (design/force-update.md).
 // WHSP_DEBUG_CLAIMED_VERSION = 0.1.0

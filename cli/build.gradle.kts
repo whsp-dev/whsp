@@ -27,6 +27,13 @@ kotlin {
                 // libcrypt.so.1 isn't installed on Fedora or Arch by default (only libcrypt.so.2): keep only what's used.
                 if (target.konanTarget.family == org.jetbrains.kotlin.konan.target.Family.LINUX) linkerOpts("--as-needed")
             }
+            // scripts/dev-server.sh's dev account, signed up as the apps do it: a development tool on the Mac, never shipped.
+            if (target.konanTarget.family == org.jetbrains.kotlin.konan.target.Family.OSX) {
+                executable("devAccount") {
+                    baseName = "whsp-dev-account"
+                    entryPoint = "dev.whsp.cli.dev.main"
+                }
+            }
         }
     }
 

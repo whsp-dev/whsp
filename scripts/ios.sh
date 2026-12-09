@@ -12,7 +12,8 @@
 #             team in Local.xcconfig. WHSP_BUILD_NUMBER is the build number (1 unless set): App Store Connect takes each once
 #             per version. Uploads nothing: fastlane's ios appstore_testflight does (fastlane/Fastfile).
 # Each build runs Gradle for the Kotlin framework (the project's first build phase). Products go to build/ios.
-# Debug builds talk to https://whsp.dev unless WHSP_DEBUG_SERVER is set, here or in Local.xcconfig.
+# Debug builds talk to the development server (scripts/dev-server.sh, http://localhost:8080) unless WHSP_DEBUG_SERVER is set,
+# here or in Local.xcconfig.
 cd "$(dirname "$0")/.." || exit 1
 APP_DIR=mobile/iosApp
 DERIVED="$PWD/build/ios"

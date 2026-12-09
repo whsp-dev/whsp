@@ -1,9 +1,10 @@
 // Settings both configurations share. `//` starts a comment in an xcconfig, hence `$()` inside URLs.
 
-// The server the app talks to: whsp.dev only (docs/MOBILE.md, decision 1). Debug builds take WHSP_DEBUG_SERVER instead, set in
-// Local.xcconfig or on xcodebuild's command line (WHSP_DEBUG_SERVER=http://localhost:8080), as -Pwhsp.server is on Android.
+// The server the app talks to: whsp.dev only (docs/MOBILE.md, decision 1). Debug builds talk to the development server,
+// scripts/dev-server.sh on this Mac, or WHSP_DEBUG_SERVER set in Local.xcconfig or on xcodebuild's command line
+// (WHSP_DEBUG_SERVER=https://whsp.dev), as -Pwhsp.server is on Android.
 WHSP_RELEASE_SERVER = https:/$()/whsp.dev
-WHSP_DEBUG_SERVER = $(WHSP_RELEASE_SERVER)
+WHSP_DEBUG_SERVER = http:/$()/localhost:8080
 
 // A version Debug builds claim in place of their own, app and extension alike, to try Update whsp against a local server
 // (design/force-update.md), as -Pwhsp.claimVersion is on Android: WHSP_DEBUG_CLAIMED_VERSION, in Local.xcconfig or on

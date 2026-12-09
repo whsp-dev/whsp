@@ -478,20 +478,20 @@ than about 30 s apart can fail with `EADDRINUSE` until the server binds with `re
 ### Android app
 
 Needs an Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`); without one Gradle leaves `mobile/` out. A release
-build talks to `whsp.dev`; a debug build takes any server, so it can run against a local `whsp-server` serving `web/build`
-(sign-up's human check is the server's `/human-check` page, shown in a web view):
+build talks to `whsp.dev`; a debug build to the development server on this machine, `http://localhost:8080`, which
+`scripts/dev-server.sh` runs: `whsp-server` with the web app (sign-up's human check is its `/human-check` page, shown in a web
+view, on Turnstile's test keys), its data in `build/dev-server`, and a dev account, `dev@example.com`, signed up the first time
+(the password is in the script). Installing a debug build runs `adb reverse tcp:8080 tcp:8080`, so the device's localhost is
+this machine's; the script does it too, for a device attached later. `-Pwhsp.server=<url>` picks another server.
 
 ```bash
-WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build \
-  WHSP_TURNSTILE_SITE_KEY=1x00000000000000000000AA WHSP_TURNSTILE_SECRET=1x0000000000000000000000000000000AA \
-  ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe        # Turnstile's test keys: the check always passes
-adb reverse tcp:8080 tcp:8080                                              # the device's localhost:8080 is this machine's
-./gradlew :mobile:androidApp:installDebug -Pwhsp.server=http://localhost:8080
+scripts/dev-server.sh                                                      # leave it running; Ctrl-C stops it
+./gradlew :mobile:androidApp:installDebug
 ./gradlew :core:connectedAndroidDeviceTest                                 # the test vectors on the attached device
 ```
 
-Use `adb reverse` and `localhost` rather than the emulator's `10.0.2.2`: on Android 17 the web view never loads a page from
-`10.0.2.2` (it doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
+The emulator's own name for this machine, `10.0.2.2`, isn't used: on Android 17 the web view never loads a page from it (it
+doesn't fail, it waits), so the human check would never show. Plain HTTP is allowed in debug builds only.
 
 To try Update whsp, start the server with a minimum (`WHSP_MIN_ANDROID_VERSION=9.0.0`), or have a debug build claim an older
 version than its own: `-Pwhsp.claimVersion=0.1.0` (iPhone: `WHSP_DEBUG_CLAIMED_VERSION=0.1.0`). A release build claims none.
@@ -517,12 +517,12 @@ Needs a Mac with Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew
 needs (a JDK and the Android SDK), since Gradle builds the shared Kotlin framework in the project's first build phase.
 `mobile/iosApp/project.yml` is the project; `scripts/ios.sh` generates `Whsp.xcodeproj` from it (git-ignored) before each build.
 
-Sign-up's human check runs as on Android, so the server command in [Android app](#android-app), with Turnstile's test keys,
-serves it too. A release build talks to `whsp.dev`; a debug build to `WHSP_DEBUG_SERVER`:
+A release build talks to `whsp.dev`; a debug build to the development server, as on Android (`scripts/dev-server.sh`, with
+the dev account), which the simulator reaches as localhost; `WHSP_DEBUG_SERVER` picks another:
 
 ```bash
-WHSP_DATA_DIR=/tmp/whsp-dev WHSP_WEB_DIR=web/build ./server/build/bin/macosArm64/releaseExecutable/whsp-server.kexe
-WHSP_DEBUG_SERVER=http://localhost:8080 scripts/ios.sh run   # build, install and start on a simulator (WHSP_SIMULATOR picks one)
+scripts/dev-server.sh                                        # leave it running
+scripts/ios.sh run                                           # build, install and start on a simulator (WHSP_SIMULATOR picks one)
 scripts/ios.sh test                                          # the app's XCTests (the Keychain) on a simulator
 ./gradlew :core:iosSimulatorArm64Test                        # the test vectors on a simulator
 ```

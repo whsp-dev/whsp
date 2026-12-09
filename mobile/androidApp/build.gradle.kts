@@ -57,10 +57,11 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // Debug builds take any server, for development against a local whsp-server: `-Pwhsp.server=http://10.0.2.2:8080` (the
-        // emulator's name for this machine). Plain HTTP is allowed in debug builds only (src/debug/res/xml).
+        // Debug builds talk to the development server, scripts/dev-server.sh on this machine, which `adb reverse` makes the device's
+        // localhost:8080; `-Pwhsp.server=https://whsp.dev` (or any server) for another. Plain HTTP is allowed in debug builds only
+        // (src/debug/res/xml).
         debug {
-            val server = providers.gradleProperty("whsp.server").orElse("https://whsp.dev").get()
+            val server = providers.gradleProperty("whsp.server").orElse("http://localhost:8080").get()
             buildConfigField("String", "WHSP_SERVER", "\"$server\"")
             // And claim an older version, so a server's minimum opens Update whsp (design/force-update.md):
             // `-Pwhsp.claimVersion=0.1.0`. Empty, the default, claims none.
@@ -121,6 +122,16 @@ fun gitCommit(): String {
         isIgnoreExitValue = true
     }.standardOutput.asText.get().trim()
     return commit.ifEmpty { "unknown" }
+}
+
+// Installing a debug build points the device's localhost:8080 at this machine's (`adb reverse`), where the development server
+// listens (scripts/dev-server.sh), so the debug build's default server answers on an emulator or a phone on USB alike.
+val adb = androidComponents.sdkComponents.adb
+tasks.matching { it.name == "installDebug" }.configureEach {
+    val adbFile = adb
+    doLast {
+        ProcessBuilder(adbFile.get().asFile.path, "reverse", "tcp:8080", "tcp:8080").inheritIO().start().waitFor()
+    }
 }
 
 // About's licences (docs/MOBILE.md, A7): every library the app is built with, written to res/raw/aboutlibraries.json on each
