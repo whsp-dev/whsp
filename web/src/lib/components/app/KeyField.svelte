@@ -35,7 +35,7 @@
 	>
 		{#if conceal === undefined || revealed}{value}{:else}{value.slice(0, conceal.from)}<Masked
 				dots={MASK}
-				label={conceal.hidden}
+				label={(conceal.tail ?? 0) > 0 ? `${conceal.hidden},` : conceal.hidden}
 			/>{value.slice(value.length - (conceal.tail ?? 0))}{/if}
 	</code>
 	{#if conceal !== undefined}

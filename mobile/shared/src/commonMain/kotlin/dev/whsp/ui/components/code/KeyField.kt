@@ -72,7 +72,8 @@ fun KeyField(
                     if (concealed) {
                         Modifier.clearAndSetSemantics {
                             contentDescription =
-                                "${value.take(checkNotNull(concealFrom))}, $concealedLabel${value.takeLast(concealTail)}"
+                                "${value.take(checkNotNull(concealFrom))}, $concealedLabel" +
+                                if (concealTail > 0) ", ${value.takeLast(concealTail)}" else ""
                         }
                     } else {
                         Modifier
