@@ -53,8 +53,18 @@
 	});
 
 	// The server's caps, which the topics page counts against and the send form offers lifetimes up to: once, when first unlocked.
+	// The account's own plan and its paused topics: on unlock and whenever its topics change. Locked or signed out, they go.
 	$effect(() => {
 		if (session.status === 'unlocked') untrack(() => void limits.load());
+	});
+	$effect(() => {
+		const token = session.status === 'unlocked' ? session.liveToken : null;
+		// Adding or removing a topic can pause or bring back others, so each change to the vault asks again.
+		const vault = session.vault;
+		untrack(() => {
+			if (token === null || vault === null) limits.forget();
+			else void limits.refresh(token);
+		});
 	});
 
 	async function signOut() {

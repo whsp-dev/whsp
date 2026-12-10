@@ -1,5 +1,7 @@
 {
 	"items": {
+		"pro-plan-web": { "kind": "new", "clients": ["web"], "notable": true },
+		"paused-topics": { "kind": "new", "clients": ["web", "android", "ios"], "notable": false },
 		"devices-list": { "kind": "new", "clients": ["web", "android", "ios"], "notable": true },
 		"web-muted-topics-readable": { "kind": "new", "clients": ["web"], "notable": true },
 		"app-topics": { "kind": "new", "clients": ["android", "ios"], "notable": true },

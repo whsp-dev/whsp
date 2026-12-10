@@ -54,7 +54,9 @@ describe('api client', () => {
 			max_device_count: null,
 			max_daily_message_count: null,
 			max_ttl_seconds: 604_800,
-			min_versions: { android: null, ios: null, cli: null, bridge: null }
+			min_versions: { android: null, ios: null, cli: null, bridge: null },
+			upgrade_monthly_url: null,
+			upgrade_yearly_url: null
 		});
 	});
 
@@ -99,20 +101,40 @@ describe('api client', () => {
 		]);
 	});
 
-	test('the account topics list each webhook topic with its token hash and an unknown kind as sealed', async () => {
+	test('the account status decodes the plan its caps and an unknown plan as free', async () => {
+		const sent = {
+			account_id: 'acct',
+			email: 'ada@example.com',
+			created_at_ms: 1,
+			plan: 'gold',
+			plan_ends_at_ms: null,
+			renews: false,
+			max_topic_count: 5,
+			max_device_count: 3,
+			max_daily_message_count: null,
+			max_ttl_seconds: 86_400,
+			topic_count: 2,
+			today_message_count: 9,
+			admin: false
+		};
+		const status = await new ApiClient(answering(200, sent)).account('tok');
+		expect(status).toEqual({ ...sent, created_at_ms: undefined, plan: 'free' });
+	});
+
+	test('the account topics list each webhook topic with its token hash an unknown kind as sealed and which are paused', async () => {
 		const client = new ApiClient(
 			answering(200, {
 				topics: [
-					{ topic_id: 'a', kind: 'sealed' },
+					{ topic_id: 'a', kind: 'sealed', disabled: true },
 					{ topic_id: 'b', kind: 'webhook', webhook_token_hash: 'h' },
 					{ topic_id: 'c', kind: 'carrier-pigeon' }
 				]
 			})
 		);
 		expect(await client.topics('tok')).toEqual([
-			{ topic_id: 'a', kind: 'sealed' },
-			{ topic_id: 'b', kind: 'webhook', webhook_token_hash: 'h' },
-			{ topic_id: 'c', kind: 'sealed' }
+			{ topic_id: 'a', kind: 'sealed', disabled: true },
+			{ topic_id: 'b', kind: 'webhook', webhook_token_hash: 'h', disabled: false },
+			{ topic_id: 'c', kind: 'sealed', disabled: false }
 		]);
 	});
 

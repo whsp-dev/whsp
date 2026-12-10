@@ -17,12 +17,15 @@
 	import LanguageSwitcher from '$lib/components/app/LanguageSwitcher.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
+	import PlanPanel from '$lib/components/app/PlanPanel.svelte';
 	import Notice from '$lib/components/app/Notice.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { ApiError } from '$lib/api/client';
 	import { isFull, suggestion } from '$lib/app/devices';
-	import { serverClock, session, webPush } from '$lib/app/instance';
+	import { limits, serverClock, session, webPush } from '$lib/app/instance';
+	import { CONFIRM_EVERY_MS, CONFIRM_FOR_MS } from '$lib/app/plan';
+	import { resolve } from '$app/paths';
 	import type { DeviceEntry, DeviceList } from '$lib/app/session.svelte';
 	import { PushUnavailableError, storedDeviceId } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
@@ -41,6 +44,28 @@
 
 	$effect(() => {
 		if (session.status !== 'unlocked') void goto(signInHref(page.url), { replaceState: true });
+	});
+
+	// Back from Stripe (`?upgraded=1`, the payment links' redirect): the plan changes once Stripe tells the server, usually within
+	// seconds, so ask again every few seconds for a while, then say it may take longer.
+	let confirming = $state<'waiting' | 'done' | 'slow' | null>(null);
+	$effect(() => {
+		const token = session.status === 'unlocked' ? session.liveToken : null;
+		if (token === null || page.url.searchParams.get('upgraded') !== '1') return;
+		let stopped = false;
+		const started = Date.now();
+		confirming = 'waiting';
+		const ask = async () => {
+			const status = await limits.refresh(token);
+			if (stopped) return;
+			if (status?.plan === 'pro') confirming = 'done';
+			else if (Date.now() - started >= CONFIRM_FOR_MS) confirming = 'slow';
+			else setTimeout(() => void ask(), CONFIRM_EVERY_MS);
+		};
+		void ask();
+		return () => {
+			stopped = true;
+		};
 	});
 
 	// Notifications in this browser while whsp is closed, and whether they show what messages say (docs/ARCHITECTURE.md, Security
@@ -172,6 +197,17 @@
 					</span>{/snippet}
 			</ParaglideMessage>
 		</PageHeading>
+
+		<PlanPanel
+			status={limits.plan}
+			monthlyUrl={limits.upgradeMonthlyUrl}
+			yearlyUrl={limits.upgradeYearlyUrl}
+			pausedCount={limits.paused.length}
+			{confirming}
+		/>
+		{#if limits.plan?.admin === true}
+			<p class="font-mono text-sm"><a class="link-quiet" href={resolve('/app/admin')}>{m.account_admin_link()}</a></p>
+		{/if}
 
 		<Panel
 			label={m.account_push_panel()}

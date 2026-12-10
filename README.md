@@ -131,15 +131,19 @@ There's no Windows CLI: use the web app in your browser, or run the Linux CLI in
 ## Hosted at whsp.dev
 
 You don't need to run anything. [whsp.dev](https://whsp.dev) is the hosted whsp, it's what the apps and the CLI use unless you
-point them elsewhere, and it's free: no card needed.
+point them elsewhere, and it's free: no card needed. Pro gives an account more room, bought on the account page of the web app.
 
-| Free on whsp.dev | |
-| --- | --- |
-| Price | €0 |
-| Topics | 5 |
-| Messages a day | 250 |
-| Messages kept for up to | 24 hours |
-| Devices with notifications | 3 |
+| On whsp.dev | Free | Pro |
+| --- | --- | --- |
+| Price | €0 | €3 a month or €30 a year |
+| Topics | 5 | 100 |
+| Messages a day | 250 | 5,000 |
+| Messages kept for up to | 24 hours | 7 days |
+| Devices with notifications | 3 | 20 |
+
+Stripe takes the payment and is where it's changed or cancelled; the apps only follow the plan the account has. When Pro ends,
+nothing is deleted: the five oldest topics keep taking messages and the others are paused until it's renewed or topics are
+deleted.
 
 Every feature is included, and that's enough for a home lab or a handful of servers. The hosted service can't read a sealed
 topic's messages any more than a server of your own could: they're sealed on the machine that sends them and opened only on

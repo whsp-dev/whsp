@@ -6,6 +6,7 @@
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import House from '@lucide/svelte/icons/house';
+	import CirclePause from '@lucide/svelte/icons/circle-pause';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -46,6 +47,7 @@
 	import FormAlert from './FormAlert.svelte';
 	import KeyField from './KeyField.svelte';
 	import Masked from './Masked.svelte';
+	import Notice from './Notice.svelte';
 	import SendForm from './SendForm.svelte';
 
 	// One topic: what a publisher needs (the topic id, the publish key, and two ways to send: the `whsp pub` lines for a script, or
@@ -55,11 +57,14 @@
 	// which way the topic receives messages, the same way for both.
 	// [maxTtlSeconds] is the longest this server keeps a message, which the send form offers lifetimes up to. Delete asks first;
 	// [ondelete] deletes the topic (keeping its card as it is meanwhile) and throws a refusal, and [ondeleted] runs once the confirm
-	// has closed, to let the card go and move focus to what takes its place.
+	// has closed, to let the card go and move focus to what takes its place. [paused] is a topic past the plan's topic cap, which the
+	// server refuses messages for (`topic_disabled`): greyed out, with why, and no test from here; [maxTopics] is that cap.
 	let {
 		topic,
 		session,
 		maxTtlSeconds,
+		paused = false,
+		maxTopics = 0,
 		ondelete,
 		ondeleted,
 		ref = $bindable()
@@ -67,6 +72,8 @@
 		topic: VaultTopic;
 		session: Session;
 		maxTtlSeconds: number;
+		paused?: boolean;
+		maxTopics?: number;
 		ondelete: () => Promise<void>;
 		ondeleted: () => void;
 		ref?: HTMLElement | null | undefined;
@@ -232,7 +239,8 @@
 	bind:this={ref}
 	tabindex="-1"
 	aria-labelledby={`name-${topic.topic_id}`}
-	data-muted={topic.muted}
+	data-muted={topic.muted || paused}
+	data-paused={paused}
 	data-testid="topic-card"
 	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] outline-none focus-within:border-t-phosphor hover:border-t-phosphor focus-visible:ring-1 focus-visible:ring-phosphor data-[muted=true]:border-dashed"
 >
@@ -268,21 +276,24 @@
 				<span
 					class={[
 						'flex size-9 shrink-0 items-center justify-center border',
-						topic.muted
+						topic.muted || paused
 							? 'border-hairline-strong bg-elevated text-fg-muted'
 							: 'border-phosphor/40 bg-phosphor-muted text-phosphor'
 					]}
 					aria-hidden="true"
 				>
-					{#if topic.muted}<BellOff class="size-4" strokeWidth={1.5} />{:else if kind === 'webhook'}<Webhook
+					{#if paused}<CirclePause class="size-4" strokeWidth={1.5} />{:else if topic.muted}<BellOff
 							class="size-4"
 							strokeWidth={1.5}
-						/>{:else}<Lock class="size-4" strokeWidth={1.5} />{/if}
+						/>{:else if kind === 'webhook'}<Webhook class="size-4" strokeWidth={1.5} />{:else}<Lock
+							class="size-4"
+							strokeWidth={1.5}
+						/>{/if}
 				</span>
 				<div class="min-w-0">
 					<h2
 						id={`name-${topic.topic_id}`}
-						class={['truncate text-base font-semibold', topic.muted && 'text-fg-muted']}
+						class={['truncate text-base font-semibold', (topic.muted || paused) && 'text-fg-muted']}
 					>
 						{topic.name}
 					</h2>
@@ -363,6 +374,11 @@
 			</div>
 		{/if}
 	</header>
+	{#if paused}
+		<div class="border-b border-dashed border-hairline px-4 py-3">
+			<Notice tone="warning" icon={CirclePause} data-testid="topic-paused">{m.topic_paused({ max: maxTopics })}</Notice>
+		</div>
+	{/if}
 
 	<dl class="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 p-4 text-xs sm:grid-cols-[8.5rem_minmax(0,1fr)]">
 		<dt class="pt-2 tracking-widest text-fg-muted uppercase">{m.topic_id_label()}</dt>
@@ -544,7 +560,11 @@
 				{/if}
 				{#if testable}
 					<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
-						<SendForm {session} {topic} {maxTtlSeconds} />
+						{#if paused}
+							<p class="text-sm text-fg-muted">{m.topic_paused_no_test()}</p>
+						{:else}
+							<SendForm {session} {topic} {maxTtlSeconds} />
+						{/if}
 					</Tabs.Content>
 				{/if}
 			</Tabs.Root>

@@ -2,11 +2,11 @@
 	import { resolve } from '$app/paths';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
 	import { legal } from '$lib/site/legal';
-	import { FREE } from '$lib/site/plans';
+	import { FREE, PRO, formatEuros } from '$lib/site/plans';
 	import { LICENCE } from '$lib/site/project';
 
 	// The terms for using whsp.dev. They cover the hosted service only: the software is under its licence, which these
-	// terms never narrow. The free plan's limits come from FREE, as the landing's do, so a new limit is changed there once;
+	// terms never narrow. The plans' limits and prices come from FREE and PRO, as the landing's do, so a new one is changed there once;
 	// the others named here come from docs/PROTOCOL.md: change this page with them.
 	const mail = `mailto:${legal.contact}`;
 </script>
@@ -56,17 +56,31 @@
 	</li>
 </ul>
 
-<h2>4. A free service, run on a best-effort basis</h2>
+<h2>4. Free and Pro, run on a best-effort basis</h2>
 <p>
-	The service is free. It is run by one person, on hardware we operate ourselves, with no guaranteed uptime, support or
-	response time. Limits apply and may change, including the number of topics per account (currently {FREE.topics}), the
-	messages an account’s topics take a day (currently {FREE.messagesPerDay}), the devices getting notifications per
-	account (currently {FREE.devices}), message size (currently 64 KB), the messages kept per topic (currently 200),
-	message lifetime (currently 1 to {FREE.keptHours} hours) and rate limits. We may close sign-up, change or remove features,
-	or limit the service at any time.
+	The service is free. Pro, sold separately (section 5), gives an account more room and nothing else. It is run by one
+	person, on hardware we operate ourselves, with no guaranteed uptime, support or response time. Limits apply and may
+	change, including the number of topics per account (currently {FREE.topics}), the messages an account’s topics take a
+	day (currently {FREE.messagesPerDay}), the devices getting notifications per account (currently {FREE.devices}),
+	message size (currently 64 KB), the messages kept per topic (currently 200), message lifetime (currently 1 to {FREE.keptHours}
+	hours) and rate limits. We may close sign-up, change or remove features, or limit the service at any time.
 </p>
 
-<h2>5. Your account and your keys</h2>
+<h2>5. Pro</h2>
+<p>
+	Pro costs {formatEuros(PRO.price)} a month or {formatEuros(PRO.priceYearly)} a year, and currently gives an account up to
+	{PRO.topics} topics, {PRO.messagesPerDay} messages a day, messages kept up to {PRO.keptHours / 24} days and {PRO.devices}
+	devices getting notifications. Stripe sells it to you as merchant of record, under its own terms, and handles payment, tax,
+	invoices, renewal, cancellation and refunds; you manage the subscription with Stripe, at link.com. It renews until you cancel,
+	and cancelling keeps Pro until the end of the period you paid for. A refunded payment takes back the period it paid for.
+	We may change Pro’s price or limits for later periods, telling you at least 30 days ahead.
+</p>
+<p>
+	When Pro ends, nothing is deleted. Your account goes back to Free’s limits: its {FREE.topics} oldest topics keep taking
+	messages and the others are paused, refusing new messages, until you renew or delete topics.
+</p>
+
+<h2>6. Your account and your keys</h2>
 <ul>
 	<li>
 		<strong>Only you can open your data, so only you can lose it.</strong> Your password and your recovery key never reach
@@ -84,7 +98,7 @@
 	</li>
 </ul>
 
-<h2>6. Don’t rely on it for anything critical</h2>
+<h2>7. Don’t rely on it for anything critical</h2>
 <p>
 	<strong>
 		Notifications can arrive late, more than once, or not at all, and the service can be down without warning. Don’t use
@@ -93,7 +107,7 @@
 	</strong> If a notification matters, have another way to learn the same thing.
 </p>
 
-<h2>7. What you send</h2>
+<h2>8. What you send</h2>
 <p>
 	Your messages and vault are yours. We claim no rights in them beyond sealing, storing and delivering them. A sealed
 	topic’s messages reach us only as ciphertext, and a webhook topic’s are sealed as they arrive and never kept as they
@@ -102,7 +116,7 @@
 	</strong>.
 </p>
 
-<h2>8. What you may not do</h2>
+<h2>9. What you may not do</h2>
 <ul>
 	<li>
 		Use the service for anything illegal, or to send content that you have no right to send or that harms others, such
@@ -114,7 +128,7 @@
 	</li>
 	<li>
 		Attack, overload or load-test the service, scrape it, or try to get into accounts or data that aren’t yours, except
-		as section 9 allows.
+		as section 10 allows.
 	</li>
 	<li>
 		Break the laws on encryption that apply where you use it. whsp uses strong encryption, and following those laws is
@@ -122,7 +136,7 @@
 	</li>
 </ul>
 
-<h2>9. Security research</h2>
+<h2>10. Security research</h2>
 <p>
 	We welcome it. Test only with accounts and topics you made, never touch other people’s data, don’t degrade the service
 	for others (no denial of service, no automated scanning at volume) and don’t use social engineering. Report what you
@@ -130,16 +144,16 @@
 	publish. We won’t take legal action against research done in good faith within these rules.
 </p>
 
-<h2>10. Suspension and ending</h2>
+<h2>11. Suspension and ending</h2>
 <p>
 	You can stop using the service at any time. We may suspend or delete an account, without notice, if we reasonably
 	believe it breaks these terms or the law, or to protect the service or other people. We can’t read a sealed topic’s
 	messages and keep no readable copy of a webhook topic’s, so we act on what we can see and on reports. We may also stop
 	running the service. If we do, we’ll try to say so on whsp.dev at least 30 days ahead, where we reasonably can, and
-	you can keep using whsp on a server of your own. Sections 5 to 8 and 11 to 14 continue after an account ends.
+	you can keep using whsp on a server of your own. Sections 6 to 9 and 12 to 15 continue after an account ends.
 </p>
 
-<h2>11. No warranty</h2>
+<h2>12. No warranty</h2>
 <p>
 	<strong>
 		To the fullest extent the law allows, the service is provided “as is” and “as available”, with all its faults and
@@ -149,7 +163,7 @@
 	be delivered or kept, or that the service or any feature will continue to be offered. You use the service at your own risk.
 </p>
 
-<h2>12. Limit of liability</h2>
+<h2>13. Limit of liability</h2>
 <p>
 	<strong>
 		To the fullest extent the law allows, we are not liable for any damage or loss arising from or connected with the
@@ -169,14 +183,14 @@
 	be waived.
 </p>
 
-<h2>13. Your responsibility to us</h2>
+<h2>14. Your responsibility to us</h2>
 <p>
 	If you use the service for an organisation or a business, you will compensate us for claims, losses and reasonable
 	costs that arise from your use of the service in breach of these terms or of the law, including claims about what you
 	sent through it.
 </p>
 
-<h2>14. Law and disputes</h2>
+<h2>15. Law and disputes</h2>
 <p>
 	These terms are governed by the law of {legal.country}, and the courts of {legal.country} decide disputes. If you are a
 	consumer, this doesn’t take away the protections of the law of the country you live in that can’t be waived, or your right
@@ -185,5 +199,5 @@
 	You can’t transfer them without our consent, and we may transfer them to whoever takes over whsp.dev.
 </p>
 
-<h2>15. Contact</h2>
+<h2>16. Contact</h2>
 <p>Write to <a class="link-quiet" href={mail}>{legal.contact}</a>.</p>

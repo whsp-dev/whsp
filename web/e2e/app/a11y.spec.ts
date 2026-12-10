@@ -15,6 +15,7 @@ import {
 	publish,
 	publishMany,
 	settle,
+	signInAsAdmin,
 	signOut,
 	scrollToEnd,
 	signUp,
@@ -142,6 +143,18 @@ test('the account page with a refused password and the note after deleting have 
 	await page.getByRole('button', { name: 'Delete account' }).click();
 	await expect(page.getByTestId('account-deleted')).toBeVisible();
 	await check(page, 'sign in after deleting');
+});
+
+test('the plan panel and the admin page have no axe violations', async ({ page }) => {
+	await signInAsAdmin(page);
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: /^Account/ })
+		.click();
+	await expect(page.getByTestId('plan-status')).toBeVisible();
+	await page.getByRole('link', { name: m.account_admin_link() }).click();
+	await expect(page.getByTestId('admin-accounts')).toBeVisible();
+	await check(page, 'admin');
 });
 
 test('a vault newer than the web has no axe violations once it says so', async ({ page, request }) => {

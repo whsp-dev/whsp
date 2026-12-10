@@ -25,6 +25,74 @@ export interface ServerConfig {
 	 * serves the current one.
 	 */
 	min_versions: MinVersions;
+	/** Where to buy Pro by the month and by the year (docs/PROTOCOL.md §6, Plans); null on a server that sells nothing. */
+	upgrade_monthly_url: string | null;
+	upgrade_yearly_url: string | null;
+}
+
+/** `GET /v1/account`: the account's plan and the caps it gives (docs/PROTOCOL.md §6, Plans), with what it uses of them. */
+export interface AccountStatus {
+	account_id: string;
+	email: string;
+	plan: 'free' | 'pro';
+	/** The end of the period paid for; null when the account never paid. */
+	plan_ends_at_ms: number | null;
+	/** Whether a live subscription pays for the next period. */
+	renews: boolean;
+	max_topic_count: number;
+	max_device_count: number | null;
+	max_daily_message_count: number | null;
+	max_ttl_seconds: number;
+	topic_count: number;
+	today_message_count: number;
+	/** Only the server's admin (`WHSP_ADMIN_EMAIL`) reads the account list. */
+	admin: boolean;
+}
+
+/** One account in the admin's list (`GET /v1/admin/accounts`): metadata and counts, never a vault, key or message. */
+export interface AdminAccount {
+	id: string;
+	email: string;
+	created_at_ms: number;
+	last_active_at_ms: number | null;
+	plan: 'free' | 'pro';
+	interval: 'month' | 'year' | null;
+	plan_ends_at_ms: number | null;
+	renews: boolean;
+	stripe_customer_id: string | null;
+	topic_count: number;
+	device_count: number;
+	day_message_count: number;
+	week_message_count: number;
+	month_message_count: number;
+}
+
+/** Every account together, for the top of the admin page. */
+export interface AdminTotals {
+	account_count: number;
+	pro_account_count: number;
+	monthly_count: number;
+	yearly_count: number;
+	topic_count: number;
+	device_count: number;
+	day_message_count: number;
+	week_message_count: number;
+	month_message_count: number;
+}
+
+/** A payment Stripe reported that no account matched. */
+export interface AdminPayment {
+	id: string;
+	customer_id: string | null;
+	amount_cents: number | null;
+	currency: string | null;
+	paid_at_ms: number;
+}
+
+export interface AdminAccountList {
+	accounts: AdminAccount[];
+	totals: AdminTotals;
+	unmatched_payments: AdminPayment[];
 }
 
 /** `/v1/config`'s `min_versions`: each platform's minimum, `major.minor.patch`, or null for none. */
@@ -90,8 +158,12 @@ export const WHSP_CLIENT = `web/${__WHSP_VERSION__}`;
  * A topic the account registered (`GET /v1/account/topics`): a webhook topic with what the server keeps of its token, the hash a
  * client compares with its vault's (docs/PROTOCOL.md §1). A kind this client doesn't know reads as sealed: it has no token to check.
  */
-export type AccountTopic =
-	{ topic_id: string; kind: 'sealed' } | { topic_id: string; kind: 'webhook'; webhook_token_hash: string };
+export type AccountTopic = (
+	{ topic_id: string; kind: 'sealed' } | { topic_id: string; kind: 'webhook'; webhook_token_hash: string }
+) & {
+	/** Paused: past the account's plan's topic cap, counted from its oldest (docs/PROTOCOL.md §6, Plans). */
+	disabled: boolean;
+};
 
 /** The server's copy of a vault: ciphertext and both wrapped keys, with the revision a save must name. */
 export interface EncryptedVaultRecord {
@@ -259,8 +331,61 @@ export class ApiClient {
 			max_device_count: nullableNum(o, 'max_device_count'),
 			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
 			max_ttl_seconds: numOr(o, 'max_ttl_seconds', WhspProtocol.MAX_TTL_SECONDS),
-			min_versions: minVersions(o.min_versions)
+			min_versions: minVersions(o.min_versions),
+			upgrade_monthly_url: nullableStr(o, 'upgrade_monthly_url'),
+			upgrade_yearly_url: nullableStr(o, 'upgrade_yearly_url')
 		}));
+	}
+
+	/** The account's plan and its caps (docs/PROTOCOL.md §6, Plans). */
+	async account(token: string): Promise<AccountStatus> {
+		return this.call('GET', '/v1/account', null, token, (o) => ({
+			account_id: str(o, 'account_id'),
+			email: str(o, 'email'),
+			plan: str(o, 'plan') === 'pro' ? 'pro' : 'free',
+			plan_ends_at_ms: nullableNum(o, 'plan_ends_at_ms'),
+			renews: bool(o, 'renews'),
+			max_topic_count: num(o, 'max_topic_count'),
+			max_device_count: nullableNum(o, 'max_device_count'),
+			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
+			max_ttl_seconds: num(o, 'max_ttl_seconds'),
+			topic_count: num(o, 'topic_count'),
+			today_message_count: num(o, 'today_message_count'),
+			admin: bool(o, 'admin')
+		}));
+	}
+
+	/** Every account with its plan and message counts, for the admin only; anyone else gets `404 not_found`. */
+	async adminAccounts(token: string): Promise<AdminAccountList> {
+		return this.call('GET', '/v1/admin/accounts', null, token, (o) => {
+			if (!Array.isArray(o.accounts) || !Array.isArray(o.unmatched_payments))
+				throw new Malformed('expected arrays of accounts');
+			const t = obj(o.totals);
+			return {
+				accounts: o.accounts.map((a) => adminAccount(obj(a))),
+				totals: {
+					account_count: num(t, 'account_count'),
+					pro_account_count: num(t, 'pro_account_count'),
+					monthly_count: num(t, 'monthly_count'),
+					yearly_count: num(t, 'yearly_count'),
+					topic_count: num(t, 'topic_count'),
+					device_count: num(t, 'device_count'),
+					day_message_count: num(t, 'day_message_count'),
+					week_message_count: num(t, 'week_message_count'),
+					month_message_count: num(t, 'month_message_count')
+				},
+				unmatched_payments: o.unmatched_payments.map((p) => {
+					const payment = obj(p);
+					return {
+						id: str(payment, 'id'),
+						customer_id: nullableStr(payment, 'customer_id'),
+						amount_cents: nullableNum(payment, 'amount_cents'),
+						currency: nullableStr(payment, 'currency'),
+						paid_at_ms: num(payment, 'paid_at_ms')
+					};
+				})
+			};
+		});
 	}
 
 	async signup(request: SignupRequest): Promise<AuthSession> {
@@ -586,8 +711,29 @@ function minVersions(value: unknown): MinVersions {
 
 function accountTopic(o: Json): AccountTopic {
 	const kind = str(o, 'kind');
-	if (kind !== 'webhook') return { topic_id: str(o, 'topic_id'), kind: 'sealed' };
-	return { topic_id: str(o, 'topic_id'), kind, webhook_token_hash: str(o, 'webhook_token_hash') };
+	const disabled = o.disabled === true;
+	if (kind !== 'webhook') return { topic_id: str(o, 'topic_id'), kind: 'sealed', disabled };
+	return { topic_id: str(o, 'topic_id'), kind, webhook_token_hash: str(o, 'webhook_token_hash'), disabled };
+}
+
+function adminAccount(o: Json): AdminAccount {
+	const interval = nullableStr(o, 'interval');
+	return {
+		id: str(o, 'id'),
+		email: str(o, 'email'),
+		created_at_ms: num(o, 'created_at_ms'),
+		last_active_at_ms: nullableNum(o, 'last_active_at_ms'),
+		plan: str(o, 'plan') === 'pro' ? 'pro' : 'free',
+		interval: interval === 'month' || interval === 'year' ? interval : null,
+		plan_ends_at_ms: nullableNum(o, 'plan_ends_at_ms'),
+		renews: bool(o, 'renews'),
+		stripe_customer_id: nullableStr(o, 'stripe_customer_id'),
+		topic_count: num(o, 'topic_count'),
+		device_count: num(o, 'device_count'),
+		day_message_count: num(o, 'day_message_count'),
+		week_message_count: num(o, 'week_message_count'),
+		month_message_count: num(o, 'month_message_count')
+	};
 }
 
 function accountDevice(o: Json): AccountDevice {

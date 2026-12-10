@@ -175,7 +175,7 @@ The target, decided 2026-12-06:
 | | Free | Paid |
 | :--- | :--- | :--- |
 | Topics | `5` | `100` |
-| Messages a day, per account | `250` | `10,000` |
+| Messages a day, per account | `250` | `5,000` |
 | Message lifetime | up to 24 h, 24 h by default | up to 7 d, 3 d by default |
 | Devices getting notifications | `3` | `20` |
 | Message size | `64 KB` | `64 KB` |
@@ -183,11 +183,21 @@ The target, decided 2026-12-06:
 - [ ] **L3** Say the limits where people meet them. In: the landing's Pricing section (numbers in `web/src/lib/site/plans.ts`,
   which the server's settings must match), the privacy policy and the terms, each refusal in the web app, the CLI and the phone
   app, and the web send form's lifetimes, which stop at the server's `max_ttl_seconds`. Still to do: the web app showing what's
-  left before a cap is hit (topics `{count}` of `{max}` is in; the day's messages aren't, as the server doesn't report them yet).
+  left before a cap is hit (topics `{count}` of `{max}` is in, and the account page shows today's messages of the daily cap;
+  the send form doesn't yet).
   whsp.dev's own settings are on the host: `deploy/whsp.env.example` lists them.
-- [ ] **L4** The paid plan, Pro at €3 a month (a yearly price is open), billing through a payment
-  provider that the server never hands card details to, and a plan per account the limits read. Its own design first: what
-  happens to messages and topics over the free caps when a plan lapses, refunds, and what the privacy policy then adds.
+- [x] **L4** Pro, €3 a month or €30 a year, sold on the web through Stripe (done 2026-12-10; `docs/payments.md`, PROTOCOL §6
+  Plans). Two payment links with Managed Payments (Stripe is the merchant of record; cancelling at link.com), opened from the
+  web app's account page with `client_reference_id` and the email prefilled. The server learns of payments only from the signed
+  webhook (no API key); Pro lasts to the period's end plus 3 days' grace while the subscription is live. When Pro lapses nothing
+  is deleted: the five oldest topics keep working and the rest are paused (`403 topic_disabled`), greyed out in the web app and
+  the phone app. The apps sell nothing and name no price. Devices follow the usual cap: adding refused at or over it, nobody
+  signed out. The CLI says why a topic is paused but doesn't mark paused topics in `whsp topics` (it lists from the vault).
+- [x] **L7** The admin page, `/app/admin` (done 2026-12-10), for `WHSP_ADMIN_EMAIL`'s account only (the server answers anyone
+  else `404`): each account's email, plan and interval, due date, last active, topics, devices and messages over 24 hours, 7 and
+  30 days (hourly counts, never content), totals for every account, and payments no account matched.
+- [ ] **L8** Later: tell people before Pro runs out and once it has, so they know why a topic stopped (a whsp notification,
+  an email, or both).
 - [x] **L5** A device list (done 2026-12-08). The web app's account page and the app's Settings list the account's devices
   and browsers getting notifications (`GET /v1/account/devices`), each name sealed with `vault_data_key` so only the account's
   devices read it; removing another one signs it out, and when the account is full both offer to replace the device inactive

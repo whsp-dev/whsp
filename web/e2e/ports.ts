@@ -6,3 +6,6 @@ export const SITE_PORT = Number(process.env.E2E_PORT ?? '4173');
 /** e2e/whsp-server.ts: a real whsp-server serving build/, for /app. */
 export const APP_PORT = Number(process.env.E2E_APP_PORT ?? '4174');
 export const APP_URL = `http://127.0.0.1:${APP_PORT}`;
+
+/** The account e2e/whsp-server.ts names as its admin (`WHSP_ADMIN_EMAIL`), the one that may open /app/admin. */
+export const ADMIN_EMAIL = 'admin@example.com';

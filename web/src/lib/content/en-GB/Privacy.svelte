@@ -184,6 +184,22 @@
 				</td>
 				<td>10 minutes, or until the CLI collects it</td>
 			</tr>
+			<tr>
+				<td>Your plan and payments</td>
+				<td>
+					If you buy Pro: your plan and until when it’s paid, your Stripe customer and subscription ids, and for each
+					payment its amount, date and the period it bought. Never your card or bank details, which only Stripe sees.
+				</td>
+				<td>Until your account is deleted; payment records as long as tax law requires</td>
+			</tr>
+			<tr>
+				<td>Message counts</td>
+				<td>
+					How many messages your topics took each hour, to apply the daily limit and to see how the service is used.
+					Never what they said.
+				</td>
+				<td>30 days</td>
+			</tr>
 		</tbody>
 	</table>
 </div>
@@ -236,6 +252,15 @@
 		It sends no analytics or crash reports.
 	</li>
 </ul>
+
+<h2>Stripe</h2>
+<p>
+	If you buy Pro, you pay on Stripe’s checkout. Stripe (Stripe Payments Europe, Ltd., in Ireland) sells you the
+	subscription as merchant of record: it collects your card, your address and what tax law needs, charges you, and sends
+	the receipts, under its own privacy policy. It tells us your plan, your customer and subscription ids, your email
+	address and each payment’s amount and date, never your card. You change or cancel the subscription with Stripe, at
+	link.com.
+</p>
 
 <h2>Cloudflare</h2>
 <p>
@@ -293,7 +318,7 @@
 	</li>
 	<li>
 		<strong>Our legitimate interests (article 6(1)(f)):</strong> keeping the service secure and running, rate limits, the
-		human check at sign-up, preventing abuse, and backups.
+		human check at sign-up, preventing abuse, backups, and counting how many messages accounts send.
 	</li>
 	<li>
 		<strong>Legal obligations (article 6(1)(c)):</strong> where the law requires us to keep or disclose something.
@@ -304,6 +329,7 @@
 <h2>Who receives data</h2>
 <ul>
 	<li><strong>Cloudflare:</strong> network delivery, DNS, HTTPS and Turnstile, as above.</li>
+	<li><strong>Stripe:</strong> if you buy Pro, the payment and the subscription, as above.</li>
 	<li>
 		<strong>Google, Apple, Mozilla and Microsoft:</strong> the push services that wake your device or browser, as above, only
 		for the devices you use.
@@ -314,8 +340,8 @@
 	</li>
 </ul>
 <p>
-	Cloudflare, GitHub and the push services are in the United States or process data there. Where data leaves the EU, it
-	relies on safeguards such as the EU-US Data Privacy Framework or the European Commission’s standard contractual
+	Cloudflare, GitHub, Stripe and the push services are in the United States or process data there. Where data leaves the
+	EU, it relies on safeguards such as the EU-US Data Privacy Framework or the European Commission’s standard contractual
 	clauses.
 </p>
 <p>

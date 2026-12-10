@@ -256,10 +256,23 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 					null
 				)}
 				{#snippet proPrice()}
-					<ParaglideMessage message={m.site_plans_pro_price} inputs={{ price: formatEuros(PRO.price) }} {amount} />
+					<ParaglideMessage
+						message={m.site_plans_pro_price}
+						inputs={{ price: formatEuros(PRO.price), yearly: formatEuros(PRO.priceYearly) }}
+						{amount}
+					/>
 				{/snippet}
 				{#snippet proText()}{m.site_plans_pro_text()}{/snippet}
-				{@render planCard(m.site_plans_status_soon(), false, m.site_plans_pro_title(), proPrice, PRO, proText, null)}
+				{#snippet proLink()}<a class="link-quiet" href={resolve('/app/account')}>{m.site_plans_pro_link()}</a>{/snippet}
+				{@render planCard(
+					m.site_plans_status_available(),
+					true,
+					m.site_plans_pro_title(),
+					proPrice,
+					PRO,
+					proText,
+					proLink
+				)}
 				{#snippet selfPrice()}
 					<ParaglideMessage message={m.site_plans_self_price} inputs={{}} {amount} />
 				{/snippet}

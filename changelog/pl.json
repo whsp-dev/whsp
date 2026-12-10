@@ -28,5 +28,7 @@
 	"app-topic-pane-title": "Na tablecie Tematy pokazują obok listy „Brak otwartego tematu”, dopóki nie wybierzesz jednego, tak jak skrzynka odbiorcza przy wiadomościach.",
 	"app-priority-picker-clearer": "Przy wysyłaniu testu wybrany priorytet jest teraz wyraźnie widoczny w obu motywach.",
 	"delete-asks-first": "Usuwanie wiadomości, tematu lub urządzenia przyciskiem najpierw pyta, wszędzie tak samo, i zamyka się dopiero, gdy go już nie ma; jeśli serwer odmówi, pytanie zostaje otwarte i mówi dlaczego. Przesunięcie w skrzynce odbiorczej nadal usuwa od razu.",
-	"busy-in-button": "Przycisk, który pracuje, kręci się teraz wszędzie w miejscu swojej ikony i zachowuje kolor oraz rozmiar: przy logowaniu, rejestracji, usuwaniu i zapisywaniu."
+	"busy-in-button": "Przycisk, który pracuje, kręci się teraz wszędzie w miejscu swojej ikony i zachowuje kolor oraz rozmiar: przy logowaniu, rejestracji, usuwaniu i zapisywaniu.",
+	"pro-plan-web": "Pro jest już w sprzedaży: więcej tematów, wiadomości i urządzeń za 3 € miesięcznie lub 30 € rocznie, do kupienia na stronie konta, która pokazuje teraz też Twój plan i jego wykorzystanie.",
+	"paused-topics": "Tematy ponad limit tematów Twojego planu są teraz oznaczone jako wstrzymane, z podaniem powodu, a wysłanie do takiego tematu mówi, że jest wstrzymany, zamiast kończyć się błędem bez wyjaśnienia."
 }

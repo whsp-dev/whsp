@@ -28,5 +28,7 @@
 	"app-topic-pane-title": "Tablette Konular, sen bir konu seçene kadar listenin yanında “Açık konu yok” der; gelen kutusunun iletiler için yaptığı gibi.",
 	"app-priority-picker-clearer": "Test gönderirken seçtiğin öncelik artık iki temada da açıkça görünüyor.",
 	"delete-asks-first": "Bir iletiyi, konuyu ya da cihazı düğmesiyle silmek artık her yerde aynı şekilde önce soruyor ve ancak silindiğinde kapanıyor; sunucu reddederse soru açık kalıp nedenini söylüyor. Gelen kutusunda kaydırmak hâlâ hemen siliyor.",
-	"busy-in-button": "Çalışan bir düğme artık her yerde simgesinin yerinde dönüyor ve rengini ve boyutunu koruyor: giriş, kayıt, silme ve kaydetmede aynı şekilde."
+	"busy-in-button": "Çalışan bir düğme artık her yerde simgesinin yerinde dönüyor ve rengini ve boyutunu koruyor: giriş, kayıt, silme ve kaydetmede aynı şekilde.",
+	"pro-plan-web": "Pro satışta: ayda 3 € veya yılda 30 € karşılığında daha fazla konu, mesaj ve cihaz; hesap sayfanızdan satın alınır ve bu sayfa artık planınızı ve ne kadarını kullandığınızı da gösterir.",
+	"paused-topics": "Planınızın konu sınırını aşan konular artık nedeniyle birlikte duraklatılmış olarak gösteriliyor; bunlardan birine gönderim, nedensiz başarısız olmak yerine konunun duraklatıldığını söylüyor."
 }

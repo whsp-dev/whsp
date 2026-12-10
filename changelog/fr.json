@@ -28,5 +28,7 @@
 	"app-topic-pane-title": "Sur une tablette, Sujets affiche « Aucun sujet ouvert » à côté de la liste jusqu’à ce que vous en choisissiez un, comme la boîte de réception pour les messages.",
 	"app-priority-picker-clearer": "Quand tu envoies un test, la priorité choisie se voit maintenant nettement, dans les deux thèmes.",
 	"delete-asks-first": "Supprimer un message, un sujet ou un appareil avec son bouton demande désormais d’abord, partout de la même façon, et ne se ferme qu’une fois la suppression faite ; si le serveur refuse, la question reste ouverte et dit pourquoi. Un balayage dans la boîte de réception supprime toujours tout de suite.",
-	"busy-in-button": "Un bouton à l’œuvre tourne désormais à la place de son icône et garde sa couleur et sa taille, partout : connexion, inscription, suppression et enregistrement."
+	"busy-in-button": "Un bouton à l’œuvre tourne désormais à la place de son icône et garde sa couleur et sa taille, partout : connexion, inscription, suppression et enregistrement.",
+	"pro-plan-web": "Pro est en vente : plus de sujets, de messages et d’appareils pour 3 € par mois ou 30 € par an, à acheter depuis la page de votre compte, qui montre aussi votre forfait et ce que vous en utilisez.",
+	"paused-topics": "Les sujets au-delà de la limite de votre forfait apparaissent désormais en pause, avec la raison, et un envoi vers l’un d’eux indique qu’il est en pause au lieu d’échouer sans explication."
 }

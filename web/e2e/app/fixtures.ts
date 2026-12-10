@@ -26,7 +26,7 @@ import { utf8 } from '../../src/lib/crypto/bytes';
 import { gcmSeal } from '../../src/lib/crypto/primitives';
 import { m } from '../../src/lib/paraglide/messages';
 import { type Locale } from '../../src/lib/paraglide/runtime';
-import { APP_URL } from '../ports';
+import { ADMIN_EMAIL, APP_URL } from '../ports';
 
 // What the app's tests share: the real whsp-server as the base URL, a made-up client address per test, and a few steps.
 
@@ -106,6 +106,27 @@ export async function signUp(
 	const recoveryKey = await confirmRecoveryKey(page, locale);
 	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title({}, { locale }) })).toBeVisible();
 	return { email, recoveryKey };
+}
+
+/**
+ * Signs in as the server's admin: signs the account up the first time, and signs in when another test or project already did
+ * (the server has one admin address, and every project shares the server).
+ */
+export async function signInAsAdmin(page: Page): Promise<void> {
+	await page.goto('/app/sign-up');
+	await page.getByLabel(m.signup_email_label()).fill(ADMIN_EMAIL);
+	await page.getByLabel(m.signup_password_label(), { exact: true }).fill(PASSWORD);
+	await page.getByRole('button', { name: m.signup_submit() }).click();
+	const saved = page.getByRole('heading', { level: 1, name: m.signup_heading_saved() });
+	const taken = page.getByText(m.error_email_taken());
+	await expect(saved.or(taken)).toBeVisible();
+	if (await saved.isVisible()) {
+		await confirmRecoveryKey(page);
+	} else {
+		await page.goto('/app/sign-in');
+		await signIn(page, ADMIN_EMAIL, PASSWORD);
+	}
+	await expect(page.getByRole('heading', { level: 1, name: m.inbox_title() })).toBeVisible();
 }
 
 export async function signIn(page: Page, email: string, password: string, locale: Locale = 'en-GB'): Promise<void> {

@@ -87,7 +87,10 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    on Android a web message listener allowed for that origin alone, on iOS a WebKit message handler that drops any message whose
    frame isn't the main one or whose security origin isn't the page's.
 10. **Hosted and self-hosted run the same binary.** `whsp.dev` is multi-user with optional Turnstile on sign-up; a private server
-   closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists.
+   closes sign-up (`WHSP_ALLOW_SIGNUP=false`) once its owner's account exists. Paying changes caps, never what the server can
+   read: a server that sells Pro (`WHSP_STRIPE_WEBHOOK_SECRET`) learns from Stripe's signed webhook only the account's plan,
+   its Stripe ids and each payment's amount and dates, never a card, and keeps hourly message counts per account (30 days) for
+   the daily cap and its admin, never what the messages said. A server of your own sells nothing and has no plans.
 11. **Sealed where it's sent, unless the topic is a webhook topic.** A sealed topic's messages are sealed by the sender, and no
    setting makes the server take plain text for one. Some senders can only call a URL (Home Assistant, Uptime Kuma, a router), so
    a person may instead make a topic a webhook topic, a choice said plainly where it's made and fixed for the topic's life. Such

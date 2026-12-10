@@ -101,6 +101,8 @@ export function errorMessage(error: unknown, doing: Doing): string {
 			return m.error_session_ended();
 		case 'vault_conflict':
 			return m.error_vault_conflict();
+		case 'topic_disabled':
+			return m.error_topic_disabled({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
 		case 'topic_limit':
 			return m.error_topic_limit({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
 		case 'daily_limit':

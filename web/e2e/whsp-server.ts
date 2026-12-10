@@ -67,7 +67,9 @@ const server = spawn(binary, [], {
 		WHSP_DATA_DIR: dataDir,
 		WHSP_WEB_DIR: join(WEB, 'build'),
 		// Each test sends its own X-Forwarded-For, so the per-address rate limits count each test apart (e2e/app/fixtures.ts).
-		WHSP_TRUSTED_PROXIES: '127.0.0.1'
+		WHSP_TRUSTED_PROXIES: '127.0.0.1',
+		// The one account that may open /app/admin: e2e/ports.ts ADMIN_EMAIL (this script runs in Node alone, so it isn't imported).
+		WHSP_ADMIN_EMAIL: 'admin@example.com'
 	}
 });
 

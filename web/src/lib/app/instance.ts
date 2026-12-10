@@ -30,8 +30,12 @@ export const session = new Session({
 	reloadForUpdate: () => reloadForUpdate()
 });
 
-/** The caps every account on this server has, asked for once the session unlocks (the app's layout). */
-export const limits = new Limits(() => api.config());
+/** The account's caps and plan, asked for once the session unlocks and when its topics change (the app's layout). */
+export const limits = new Limits({
+	config: () => api.config(),
+	account: (token) => api.account(token),
+	topics: (token) => api.topics(token)
+});
 
 /** Notifications in this browser while the app is closed: off until the person turns them on on the account page. */
 export const webPush = new WebPush(api, session);
