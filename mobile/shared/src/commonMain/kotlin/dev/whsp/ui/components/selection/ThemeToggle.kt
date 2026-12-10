@@ -26,8 +26,8 @@ import dev.whsp.ui.theme.ThemeChoice
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
 
-// ThemeToggle.svelte: three 28 px cells in a hairline box, each a 14 px icon.
-private val Cell = 28.dp
+// ThemeToggle.svelte: three 30 px cells in a hairline box (32 with it, the small button's height), each a 14 px icon.
+private val Cell = 30.dp
 private val CellIcon = 14.dp
 
 /**

@@ -144,7 +144,8 @@ Line height is CSS's: half the leading above the line and half below, never trim
   a message `px-4 py-3`; an empty state `p-6`; a dialog `p-5`. Gaps: 8 between a label and its field, 12 inside a message and
   under a heading, 16 between a dialog's parts.
 - **Control heights:** buttons 24 (`xs`), 32 (`sm`), 36 (default, the inputs' height so a field and its button line up) and 40
-  (`lg`); icon buttons 24, 32 and 36; inputs 36; tabs 30; theme toggle cells 28.
+  (`lg`); icon buttons 24, 32 and 36; inputs 36; tabs 30; theme toggle cells 30, so 32 in its frame: the `sm` button's height,
+  which it stands beside in both web headers. Controls side by side in a row are the same height.
 - **The page:** the web's content is `max-w-5xl px-4` (1024 px, 16 px gutters), the header 56 px; the app's screens keep the
   16 px gutter.
 - **Touch (app only):** a control keeps its web size and spacing on screen, and its touch area reaches 48 dp, as Android and Apple

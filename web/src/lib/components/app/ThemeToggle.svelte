@@ -18,7 +18,7 @@
 	{#each options as option (option.value)}
 		<label
 			title={option.label()}
-			class="relative grid size-7 cursor-pointer place-items-center text-fg-muted hover:text-foreground has-checked:bg-elevated has-checked:text-foreground has-focus-visible:ring-1 has-focus-visible:ring-phosphor"
+			class="relative grid size-7.5 cursor-pointer place-items-center text-fg-muted hover:text-foreground has-checked:bg-elevated has-checked:text-foreground has-focus-visible:ring-1 has-focus-visible:ring-phosphor"
 		>
 			<input
 				type="radio"
