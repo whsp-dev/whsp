@@ -109,6 +109,7 @@ describe('api client', () => {
 			plan: 'gold',
 			plan_ends_at_ms: null,
 			renews: false,
+			plan_granted: false,
 			max_topic_count: 5,
 			max_device_count: 3,
 			max_daily_message_count: null,

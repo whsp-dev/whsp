@@ -73,6 +73,8 @@
 			<p class="font-sans text-sm leading-relaxed text-fg-muted" data-testid="plan-status">
 				{#if !pro}
 					<ParaglideMessage message={m.account_plan_free} inputs={{}} {strong} />
+				{:else if status.plan_granted}
+					<ParaglideMessage message={m.account_plan_pro_granted} inputs={{}} {strong} />
 				{:else if status.renews}
 					<ParaglideMessage message={m.account_plan_pro_renews} inputs={{ date: ends }} {strong} />
 				{:else}

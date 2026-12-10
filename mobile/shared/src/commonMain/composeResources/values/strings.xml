@@ -504,6 +504,7 @@ The nightly backup still finished.</string>
     <string name="settings_plan_pro">Pro</string>
     <string name="settings_plan_renews">Renews on %1$s</string>
     <string name="settings_plan_ends">Ends on %1$s</string>
+    <string name="settings_plan_granted">Given by this server</string>
     <string name="settings_plan_topics">Topics</string>
     <string name="settings_plan_messages">Messages today (UTC)</string>
     <string name="settings_about_group">about</string>

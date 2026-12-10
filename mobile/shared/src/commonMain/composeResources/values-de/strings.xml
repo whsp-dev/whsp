@@ -254,6 +254,7 @@
     <string name="settings_plan_pro">Pro</string>
     <string name="settings_plan_renews">Verlängert sich am %1$s</string>
     <string name="settings_plan_ends">Endet am %1$s</string>
+    <string name="settings_plan_granted">Von diesem Server geschenkt</string>
     <string name="settings_plan_topics">Topics</string>
     <string name="settings_plan_messages">Nachrichten heute (UTC)</string>
     <string name="settings_about_group">Über</string>

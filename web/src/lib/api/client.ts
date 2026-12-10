@@ -39,6 +39,8 @@ export interface AccountStatus {
 	plan_ends_at_ms: number | null;
 	/** Whether a live subscription pays for the next period. */
 	renews: boolean;
+	/** Pro given by the server without a payment (`WHSP_PRO_EMAILS`, or the admin). */
+	plan_granted: boolean;
 	max_topic_count: number;
 	max_device_count: number | null;
 	max_daily_message_count: number | null;
@@ -59,6 +61,7 @@ export interface AdminAccount {
 	interval: 'month' | 'year' | null;
 	plan_ends_at_ms: number | null;
 	renews: boolean;
+	plan_granted: boolean;
 	stripe_customer_id: string | null;
 	topic_count: number;
 	device_count: number;
@@ -356,6 +359,7 @@ export class ApiClient {
 			plan: str(o, 'plan') === 'pro' ? 'pro' : 'free',
 			plan_ends_at_ms: nullableNum(o, 'plan_ends_at_ms'),
 			renews: bool(o, 'renews'),
+			plan_granted: bool(o, 'plan_granted'),
 			max_topic_count: num(o, 'max_topic_count'),
 			max_device_count: nullableNum(o, 'max_device_count'),
 			max_daily_message_count: nullableNum(o, 'max_daily_message_count'),
@@ -750,6 +754,7 @@ function adminAccount(o: Json): AdminAccount {
 		interval: interval === 'month' || interval === 'year' ? interval : null,
 		plan_ends_at_ms: nullableNum(o, 'plan_ends_at_ms'),
 		renews: bool(o, 'renews'),
+		plan_granted: bool(o, 'plan_granted'),
 		stripe_customer_id: nullableStr(o, 'stripe_customer_id'),
 		topic_count: num(o, 'topic_count'),
 		device_count: num(o, 'device_count'),

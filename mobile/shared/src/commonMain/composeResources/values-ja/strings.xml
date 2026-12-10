@@ -251,6 +251,7 @@
     <string name="settings_plan_pro">Pro</string>
     <string name="settings_plan_renews">%1$s に更新</string>
     <string name="settings_plan_ends">%1$s に終了</string>
+    <string name="settings_plan_granted">このサーバーから提供</string>
     <string name="settings_plan_topics">トピック</string>
     <string name="settings_plan_messages">今日のメッセージ（UTC）</string>
     <string name="settings_about_group">このアプリについて</string>

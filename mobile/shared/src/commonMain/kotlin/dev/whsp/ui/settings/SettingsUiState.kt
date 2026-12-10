@@ -30,8 +30,8 @@ data class SettingsUiState(
 
 /**
  * The account's plan as Settings shows it, never a price (the stores' rules): Pro or Free, for Pro the end of the period paid for
- * ([endsAtMs], null when it has none) and whether it [renews] then, and what it uses of its caps: topics, and messages today when
- * the plan caps them ([maxDailyMessageCount]).
+ * ([endsAtMs], null when it has none) and whether it [renews] then, or that the server gives it ([granted], with no date), and what
+ * it uses of its caps: topics, and messages today when the plan caps them ([maxDailyMessageCount]).
  */
 @Immutable
 data class PlanItem(
@@ -42,4 +42,5 @@ data class PlanItem(
     val maxDailyMessageCount: Int? = null,
     val endsAtMs: Long? = null,
     val renews: Boolean = false,
+    val granted: Boolean = false,
 )

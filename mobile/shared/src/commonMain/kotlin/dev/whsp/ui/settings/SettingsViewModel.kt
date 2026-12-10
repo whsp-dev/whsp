@@ -170,17 +170,20 @@ class SettingsViewModel(
 
 /**
  * The plan as Settings shows it at [nowMs]: any plan but Pro reads Free, and only Pro has a period paid for. A period already over
- * (the server's few days of grace while a renewal's payment goes through) has no date to show: it isn't one to come.
+ * (the server's few days of grace while a renewal's payment goes through) has no date to show: it isn't one to come. Pro the
+ * server gives has none either: it lasts as long as the server gives it.
  */
 private fun AccountStatus.item(nowMs: Long): PlanItem {
     val pro = plan == AccountPlan.PRO
+    val granted = pro && planGranted
     return PlanItem(
         pro = pro,
         topicCount = topicCount,
         maxTopicCount = maxTopicCount,
         todayMessageCount = todayMessageCount,
         maxDailyMessageCount = maxDailyMessageCount,
-        endsAtMs = planEndsAtMs?.takeIf { pro && it > nowMs },
+        endsAtMs = planEndsAtMs?.takeIf { pro && !granted && it > nowMs },
         renews = renews,
+        granted = granted,
     )
 }

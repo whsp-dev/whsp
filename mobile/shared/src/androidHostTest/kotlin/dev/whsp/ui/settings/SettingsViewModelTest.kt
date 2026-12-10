@@ -120,6 +120,14 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a pro plan the server gives says so and shows no date`() {
+        plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS + DAY_MS, renews = true, granted = true)
+        val shown = checkNotNull(viewModel().uiState.value.plan)
+        assertTrue(shown.pro && shown.granted)
+        assertNull(shown.endsAtMs)
+    }
+
+    @Test
     fun `a pro period already over shows no date while its renewal is still due`() {
         plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS - DAY_MS, renews = true)
         val shown = checkNotNull(viewModel().uiState.value.plan)
@@ -180,13 +188,14 @@ private const val DAY_MS = 86_400_000L
 private fun phone(id: String, mine: Boolean = false) =
     Device(id, browser = false, name = id, createdAtMs = 0, registeredAtMs = 0, expiresAtMs = 0, thisDevice = mine)
 
-private fun status(plan: String, endsAtMs: Long? = null, renews: Boolean = false) = AccountStatus(
+private fun status(plan: String, endsAtMs: Long? = null, renews: Boolean = false, granted: Boolean = false) = AccountStatus(
     accountId = "a1",
     email = "alice@example.com",
     createdAtMs = 0,
     plan = plan,
     planEndsAtMs = endsAtMs,
     renews = renews,
+    planGranted = granted,
     maxTopicCount = 5,
     maxDailyMessageCount = 250,
     maxTtlSeconds = 86_400,

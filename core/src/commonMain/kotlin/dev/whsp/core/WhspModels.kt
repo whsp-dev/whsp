@@ -389,7 +389,8 @@ object AccountPlan {
 /**
  * `GET /v1/account`: the account, its [plan] and the caps that plan gives it (the same fields `GET /v1/config` has, which are the free
  * plan's), with what it uses of them. [planEndsAtMs] is the end of the period paid for (null: never paid), and [renews] whether a live
- * subscription will pay for the next one. [todayMessageCount] counts the current UTC day, as the daily cap does. [admin] is true only for
+ * subscription will pay for the next one; [planGranted] that the server gives it Pro without a payment (`WHSP_PRO_EMAILS`, or the admin).
+ * [todayMessageCount] counts the current UTC day, as the daily cap does. [admin] is true only for
  * the server's admin (`WHSP_ADMIN_EMAIL`).
  */
 @Serializable
@@ -400,6 +401,7 @@ data class AccountStatus(
     val plan: String = AccountPlan.FREE,
     @SerialName("plan_ends_at_ms") val planEndsAtMs: Long? = null,
     val renews: Boolean = false,
+    @SerialName("plan_granted") val planGranted: Boolean = false,
     @SerialName("max_topic_count") val maxTopicCount: Int,
     @SerialName("max_device_count") val maxDeviceCount: Int? = null,
     @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
@@ -421,6 +423,8 @@ data class AdminAccount(
     val interval: String? = null,
     @SerialName("plan_ends_at_ms") val planEndsAtMs: Long? = null,
     val renews: Boolean = false,
+    /** Pro given by the server, not paid for (`WHSP_PRO_EMAILS`, or the admin). */
+    @SerialName("plan_granted") val planGranted: Boolean = false,
     @SerialName("stripe_customer_id") val stripeCustomerId: String? = null,
     @SerialName("topic_count") val topicCount: Int,
     @SerialName("device_count") val deviceCount: Int,

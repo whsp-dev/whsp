@@ -26,6 +26,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -54,6 +55,43 @@ class PlansTest {
         val config = client.get("/v1/config").body<ServerPublicConfig>()
         assertNull(config.upgradeMonthlyUrl)
         assertEquals(HttpStatusCode.NotFound, client.post("/v1/stripe/webhook") { setBody("{}") }.status)
+    }
+
+    @Test
+    fun `the admin and the listed addresses are pro without paying on a server that sells nothing`() {
+        val config = ServerConfig(
+            maxTopics = free.maxTopics,
+            pro = PlanLimits(maxTopics = 4),
+            adminEmail = "admin@example.com",
+            proEmails = setOf("friend@example.com"),
+        )
+        withServer(config) { _, client ->
+            val friend = client.status(client.ownedTopic("Friend@Example.com").token)
+            assertEquals(listOf(AccountPlan.PRO, 4, true), listOf(friend.plan, friend.maxTopicCount, friend.planGranted))
+            assertNull(friend.planEndsAtMs)
+            val stranger = client.status(client.ownedTopic("stranger@example.com").token)
+            assertEquals(listOf(AccountPlan.FREE, 2, false), listOf(stranger.plan, stranger.maxTopicCount, stranger.planGranted))
+            val admin = client.ownedTopic("admin@example.com").token
+            assertEquals(AccountPlan.PRO to true, client.status(admin).let { it.plan to it.planGranted })
+
+            val list = client.adminList(admin)
+            assertEquals(
+                mapOf("friend@example.com" to true, "stranger@example.com" to false, "admin@example.com" to true),
+                list.accounts.associate { it.email to it.planGranted },
+            )
+            assertEquals(2, list.totals.proAccountCount)
+            assertNull(client.get("/v1/config").body<ServerPublicConfig>().upgradeMonthlyUrl)
+        }
+    }
+
+    @Test
+    fun `the pro addresses are read normalised and a word that is no address stops the server`() {
+        assertEquals(setOf("ada@example.com", "bob@example.com"), ServerConfig.proEmails(" Ada@Example.com ,bob@example.com,, "))
+        assertEquals(emptySet(), ServerConfig.proEmails(null))
+        assertEquals(
+            "WHSP_PRO_EMAILS: ada is not an email address",
+            assertFailsWith<IllegalArgumentException> { ServerConfig.proEmails("ada") }.message,
+        )
     }
 
     @Test
@@ -363,7 +401,7 @@ class PlansTest {
             assertEquals(listOf(AccountPlan.PRO, Payments.INTERVAL_YEAR), listOf(row.plan, row.interval))
             assertEquals(1 to 0, row.topicCount to row.deviceCount)
             val totals = list.totals
-            assertEquals(listOf(2, 1, 0, 1), listOf(totals.accountCount, totals.proAccountCount, totals.monthlyCount, totals.yearlyCount))
+            assertEquals(listOf(2, 2, 0, 1), listOf(totals.accountCount, totals.proAccountCount, totals.monthlyCount, totals.yearlyCount))
             assertEquals(listOf(2L, 1L, 4L), listOf(totals.topicCount, totals.dayMessageCount, totals.monthMessageCount))
         }
     }

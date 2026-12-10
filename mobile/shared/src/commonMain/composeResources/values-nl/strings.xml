@@ -254,6 +254,7 @@
     <string name="settings_plan_pro">Pro</string>
     <string name="settings_plan_renews">Wordt verlengd op %1$s</string>
     <string name="settings_plan_ends">Loopt af op %1$s</string>
+    <string name="settings_plan_granted">Gegeven door deze server</string>
     <string name="settings_plan_topics">Topics</string>
     <string name="settings_plan_messages">Berichten vandaag (UTC)</string>
     <string name="settings_about_group">over</string>

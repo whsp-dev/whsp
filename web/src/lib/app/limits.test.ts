@@ -9,6 +9,7 @@ function status(plan: 'free' | 'pro', maxTopics: number): AccountStatus {
 		plan,
 		plan_ends_at_ms: null,
 		renews: false,
+		plan_granted: false,
 		max_topic_count: maxTopics,
 		max_device_count: 3,
 		max_daily_message_count: 250,

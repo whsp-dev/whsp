@@ -83,6 +83,7 @@
 
 	function plan(account: AdminAccount): string {
 		if (account.plan === 'free') return m.admin_plan_free();
+		if (account.plan_granted) return m.admin_plan_pro_granted();
 		const interval = account.interval === 'year' ? m.admin_interval_year() : m.admin_interval_month();
 		return account.renews ? m.admin_plan_pro_renews({ interval }) : m.admin_plan_pro_ending({ interval });
 	}

@@ -41,7 +41,9 @@ fun interface Clock {
  *   Stripe webhook endpoint's `whsec_` secret) sells Pro ([Payments]): `WHSP_STRIPE_MONTHLY_LINK` and `WHSP_STRIPE_YEARLY_LINK` are the
  *   two payment links clients open, and `WHSP_PRO_MAX_TOPICS` (`100`), `WHSP_PRO_MAX_DEVICES` (`20`), `WHSP_PRO_DAILY_MESSAGES` (`5000`)
  *   and `WHSP_PRO_MAX_TTL` (`7d`) Pro's caps, read like the free ones
- * - `WHSP_ADMIN_EMAIL`: the account that may read `GET /v1/admin/accounts`; unset, nobody may
+ * - `WHSP_ADMIN_EMAIL`: the account that may read `GET /v1/admin/accounts`; unset, nobody may. It's Pro without paying
+ * - `WHSP_PRO_EMAILS`: comma-separated addresses whose accounts are Pro without paying, for as long as they're listed. With it or
+ *   `WHSP_ADMIN_EMAIL`, a server that sells nothing has Pro's caps too, for those accounts alone
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
  * - `WHSP_APNS_KEY`, `WHSP_APNS_KEY_ID`, `WHSP_APNS_TEAM_ID`, `WHSP_APNS_TOPIC`: the team's APNs key (the `.p8` file's path), that
@@ -71,6 +73,7 @@ data class ServerConfig(
     val upgradeYearlyUrl: String? = null,
     val pro: PlanLimits = PRO_DEFAULTS,
     val adminEmail: String? = null,
+    val proEmails: Set<String> = emptySet(),
     val fcm: FcmSettings? = null,
     val apns: ApnsSettings? = null,
     val pushContact: String = DEFAULT_PUSH_CONTACT,
@@ -107,7 +110,10 @@ data class ServerConfig(
     /** Whether this server sells Pro: only with Stripe's webhook secret, so a payment can make one. */
     val sellsPro: Boolean get() = stripeWebhookSecret != null
 
-    fun plans(database: WhspDatabase, clock: Clock): Plans = Plans(database, free, pro.takeIf { sellsPro }, clock)
+    /** The accounts that are Pro without paying: `WHSP_PRO_EMAILS` and the admin. */
+    val grantedEmails: Set<String> get() = proEmails + setOfNotNull(adminEmail)
+
+    fun plans(database: WhspDatabase, clock: Clock): Plans = Plans(database, free, pro.takeIf { sellsPro || grantedEmails.isNotEmpty() }, clock, grantedEmails)
 
     companion object {
         /** Pro's caps when its settings are unset (PLAN.md, Limits). */
@@ -122,6 +128,13 @@ data class ServerConfig(
 
         /** A yes-or-no setting that is on unless it says `false`, `0` or `no`. */
         private fun onUnlessOff(value: String?): Boolean = value?.lowercase()?.let { it !in setOf("false", "0", "no") } ?: true
+
+        /** `WHSP_PRO_EMAILS`, normalised as sign-up stores an address, so the list matches however it's written. */
+        fun proEmails(value: String?): Set<String> {
+            val emails = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+            emails.firstOrNull { '@' !in it }?.let { throw IllegalArgumentException("WHSP_PRO_EMAILS: $it is not an email address") }
+            return emails.map(WhspAccountCrypto::normalizeEmail).toSet()
+        }
 
         fun fromEnvironment(args: Array<String>): ServerConfig {
             fun env(name: String): String? = getenv(name)?.toKString()?.trim()?.ifEmpty { null }
@@ -166,6 +179,7 @@ data class ServerConfig(
                     maxTtlSeconds = env("WHSP_PRO_MAX_TTL")?.let(::parseMaxTtl) ?: PRO_DEFAULTS.maxTtlSeconds,
                 ),
                 adminEmail = env("WHSP_ADMIN_EMAIL")?.let(WhspAccountCrypto::normalizeEmail),
+                proEmails = proEmails(env("WHSP_PRO_EMAILS")),
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
                 apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,

@@ -260,6 +260,7 @@
     <string name="settings_plan_pro">Pro</string>
     <string name="settings_plan_renews">Odnawia się %1$s</string>
     <string name="settings_plan_ends">Kończy się %1$s</string>
+    <string name="settings_plan_granted">Przyznany przez ten serwer</string>
     <string name="settings_plan_topics">Tematy</string>
     <string name="settings_plan_messages">Wiadomości dzisiaj (UTC)</string>
     <string name="settings_about_group">o aplikacji</string>

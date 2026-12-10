@@ -254,6 +254,7 @@
     <string name="settings_plan_pro">Pro</string>
     <string name="settings_plan_renews">%1$s tarihinde yenilenir</string>
     <string name="settings_plan_ends">%1$s tarihinde biter</string>
+    <string name="settings_plan_granted">Bu sunucu tarafından verildi</string>
     <string name="settings_plan_topics">Konular</string>
     <string name="settings_plan_messages">Bugünkü iletiler (UTC)</string>
     <string name="settings_about_group">hakkında</string>

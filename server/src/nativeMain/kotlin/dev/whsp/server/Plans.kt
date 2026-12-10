@@ -14,13 +14,18 @@ data class PlanLimits(
     val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
 )
 
-/** What plan an account is on now, the caps it gives, the end of the period paid for and whether a live subscription renews it. */
-data class CurrentPlan(val name: String, val limits: PlanLimits, val untilMs: Long?, val renews: Boolean)
+/**
+ * What plan an account is on now, the caps it gives, the end of the period paid for, whether a live subscription renews it, and whether
+ * the server gives it Pro without a payment ([granted]: its address is `WHSP_PRO_EMAILS`' or `WHSP_ADMIN_EMAIL`).
+ */
+data class CurrentPlan(val name: String, val limits: PlanLimits, val untilMs: Long?, val renews: Boolean, val granted: Boolean = false)
 
 /**
- * Which caps each account has. A server that sells nothing ([pro] null, every self-hosted one) gives every account [free], as before
- * plans. One that sells Pro (Stripe, [Payments]) gives Pro's caps to an account whose paid period hasn't ended, or ended less than
- * [GRACE_MS] ago while a subscription still renews (a card being retried).
+ * Which caps each account has. A server that neither sells Pro nor gives it to anyone ([pro] null, every self-hosted one) gives every
+ * account [free], as before plans. One that sells Pro (Stripe, [Payments]) gives Pro's caps to an account whose paid period hasn't
+ * ended, or ended less than [GRACE_MS] ago while a subscription still renews (a card being retried).
+ *
+ * An account whose address is in [grantedEmails] (normalised) is Pro for as long as it's there, paid or not.
  *
  * Every cap reads [limitsFor] when it's checked, so a plan that starts or ends needs nothing done to the account's topics: a topic past
  * the cap, counted from the oldest, is paused for as long as it's past it ([RelayStore]).
@@ -30,6 +35,7 @@ class Plans(
     val free: PlanLimits = PlanLimits(),
     val pro: PlanLimits? = null,
     private val clock: Clock = Clock.System,
+    private val grantedEmails: Set<String> = emptySet(),
 ) {
     /** The longest any plan keeps a message: how long a removal's tombstone is kept. */
     val longestTtlSeconds: Int get() = maxOf(free.maxTtlSeconds, pro?.maxTtlSeconds ?: 0)
@@ -40,7 +46,9 @@ class Plans(
         val until = subscriptions.mapNotNull { sub -> sub.paid_until_ms?.let { paid -> minOf(paid, sub.ended_at_ms ?: paid) } }.maxOrNull()
         // Only one that will charge again gets the grace: a card being retried.
         val renews = subscriptions.any { it.ended_at_ms == null && it.status in ACTIVE_STATUSES && it.cancelling == 0L }
-        return if (pro != null && isPro(until, renews, clock.nowMs())) {
+        return if (pro != null && isGranted(accountId)) {
+            CurrentPlan(AccountPlan.PRO, pro, until, renews, granted = true)
+        } else if (pro != null && isPro(until, renews, clock.nowMs())) {
             CurrentPlan(AccountPlan.PRO, pro, until, renews)
         } else {
             CurrentPlan(AccountPlan.FREE, free, until, renews)
@@ -48,6 +56,9 @@ class Plans(
     }
 
     fun limitsFor(accountId: String): PlanLimits = current(accountId).limits
+
+    private fun isGranted(accountId: String): Boolean =
+        grantedEmails.isNotEmpty() && database?.q?.accountById(accountId)?.executeAsOneOrNull()?.email in grantedEmails
 
     companion object {
         /** How long Pro lasts past the paid period while the subscription is live: Stripe retries a failed card for days. */

@@ -37,6 +37,7 @@ import dev.whsp.ui.resources.settings_notifications_on
 import dev.whsp.ui.resources.settings_plan
 import dev.whsp.ui.resources.settings_plan_ends
 import dev.whsp.ui.resources.settings_plan_free
+import dev.whsp.ui.resources.settings_plan_granted
 import dev.whsp.ui.resources.settings_plan_group
 import dev.whsp.ui.resources.settings_plan_messages
 import dev.whsp.ui.resources.settings_plan_pro
@@ -133,7 +134,7 @@ fun SettingsScreen(
 }
 
 /**
- * The account's plan, Free or Pro, with when a Pro period renews or ends, and what it uses of its caps: facts only, never a price
+ * The account's plan, Free or Pro, with when a Pro period renews or ends (or that the server gives it), and what it uses of its caps: facts only, never a price
  * or a way to buy (the stores' rules).
  */
 @Composable
@@ -142,7 +143,11 @@ private fun PlanCard(plan: PlanItem) {
         SettingRow(
             stringResource(Res.string.settings_plan),
             value = stringResource(if (plan.pro) Res.string.settings_plan_pro else Res.string.settings_plan_free),
-            detail = plan.endsAtMs?.let { stringResource(if (plan.renews) Res.string.settings_plan_renews else Res.string.settings_plan_ends, formatDate(it)) },
+            detail = if (plan.granted) {
+                stringResource(Res.string.settings_plan_granted)
+            } else {
+                plan.endsAtMs?.let { stringResource(if (plan.renews) Res.string.settings_plan_renews else Res.string.settings_plan_ends, formatDate(it)) }
+            },
         )
         SettingRow(stringResource(Res.string.settings_plan_topics), value = placesTaken(plan.topicCount, plan.maxTopicCount), divider = true)
         plan.maxDailyMessageCount?.let { max ->
