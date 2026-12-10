@@ -32,5 +32,6 @@
 	"pro-plan-web": "Pro satışta: ayda 3 € veya yılda 30 € karşılığında daha fazla konu, mesaj ve cihaz; hesap sayfanızdan satın alınır ve bu sayfa artık planınızı ve ne kadarını kullandığınızı da gösterir.",
 	"paused-topics": "Planınızın konu sınırını aşan konular artık nedeniyle birlikte duraklatılmış olarak gösteriliyor; bunlardan birine gönderim, nedensiz başarısız olmak yerine konunun duraklatıldığını söylüyor.",
 	"app-send-test-lifetime": "Uygulamadan test gönderirken, web’de olduğu gibi, planınızın izin verdiği en uzun süreye kadar ne kadar saklanacağını seçin.",
-	"app-mac-fields": "Mac’te uygulamanın alanlarında menü yeniden var: ⌘V ya da Yapıştır ile yapıştırabilir, Parolalar ile doldurabilirsiniz."
+	"app-mac-fields": "Mac’te uygulamanın alanlarında menü yeniden var: ⌘V ya da Yapıştır ile yapıştırabilir, Parolalar ile doldurabilirsiniz.",
+	"app-mac-larger": "Mac’te uygulama daha büyük gösteriliyor, böylece metin daha kolay okunuyor; başlık çubuğu da Ayarlar’da seçtiğiniz temaya uyuyor."
 }

@@ -32,5 +32,6 @@
 	"pro-plan-web": "Pro is on sale: more topics, messages and devices for €3 a month or €30 a year, bought on your account page, which now also shows your plan and what you use of it.",
 	"paused-topics": "Topics past your plan’s topic limit are now shown as paused, with why, and sending to one says it’s paused instead of failing without a reason.",
 	"app-send-test-lifetime": "When you send a test from the app, pick how long it’s kept, up to the longest your plan allows, as on the web.",
-	"app-mac-fields": "On a Mac, the app's fields have their menu again: you can paste into them, with ⌘V or Paste, and Passwords can fill them in."
+	"app-mac-fields": "On a Mac, the app's fields have their menu again: you can paste into them, with ⌘V or Paste, and Passwords can fill them in.",
+	"app-mac-larger": "On a Mac, the app is drawn larger so its text is easier to read, and the title bar follows the theme you pick in Settings."
 }

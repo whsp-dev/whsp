@@ -32,5 +32,6 @@
 	"pro-plan-web": "Pro is te koop: meer topics, berichten en apparaten voor € 3 per maand of € 30 per jaar, te kopen op je accountpagina, die nu ook je abonnement laat zien en hoeveel je ervan gebruikt.",
 	"paused-topics": "Topics boven de topiclimiet van je abonnement staan nu als gepauzeerd, met de reden, en wie ernaar verstuurt, krijgt te horen dat het gepauzeerd is in plaats van een fout zonder uitleg.",
 	"app-send-test-lifetime": "Als je vanuit de app een test verstuurt, kies je hoe lang die bewaard blijft, tot het langste dat je abonnement toestaat, net als op het web.",
-	"app-mac-fields": "Op een Mac hebben de velden van de app weer hun menu: je kunt erin plakken met ⌘V of Plak, en Wachtwoorden kan ze invullen."
+	"app-mac-fields": "Op een Mac hebben de velden van de app weer hun menu: je kunt erin plakken met ⌘V of Plak, en Wachtwoorden kan ze invullen.",
+	"app-mac-larger": "Op een Mac wordt de app groter weergegeven, zodat de tekst beter leesbaar is, en de titelbalk volgt het thema dat je in Instellingen kiest."
 }

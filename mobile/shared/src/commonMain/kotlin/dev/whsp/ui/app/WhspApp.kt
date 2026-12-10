@@ -50,7 +50,6 @@ import dev.whsp.ui.settings.SettingsRoute
 import dev.whsp.ui.signin.SignInRoute
 import dev.whsp.ui.signup.SignUpRoute
 import dev.whsp.ui.theme.WhspTheme
-import dev.whsp.ui.theme.isDark
 import dev.whsp.ui.topic.NoTopicOpen
 import dev.whsp.ui.topic.TopicRoute
 import dev.whsp.ui.topics.TopicsRoute
@@ -86,7 +85,7 @@ fun WhspApp(
         sync.foreground = true
         onStopOrDispose { sync.foreground = false }
     }
-    SystemBars(dark = theme.isDark())
+    SystemBars(theme)
     WhspTheme(theme) {
         CompositionLocalProvider(LocalUriHandler provides rememberWebUriHandler()) {
             val state by session.state.collectAsStateWithLifecycle()

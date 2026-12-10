@@ -17,6 +17,7 @@ import dev.whsp.data.PushRegistrar
 import dev.whsp.di.pushModule
 import dev.whsp.di.whspModules
 import dev.whsp.ui.app.WhspApp
+import dev.whsp.ui.components.platform.MacScale
 import dev.whsp.ui.components.platform.watchNotificationSettings
 import dev.whsp.ui.resources.Res
 import kotlinx.coroutines.CoroutineScope
@@ -73,9 +74,9 @@ fun pushRegistrationFailed(reason: String) {
 
 /**
  * The app's one screen, for the Swift app to make its window's root: the root decides the status bar, which follows the theme the
- * app shows ([StatusBar]).
+ * app shows ([StatusBar]). On a Mac, everything is drawn larger ([MacScale]).
  */
-fun MainViewController(): UIViewController = StatusBarHost(ComposeUIViewController { WhspApp() })
+fun MainViewController(): UIViewController = StatusBarHost(ComposeUIViewController { MacScale { WhspApp() } })
 
 private val pushLog = WhspLog.logger(LogTag.PUSH)
 

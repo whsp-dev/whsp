@@ -32,5 +32,6 @@
 	"pro-plan-web": "Pro ist erhältlich: mehr Topics, Nachrichten und Geräte für 3 € im Monat oder 30 € im Jahr, gekauft auf deiner Kontoseite, die jetzt auch deinen Plan zeigt und wie viel du davon nutzt.",
 	"paused-topics": "Topics über dem Topic-Limit deines Plans werden jetzt als pausiert angezeigt, mit Grund, und wer an eines sendet, erfährt, dass es pausiert ist, statt ohne Grund zu scheitern.",
 	"app-send-test-lifetime": "Beim Senden eines Tests aus der App wählst du, wie lange er aufbewahrt wird, bis zum Längsten, das dein Plan erlaubt, wie im Web.",
-	"app-mac-fields": "Auf dem Mac haben die Felder der App wieder ihr Menü: Du kannst mit ⌘V oder „Einsetzen“ etwas einfügen, und Passwörter kann sie ausfüllen."
+	"app-mac-fields": "Auf dem Mac haben die Felder der App wieder ihr Menü: Du kannst mit ⌘V oder „Einsetzen“ etwas einfügen, und Passwörter kann sie ausfüllen.",
+	"app-mac-larger": "Auf dem Mac wird die App größer dargestellt, damit sich der Text besser lesen lässt, und die Titelleiste folgt dem Design, das du in den Einstellungen wählst."
 }

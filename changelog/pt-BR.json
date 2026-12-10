@@ -32,5 +32,6 @@
 	"pro-plan-web": "O Pro está à venda: mais tópicos, mensagens e dispositivos por € 3 por mês ou € 30 por ano, comprado na página da sua conta, que agora também mostra seu plano e quanto você usa dele.",
 	"paused-topics": "Os tópicos acima do limite de tópicos do seu plano agora aparecem como pausados, com o motivo, e enviar para um deles avisa que está pausado em vez de falhar sem explicação.",
 	"app-send-test-lifetime": "Ao enviar um teste pelo app, escolha por quanto tempo ele é guardado, até o máximo que seu plano permite, como na web.",
-	"app-mac-fields": "No Mac, os campos do app voltaram a ter o menu: você pode colar neles com ⌘V ou Colar, e o app Senhas pode preenchê-los."
+	"app-mac-fields": "No Mac, os campos do app voltaram a ter o menu: você pode colar neles com ⌘V ou Colar, e o app Senhas pode preenchê-los.",
+	"app-mac-larger": "No Mac, o app aparece maior para o texto ficar mais fácil de ler, e a barra de título segue o tema escolhido nos Ajustes."
 }

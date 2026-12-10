@@ -7,9 +7,12 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import dev.whsp.ui.theme.ThemeChoice
+import dev.whsp.ui.theme.isDark
 
 @Composable
-actual fun SystemBars(dark: Boolean) {
+actual fun SystemBars(theme: ThemeChoice) {
+    val dark = theme.isDark()
     val activity = LocalActivity.current as? ComponentActivity ?: return
     LaunchedEffect(activity, dark) {
         val style =

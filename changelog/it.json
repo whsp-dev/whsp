@@ -32,5 +32,6 @@
 	"pro-plan-web": "Pro è in vendita: più argomenti, messaggi e dispositivi per 3 € al mese o 30 € all’anno, da acquistare nella pagina del tuo account, che ora mostra anche il tuo piano e quanto ne usi.",
 	"paused-topics": "Gli argomenti oltre il limite del tuo piano ora appaiono in pausa, con il motivo, e un invio a uno di essi dice che è in pausa invece di fallire senza spiegazioni.",
 	"app-send-test-lifetime": "Quando invii un test dall’app, scegli per quanto viene conservato, fino al massimo consentito dal tuo piano, come sul web.",
-	"app-mac-fields": "Su Mac, i campi dell’app hanno di nuovo il loro menu: puoi incollarvi con ⌘V o Incolla, e Password può compilarli."
+	"app-mac-fields": "Su Mac, i campi dell’app hanno di nuovo il loro menu: puoi incollarvi con ⌘V o Incolla, e Password può compilarli.",
+	"app-mac-larger": "Su Mac, l’app appare più grande così il testo si legge meglio, e la barra del titolo segue il tema che scegli nelle impostazioni."
 }
