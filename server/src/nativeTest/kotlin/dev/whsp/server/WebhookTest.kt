@@ -250,6 +250,30 @@ class WebhookTest {
     }
 
     @Test
+    fun `a url naming a template takes a service's long json up to a megabyte`() = withServer { _, client ->
+        val (token, keys) = client.signUp()
+        val hook = client.registerWebhook(token, keys)
+        // As GitHub's events are: the message in a few fields, the repository and its owner repeated around it.
+        val filler = "x".repeat(WhspProtocol.MAX_WEBHOOK_BODY_BYTES * 3)
+        val long = """{"zen":"Keep it logically awesome.","hook_id":1,"repository":{"full_name":"acme/app","description":"$filler"}}"""
+        client.post("/v1/hook/$hook") {
+            contentType(ContentType.Application.Json)
+            setBody(long)
+        }.assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
+        val posted = client.post("/v1/hook/$hook?template=github") {
+            contentType(ContentType.Application.Json)
+            header("X-GitHub-Event", "ping")
+            setBody(long)
+        }
+        assertEquals(HttpStatusCode.OK, posted.status, posted.bodyAsText())
+        client.post("/v1/hook/$hook?template=github") {
+            contentType(ContentType.Application.Json)
+            setBody("x".repeat(WhspProtocol.MAX_TEMPLATE_BODY_BYTES + 1))
+        }.assertError(HttpStatusCode.PayloadTooLarge, "payload_too_large")
+        assertEquals(1, client.get("/v1/topics/${keys.topicId}/messages").body<List<RelayMessage>>().size)
+    }
+
+    @Test
     fun `a ttl too large for a whole number type is kept for the longest as on the sealed route`() = withServer { _, client ->
         val (token, keys) = client.signUp()
         val hook = client.registerWebhook(token, keys)

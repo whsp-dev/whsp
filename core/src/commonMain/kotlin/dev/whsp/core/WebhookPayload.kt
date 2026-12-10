@@ -35,7 +35,7 @@ object WebhookPayload {
      * The message [body] (sent with [contentType], if any) makes, sealed with `via: webhook` and [nowMs] as its `sent_at_ms`.
      * With a [template] (the URL's `?template=`), the body is that service's JSON, read by [WebhookTemplate] instead.
      * [header] looks up a request header by name, case ignored (null: not sent). The caller has already refused a body over
-     * [WhspProtocol.MAX_WEBHOOK_BODY_BYTES].
+     * [WhspProtocol.MAX_WEBHOOK_BODY_BYTES] ([WhspProtocol.MAX_TEMPLATE_BODY_BYTES] with a template).
      */
     fun parse(body: ByteArray, contentType: String?, nowMs: Long?, template: WebhookTemplate? = null, header: (String) -> String? = { null }): WebhookMessage {
         val text = try {
@@ -47,9 +47,11 @@ object WebhookPayload {
         if (template != null) {
             // A service's own JSON, whatever its Content-Type says (diun sends none); ntfy's headers aren't read. GitHub's form
             // setting sends the same JSON as a form's one field, payload=<JSON>.
-            val obj = parseObject(text) ?: formPayload(text)?.let(::parseObject)
+            // The JSON with its text, also from a form, so a message the template doesn't know comes as the JSON that was sent.
+            val (obj, source) = parseObject(text)?.let { it to text }
+                ?: formPayload(text)?.let { form -> parseObject(form)?.let { it to form } }
                 ?: refuse(null, "the ${template.id} template reads ${template.service}'s JSON, and the body isn't a JSON object")
-            val payload = template.read(obj, text, header)
+            val payload = template.read(obj, source, header)
             return WebhookMessage(payload.copy(sentAtMs = nowMs, via = NotificationPayload.VIA_WEBHOOK), ttlSeconds = null)
         }
         val headers = NtfyHeaders.read(header)
@@ -86,7 +88,12 @@ object WebhookPayload {
                     bytes.add(byte.toByte())
                     i += 2
                 }
-                else -> c.toString().encodeToByteArray().forEach(bytes::add)
+                else -> {
+                    // A character outside the Basic Multilingual Plane is two chars: encoded alone, each half is invalid.
+                    val end = if (c.isHighSurrogate() && i + 1 < value.length && value[i + 1].isLowSurrogate()) i + 2 else i + 1
+                    value.substring(i, end).encodeToByteArray().forEach(bytes::add)
+                    i = end - 1
+                }
             }
             i++
         }

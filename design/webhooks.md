@@ -63,7 +63,7 @@ PROTOCOL.md becomes the source of truth once H1 lands; until then this section i
   the server, any word as the topic" works in every ntfy setting), body as in Payload below. `200` with only the stored message's `id`
   and `expires_at_ms` (docs/PROTOCOL.md §3). The server seals the payload with the topic's public key (the same `v1` sealed
   box, `core`'s `seal`) and stores it through the same path, so the 64 KB ciphertext cap, TTL rules, `daily_limit`, the 200-message cap, sync, live
-  events and push are unchanged. An unknown or rotated token is `404 unknown_topic`. A body over `32 KB` is
+  events and push are unchanged. An unknown or rotated token is `404 unknown_topic`. A body over `32 KB` (`1 MB` with `?template=`) is
   `413 payload_too_large`. Rate limit: the same per-address limit as `POST /v1/topics/{topicId}` (§6 table).
 - **`via`:** the server sets `"via": "webhook"` in the `NotificationPayload` it seals. Absent on everything else. Clients
   that don't know it ignore it.

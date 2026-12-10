@@ -210,8 +210,11 @@ class RelayStore(
                 "There's no webhook template \"$it\": use one of ${WebhookTemplate.entries.joinToString { t -> t.id }}",
             )
         }
-        if (body.size > WhspProtocol.MAX_WEBHOOK_BODY_BYTES) {
+        if (template == null && body.size > WhspProtocol.MAX_WEBHOOK_BODY_BYTES) {
             throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "A webhook body is at most 32 KB")
+        }
+        if (body.size > WhspProtocol.MAX_TEMPLATE_BODY_BYTES) {
+            throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "A webhook body naming a template is at most 1 MB")
         }
         val hash = hashToken(token)
         val topic = webhookTopic(hash)

@@ -631,11 +631,12 @@ private fun Route.webhookRoutes(relay: RelayStore, auth: AuthService, limits: Ra
     // tools post to server + "/" + topic, so "the URL as the server, any word as the topic" works whichever way a tool joins them.
     val hook: RoutingHandler = {
         limits.check(call, RateLimit.PUBLISH)
-        // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: the store refuses it.
-        val body = call.receiveChannel().readBuffer(WhspProtocol.MAX_WEBHOOK_BODY_BYTES + 1L).readByteArray()
-        val headers = call.request.headers
         // The one query parameter read: a template's name says nothing of the message, unlike text that a proxy's log would keep.
         val template = call.request.queryParameters["template"]
+        // One byte past the cap at most, so a long body (chunked, with no Content-Length) is never read whole: the store refuses it.
+        val cap = if (template == null) WhspProtocol.MAX_WEBHOOK_BODY_BYTES else WhspProtocol.MAX_TEMPLATE_BODY_BYTES
+        val body = call.receiveChannel().readBuffer(cap + 1L).readByteArray()
+        val headers = call.request.headers
         val message = relay.publishWebhook(call.parameters["token"].orEmpty(), body, headers[HttpHeaders.ContentType], template) { headers[it] }
         call.respond(HttpStatusCode.OK, WebhookReceipt(message.id, checkNotNull(message.expiresAtMs)))
     }

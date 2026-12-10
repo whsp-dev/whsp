@@ -619,6 +619,12 @@ object WhspProtocol {
 
     /** The largest body `POST /v1/hook/{token}` takes, in bytes (`413 payload_too_large` past it). */
     const val MAX_WEBHOOK_BODY_BYTES: Int = 32_768
+
+    /**
+     * The largest body a URL naming a template takes: a service's own JSON carries far more than its message (GitHub's repeats
+     * the repository whole), and only the message is kept.
+     */
+    const val MAX_TEMPLATE_BODY_BYTES: Int = 1_048_576
     const val PBKDF2_ITERATIONS: Int = 600_000
 
     /** How long the relay keeps a message: at least an hour, three days unless the publisher says otherwise. */
