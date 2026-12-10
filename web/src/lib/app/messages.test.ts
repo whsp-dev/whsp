@@ -27,32 +27,40 @@ test('a rate limit says how long to wait', () => {
 	);
 });
 
-test('a full account says how many topics this server lets it hold and what to do', () => {
+test('a full account says how many topics it may hold and what to do', () => {
 	expect(errorMessage(new ApiError(403, 'topic_limit', 'x', null, null, undefined, 5), 'vault')).toBe(
-		'This account has 5 topics, the most this server allows. Delete one to add another.'
+		'This account has 5 topics, the most it can have. Delete one to add another.'
 	);
 	expect(errorMessage(new ApiError(403, 'topic_limit', 'x', null, null, undefined, 1), 'vault')).toBe(
-		'This account has 1 topic, the most this server allows. Delete it to add another.'
+		'This account has 1 topic, the most it can have. Delete it to add another.'
 	);
 	// An older server names no cap: the protocol's own.
 	expect(errorMessage(new ApiError(403, 'topic_limit', 'x'), 'vault')).toContain('100 topics');
 });
 
+test('a paused topic suggests upgrading only where the server sells pro', () => {
+	const paused = new ApiError(403, 'topic_disabled', 'x', null, null, undefined, 5);
+	expect(errorMessage(paused, 'send', { sellsPro: true })).toContain('Upgrade');
+	expect(errorMessage(paused, 'send')).toBe(
+		'This topic is paused: your plan takes messages on its 5 oldest topics. Delete another topic to turn it back on.'
+	);
+});
+
 test('an account with every device it may have says how to free one', () => {
 	expect(errorMessage(new ApiError(403, 'device_limit', 'x', null, null, undefined, 3), 'notifications')).toBe(
-		'Your account already has 3 devices and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again.'
+		'Your account already has 3 devices and browsers getting notifications, the most it can have. Sign out of whsp on one of them, or turn its notifications off, then try again.'
 	); // A refusal that names no cap: no number of the client's own.
 	expect(errorMessage(new ApiError(403, 'device_limit', 'x'), 'notifications')).toBe(
-		'Your account already has as many devices and browsers getting notifications as this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again.'
+		'Your account already has as many devices and browsers getting notifications as it can have. Sign out of whsp on one of them, or turn its notifications off, then try again.'
 	);
 });
 
 test('a day of messages sent says how many and when sending works again', () => {
 	expect(errorMessage(new ApiError(403, 'daily_limit', 'x', 11_520, null, undefined, 250), 'send')).toBe(
-		'Your topics have sent their 250 messages for today, the most this server takes. Sending works again in 3 h 12 min, when the next day starts (UTC).'
+		'Your topics have sent their 250 messages for today, this account’s daily limit. Sending works again in 3 h 12 min, when the next day starts (UTC).'
 	);
 	expect(errorMessage(new ApiError(403, 'daily_limit', 'x', null, null, undefined, 1), 'send')).toBe(
-		'Your topics have sent their 1 message for today, the most this server takes. Sending works again when the next day starts (UTC).'
+		'Your topics have sent their 1 message for today, this account’s daily limit. Sending works again when the next day starts (UTC).'
 	);
 });
 

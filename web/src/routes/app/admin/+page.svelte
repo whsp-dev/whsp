@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import Notice from '$lib/components/app/Notice.svelte';
 	import PageHeading from '$lib/components/app/PageHeading.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
 	import type { AdminAccount, AdminAccountList } from '$lib/api/client';
@@ -86,12 +87,25 @@
 		return account.renews ? m.admin_plan_pro_renews({ interval }) : m.admin_plan_pro_ending({ interval });
 	}
 
-	function money(cents: number | null, currency: string | null): string {
-		if (cents === null || currency === null) return '—';
-		return new Intl.NumberFormat(dateLocale(), { style: 'currency', currency: currency.toUpperCase() }).format(
-			cents / 100
-		);
+	/**
+	 * [minor] units of [currency] (Stripe's amounts: cents, or yen for a currency without them) as the locale writes money. A code
+	 * Intl doesn't know reads as the amount, in hundredths, and the code.
+	 */
+	function money(minor: number | null, currency: string | null): string {
+		if (minor === null || currency === null) return '—';
+		const code = currency.toUpperCase();
+		try {
+			const format = new Intl.NumberFormat(dateLocale(), { style: 'currency', currency: code });
+			return format.format(minor / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
+		} catch (caught) {
+			if (!(caught instanceof RangeError)) throw caught;
+			const amount = new Intl.NumberFormat(dateLocale(), { minimumFractionDigits: 2 }).format(minor / 100);
+			return m.admin_amount_unknown_currency({ amount, currency: code });
+		}
 	}
+
+	const nobodys = $derived(list?.unmatched_payments.filter((payment) => !payment.account_deleted) ?? []);
+	const deleted = $derived(list?.unmatched_payments.filter((payment) => payment.account_deleted) ?? []);
 </script>
 
 <svelte:head><title>{m.page_title({ page: m.admin_title() })}</title></svelte:head>
@@ -164,11 +178,11 @@
 									>
 										{column.label()}
 										{#if sortBy === column.key}
-											{#if descending}<ArrowDown class="size-3" strokeWidth={1.5} aria-hidden="true" />{:else}<ArrowUp
-													class="size-3"
+											{#if descending}<ArrowDown
+													class="size-[1em]"
 													strokeWidth={1.5}
 													aria-hidden="true"
-												/>{/if}
+												/>{:else}<ArrowUp class="size-[1em]" strokeWidth={1.5} aria-hidden="true" />{/if}
 										{/if}
 									</button>
 								</th>
@@ -195,18 +209,40 @@
 				</table>
 			</div>
 
-			{#if list.unmatched_payments.length > 0}
-				<Panel label={m.admin_unmatched_panel()} active={false} data-testid="admin-unmatched">
+			{#if list.live_deleted_subscriptions.length > 0}
+				<Panel label={m.admin_live_deleted_panel()} active={false} data-testid="admin-live-deleted">
 					<div class="grid gap-3">
-						<p class="font-sans text-sm leading-relaxed text-fg-muted">{m.admin_unmatched_explainer()}</p>
+						<Notice tone="warning">{m.admin_live_deleted_explainer()}</Notice>
 						<ul class="grid gap-1 font-mono text-xs">
-							{#each list.unmatched_payments as payment (payment.id)}
+							{#each list.live_deleted_subscriptions as subscription (subscription.id)}
 								<li class="flex flex-wrap justify-between gap-3">
-									<span translate="no">{payment.customer_id ?? payment.id}</span>
-									<span>{money(payment.amount_cents, payment.currency)} · {day(payment.paid_at_ms)}</span>
+									<span translate="no">{subscription.id}</span>
+									<span translate="no">{subscription.customer_id ?? '—'}</span>
 								</li>
 							{/each}
 						</ul>
+					</div>
+				</Panel>
+			{/if}
+
+			{#if list.unmatched_payments.length > 0}
+				<Panel label={m.admin_unmatched_panel()} active={false} data-testid="admin-unmatched">
+					<div class="grid gap-4">
+						{#each [{ payments: nobodys, explainer: m.admin_unmatched_nobody_explainer }, { payments: deleted, explainer: m.admin_unmatched_deleted_explainer }] as group (group.explainer)}
+							{#if group.payments.length > 0}
+								<div class="grid gap-3">
+									<p class="font-sans text-sm leading-relaxed text-fg-muted">{group.explainer()}</p>
+									<ul class="grid gap-1 font-mono text-xs">
+										{#each group.payments as payment (payment.id)}
+											<li class="flex flex-wrap justify-between gap-3">
+												<span translate="no">{payment.customer_id ?? payment.id}</span>
+												<span>{money(payment.amount_cents, payment.currency)} · {day(payment.paid_at_ms)}</span>
+											</li>
+										{/each}
+									</ul>
+								</div>
+							{/if}
+						{/each}
 					</div>
 				</Panel>
 			{/if}

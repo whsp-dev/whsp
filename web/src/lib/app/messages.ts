@@ -59,7 +59,11 @@ export function pairingTaken(): string {
 	return m.error_pairing_taken({ command: LOGIN });
 }
 
-export function errorMessage(error: unknown, doing: Doing): string {
+/**
+ * What [errorMessage] says for [error] while [doing]. [sellsPro] is whether the server sells Pro (its config has the payment
+ * links): only then does a refusal for the plan suggest upgrading.
+ */
+export function errorMessage(error: unknown, doing: Doing, { sellsPro = false }: { sellsPro?: boolean } = {}): string {
 	if (error instanceof VaultEditError) return vaultEditMessage(error.problem);
 	if (error instanceof NewerVaultError) return m.error_newer_vault();
 	if (error instanceof PairingKeyMismatchError) return pairingMismatch();
@@ -102,7 +106,9 @@ export function errorMessage(error: unknown, doing: Doing): string {
 		case 'vault_conflict':
 			return m.error_vault_conflict();
 		case 'topic_disabled':
-			return m.error_topic_disabled({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
+			return sellsPro
+				? m.error_topic_disabled({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT })
+				: m.error_topic_disabled_unsold({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
 		case 'topic_limit':
 			return m.error_topic_limit({ max: error.limit ?? WhspProtocol.MAX_TOPICS_PER_ACCOUNT });
 		case 'daily_limit':

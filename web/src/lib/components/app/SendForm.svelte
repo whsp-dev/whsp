@@ -24,7 +24,13 @@
 	// only ciphertext, plus the priority and how long to keep it, which it needs to read. It shows up in the inbox like any other.
 	// It offers lifetimes up to [maxTtlSeconds], the longest this server keeps one. To a webhook topic it posts the documented JSON
 	// to the topic's URL instead, as any app would, and the server seals it as it arrives ([Session.publish]).
-	let { session, topic, maxTtlSeconds }: { session: Session; topic: VaultTopic; maxTtlSeconds: number } = $props();
+	// [sellsPro]: whether the server sells Pro, which a refusal for the plan then suggests.
+	let {
+		session,
+		topic,
+		maxTtlSeconds,
+		sellsPro = false
+	}: { session: Session; topic: VaultTopic; maxTtlSeconds: number; sellsPro?: boolean } = $props();
 
 	const field =
 		'w-full min-w-0 border border-hairline-strong bg-subtle px-3 py-1 text-sm caret-phosphor transition-[color,box-shadow,border-color] outline-none focus-visible:border-phosphor focus-visible:ring-1 focus-visible:ring-phosphor disabled:cursor-not-allowed disabled:opacity-50';
@@ -79,7 +85,7 @@
 			phase = 'sent';
 			settle = setTimeout(() => (phase = 'idle'), SENT_MS);
 		} catch (caught) {
-			error = errorMessage(caught, webhook ? 'send-webhook' : 'send');
+			error = errorMessage(caught, webhook ? 'send-webhook' : 'send', { sellsPro });
 			phase = 'idle';
 		}
 		// Ready for the next one.

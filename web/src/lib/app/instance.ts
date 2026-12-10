@@ -27,10 +27,14 @@ export const session = new Session({
 		await inbox.forget();
 		await webPush.forget();
 	},
-	reloadForUpdate: () => reloadForUpdate()
+	reloadForUpdate: () => reloadForUpdate(),
+	planChanged: (token) => void limits.refresh(token)
 });
 
-/** The account's caps and plan, asked for once the session unlocks and when its topics change (the app's layout). */
+/**
+ * The account's caps and plan: asked for once the session unlocks (the app's layout), after a topic is added or deleted and when a
+ * send is refused for the plan (the session's `planChanged`), and after paying (the account page).
+ */
 export const limits = new Limits({
 	config: () => api.config(),
 	account: (token) => api.account(token),

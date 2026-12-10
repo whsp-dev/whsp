@@ -76,6 +76,12 @@ export interface SessionOptions {
 	 * for this build), so the vault's [NewerVaultError] is shown instead. Never reloads unless given.
 	 */
 	reloadForUpdate?: () => boolean;
+	/**
+	 * Called with the token when the account's topics may stand differently against its plan: once a topic's registration or
+	 * removal has been answered, and when a send is refused for the plan (`topic_disabled`, `topic_limit`). The app asks for the
+	 * plan again then (limits.svelte.ts); never on other vault edits, which change nothing the plan counts.
+	 */
+	planChanged?: (token: string) => void;
 }
 
 /** What a recovery key opened (step one of recovery), kept until a new password is chosen. */
@@ -177,6 +183,7 @@ export class Session {
 	readonly #now: () => number;
 	readonly #iterations: number;
 	readonly #reloadForUpdate: () => boolean;
+	readonly #planChanged: (token: string) => void;
 
 	constructor(options: SessionOptions) {
 		this.#api = options.api;
@@ -185,6 +192,7 @@ export class Session {
 		this.#now = options.now ?? Date.now;
 		this.#iterations = options.iterations ?? WhspProtocol.PBKDF2_ITERATIONS;
 		this.#reloadForUpdate = options.reloadForUpdate ?? (() => false);
+		this.#planChanged = options.planChanged ?? (() => undefined);
 		const email = this.#remembered.get();
 		if (email !== null) {
 			this.email = email;
@@ -330,6 +338,7 @@ export class Session {
 			this.#refused(error);
 			throw error;
 		}
+		this.#planChanged(secrets.token);
 		try {
 			await this.#edit((vault) => addTopic(vault, name, keys, this.#now()));
 		} catch (error) {
@@ -346,6 +355,8 @@ export class Session {
 		await this.#edit((vault) => addTopic(vault, name, keys, this.#now(), { kind: 'webhook', token }));
 		try {
 			await this.#sendWebhookToken(keys.topicId, 'register');
+			const secrets = this.#secrets;
+			if (secrets !== null) this.#planChanged(secrets.token);
 		} catch (error) {
 			// Refused outright (the topic cap, say): it leaves the vault again, and its id the server, should an earlier attempt have
 			// reached it. Otherwise it stays, and the next unlock or load of the topics registers it: without an answer, on a refused
@@ -397,6 +408,8 @@ export class Session {
 			// one that couldn't be leaves only its id on the server, whose messages expire in their time.
 			this.#refused(error);
 		}
+		// A topic gone can bring a paused one back.
+		if (this.#secrets !== null) this.#planChanged(this.#secrets.token);
 	}
 
 	/** The account's id while unlocked: whose cache the inbox opens. Not a secret: the server names it in every sign-in. */
@@ -506,18 +519,31 @@ export class Session {
 					ttl_seconds: ttlSeconds
 				});
 			} catch (error) {
+				this.#planRefusal(error);
 				if (!(error instanceof ApiError && error.code === 'unknown_topic')) throw error;
 				await this.#reloadQuietly();
 				throw new WebhookUrlStoppedError(topicId);
 			}
 		}
 		const ciphertext = await seal(topic.public_key, { ...payload, priority, sent_at_ms: this.#now() });
-		return this.#api.publish(topicId, {
-			version: WhspProtocol.VERSION,
-			ciphertext,
-			ttl_seconds: ttlSeconds,
-			priority
-		});
+		try {
+			return await this.#api.publish(topicId, {
+				version: WhspProtocol.VERSION,
+				ciphertext,
+				ttl_seconds: ttlSeconds,
+				priority
+			});
+		} catch (error) {
+			this.#planRefusal(error);
+			throw error;
+		}
+	}
+
+	/** A send the plan refused: what the page shows of the plan is out of date (paused here, a cap lowered elsewhere). */
+	#planRefusal(error: unknown): void {
+		const secrets = this.#secrets;
+		if (secrets === null || !(error instanceof ApiError)) return;
+		if (error.code === 'topic_disabled' || error.code === 'topic_limit') this.#planChanged(secrets.token);
 	}
 
 	/** Deletes a message from the relay; it leaves every screen when the relay says it was removed. */

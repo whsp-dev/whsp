@@ -59,12 +59,14 @@
 	// [ondelete] deletes the topic (keeping its card as it is meanwhile) and throws a refusal, and [ondeleted] runs once the confirm
 	// has closed, to let the card go and move focus to what takes its place. [paused] is a topic past the plan's topic cap, which the
 	// server refuses messages for (`topic_disabled`): greyed out, with why, and no test from here; [maxTopics] is that cap.
+	// [sellsPro] is whether the server sells Pro: only then does a paused topic suggest upgrading.
 	let {
 		topic,
 		session,
 		maxTtlSeconds,
 		paused = false,
 		maxTopics = 0,
+		sellsPro = false,
 		ondelete,
 		ondeleted,
 		ref = $bindable()
@@ -74,6 +76,7 @@
 		maxTtlSeconds: number;
 		paused?: boolean;
 		maxTopics?: number;
+		sellsPro?: boolean;
 		ondelete: () => Promise<void>;
 		ondeleted: () => void;
 		ref?: HTMLElement | null | undefined;
@@ -376,7 +379,9 @@
 	</header>
 	{#if paused}
 		<div class="border-b border-dashed border-hairline px-4 py-3">
-			<Notice tone="warning" icon={CirclePause} data-testid="topic-paused">{m.topic_paused({ max: maxTopics })}</Notice>
+			<Notice tone="warning" icon={CirclePause} data-testid="topic-paused">
+				{sellsPro ? m.topic_paused({ max: maxTopics }) : m.topic_paused_unsold({ max: maxTopics })}
+			</Notice>
 		</div>
 	{/if}
 
@@ -563,7 +568,7 @@
 						{#if paused}
 							<p class="text-sm text-fg-muted">{m.topic_paused_no_test()}</p>
 						{:else}
-							<SendForm {session} {topic} {maxTtlSeconds} />
+							<SendForm {session} {topic} {maxTtlSeconds} {sellsPro} />
 						{/if}
 					</Tabs.Content>
 				{/if}

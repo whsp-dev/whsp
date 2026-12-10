@@ -1,7 +1,9 @@
 <script lang="ts">
 	import type { Markup } from '$lib/i18n';
 	import { ParaglideMessage } from '@inlang/paraglide-js-svelte';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import LimitList from '$lib/components/LimitList.svelte';
 	import Busy from '$lib/components/app/Busy.svelte';
 	import Notice from '$lib/components/app/Notice.svelte';
 	import Panel from '$lib/components/app/Panel.svelte';
@@ -15,18 +17,24 @@
 	// The account's plan (docs/PROTOCOL.md §6, Plans): Free or Pro, until when, what it uses of its caps, and, on a server that sells
 	// Pro, the two ways to buy it. Stripe takes the payment and is where it's cancelled (Managed Payments: link.com), so there's no
 	// cancel button here. [confirming] is the wait after coming back from Stripe: the plan changes once Stripe tells the server.
+	// [failed] says the plan couldn't be read, with [onretry] to ask again. A server that sells nothing (self-hosted) never says
+	// "paid" or "upgrade" to a Free account.
 	let {
 		status,
+		failed,
 		monthlyUrl,
 		yearlyUrl,
 		pausedCount,
-		confirming
+		confirming,
+		onretry
 	}: {
 		status: AccountStatus | null;
+		failed: boolean;
 		monthlyUrl: string | null;
 		yearlyUrl: string | null;
 		pausedCount: number;
 		confirming: 'waiting' | 'done' | 'slow' | null;
+		onretry: () => void;
 	} = $props();
 
 	const pro = $derived(status?.plan === 'pro');
@@ -41,20 +49,25 @@
 				})
 	);
 	const keptDays = PRO.keptHours / 24;
+	const meta = $derived(sells || pro ? m.account_plan_panel_meta() : undefined);
 </script>
 
 {#snippet strong({ children }: Markup)}<b class="font-medium text-fg">{@render children?.()}</b>{/snippet}
 
-<Panel
-	label={m.account_plan_panel()}
-	meta={m.account_plan_panel_meta()}
-	active={pro}
-	id="plan"
-	data-testid="plan-panel"
->
+<Panel label={m.account_plan_panel()} {meta} active={pro} id="plan" data-testid="plan-panel">
 	<div class="grid gap-4">
 		<h2 class="text-sm font-semibold">{m.account_plan_heading()}</h2>
-		{#if status === null}
+		{#if status === null && failed}
+			<Notice tone="danger" role="alert" data-testid="plan-failed">
+				{m.account_plan_failed()}
+				{#snippet action()}
+					<Button variant="outline" size="sm" onclick={onretry}>
+						<RefreshCw strokeWidth={1.5} aria-hidden="true" />
+						{m.account_plan_retry()}
+					</Button>
+				{/snippet}
+			</Notice>
+		{:else if status === null}
 			<Busy message={m.account_plan_loading()} />
 		{:else}
 			<p class="font-sans text-sm leading-relaxed text-fg-muted" data-testid="plan-status">
@@ -66,30 +79,33 @@
 					<ParaglideMessage message={m.account_plan_pro_ends} inputs={{ date: ends }} {strong} />
 				{/if}
 			</p>
-			<dl
-				class="grid grid-cols-[1fr_auto] gap-x-4 border-y border-dashed border-hairline py-3 font-mono text-xs leading-6"
-				aria-label={m.account_plan_usage_label()}
-			>
-				<dt class="text-fg-muted">{m.account_plan_topics()}</dt>
-				<dd class="text-right text-fg tabular-nums">
-					{m.account_plan_count_of({
-						count: formatCount(status.topic_count),
-						max: formatCount(status.max_topic_count)
-					})}
-				</dd>
-				<dt class="text-fg-muted">{m.account_plan_messages_today()}</dt>
-				<dd class="text-right text-fg tabular-nums">
-					{status.max_daily_message_count === null
-						? formatCount(status.today_message_count)
-						: m.account_plan_count_of({
-								count: formatCount(status.today_message_count),
-								max: formatCount(status.max_daily_message_count)
-							})}
-				</dd>
-			</dl>
+			<LimitList
+				label={m.account_plan_usage_label()}
+				rows={[
+					{
+						name: m.account_plan_topics(),
+						value: m.account_plan_count_of({
+							count: formatCount(status.topic_count),
+							max: formatCount(status.max_topic_count)
+						})
+					},
+					{
+						name: m.account_plan_messages_today(),
+						value:
+							status.max_daily_message_count === null
+								? formatCount(status.today_message_count)
+								: m.account_plan_count_of({
+										count: formatCount(status.today_message_count),
+										max: formatCount(status.max_daily_message_count)
+									})
+					}
+				]}
+			/>
 			{#if pausedCount > 0}
 				<Notice tone="warning" data-testid="plan-paused">
-					{m.account_plan_paused({ count: pausedCount, max: status.max_topic_count })}
+					{sells
+						? m.account_plan_paused({ count: pausedCount, max: status.max_topic_count })
+						: m.account_plan_paused_unsold({ count: pausedCount, max: status.max_topic_count })}
 				</Notice>
 			{/if}
 			{#if confirming === 'waiting'}

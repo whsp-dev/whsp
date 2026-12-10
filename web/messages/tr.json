@@ -373,6 +373,7 @@
 	"account_delete_heading": "Hesabını sil",
 	"account_delete_explainer": "Bu işlem hesabını bu sunucudan hemen siler: e-posta adresini, tüm konular ve anahtarlarıyla kasanı, senin için saklanan her iletiyi ve her oturumu; böylece oturum açmış her tarayıcı, CLI ve telefonda oturum kapatılır. Hiç kimse geri getiremez.",
 	"account_delete_backups": "{host} üzerinde şifreli yedekler bu veriyi temizlenene kadar en fazla 30 gün tutabilir. {#link}Nelerin silindiği ve nelerin saklandığı{/link}.",
+	"account_delete_subscription": "Hesabını silmek Pro aboneliğini iptal etmez: Stripe ücret almaya devam eder. Önce ödeme yaptığın adresle {#link}{host}{/link} üzerinde oturum açıp iptal et.",
 	"account_password_label": "Parolan",
 	"account_delete_submit": "Hesabı sil",
 	"account_opening_sign_in": "Oturum açma açılıyor…",
@@ -518,12 +519,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Hesabında zaten bildirim alan {max} cihaz veya tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Orada whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
-				"maxPlural=*": "Hesabında zaten bildirim alan {max} cihaz ve tarayıcı var; bu sunucunun izin verdiği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene."
+				"maxPlural=one": "Hesabında zaten bildirim alan {max} cihaz veya tarayıcı var; bu hesabın sahip olabileceği en yüksek sayı bu. Orada whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
+				"maxPlural=*": "Hesabında zaten bildirim alan {max} cihaz ve tarayıcı var; bu hesabın sahip olabileceği en yüksek sayı bu. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene."
 			}
 		}
 	],
-	"error_device_limit_unsaid": "Hesabında zaten bu sunucunun izin verdiği kadar bildirim alan cihaz ve tarayıcı var. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
+	"error_device_limit_unsaid": "Hesabında zaten bu hesabın sahip olabileceği kadar bildirim alan cihaz ve tarayıcı var. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra tekrar dene.",
 	"error_push_refused": "Sunucu bu tarayıcının bildirimlerini reddetti. Bildirimleri kapatıp tekrar aç.",
 	"error_topic_name_blank": "Konuya bir ad ver.",
 	"error_topic_name_too_long": "Adı en fazla {max} karakter tut.",
@@ -552,8 +553,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Bu hesapta {max} konu var; bu sunucunun izin verdiği en yüksek sayı bu. Başka bir konu eklemek için bunu sil.",
-				"maxPlural=*": "Bu hesapta {max} konu var; bu sunucunun izin verdiği en yüksek sayı bu. Yenisini eklemek için birini sil."
+				"maxPlural=one": "Bu hesapta {max} konu var; bu hesabın sahip olabileceği en yüksek sayı bu. Başka bir konu eklemek için bunu sil.",
+				"maxPlural=*": "Bu hesapta {max} konu var; bu hesabın sahip olabileceği en yüksek sayı bu. Yenisini eklemek için birini sil."
 			}
 		}
 	],
@@ -562,8 +563,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Konuların bugünlük {max} iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.",
-				"maxPlural=*": "Konuların bugünlük {max} iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır."
+				"maxPlural=one": "Konuların bugünlük {max} iletisini gönderdi; bu hesabın günlük sınırı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.",
+				"maxPlural=*": "Konuların bugünlük {max} iletisini gönderdi; bu hesabın günlük sınırı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır."
 			}
 		}
 	],
@@ -572,8 +573,8 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Konuların bugünlük {max} iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında, {wait} içinde tekrar çalışır.",
-				"maxPlural=*": "Konuların bugünlük {max} iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında, {wait} içinde tekrar çalışır."
+				"maxPlural=one": "Konuların bugünlük {max} iletisini gönderdi; bu hesabın günlük sınırı bu. Gönderme işlemi yeni gün (UTC) başladığında, {wait} içinde tekrar çalışır.",
+				"maxPlural=*": "Konuların bugünlük {max} iletisini gönderdi; bu hesabın günlük sınırı bu. Gönderme işlemi yeni gün (UTC) başladığında, {wait} içinde tekrar çalışır."
 			}
 		}
 	],
@@ -905,6 +906,8 @@
 	"account_plan_panel_meta": "Stripe ile ödenir",
 	"account_plan_heading": "Planın",
 	"account_plan_loading": "Planın okunuyor…",
+	"account_plan_failed": "Planın okunamadı. Bağlantını kontrol et ve tekrar dene.",
+	"account_plan_retry": "Tekrar dene",
 	"account_plan_free": "{#strong}Ücretsiz{/strong} plandasın.",
 	"account_plan_pro_renews": "{#strong}Pro{/strong} plandasın. {date} tarihinde yenilenir.",
 	"account_plan_pro_ends": "{date} tarihine kadar {#strong}Pro{/strong} plandasın. Yenilenmeyecek ve hesap o tarihte Ücretsiz plana dönecek.",
@@ -922,18 +925,45 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için bir konu sil.",
+				"countPlural=*": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için konu sil."
+			}
+		}
+	],
 	"account_plan_waiting": "Stripe’ın ödemeyi onaylaması bekleniyor…",
 	"account_plan_welcome": "Teşekkürler: artık Pro’dasın.",
 	"account_plan_slow": "Stripe ödemeyi henüz onaylamadı. Bu birkaç dakika sürebilir: biraz sonra bu sayfayı yeniden yükle.",
 	"account_plan_manage": "Aboneliğini değiştirmek ya da iptal etmek veya fatura almak için ödeme yaptığın adresle {#link}{host}{/link} üzerinde oturum aç. İptal edersen Pro, ödediğin dönemin sonuna kadar sürer.",
-	"account_plan_pitch": "Pro sana {topics} konu, günde {messages} mesaj, {days} gün saklanan mesajlar ve bildirim alan {devices} cihaz verir. Ücretsiz’de de her özellik aynıdır.",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Pro sana {topics} konu, günde {messages} mesaj, {days} gün saklanan mesajlar ve bildirim alan {devices} cihaz verir. Ücretsiz’de de her özellik aynıdır.",
+				"daysPlural=*": "Pro sana {topics} konu, günde {messages} mesaj, {days} gün saklanan mesajlar ve bildirim alan {devices} cihaz verir. Ücretsiz’de de her özellik aynıdır."
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Yıllık Pro · {price}",
 	"account_plan_buy_monthly": "Aylık Pro · {price}",
 	"account_plan_checkout_note": "Ödemeyi ve vergiyi yöneten Stripe ödeme sayfasında ödersin; whsp kartını hiçbir zaman görmez.",
 	"account_admin_link": "Hesaplar ve ödemeler (yönetici)",
 	"topic_paused": "Duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunu yeniden açmak için planını yükselt ya da başka bir konu sil.",
+	"topic_paused_unsold": "Duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunu yeniden açmak için başka bir konu sil.",
 	"topic_paused_no_test": "Bu konu duraklatıldı, bu yüzden mesaj kabul etmiyor.",
 	"error_topic_disabled": "Bu konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için planını yükselt ya da başka bir konu sil.",
+	"error_topic_disabled_unsold": "Bu konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için başka bir konu sil.",
 	"admin_title": "Hesaplar",
 	"admin_intro": "Bu sunucudaki her hesap, planı ve kaç mesaj gönderdiğiyle birlikte. Ne yazdıkları asla.",
 	"admin_loading": "Hesaplar okunuyor…",
@@ -957,7 +987,11 @@
 	"admin_plan_pro_ending": "Pro, {interval}, bitiyor",
 	"admin_interval_month": "aylık",
 	"admin_interval_year": "yıllık",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "silinen hesapların abonelikleri",
+	"admin_live_deleted_explainer": "Bu abonelikler silinen hesaplar için hâlâ ücret alıyor ve sunucu bunları iptal edemiyor: Stripe’ta iptal et.",
 	"admin_unmatched_panel": "eşleşmeyen ödemeler",
-	"admin_unmatched_explainer": "Stripe bu ödemeleri bildirdi ama hiçbir hesapla eşleşmediler: ödemede hesap kimliği yoktu ve adresi hiçbir hesaba ait değil. Müşteriyi Stripe’ta bul ve parasını iade et ya da o adresle kaydolmasını iste.",
+	"admin_unmatched_nobody_explainer": "Bu ödemelerle hiçbir hesap eşleşmedi: ödemede hesap kimliği yoktu ve adresi hiçbir hesaba ait değil. Sonradan kaydolmak onları eşleştirmez, bu yüzden müşteriyi Stripe’ta bul ve parasını iade et.",
+	"admin_unmatched_deleted_explainer": "Bu ödemeler sonradan silinen hesaplara ait. Hak ediyorsa müşteriyi Stripe’ta bul ve parasını iade et.",
 	"site_plans_pro_link": "Hesabından Pro’ya geç"
 }

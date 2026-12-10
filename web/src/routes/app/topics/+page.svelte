@@ -245,6 +245,7 @@
 							maxTtlSeconds={limits.maxTtlSeconds}
 							paused={limits.paused.includes(topic.topic_id)}
 							maxTopics={limits.topics}
+							sellsPro={limits.upgradeMonthlyUrl !== null}
 							ondelete={() => deleteTopic(topic)}
 							ondeleted={() => void deleted(topic.topic_id)}
 							bind:ref={cards[topic.topic_id]}

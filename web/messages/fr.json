@@ -377,6 +377,7 @@
 	"account_delete_heading": "Supprimer votre compte",
 	"account_delete_explainer": "Cette action supprime immédiatement votre compte de ce serveur : son adresse e-mail, votre coffre avec chaque sujet et ses clés, chaque message conservé pour vous et chaque session, ce qui déconnecte tous les navigateurs, CLI et téléphones connectés. Personne ne peut le restaurer.",
 	"account_delete_backups": "Sur {host}, des sauvegardes chiffrées peuvent le conserver jusqu’à 30 jours, avant leur purge. {#link}Ce qui est supprimé et ce qui est conservé{/link}.",
+	"account_delete_subscription": "Supprimer votre compte ne résilie pas votre abonnement Pro : Stripe continuerait à vous facturer. Résiliez-le d’abord sur {#link}{host}{/link}, connecté avec l’adresse utilisée pour payer.",
 	"account_password_label": "Votre mot de passe",
 	"account_delete_submit": "Supprimer le compte",
 	"account_opening_sign_in": "Ouverture de la connexion…",
@@ -529,13 +530,13 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Votre compte a déjà {max} appareil ou navigateur recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur cet appareil ou désactivez ses notifications, puis réessayez.",
-				"maxPlural=many": "Votre compte a déjà {max} d’appareils et de navigateurs recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
-				"maxPlural=*": "Votre compte a déjà {max} appareils et navigateurs recevant des notifications, le maximum autorisé par ce serveur. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez."
+				"maxPlural=one": "Votre compte a déjà {max} appareil ou navigateur recevant des notifications, le maximum pour ce compte. Déconnectez-vous de whsp sur cet appareil ou désactivez ses notifications, puis réessayez.",
+				"maxPlural=many": "Votre compte a déjà {max} d’appareils et de navigateurs recevant des notifications, le maximum pour ce compte. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
+				"maxPlural=*": "Votre compte a déjà {max} appareils et navigateurs recevant des notifications, le maximum pour ce compte. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez."
 			}
 		}
 	],
-	"error_device_limit_unsaid": "Votre compte a déjà autant d’appareils et de navigateurs recevant des notifications que ce serveur le permet. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
+	"error_device_limit_unsaid": "Votre compte a déjà autant d’appareils et de navigateurs recevant des notifications que ce compte peut en avoir. Déconnectez-vous de whsp sur l’un d’eux ou désactivez ses notifications, puis réessayez.",
 	"error_push_refused": "Le serveur a refusé les notifications de ce navigateur. Désactivez-les, puis réactivez-les.",
 	"error_topic_name_blank": "Donnez un nom au sujet.",
 	"error_topic_name_too_long": "Limitez le nom à {max} caractères.",
@@ -564,9 +565,9 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Ce compte a {max} sujet, le maximum autorisé par ce serveur. Supprimez-le pour en ajouter un autre.",
-				"maxPlural=many": "Ce compte a {max} de sujets, le maximum autorisé par ce serveur. Supprimez-en un pour en ajouter un autre.",
-				"maxPlural=*": "Ce compte a {max} sujets, le maximum autorisé par ce serveur. Supprimez-en un pour en ajouter un autre."
+				"maxPlural=one": "Ce compte a {max} sujet, le maximum pour ce compte. Supprimez-le pour en ajouter un autre.",
+				"maxPlural=many": "Ce compte a {max} de sujets, le maximum pour ce compte. Supprimez-en un pour en ajouter un autre.",
+				"maxPlural=*": "Ce compte a {max} sujets, le maximum pour ce compte. Supprimez-en un pour en ajouter un autre."
 			}
 		}
 	],
@@ -575,9 +576,9 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Vos sujets ont envoyé leur {max} message pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra au début du jour suivant (UTC).",
-				"maxPlural=many": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra au début du jour suivant (UTC).",
-				"maxPlural=*": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra au début du jour suivant (UTC)."
+				"maxPlural=one": "Vos sujets ont envoyé leur {max} message pour aujourd’hui, la limite quotidienne de ce compte. L’envoi reprendra au début du jour suivant (UTC).",
+				"maxPlural=many": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, la limite quotidienne de ce compte. L’envoi reprendra au début du jour suivant (UTC).",
+				"maxPlural=*": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, la limite quotidienne de ce compte. L’envoi reprendra au début du jour suivant (UTC)."
 			}
 		}
 	],
@@ -586,9 +587,9 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Vos sujets ont envoyé leur {max} message pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra dans {wait}, au début du jour suivant (UTC).",
-				"maxPlural=many": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra dans {wait}, au début du jour suivant (UTC).",
-				"maxPlural=*": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, le maximum accepté par ce serveur. L’envoi reprendra dans {wait}, au début du jour suivant (UTC)."
+				"maxPlural=one": "Vos sujets ont envoyé leur {max} message pour aujourd’hui, la limite quotidienne de ce compte. L’envoi reprendra dans {wait}, au début du jour suivant (UTC).",
+				"maxPlural=many": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, la limite quotidienne de ce compte. L’envoi reprendra dans {wait}, au début du jour suivant (UTC).",
+				"maxPlural=*": "Vos sujets ont envoyé leurs {max} messages pour aujourd’hui, la limite quotidienne de ce compte. L’envoi reprendra dans {wait}, au début du jour suivant (UTC)."
 			}
 		}
 	],
@@ -938,6 +939,8 @@
 	"account_plan_panel_meta": "payée via Stripe",
 	"account_plan_heading": "Votre offre",
 	"account_plan_loading": "Lecture de votre offre…",
+	"account_plan_failed": "Votre offre n’a pas pu être lue. Vérifiez votre connexion et réessayez.",
+	"account_plan_retry": "Réessayer",
 	"account_plan_free": "Vous êtes sur l’offre {#strong}Gratuit{/strong}.",
 	"account_plan_pro_renews": "Vous êtes sur l’offre {#strong}Pro{/strong}. Elle se renouvelle le {date}.",
 	"account_plan_pro_ends": "Vous êtes sur l’offre {#strong}Pro{/strong} jusqu’au {date}. Elle ne sera pas renouvelée, et le compte repassera alors à Gratuit.",
@@ -956,18 +959,47 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez un sujet pour le réactiver.",
+				"countPlural=many": "{count} de sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez des sujets pour les réactiver.",
+				"countPlural=*": "{count} sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez des sujets pour les réactiver."
+			}
+		}
+	],
 	"account_plan_waiting": "En attente de la confirmation du paiement par Stripe…",
 	"account_plan_welcome": "Merci : vous êtes maintenant sur Pro.",
 	"account_plan_slow": "Stripe n’a pas encore confirmé le paiement. Cela peut prendre quelques minutes : rechargez cette page dans un moment.",
 	"account_plan_manage": "Pour modifier ou résilier votre abonnement, ou obtenir une facture, connectez-vous à {#link}{host}{/link} avec l’adresse utilisée pour payer. Après une résiliation, vous gardez Pro jusqu’à la fin de la période payée.",
-	"account_plan_pitch": "Pro vous offre {topics} sujets, {messages} messages par jour, des messages conservés {days} jours et {devices} appareils avec notifications. Toutes les fonctionnalités sont les mêmes avec Gratuit.",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Pro vous offre {topics} sujets, {messages} messages par jour, des messages conservés {days} jour et {devices} appareils avec notifications. Toutes les fonctionnalités sont les mêmes avec Gratuit.",
+				"daysPlural=many": "Pro vous offre {topics} sujets, {messages} messages par jour, des messages conservés {days} de jours et {devices} appareils avec notifications. Toutes les fonctionnalités sont les mêmes avec Gratuit.",
+				"daysPlural=*": "Pro vous offre {topics} sujets, {messages} messages par jour, des messages conservés {days} jours et {devices} appareils avec notifications. Toutes les fonctionnalités sont les mêmes avec Gratuit."
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro annuel · {price}",
 	"account_plan_buy_monthly": "Pro mensuel · {price}",
 	"account_plan_checkout_note": "Vous payez sur la page de paiement de Stripe, qui gère le paiement et les taxes ; whsp ne voit jamais votre carte.",
 	"account_admin_link": "Comptes et paiements (admin)",
 	"topic_paused": "En pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez un autre sujet pour réactiver celui-ci.",
+	"topic_paused_unsold": "En pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez un autre sujet pour réactiver celui-ci.",
 	"topic_paused_no_test": "Ce sujet est en pause, il n’accepte donc aucun message.",
 	"error_topic_disabled": "Ce sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez un autre sujet pour le réactiver.",
+	"error_topic_disabled_unsold": "Ce sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez un autre sujet pour le réactiver.",
 	"admin_title": "Comptes",
 	"admin_intro": "Chaque compte de ce serveur, avec son offre et le nombre de messages envoyés. Jamais leur contenu.",
 	"admin_loading": "Lecture des comptes…",
@@ -991,7 +1023,11 @@
 	"admin_plan_pro_ending": "Pro, {interval}, se termine",
 	"admin_interval_month": "mensuel",
 	"admin_interval_year": "annuel",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "abonnements de comptes supprimés",
+	"admin_live_deleted_explainer": "Ces abonnements facturent encore des comptes supprimés, et le serveur ne peut pas les résilier : résiliez-les dans Stripe.",
 	"admin_unmatched_panel": "paiements non rapprochés",
-	"admin_unmatched_explainer": "Stripe a signalé ces paiements, mais aucun compte ne leur correspond : le paiement n’avait pas d’identifiant de compte et son adresse n’est celle d’aucun compte. Retrouvez le client dans Stripe et remboursez-le, ou demandez-lui de s’inscrire avec cette adresse.",
+	"admin_unmatched_nobody_explainer": "Aucun compte ne correspond à ces paiements : le paiement n’avait pas d’id de compte et son adresse n’est celle d’aucun compte. Une inscription ultérieure ne les rapproche pas, alors retrouvez le client dans Stripe et remboursez-le.",
+	"admin_unmatched_deleted_explainer": "Ces paiements viennent de comptes supprimés depuis. Retrouvez le client dans Stripe et remboursez-le si cela lui est dû.",
 	"site_plans_pro_link": "Passer à Pro depuis votre compte"
 }

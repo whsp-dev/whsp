@@ -381,6 +381,7 @@
 	"account_delete_heading": "Usuń swoje konto",
 	"account_delete_explainer": "To natychmiast usuwa twoje konto z tego serwera: adres e-mail, sejf ze wszystkimi tematami i kluczami, każdą przechowaną wiadomość oraz wszystkie sesje, więc każda zalogowana przeglądarka, CLI i telefon zostają wylogowane. Nikt nie może tego cofnąć.",
 	"account_delete_backups": "Na {host} zaszyfrowane kopie zapasowe mogą je przechowywać do 30 dni, zanim zostaną usunięte. {#link}Co jest usuwane, a co zostaje{/link}.",
+	"account_delete_subscription": "Usunięcie konta nie anuluje subskrypcji Pro: Stripe nadal by cię obciążał. Najpierw anuluj ją na {#link}{host}{/link}, logując się adresem użytym do płatności.",
 	"account_password_label": "Twoje hasło",
 	"account_delete_submit": "Usuń konto",
 	"account_opening_sign_in": "Otwieranie logowania…",
@@ -540,14 +541,14 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Twoje konto ma już {max} urządzenie lub przeglądarkę z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp tam albo wyłącz powiadomienia, a potem spróbuj ponownie.",
-				"maxPlural=few": "Twoje konto ma już {max} urządzenia lub przeglądarki z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
-				"maxPlural=many": "Twoje konto ma już {max} urządzeń i przeglądarek z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
-				"maxPlural=*": "Twoje konto ma już {max} urządzenia lub przeglądarki z powiadomieniami, czyli maksimum tego serwera. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie."
+				"maxPlural=one": "Twoje konto ma już {max} urządzenie lub przeglądarkę z powiadomieniami, czyli maksimum dla tego konta. Wyloguj się z whsp tam albo wyłącz powiadomienia, a potem spróbuj ponownie.",
+				"maxPlural=few": "Twoje konto ma już {max} urządzenia lub przeglądarki z powiadomieniami, czyli maksimum dla tego konta. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
+				"maxPlural=many": "Twoje konto ma już {max} urządzeń i przeglądarek z powiadomieniami, czyli maksimum dla tego konta. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
+				"maxPlural=*": "Twoje konto ma już {max} urządzenia lub przeglądarki z powiadomieniami, czyli maksimum dla tego konta. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie."
 			}
 		}
 	],
-	"error_device_limit_unsaid": "Twoje konto ma już tyle urządzeń i przeglądarek z powiadomieniami, ile pozwala ten serwer. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
+	"error_device_limit_unsaid": "Twoje konto ma już tyle urządzeń i przeglądarek z powiadomieniami, ile może mieć to konto. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem spróbuj ponownie.",
 	"error_push_refused": "Serwer odrzucił powiadomienia tej przeglądarki. Wyłącz je i włącz ponownie.",
 	"error_topic_name_blank": "Nadaj tematowi nazwę.",
 	"error_topic_name_too_long": "Ogranicz nazwę do {max} znaków.",
@@ -576,10 +577,10 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "To konto ma {max} temat, czyli maksimum tego serwera. Usuń go, aby dodać kolejny.",
-				"maxPlural=few": "To konto ma {max} tematy, czyli maksimum tego serwera. Usuń jeden, aby dodać kolejny.",
-				"maxPlural=many": "To konto ma {max} tematów, czyli maksimum tego serwera. Usuń jeden, aby dodać kolejny.",
-				"maxPlural=*": "To konto ma {max} tematu, czyli maksimum tego serwera. Usuń jeden, aby dodać kolejny."
+				"maxPlural=one": "To konto ma {max} temat, czyli maksimum dla tego konta. Usuń go, aby dodać kolejny.",
+				"maxPlural=few": "To konto ma {max} tematy, czyli maksimum dla tego konta. Usuń jeden, aby dodać kolejny.",
+				"maxPlural=many": "To konto ma {max} tematów, czyli maksimum dla tego konta. Usuń jeden, aby dodać kolejny.",
+				"maxPlural=*": "To konto ma {max} tematu, czyli maksimum dla tego konta. Usuń jeden, aby dodać kolejny."
 			}
 		}
 	],
@@ -588,10 +589,10 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Twoje tematy wysłały dziś {max} wiadomość – limit dzienny tego serwera. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).",
-				"maxPlural=few": "Twoje tematy wysłały dziś {max} wiadomości – limit dzienny tego serwera. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).",
-				"maxPlural=many": "Twoje tematy wysłały dziś {max} wiadomości – limit dzienny tego serwera. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).",
-				"maxPlural=*": "Twoje tematy wysłały dziś {max} wiadomości – limit dzienny tego serwera. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC)."
+				"maxPlural=one": "Twoje tematy wysłały dziś {max} wiadomość – dzienny limit tego konta. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).",
+				"maxPlural=few": "Twoje tematy wysłały dziś {max} wiadomości – dzienny limit tego konta. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).",
+				"maxPlural=many": "Twoje tematy wysłały dziś {max} wiadomości – dzienny limit tego konta. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).",
+				"maxPlural=*": "Twoje tematy wysłały dziś {max} wiadomości – dzienny limit tego konta. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC)."
 			}
 		}
 	],
@@ -600,10 +601,10 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Twoje tematy wysłały dziś {max} wiadomość – limit dzienny tego serwera. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC).",
-				"maxPlural=few": "Twoje tematy wysłały dziś {max} wiadomości – limit dzienny tego serwera. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC).",
-				"maxPlural=many": "Twoje tematy wysłały dziś {max} wiadomości – limit dzienny tego serwera. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC).",
-				"maxPlural=*": "Twoje tematy wysłały dziś {max} wiadomości – limit dzienny tego serwera. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC)."
+				"maxPlural=one": "Twoje tematy wysłały dziś {max} wiadomość – dzienny limit tego konta. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC).",
+				"maxPlural=few": "Twoje tematy wysłały dziś {max} wiadomości – dzienny limit tego konta. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC).",
+				"maxPlural=many": "Twoje tematy wysłały dziś {max} wiadomości – dzienny limit tego konta. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC).",
+				"maxPlural=*": "Twoje tematy wysłały dziś {max} wiadomości – dzienny limit tego konta. Wysyłanie znów zadziała za {wait}, wraz z początkiem kolejnego dnia (UTC)."
 			}
 		}
 	],
@@ -975,6 +976,8 @@
 	"account_plan_panel_meta": "płatność przez Stripe",
 	"account_plan_heading": "Twój plan",
 	"account_plan_loading": "Wczytywanie planu…",
+	"account_plan_failed": "Nie udało się odczytać twojego planu. Sprawdź połączenie i spróbuj ponownie.",
+	"account_plan_retry": "Spróbuj ponownie",
 	"account_plan_free": "Masz plan {#strong}Darmowy{/strong}.",
 	"account_plan_pro_renews": "Masz plan {#strong}Pro{/strong}. Odnowi się {date}.",
 	"account_plan_pro_ends": "Masz plan {#strong}Pro{/strong} do {date}. Nie odnowi się, a konto wróci wtedy do planu Darmowego.",
@@ -994,18 +997,49 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń temat, aby go znowu włączyć.",
+				"countPlural=few": "{count} tematy są wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń tematy, aby je znowu włączyć.",
+				"countPlural=many": "{count} tematów jest wstrzymanych: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń tematy, aby je znowu włączyć.",
+				"countPlural=*": "{count} tematu jest wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń tematy, aby je znowu włączyć."
+			}
+		}
+	],
 	"account_plan_waiting": "Czekamy, aż Stripe potwierdzi płatność…",
 	"account_plan_welcome": "Dziękujemy: masz teraz Pro.",
 	"account_plan_slow": "Stripe jeszcze nie potwierdził płatności. To może potrwać kilka minut: odśwież tę stronę za chwilę.",
 	"account_plan_manage": "Aby zmienić lub anulować subskrypcję albo pobrać fakturę, zaloguj się na {#link}{host}{/link} adresem użytym do płatności. Po anulowaniu Pro działa do końca opłaconego okresu.",
-	"account_plan_pitch": "Pro to {topics} tematów, {messages} wiadomości dziennie, przechowywanie wiadomości przez {days} dni i {devices} urządzeń z powiadomieniami. Wszystkie funkcje są takie same w planie Darmowym.",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Pro to {topics} tematów, {messages} wiadomości dziennie, przechowywanie wiadomości przez {days} dzień i {devices} urządzeń z powiadomieniami. Wszystkie funkcje są takie same w planie Darmowym.",
+				"daysPlural=few": "Pro to {topics} tematów, {messages} wiadomości dziennie, przechowywanie wiadomości przez {days} dni i {devices} urządzeń z powiadomieniami. Wszystkie funkcje są takie same w planie Darmowym.",
+				"daysPlural=many": "Pro to {topics} tematów, {messages} wiadomości dziennie, przechowywanie wiadomości przez {days} dni i {devices} urządzeń z powiadomieniami. Wszystkie funkcje są takie same w planie Darmowym.",
+				"daysPlural=*": "Pro to {topics} tematów, {messages} wiadomości dziennie, przechowywanie wiadomości przez {days} dnia i {devices} urządzeń z powiadomieniami. Wszystkie funkcje są takie same w planie Darmowym."
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro rocznie · {price}",
 	"account_plan_buy_monthly": "Pro miesięcznie · {price}",
 	"account_plan_checkout_note": "Płacisz na stronie płatności Stripe, która obsługuje płatność i podatki; whsp nigdy nie widzi twojej karty.",
 	"account_admin_link": "Konta i płatności (admin)",
 	"topic_paused": "Wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń inny temat, aby znowu włączyć ten.",
+	"topic_paused_unsold": "Wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń inny temat, aby znowu włączyć ten.",
 	"topic_paused_no_test": "Ten temat jest wstrzymany, więc nie przyjmuje wiadomości.",
 	"error_topic_disabled": "Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń inny temat, aby go znowu włączyć.",
+	"error_topic_disabled_unsold": "Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń inny temat, aby go znowu włączyć.",
 	"admin_title": "Konta",
 	"admin_intro": "Każde konto na tym serwerze, z jego planem i liczbą wysłanych wiadomości. Nigdy ich treść.",
 	"admin_loading": "Wczytywanie kont…",
@@ -1029,7 +1063,11 @@
 	"admin_plan_pro_ending": "Pro, {interval}, kończy się",
 	"admin_interval_month": "miesięcznie",
 	"admin_interval_year": "rocznie",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "subskrypcje usuniętych kont",
+	"admin_live_deleted_explainer": "Te subskrypcje wciąż obciążają usunięte konta, a serwer nie może ich anulować: anuluj je w Stripe.",
 	"admin_unmatched_panel": "nieprzypisane płatności",
-	"admin_unmatched_explainer": "Stripe zgłosił te płatności, ale nie pasuje do nich żadne konto: płatność nie miała identyfikatora konta, a jej adres nie należy do żadnego konta. Znajdź klienta w Stripe i zwróć mu pieniądze albo poproś go o rejestrację z tym adresem.",
+	"admin_unmatched_nobody_explainer": "Żadne konto nie pasuje do tych płatności: płatność nie miała id konta, a jej adres nie należy do żadnego konta. Późniejsza rejestracja ich nie przypisze, więc znajdź klienta w Stripe i zwróć mu pieniądze.",
+	"admin_unmatched_deleted_explainer": "Te płatności pochodzą z kont usuniętych w międzyczasie. Znajdź klienta w Stripe i zwróć mu pieniądze, jeśli mu się należą.",
 	"site_plans_pro_link": "Przejdź na Pro ze swojego konta"
 }

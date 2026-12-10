@@ -28,8 +28,12 @@ export class Limits {
 	upgradeYearlyUrl = $state<string | null>(null);
 	/** The ids of the account's paused topics. */
 	paused = $state<readonly string[]>([]);
+	/** Whether the latest [refresh] failed (offline, the server down): the account page offers to ask again. */
+	failed = $state(false);
 
 	#loaded: Promise<void> | null = null;
+	/** Bumped by each [refresh] and by [forget]: only the newest question's answer counts, never a slower earlier one. */
+	#generation = 0;
 
 	constructor(private readonly source: LimitsSource) {}
 
@@ -55,15 +59,20 @@ export class Limits {
 	}
 
 	/**
-	 * Asks for the account's plan and which of its topics are paused: on unlock, when its topics change, and after paying. Quietly: a
-	 * failure (offline, a server from before plans) keeps what was known.
+	 * Asks for the account's plan and which of its topics are paused: on unlock, after a topic is added or deleted, when a send is
+	 * refused for the plan, and after paying. A failure (offline, the server down) keeps what was known and sets [failed]. An answer
+	 * that a later [refresh] or [forget] overtook is dropped: null, as is a failure.
 	 */
 	async refresh(token: string): Promise<AccountStatus | null> {
+		const generation = ++this.#generation;
+		this.failed = false;
 		try {
 			const [status, topics] = await Promise.all([this.source.account(token), this.source.topics(token)]);
+			if (generation !== this.#generation) return null;
 			this.applyAccount(status, topics);
 			return status;
 		} catch {
+			if (generation === this.#generation) this.failed = true;
 			return null;
 		}
 	}
@@ -79,6 +88,8 @@ export class Limits {
 
 	/** Signed out or locked: the next account starts from the server's caps. */
 	forget(): void {
+		this.#generation++;
+		this.failed = false;
 		this.plan = null;
 		this.paused = [];
 		this.#loaded = null;

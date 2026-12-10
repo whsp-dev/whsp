@@ -8,6 +8,7 @@
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Repeat from '@lucide/svelte/icons/repeat';
 	import Trash from '@lucide/svelte/icons/trash-2';
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Busy from '$lib/components/app/Busy.svelte';
@@ -47,18 +48,30 @@
 	});
 
 	// Back from Stripe (`?upgraded=1`, the payment links' redirect): the plan changes once Stripe tells the server, usually within
-	// seconds, so ask again every few seconds for a while, then say it may take longer.
+	// seconds, so ask again every few seconds for a while, then say it may take longer. The parameter is read once and dropped from
+	// the address as the asking starts, so a reload or a bookmark doesn't wait for a payment again.
+	const upgraded = page.url.searchParams.get('upgraded') === '1';
 	let confirming = $state<'waiting' | 'done' | 'slow' | null>(null);
 	$effect(() => {
 		const token = session.status === 'unlocked' ? session.liveToken : null;
-		if (token === null || page.url.searchParams.get('upgraded') !== '1') return;
+		if (token === null || !upgraded) return;
 		let stopped = false;
 		const started = Date.now();
-		confirming = 'waiting';
+		untrack(() => {
+			confirming = 'waiting';
+			if (page.url.searchParams.has('upgraded')) {
+				const rest = new URLSearchParams([...page.url.searchParams].filter(([name]) => name !== 'upgraded')).toString();
+				void goto(rest === '' ? resolve('/app/account') : resolve(`/app/account?${rest}`), {
+					replaceState: true,
+					keepFocus: true,
+					noScroll: true
+				});
+			}
+		});
 		const ask = async () => {
-			const status = await limits.refresh(token);
+			await limits.refresh(token);
 			if (stopped) return;
-			if (status?.plan === 'pro') confirming = 'done';
+			if (limits.plan?.plan === 'pro') confirming = 'done';
 			else if (Date.now() - started >= CONFIRM_FOR_MS) confirming = 'slow';
 			else setTimeout(() => void ask(), CONFIRM_EVERY_MS);
 		};
@@ -200,10 +213,15 @@
 
 		<PlanPanel
 			status={limits.plan}
+			failed={limits.failed}
 			monthlyUrl={limits.upgradeMonthlyUrl}
 			yearlyUrl={limits.upgradeYearlyUrl}
 			pausedCount={limits.paused.length}
 			{confirming}
+			onretry={() => {
+				const token = session.liveToken;
+				if (token !== null) void limits.refresh(token);
+			}}
 		/>
 		{#if limits.plan?.admin === true}
 			<p class="font-mono text-sm"><a class="link-quiet" href={resolve('/app/admin')}>{m.account_admin_link()}</a></p>
@@ -356,6 +374,21 @@
 							</a>{/snippet}
 					</ParaglideMessage>
 				</p>
+				{#if limits.plan?.plan === 'pro' && limits.plan.renews}
+					<!-- The server can't cancel a subscription (it holds no Stripe key): the person cancels it where they manage it. -->
+					<Notice tone="warning" data-testid="delete-subscription-warning">
+						<ParaglideMessage message={m.account_delete_subscription} inputs={{ host: 'link.com' }}>
+							{#snippet link({ children }: Markup)}<a
+									class="link-quiet"
+									href="https://link.com"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{@render children?.()}
+								</a>{/snippet}
+						</ParaglideMessage>
+					</Notice>
+				{/if}
 				<PasswordInput
 					id="delete-password"
 					label={m.account_password_label()}

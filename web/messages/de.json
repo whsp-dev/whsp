@@ -373,6 +373,7 @@
 	"account_delete_heading": "Konto löschen",
 	"account_delete_explainer": "Dadurch wird dein Konto sofort von diesem Server gelöscht: seine E-Mail-Adresse, dein Tresor mit allen Topics und Schlüsseln, jede für dich gespeicherte Nachricht und jede Sitzung, sodass alle angemeldeten Browser, CLIs und Smartphones abgemeldet werden. Niemand kann es wiederherstellen.",
 	"account_delete_backups": "Auf {host} können verschlüsselte Backups die Daten bis zu 30 Tage lang enthalten, bis sie bereinigt werden. {#link}Was gelöscht und was aufbewahrt wird{/link}.",
+	"account_delete_subscription": "Das Löschen deines Kontos kündigt dein Pro-Abo nicht: Stripe würde dir weiter Geld abbuchen. Kündige es vorher auf {#link}{host}{/link}, angemeldet mit der Adresse, mit der du bezahlt hast.",
 	"account_password_label": "Dein Passwort",
 	"account_delete_submit": "Konto löschen",
 	"account_opening_sign_in": "Anmeldung wird geöffnet…",
@@ -518,12 +519,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Dein Konto hat bereits {max} Gerät oder Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich dort von whsp ab oder schalte die Benachrichtigungen aus und versuche es dann erneut.",
-				"maxPlural=*": "Dein Konto hat bereits {max} Geräte und Browser für Benachrichtigungen angemeldet, das Maximum dieses Servers. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut."
+				"maxPlural=one": "Dein Konto hat bereits {max} Gerät oder Browser für Benachrichtigungen angemeldet, das Maximum für dieses Konto. Melde dich dort von whsp ab oder schalte die Benachrichtigungen aus und versuche es dann erneut.",
+				"maxPlural=*": "Dein Konto hat bereits {max} Geräte und Browser für Benachrichtigungen angemeldet, das Maximum für dieses Konto. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut."
 			}
 		}
 	],
-	"error_device_limit_unsaid": "Dein Konto hat bereits so viele Geräte und Browser für Benachrichtigungen angemeldet, wie dieser Server erlaubt. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut.",
+	"error_device_limit_unsaid": "Dein Konto hat bereits so viele Geräte und Browser für Benachrichtigungen angemeldet, wie dieses Konto haben kann. Melde dich auf einem davon von whsp ab oder schalte dort die Benachrichtigungen aus und versuche es dann erneut.",
 	"error_push_refused": "Der Server hat die Benachrichtigungen dieses Browsers abgelehnt. Schalte sie aus und wieder ein.",
 	"error_topic_name_blank": "Gib dem Topic einen Namen.",
 	"error_topic_name_too_long": "Kürze den Namen auf höchstens {max} Zeichen.",
@@ -552,8 +553,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Dieses Konto hat {max} Topic, das Maximum dieses Servers. Lösche es, um ein weiteres hinzuzufügen.",
-				"maxPlural=*": "Dieses Konto hat {max} Topics, das Maximum dieses Servers. Lösche eines, um ein weiteres hinzuzufügen."
+				"maxPlural=one": "Dieses Konto hat {max} Topic, das Maximum für dieses Konto. Lösche es, um ein weiteres hinzuzufügen.",
+				"maxPlural=*": "Dieses Konto hat {max} Topics, das Maximum für dieses Konto. Lösche eines, um ein weiteres hinzuzufügen."
 			}
 		}
 	],
@@ -562,8 +563,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Deine Topics haben ihre {max} Nachricht für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).",
-				"maxPlural=*": "Deine Topics haben ihre {max} Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC)."
+				"maxPlural=one": "Deine Topics haben ihre {max} Nachricht für heute gesendet, das Tageslimit dieses Kontos. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC).",
+				"maxPlural=*": "Deine Topics haben ihre {max} Nachrichten für heute gesendet, das Tageslimit dieses Kontos. Senden funktioniert wieder, sobald der nächste Tag beginnt (UTC)."
 			}
 		}
 	],
@@ -572,8 +573,8 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Deine Topics haben ihre {max} Nachricht für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder in {wait}, sobald der nächste Tag beginnt (UTC).",
-				"maxPlural=*": "Deine Topics haben ihre {max} Nachrichten für heute gesendet, das Maximum dieses Servers. Senden funktioniert wieder in {wait}, sobald der nächste Tag beginnt (UTC)."
+				"maxPlural=one": "Deine Topics haben ihre {max} Nachricht für heute gesendet, das Tageslimit dieses Kontos. Senden funktioniert wieder in {wait}, sobald der nächste Tag beginnt (UTC).",
+				"maxPlural=*": "Deine Topics haben ihre {max} Nachrichten für heute gesendet, das Tageslimit dieses Kontos. Senden funktioniert wieder in {wait}, sobald der nächste Tag beginnt (UTC)."
 			}
 		}
 	],
@@ -905,6 +906,8 @@
 	"account_plan_panel_meta": "bezahlt über Stripe",
 	"account_plan_heading": "Dein Tarif",
 	"account_plan_loading": "Dein Tarif wird geladen…",
+	"account_plan_failed": "Dein Tarif konnte nicht gelesen werden. Prüfe deine Verbindung und versuche es erneut.",
+	"account_plan_retry": "Erneut versuchen",
 	"account_plan_free": "Du hast den Tarif {#strong}Kostenlos{/strong}.",
 	"account_plan_pro_renews": "Du hast den Tarif {#strong}Pro{/strong}. Er verlängert sich am {date}.",
 	"account_plan_pro_ends": "Du hast den Tarif {#strong}Pro{/strong} bis zum {date}. Er verlängert sich nicht, danach wechselt das Konto zurück zu Kostenlos.",
@@ -922,18 +925,45 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche ein Topic, um es wieder einzuschalten.",
+				"countPlural=*": "{count} Topics sind pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche Topics, um sie wieder einzuschalten."
+			}
+		}
+	],
 	"account_plan_waiting": "Warte darauf, dass Stripe die Zahlung bestätigt…",
 	"account_plan_welcome": "Danke: Du hast jetzt Pro.",
 	"account_plan_slow": "Stripe hat die Zahlung noch nicht bestätigt. Das kann ein paar Minuten dauern: Lade diese Seite in einer Weile neu.",
 	"account_plan_manage": "Um dein Abo zu ändern oder zu kündigen oder eine Rechnung zu erhalten, melde dich auf {#link}{host}{/link} mit der Adresse an, mit der du bezahlt hast. Nach einer Kündigung bleibt Pro bis zum Ende des bezahlten Zeitraums aktiv.",
-	"account_plan_pitch": "Pro gibt dir {topics} Topics, {messages} Nachrichten pro Tag, {days} Tage Aufbewahrung für Nachrichten und {devices} Geräte mit Benachrichtigungen. Alle Funktionen sind in Kostenlos dieselben.",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Pro gibt dir {topics} Topics, {messages} Nachrichten pro Tag, {days} Tag Aufbewahrung für Nachrichten und {devices} Geräte mit Benachrichtigungen. Alle Funktionen sind in Kostenlos dieselben.",
+				"daysPlural=*": "Pro gibt dir {topics} Topics, {messages} Nachrichten pro Tag, {days} Tage Aufbewahrung für Nachrichten und {devices} Geräte mit Benachrichtigungen. Alle Funktionen sind in Kostenlos dieselben."
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro jährlich · {price}",
 	"account_plan_buy_monthly": "Pro monatlich · {price}",
 	"account_plan_checkout_note": "Du bezahlst im Checkout von Stripe, das die Zahlung und die Steuern abwickelt; whsp sieht deine Karte nie.",
 	"account_admin_link": "Konten und Zahlungen (Admin)",
 	"topic_paused": "Pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Mach ein Upgrade oder lösche ein anderes Topic, um dieses wieder einzuschalten.",
+	"topic_paused_unsold": "Pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche ein anderes Topic, um dieses wieder einzuschalten.",
 	"topic_paused_no_test": "Dieses Topic ist pausiert und nimmt daher keine Nachrichten an.",
 	"error_topic_disabled": "Dieses Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Mach ein Upgrade oder lösche ein anderes Topic, um es wieder einzuschalten.",
+	"error_topic_disabled_unsold": "Dieses Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche ein anderes Topic, um es wieder einzuschalten.",
 	"admin_title": "Konten",
 	"admin_intro": "Jedes Konto auf diesem Server, mit seinem Tarif und der Zahl der gesendeten Nachrichten. Nie, was darin stand.",
 	"admin_loading": "Konten werden geladen…",
@@ -957,7 +987,11 @@
 	"admin_plan_pro_ending": "Pro, {interval}, endet",
 	"admin_interval_month": "monatlich",
 	"admin_interval_year": "jährlich",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "Abos gelöschter Konten",
+	"admin_live_deleted_explainer": "Diese Abos rechnen noch für gelöschte Konten ab, und der Server kann sie nicht kündigen: Kündige sie in Stripe.",
 	"admin_unmatched_panel": "Nicht zugeordnete Zahlungen",
-	"admin_unmatched_explainer": "Stripe hat diese Zahlungen gemeldet, aber kein Konto passte dazu: Der Checkout hatte keine Konto-ID, und seine Adresse gehört zu keinem Konto. Suche den Kunden in Stripe und erstatte ihm den Betrag, oder bitte ihn, sich mit dieser Adresse zu registrieren.",
+	"admin_unmatched_nobody_explainer": "Zu diesen Zahlungen passte kein Konto: Der Checkout hatte keine Konto-ID, und seine Adresse gehört zu keinem Konto. Eine spätere Registrierung ordnet sie nicht zu, also suche den Kunden in Stripe und erstatte ihm den Betrag.",
+	"admin_unmatched_deleted_explainer": "Diese Zahlungen stammen von inzwischen gelöschten Konten. Suche den Kunden in Stripe und erstatte ihm den Betrag, falls er ihm zusteht.",
 	"site_plans_pro_link": "Upgrade in deinem Konto"
 }

@@ -369,6 +369,7 @@
 	"account_delete_heading": "アカウントを削除",
 	"account_delete_explainer": "これにより、このサーバーからアカウントが直ちに削除されます。メールアドレス、すべてのトピックとキーを含む保管庫、保存されているすべてのメッセージ、およびすべてのセッションが削除され、サインインしているブラウザー、CLI、スマートフォンもすべてサインアウトされます。復元することは誰にもできません。",
 	"account_delete_backups": "{host} 上の暗号化バックアップには、整理・削除されるまで最大 30 日間保持される場合があります。{#link}削除されるデータと保持されるデータ{/link}。",
+	"account_delete_subscription": "アカウントを削除しても Pro のサブスクリプションは解約されず、Stripe からの請求は続きます。先に、支払いに使ったメールアドレスで {#link}{host}{/link} にサインインして解約してください。",
 	"account_password_label": "パスワード",
 	"account_delete_submit": "アカウントを削除",
 	"account_opening_sign_in": "サインインを開いています…",
@@ -507,11 +508,11 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "このアカウントでは、すでにこのサーバーの上限である {max} 台のデバイスまたはブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、もう一度お試しください。"
+				"maxPlural=*": "このアカウントでは、すでにこのアカウントの上限である {max} 台のデバイスまたはブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、もう一度お試しください。"
 			}
 		}
 	],
-	"error_device_limit_unsaid": "このアカウントでは、すでにこのサーバーの上限数のデバイスまたはブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、もう一度お試しください。",
+	"error_device_limit_unsaid": "このアカウントでは、すでにこのアカウントの上限数のデバイスまたはブラウザーで通知が有効になっています。いずれかで whsp からサインアウトするか通知をオフにしてから、もう一度お試しください。",
 	"error_push_refused": "サーバーがこのブラウザーの通知を拒否しました。一度オフにしてから再度オンにしてください。",
 	"error_topic_name_blank": "トピック名を入力してください。",
 	"error_topic_name_too_long": "トピック名は {max} 文字以内にしてください。",
@@ -540,7 +541,7 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "このアカウントのトピック数は、このサーバーの上限である {max} 件に達しています。新しく追加するには、いずれかを削除してください。"
+				"maxPlural=*": "このアカウントのトピック数は、上限である {max} 件に達しています。新しく追加するには、いずれかを削除してください。"
 			}
 		}
 	],
@@ -549,7 +550,7 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "このサーバーが 1 日に受け付ける上限である {max} 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。"
+				"maxPlural=*": "このアカウントの 1 日の上限である {max} 件のメッセージを本日送信しました。次の日（UTC）が始まると再び送信できるようになります。"
 			}
 		}
 	],
@@ -558,7 +559,7 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "このサーバーが 1 日に受け付ける上限である {max} 件のメッセージを本日送信しました。次の日（UTC）が始まる {wait} 後に再び送信できるようになります。"
+				"maxPlural=*": "このアカウントの 1 日の上限である {max} 件のメッセージを本日送信しました。次の日（UTC）が始まる {wait} 後に再び送信できるようになります。"
 			}
 		}
 	],
@@ -876,6 +877,8 @@
 	"account_plan_panel_meta": "Stripe で支払い",
 	"account_plan_heading": "ご利用のプラン",
 	"account_plan_loading": "プランを読み込んでいます…",
+	"account_plan_failed": "プランを読み込めませんでした。接続を確認して、もう一度お試しください。",
+	"account_plan_retry": "もう一度試す",
 	"account_plan_free": "現在のプランは{#strong}無料{/strong}です。",
 	"account_plan_pro_renews": "現在のプランは{#strong}Pro{/strong}です。{date} に更新されます。",
 	"account_plan_pro_ends": "{date} まで{#strong}Pro{/strong}プランです。更新されないため、その時点でアカウントは無料プランに戻ります。",
@@ -892,18 +895,43 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=*": "{count} 件のトピックが一時停止中です。ご利用のプランでは、古い順に {max} 件のトピックでのみメッセージを受け付けます。再開するには、トピックを削除してください。"
+			}
+		}
+	],
 	"account_plan_waiting": "Stripe による支払いの確認を待っています…",
 	"account_plan_welcome": "ありがとうございます。Pro プランになりました。",
 	"account_plan_slow": "Stripe からまだ支払いの確認が届いていません。数分かかることがあります。しばらくしてからこのページを再読み込みしてください。",
 	"account_plan_manage": "サブスクリプションの変更・解約や請求書の取得は、支払いに使ったメールアドレスで {#link}{host}{/link} にサインインして行ってください。解約しても、支払い済みの期間が終わるまで Pro を利用できます。",
-	"account_plan_pitch": "Pro では、トピック {topics} 件、1 日あたり {messages} 件のメッセージ、{days} 日間のメッセージ保存、通知を受け取れるデバイス {devices} 台を利用できます。機能は無料プランとすべて同じです。",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=*": "Pro では、トピック {topics} 件、1 日あたり {messages} 件のメッセージ、{days} 日間のメッセージ保存、通知を受け取れるデバイス {devices} 台を利用できます。機能は無料プランとすべて同じです。"
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro 年額 · {price}",
 	"account_plan_buy_monthly": "Pro 月額 · {price}",
 	"account_plan_checkout_note": "お支払いは Stripe のチェックアウトで行い、決済と税金は Stripe が処理します。whsp がカード情報を見ることはありません。",
 	"account_admin_link": "アカウントと支払い（管理者）",
 	"topic_paused": "一時停止中です。ご利用のプランでは、古い順に {max} 件のトピックでのみメッセージを受け付けます。このトピックを再開するには、アップグレードするか、別のトピックを削除してください。",
+	"topic_paused_unsold": "一時停止中です。ご利用のプランでは、古い順に {max} 件のトピックでのみメッセージを受け付けます。このトピックを再開するには、別のトピックを削除してください。",
 	"topic_paused_no_test": "このトピックは一時停止中のため、メッセージを受け付けません。",
 	"error_topic_disabled": "このトピックは一時停止中です。ご利用のプランでは、古い順に {max} 件のトピックでのみメッセージを受け付けます。再開するには、アップグレードするか、別のトピックを削除してください。",
+	"error_topic_disabled_unsold": "このトピックは一時停止中です。ご利用のプランでは、古い順に {max} 件のトピックでのみメッセージを受け付けます。再開するには、別のトピックを削除してください。",
 	"admin_title": "アカウント",
 	"admin_intro": "このサーバー上のすべてのアカウントと、そのプラン、送信したメッセージ数です。内容は一切表示しません。",
 	"admin_loading": "アカウントを読み込んでいます…",
@@ -927,7 +955,11 @@
 	"admin_plan_pro_ending": "Pro、{interval}、終了予定",
 	"admin_interval_month": "月額",
 	"admin_interval_year": "年額",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "削除されたアカウントのサブスクリプション",
+	"admin_live_deleted_explainer": "これらのサブスクリプションは、削除されたアカウントへの請求を続けています。サーバーからは解約できないため、Stripe で解約してください。",
 	"admin_unmatched_panel": "未照合の支払い",
-	"admin_unmatched_explainer": "Stripe からこれらの支払いが報告されましたが、一致するアカウントがありません。チェックアウトにアカウント ID がなく、そのメールアドレスもどのアカウントのものでもありません。Stripe で顧客を探して返金するか、そのアドレスで登録するよう依頼してください。",
+	"admin_unmatched_nobody_explainer": "これらの支払いに一致するアカウントがありません。チェックアウトにアカウント ID がなく、そのメールアドレスもどのアカウントのものでもありません。後から登録しても一致しないため、Stripe で顧客を探して返金してください。",
+	"admin_unmatched_deleted_explainer": "これらの支払いは、その後削除されたアカウントのものです。返金が必要な場合は、Stripe で顧客を探して返金してください。",
 	"site_plans_pro_link": "アカウントからアップグレード"
 }

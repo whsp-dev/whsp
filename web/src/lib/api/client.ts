@@ -80,19 +80,30 @@ export interface AdminTotals {
 	month_message_count: number;
 }
 
-/** A payment Stripe reported that no account matched. */
+/**
+ * A payment Stripe reported that no account holds: a checkout no account matched, or ([account_deleted]) one whose account was
+ * deleted since. Either way it's refunded in Stripe: signing up later doesn't match it.
+ */
 export interface AdminPayment {
 	id: string;
 	customer_id: string | null;
 	amount_cents: number | null;
 	currency: string | null;
 	paid_at_ms: number;
+	account_deleted: boolean;
+}
+
+/** A Stripe subscription still billing whose account was deleted: the admin cancels it in Stripe. */
+export interface AdminSubscription {
+	id: string;
+	customer_id: string | null;
 }
 
 export interface AdminAccountList {
 	accounts: AdminAccount[];
 	totals: AdminTotals;
 	unmatched_payments: AdminPayment[];
+	live_deleted_subscriptions: AdminSubscription[];
 }
 
 /** `/v1/config`'s `min_versions`: each platform's minimum, `major.minor.patch`, or null for none. */
@@ -381,9 +392,11 @@ export class ApiClient {
 						customer_id: nullableStr(payment, 'customer_id'),
 						amount_cents: nullableNum(payment, 'amount_cents'),
 						currency: nullableStr(payment, 'currency'),
-						paid_at_ms: num(payment, 'paid_at_ms')
+						paid_at_ms: num(payment, 'paid_at_ms'),
+						account_deleted: payment.account_deleted === undefined ? false : bool(payment, 'account_deleted')
 					};
-				})
+				}),
+				live_deleted_subscriptions: liveDeletedSubscriptions(o.live_deleted_subscriptions)
 			};
 		});
 	}
@@ -696,6 +709,16 @@ function bool(o: Json, key: string): boolean {
 	const value = o[key];
 	if (typeof value !== 'boolean') throw new Malformed(`expected a boolean for ${key}`);
 	return value;
+}
+
+/** `live_deleted_subscriptions`, or none from a server that leaves it out. */
+function liveDeletedSubscriptions(value: unknown): AdminSubscription[] {
+	if (value === undefined) return [];
+	if (!Array.isArray(value)) throw new Malformed('expected an array of subscriptions');
+	return value.map((s) => {
+		const subscription = obj(s);
+		return { id: str(subscription, 'id'), customer_id: nullableStr(subscription, 'customer_id') };
+	});
 }
 
 function minVersions(value: unknown): MinVersions {

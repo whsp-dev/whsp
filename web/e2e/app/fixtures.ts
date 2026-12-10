@@ -74,6 +74,24 @@ export async function settle(page: Page): Promise<void> {
 	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
 }
 
+/**
+ * Turns transitions and animations off (the heading's cursor blinks forever), so axe measures the colours a theme switch or a
+ * dialog ends on, not a frame on the way: WebKit under load can still be fading a control's colour well after the switch.
+ */
+export async function checkA11y(page: Page, what: string, locale: Locale = 'en-GB') {
+	await settle(page);
+	await expect(page.getByRole('main'), what).toHaveCount(1);
+	await expect(page.getByRole('heading', { level: 1 }), what).toHaveCount(1);
+	await page.getByRole('radio', { name: m.app_theme_dark({}, { locale }) }).check();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await settle(page);
+	expect(await axe(page), `${what}, dark`).toEqual([]);
+	await page.getByRole('radio', { name: m.app_theme_light({}, { locale }) }).check();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	await settle(page);
+	expect(await axe(page), `${what}, light`).toEqual([]);
+}
+
 /** The app's navigation, there once the vault is open on any of its pages. */
 function appNav(page: Page, locale: Locale) {
 	return page.getByRole('navigation', { name: m.app_nav_label({}, { locale }) });

@@ -369,6 +369,7 @@
 	"account_delete_heading": "删除你的账户",
 	"account_delete_explainer": "这会立即从此服务器删除你的账户：邮箱地址、包含所有主题及密钥的保险库、为你存储的每条消息，以及所有会话，使已登录此账户的每个浏览器、CLI 和手机全部退出登录。任何人都无法恢复。",
 	"account_delete_backups": "在 {host} 上，加密备份最多会保留 30 天，直到被清理。{#link}哪些内容会被删除，哪些会被保留{/link}。",
+	"account_delete_subscription": "删除账户不会取消你的 Pro 订阅，Stripe 会继续扣费。请先用付款时的邮箱地址登录 {#link}{host}{/link} 取消订阅。",
 	"account_password_label": "你的密码",
 	"account_delete_submit": "删除账户",
 	"account_opening_sign_in": "正在打开登录页面…",
@@ -507,11 +508,11 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "你的账户已有 {max} 个设备或浏览器正在接收通知，已达到此服务器的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后再试。"
+				"maxPlural=*": "你的账户已有 {max} 个设备或浏览器正在接收通知，已达到此账户的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后再试。"
 			}
 		}
 	],
-	"error_device_limit_unsaid": "你的账户中正在接收通知的设备和浏览器已达到此服务器允许的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后再试。",
+	"error_device_limit_unsaid": "你的账户中正在接收通知的设备和浏览器已达到此账户允许的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后再试。",
 	"error_push_refused": "服务器拒绝了此浏览器的通知订阅。请先关闭通知，再重新开启。",
 	"error_topic_name_blank": "请填写主题名称。",
 	"error_topic_name_too_long": "名称请控制在 {max} 个字符以内。",
@@ -540,7 +541,7 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "此账户已有 {max} 个主题，已达到此服务器的上限。删除一个后再添加新主题。"
+				"maxPlural=*": "此账户已有 {max} 个主题，已达到此账户的上限。删除一个后再添加新主题。"
 			}
 		}
 	],
@@ -549,7 +550,7 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "你的主题今日已发送 {max} 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。"
+				"maxPlural=*": "你的主题今日已发送 {max} 条消息，达到此账户的每日上限。新的一天（UTC）开始后即可恢复发送。"
 			}
 		}
 	],
@@ -558,7 +559,7 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=*": "你的主题今日已发送 {max} 条消息，达到此服务器的每日上限。请在 {wait} 后（新的一天 UTC 开始时）再试。"
+				"maxPlural=*": "你的主题今日已发送 {max} 条消息，达到此账户的每日上限。请在 {wait} 后（新的一天 UTC 开始时）再试。"
 			}
 		}
 	],
@@ -876,6 +877,8 @@
 	"account_plan_panel_meta": "通过 Stripe 付款",
 	"account_plan_heading": "你的方案",
 	"account_plan_loading": "正在读取你的方案…",
+	"account_plan_failed": "无法读取你的方案。请检查网络连接后重试。",
+	"account_plan_retry": "重试",
 	"account_plan_free": "你正在使用{#strong}免费版{/strong}。",
 	"account_plan_pro_renews": "你正在使用{#strong}Pro{/strong}，将于 {date} 续订。",
 	"account_plan_pro_ends": "你可以使用{#strong}Pro{/strong}到 {date}。它不会续订，届时账户将恢复为免费版。",
@@ -892,18 +895,43 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=*": "{count} 个主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除主题即可重新开启。"
+			}
+		}
+	],
 	"account_plan_waiting": "正在等待 Stripe 确认付款…",
 	"account_plan_welcome": "谢谢：你现在使用的是 Pro。",
 	"account_plan_slow": "Stripe 尚未确认付款。这可能需要几分钟：请稍后重新加载此页面。",
 	"account_plan_manage": "如需更改或取消订阅，或获取发票，请用付款时的邮箱地址登录 {#link}{host}{/link}。取消后，Pro 会保留到已付费周期结束。",
-	"account_plan_pitch": "Pro 提供 {topics} 个主题、每天 {messages} 条消息、消息保留 {days} 天，以及 {devices} 台可接收通知的设备。免费版的功能完全相同。",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=*": "Pro 提供 {topics} 个主题、每天 {messages} 条消息、消息保留 {days} 天，以及 {devices} 台可接收通知的设备。免费版的功能完全相同。"
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro 年付 · {price}",
 	"account_plan_buy_monthly": "Pro 月付 · {price}",
 	"account_plan_checkout_note": "你在 Stripe 的结账页面付款，由它处理付款和税费；whsp 永远看不到你的银行卡。",
 	"account_admin_link": "账户和付款（管理员）",
 	"topic_paused": "已暂停：你的方案只接收最早的 {max} 个主题的消息。升级方案或删除另一个主题即可重新开启此主题。",
+	"topic_paused_unsold": "已暂停：你的方案只接收最早的 {max} 个主题的消息。删除另一个主题即可重新开启此主题。",
 	"topic_paused_no_test": "此主题已暂停，因此不接收消息。",
 	"error_topic_disabled": "此主题已暂停：你的方案只接收最早的 {max} 个主题的消息。升级方案或删除另一个主题即可重新开启。",
+	"error_topic_disabled_unsold": "此主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除另一个主题即可重新开启。",
 	"admin_title": "账户",
 	"admin_intro": "此服务器上的每个账户，及其方案和发送的消息数量。绝不包括消息内容。",
 	"admin_loading": "正在读取账户…",
@@ -927,7 +955,11 @@
 	"admin_plan_pro_ending": "Pro，{interval}，即将结束",
 	"admin_interval_month": "月付",
 	"admin_interval_year": "年付",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "已删除账户的订阅",
+	"admin_live_deleted_explainer": "这些订阅仍在向已删除的账户收费，服务器无法取消它们：请在 Stripe 中取消。",
 	"admin_unmatched_panel": "未匹配的付款",
-	"admin_unmatched_explainer": "Stripe 报告了这些付款，但没有匹配的账户：结账时没有账户 ID，其邮箱地址也不属于任何账户。请在 Stripe 中找到该客户并退款，或请对方用该地址注册。",
+	"admin_unmatched_nobody_explainer": "没有账户与这些付款匹配：结账时没有账户 ID，其邮箱地址也不属于任何账户。之后注册也不会匹配，请在 Stripe 中找到该客户并退款。",
+	"admin_unmatched_deleted_explainer": "这些付款来自之后被删除的账户。如应退款，请在 Stripe 中找到该客户并退款。",
 	"site_plans_pro_link": "从你的账户升级"
 }

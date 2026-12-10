@@ -121,6 +121,36 @@ describe('api client', () => {
 		expect(status).toEqual({ ...sent, created_at_ms: undefined, plan: 'free' });
 	});
 
+	test('the admin list tells deleted accounts payments apart and an older server has none', async () => {
+		const totals = {
+			account_count: 0,
+			pro_account_count: 0,
+			monthly_count: 0,
+			yearly_count: 0,
+			topic_count: 0,
+			device_count: 0,
+			day_message_count: 0,
+			week_message_count: 0,
+			month_message_count: 0
+		};
+		const payment = { id: 'in_1', customer_id: 'cus_1', amount_cents: 300, currency: 'eur', paid_at_ms: 5 };
+		const older = await new ApiClient(
+			answering(200, { accounts: [], totals, unmatched_payments: [payment] })
+		).adminAccounts('tok');
+		expect(older.unmatched_payments).toEqual([{ ...payment, account_deleted: false }]);
+		expect(older.live_deleted_subscriptions).toEqual([]);
+		const newer = await new ApiClient(
+			answering(200, {
+				accounts: [],
+				totals,
+				unmatched_payments: [{ ...payment, account_deleted: true }],
+				live_deleted_subscriptions: [{ id: 'sub_1', customer_id: null }]
+			})
+		).adminAccounts('tok');
+		expect(newer.unmatched_payments).toEqual([{ ...payment, account_deleted: true }]);
+		expect(newer.live_deleted_subscriptions).toEqual([{ id: 'sub_1', customer_id: null }]);
+	});
+
 	test('the account topics list each webhook topic with its token hash an unknown kind as sealed and which are paused', async () => {
 		const client = new ApiClient(
 			answering(200, {

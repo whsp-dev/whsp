@@ -58,7 +58,7 @@
 
 <h2>4. Free and Pro, run on a best-effort basis</h2>
 <p>
-	The service is free. Pro, sold separately (section 5), gives an account more room and nothing else. It is run by one
+	Free costs nothing; Pro, sold separately (section 5), gives an account more room and nothing else. It is run by one
 	person, on hardware we operate ourselves, with no guaranteed uptime, support or response time. Limits apply and may
 	change, including the number of topics per account (currently {FREE.topics}), the messages an account’s topics take a
 	day (currently {FREE.messagesPerDay}), the devices getting notifications per account (currently {FREE.devices}),

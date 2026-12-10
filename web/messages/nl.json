@@ -373,6 +373,7 @@
 	"account_delete_heading": "Account verwijderen",
 	"account_delete_explainer": "Dit verwijdert je account direct van deze server: het e-mailadres, je kluis met elk topic en de sleutels, elk bericht dat voor je is bewaard en elke sessie, zodat elke browser, CLI en telefoon die is ingelogd wordt uitgelogd. Niemand kan dit terughalen.",
 	"account_delete_backups": "Op {host} kunnen versleutelde back-ups het tot 30 dagen bewaren, totdat ze worden opgeschoond. {#link}Wat wordt verwijderd en wat blijft bewaard{/link}.",
+	"account_delete_subscription": "Je account verwijderen zegt je Pro-abonnement niet op: Stripe blijft je dan kosten in rekening brengen. Zeg het eerst op via {#link}{host}{/link}, ingelogd met het adres waarmee je hebt betaald.",
 	"account_password_label": "Jouw wachtwoord",
 	"account_delete_submit": "Account verwijderen",
 	"account_opening_sign_in": "Inloggen openen…",
@@ -518,12 +519,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Je account heeft al {max} apparaat of browser die meldingen ontvangt, het maximum dat deze server toestaat. Log daar uit bij whsp of zet meldingen uit en probeer het opnieuw.",
-				"maxPlural=*": "Je account heeft al {max} apparaten en browsers die meldingen ontvangen, het maximum dat deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw."
+				"maxPlural=one": "Je account heeft al {max} apparaat of browser die meldingen ontvangt, het maximum voor dit account. Log daar uit bij whsp of zet meldingen uit en probeer het opnieuw.",
+				"maxPlural=*": "Je account heeft al {max} apparaten en browsers die meldingen ontvangen, het maximum voor dit account. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw."
 			}
 		}
 	],
-	"error_device_limit_unsaid": "Je account heeft al zoveel apparaten en browsers die meldingen ontvangen als deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw.",
+	"error_device_limit_unsaid": "Je account heeft al zoveel apparaten en browsers die meldingen ontvangen als dit account mag hebben. Log op een daarvan uit bij whsp of zet daar de meldingen uit en probeer het opnieuw.",
 	"error_push_refused": "De server weigerde de meldingen van deze browser. Zet ze uit en weer aan.",
 	"error_topic_name_blank": "Geef het topic een naam.",
 	"error_topic_name_too_long": "Houd de naam op maximaal {max} tekens.",
@@ -552,8 +553,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Dit account heeft {max} topic, het maximum dat deze server toestaat. Verwijder het om een ander toe te voegen.",
-				"maxPlural=*": "Dit account heeft {max} topics, het maximum dat deze server toestaat. Verwijder er een om een ander toe te voegen."
+				"maxPlural=one": "Dit account heeft {max} topic, het maximum voor dit account. Verwijder het om een ander toe te voegen.",
+				"maxPlural=*": "Dit account heeft {max} topics, het maximum voor dit account. Verwijder er een om een ander toe te voegen."
 			}
 		}
 	],
@@ -562,8 +563,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Je topics hebben vandaag {max} bericht verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).",
-				"maxPlural=*": "Je topics hebben vandaag hun {max} berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC)."
+				"maxPlural=one": "Je topics hebben vandaag {max} bericht verstuurd, de daglimiet van dit account. Verzenden werkt weer zodra de volgende dag begint (UTC).",
+				"maxPlural=*": "Je topics hebben vandaag hun {max} berichten verstuurd, de daglimiet van dit account. Verzenden werkt weer zodra de volgende dag begint (UTC)."
 			}
 		}
 	],
@@ -572,8 +573,8 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Je topics hebben vandaag {max} bericht verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer over {wait}, wanneer de volgende dag begint (UTC).",
-				"maxPlural=*": "Je topics hebben vandaag hun {max} berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer over {wait}, wanneer de volgende dag begint (UTC)."
+				"maxPlural=one": "Je topics hebben vandaag {max} bericht verstuurd, de daglimiet van dit account. Verzenden werkt weer over {wait}, wanneer de volgende dag begint (UTC).",
+				"maxPlural=*": "Je topics hebben vandaag hun {max} berichten verstuurd, de daglimiet van dit account. Verzenden werkt weer over {wait}, wanneer de volgende dag begint (UTC)."
 			}
 		}
 	],
@@ -905,6 +906,8 @@
 	"account_plan_panel_meta": "betaald via Stripe",
 	"account_plan_heading": "Je pakket",
 	"account_plan_loading": "Je pakket ophalen…",
+	"account_plan_failed": "Je pakket kon niet worden gelezen. Controleer je verbinding en probeer het opnieuw.",
+	"account_plan_retry": "Opnieuw proberen",
 	"account_plan_free": "Je zit op {#strong}Gratis{/strong}.",
 	"account_plan_pro_renews": "Je zit op {#strong}Pro{/strong}. Het wordt verlengd op {date}.",
 	"account_plan_pro_ends": "Je zit op {#strong}Pro{/strong} tot {date}. Het wordt niet verlengd, en het account gaat dan terug naar Gratis.",
@@ -922,18 +925,45 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder een topic om het weer aan te zetten.",
+				"countPlural=*": "{count} topics zijn gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder topics om ze weer aan te zetten."
+			}
+		}
+	],
 	"account_plan_waiting": "Wachten tot Stripe de betaling bevestigt…",
 	"account_plan_welcome": "Bedankt: je hebt nu Pro.",
 	"account_plan_slow": "Stripe heeft de betaling nog niet bevestigd. Dat kan een paar minuten duren: laad deze pagina straks opnieuw.",
 	"account_plan_manage": "Om je abonnement te wijzigen of op te zeggen, of een factuur te krijgen, log je in op {#link}{host}{/link} met het adres waarmee je hebt betaald. Na opzeggen houd je Pro tot het einde van de betaalde periode.",
-	"account_plan_pitch": "Pro geeft je {topics} topics, {messages} berichten per dag, berichten die {days} dagen bewaard blijven en {devices} apparaten met meldingen. Alle functies zijn hetzelfde als bij Gratis.",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Pro geeft je {topics} topics, {messages} berichten per dag, berichten die {days} dag bewaard blijven en {devices} apparaten met meldingen. Alle functies zijn hetzelfde als bij Gratis.",
+				"daysPlural=*": "Pro geeft je {topics} topics, {messages} berichten per dag, berichten die {days} dagen bewaard blijven en {devices} apparaten met meldingen. Alle functies zijn hetzelfde als bij Gratis."
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro per jaar · {price}",
 	"account_plan_buy_monthly": "Pro per maand · {price}",
 	"account_plan_checkout_note": "Je betaalt in de checkout van Stripe, die de betaling en de btw afhandelt; whsp ziet je kaart nooit.",
 	"account_admin_link": "Accounts en betalingen (beheer)",
 	"topic_paused": "Gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Upgrade of verwijder een ander topic om dit weer aan te zetten.",
+	"topic_paused_unsold": "Gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder een ander topic om dit weer aan te zetten.",
 	"topic_paused_no_test": "Dit topic is gepauzeerd en neemt dus geen berichten aan.",
 	"error_topic_disabled": "Dit topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Upgrade of verwijder een ander topic om het weer aan te zetten.",
+	"error_topic_disabled_unsold": "Dit topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder een ander topic om het weer aan te zetten.",
 	"admin_title": "Accounts",
 	"admin_intro": "Elk account op deze server, met zijn pakket en hoeveel berichten het verstuurde. Nooit wat erin stond.",
 	"admin_loading": "Accounts ophalen…",
@@ -957,7 +987,11 @@
 	"admin_plan_pro_ending": "Pro, {interval}, loopt af",
 	"admin_interval_month": "maandelijks",
 	"admin_interval_year": "jaarlijks",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "abonnementen van verwijderde accounts",
+	"admin_live_deleted_explainer": "Deze abonnementen rekenen nog af voor accounts die zijn verwijderd, en de server kan ze niet opzeggen: zeg ze op in Stripe.",
 	"admin_unmatched_panel": "niet-gekoppelde betalingen",
-	"admin_unmatched_explainer": "Stripe meldde deze betalingen, maar er hoort geen account bij: de checkout had geen account-id en het adres is van geen enkel account. Zoek de klant op in Stripe en betaal het bedrag terug, of vraag de klant zich met dat adres aan te melden.",
+	"admin_unmatched_nobody_explainer": "Geen account hoort bij deze betalingen: de checkout had geen account-id en het adres is van geen enkel account. Later registreren koppelt ze niet, dus zoek de klant op in Stripe en betaal hem terug.",
+	"admin_unmatched_deleted_explainer": "Deze betalingen zijn van accounts die sindsdien zijn verwijderd. Zoek de klant op in Stripe en betaal hem terug als hij daar recht op heeft.",
 	"site_plans_pro_link": "Upgraden vanuit je account"
 }

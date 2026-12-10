@@ -2,9 +2,11 @@
 	import { resolve } from '$app/paths';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
 	import { legal } from '$lib/site/legal';
+	import { FREE, PRO } from '$lib/site/plans';
 
 	// What whsp.dev holds, sees and passes on, and for how long. Every fact here comes from the code and docs/ARCHITECTURE.md
-	// (Security model), docs/PROTOCOL.md (Server Storage, Running whsp-server) and deploy/backup: change this page with them.
+	// (Security model), docs/PROTOCOL.md (Server Storage, Running whsp-server) and deploy/backup: change this page with them. The
+	// plans' limits come from FREE and PRO, as the terms' and the landing's do.
 	const mail = `mailto:${legal.contact}`;
 </script>
 
@@ -23,9 +25,10 @@
 <h2>The short version</h2>
 <ul>
 	<li>
-		<strong>Messages are encrypted on the machine that sends them</strong> and opened only on your devices, unless you make
-		a webhook topic: its messages reach us as they are sent, and we seal them as they arrive (see Webhook topics). Either
-		way the relay stores ciphertext it can’t read, and deletes it when it expires (24 hours at most).
+		<strong>Messages are encrypted on the machine that sends them</strong> and opened only on your devices, unless you
+		make a webhook topic: its messages reach us as they are sent, and we seal them as they arrive (see Webhook topics).
+		Either way the relay stores ciphertext it can’t read, and deletes it when it expires ({FREE.keptHours} hours at most on
+		Free, {PRO.keptHours / 24} days on Pro).
 	</li>
 	<li>
 		<strong>Your password never leaves your device.</strong> Topic names and keys live in an encrypted vault that only you
@@ -144,8 +147,8 @@
 				<td>Topics</td>
 				<td>
 					Each topic’s ID (a hash of its public key, not its name), which account holds it and when it was added, to
-					route messages and to apply the limit of 5 topics per account. For a webhook topic, also its public key, to
-					seal its messages with, and a fingerprint of its URL, to recognise it.
+					route messages and to apply your plan’s topic limit ({FREE.topics} on Free, {PRO.topics} on Pro). For a webhook
+					topic, also its public key, to seal its messages with, and a fingerprint of its URL, to recognise it.
 				</td>
 				<td>Until you remove the topic</td>
 			</tr>
@@ -156,15 +159,16 @@
 					The sender sets priority and lifetime outside the encryption so the relay can act on them.
 				</td>
 				<td>
-					Until it expires (24 hours at most; the sender can pick a shorter time, down to 1 hour), 200 newer messages
-					arrive on its topic, or you delete it or its topic
+					Until it expires ({FREE.keptHours} hours at most on Free and {PRO.keptHours / 24} days on Pro; the sender can pick
+					a shorter time, down to 1 hour), 200 newer messages arrive on its topic, or you delete it or its topic
 				</td>
 			</tr>
 			<tr>
 				<td>Today’s message count</td>
 				<td>
 					How many messages your topics have taken today (UTC) and which day that is, a number and a date and nothing
-					about the messages, to apply the limit of 250 messages a day.
+					about the messages, to apply your plan’s daily limit ({FREE.messagesPerDay} messages on Free, {PRO.messagesPerDay}
+					on Pro).
 				</td>
 				<td>Replaced on the first message of each day; until your account is deleted</td>
 			</tr>
@@ -195,8 +199,8 @@
 			<tr>
 				<td>Message counts</td>
 				<td>
-					How many messages your topics took each hour, to apply the daily limit and to see how the service is used.
-					Never what they said.
+					How many messages your topics took each hour, so the operator can see how the service is used. The daily limit
+					uses today’s message count above, not these. Never what they said.
 				</td>
 				<td>30 days</td>
 			</tr>

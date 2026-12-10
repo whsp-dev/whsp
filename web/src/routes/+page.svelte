@@ -16,6 +16,7 @@
 	import SiteFooter from '$lib/components/site/SiteFooter.svelte';
 	import SiteHeader from '$lib/components/site/SiteHeader.svelte';
 	import StoreLinks from '$lib/components/site/StoreLinks.svelte';
+	import LimitList from '$lib/components/LimitList.svelte';
 	import Tag from '$lib/components/site/Tag.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { m } from '$lib/paraglide/messages';
@@ -113,23 +114,21 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 		<h3 class="text-base font-semibold">{title}</h3>
 		<p class="font-mono text-xs text-fg-muted">{@render price()}</p>
 		{#if plan !== null}
-			<dl
-				aria-label={m.site_plans_limits_label()}
-				class="grid grid-cols-[1fr_auto] gap-x-4 border-y border-dashed border-hairline py-3 font-mono text-xs leading-6"
-			>
-				<dt class="text-fg-muted">{m.site_plans_topics()}</dt>
-				<dd class="text-right text-fg tabular-nums">{formatCount(plan.topics)}</dd>
-				<dt class="text-fg-muted">{m.site_plans_messages()}</dt>
-				<dd class="text-right text-fg tabular-nums">{formatCount(plan.messagesPerDay)}</dd>
-				<dt class="text-fg-muted">{m.site_plans_kept()}</dt>
-				<dd class="text-right text-fg tabular-nums">
-					{plan.keptHours % 24 === 0 && plan.keptHours > 24
-						? m.site_plans_days({ count: plan.keptHours / 24 })
-						: m.site_plans_hours({ count: plan.keptHours })}
-				</dd>
-				<dt class="text-fg-muted">{m.site_plans_devices()}</dt>
-				<dd class="text-right text-fg tabular-nums">{formatCount(plan.devices)}</dd>
-			</dl>
+			<LimitList
+				label={m.site_plans_limits_label()}
+				rows={[
+					{ name: m.site_plans_topics(), value: formatCount(plan.topics) },
+					{ name: m.site_plans_messages(), value: formatCount(plan.messagesPerDay) },
+					{
+						name: m.site_plans_kept(),
+						value:
+							plan.keptHours % 24 === 0 && plan.keptHours > 24
+								? m.site_plans_days({ count: plan.keptHours / 24 })
+								: m.site_plans_hours({ count: plan.keptHours })
+					},
+					{ name: m.site_plans_devices(), value: formatCount(plan.devices) }
+				]}
+			/>
 		{/if}
 		<p class={cardText}>{@render text()}</p>
 		{#if link !== null}<p class="mt-auto font-mono text-sm">{@render link()}</p>{/if}

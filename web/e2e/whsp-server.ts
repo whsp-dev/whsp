@@ -69,7 +69,13 @@ const server = spawn(binary, [], {
 		// Each test sends its own X-Forwarded-For, so the per-address rate limits count each test apart (e2e/app/fixtures.ts).
 		WHSP_TRUSTED_PROXIES: '127.0.0.1',
 		// The one account that may open /app/admin: e2e/ports.ts ADMIN_EMAIL (this script runs in Node alone, so it isn't imported).
-		WHSP_ADMIN_EMAIL: 'admin@example.com'
+		WHSP_ADMIN_EMAIL: 'admin@example.com',
+		// Sells Pro, as whsp.dev does: e2e/ports.ts STRIPE_WEBHOOK_SECRET signs the tests' Stripe events (e2e/app/plan.spec.ts), and
+		// the links are placeholders no test opens. Free's 5 topics, so a test can pause a topic without adding a hundred.
+		WHSP_STRIPE_WEBHOOK_SECRET: 'whsec_e2e_not_a_secret',
+		WHSP_STRIPE_MONTHLY_LINK: 'https://buy.stripe.com/test_monthly',
+		WHSP_STRIPE_YEARLY_LINK: 'https://buy.stripe.com/test_yearly',
+		WHSP_MAX_TOPICS: '5'
 	}
 });
 

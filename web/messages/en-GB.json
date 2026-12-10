@@ -373,6 +373,7 @@
 	"account_delete_heading": "Delete your account",
 	"account_delete_explainer": "This deletes your account from this server at once: its email address, your vault with every topic and its keys, every message stored for you, and every session, so each browser, CLI and phone signed in to it is signed out. Nobody can bring it back.",
 	"account_delete_backups": "On {host}, encrypted backups can hold it for up to 30 days, until they’re pruned. {#link}What’s deleted and what’s kept{/link}.",
+	"account_delete_subscription": "Deleting your account doesn’t cancel your Pro subscription: Stripe would keep charging you. Cancel it first on {#link}{host}{/link}, signed in with the address you paid with.",
 	"account_password_label": "Your password",
 	"account_delete_submit": "Delete account",
 	"account_opening_sign_in": "Opening sign-in…",
@@ -518,12 +519,12 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Your account already has {max} device or browser getting notifications, the most this server allows. Sign out of whsp there, or turn its notifications off, then try again.",
-				"maxPlural=*": "Your account already has {max} devices and browsers getting notifications, the most this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again."
+				"maxPlural=one": "Your account already has {max} device or browser getting notifications, the most it can have. Sign out of whsp there, or turn its notifications off, then try again.",
+				"maxPlural=*": "Your account already has {max} devices and browsers getting notifications, the most it can have. Sign out of whsp on one of them, or turn its notifications off, then try again."
 			}
 		}
 	],
-	"error_device_limit_unsaid": "Your account already has as many devices and browsers getting notifications as this server allows. Sign out of whsp on one of them, or turn its notifications off, then try again.",
+	"error_device_limit_unsaid": "Your account already has as many devices and browsers getting notifications as it can have. Sign out of whsp on one of them, or turn its notifications off, then try again.",
 	"error_push_refused": "The server refused this browser’s notifications. Turn them off, then on again.",
 	"error_topic_name_blank": "Give the topic a name.",
 	"error_topic_name_too_long": "Keep the name to {max} characters.",
@@ -552,8 +553,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "This account has {max} topic, the most this server allows. Delete it to add another.",
-				"maxPlural=*": "This account has {max} topics, the most this server allows. Delete one to add another."
+				"maxPlural=one": "This account has {max} topic, the most it can have. Delete it to add another.",
+				"maxPlural=*": "This account has {max} topics, the most it can have. Delete one to add another."
 			}
 		}
 	],
@@ -562,8 +563,8 @@
 			"declarations": ["input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Your topics have sent their {max} message for today, the most this server takes. Sending works again when the next day starts (UTC).",
-				"maxPlural=*": "Your topics have sent their {max} messages for today, the most this server takes. Sending works again when the next day starts (UTC)."
+				"maxPlural=one": "Your topics have sent their {max} message for today, this account’s daily limit. Sending works again when the next day starts (UTC).",
+				"maxPlural=*": "Your topics have sent their {max} messages for today, this account’s daily limit. Sending works again when the next day starts (UTC)."
 			}
 		}
 	],
@@ -572,8 +573,8 @@
 			"declarations": ["input wait", "input max", "local maxPlural = max: plural"],
 			"selectors": ["maxPlural"],
 			"match": {
-				"maxPlural=one": "Your topics have sent their {max} message for today, the most this server takes. Sending works again in {wait}, when the next day starts (UTC).",
-				"maxPlural=*": "Your topics have sent their {max} messages for today, the most this server takes. Sending works again in {wait}, when the next day starts (UTC)."
+				"maxPlural=one": "Your topics have sent their {max} message for today, this account’s daily limit. Sending works again in {wait}, when the next day starts (UTC).",
+				"maxPlural=*": "Your topics have sent their {max} messages for today, this account’s daily limit. Sending works again in {wait}, when the next day starts (UTC)."
 			}
 		}
 	],
@@ -904,6 +905,8 @@
 	"account_plan_panel_meta": "paid through Stripe",
 	"account_plan_heading": "Your plan",
 	"account_plan_loading": "Reading your plan…",
+	"account_plan_failed": "Your plan couldn’t be read. Check your connection and try again.",
+	"account_plan_retry": "Try again",
 	"account_plan_free": "You’re on {#strong}Free{/strong}.",
 	"account_plan_pro_renews": "You’re on {#strong}Pro{/strong}. It renews on {date}.",
 	"account_plan_pro_ends": "You’re on {#strong}Pro{/strong} until {date}. It won’t renew, and the account goes back to Free then.",
@@ -921,18 +924,45 @@
 			}
 		}
 	],
+	"account_plan_paused_unsold": [
+		{
+			"declarations": ["input count", "input max", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} topic is paused: your plan takes messages on its {max} oldest topics. Delete a topic to turn it back on.",
+				"countPlural=*": "{count} topics are paused: your plan takes messages on its {max} oldest topics. Delete topics to turn them back on."
+			}
+		}
+	],
 	"account_plan_waiting": "Waiting for Stripe to confirm the payment…",
 	"account_plan_welcome": "Thank you: you’re on Pro now.",
 	"account_plan_slow": "Stripe hasn’t confirmed the payment yet. It can take a few minutes: reload this page in a while.",
 	"account_plan_manage": "To change or cancel your subscription, or get an invoice, sign in to {#link}{host}{/link} with the address you paid with. Cancelling keeps Pro until the end of the period you paid for.",
-	"account_plan_pitch": "Pro gives you {topics} topics, {messages} messages a day, messages kept for {days} days and {devices} devices with notifications. Every feature is the same on Free.",
+	"account_plan_pitch": [
+		{
+			"declarations": [
+				"input topics",
+				"input messages",
+				"input days",
+				"input devices",
+				"local daysPlural = days: plural"
+			],
+			"selectors": ["daysPlural"],
+			"match": {
+				"daysPlural=one": "Pro gives you {topics} topics, {messages} messages a day, messages kept for {days} day and {devices} devices with notifications. Every feature is the same on Free.",
+				"daysPlural=*": "Pro gives you {topics} topics, {messages} messages a day, messages kept for {days} days and {devices} devices with notifications. Every feature is the same on Free."
+			}
+		}
+	],
 	"account_plan_buy_yearly": "Pro yearly · {price}",
 	"account_plan_buy_monthly": "Pro monthly · {price}",
 	"account_plan_checkout_note": "You pay on Stripe’s checkout, which handles the payment and the tax; whsp never sees your card.",
 	"account_admin_link": "Accounts and payments (admin)",
 	"topic_paused": "Paused: your plan takes messages on its {max} oldest topics. Upgrade, or delete another topic, to turn this one back on.",
+	"topic_paused_unsold": "Paused: your plan takes messages on its {max} oldest topics. Delete another topic to turn this one back on.",
 	"topic_paused_no_test": "This topic is paused, so it takes no messages.",
 	"error_topic_disabled": "This topic is paused: your plan takes messages on its {max} oldest topics. Upgrade, or delete another topic, to turn it back on.",
+	"error_topic_disabled_unsold": "This topic is paused: your plan takes messages on its {max} oldest topics. Delete another topic to turn it back on.",
 	"admin_title": "Accounts",
 	"admin_intro": "Every account on this server, with its plan and how many messages it sent. Never what they said.",
 	"admin_loading": "Reading the accounts…",
@@ -956,7 +986,11 @@
 	"admin_plan_pro_ending": "Pro, {interval}, ending",
 	"admin_interval_month": "monthly",
 	"admin_interval_year": "yearly",
+	"admin_amount_unknown_currency": "{amount} {currency}",
+	"admin_live_deleted_panel": "subscriptions of deleted accounts",
+	"admin_live_deleted_explainer": "These subscriptions still bill accounts that were deleted, and the server can’t cancel them: cancel these in Stripe.",
 	"admin_unmatched_panel": "unmatched payments",
-	"admin_unmatched_explainer": "Stripe reported these payments, but no account matched them: the checkout had no account id and its address isn’t an account’s. Find the customer in Stripe and refund them, or ask them to sign up with that address.",
+	"admin_unmatched_nobody_explainer": "No account matched these payments: the checkout had no account id and its address isn’t an account’s. Signing up later doesn’t match them, so find the customer in Stripe and refund them.",
+	"admin_unmatched_deleted_explainer": "These payments are from accounts deleted since. Find the customer in Stripe and refund them if they’re owed.",
 	"site_plans_pro_link": "Upgrade from your account"
 }
