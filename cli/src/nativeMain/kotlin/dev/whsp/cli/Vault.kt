@@ -42,6 +42,9 @@ class VaultTooNew(val server: String, val version: Int) :
 class Vault(private val account: AccountClient, private val session: Session, private val nowMs: () -> Long) {
     suspend fun read(): VaultSnapshot = open(account.vault(session.token))
 
+    /** The account's topics the server has paused: past its plan's topic cap, counted from the oldest (docs/PROTOCOL.md §6, Plans). */
+    suspend fun pausedTopicIds(): Set<String> = account.topics(session.token).filter { it.disabled }.map { it.topicId }.toSet()
+
     /** Registers a new topic id to the account: the relay carries only registered topics (docs/PROTOCOL.md §4). */
     suspend fun registerTopic(topicId: String) = account.registerTopic(session.token, topicId)
 

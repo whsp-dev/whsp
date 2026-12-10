@@ -7,8 +7,10 @@ import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
 import dev.whsp.server.Clock
+import dev.whsp.server.PlanLimits
 import dev.whsp.server.RateLimit
 import dev.whsp.server.ServerConfig
+import dev.whsp.server.WhspDatabase
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.plugin
@@ -542,6 +544,28 @@ class AccountEndToEndTest {
             val topic = vault.getValue("topics").jsonArray.single().jsonObject
             assertEquals("#ff0000", topic.getValue("color").jsonPrimitive.content)
             assertEquals("true", topic.getValue("muted").jsonPrimitive.content)
+        }
+    }
+
+    @Test
+    fun `topics marks a topic the plan has paused`() {
+        val database = WhspDatabase.inMemory()
+        val selling = ServerConfig(maxTopics = 1, stripeWebhookSecret = "whsec_test", pro = PlanLimits(maxTopics = 5))
+        withRelay(config = selling, database = database) { http, relay ->
+            withTempDir { dir ->
+                val env = configEnv(dir)
+                val web = WebAccount.signUp(http, relay.url)
+                assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
+                // Pro, as Stripe's events would leave it: a subscription and an invoice that paid for now.
+                database.q.insertSubscription("sub_1", web.accountId, "cus_1", "active", 0, null, 0)
+                database.q.insertPayment("in_1", web.accountId, "invoice", "cus_1", "sub_1", null, "month", 300, "eur", 0, 9_000_000_000_000, 0)
+                listOf("alerts", "backups").forEach { assertEquals(ExitCode.OK, runCli(http, "topics", "add", it, env = env).code) }
+                database.q.updateSubscription("canceled", 0, 1, 1, null, "sub_1")
+
+                val listed = runCli(http, "topics", env = env).out
+                assertTrue(listed.any { it.startsWith("alerts ") && "paused" !in it }, listed.joinToString("\n"))
+                assertTrue(listed.any { it.startsWith("backups (paused)") }, listed.joinToString("\n"))
+            }
         }
     }
 

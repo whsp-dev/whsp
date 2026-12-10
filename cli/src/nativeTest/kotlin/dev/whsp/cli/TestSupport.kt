@@ -144,8 +144,12 @@ class LocalRelay(private val database: WhspDatabase, private val clock: Clock = 
  * Runs [block] against a fresh [LocalRelay], with the HTTP client the CLI uses. A real server, not Ktor's test engine: that has no
  * WebSockets on Kotlin/Native.
  */
-fun withRelay(clock: Clock = Clock.System, config: ServerConfig = ServerConfig(), block: suspend (http: HttpClient, relay: LocalRelay) -> Unit) = runBlocking {
-    val database = WhspDatabase.inMemory()
+fun withRelay(
+    clock: Clock = Clock.System,
+    config: ServerConfig = ServerConfig(),
+    database: WhspDatabase = WhspDatabase.inMemory(),
+    block: suspend (http: HttpClient, relay: LocalRelay) -> Unit,
+) = runBlocking {
     val relay = LocalRelay(database, clock, config)
     val http = HttpClient { configureWhsp(clientFor(emptyList())) }
     try {

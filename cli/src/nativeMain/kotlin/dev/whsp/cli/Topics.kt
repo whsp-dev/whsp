@@ -53,9 +53,12 @@ class Topics(private val vault: Vault, private val server: String, private val c
             return ExitCode.OK
         }
         // A webhook topic's senders use its URL ('topics url'), never a publish key.
+        // A paused topic takes no messages until the plan has room for it again ('topic_disabled').
+        val paused = vault.pausedTopicIds()
         val header = listOf("NAME", "KIND", "TOPIC ID", "PUBLISH KEY")
         val rows = topics.map { topic ->
-            val name = printable(topic.name) + if (topic.muted) " (muted)" else ""
+            val marks = listOfNotNull("muted".takeIf { topic.muted }, "paused".takeIf { topic.topicId in paused })
+            val name = printable(topic.name) + if (marks.isEmpty()) "" else marks.joinToString(", ", " (", ")")
             listOf(name, topic.kind, topic.topicId, if (topic.isWebhook) "-" else topic.publicKey)
         }
         val widths = header.indices.map { column -> (rows + listOf(header)).maxOf { it[column].length } }
