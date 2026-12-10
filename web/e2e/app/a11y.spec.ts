@@ -92,6 +92,9 @@ test('a webhook topic with its url revealed and the way choice have no axe viola
 	await page.getByRole('radio', { name: /^Webhook/ }).check();
 	await checkA11y(page, 'way choice');
 	await page.getByRole('button', { name: 'Add topic' }).click();
+	// Added shows for a moment, then the label fades back: a check during that fade would measure it half drawn.
+	await expect(page.getByRole('button', { name: 'Added' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Add topic' })).toHaveAttribute('data-phase', 'idle');
 	const card = topic(page, 'front-door');
 	await card.getByRole('button', { name: 'Reveal webhook URL of front-door' }).click();
 	await expect(card.getByTestId('webhook-url')).toContainText('/v1/hook/whsp_hook_');
@@ -104,6 +107,10 @@ test('a webhook topic with its url revealed and the way choice have no axe viola
 	await checkA11y(page, 'webhook topic');
 	await card.getByRole('tab', { name: 'Home Assistant' }).click();
 	await checkA11y(page, 'webhook topic home assistant');
+	await card.getByRole('tab', { name: 'Service' }).click();
+	await card.getByRole('combobox', { name: 'Service' }).selectOption('servarr');
+	await expect(card.getByTestId('webhook-service-url')).toContainText('?template=servarr');
+	await checkA11y(page, 'webhook topic service');
 });
 
 test('the account page with a refused password and the note after deleting have no axe violations', async ({

@@ -66,7 +66,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'en-GB': {
 		'pro-plan-web': 'Pro is on sale: more topics, messages and devices for €3 a month or €30 a year, bought on your account page, which now also shows your plan and what you use of it.',
 		'paused-topics': 'Topics past your plan’s topic limit are now shown as paused, with why, and sending to one says it’s paused instead of failing without a reason.',
-		'webhook-templates': 'Services that send a fixed webhook of their own, such as GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun and Netdata, can now post to a webhook topic: add ?template= and the service’s name to its URL.',
+		'webhook-templates': 'Services that send a fixed webhook of their own, such as GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun and Netdata, can now post to a webhook topic: pick the service on the topic’s Service tab, or under Connect a service in the app, for its URL and where to paste it.',
 		'webhook-topics': 'When you add a topic you can now choose Webhook: it gets a private URL that Home Assistant, Uptime Kuma or anything else that can call a URL can post to, and the server seals each message as it arrives, while sealed topics stay end-to-end.',
 		'update-when-too-old': 'When an app is too old for the server, it now shows one Update whsp screen with the store’s button instead of failing here and there. A tab left open now offers to reload once whsp is updated, and whsp.dev/update shows how to update the apps and the CLI.',
 		'web-whats-new-got-it': 'Got it now closes What’s new on a phone, which had stayed open until the page was reloaded.',
@@ -87,7 +87,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'de': {
 		'pro-plan-web': 'Pro ist erhältlich: mehr Topics, Nachrichten und Geräte für 3 € im Monat oder 30 € im Jahr, gekauft auf deiner Kontoseite, die jetzt auch deinen Plan zeigt und wie viel du davon nutzt.',
 		'paused-topics': 'Topics über dem Topic-Limit deines Plans werden jetzt als pausiert angezeigt, mit Grund, und wer an eines sendet, erfährt, dass es pausiert ist, statt ohne Grund zu scheitern.',
-		'webhook-templates': 'Dienste mit einem festen eigenen Webhook, etwa GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun und Netdata, können jetzt an ein Webhook-Topic senden: Häng ?template= und den Namen des Dienstes an seine URL an.',
+		'webhook-templates': 'Dienste mit einem festen eigenen Webhook, etwa GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun und Netdata, können jetzt an ein Webhook-Topic senden: Wähle den Dienst im Tab „Dienst“ des Topics oder in der App unter „Dienst verbinden“, und du bekommst seine URL und wo du sie einfügst.',
 		'webhook-topics': 'Beim Hinzufügen eines Topics kannst du jetzt Webhook wählen: Es bekommt eine private URL, an die Home Assistant, Uptime Kuma oder alles andere, das eine URL aufrufen kann, senden kann, und der Server versiegelt jede Nachricht beim Eintreffen, während versiegelte Topics Ende-zu-Ende-verschlüsselt bleiben.',
 		'update-when-too-old': 'Ist eine App zu alt für den Server, zeigt sie jetzt einen Bildschirm „whsp aktualisieren“ mit dem Button des Stores, statt mal hier, mal da zu scheitern. Ein offen gelassener Tab bietet jetzt an, neu zu laden, sobald whsp aktualisiert wurde, und whsp.dev/update zeigt, wie du die Apps und die CLI aktualisierst.',
 		'web-whats-new-got-it': '„Verstanden“ schließt „Neuigkeiten“ jetzt auch auf dem Handy; bisher blieb es offen, bis die Seite neu geladen wurde.',
@@ -108,7 +108,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'fr': {
 		'pro-plan-web': 'Pro est en vente : plus de sujets, de messages et d’appareils pour 3 € par mois ou 30 € par an, à acheter depuis la page de votre compte, qui montre aussi votre forfait et ce que vous en utilisez.',
 		'paused-topics': 'Les sujets au-delà de la limite de votre forfait apparaissent désormais en pause, avec la raison, et un envoi vers l’un d’eux indique qu’il est en pause au lieu d’échouer sans explication.',
-		'webhook-templates': 'Les services qui envoient leur propre webhook au format fixe, comme GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun et Netdata, peuvent désormais publier dans un sujet webhook : ajoutez ?template= et le nom du service à son URL.',
+		'webhook-templates': 'Les services qui envoient leur propre webhook au format fixe, comme GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun et Netdata, peuvent désormais publier dans un sujet webhook : choisissez le service dans l’onglet Service du sujet, ou sous Connecter un service dans l’app, pour obtenir son URL et savoir où la coller.',
 		'webhook-topics': 'En ajoutant un sujet, vous pouvez désormais choisir Webhook : il reçoit une URL privée à laquelle Home Assistant, Uptime Kuma ou tout ce qui sait appeler une URL peut envoyer, et le serveur scelle chaque message à son arrivée, tandis que les sujets scellés restent chiffrés de bout en bout.',
 		'update-when-too-old': 'Quand une application est trop ancienne pour le serveur, elle affiche désormais un seul écran « Mettre whsp à jour » avec le bouton du store, au lieu d’échouer çà et là. Un onglet resté ouvert propose désormais de recharger dès que whsp est mis à jour, et whsp.dev/update explique comment mettre à jour les applications et la CLI.',
 		'web-whats-new-got-it': '« Compris » ferme maintenant Nouveautés sur téléphone, qui restait ouvert jusqu’au rechargement de la page.',
@@ -129,7 +129,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'es': {
 		'pro-plan-web': 'Ya puedes comprar Pro: más temas, mensajes y dispositivos por 3 € al mes o 30 € al año, desde la página de tu cuenta, que ahora también muestra tu plan y cuánto usas de él.',
 		'paused-topics': 'Los temas que superan el límite de temas de tu plan ahora aparecen como pausados, con el motivo, y enviar a uno avisa de que está pausado en lugar de fallar sin explicación.',
-		'webhook-templates': 'Los servicios que envían un webhook propio de formato fijo, como GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun y Netdata, ahora pueden publicar en un tema webhook: añade ?template= y el nombre del servicio a su URL.',
+		'webhook-templates': 'Los servicios que envían un webhook propio de formato fijo, como GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun y Netdata, ahora pueden publicar en un tema webhook: elige el servicio en la pestaña Servicio del tema, o en Conectar un servicio en la app, para ver su URL y dónde pegarla.',
 		'webhook-topics': 'Al añadir un tema ahora puedes elegir Webhook: recibe una URL privada a la que Home Assistant, Uptime Kuma o cualquier cosa que pueda llamar a una URL puede enviar, y el servidor sella cada mensaje al llegar, mientras que los temas sellados siguen cifrados de extremo a extremo.',
 		'update-when-too-old': 'Cuando una app es demasiado antigua para el servidor, ahora muestra una sola pantalla «Actualiza whsp» con el botón de la tienda, en vez de fallar aquí y allá. Una pestaña que dejas abierta ahora ofrece recargar cuando whsp se actualiza, y whsp.dev/update muestra cómo actualizar las apps y la CLI.',
 		'web-whats-new-got-it': '«Entendido» ahora cierra Novedades en el móvil, que seguía abierto hasta recargar la página.',
@@ -150,7 +150,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'pt-BR': {
 		'pro-plan-web': 'O Pro está à venda: mais tópicos, mensagens e dispositivos por € 3 por mês ou € 30 por ano, comprado na página da sua conta, que agora também mostra seu plano e quanto você usa dele.',
 		'paused-topics': 'Os tópicos acima do limite de tópicos do seu plano agora aparecem como pausados, com o motivo, e enviar para um deles avisa que está pausado em vez de falhar sem explicação.',
-		'webhook-templates': 'Serviços que enviam um webhook próprio de formato fixo, como GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, agora podem publicar em um tópico webhook: acrescente ?template= e o nome do serviço à URL dele.',
+		'webhook-templates': 'Serviços que enviam um webhook próprio de formato fixo, como GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, agora podem publicar em um tópico webhook: escolha o serviço na aba Serviço do tópico, ou em Conectar um serviço no app, para ver a URL e onde colá-la.',
 		'webhook-topics': 'Ao adicionar um tópico, agora você pode escolher Webhook: ele ganha uma URL privada para a qual o Home Assistant, o Uptime Kuma ou qualquer coisa que consiga chamar uma URL pode enviar, e o servidor sela cada mensagem ao chegar, enquanto os tópicos selados continuam criptografados de ponta a ponta.',
 		'update-when-too-old': 'Quando um app está antigo demais para o servidor, agora ele mostra uma única tela “Atualize o whsp” com o botão da loja, em vez de falhar aqui e ali. Uma aba deixada aberta agora oferece recarregar quando o whsp é atualizado, e whsp.dev/update mostra como atualizar os apps e a CLI.',
 		'web-whats-new-got-it': '“Entendi” agora fecha Novidades no celular, que ficava aberto até a página ser recarregada.',
@@ -171,7 +171,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'it': {
 		'pro-plan-web': 'Pro è in vendita: più argomenti, messaggi e dispositivi per 3 € al mese o 30 € all’anno, da acquistare nella pagina del tuo account, che ora mostra anche il tuo piano e quanto ne usi.',
 		'paused-topics': 'Gli argomenti oltre il limite del tuo piano ora appaiono in pausa, con il motivo, e un invio a uno di essi dice che è in pausa invece di fallire senza spiegazioni.',
-		'webhook-templates': 'I servizi che inviano un proprio webhook dal formato fisso, come GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, ora possono pubblicare in un topic webhook: aggiungi ?template= e il nome del servizio al suo URL.',
+		'webhook-templates': 'I servizi che inviano un proprio webhook dal formato fisso, come GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, ora possono pubblicare in un topic webhook: scegli il servizio nella scheda Servizio del topic, o in Collega un servizio nell’app, per avere il suo URL e sapere dove incollarlo.',
 		'webhook-topics': 'Quando aggiungi un topic ora puoi scegliere Webhook: riceve un URL privato a cui Home Assistant, Uptime Kuma o qualsiasi cosa sappia chiamare un URL può inviare, e il server sigilla ogni messaggio all’arrivo, mentre i topic sigillati restano cifrati end-to-end.',
 		'update-when-too-old': 'Quando un’app è troppo vecchia per il server, ora mostra un’unica schermata «Aggiorna whsp» con il pulsante dello store, invece di non funzionare qua e là. Una scheda lasciata aperta ora propone di ricaricare quando whsp viene aggiornato, e whsp.dev/update spiega come aggiornare le app e la CLI.',
 		'web-whats-new-got-it': '«Ho capito» ora chiude Novità sul telefono, che restava aperto finché non si ricaricava la pagina.',
@@ -192,7 +192,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'nl': {
 		'pro-plan-web': 'Pro is te koop: meer topics, berichten en apparaten voor € 3 per maand of € 30 per jaar, te kopen op je accountpagina, die nu ook je abonnement laat zien en hoeveel je ervan gebruikt.',
 		'paused-topics': 'Topics boven de topiclimiet van je abonnement staan nu als gepauzeerd, met de reden, en wie ernaar verstuurt, krijgt te horen dat het gepauzeerd is in plaats van een fout zonder uitleg.',
-		'webhook-templates': 'Diensten die een eigen webhook met een vaste vorm sturen, zoals GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun en Netdata, kunnen nu naar een webhook-topic posten: zet ?template= en de naam van de dienst achter de URL ervan.',
+		'webhook-templates': 'Diensten die een eigen webhook met een vaste vorm sturen, zoals GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun en Netdata, kunnen nu naar een webhook-topic posten: kies de dienst op het tabblad Dienst van het topic, of onder Een dienst koppelen in de app, voor de URL en waar je die plakt.',
 		'webhook-topics': 'Bij het toevoegen van een topic kun je nu Webhook kiezen: het krijgt een privé-URL waarnaar Home Assistant, Uptime Kuma of alles wat een URL kan aanroepen kan posten, en de server verzegelt elk bericht zodra het binnenkomt, terwijl verzegelde topics end-to-end versleuteld blijven.',
 		'update-when-too-old': 'Is een app te oud voor de server, dan toont hij nu één scherm ‘Werk whsp bij’ met de knop van de winkel, in plaats van hier en daar te haperen. Een tabblad dat open blijft, biedt nu aan te herladen zodra whsp is bijgewerkt, en whsp.dev/update laat zien hoe je de apps en de CLI bijwerkt.',
 		'web-whats-new-got-it': '‘Begrepen’ sluit Wat is er nieuw nu ook op een telefoon; het bleef open tot de pagina opnieuw werd geladen.',
@@ -213,7 +213,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'pl': {
 		'pro-plan-web': 'Pro jest już w sprzedaży: więcej tematów, wiadomości i urządzeń za 3 € miesięcznie lub 30 € rocznie, do kupienia na stronie konta, która pokazuje teraz też Twój plan i jego wykorzystanie.',
 		'paused-topics': 'Tematy ponad limit tematów Twojego planu są teraz oznaczone jako wstrzymane, z podaniem powodu, a wysłanie do takiego tematu mówi, że jest wstrzymany, zamiast kończyć się błędem bez wyjaśnienia.',
-		'webhook-templates': 'Usługi, które wysyłają własny webhook o stałym formacie, takie jak GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun i Netdata, mogą teraz wysyłać do tematu webhook: dopisz ?template= i nazwę usługi do jego URL.',
+		'webhook-templates': 'Usługi, które wysyłają własny webhook o stałym formacie, takie jak GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun i Netdata, mogą teraz wysyłać do tematu webhook: wybierz usługę na karcie Usługa tematu albo w Połącz usługę w aplikacji, by dostać jej URL i wiedzieć, gdzie go wkleić.',
 		'webhook-topics': 'Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.',
 		'update-when-too-old': 'Gdy aplikacja jest za stara dla serwera, pokazuje teraz jeden ekran „Zaktualizuj whsp” z przyciskiem sklepu, zamiast zawodzić tu i ówdzie. Pozostawiona otwarta karta proponuje teraz odświeżenie, gdy whsp zostanie zaktualizowany, a whsp.dev/update pokazuje, jak zaktualizować aplikacje i CLI.',
 		'web-whats-new-got-it': '„Rozumiem” zamyka teraz Co nowego na telefonie; wcześniej okno zostawało otwarte do przeładowania strony.',
@@ -234,7 +234,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'tr': {
 		'pro-plan-web': 'Pro satışta: ayda 3 € veya yılda 30 € karşılığında daha fazla konu, mesaj ve cihaz; hesap sayfanızdan satın alınır ve bu sayfa artık planınızı ve ne kadarını kullandığınızı da gösterir.',
 		'paused-topics': 'Planınızın konu sınırını aşan konular artık nedeniyle birlikte duraklatılmış olarak gösteriliyor; bunlardan birine gönderim, nedensiz başarısız olmak yerine konunun duraklatıldığını söylüyor.',
-		'webhook-templates': 'GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun ve Netdata gibi kendi sabit webhook’unu gönderen hizmetler artık bir webhook konusuna gönderebilir: URL’sinin sonuna ?template= ve hizmetin adını ekle.',
+		'webhook-templates': 'GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun ve Netdata gibi kendi sabit webhook’unu gönderen hizmetler artık bir webhook konusuna gönderebilir: URL’sini ve nereye yapıştıracağını görmek için hizmeti konunun Hizmet sekmesinden ya da uygulamada Bir hizmet bağla’dan seç.',
 		'webhook-topics': 'Bir konu eklerken artık Webhook’u seçebilirsin: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır.',
 		'update-when-too-old': 'Bir uygulama sunucu için fazla eskiyse artık orada burada hata vermek yerine mağazanın düğmesiyle tek bir “whsp’yi güncelle” ekranı gösteriyor. Açık bırakılan bir sekme artık whsp güncellendiğinde yeniden yüklemeyi öneriyor ve whsp.dev/update, uygulamaları ve CLI’ı nasıl güncelleyeceğini gösteriyor.',
 		'web-whats-new-got-it': '“Anladım” artık telefonda Yenilikler’i kapatıyor; önceden sayfa yenilenene kadar açık kalıyordu.',
@@ -255,7 +255,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'ru': {
 		'pro-plan-web': 'Pro теперь можно купить: больше тем, сообщений и устройств за 3 € в месяц или 30 € в год на странице аккаунта, где теперь видно и ваш тариф, и сколько из него вы используете.',
 		'paused-topics': 'Темы сверх лимита тем вашего тарифа теперь показаны как приостановленные, с причиной, а отправка в такую тему сообщает, что она приостановлена, вместо ошибки без объяснений.',
-		'webhook-templates': 'Сервисы, которые отправляют собственный вебхук фиксированного вида, такие как GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun и Netdata, теперь могут отправлять в тему-вебхук: добавьте к её URL ?template= и название сервиса.',
+		'webhook-templates': 'Сервисы, которые отправляют собственный вебхук фиксированного вида, такие как GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun и Netdata, теперь могут отправлять в тему-вебхук: выберите сервис на вкладке «Сервис» темы или в разделе «Подключить сервис» в приложении, и вы увидите его URL и куда его вставить.',
 		'webhook-topics': 'Добавляя тему, теперь можно выбрать вебхук: тема получает приватный URL, на который могут отправлять Home Assistant, Uptime Kuma или что угодно, умеющее вызывать URL, а сервер запечатывает каждое сообщение при получении, тогда как запечатанные темы остаются со сквозным шифрованием.',
 		'update-when-too-old': 'Если приложение слишком старое для сервера, оно теперь показывает один экран «Обновите whsp» с кнопкой магазина, а не сбоит то тут, то там. Оставленная открытой вкладка теперь предлагает перезагрузиться после обновления whsp, а на whsp.dev/update написано, как обновить приложения и CLI.',
 		'web-whats-new-got-it': '«Понятно» теперь закрывает «Что нового» на телефоне: раньше окно оставалось открытым до перезагрузки страницы.',
@@ -276,7 +276,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'uk': {
 		'pro-plan-web': 'Pro тепер можна придбати: більше тем, повідомлень і пристроїв за 3 € на місяць або 30 € на рік на сторінці облікового запису, яка тепер показує й ваш тариф і скільки з нього ви використовуєте.',
 		'paused-topics': 'Теми понад ліміт тем вашого тарифу тепер позначено як призупинені, з причиною, а надсилання до такої теми повідомляє, що її призупинено, замість помилки без пояснень.',
-		'webhook-templates': 'Сервіси, що надсилають власний вебхук фіксованого вигляду, як-от GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun і Netdata, тепер можуть надсилати в тему-вебхук: додайте до її URL ?template= і назву сервісу.',
+		'webhook-templates': 'Сервіси, що надсилають власний вебхук фіксованого вигляду, як-от GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun і Netdata, тепер можуть надсилати в тему-вебхук: виберіть сервіс на вкладці «Сервіс» теми або в розділі «Підключити сервіс» у застосунку, і ви побачите його URL і куди його вставити.',
 		'webhook-topics': 'Додаючи тему, тепер можна вибрати вебхук: тема отримує приватний URL, на який можуть надсилати Home Assistant, Uptime Kuma або будь-що, що вміє викликати URL, а сервер запечатує кожне повідомлення під час отримання, тоді як запечатані теми лишаються з наскрізним шифруванням.',
 		'update-when-too-old': 'Якщо застосунок застарий для сервера, він тепер показує один екран «Оновіть whsp» із кнопкою магазину, а не збоїть то тут, то там. Залишена відкритою вкладка тепер пропонує перезавантажитися після оновлення whsp, а на whsp.dev/update написано, як оновити застосунки й CLI.',
 		'web-whats-new-got-it': '«Зрозуміло» тепер закриває «Що нового» на телефоні: раніше вікно лишалося відкритим до перезавантаження сторінки.',
@@ -297,7 +297,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'ja': {
 		'pro-plan-web': 'Pro の販売を開始しました。月額 3 € または年額 30 € で、トピック・メッセージ・デバイスの上限が増えます。アカウントページから購入でき、現在のプランと使用量も表示されるようになりました。',
 		'paused-topics': 'プランのトピック上限を超えたトピックは一時停止中として理由とともに表示され、送信しようとすると理由なく失敗するのではなく、一時停止中であることが表示されるようになりました。',
-		'webhook-templates': 'GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun、Netdata など、独自の決まった形式で Webhook を送るサービスから Webhook トピックに送信できるようになりました。その URL に ?template= とサービス名を付けてください。',
+		'webhook-templates': 'GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun、Netdata など、独自の決まった形式で Webhook を送るサービスから Webhook トピックに送信できるようになりました。トピックの「サービス」タブ、またはアプリの「サービスを接続」でサービスを選ぶと、その URL と貼り付け先がわかります。',
 		'webhook-topics': 'トピックを追加するときに Webhook を選べるようになりました。Home Assistant や Uptime Kuma など、URL を呼び出せるものなら何でも送信できるプライベート URL が付き、サーバーが届いた各メッセージをその場で封印します。封印済みトピックはこれまでどおりエンドツーエンドです。',
 		'update-when-too-old': 'アプリがサーバーに対して古すぎる場合、あちこちで失敗する代わりに、ストアのボタン付きの「whsp をアップデート」画面を 1 つ表示するようになりました。開いたままのタブで whsp が更新されると再読み込みを案内するようになり、whsp.dev/update ではアプリと CLI のアップデート方法を確認できます。',
 		'web-whats-new-got-it': 'スマートフォンで「OK」を押すと「新機能」が閉じるようになりました。これまではページを再読み込みするまで開いたままでした。',
@@ -318,7 +318,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'ko': {
 		'pro-plan-web': 'Pro를 구매할 수 있습니다. 월 3 € 또는 연 30 €로 더 많은 토픽, 메시지, 기기를 쓸 수 있으며, 계정 페이지에서 구매하고 현재 플랜과 사용량도 확인할 수 있습니다.',
 		'paused-topics': '플랜의 토픽 한도를 넘는 토픽은 이제 이유와 함께 일시 중지됨으로 표시되며, 그런 토픽으로 보내면 이유 없이 실패하는 대신 일시 중지되었다고 알려 줍니다.',
-		'webhook-templates': 'GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun, Netdata처럼 정해진 형식의 자체 웹훅을 보내는 서비스도 이제 웹훅 토픽으로 보낼 수 있어요. 그 URL 끝에 ?template=과 서비스 이름을 붙이면 돼요.',
+		'webhook-templates': 'GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun, Netdata처럼 정해진 형식의 자체 웹훅을 보내는 서비스도 이제 웹훅 토픽으로 보낼 수 있어요. 토픽의 서비스 탭이나 앱의 서비스 연결에서 서비스를 고르면 URL과 붙여 넣을 곳을 알려 줘요.',
 		'webhook-topics': '이제 토픽을 추가할 때 웹훅을 선택할 수 있어요. Home Assistant, Uptime Kuma 등 URL을 호출할 수 있는 것이라면 무엇이든 보낼 수 있는 비공개 URL이 생기고, 서버가 도착한 각 메시지를 바로 봉인하며, 봉인된 토픽은 계속 종단 간 암호화돼요.',
 		'update-when-too-old': '앱이 서버에 비해 너무 오래되면 여기저기서 실패하는 대신 스토어 버튼이 있는 ‘whsp 업데이트’ 화면 하나를 보여 줘요. 열어 둔 탭에서 whsp가 업데이트되면 새로고침을 안내하고, whsp.dev/update에서 앱과 CLI를 업데이트하는 방법을 볼 수 있어요.',
 		'web-whats-new-got-it': '이제 휴대폰에서 \'확인\'을 누르면 새로운 기능 안내가 닫혀요. 이전에는 페이지를 새로 고칠 때까지 열려 있었어요.',
@@ -339,7 +339,7 @@ export const SENTENCES: Readonly<Record<string, Readonly<Record<string, string>>
 	'zh-Hans': {
 		'pro-plan-web': 'Pro 现已开售：每月 3 € 或每年 30 €，即可获得更多主题、消息和设备，在账户页面购买；该页面现在也会显示你的套餐及用量。',
 		'paused-topics': '超出套餐主题上限的主题现在会显示为已暂停并说明原因；向其发送时会提示已暂停，而不是无故失败。',
-		'webhook-templates': '自带固定格式 Webhook 的服务（如 GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun 和 Netdata）现在可以向 Webhook 主题发送：在它的 URL 后加上 ?template= 和服务名。',
+		'webhook-templates': '自带固定格式 Webhook 的服务（如 GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun 和 Netdata）现在可以向 Webhook 主题发送：在主题的“服务”标签页或应用的“连接服务”中选择服务，即可获得它的 URL 和粘贴位置。',
 		'webhook-topics': '添加主题时现在可以选择 Webhook：它会获得一个私密 URL，Home Assistant、Uptime Kuma 或任何能调用 URL 的程序都可以向它发送，服务器会在每条消息到达时将其封装，而已封装主题仍保持端到端加密。',
 		'update-when-too-old': '当应用对服务器来说太旧时，现在会显示一个带有应用商店按钮的“更新 whsp”页面，而不是四处出错。保持打开的标签页现在会在 whsp 更新后提示重新加载，whsp.dev/update 则说明如何更新应用和 CLI。',
 		'web-whats-new-got-it': '在手机上点“知道了”现在会关闭“新功能”，此前它会一直开着，直到重新加载页面。',

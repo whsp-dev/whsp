@@ -271,7 +271,9 @@ whsp sub --once --json | jq -r '"\(.topic): \(.body)"'      # every unmuted topi
   message with the topic's public key as it arrives and keeps only the sealed copy, so it sees what a webhook topic's messages
   say on their way in, never a sealed topic's. Whoever holds the URL can send to the topic: `whsp topics url door` shows it
   again, and `--rotate` replaces it, stopping the old one at once. The body's shape is in
-  [docs/PROTOCOL.md](docs/PROTOCOL.md) (§3, Webhooks).
+  [docs/PROTOCOL.md](docs/PROTOCOL.md) (§3, Webhooks). Services that send their own JSON (GitHub, Grafana, Alertmanager,
+  Sonarr and Radarr, Diun, Netdata) post to the URL with `?template=<name>` on the end: the topic's Service tab in the web app,
+  or Connect a service in the phone app, gives that URL and where to paste it.
 - **Apps that can't run whsp** (Home Assistant, Uptime Kuma, Grafana: anything with an ntfy setting or that calls a URL) post to
   a webhook topic (an ntfy setting takes its URL as the server, with any word as the topic), or, to keep a topic sealed end to
   end, send to `whsp bridge`, which takes ntfy's publishing format and seals each message on its machine with the publish key

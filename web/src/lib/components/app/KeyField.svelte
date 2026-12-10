@@ -8,7 +8,8 @@
 	import Masked from './Masked.svelte';
 
 	// A key or id in a hairline well, with its copy button flush at the end. [conceal] hides what follows its first [conceal.from]
-	// characters behind dots (a webhook URL's token), [conceal.hidden] to a screen reader, until its eye, flush before the copy button, shows it; [revealed] is bindable,
+	// characters behind dots (a webhook URL's token), [conceal.hidden] to a screen reader, until its eye, flush before the copy button, shows it; its last
+	// [conceal.tail] characters stay shown (a service's `?template=`); [revealed] is bindable,
 	// so what repeats the value elsewhere can follow it. Copy always copies the whole value.
 	let {
 		value,
@@ -22,7 +23,7 @@
 		copyLabel: string;
 		tone?: 'plain' | 'accent';
 		testid?: string;
-		conceal?: { from: number; reveal: string; hide: string; hidden: string };
+		conceal?: { from: number; tail?: number; reveal: string; hide: string; hidden: string };
 		revealed?: boolean;
 	} = $props();
 </script>
@@ -35,7 +36,7 @@
 		{#if conceal === undefined || revealed}{value}{:else}{value.slice(0, conceal.from)}<Masked
 				dots={MASK}
 				label={conceal.hidden}
-			/>{/if}
+			/>{value.slice(value.length - (conceal.tail ?? 0))}{/if}
 	</code>
 	{#if conceal !== undefined}
 		<Button

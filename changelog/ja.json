@@ -18,7 +18,7 @@
 	"form-errors-on-their-field": "メールアドレスの入力漏れや短すぎるパスワードなど、入力内容に問題があるときは、そのフィールドの下にメッセージが表示され、そのフィールドだけが赤くなるようになりました。",
 	"webhook-topics": "トピックを追加するときに Webhook を選べるようになりました。Home Assistant や Uptime Kuma など、URL を呼び出せるものなら何でも送信できるプライベート URL が付き、サーバーが届いた各メッセージをその場で封印します。封印済みトピックはこれまでどおりエンドツーエンドです。",
 	"webhook-ntfy-settings": "Uptime Kuma、Healthchecks.io、Node-RED など ntfy の設定があるアプリから Webhook トピックに送信できるようになりました。その URL をサーバーに、任意の単語をトピックに指定してください。",
-	"webhook-templates": "GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun、Netdata など、独自の決まった形式で Webhook を送るサービスから Webhook トピックに送信できるようになりました。その URL に ?template= とサービス名を付けてください。",
+	"webhook-templates": "GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun、Netdata など、独自の決まった形式で Webhook を送るサービスから Webhook トピックに送信できるようになりました。トピックの「サービス」タブ、またはアプリの「サービスを接続」でサービスを選ぶと、その URL と貼り付け先がわかります。",
 	"app-notification-beside-inbox": "タブレットで通知をタップすると、受信トレイの横にそのメッセージが開き、該当する行が選択されます。単独で表示されるメッセージやトピックには常に戻る矢印が表示されます。",
 	"update-when-too-old": "アプリがサーバーに対して古すぎる場合、あちこちで失敗する代わりに、ストアのボタン付きの「whsp をアップデート」画面を 1 つ表示するようになりました。開いたままのタブで whsp が更新されると再読み込みを案内するようになり、whsp.dev/update ではアプリと CLI のアップデート方法を確認できます。",
 	"web-whats-new-got-it": "スマートフォンで「OK」を押すと「新機能」が閉じるようになりました。これまではページを再読み込みするまで開いたままでした。",

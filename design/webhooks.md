@@ -24,7 +24,8 @@ reverses ARCHITECTURE.md's Security model 11 and AGENTS.md's first rule. Sealed 
   added line ("· sealed" or "· webhook") and the app's topic list. Today's badge is a terminal prompt for every topic, and it
   becomes the lock.
 - **A webhook topic's card** has the Webhook URL (masked, reveal, copy, **New URL**) where a sealed topic has its publish key.
-  Its Send tabs are curl, Home Assistant and Browser. The secret key row is the same for both.
+  Its Send tabs are curl, Home Assistant, ntfy, Service (a service's URL and setup, design/webhook-templates.html) and Test
+  from here. The secret key row is the same for both.
 - **The inbox doesn't change.** There's no mark on any message, because the topic chip already tells you the topic. The app's
   message page keeps its lock line: sealed messages say "Opened on this device. The server holds only the sealed copy."
   (`message_opened_here`), and webhook messages say "Came by webhook and sealed when it arrived. Opened on this device."

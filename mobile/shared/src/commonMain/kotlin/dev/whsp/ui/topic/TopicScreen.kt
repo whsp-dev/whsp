@@ -122,6 +122,7 @@ fun TopicScreen(
         FormAlert(uiState.paused?.text(), tone = AlertTone.Warning)
         if (uiState.webhook) {
             WebhookCard(uiState, onSend = send.onOpen, onNewUrl = newUrl.onOpen)
+            uiState.webhookUrl?.let { ServicesCard(uiState.name, it, uiState.webhookUrlShown) }
         } else {
             SealedCards(uiState, onSend = send.onOpen)
         }

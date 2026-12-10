@@ -18,7 +18,7 @@
 	"form-errors-on-their-field": "이메일을 비워 두었거나 비밀번호가 너무 짧은 등 입력한 내용에 문제가 있으면, 이제 해당 필드 아래에 메시지가 표시되고 그 필드만 빨간색으로 바뀌어요.",
 	"webhook-topics": "이제 토픽을 추가할 때 웹훅을 선택할 수 있어요. Home Assistant, Uptime Kuma 등 URL을 호출할 수 있는 것이라면 무엇이든 보낼 수 있는 비공개 URL이 생기고, 서버가 도착한 각 메시지를 바로 봉인하며, 봉인된 토픽은 계속 종단 간 암호화돼요.",
 	"webhook-ntfy-settings": "Uptime Kuma, Healthchecks.io, Node-RED처럼 ntfy 설정이 있는 앱도 이제 웹훅 토픽으로 보낼 수 있어요. 서버에는 그 URL을, 토픽에는 아무 단어나 넣으면 돼요.",
-	"webhook-templates": "GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun, Netdata처럼 정해진 형식의 자체 웹훅을 보내는 서비스도 이제 웹훅 토픽으로 보낼 수 있어요. 그 URL 끝에 ?template=과 서비스 이름을 붙이면 돼요.",
+	"webhook-templates": "GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun, Netdata처럼 정해진 형식의 자체 웹훅을 보내는 서비스도 이제 웹훅 토픽으로 보낼 수 있어요. 토픽의 서비스 탭이나 앱의 서비스 연결에서 서비스를 고르면 URL과 붙여 넣을 곳을 알려 줘요.",
 	"app-notification-beside-inbox": "태블릿에서 알림을 탭하면 받은편지함 옆에 메시지가 열리고 해당 행이 선택되며, 단독으로 표시되는 메시지나 토픽에는 항상 뒤로 화살표가 있어요.",
 	"update-when-too-old": "앱이 서버에 비해 너무 오래되면 여기저기서 실패하는 대신 스토어 버튼이 있는 ‘whsp 업데이트’ 화면 하나를 보여 줘요. 열어 둔 탭에서 whsp가 업데이트되면 새로고침을 안내하고, whsp.dev/update에서 앱과 CLI를 업데이트하는 방법을 볼 수 있어요.",
 	"web-whats-new-got-it": "이제 휴대폰에서 '확인'을 누르면 새로운 기능 안내가 닫혀요. 이전에는 페이지를 새로 고칠 때까지 열려 있었어요.",

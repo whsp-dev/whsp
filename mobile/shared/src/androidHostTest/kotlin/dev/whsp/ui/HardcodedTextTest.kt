@@ -7,14 +7,14 @@ import kotlin.test.assertEquals
 /**
  * Every word the app shows or says comes from composeResources/values/strings.xml, so a translation is a new strings.xml and no
  * code. This reads the app's Kotlin and fails on any string literal with a letter in it, apart from the few below that a person
- * never reads. Generated files (the tokens, the icons) are skipped.
+ * never reads. Generated files (the tokens, the icons) are skipped, and so are [untranslated] files.
  */
 class HardcodedTextTest {
     @Test
     fun `every word a person reads comes from the string resources`() {
         val found =
             roots.flatMap { root -> root.walkTopDown().filter { it.isFile && it.extension == "kt" } }
-                .filterNot { it.readText().startsWith("// Generated") }
+                .filterNot { it.readText().startsWith("// Generated") || it.name in untranslated }
                 .flatMap { file -> literals(file.readText()).filter(::isText).map { "${file.name}: \"$it\"" } }
         assertEquals(emptyList(), found, "Text in Kotlin: put it in composeResources/values/strings.xml and use stringResource")
     }
@@ -25,6 +25,15 @@ class HardcodedTextTest {
             listOf(File("src"), File("../androidApp/src"), File("../push/src"))
                 .flatMap { it.listFiles().orEmpty().toList() }
                 .filter { it.isDirectory && !it.name.contains("Test") }
+
+        // Files of words that stay as their owner has them, in every language, each for a reason: the web shows the same with
+        // `translate="no"`.
+        val untranslated =
+            setOf(
+                // Each service's name, its template's name on the URL, and the words of its own screens and settings that its
+                // setup steps name (`Settings → Webhooks`): the service shows them in English whatever the phone's language.
+                "Services.kt",
+            )
 
         // Literals a person never reads, each for a reason.
         val allowed =

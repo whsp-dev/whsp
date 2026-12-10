@@ -3,6 +3,7 @@
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Check from '@lucide/svelte/icons/check';
+	import Blocks from '@lucide/svelte/icons/blocks';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import House from '@lucide/svelte/icons/house';
@@ -43,7 +44,9 @@
 	import { MASK } from '$lib/app/text';
 	import { m } from '$lib/paraglide/messages';
 	import ConfirmDialog from './ConfirmDialog.svelte';
+	import { SERVICES, serviceUrl } from '$lib/app/services';
 	import CopyButton from './CopyButton.svelte';
+	import FilterSelect from './FilterSelect.svelte';
 	import FieldHint from './FieldHint.svelte';
 	import FormAlert from './FormAlert.svelte';
 	import KeyField from './KeyField.svelte';
@@ -91,6 +94,8 @@
 	let picked = $state<string | null>(null);
 	/** Whether the webhook URL shows its token, there and in the lines that post to it. */
 	let urlRevealed = $state(false);
+	/** The service the Service tab shows, by its template's name: the first until another is picked. */
+	let serviceName = $state(SERVICES[0]?.template ?? '');
 	/** Set once this card made a new URL, until the next action: the hint under New URL says the old one stopped. */
 	let rotated = $state(false);
 	let confirming = $state(false);
@@ -129,6 +134,7 @@
 		const [before = '', after = ''] = homeAssistantConfig(topic.name, urlStart + dots).split(dots);
 		return [before, after];
 	});
+	const service = $derived(SERVICES.find((s) => s.template === serviceName) ?? SERVICES[0]);
 	const json = $derived(exampleJson(message, m.topic_webhook_example_body()));
 	const curl = $derived(curlLines(hookUrl ?? '', json));
 	const homeAssistant = $derived(homeAssistantConfig(topic.name, hookUrl ?? ''));
@@ -486,6 +492,10 @@
 								<Bell class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
 								<span translate="no">ntfy</span>
 							</Tabs.Trigger>
+							<Tabs.Trigger value="service" class={tab}>
+								<Blocks class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+								{m.topic_send_service()}
+							</Tabs.Trigger>
 						{:else}
 							<Tabs.Trigger value="terminal" class={tab}>
 								<Terminal class="size-3.5" strokeWidth={1.5} aria-hidden="true" />
@@ -559,6 +569,49 @@
 						{/if}
 						<FieldHint>{m.topic_webhook_ntfy_note()}</FieldHint>
 					</Tabs.Content>
+					<Tabs.Content
+						value="service"
+						class="grid gap-3 p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor"
+					>
+						<FieldHint>{m.topic_service_intro()}</FieldHint>
+						<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+							<FilterSelect
+								id={`service-${topic.topic_id}`}
+								label={m.topic_service_label()}
+								bind:value={serviceName}
+								options={SERVICES.map((s) => ({ value: s.template, label: s.name, translate: 'no' as const }))}
+							/>
+							{#if service}<span class="font-sans text-fg-quiet">{service.about()}</span>{/if}
+						</div>
+						{#if service}
+							{#if hookUrl !== null}
+								<KeyField
+									value={serviceUrl(hookUrl, service)}
+									copyLabel={m.topic_service_url_copy({ service: service.name, name: topic.name })}
+									testid="webhook-service-url"
+									conceal={{
+										from: webhookUrlShown(origin),
+										tail: serviceUrl('', service).length,
+										reveal: m.topic_webhook_url_reveal({ name: topic.name }),
+										hide: m.topic_webhook_url_hide({ name: topic.name }),
+										hidden: m.topic_webhook_url_hidden()
+									}}
+									bind:revealed={urlRevealed}
+								/>
+							{/if}
+							<ol class="grid list-decimal gap-1.5 pl-5 font-sans text-fg-muted" data-testid="webhook-service-steps">
+								{#each service.steps as step, index (index)}
+									<li>
+										{#if 'ui' in step}<ParaglideMessage message={step.message} inputs={{ ui: step.ui }}>
+												{#snippet ui({ children }: Markup)}<span class="font-medium text-fg" translate="no">
+														{@render children?.()}
+													</span>{/snippet}
+											</ParaglideMessage>{:else}{step.text()}{/if}
+									</li>
+								{/each}
+							</ol>
+						{/if}
+					</Tabs.Content>
 				{:else}
 					<Tabs.Content value="terminal" class="outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
 						<pre class="px-3 py-2 break-all whitespace-pre-wrap"><code
@@ -578,7 +631,8 @@
 					</Tabs.Content>
 				{/if}
 			</Tabs.Root>
-			{#if kind === 'webhook'}
+			<!-- The documented shape is what the other ways post; a service's template reads its own JSON instead. -->
+			{#if kind === 'webhook' && sendWay !== 'service'}
 				<FieldHint>{m.topic_webhook_shape_note()}</FieldHint>
 			{/if}
 		</dd>

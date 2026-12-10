@@ -97,10 +97,11 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   cases from real payloads in `protocol/webhook-cases.json`, and a per-service setup guide the topic card links to (a picker
   of services on its Send tabs). The webhook already takes ntfy's JSON and headers (design/webhooks.md, Payload, which has the
   research: about 50 services in six shapes), and `?template=` reads fixed JSON (GitHub, Grafana, Alertmanager, Servarr, diun,
-  Netdata Cloud: docs/PROTOCOL.md §3, Templates). What's left: setup guides for the tools where a person writes the body (Home
+  Netdata Cloud: docs/PROTOCOL.md §3, Templates), and a webhook topic's Service tab (the app's Connect a service) gives
+  each one's URL and steps. What's left: setup guides for the tools where a person writes the body (Home
   Assistant's `rest_command`, Uptime Kuma's custom body, Proxmox, Grafana 12, Alertmanager 0.32, Apprise
-  `jsons://…?:message=body`, Shoutrrr `generic://…?template=json&messagekey=body`) and for each template's service, and the picker of services on a webhook topic's Send tabs, which gives
-  the URL with its `?template=`. Netdata's test payload is undocumented: check the fallback shows its token on a real one.
+  `jsons://…?:message=body`, Shoutrrr `generic://…?template=json&messagekey=body`) and a page under `/docs` for each template's service (the steps its Service tab and the app's Connect a service give,
+  design/webhook-templates.html), linked from the site. Netdata's test payload is undocumented: check the fallback shows its token on a real one.
 
 ### Forced updates: a minimum version per platform
 

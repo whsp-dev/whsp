@@ -33,14 +33,17 @@ import dev.whsp.ui.resources.topic_delete_text
 import dev.whsp.ui.resources.topic_delete_title
 import dev.whsp.ui.resources.topic_example_message
 import dev.whsp.ui.resources.topic_new
+import dev.whsp.ui.resources.topic_service_sheet_title
 import dev.whsp.ui.resources.topic_webhook_new_url_confirm
 import dev.whsp.ui.resources.topic_webhook_new_url_keep
 import dev.whsp.ui.resources.topic_webhook_new_url_text
 import dev.whsp.ui.resources.topic_webhook_new_url_title
 import dev.whsp.ui.resources.topics_add
 import dev.whsp.ui.topic.DEFAULT_PRIORITY
+import dev.whsp.ui.topic.SERVICES
 import dev.whsp.ui.topic.SendActions
 import dev.whsp.ui.topic.SendTestForm
+import dev.whsp.ui.topic.ServiceSetup
 import dev.whsp.ui.topic.TopicScreen
 import dev.whsp.ui.topic.TopicUiState
 import dev.whsp.ui.topic.lifetimesUpTo
@@ -183,6 +186,15 @@ internal fun SendSheet(busy: Boolean = false, sent: Boolean = false, webhook: Bo
             onSubmit = {},
             webhook = webhook,
         )
+    }
+}
+
+/** A service's sheet over the webhook topic: GitHub's URL, then where to paste it. */
+@Composable
+internal fun ServiceSheet() {
+    val service = SERVICES.first()
+    OverSheet({ Topic(topicWebhook) }, stringResource(Res.string.topic_service_sheet_title, service.name, topicWebhook.name)) {
+        ServiceSetup(service, topicWebhook.name, SAMPLE_HOOK_URL, topicWebhook.webhookUrlShown)
     }
 }
 

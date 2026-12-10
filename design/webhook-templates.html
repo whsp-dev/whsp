@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: webhook templates</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Colours from design/tokens.json (as web/src/lib/styles/tokens.css has them). */
+:root { --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif; }
+[data-theme="dark"] {
+  --bg-canvas: #030604; --bg-surface: #09110c; --bg-elevated: #0f1b13; --bg-subtle: #060b08;
+  --fg-primary: #e8f0ea; --fg-muted: #8ca192; --fg-quiet: #74887a; --fg-subtle: #5c7062;
+  --border: #182b1f; --border-strong: #274532;
+  --accent: #22d045; --accent-fg: #021206; --accent-muted: #0d2b15; --danger: #ef4444; --warning: #f59e0b;
+  --prio-1: #5c7062; --prio-2: #8ca192; --prio-3: #22d045; --prio-4: #f59e0b; --prio-5: #ef4444;
+}
+[data-theme="light"] {
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-quiet: #516557; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f;
+  --accent: #0b5e26; --accent-fg: #f5faf6; --accent-muted: #d9ecdf; --danger: #b91c1c; --warning: #b45309;
+  --prio-1: #637869; --prio-2: #3f5245; --prio-3: #0b5e26; --prio-4: #b45309; --prio-5: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro, .notes { max-width: 1200px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.intro { margin-bottom: 8px; }
+.intro b, .notes b { font-family: var(--mono); }
+.notes li { margin: 4px 0 4px 20px; }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 36px 0 12px; }
+.row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figure { display: grid; gap: 8px; align-content: start; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; max-width: 420px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.new { outline: 2px dotted #ff5fd2; outline-offset: 3px; }
+
+/* ================= Web: the app's layout, MessageCard, FilterSelect, Notice, EmptyState, TopicCard ================= */
+.web { background: var(--bg-canvas); color: var(--fg-primary); position: relative; overflow: hidden; }
+.web.desk { width: 960px; }
+.web.phone { width: 375px; }
+.w-head { border-bottom: 1px solid var(--border); }
+.w-head .in { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; }
+.web.phone .w-head .in { flex-wrap: wrap; height: auto; padding: 8px 16px; row-gap: 8px; }
+.w-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.w-logo svg { color: var(--accent); width: 22px; height: 18px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.w-nav { display: flex; margin-left: 24px; margin-right: auto; }
+.web.phone .w-nav { order: 9; width: 100%; margin: 0; border-top: 1px dashed var(--border); padding-top: 6px; gap: 4px; }
+.w-nav a { padding: 4px 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); border-bottom: 2px solid transparent; }
+.web.phone .w-nav a { padding: 4px 6px; }
+.w-nav a.on { color: var(--fg-primary); border-bottom-color: var(--accent); }
+.w-right { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.web.phone .w-right { margin-left: auto; gap: 8px; }
+.w-btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); font-size: 14px; font-weight: 500; letter-spacing: .025em; text-transform: none; white-space: nowrap; flex: none; }
+.w-btn.icon { width: 32px; padding: 0; justify-content: center; }
+.w-theme { display: flex; border: 1px solid var(--border); }
+.w-theme span { width: 28px; height: 28px; display: grid; place-items: center; color: var(--fg-muted); }
+.w-theme span.on { background: var(--bg-elevated); color: var(--fg-primary); }
+.w-theme svg { width: 14px; height: 14px; }
+.w-main { padding: 56px 16px 32px; display: grid; gap: 32px; max-width: 1024px; margin: 0 auto; }
+.web.phone .w-main { padding-top: 40px; }
+.w-h1 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+.web.phone .w-h1 { font-size: 24px; line-height: 32px; }
+.cursor { display: inline-block; width: .5em; height: .9em; vertical-align: -0.1em; margin-left: .15em; background: var(--accent); }
+.w-lead { max-width: 65ch; font-family: var(--sans); font-size: 14px; line-height: 1.625; color: var(--fg-muted); margin-top: 12px; }
+.w-sec { display: grid; gap: 16px; }
+.w-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.w-bar .l { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 4px; font-size: 12px; color: var(--fg-muted); }
+.w-bar .r { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 8px; }
+.ovl { letter-spacing: .1em; text-transform: uppercase; }
+.ovl b { color: var(--accent); font-weight: 400; margin-left: 4px; }
+.live { display: flex; align-items: center; gap: 8px; }
+.live i { width: 8px; height: 8px; background: var(--accent); }
+.plink { display: flex; align-items: center; gap: 6px; }
+.plink svg { width: 14px; height: 14px; }
+.fsel { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--fg-muted); position: relative; }
+.fsel .lbl { font-family: var(--mono); font-size: 14px; color: var(--fg-primary); }
+.fsel .box { height: 32px; min-width: 120px; max-width: 192px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--bg-subtle); padding: 0 32px 0 8px; font-size: 12px; color: var(--fg-primary); position: relative; white-space: nowrap; overflow: hidden; }
+.fsel .box.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fsel .box > svg:last-child { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--fg-muted); }
+/* The browser's own list when the select is open: drawn plainly here, as each engine draws its own. */
+.pick { position: absolute; top: 36px; right: 0; z-index: 2; min-width: 192px; background: var(--bg-elevated); border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(0,0,0,.35); padding: 4px 0; font-size: 12px; color: var(--fg-primary); }
+.pick div { padding: 5px 12px; white-space: nowrap; }
+.pick .sel { background: var(--accent-muted); }
+.pick .grp { color: var(--fg-muted); font-weight: 700; padding-top: 8px; border-top: 1px solid var(--border); margin-top: 4px; }
+.pick .in { padding-left: 24px; color: var(--fg-muted); }
+.w-field { display: grid; gap: 6px; }
+.w-field .lbl { font-size: 14px; }
+.w-input { height: 36px; border: 1px solid var(--border-strong); background: var(--bg-subtle); display: flex; align-items: center; padding-left: 12px; color: var(--fg-muted); }
+.w-hint { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.w-hint code { font-family: var(--mono); }
+.w-list { display: grid; gap: 12px; }
+.mcard { border: 1px solid var(--border); border-left: 2px solid var(--border-strong); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 12px; }
+.mcard.p4 { border-left-color: var(--prio-4); }
+.mcard.p2 { border-left-color: var(--prio-2); }
+.mcard header { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; font-size: 12px; color: var(--fg-muted); }
+.mcard .tp { border: 1px solid var(--border); padding: 2px 6px; color: var(--fg-primary); }
+.mcard .pr { display: flex; align-items: center; gap: 4px; }
+.mcard .pr svg { width: 14px; height: 14px; color: var(--fg-subtle); }
+.mcard.p4 .pr svg { color: var(--prio-5); }
+.mcard time { margin-left: auto; }
+.mcard .bd { display: grid; gap: 4px; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.mcard h3 { font-size: 14px; font-weight: 600; }
+.mcard p { color: var(--fg-muted); }
+.mcard .tags { display: flex; gap: 6px; }
+.mcard .tags span { border: 1px solid var(--border); background: var(--bg-elevated); padding: 2px 6px; font-size: 12px; color: var(--fg-muted); }
+.w-empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; }
+.w-empty .t { font-size: 14px; font-weight: 600; }
+.w-empty p { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.w-empty a, .link { color: var(--fg-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.w-load { font-size: 12px; color: var(--fg-muted); display: flex; gap: 8px; align-items: center; }
+
+/* The muted note: Notice's frame and spacing, dashed in the strong hairline with no fill (the muted look), a bell-off in
+   fg-muted, the sentence in fg-muted, Unmute at the end of the line. One component on both clients (see muted-topics.md). */
+.mnote { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px dashed var(--border-strong); padding: 8px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.mnote p { display: flex; gap: 8px; align-items: flex-start; flex: 1 1 240px; min-width: 0; }
+.mnote p svg { margin-top: 2px; color: var(--fg-muted); }
+.mnote .w-btn, .mnote .a-btn { font-family: var(--mono); }
+
+/* TopicCard's header, as it ships, and the title tooltip the browser draws on hover. */
+.tcard { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); width: 560px; }
+.tcard.muted { border-style: dashed; border-top-style: dashed; }
+.tcard header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px dashed var(--border); }
+.tcard .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tbadge { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-muted); color: var(--accent); flex: none; }
+.tcard.muted .tbadge { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--fg-muted); }
+.tcard h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.tcard.muted h2 { color: var(--fg-muted); }
+.tcard .added { font-size: 12px; color: var(--fg-muted); }
+.tcard .acts { display: flex; gap: 4px; }
+.tcard .ib { width: 36px; height: 36px; display: grid; place-items: center; color: var(--fg-primary); }
+.tcard .ib.hover { background: color-mix(in srgb, var(--bg-subtle) 50%, transparent); outline: 1px solid var(--border); }
+.tcard .rest { padding: 12px 16px; font-size: 12px; color: var(--fg-subtle); letter-spacing: .1em; text-transform: uppercase; }
+.tip { position: absolute; background: #fffbe6; color: #111; font-family: system-ui, sans-serif; font-size: 12px; line-height: 16px; padding: 4px 6px; border: 1px solid #777; box-shadow: 1px 1px 3px rgba(0,0,0,.3); max-width: 420px; }
+.tcwrap { position: relative; padding-bottom: 56px; color: var(--fg-primary); }
+
+/* ================= App: a 360 x 800 dp phone (as design/mobile/a5-topics.html) ================= */
+.phone-a { width: 360px; height: 800px; overflow: hidden; background: var(--bg-canvas); color: var(--fg-primary); position: relative; }
+.phone-a.short { height: 640px; }
+.screen { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.screen.wide { gap: 24px; }
+.topbar { display: flex; align-items: center; height: 32px; }
+.topbar .grow { flex: 1; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.brand svg { color: var(--accent); width: 20px; height: 16px; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: miter; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--fg-primary); margin: -4px -10px; }
+.icon-btn svg { width: 20px; height: 20px; stroke-width: 1.75; }
+.backbar { display: flex; align-items: center; height: 32px; margin: 0 -10px; }
+.h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.sub { font-size: 12px; line-height: 16px; color: var(--fg-muted); margin-top: 4px; }
+.sentence { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.a-btn { height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-size: 14px; font-weight: 500; letter-spacing: .025em; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--fg-primary); white-space: nowrap; }
+.a-btn.ghost { border-color: transparent; background: none; padding: 0 10px; }
+.a-btn.primary { height: 36px; background: var(--accent); color: var(--accent-fg); border-color: transparent; width: 100%; }
+.field { display: grid; gap: 8px; }
+.field .label { font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.box { min-height: 36px; border: 1px solid var(--border-strong); background: var(--bg-elevated); display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--fg-muted); }
+.help { font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-quiet); }
+.chips { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; margin-right: -16px; }
+.chips.end { justify-content: flex-end; margin: 0 -16px; padding-right: 16px; }
+.chips .label { color: var(--fg-muted); font-size: 14px; }
+.chip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 12px; color: var(--fg-muted); flex: none; }
+.chip.on { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg-primary); }
+.chip.muted { border-style: dashed; border-color: var(--border-strong); }
+.chip svg { width: 13px; height: 13px; }
+.count { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.count b { color: var(--accent); font-weight: 400; margin-left: 8px; }
+.count .live { text-transform: none; letter-spacing: 0; }
+.mrows { display: grid; gap: 8px; }
+.mrow { border: 1px solid var(--border); border-left: 2px solid var(--rule, var(--border-strong)); background: var(--bg-surface); padding: 12px 16px; display: grid; gap: 8px; }
+.mrow .top { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; }
+.mrow .dot { width: 6px; height: 6px; background: var(--accent); }
+.mrow .time { margin-left: auto; color: var(--fg-muted); }
+.mrow .title { font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 20px; }
+.mrow .text { font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { border: 1px solid var(--border); padding: 1px 6px; font-size: 12px; line-height: 16px; }
+.prio { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); font-size: 12px; }
+.prio svg { width: 14px; height: 14px; color: var(--prio-5); }
+.empty { border: 1px dashed var(--border-strong); padding: 24px; display: grid; gap: 12px; justify-items: start; }
+.empty .t { font-size: 14px; line-height: 20px; font-weight: 600; }
+.card { border: 1px solid var(--border); border-top: 2px solid var(--border-strong); background: var(--bg-surface); }
+.card .strip { padding: 8px 16px; border-bottom: 1px dashed var(--border); font-size: 12px; line-height: 20px; color: var(--fg-muted); }
+.srow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-size: 15px; }
+.srow + .srow { border-top: 1px solid var(--border); }
+.srow .chev { color: var(--fg-muted); margin-left: auto; }
+.srow.danger { color: var(--danger); }
+.toggle { margin-left: auto; width: 40px; height: 22px; border: 1px solid var(--border-strong); background: var(--bg-elevated); position: relative; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--fg-subtle); }
+.toggle.on { border-color: var(--accent); background: var(--accent-muted); }
+.toggle.on::after { left: 21px; background: var(--accent); }
+.hintbelow { margin-top: -18px; }
+
+/* ================= New in this mock ================= */
+.warnc { color: var(--warning); }
+/* The kind choice: two radio cards, sealed first and picked by default. */
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phone-a .kinds { grid-template-columns: 1fr; }
+.kind { border: 1px solid var(--border); background: var(--bg-subtle); padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 14px; }
+.kind .rd { width: 14px; height: 14px; border: 1px solid var(--border-strong); margin-top: 3px; display: grid; place-items: center; }
+.kind.on .rd::after { content: ""; width: 6px; height: 6px; background: var(--accent); }
+.kind.on { border-color: var(--border-strong); background: var(--bg-elevated); }
+.kind .nm { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.kind .nm svg { width: 14px; height: 14px; }
+.kind .ds { grid-column: 2; font-family: var(--sans); font-size: 12px; line-height: 16px; color: var(--fg-muted); }
+/* A quiet note: Notice's frame, hairline, no fill, the sentence in fg-muted. */
+.notice { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--fg-muted) !important; padding: 8px 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-primary); }
+.notice svg { color: var(--fg-muted); margin-top: 2px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-family: var(--sans); font-size: 14px; line-height: 20px; }
+.check i { width: 16px; height: 16px; border: 1px solid var(--accent); background: var(--accent); flex: none; margin-top: 2px; display: grid; place-items: center; color: var(--accent-fg); font-style: normal; font-size: 11px; line-height: 1; }
+.w-form { border: 1px solid var(--border); background: var(--bg-surface); padding: 16px; display: grid; gap: 12px; }
+.w-row { display: flex; gap: 8px; }
+.w-row .pre { display: flex; align-items: center; border: 1px solid var(--border-strong); border-right: 0; background: var(--bg-elevated); padding: 0 12px; font-size: 12px; color: var(--fg-muted); white-space: nowrap; }
+.w-row .pre b { color: var(--accent); font-weight: 400; }
+.w-row .w-input { flex: 1; color: var(--fg-primary); font-size: 14px; }
+.w-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.w-btn.warnb { color: var(--warning); }
+.vstat { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--bg-surface); padding: 6px 12px; font-size: 12px; color: var(--fg-muted); }
+.vstat svg { width: 14px; height: 14px; color: var(--accent); }
+.vstat .t { color: var(--fg-primary); }
+
+/* TopicCard, the unencrypted kind: warning rule on top, open lock in the badge, the kind in the added line. */
+.tcard.full { width: 760px; }
+.tbadge.plain { border-color: var(--border-strong); background: var(--bg-elevated); color: var(--fg-primary); }
+.kindtag { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); }
+.kindtag svg { width: 12px; height: 12px; }
+.tbody { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 16px 24px; padding: 16px; font-size: 12px; }
+.tbody dt { padding-top: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.tbody dt span { display: block; font-family: var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg-quiet); margin-top: 2px; line-height: 16px; }
+.tbody dd { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.kf { display: flex; align-items: stretch; border: 1px solid var(--border-strong); background: var(--bg-subtle); }
+.kf code { flex: 1; padding: 8px 10px; font-family: var(--mono); font-size: 12px; color: var(--fg-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q { font-style: normal; color: var(--fg-subtle); }
+.kf span { width: 34px; display: grid; place-items: center; border-left: 1px solid var(--border); color: var(--fg-muted); }
+.kf span svg { width: 14px; height: 14px; }
+.tabs { border: 1px solid var(--border); background: var(--bg-canvas); min-width: 0; overflow: hidden; }
+.tabs .tl { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); }
+.tabs .tl div { display: flex; }
+.tabs .tb { display: flex; align-items: center; gap: 6px; padding: 8px 12px; color: var(--fg-muted); border-bottom: 2px solid transparent; }
+.tabs .tb svg { width: 14px; height: 14px; }
+.tabs .tb.on { color: var(--fg-primary); border-bottom-color: var(--accent); }
+.tabs .cp { display: grid; place-items: center; width: 34px; border-left: 1px solid var(--border); color: var(--fg-muted); }
+.tabs .cp svg { width: 14px; height: 14px; }
+.tabs pre { padding: 8px 12px; font-family: var(--mono); font-size: 12px; line-height: 20px; white-space: pre-wrap; word-break: break-all; color: var(--fg-primary); }
+.tabs pre .m { color: var(--fg-muted); }
+.tabs pre .a { color: var(--accent); }
+.tline { display: flex; align-items: center; gap: 8px; font-family: var(--sans); color: var(--fg-quiet); line-height: 16px; }
+.tnote { font-family: var(--sans); color: var(--fg-quiet); line-height: 16px; }
+.tnote code { font-family: var(--mono); color: var(--fg-muted); }
+.tline .w-btn { font-family: var(--mono); font-size: 12px; height: 28px; }
+
+/* Inbox: the topic chip of a message that came in unencrypted. */
+.mcard .tp.plain { display: inline-flex; align-items: center; gap: 4px; }
+.mcard .tp.plain svg { width: 12px; height: 12px; color: var(--fg-muted); }
+.tag.plain { display: inline-flex; align-items: center; gap: 4px; }
+.tag.plain svg { width: 12px; height: 12px; color: var(--fg-muted); }
+
+/* App: the add-topic sheet over the Topics screen. */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg-surface); border-top: 2px solid var(--border-strong); padding: 16px 16px 24px; display: grid; gap: 14px; }
+.sheet .grab { width: 32px; height: 4px; background: var(--border-strong); justify-self: center; margin-top: -6px; }
+.sheet .t { font-size: 18px; font-weight: 600; }
+.trow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 15px; }
+.trow + .trow { border-top: 0; }
+.trow svg { width: 18px; height: 18px; color: var(--accent); }
+.trow.plain svg { color: var(--fg-muted); }
+.trow small { display: block; font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+.trow .chev { margin-left: auto; color: var(--fg-muted); }
+.akf { border: 1px solid var(--border-strong); background: var(--bg-elevated); padding: 10px 12px; font-size: 13px; word-break: break-all; display: flex; gap: 10px; align-items: center; }
+.akf span { flex: 1; }
+.akf svg { color: var(--fg-muted); }
+.alabel { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+
+/* Site and legal. */
+.site { width: 760px; background: var(--bg-canvas); color: var(--fg-primary); padding: 32px; display: grid; gap: 20px; }
+.site .eyebrow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.site .big { font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.025em; }
+.site .lead { font-family: var(--sans); font-size: 16px; line-height: 26px; color: var(--fg-muted); max-width: 60ch; }
+.site .fine { font-family: var(--sans); font-size: 13px; line-height: 20px; color: var(--fg-muted); border-left: 2px solid var(--border-strong); padding-left: 12px; max-width: 64ch; }
+.site .fine b { color: var(--fg-primary); font-weight: 600; }
+.legal { font-family: var(--sans); font-size: 15px; line-height: 24px; color: var(--fg-primary); max-width: 68ch; display: grid; gap: 12px; }
+.legal h3 { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.legal p, .legal li { color: var(--fg-muted); }
+.legal ul { padding-left: 20px; display: grid; gap: 6px; }
+.legal b { color: var(--fg-primary); font-weight: 600; }
+.cmp { border-collapse: collapse; font-size: 13px; width: 100%; }
+.cmp th, .cmp td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; font-family: var(--sans); color: var(--fg-muted); }
+.cmp th { font-family: var(--mono); color: var(--fg-primary); font-weight: 500; background: var(--bg-surface); }
+.cmp td:first-child { font-family: var(--mono); color: var(--fg-primary); }
+</style>
+</head>
+<body>
+<style>
+.whook { display: grid; gap: 10px; padding: 12px; font-family: var(--sans); font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+.w-btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.mhead { display: grid; gap: 12px; }
+.mmeta { display: flex; align-items: center; gap: 12px; font-size: 12px; line-height: 16px; }
+.mmeta .time { margin-left: auto; color: var(--fg-muted); }
+.mh1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.025em; }
+.mbody { font-family: var(--sans); font-size: 14px; line-height: 1.625; }
+.mfoot { border-top: 1px dashed var(--border); padding-top: 16px; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 16px; color: var(--fg-subtle); }
+.mfoot svg { width: 14px; height: 14px; margin-top: 1px; }
+.kind .nm svg { color: var(--accent); }
+.kind:not(.on) .nm svg { color: var(--fg-muted); }
+.kindtag { color: var(--fg-muted); }
+.kindtag svg { width: 12px; height: 12px; }
+.trow svg { color: var(--accent); }
+.cards { display: grid; gap: 20px; }
+.why { max-width: 1000px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.why li { margin: 4px 0 4px 20px; }
+.why b { font-family: var(--mono); }
+</style>
+
+<style>
+.svc { display: grid; gap: 12px; padding: 12px; font-family: var(--sans); font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+.svc .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.svc .top .lbl { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.svc ol { display: grid; gap: 6px; padding-left: 20px; }
+.svc ol b { color: var(--fg-primary); font-weight: 600; }
+.svc code, .gd code { font-family: var(--mono); font-size: 12px; color: var(--fg-primary); }
+.tpl { color: var(--accent); }
+.ex { display: grid; gap: 6px; }
+.ex .cap { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); }
+.mcard.p5 { border-left-color: var(--prio-5); }
+.mcard.p5 .pr svg { color: var(--prio-5); }
+.fsel .pick { left: 0; right: auto; }
+.svcl { display: grid; }
+.svcl .trow small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+.step { display: grid; grid-template-columns: 20px 1fr; gap: 10px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+.step i { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--accent); padding-top: 1px; }
+.step b { color: var(--fg-primary); font-weight: 600; }
+.step code { font-family: var(--mono); font-size: 12px; color: var(--fg-primary); }
+.anote { border: 1px solid var(--border); border-left: 2px solid var(--prio-5); background: var(--bg-surface); padding: 10px 12px; display: grid; gap: 4px; }
+.anote .t { font-size: 14px; font-weight: 600; }
+.anote p { font-family: var(--sans); font-size: 13px; line-height: 18px; color: var(--fg-muted); }
+.anote .m { display: flex; gap: 8px; font-size: 11px; color: var(--fg-subtle); }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.grid6 div { background: var(--bg-surface); padding: 14px 16px; display: grid; gap: 4px; }
+.grid6 b { font-size: 14px; font-weight: 600; }
+.grid6 span { font-family: var(--sans); font-size: 13px; line-height: 18px; color: var(--fg-muted); }
+.grid6 a { font-size: 12px; color: var(--fg-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+.gd { display: grid; gap: 16px; font-family: var(--sans); font-size: 15px; line-height: 24px; color: var(--fg-muted); max-width: 68ch; }
+.gd h3 { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--fg-primary); }
+.gd .crumb { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); }
+.gd ol { padding-left: 20px; display: grid; gap: 8px; }
+.gd b { color: var(--fg-primary); font-weight: 600; }
+.gd pre { border: 1px solid var(--border); background: var(--bg-surface); padding: 10px 12px; font-family: var(--mono); font-size: 12px; line-height: 20px; color: var(--fg-primary); white-space: pre-wrap; }
+</style>
+
+<p class="intro">
+  <b>Mock: webhook templates, made obvious.</b> The server now reads GitHub, Grafana, Alertmanager, the *arr apps, Diun and
+  Netdata as they send it, when the URL ends <b>?template=&lt;name&gt;</b>. Nobody will guess that, so each client gets one place
+  that says it: pick the service, get its URL and three steps, and see what will arrive. Pink dotted outlines mark what's new;
+  everything else is today's shipped look.
+</p>
+
+<div class="why">
+  <h2 class="section">The calls I made, and why</h2>
+  <ul>
+    <li><b>A Service tab, beside curl and Home Assistant.</b> It's another way to send, so it lives with the others on the topic's
+      Send tabs, not in a new page. It opens on the first service; a select switches it. Copy copies the URL with the template on.</li>
+    <li><b>The URL, then three steps, then what arrives.</b> The steps are the only part that differs per service (where its webhook
+      setting is, and what to put in each field). The example is the real output of that template, so people can see the words
+      are the service's own before they set it up.</li>
+    <li><b>The app: one more row, then a sheet.</b> The topic page gains "Connect a service" under the URL; it lists the six,
+      and each opens the same three parts, with Copy URL as the main button.</li>
+    <li><b>The site: names people search for.</b> The Webhook way says "GitHub, Grafana, Sonarr…" and links a Works-with grid;
+      each name has its own guide page under /docs, the same steps the app shows, so a search for "github push notification"
+      lands on one.</li>
+    <li><b>As built,</b> two things differ from these drawings: there is no "What arrives" example (it would be a second look for a
+      message, which each client has one of), and the app lists the six services in a card on the topic page, each opening its
+      sheet, rather than behind a row and a list screen. The site's guide pages wait for <b>/docs</b> (PLAN H7).</li>
+    <li><b>The token stays masked</b> in every place a URL shows, as today; only the <b>?template=</b> part is in the accent.</li>
+  </ul>
+</div>
+
+<div id="out"></div>
+
+<script>
+const I = {
+  logo: '<path d="M4 9L9 23L14 11L19 21L23.5 14L27.5 18.5"/>',
+  term: '<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  hook: '<path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  up: '<path d="m18 15-6-6-6 6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+};
+const svg = (k) => `<svg viewBox="${k === 'logo' ? '2 4 28 22' : '0 0 24 24'}">${I[k]}</svg>`;
+const MASK = 'https://whsp.dev/v1/hook/whsp_hook_<i class="q">••••••••••••••••••••</i>';
+const SVCS = [
+  { id: 'github', name: 'GitHub', who: 'Repositories and organisations',
+    steps: ['In the repository, open <b>Settings → Webhooks → Add webhook</b>.', 'Paste the URL as the <b>Payload URL</b>. Either content type works.', 'Pick the events you want, then <b>Add webhook</b>. GitHub sends a ping at once.'],
+    ex: { p: 3, title: 'Codertocat/Hello-World · #2 opened', body: 'Update the README with new information.<br>Codertocat', tags: ['pull_request'] } },
+  { id: 'grafana', name: 'Grafana', who: 'Alerting contact points',
+    steps: ['Open <b>Alerting → Contact points → Add contact point</b>.', 'Choose the <b>Webhook</b> integration and paste the URL.', '<b>Test</b>, then save and use it in a notification policy.'],
+    ex: { p: 4, title: '[FIRING:2] High memory usage', body: '• web-1: This alert was triggered for zone us-1<br>• web-2: This alert was triggered for zone us-1', tags: ['warning'] } },
+  { id: 'alertmanager', name: 'Alertmanager', who: 'Prometheus alerts',
+    steps: ['Add a receiver with a <b>webhook_configs</b> entry.', 'Set its <code>url</code> to the URL.', 'Route alerts to it, and reload Alertmanager.'],
+    ex: { p: 5, title: '[FIRING:1] DiskFull', body: 'The disk is full', tags: ['critical'] } },
+  { id: 'servarr', name: 'Sonarr, Radarr…', who: 'Sonarr, Radarr, Lidarr, Readarr, Prowlarr',
+    steps: ['Open <b>Settings → Connect → + → Webhook</b>.', 'Paste the URL; method <b>POST</b>.', 'Tick the events, <b>Test</b>, then save.'],
+    ex: { p: 3, title: 'Sonarr · Download', body: 'Severance S02E03<br>Who Is Alive?<br>WEBDL-1080p · Example Indexer', tags: [] } },
+  { id: 'diun', name: 'Diun', who: 'Docker image updates',
+    steps: ['Under <code>notif</code> in Diun\'s config, add <code>webhook</code>.', 'Set its <code>endpoint</code> to the URL.', 'Restart Diun. Its default GET works as it is.'],
+    ex: { p: 3, title: 'docker.io/crazymax/diun:latest has been updated', body: 'myserver · docker · linux/amd64', tags: [] } },
+  { id: 'netdata', name: 'Netdata', who: 'Netdata Cloud alerts',
+    steps: ['In the space, open <b>Alerts &amp; notifications → Notification methods</b>.', 'Add a <b>Webhook</b> and paste the URL.', 'Leave authentication off and save.'],
+    ex: { p: 4, title: '[WARNING] disk_space_usage', body: 'Disk space usage is high on node01<br>Disk / is 92% full', tags: [] } },
+];
+const URL_T = (id) => `https://whsp.dev/v1/hook/whsp_hook_<i class="q">••••••••••••</i><span class="tpl">?template=${id}</span>`;
+const PR = { 2: 'low', 3: 'default', 4: 'high', 5: 'urgent' };
+const mcard = (s) => `<div class="mcard p${s.ex.p}"><header><span class="tp">front-door</span>${s.ex.p > 3 ? `<span class="pr">${svg('up')}${PR[s.ex.p]}</span>` : ''}<time>just now</time></header>
+  <div class="bd"><h3>${s.ex.title}</h3><p>${s.ex.body}</p></div>${s.ex.tags.length ? `<div class="tags">${s.ex.tags.map((t) => `<span>${t}</span>`).join('')}</div>` : ''}</div>`;
+
+/* ---------- Web app: the webhook topic card's Send tabs, with Service ---------- */
+const header = () => `<header><div class="who"><span class="tbadge">${svg('hook')}</span>
+  <div><h2>front-door</h2><p class="added">added 8 Dec 2026 · <span class="kindtag">webhook</span></p></div></div>
+  <div class="acts"><span class="ib">${svg('bell')}</span><span class="ib">${svg('pencil')}</span><span class="ib">${svg('trash')}</span></div></header>`;
+const svcTab = (s, open) => `<div class="svc new">
+  <div class="top"><span class="lbl">Service</span><div class="fsel"><div class="box${open ? ' focus' : ''}">${s.name}${svg('down')}</div>
+    ${open ? `<div class="pick">${SVCS.map((x) => `<div class="${x.id === s.id ? 'sel' : ''}">${x.name}</div>`).join('')}</div>` : ''}</div>
+    <span>${s.who}</span></div>
+  <div class="kf"><code>${URL_T(s.id)}</code><span>${svg('copy')}</span></div>
+  <ol>${s.steps.map((x) => `<li>${x}</li>`).join('')}</ol>
+  <div class="ex"><span class="cap">What arrives</span>${mcard(s)}</div></div>`;
+const hookCard = (s, open) => `<div class="tcard full">${header()}
+  <dl class="tbody">
+    <dt>Webhook URL<span>Anyone with it can post here.</span></dt>
+    <dd><div class="kf"><code>${MASK}</code><span>${svg('eye')}</span><span>${svg('copy')}</span></div></dd>
+    <dt>Send</dt><dd><div class="tabs"><div class="tl"><div><span class="tb">${svg('term')}curl</span><span class="tb">${svg('home')}Home Assistant</span><span class="tb">${svg('bell')}ntfy</span><span class="tb on new">${svg('hook')}Service</span><span class="tb">${svg('send')}Browser</span></div></div>
+      ${svcTab(s, open)}</div></dd>
+  </dl></div>`;
+const wrap = (t, html) => `<div class="tcwrap" data-theme="${t}" style="background:var(--bg-canvas);padding:16px">${html}</div>`;
+
+/* ---------- App ---------- */
+const appTopic = () => `<div class="screen wide"><div class="backbar"><span class="icon-btn">${svg('back')}</span></div>
+  <div><div class="h1">front-door</div><div class="sub">added 8 Dec 2026 · <span class="kindtag">webhook</span></div></div>
+  <div class="field"><div class="alabel">Webhook URL</div><div class="akf"><span>${MASK}</span>${svg('copy')}</div>
+    <div class="help">Paste it where an app asks for a webhook URL. Anyone with it can post here.</div>
+    <div style="display:flex;gap:8px"><span class="a-btn">${svg('send')}Send a test</span><span class="a-btn">${svg('rotate')}New URL</span></div></div>
+  <div class="trow new">${svg('hook')}<div>Connect a service<small>GitHub, Grafana, Sonarr and more</small></div><span class="chev">${svg('chev')}</span></div>
+  <div class="card"><div class="srow">${svg('bell')}Notifications<span class="toggle on"></span></div><div class="srow">${svg('pencil')}Rename<span class="chev">${svg('chev')}</span></div><div class="srow danger">${svg('trash')}Delete topic</div></div></div>`;
+const appList = () => `<div class="screen wide"><div class="backbar"><span class="icon-btn">${svg('back')}</span></div>
+  <div><div class="h1">Connect a service</div><div class="sub">front-door</div></div>
+  <p class="sentence">These send their own JSON. Pick one for its URL and where to paste it.</p>
+  <div class="svcl new">${SVCS.map((s) => `<div class="trow">${svg('hook')}<div>${s.name}<small>${s.who}</small></div><span class="chev">${svg('chev')}</span></div>`).join('')}</div>
+  <p class="help">Anything else that can post JSON or text: use the URL as it is.</p></div>`;
+const appService = (s) => `<div class="screen wide"><div class="backbar"><span class="icon-btn">${svg('back')}</span></div>
+  <div><div class="h1">${s.name}</div><div class="sub">front-door · ${s.who}</div></div>
+  <div class="field new"><div class="alabel">URL for ${s.name}</div><div class="akf"><span>${URL_T(s.id)}</span></div>
+    <span class="a-btn primary">${svg('copy')}Copy URL</span></div>
+  <div style="display:grid;gap:10px" class="new">${s.steps.map((x, i) => `<div class="step"><i>${i + 1}</i><span>${x}</span></div>`).join('')}</div>
+  <div class="field new"><div class="alabel">What arrives</div><div class="anote"><div class="m"><span>front-door</span><span>${PR[s.ex.p]}</span></div><div class="t">${s.ex.title}</div><p>${s.ex.body}</p></div></div></div>`;
+const phone = (t, html) => `<div class="phone-a" data-theme="${t}">${html}</div>`;
+
+/* ---------- Site ---------- */
+const ways = () => `<div class="site" data-theme="dark"><span class="eyebrow">Ways to send</span>
+  <div class="big">Webhook</div>
+  <p class="lead">A private URL for Home Assistant, Uptime Kuma, Grafana, <span class="new">GitHub, Sonarr</span>, any app with an ntfy setting, or anything else that can call one, with nothing to install.</p>
+  <div class="grid6 new">${SVCS.map((s) => `<div><b>${s.name}</b><span>${s.who}</span><a>Set it up</a></div>`).join('')}</div></div>`;
+const guide = (s) => `<div class="site" data-theme="dark"><div class="gd new">
+  <span class="crumb">Docs · Webhooks · ${s.name}</span>
+  <h3>Push notifications from ${s.name}</h3>
+  <p>${s.name} sends its own JSON. A webhook topic reads it when its URL ends with <code>?template=${s.id}</code>, and turns it into a notification in ${s.name}'s own words.</p>
+  <ol><li>In whsp, make a <b>webhook</b> topic and copy its URL from <b>Send → Service → ${s.name}</b>.</li>${s.steps.map((x) => `<li>${x}</li>`).join('')}</ol>
+  <p><b>What arrives</b></p>${mcard(s)}
+  <p>Something wrong? The server answers ${s.name} with what to fix: <code>bad_template</code> for a misspelt name, <code>bad_payload</code> for a body that isn't JSON.</p></div></div>`;
+
+/* ---------- Render ---------- */
+const out = document.getElementById('out');
+const sec = (title, f) => { out.insertAdjacentHTML('beforeend', `<h2 class="section">${title}</h2><div class="row">${f}</div>`); };
+const [gh, , am, arr] = SVCS;
+sec('1 · Web app, a webhook topic: the Service tab', ['dark', 'light'].map((t) => `<figure><figcaption>${t} · GitHub</figcaption>${wrap(t, hookCard(gh))}</figure>`).join(''));
+sec('2 · Web app: the picker open, and another service', `<figure><figcaption>dark · picking</figcaption>${wrap('dark', hookCard(am, true))}</figure><figure><figcaption>light · Sonarr, Radarr…</figcaption>${wrap('light', hookCard(arr))}</figure>`);
+sec('3 · App: the topic, the list, one service', ['dark', 'light'].map((t) => [appTopic(), appList(), appService(t === 'dark' ? gh : am)].map((p) => `<figure><figcaption>${t}</figcaption>${phone(t, p)}</figure>`).join('')).join(''));
+sec('4 · Site: the Webhook way names the services', `<figure><figcaption>landing · ways</figcaption>${ways()}</figure>`);
+sec('5 · Site: one guide per service', `<figure><figcaption>/docs/webhooks/github</figcaption>${guide(gh)}</figure>`);
+</script>
+</body>
+</html>

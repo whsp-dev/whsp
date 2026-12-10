@@ -147,6 +147,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topic-webhook-no-url" to { Topic(topicWebhookNoUrl) },
     "topic-webhook-send-sheet-sent" to { SendSheet(sent = true, webhook = true) },
     "delete-account-renews" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, renews = true)) },
+    "topic-webhook-service-sheet" to { ServiceSheet() },
     "delete-account-wrong" to { DeleteAccount(DeleteAccountUiState(SAMPLE_EMAIL, passwordError = UiMessage(Res.string.error_invalid_password))) },
 )
 

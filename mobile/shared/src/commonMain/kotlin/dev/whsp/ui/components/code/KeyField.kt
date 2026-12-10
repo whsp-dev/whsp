@@ -23,7 +23,8 @@ import dev.whsp.ui.theme.WhspTheme
  * A key or id in a hairline well, with one button flush at the end (`KeyField.svelte`), named by [label]; [accent] shows it in phosphor.
  * The button copies, or with [share] hands the value to the system's share sheet, which has Copy too: for a value meant to leave
  * the app (a topic's publish key). A phone has no room for both. [concealFrom] shows only that many characters, then dots in the
- * muted colour (a webhook URL's token, which anyone holding can post with); the button still copies the whole value. With
+ * muted colour (a webhook URL's token, which anyone holding can post with), then its last [concealTail] characters (a service's
+ * `?template=`); the button still copies the whole value. With
  * [onReveal], an eye before the copy button shows it whole while [revealed], named by [revealLabel] for what it does now. A screen
  * reader hears the shown characters then [concealedLabel] ("URL hidden"), never the dots.
  */
@@ -35,6 +36,7 @@ fun KeyField(
     accent: Boolean = false,
     share: Boolean = false,
     concealFrom: Int? = null,
+    concealTail: Int = 0,
     revealed: Boolean = false,
     revealLabel: String = "",
     onReveal: (() -> Unit)? = null,
@@ -55,6 +57,7 @@ fun KeyField(
             buildAnnotatedString {
                 append(value.take(checkNotNull(concealFrom)))
                 withStyle(SpanStyle(color = colors.fgMuted)) { append(MASK) }
+                append(value.takeLast(concealTail))
             }
         }
         BasicText(
@@ -67,7 +70,10 @@ fun KeyField(
                 .padding(horizontal = WhspTheme.spacing.three, vertical = WhspTheme.spacing.two)
                 .then(
                     if (concealed) {
-                        Modifier.clearAndSetSemantics { contentDescription = "${value.take(checkNotNull(concealFrom))}, $concealedLabel" }
+                        Modifier.clearAndSetSemantics {
+                            contentDescription =
+                                "${value.take(checkNotNull(concealFrom))}, $concealedLabel${value.takeLast(concealTail)}"
+                        }
                     } else {
                         Modifier
                     },
