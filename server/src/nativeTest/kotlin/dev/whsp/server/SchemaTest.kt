@@ -38,7 +38,7 @@ fun WhspDatabase.schema(): String = buildString {
 }
 
 // Version 10 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
-// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics, 9.sqm plans, payments and hourly message counts). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
+// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics, 9.sqm subscriptions, payments and hourly message counts). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
 // next numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest
 // checks.
 private val PINNED = """
@@ -54,10 +54,6 @@ table account
   pruned_seq INTEGER NOT NULL DEFAULT 0
   publish_day INTEGER NOT NULL DEFAULT 0
   publish_count INTEGER NOT NULL DEFAULT 0
-  plan_until_ms INTEGER
-  stripe_customer_id TEXT
-  stripe_subscription_id TEXT
-  plan_cancelled INTEGER NOT NULL DEFAULT 0
   unique (email)
 table device
   account_id TEXT NOT NULL PRIMARY KEY
@@ -96,6 +92,9 @@ table device_pairing
   foreign key account_id -> account(id) on delete CASCADE
   unique (user_code)
   index device_pairing_expiry (expires_at_ms)
+table invoice_intent
+  payment_intent_id TEXT NOT NULL PRIMARY KEY
+  invoice_id TEXT NOT NULL
 table message
   seq INTEGER PRIMARY KEY AUTOINCREMENT
   id TEXT NOT NULL
@@ -125,12 +124,13 @@ table payment
   currency TEXT
   paid_at_ms INTEGER NOT NULL
   period_end_ms INTEGER
-  previous_until_ms INTEGER
   refund_charge_id TEXT
   refunded_at_ms INTEGER
+  account_deleted INTEGER NOT NULL DEFAULT 0
   foreign key account_id -> account(id) on delete SET NULL
   unique (refund_charge_id)
-  index payment_customer (customer_id)
+  index payment_account (account_id, paid_at_ms)
+  index payment_intent (payment_intent_id)
   index payment_subscription (subscription_id)
 table publish_hour
   account_id TEXT NOT NULL PRIMARY KEY
@@ -151,6 +151,17 @@ table session
   last_used_at_ms INTEGER NOT NULL
   foreign key account_id -> account(id) on delete CASCADE
   index session_account (account_id)
+table subscription
+  id TEXT NOT NULL PRIMARY KEY
+  account_id TEXT
+  customer_id TEXT
+  status TEXT
+  cancelling INTEGER NOT NULL DEFAULT 0
+  ended_at_ms INTEGER
+  updated_at_ms INTEGER NOT NULL
+  account_deleted INTEGER NOT NULL DEFAULT 0
+  foreign key account_id -> account(id) on delete SET NULL
+  index subscription_account (account_id)
 table tombstone
   account_id TEXT NOT NULL PRIMARY KEY
   seq INTEGER NOT NULL PRIMARY KEY

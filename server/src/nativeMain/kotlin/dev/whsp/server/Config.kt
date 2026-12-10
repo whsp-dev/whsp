@@ -2,6 +2,7 @@ package dev.whsp.server
 
 import dev.whsp.core.MinVersions
 import dev.whsp.core.Versions
+import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspProtocol
 import kotlinx.cinterop.toKString
 import kotlinx.io.IOException
@@ -164,7 +165,7 @@ data class ServerConfig(
                     dailyMessages = count("WHSP_PRO_DAILY_MESSAGES", env("WHSP_PRO_DAILY_MESSAGES"), MAX_DAILY_MESSAGES) ?: PRO_DAILY_MESSAGES,
                     maxTtlSeconds = env("WHSP_PRO_MAX_TTL")?.let(::parseMaxTtl) ?: PRO_DEFAULTS.maxTtlSeconds,
                 ),
-                adminEmail = env("WHSP_ADMIN_EMAIL")?.lowercase(),
+                adminEmail = env("WHSP_ADMIN_EMAIL")?.let(WhspAccountCrypto::normalizeEmail),
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
                 apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,

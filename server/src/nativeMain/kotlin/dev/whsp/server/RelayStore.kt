@@ -277,12 +277,15 @@ class RelayStore(
 
     /**
      * Deletes [accountId] and everything it holds (`ON DELETE CASCADE`): its vault, sessions, topics, their messages and its
-     * tombstones. Connections following its topics are told each one is gone; the account's own sockets close when its sessions
-     * are revoked ([AuthService.deleteAccount]).
+     * tombstones. Its payments and Stripe subscriptions stay for the admin, marked as a deleted account's: the server can't cancel
+     * a subscription, so one still billing shows on the admin's list. Connections following its topics are told each one is gone;
+     * the account's own sockets close when its sessions are revoked ([AuthService.deleteAccount]).
      */
     suspend fun deleteAccount(accountId: String) {
         mutex.withLock {
             val topics = database.db.transactionWithResult {
+                q.markPaymentsAccountDeleted(accountId)
+                q.markSubscriptionsAccountDeleted(accountId)
                 q.topicsForAccount(accountId).executeAsList().also { q.deleteAccount(accountId) }
             }
             topics.forEach { topicId -> sinks.remove(topicId)?.forEach { it.offer(Delivery.TopicGone(topicId)) } }

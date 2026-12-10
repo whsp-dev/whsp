@@ -5,7 +5,9 @@ import dev.whsp.core.AccountStatus
 import dev.whsp.core.AdminAccount
 import dev.whsp.core.AdminAccountList
 import dev.whsp.core.AdminPayment
+import dev.whsp.core.AdminSubscription
 import dev.whsp.core.AdminTotals
+import dev.whsp.core.WhspAccountCrypto
 
 /**
  * What an account sees of its plan (`GET /v1/account`), and the admin's list of every account (`GET /v1/admin/accounts`), open only
@@ -57,7 +59,7 @@ class AccountOverview(
                 lastActiveAtMs = row.last_active_at_ms,
                 plan = plan.name,
                 interval = row.interval,
-                planEndsAtMs = row.plan_until_ms,
+                planEndsAtMs = plan.untilMs,
                 renews = plan.renews,
                 stripeCustomerId = row.stripe_customer_id,
                 topicCount = row.topic_count.toInt(),
@@ -79,11 +81,14 @@ class AccountOverview(
             weekMessageCount = week.values.sum(),
             monthMessageCount = month.values.sum(),
         )
-        val unmatched = q.unmatchedPayments().executeAsList().map { AdminPayment(it.id, it.customer_id, it.amount_cents, it.currency, it.paid_at_ms) }
-        return AdminAccountList(accounts, totals, unmatched)
+        val unmatched = q.unmatchedPayments().executeAsList().map {
+            AdminPayment(it.id, it.customer_id, it.amount_cents, it.currency, it.paid_at_ms, accountDeleted = it.account_deleted == 1L)
+        }
+        val billingDeleted = q.liveDeletedSubscriptions().executeAsList().map { AdminSubscription(it.id, it.customer_id) }
+        return AdminAccountList(accounts, totals, unmatched, billingDeleted)
     }
 
-    private fun isAdmin(session: AuthedSession): Boolean = adminEmail != null && session.email.lowercase() == adminEmail
+    private fun isAdmin(session: AuthedSession): Boolean = adminEmail != null && WhspAccountCrypto.normalizeEmail(session.email) == adminEmail
 
     private companion object {
         const val HOURS_PER_DAY = 24L

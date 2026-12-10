@@ -33,11 +33,13 @@ internal fun stripeSignatureValid(body: ByteArray, header: String, secret: Strin
  *
  * - A paid Checkout Session ties its customer and subscription to the account the web app named (`client_reference_id`), or failing
  *   that the account with the address given at checkout; a payment no account matches is kept for the admin.
- * - A paid invoice moves the account's `plan_until_ms` to the end of the period it paid for, a month or a year alike. Stripe doesn't
- *   promise the order: an invoice that comes before its checkout waits for it.
+ * - A paid invoice pays for its period, a month or a year alike: the account is Pro until the latest period an invoice of its
+ *   subscriptions paid for and no refund took back ([Plans]). Stripe doesn't promise the order: an invoice or a subscription's
+ *   update that comes before its checkout waits for it.
  * - A subscription set to end with its period won't renew; one that ended takes away the grace, and ends Pro then if that's sooner.
- * - A whole refund puts the account back where it was before that payment (a first payment's: Pro ends now). Stripe keeps the
- *   subscription running, so it's cancelled by hand in Stripe.
+ *   An account may have several (bought twice): each pays for its own periods.
+ * - A whole refund takes back the one payment it refunds (a first payment's: Pro ends now). Stripe keeps the subscription running,
+ *   so it's cancelled by hand in Stripe.
  *
  * Stripe sends an event more than once and retries for three days until it gets a 2xx, so each payment counts once (the `payment` row's id
  * and its refund's charge).
@@ -56,8 +58,9 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
         when (event.text("type")) {
             "checkout.session.completed", "checkout.session.async_payment_succeeded" -> checkoutPaid(thing, createdAtMs)
             "invoice.paid" -> invoicePaid(thing, createdAtMs)
-            "customer.subscription.updated" -> subscriptionUpdated(thing, createdAtMs)
-            "customer.subscription.deleted" -> subscriptionEnded(thing, createdAtMs)
+            "invoice_payment.paid" -> invoicePaymentPaid(thing)
+            "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted" ->
+                subscriptionChanged(thing, createdAtMs)
             "charge.refunded" -> chargeRefunded(thing)
         }
     }
@@ -74,85 +77,116 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
                     ?.let { q.accountIdByEmail(it.trim().lowercase()).executeAsOneOrNull() }
             q.insertPayment(
                 id, accountId, KIND_CHECKOUT, customer, subscription, session.text("payment_intent"), null,
-                session.long("amount_total"), session.text("currency"), paidAt, null, null,
+                session.long("amount_total"), session.text("currency"), paidAt, null, 0L,
             )
             if (accountId == null) {
                 log.e { "Checkout $id matches no account: it's in the admin's unmatched payments" }
                 return@transaction
             }
-            q.setStripeIds(customer, subscription, accountId)
-            subscription?.let { applyWaitingInvoices(it, accountId) }
+            if (subscription != null) {
+                if (q.planSubscriptions(accountId).executeAsList().any { it.ended_at_ms == null && it.id != subscription }) {
+                    log.w { "Checkout $id gives account $accountId a second subscription: both bill until one is cancelled in Stripe" }
+                }
+                if (q.subscriptionById(subscription).executeAsOneOrNull() == null) {
+                    // What it says of the subscription waits for its own events, older or newer than this.
+                    q.insertSubscription(subscription, accountId, customer, null, 0L, null, 0L)
+                } else {
+                    q.claimSubscription(accountId = accountId, customerId = customer, id = subscription)
+                }
+                q.matchSubscriptionPayments(accountId, subscription)
+            }
             log.i { "Checkout $id is account $accountId's" }
         }
     }
 
-    /** Invoices of [subscription] that came before its checkout: now [accountId]'s. */
-    private fun applyWaitingInvoices(subscription: String, accountId: String) {
-        q.unmatchedInvoicesForSubscription(subscription).executeAsList().sortedBy { it.paid_at_ms }.forEach { invoice ->
-            val previous = q.accountPlan(accountId).executeAsOne().plan_until_ms
-            q.matchPayment(accountId, previous, invoice.id)
-            invoice.period_end_ms?.let { q.setPlanUntil(maxOf(previous ?: 0L, it), accountId) }
-        }
-    }
-
+    /**
+     * A paid invoice: the period it paid for is its lines' (a month or a year alike), leaving out credits for time unused (a negative
+     * line, as when switching between monthly and yearly), which cover time already paid for.
+     */
     private fun invoicePaid(invoice: JsonObject, paidAt: Long) {
         val id = invoice.text("id") ?: unreadable()
         // Since API version 2025-03-31 it is under parent; before that, on the invoice itself.
         val subscription = invoice.obj("parent")?.obj("subscription_details")?.text("subscription") ?: invoice.text("subscription") ?: return
-        val periods = (invoice.obj("lines")?.get("data") as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.obj("period") }
-        val periodEnd = periods.mapNotNull { it.long("end") }.maxOrNull()?.times(MS_PER_SECOND) ?: unreadable()
+        val periods = (invoice.obj("lines")?.get("data") as? JsonArray).orEmpty()
+            .mapNotNull { it as? JsonObject }
+            .filter { (it.long("amount") ?: 0L) >= 0L }
+            .mapNotNull { it.obj("period") }
+        val periodEnd = periods.mapNotNull { it.long("end") }.maxOrNull()?.times(MS_PER_SECOND)
         val periodStart = periods.mapNotNull { it.long("start") }.minOrNull()?.times(MS_PER_SECOND)
         // A year's period is over 300 days, a month's at most 31: Stripe's line names its price only by id in newer API versions.
-        val interval = periodStart?.let { if (periodEnd - it > YEAR_THRESHOLD_MS) INTERVAL_YEAR else INTERVAL_MONTH }
+        val interval = if (periodStart == null ||
+            periodEnd == null
+        ) {
+            null
+        } else if (periodEnd - periodStart > YEAR_THRESHOLD_MS) {
+            INTERVAL_YEAR
+        } else {
+            INTERVAL_MONTH
+        }
         database.db.transaction {
             if (q.paymentById(id).executeAsOneOrNull() != null) return@transaction
-            val account = q.accountBySubscription(subscription).executeAsOneOrNull()
+            val owner = q.subscriptionById(subscription).executeAsOneOrNull()
             q.insertPayment(
-                id, account?.id, KIND_INVOICE, invoice.text("customer"), subscription, invoice.text("payment_intent"), interval,
-                invoice.long("amount_paid"), invoice.text("currency"), paidAt, periodEnd, account?.plan_until_ms,
+                id, owner?.account_id, KIND_INVOICE, invoice.text("customer"), subscription, invoice.text("payment_intent"), interval,
+                invoice.long("amount_paid"), invoice.text("currency"), paidAt, periodEnd, owner?.account_deleted ?: 0L,
             )
-            if (account == null) {
-                log.i { "Invoice $id waits for its checkout" }
-                return@transaction
+            when {
+                owner?.account_id != null -> log.i { "Invoice $id paid account ${owner.account_id}'s plan" }
+                owner?.account_deleted == 1L -> log.e { "Invoice $id is for a deleted account's subscription $subscription: cancel it in Stripe" }
+                else -> log.i { "Invoice $id waits for its checkout" }
             }
-            q.setPlanUntil(maxOf(account.plan_until_ms ?: 0L, periodEnd), account.id)
-            log.i { "Invoice $id paid account ${account.id}'s plan" }
         }
     }
 
-    private fun subscriptionUpdated(subscription: JsonObject, at: Long) {
-        val id = subscription.text("id") ?: unreadable()
-        if (subscription.text("status") in ENDED_STATUSES) return subscriptionEnded(subscription, at)
-        val cancelling = (subscription["cancel_at_period_end"] as? JsonPrimitive)?.booleanOrNull == true || subscription.long("cancel_at") != null
-        q.setPlanCancelled(if (cancelling) 1L else 0L, id)
-    }
-
-    private fun subscriptionEnded(subscription: JsonObject, at: Long) {
-        val id = subscription.text("id") ?: unreadable()
-        val endedAt = subscription.long("ended_at")?.times(MS_PER_SECOND) ?: at
-        q.endSubscription(endedAt = endedAt, subscriptionId = id)
-        log.i { "Subscription $id ended" }
+    /** Which invoice a payment intent paid (API 2025-03-31 and later), so a refund, which names only the intent, finds it. */
+    private fun invoicePaymentPaid(invoicePayment: JsonObject) {
+        val invoice = invoicePayment.text("invoice") ?: return
+        val intent = invoicePayment.obj("payment")?.text("payment_intent") ?: return
+        q.insertInvoiceIntent(intent, invoice)
     }
 
     /**
-     * Only a whole refund, and once per charge. Found by its payment intent when it has one, else as the customer's newest invoice not
-     * refunded yet; the account goes back to what it had before that payment.
+     * A subscription created, changed or ended: its status, whether it's set to end with its period, and when it ended. Only the
+     * newest event counts, so one delivered late changes nothing; one before its checkout is kept until the checkout names the account.
+     */
+    private fun subscriptionChanged(subscription: JsonObject, at: Long) {
+        val id = subscription.text("id") ?: unreadable()
+        val status = subscription.text("status")
+        val cancelling = (subscription["cancel_at_period_end"] as? JsonPrimitive)?.booleanOrNull == true || subscription.long("cancel_at") != null
+        val endedAt = if (status in ENDED_STATUSES) subscription.long("ended_at")?.times(MS_PER_SECOND) ?: at else null
+        val customer = subscription.text("customer")
+        database.db.transaction {
+            val known = q.subscriptionById(id).executeAsOneOrNull()
+            when {
+                known == null -> q.insertSubscription(id, null, customer, status, if (cancelling) 1L else 0L, endedAt, at)
+                known.updated_at_ms > at -> return@transaction
+                else -> q.updateSubscription(status, if (cancelling) 1L else 0L, endedAt, at, customer, id)
+            }
+            log.i { "Subscription $id is $status" }
+        }
+    }
+
+    /**
+     * Only a whole refund, and once per charge: the payment it paid is found by its payment intent (through the invoice it paid,
+     * since API 2025-03-31), and no longer counts, so the account is Pro until its latest payment not refunded. One no payment here
+     * matches is left to the admin: nothing is guessed. Stripe keeps the subscription running, so it's cancelled by hand in Stripe.
      */
     private fun chargeRefunded(charge: JsonObject) {
         if ((charge["refunded"] as? JsonPrimitive)?.booleanOrNull != true) return
         val chargeId = charge.text("id") ?: unreadable()
+        val intent = charge.text("payment_intent")
         database.db.transaction {
             if (q.paymentByRefundCharge(chargeId).executeAsOneOrNull() != null) return@transaction
-            val payment = charge.text("payment_intent")?.let { q.paymentByPaymentIntent(it).executeAsOneOrNull() }
-                ?: charge.text("customer")?.let { q.newestUnrefundedForCustomer(it).executeAsOneOrNull() }
+            val payment = intent?.let {
+                q.invoiceForIntent(it).executeAsOneOrNull()?.let { invoice -> q.paymentById(invoice).executeAsOneOrNull() }
+                    ?: q.paymentByPaymentIntent(it).executeAsOneOrNull()
+            }
             if (payment == null) {
                 log.w { "Charge $chargeId was refunded, and no payment here is for it" }
                 return@transaction
             }
             q.setRefunded(clock.nowMs(), chargeId, payment.id)
-            val accountId = payment.account_id ?: return@transaction
-            if (payment.kind == KIND_INVOICE) q.setPlanUntil(payment.previous_until_ms, accountId)
-            log.w { "Charge $chargeId refunded payment ${payment.id}: account $accountId's plan goes back. Cancel the subscription in Stripe" }
+            log.w { "Charge $chargeId refunded payment ${payment.id}: cancel its subscription in Stripe if it should stop" }
         }
     }
 
@@ -185,7 +219,7 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
 
         /** `no_payment_required` is a session paid in full by a coupon. */
         private val PAID_STATUSES = setOf("paid", "no_payment_required")
-        private val ENDED_STATUSES = setOf("canceled", "unpaid", "incomplete_expired")
+        private val ENDED_STATUSES = setOf("canceled", "incomplete_expired")
     }
 }
 

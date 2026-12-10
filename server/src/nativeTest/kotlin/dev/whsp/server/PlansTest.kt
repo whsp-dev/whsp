@@ -4,6 +4,7 @@ import dev.whsp.core.AccountPlan
 import dev.whsp.core.AccountStatus
 import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AdminAccountList
+import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.EncryptedVaultRecord
 import dev.whsp.core.PublishEnvelope
 import dev.whsp.core.RelayError
@@ -11,6 +12,7 @@ import dev.whsp.core.RelayMessage
 import dev.whsp.core.ServerPublicConfig
 import dev.whsp.core.TopicKind
 import dev.whsp.core.TopicRegistration
+import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -170,23 +172,31 @@ class PlansTest {
     }
 
     @Test
-    fun `a whole refund takes back the payment it was for`() {
+    fun `a whole refund takes back only the period it paid for`() {
         val clock = MutableClock()
         withServer(selling, clock) { _, client ->
             val token = client.ownedTopic().token
             val accountId = client.status(token).accountId
-            val firstEnd = clock.now + MONTH_MS
+            val start = clock.now
             client.stripe(clock, checkout("cs_1", accountId)).assertStatus(HttpStatusCode.NoContent)
-            client.stripe(clock, invoice("in_1", clock.now, firstEnd)).assertStatus(HttpStatusCode.NoContent)
-            clock.now = firstEnd
-            client.stripe(clock, invoice("in_2", firstEnd, firstEnd + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+            for (month in 0..2) {
+                val from = start + month * MONTH_MS
+                client.stripe(clock, invoice("in_$month", from, from + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+                // Since API 2025-03-31 an invoice doesn't name its payment intent: this event does.
+                client.stripe(clock, invoicePayment("in_$month", "pi_$month")).assertStatus(HttpStatusCode.NoContent)
+            }
+            val paidTo = start + 3 * MONTH_MS
 
-            client.stripe(clock, refund("ch_2")).assertStatus(HttpStatusCode.NoContent)
-            assertEquals(firstEnd, client.status(token).planEndsAtMs)
-            client.stripe(clock, refund("ch_2")).assertStatus(HttpStatusCode.NoContent)
-            assertEquals(firstEnd, client.status(token).planEndsAtMs, "a refund counts once")
-            client.stripe(clock, refund("ch_1")).assertStatus(HttpStatusCode.NoContent)
-            assertEquals(null to AccountPlan.FREE, client.status(token).let { it.planEndsAtMs to it.plan })
+            // Refunding the oldest takes back none of the later months.
+            client.stripe(clock, refund("ch_0", "pi_0")).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, refund("ch_0", "pi_0")).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.PRO to paidTo, client.status(token).let { it.plan to it.planEndsAtMs })
+            // Refunding the newest ends Pro where the one before it ends.
+            client.stripe(clock, refund("ch_2", "pi_2")).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(start + 2 * MONTH_MS, client.status(token).planEndsAtMs)
+            // A refund no payment here matches changes nothing: nothing is guessed.
+            client.stripe(clock, refund("ch_9", "pi_unknown")).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(start + 2 * MONTH_MS, client.status(token).planEndsAtMs)
         }
     }
 
@@ -203,6 +213,112 @@ class PlansTest {
 
             client.stripe(clock, refund("ch_1", paymentIntent = "pi_1")).assertStatus(HttpStatusCode.NoContent)
             assertEquals(null to AccountPlan.FREE, client.status(token).let { it.planEndsAtMs to it.plan })
+        }
+    }
+
+    @Test
+    fun `an unpaid subscription gets no grace and comes back once its invoice is paid`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic().token
+            val accountId = client.status(token).accountId
+            val end = clock.now + MONTH_MS
+            client.stripe(clock, checkout("cs_1", accountId)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, end)).assertStatus(HttpStatusCode.NoContent)
+            clock.now = end + 1
+            client.stripe(clock, subscriptionUpdated(status = "unpaid", createdMs = clock.now)).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.FREE to false, client.status(token).let { it.plan to it.renews })
+
+            clock.now += DAY_MS
+            client.stripe(clock, invoice("in_2", end, end + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, subscriptionUpdated(status = "active", createdMs = clock.now)).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.PRO to true, client.status(token).let { it.plan to it.renews })
+        }
+    }
+
+    @Test
+    fun `a second subscription leaves the first one paying for its own periods`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic().token
+            val accountId = client.status(token).accountId
+            client.stripe(clock, checkout("cs_1", accountId)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, clock.now + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, checkout("cs_2", accountId, subscription = "sub_2")).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_2", clock.now, clock.now + MONTH_MS, subscription = "sub_2")).assertStatus(HttpStatusCode.NoContent)
+            clock.now += DAY_MS
+            client.stripe(clock, subscriptionDeleted(clock.now, id = "sub_2")).assertStatus(HttpStatusCode.NoContent)
+
+            // The first one renews, and still counts.
+            clock.now += MONTH_MS - DAY_MS
+            val next = clock.now + MONTH_MS
+            client.stripe(clock, invoice("in_3", clock.now, next)).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(Triple(AccountPlan.PRO, next, true), client.status(token).let { Triple(it.plan, it.planEndsAtMs, it.renews) })
+            assertTrue(client.adminList(client.ownedTopic("admin@example.com").token).unmatchedPayments.isEmpty())
+        }
+    }
+
+    @Test
+    fun `a switch between yearly and monthly pays only for the new period`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic().token
+            val accountId = client.status(token).accountId
+            val start = clock.now
+            client.stripe(clock, checkout("cs_1", accountId)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, clock.now + YEAR_MS)).assertStatus(HttpStatusCode.NoContent)
+            // Yearly to monthly: a credit for the rest of the year, and the new month.
+            clock.now += DAY_MS
+            val monthEnd = clock.now + MONTH_MS
+            val lines = listOf(Triple(-2_900L, clock.now, clock.now - DAY_MS + YEAR_MS), Triple(300L, clock.now, monthEnd))
+            client.stripe(clock, invoice("in_2", clock.now, monthEnd, lines = lines)).assertStatus(HttpStatusCode.NoContent)
+            // The credit is for time the first invoice already paid for: the new invoice pays for its month, not the year.
+            assertEquals(start + YEAR_MS, client.status(token).planEndsAtMs)
+            val admin = client.ownedTopic("admin@example.com").token
+            assertEquals(Payments.INTERVAL_MONTH, client.adminList(admin).accounts.single { it.id == accountId }.interval)
+        }
+    }
+
+    @Test
+    fun `a subscription set to end before its checkout arrives stays set to end`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic().token
+            val accountId = client.status(token).accountId
+            client.stripe(clock, subscriptionUpdated(cancelAtPeriodEnd = true, createdMs = clock.now)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, clock.now + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, checkout("cs_1", accountId)).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.PRO to false, client.status(token).let { it.plan to it.renews })
+            // An older update delivered late changes nothing.
+            client.stripe(clock, subscriptionUpdated(cancelAtPeriodEnd = false, createdMs = clock.now - 1)).assertStatus(HttpStatusCode.NoContent)
+            assertFalse(client.status(token).renews)
+        }
+    }
+
+    @Test
+    fun `a deleted account's payments and the subscription still billing show to the admin as such`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val owned = client.ownedTopic("gone@example.com")
+            val accountId = client.status(owned.token).accountId
+            client.stripe(clock, checkout("cs_1", accountId)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, clock.now + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+            val keys = WhspAccountCrypto.deriveMasterKeys("gone@example.com", "correct horse battery", TEST_ITERATIONS)
+            client.delete("/v1/account") {
+                json()
+                bearer(owned.token)
+                setBody(DeleteAccountRequest(keys.authKey))
+            }.assertStatus(HttpStatusCode.NoContent)
+            clock.now += MONTH_MS
+            client.stripe(clock, invoice("in_2", clock.now, clock.now + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+
+            val admin = client.ownedTopic("admin@example.com").token
+            val list = client.adminList(admin)
+            assertEquals(listOf("in_2" to true, "in_1" to true, "cs_1" to true), list.unmatchedPayments.map { it.id to it.accountDeleted })
+            assertEquals(listOf("sub_1"), list.liveDeletedSubscriptions.map { it.id })
+            // Once the admin cancels it in Stripe, it's no longer listed.
+            client.stripe(clock, subscriptionDeleted(clock.now)).assertStatus(HttpStatusCode.NoContent)
+            assertTrue(client.adminList(admin).liveDeletedSubscriptions.isEmpty())
         }
     }
 
@@ -300,27 +416,50 @@ class PlansTest {
 
     private fun String?.json() = this?.let { "\"$it\"" } ?: "null"
 
-    private fun invoice(id: String, startMs: Long, endMs: Long, subscription: String = "sub_1", paymentIntent: String? = null) = event(
+    /** A paid invoice of [subscription]; its [lines] are (amount, start, end), by default one line for the whole period. */
+    private fun invoice(
+        id: String,
+        startMs: Long,
+        endMs: Long,
+        subscription: String = "sub_1",
+        paymentIntent: String? = null,
+        lines: List<Triple<Long, Long, Long>> = listOf(Triple(300L, startMs, endMs)),
+    ) = event(
         "invoice.paid",
         """{"id":"$id","object":"invoice","customer":"cus_1","amount_paid":300,"currency":"eur","billing_reason":"subscription_cycle",""" +
             """"payment_intent":${paymentIntent.json()},""" +
             """"parent":{"subscription_details":{"subscription":"$subscription"}},""" +
-            """"lines":{"data":[{"period":{"start":${startMs / 1000},"end":${endMs / 1000}}}]}}""",
+            """"lines":{"data":[""" +
+            lines.joinToString(",") { (amount, from, to) -> """{"amount":$amount,"period":{"start":${from / 1000},"end":${to / 1000}}}""" } +
+            """]}}""",
         startMs,
     )
 
-    private fun subscriptionUpdated(cancelAtPeriodEnd: Boolean) = event(
-        "customer.subscription.updated",
-        """{"id":"sub_1","object":"subscription","status":"active","cancel_at_period_end":$cancelAtPeriodEnd}""",
+    /** Which invoice a payment intent paid: API 2025-03-31 and later. */
+    private fun invoicePayment(invoiceId: String, paymentIntent: String) = event(
+        "invoice_payment.paid",
+        """{"id":"inpay_$invoiceId","object":"invoice_payment","invoice":"$invoiceId","status":"paid",""" +
+            """"payment":{"type":"payment_intent","payment_intent":"$paymentIntent"}}""",
     )
 
-    private fun subscriptionDeleted(endedAtMs: Long) = event(
+    private fun subscriptionUpdated(
+        cancelAtPeriodEnd: Boolean = false,
+        status: String = "active",
+        createdMs: Long = 1_800_000_000_000L,
+        id: String = "sub_1",
+    ) = event(
+        "customer.subscription.updated",
+        """{"id":"$id","object":"subscription","customer":"cus_1","status":"$status","cancel_at_period_end":$cancelAtPeriodEnd}""",
+        createdMs,
+    )
+
+    private fun subscriptionDeleted(endedAtMs: Long, id: String = "sub_1") = event(
         "customer.subscription.deleted",
-        """{"id":"sub_1","object":"subscription","status":"canceled","ended_at":${endedAtMs / 1000}}""",
+        """{"id":"$id","object":"subscription","customer":"cus_1","status":"canceled","ended_at":${endedAtMs / 1000}}""",
         endedAtMs,
     )
 
-    /** A whole refund of the customer's newest payment not refunded yet: subscription charges name no invoice. */
+    /** A whole refund of the charge that [paymentIntent] made. */
     private fun refund(chargeId: String, paymentIntent: String? = null) = event(
         "charge.refunded",
         """{"id":"$chargeId","object":"charge","customer":"cus_1","refunded":true,"payment_intent":${paymentIntent.json()}}""",

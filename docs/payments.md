@@ -22,8 +22,8 @@ events, what the server keeps) is `docs/PROTOCOL.md` §6, Plans; this is the ope
    - One subscription per customer; collect the address; don't ask for anything else.
 3. A webhook endpoint at `https://whsp.dev/v1/stripe/webhook`, on the account's current API version, with these events:
    - `checkout.session.completed`, `checkout.session.async_payment_succeeded`
-   - `invoice.paid`
-   - `customer.subscription.updated`, `customer.subscription.deleted`
+   - `invoice.paid`, `invoice_payment.paid` (which invoice a payment paid: a refund names only the payment)
+   - `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
    - `charge.refunded`
 4. The endpoint's signing secret (`whsec_…`) goes on the host, below.
 
@@ -45,7 +45,15 @@ Pro's caps default to what whsp.dev sells (100 topics, 5,000 messages a day, 7 d
 
 - In test mode first: the same steps with test prices, links and endpoint secret, then a payment with Stripe's test card. The
   account page should show Pro within seconds, and `/app/admin` the account as Pro, monthly or yearly, with its due date.
+- Against a server on this machine, `stripe listen --forward-to localhost:8080/v1/stripe/webhook` prints a `whsec_` secret for
+  `WHSP_STRIPE_WEBHOOK_SECRET` and forwards test mode's events; `stripe trigger invoice.paid` and the like send one.
 - Stripe's dashboard shows each webhook delivery and the server's answer: `204` taken, `401 invalid_signature` a wrong secret
   (or a clock more than 5 minutes off), `400` an event the server couldn't read. A failed delivery is retried by Stripe.
-- A refund in Stripe takes back the period it paid for; cancelling keeps Pro to the end of the period. When Pro ends the account's
-  five oldest topics keep taking messages and the rest are paused (`403 topic_disabled`), never deleted.
+- A whole refund in Stripe takes back the period that payment paid for, and only that one; Stripe goes on billing, so cancel the
+  subscription too if it should stop. Cancelling keeps Pro to the end of the period. When Pro ends the account's five oldest
+  topics keep taking messages and the rest are paused (`403 topic_disabled`), never deleted.
+- A customer who pays twice has two subscriptions, both billing: the server logs it, and `/app/admin`'s account shows the later
+  period. Cancel and refund one in Stripe.
+- Deleting an account keeps its payments, listed on `/app/admin` as the deleted account's, and a subscription still billing for
+  it under its own heading: the server can't cancel it, so cancel it in Stripe (and refund if fair). It leaves the list once
+  Stripe says it ended.

@@ -443,7 +443,10 @@ data class AdminTotals(
     @SerialName("month_message_count") val monthMessageCount: Long,
 )
 
-/** A payment Stripe reported that no account here could be matched to: the admin sorts it out in Stripe. */
+/**
+ * A payment Stripe reported that no account here has: one no account could be matched to, or, when [accountDeleted], one whose
+ * account was deleted since. The admin sorts it out in Stripe.
+ */
 @Serializable
 data class AdminPayment(
     val id: String,
@@ -451,7 +454,12 @@ data class AdminPayment(
     @SerialName("amount_cents") val amountCents: Long? = null,
     val currency: String? = null,
     @SerialName("paid_at_ms") val paidAtMs: Long,
+    @SerialName("account_deleted") @EncodeDefault(EncodeDefault.Mode.ALWAYS) val accountDeleted: Boolean = false,
 )
+
+/** A Stripe subscription still billing whose account was deleted: the server can't cancel it, so the admin does, in Stripe. */
+@Serializable
+data class AdminSubscription(val id: String, @SerialName("customer_id") val customerId: String? = null)
 
 /** `GET /v1/admin/accounts`. */
 @Serializable
@@ -459,6 +467,7 @@ data class AdminAccountList(
     val accounts: List<AdminAccount>,
     val totals: AdminTotals,
     @SerialName("unmatched_payments") val unmatchedPayments: List<AdminPayment> = emptyList(),
+    @SerialName("live_deleted_subscriptions") val liveDeletedSubscriptions: List<AdminSubscription> = emptyList(),
 )
 
 @Serializable

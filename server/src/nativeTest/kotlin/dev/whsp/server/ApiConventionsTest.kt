@@ -9,6 +9,7 @@ import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AdminAccount
 import dev.whsp.core.AdminAccountList
 import dev.whsp.core.AdminPayment
+import dev.whsp.core.AdminSubscription
 import dev.whsp.core.AdminTotals
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
@@ -90,7 +91,7 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     TopicRegistration.serializer(), WebhookTokenUpdate.serializer(), AccountTopic.serializer(), AccountTopicsResponse.serializer(),
     WebhookReceipt.serializer(),
     MinVersions.serializer(), AccountStatus.serializer(), AdminAccount.serializer(), AdminTotals.serializer(), AdminPayment.serializer(),
-    AdminAccountList.serializer(),
+    AdminSubscription.serializer(), AdminAccountList.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */

@@ -53,20 +53,23 @@ private fun checkWebhookTopics(q: WhspDbQueries) {
     assertEquals(null, q.topicByWebhookToken(byteArrayOf(0x0E)).executeAsOneOrNull())
 }
 
-/** 10: an account from before is on the free plan and never paid; a payment and an hour's count go with what they belong to. */
+/** 10: an account from before is on the free plan and never paid; a subscription and a payment outlive their account, marked. */
 private fun checkPlans(q: WhspDbQueries) {
-    val plan = q.accountPlan("acct-1").executeAsOne()
-    assertEquals(listOf(null, null, null), listOf(plan.plan_until_ms, plan.stripe_customer_id, plan.stripe_subscription_id))
-    assertEquals(0L, plan.plan_cancelled)
-    q.setStripeIds("cus_1", "sub_1", "acct-1")
-    q.setPlanUntil(9_000, "acct-1")
-    assertEquals("acct-1", q.accountBySubscription("sub_1").executeAsOne().id)
-    q.insertPayment("in_1", "acct-1", "invoice", "cus_1", "sub_1", null, "month", 300, "eur", 8_000, 9_000, null)
+    assertEquals(emptyList(), q.planSubscriptions("acct-1").executeAsList())
+    q.insertSubscription("sub_1", "acct-1", "cus_1", "active", 0, null, 8_000)
+    q.insertPayment("in_1", "acct-1", "invoice", "cus_1", "sub_1", null, "month", 300, "eur", 8_000, 9_000, 0)
+    assertEquals(9_000L, q.planSubscriptions("acct-1").executeAsOne().paid_until_ms)
+    q.insertInvoiceIntent("pi_1", "in_1")
+    assertEquals("in_1", q.invoiceForIntent("pi_1").executeAsOne())
     q.countPublishHour("acct-1", 500)
     q.countPublishHour("acct-1", 500)
     assertEquals(2L, q.publishedByAccountSince("acct-1", 500).executeAsOne())
+    q.markPaymentsAccountDeleted("acct-1")
+    q.markSubscriptionsAccountDeleted("acct-1")
     q.deleteAccount("acct-1")
-    assertEquals(null, q.paymentById("in_1").executeAsOne().account_id, "a payment outlives its account")
+    val payment = q.paymentById("in_1").executeAsOne()
+    assertEquals(null to 1L, payment.account_id to payment.account_deleted, "a payment outlives its account")
+    assertEquals("sub_1", q.liveDeletedSubscriptions().executeAsOne().id)
     assertEquals(0L, q.publishedByAccountSince("acct-1", 0).executeAsOne())
 }
 

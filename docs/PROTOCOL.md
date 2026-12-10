@@ -414,9 +414,9 @@ With `normalizedEmail = lowercase(trim(email))`:
 | `POST /v1/auth/logout` | Bearer | Revokes current session token and closes the account sockets it opened (`1008 invalid_token`) |
 | `GET /v1/auth/me` | Bearer | Returns `{ account_id, email, created_at_ms }` |
 | `GET /v1/account` | Bearer | The account and its plan ([Plans](#plans)): `{ account_id, email, created_at_ms, plan: "free"\|"pro", plan_ends_at_ms: int\|null, renews: bool, max_topic_count, max_device_count, max_daily_message_count, max_ttl_seconds, topic_count, today_message_count, admin: bool }`. The `max_` fields are this account's caps (its plan's), in `GET /v1/config`'s form; `plan_ends_at_ms` is the end of the period paid for (`null`: never paid), and `renews` whether a live subscription pays for the next one. `today_message_count` counts the current UTC day as the daily cap does; `admin` is `true` only for `WHSP_ADMIN_EMAIL`'s account |
-| `GET /v1/admin/accounts` | Bearer of `WHSP_ADMIN_EMAIL`'s account | Every account, oldest first: `{ "accounts": [{ id, email, created_at_ms, last_active_at_ms, plan, interval: "month"\|"year"\|null, plan_ends_at_ms, renews, stripe_customer_id, topic_count, device_count, day_message_count, week_message_count, month_message_count }], "totals": { account_count, pro_account_count, monthly_count, yearly_count, topic_count, device_count, day_message_count, week_message_count, month_message_count }, "unmatched_payments": [{ id, customer_id, amount_cents, currency, paid_at_ms }] }`. The message counts cover the last 24 hours, 7 and 30 days, from hourly counts: never what a message said. Anyone else gets `404 not_found` |
+| `GET /v1/admin/accounts` | Bearer of `WHSP_ADMIN_EMAIL`'s account | Every account, oldest first: `{ "accounts": [{ id, email, created_at_ms, last_active_at_ms, plan, interval: "month"\|"year"\|null, plan_ends_at_ms, renews, stripe_customer_id, topic_count, device_count, day_message_count, week_message_count, month_message_count }], "totals": { account_count, pro_account_count, monthly_count, yearly_count, topic_count, device_count, day_message_count, week_message_count, month_message_count }, "unmatched_payments": [{ id, customer_id, amount_cents, currency, paid_at_ms, account_deleted }], "live_deleted_subscriptions": [{ id, customer_id }] }`: payments no account here has (none matched, or `account_deleted`: its account was deleted since), and subscriptions still billing whose account was deleted, for the admin to cancel in Stripe. The message counts cover the last 24 hours, 7 and 30 days, from hourly counts: never what a message said. Anyone else gets `404 not_found` |
 | `POST /v1/stripe/webhook` | Stripe's signature | Only on a server that sells Pro ([Plans](#plans)); elsewhere `404` |
-| `DELETE /v1/account` | Bearer | `{ auth_key }`, derived from the password again: deletes the account and everything it holds (vault, sessions, topics and their messages, tombstones), closes every account socket of its sessions (`1008 invalid_token`) and tells connections following its topics they're gone. `204`, or `401 invalid_credentials` for a wrong `auth_key` |
+| `DELETE /v1/account` | Bearer | `{ auth_key }`, derived from the password again: deletes the account and everything it holds (vault, sessions, topics and their messages, tombstones; its payments and subscriptions are kept without it, for the admin), closes every account socket of its sessions (`1008 invalid_token`) and tells connections following its topics they're gone. `204`, or `401 invalid_credentials` for a wrong `auth_key` |
 | `GET /v1/account/vault` | Bearer | Fetches latest `EncryptedVaultRecord` |
 | `PUT /v1/account/vault` | Bearer | Updates vault with optimistic locking (`expected_revision`; `409 Conflict` if stale) |
 | `GET /v1/account/topics` | Bearer | `200 {"topics":[{"topic_id":"...","kind":"sealed"},{"topic_id":"...","kind":"webhook","webhook_token_hash":"..."}]}`: every topic the account registered, oldest first, with its kind and, for a webhook topic, its token hash (§1), and `"disabled":true` on a paused topic ([Plans](#plans)), absent otherwise. Never a token or a key |
@@ -556,10 +556,11 @@ its settings a platform's phones get nothing, and the device routes still work, 
   webhook topic's only, its public key (which only seals) and `SHA-256(token)`.
 - For the daily cap (§6, `WHSP_DAILY_MESSAGES`), each account keeps how many messages its topics took on one UTC day
   `(publish_day, publish_count)`; a count from an earlier day starts over.
-- For plans ([Plans](#plans)), each account keeps `plan_until_ms` (the end of the period paid for), its Stripe customer and live
-  subscription ids, and whether that subscription is set to end; each payment Stripe reported is kept once as `(id, account_id,
-  kind, customer_id, subscription_id, payment_intent_id, interval, amount_cents, currency, paid_at_ms, period_end_ms,
-  previous_until_ms, refund_charge_id, refunded_at_ms)`, never a card. Each account's accepted messages are counted per hour
+- For plans ([Plans](#plans)), each Stripe subscription is kept as `(id, account_id, customer_id, status, cancelling, ended_at_ms,
+  updated_at_ms, account_deleted)` and each payment Stripe reported once as `(id, account_id, kind, customer_id, subscription_id,
+  payment_intent_id, interval, amount_cents, currency, paid_at_ms, period_end_ms, refund_charge_id, refunded_at_ms,
+  account_deleted)`, with which invoice each payment intent paid `(payment_intent_id, invoice_id)`; never a card. Deleting an
+  account keeps its payments and subscriptions, marked `account_deleted`. Each account's accepted messages are counted per hour
   `(account_id, hour, count)` for the admin, kept 30 days.
 - For sync (§3), each message also carries its account and its number there; each account keeps its newest number and the newest
   one a pruned tombstone had; a removal is kept as a tombstone `(account_id, seq, topic_id, message_id or none for a whole topic,
@@ -640,7 +641,7 @@ with `Retry-After`:
 | `POST /v1/auth/device/start` | `10` per minute |
 | `POST /v1/topics/{topicId}` and `POST /v1/hook/{token}` (together) | `120` per minute |
 | `PUT` and `DELETE /v1/account/devices/{deviceId}` (together) | `30` per minute |
-| `POST /v1/stripe/webhook` | `120` per minute |
+| `POST /v1/stripe/webhook` | `1,200` per minute (Stripe sends from a few addresses) |
 
 Expired messages and pairings are swept every `15 s`; each expired message is a `removed` event (§3) to whoever follows its topic.
 The same sweep, which also runs at startup, prunes the tombstones older than the longest lifetime any plan has (§3, Sync), the
@@ -655,12 +656,15 @@ payment only from Stripe's signed webhook, and keeps the ids and dates (Server S
 
 - **Buying.** A client opens a payment link with `client_reference_id=<account_id>` and `prefilled_email=<email>`. The paid
   Checkout Session ties its customer and subscription to that account (or, failing that, the account with the address given at
-  checkout; a payment no account matches is listed for the admin). Each paid invoice moves the account's paid period to its end.
-  Stripe doesn't promise the order: an invoice before its checkout waits for it. Each event counts once.
-- **Being Pro.** An account is Pro until its paid period ends, and for 3 more days while its subscription is live (a card being
-  retried). A subscription set to end with its period doesn't renew (`renews: false`); one that ended gets no grace. A whole
-  refund takes back the period that payment bought (a first payment's: Pro ends now); Stripe goes on billing until the
-  subscription is cancelled there.
+  checkout; a payment no account matches is listed for the admin). Each paid invoice pays for its period (its lines, leaving out
+  credits for unused time). An account may hold several subscriptions (bought twice); each pays for its own periods. Stripe
+  doesn't promise the order: an invoice or a subscription's change before its checkout waits for it, a subscription's change
+  older than the last one taken changes nothing, and each event counts once.
+- **Being Pro.** An account is Pro until the latest period one of its invoices paid for and no refund took back (cut short where
+  its subscription ended), and for 3 more days while a subscription renews: not ended, `active`, `trialing` or `past_due` (a card
+  being retried), and not set to end (`renews` says so). An `unpaid` subscription gets no grace but comes back once an invoice is
+  paid. A whole refund takes back the one payment it refunds, found by its payment intent (a first payment's: Pro ends now); a
+  refund no payment here matches changes nothing. Stripe goes on billing until the subscription is cancelled there.
 - **Caps.** Every cap is the account's plan's, read when it's checked. An account with more topics than its plan's
   `max_topic_count` (Pro ended, or the cap was lowered) keeps them all, and their messages, but only its oldest topics up to the cap
   (by creation) take messages: the rest are paused, `"disabled":true` in `GET /v1/account/topics`, and a publish to one is
@@ -670,7 +674,8 @@ payment only from Stripe's signed webhook, and keeps the ids and dates (Server S
 - **Webhook.** `POST /v1/stripe/webhook` takes Stripe's event exactly as sent (at most `512 KB`), checked against
   `Stripe-Signature` (`t=<seconds>,v1=<hex>`: HMAC-SHA256 of `"<t>." + body` with the secret, any `v1` matching, `t` within 5
   minutes), else `401 invalid_signature`; an event that isn't JSON is `400 bad_request`. It answers `204`. It acts on
-  `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `customer.subscription.updated`,
+  `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `invoice_payment.paid` (which invoice a
+  payment intent paid, since API version 2025-03-31), `customer.subscription.created`, `customer.subscription.updated`,
   `customer.subscription.deleted` and `charge.refunded`, and ignores the rest.
 
 ---

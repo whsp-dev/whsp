@@ -16,14 +16,7 @@ CREATE TABLE account (
     -- The daily cap (WHSP_DAILY_MESSAGES): how many messages the account's topics took on publish_day, a UTC day numbered from the
     -- epoch. A count from an earlier day is stale: the next message starts the day at 1.
     publish_day INTEGER NOT NULL DEFAULT 0,
-    publish_count INTEGER NOT NULL DEFAULT 0,
-    -- Pro on whsp.dev (docs/PROTOCOL.md §6, Plans): the end of the period paid for (null: never paid), and the Stripe customer and
-    -- live subscription it came from. The subscription is null once it ends, and only a live one gets the days of grace.
-    -- plan_cancelled is 1 when the subscription is set to end with the period paid for: it won't renew.
-    plan_until_ms INTEGER,
-    stripe_customer_id TEXT,
-    stripe_subscription_id TEXT,
-    plan_cancelled INTEGER NOT NULL DEFAULT 0
+    publish_count INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE vault (
@@ -153,10 +146,28 @@ CREATE TABLE server_key (
     created_at_ms INTEGER NOT NULL
 );
 
--- A payment Stripe told the server about (POST /v1/stripe/webhook): a Checkout Session or an invoice, by its id, so each counts
--- once. account_id is null until the payment is matched to an account (a renewal can arrive before its checkout). period_end_ms is
--- the end of the period an invoice paid for, and previous_until_ms the account's plan_until_ms before it, which a whole refund
--- puts back. No card details: Stripe keeps those.
+-- A Stripe subscription (Pro on whsp.dev, docs/PROTOCOL.md §6, Plans), by its id. account_id is the account its checkout named,
+-- null until that checkout arrives (Stripe doesn't promise the order) or once the account is deleted, when account_deleted is 1:
+-- the server can't cancel it (it holds no Stripe API key), so the admin sees one still billing. status is Stripe's newest, from the
+-- event created at updated_at_ms (an older event changes nothing); cancelling is 1 when it's set to end with its period; ended_at_ms
+-- is when it ended. An account may have several: each pays for its own periods.
+CREATE TABLE subscription (
+    id TEXT NOT NULL PRIMARY KEY,
+    account_id TEXT REFERENCES account(id) ON DELETE SET NULL,
+    customer_id TEXT,
+    status TEXT,
+    cancelling INTEGER NOT NULL DEFAULT 0,
+    ended_at_ms INTEGER,
+    updated_at_ms INTEGER NOT NULL,
+    account_deleted INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX subscription_account ON subscription(account_id);
+
+-- A payment Stripe told the server about: a Checkout Session or an invoice, by its id, so each counts once. account_id is null
+-- until the payment is matched to an account (a renewal can arrive before its checkout), and once the account is deleted, when
+-- account_deleted is 1. period_end_ms is the end of the period an invoice paid for: the account is Pro until the latest one of its
+-- invoices not refunded (refunded_at_ms). No card details: Stripe keeps those.
 CREATE TABLE payment (
     id TEXT NOT NULL PRIMARY KEY,
     account_id TEXT REFERENCES account(id) ON DELETE SET NULL,
@@ -169,13 +180,21 @@ CREATE TABLE payment (
     currency TEXT,
     paid_at_ms INTEGER NOT NULL,
     period_end_ms INTEGER,
-    previous_until_ms INTEGER,
     refund_charge_id TEXT UNIQUE,
-    refunded_at_ms INTEGER
+    refunded_at_ms INTEGER,
+    account_deleted INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX payment_subscription ON payment(subscription_id);
-CREATE INDEX payment_customer ON payment(customer_id);
+CREATE INDEX payment_account ON payment(account_id, paid_at_ms);
+CREATE INDEX payment_intent ON payment(payment_intent_id);
+
+-- Which invoice a payment intent paid (`invoice_payment.paid`): since Stripe's API 2025-03-31 an invoice no longer names it, and a
+-- refund names only the payment intent.
+CREATE TABLE invoice_intent (
+    payment_intent_id TEXT NOT NULL PRIMARY KEY,
+    invoice_id TEXT NOT NULL
+);
 
 -- How many messages an account's topics took in each hour (epoch milliseconds / 3,600,000), for the admin's counts over 24 hours, 7
 -- and 30 days. Only counts: never what a message said. Hours older than 30 days are pruned.
@@ -205,36 +224,25 @@ SELECT * FROM account WHERE id = ?;
 deleteAccount:
 DELETE FROM account WHERE id = ?;
 
-accountPlan:
-SELECT plan_until_ms, stripe_customer_id, stripe_subscription_id, plan_cancelled FROM account WHERE id = ?;
-
-accountBySubscription:
-SELECT id, plan_until_ms FROM account WHERE stripe_subscription_id = ?;
-
 accountIdByEmail:
 SELECT id FROM account WHERE email = ?;
 
-setStripeIds:
-UPDATE account SET stripe_customer_id = ?, stripe_subscription_id = ?, plan_cancelled = 0 WHERE id = ?;
+-- Before an account is deleted: its payments and subscriptions stay for the admin, marked, with no account.
+markPaymentsAccountDeleted:
+UPDATE payment SET account_deleted = 1 WHERE account_id = ?;
 
-setPlanCancelled:
-UPDATE account SET plan_cancelled = ? WHERE stripe_subscription_id = ?;
-
-setPlanUntil:
-UPDATE account SET plan_until_ms = ? WHERE id = ?;
-
--- A subscription that ended: no more grace, and Pro ends at :endedAt if that's sooner than what was paid for.
-endSubscription:
-UPDATE account SET stripe_subscription_id = NULL, plan_cancelled = 0, plan_until_ms = min(coalesce(plan_until_ms, :endedAt), :endedAt)
-WHERE stripe_subscription_id = :subscriptionId;
+markSubscriptionsAccountDeleted:
+UPDATE subscription SET account_deleted = 1 WHERE account_id = ?;
 
 -- The admin's list (GET /v1/admin/accounts): metadata only, never a vault, key or message.
 adminAccounts:
-SELECT a.id, a.email, a.created_at_ms, a.plan_until_ms, a.stripe_customer_id, a.stripe_subscription_id, a.plan_cancelled,
+SELECT a.id, a.email, a.created_at_ms,
     (SELECT max(last_used_at_ms) FROM session s WHERE s.account_id = a.id) AS last_active_at_ms,
     (SELECT count(*) FROM topic t WHERE t.account_id = a.id) AS topic_count,
     (SELECT count(*) FROM device d WHERE d.account_id = a.id) AS device_count,
-    (SELECT p.interval FROM payment p WHERE p.account_id = a.id AND p.interval IS NOT NULL ORDER BY p.paid_at_ms DESC LIMIT 1) AS interval
+    (SELECT p.interval FROM payment p WHERE p.account_id = a.id AND p.interval IS NOT NULL AND p.refunded_at_ms IS NULL
+        ORDER BY p.paid_at_ms DESC LIMIT 1) AS interval,
+    (SELECT s.customer_id FROM subscription s WHERE s.account_id = a.id ORDER BY s.updated_at_ms DESC LIMIT 1) AS stripe_customer_id
 FROM account a
 ORDER BY a.created_at_ms, a.id;
 
@@ -489,27 +497,56 @@ DELETE FROM device WHERE registered_at_ms < ?;
 
 -- payment ---------------------------------------------------------------------------------------------------------------
 
+-- An account's subscriptions with the latest period end its invoices not refunded paid for: what its plan is worked out from.
+planSubscriptions:
+SELECT s.id, s.status, s.cancelling, s.ended_at_ms,
+    (SELECT max(p.period_end_ms) FROM payment p
+        WHERE p.subscription_id = s.id AND p.kind = 'invoice' AND p.refunded_at_ms IS NULL) AS paid_until_ms
+FROM subscription s WHERE s.account_id = ?;
+
+subscriptionById:
+SELECT * FROM subscription WHERE id = ?;
+
+insertSubscription:
+INSERT INTO subscription(id, account_id, customer_id, status, cancelling, ended_at_ms, updated_at_ms) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+-- A checkout names the subscription's account; what an earlier update said of it stays.
+claimSubscription:
+UPDATE subscription SET account_id = :accountId, customer_id = coalesce(customer_id, :customerId)
+WHERE id = :id AND account_id IS NULL AND account_deleted = 0;
+
+updateSubscription:
+UPDATE subscription SET status = ?, cancelling = ?, ended_at_ms = ?, updated_at_ms = ?, customer_id = coalesce(customer_id, ?)
+WHERE id = ?;
+
+-- Subscriptions still billing whose account was deleted: the admin cancels them in Stripe.
+liveDeletedSubscriptions:
+SELECT id, customer_id FROM subscription
+WHERE account_deleted = 1 AND ended_at_ms IS NULL AND coalesce(status, '') NOT IN ('canceled', 'incomplete_expired')
+ORDER BY updated_at_ms DESC;
+
 paymentById:
 SELECT * FROM payment WHERE id = ?;
 
 insertPayment:
 INSERT INTO payment(id, account_id, kind, customer_id, subscription_id, payment_intent_id, interval, amount_cents, currency,
-    paid_at_ms, period_end_ms, previous_until_ms)
+    paid_at_ms, period_end_ms, account_deleted)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
--- Invoices that came before their checkout told us whose they are.
-unmatchedInvoicesForSubscription:
-SELECT * FROM payment WHERE subscription_id = ? AND account_id IS NULL AND kind = 'invoice' AND refunded_at_ms IS NULL;
+-- Invoices that came before their subscription's checkout told us whose they are.
+matchSubscriptionPayments:
+UPDATE payment SET account_id = ? WHERE subscription_id = ? AND account_id IS NULL AND account_deleted = 0;
 
-matchPayment:
-UPDATE payment SET account_id = ?, previous_until_ms = ? WHERE id = ?;
+insertInvoiceIntent:
+INSERT OR IGNORE INTO invoice_intent(payment_intent_id, invoice_id) VALUES (?, ?);
 
--- A first payment can be both a checkout and its invoice: the invoice, which holds the period, is the one a refund takes back.
+invoiceForIntent:
+SELECT invoice_id FROM invoice_intent WHERE payment_intent_id = ?;
+
+-- A first payment can be both a checkout and its invoice (API versions before 2025-03-31 named the intent on both): the invoice,
+-- which holds the period, is the one a refund takes back.
 paymentByPaymentIntent:
 SELECT * FROM payment WHERE payment_intent_id = ? ORDER BY kind = 'invoice' DESC, paid_at_ms DESC LIMIT 1;
-
-newestUnrefundedForCustomer:
-SELECT * FROM payment WHERE customer_id = ? AND refunded_at_ms IS NULL AND kind = 'invoice' ORDER BY paid_at_ms DESC LIMIT 1;
 
 paymentByRefundCharge:
 SELECT * FROM payment WHERE refund_charge_id = ?;

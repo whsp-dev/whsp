@@ -20,7 +20,7 @@ data class CurrentPlan(val name: String, val limits: PlanLimits, val untilMs: Lo
 /**
  * Which caps each account has. A server that sells nothing ([pro] null, every self-hosted one) gives every account [free], as before
  * plans. One that sells Pro (Stripe, [Payments]) gives Pro's caps to an account whose paid period hasn't ended, or ended less than
- * [GRACE_MS] ago while its subscription is still live (a card being retried).
+ * [GRACE_MS] ago while a subscription still renews (a card being retried).
  *
  * Every cap reads [limitsFor] when it's checked, so a plan that starts or ends needs nothing done to the account's topics: a topic past
  * the cap, counted from the oldest, is paused for as long as it's past it ([RelayStore]).
@@ -35,11 +35,12 @@ class Plans(
     val longestTtlSeconds: Int get() = maxOf(free.maxTtlSeconds, pro?.maxTtlSeconds ?: 0)
 
     fun current(accountId: String): CurrentPlan {
-        val row = if (pro == null) null else database?.q?.accountPlan(accountId)?.executeAsOneOrNull()
-        val until = row?.plan_until_ms
-        val live = row?.stripe_subscription_id != null
-        val renews = live && row.plan_cancelled == 0L
-        return if (pro != null && isPro(until, live, clock.nowMs())) {
+        val subscriptions = if (pro == null) emptyList() else database?.q?.planSubscriptions(accountId)?.executeAsList().orEmpty()
+        // Each subscription pays up to its latest invoice not refunded, and no later than it ended.
+        val until = subscriptions.mapNotNull { sub -> sub.paid_until_ms?.let { paid -> minOf(paid, sub.ended_at_ms ?: paid) } }.maxOrNull()
+        // Only one that will charge again gets the grace: a card being retried.
+        val renews = subscriptions.any { it.ended_at_ms == null && it.status in ACTIVE_STATUSES && it.cancelling == 0L }
+        return if (pro != null && isPro(until, renews, clock.nowMs())) {
             CurrentPlan(AccountPlan.PRO, pro, until, renews)
         } else {
             CurrentPlan(AccountPlan.FREE, free, until, renews)
@@ -53,5 +54,11 @@ class Plans(
         const val GRACE_MS = 3 * 86_400_000L
 
         fun isPro(untilMs: Long?, subscriptionLive: Boolean, now: Long): Boolean = untilMs != null && now < untilMs + if (subscriptionLive) GRACE_MS else 0L
+
+        /**
+         * Stripe's statuses of a subscription that will charge again: null until an update says (a checkout's is active). `unpaid` and
+         * `incomplete` won't retry by themselves, so they get no grace; `canceled` and `incomplete_expired` have ended.
+         */
+        private val ACTIVE_STATUSES = setOf(null, "active", "trialing", "past_due")
     }
 }
