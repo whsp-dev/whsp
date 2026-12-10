@@ -11,6 +11,12 @@ there), the same commit adds a `PLAN.md` item naming the gap. Two clients never 
 
 A difference is allowed only when it's written down under Deliberate differences below, with the reason.
 
+## What checks it
+
+Two tests fail when a component or screen has no entry: `web/src/lib/twins.test.ts` (in `npm run check`) for the web's, and
+`TwinsTest` (in the app's unit tests) for the app's. Each also fails on an entry naming a file that's gone. An entry says what
+the other side has, or "None" and why. They can't tell whether two twins look alike: that's still the steps below.
+
 ## Where the truth lives
 
 - `design/tokens.json`: every colour, size and font, written into both clients by `scripts/sync-tokens.mjs`. Never edit the output.
@@ -44,6 +50,13 @@ A difference is allowed only when it's written down under Deliberate differences
 | `admin/` | None | For the server's admin only |
 | The site's legal pages | `about/`, `licence/` | |
 | None | `update/` | Asks for a newer app when the server needs one |
+
+## Known gaps
+
+Differences to fix, each a `PLAN.md` item until it's gone (U6 for the one below).
+
+- **A test message's lifetime.** The web's send form offers how long to keep it, up to the server's longest; the app's send sheet
+  always uses the server's default.
 
 ## Deliberate differences
 

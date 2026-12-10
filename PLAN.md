@@ -243,6 +243,8 @@ The target, decided 2026-12-06:
   on the inbox's first open (iOS asks only once). Changes the rule in `docs/MOBILE.md` (A6).
 - **U4** A message's link and action buttons open through the system, so a universal link reaches its app (Home Assistant,
   GitHub) instead of an in-app browser; whsp's own pages keep the Custom Tab / `SFSafariViewController`.
+- **U6** The app's Send a test offers how long to keep the message, up to the server's longest, as the web's send form does;
+  today it always uses the server's default (`design/PARITY.md`, Known gaps).
 - **U5** Polish from the UX review: the web inbox's **Add a topic** as a button and the push banner after it; the web topic card
   with the publish key before the topic id, folded when there are several; tags and a link in the web's send form; day headers
   in the web inbox; **Mark all read** in the app; save (not only copy) for the recovery key in the app, as `docs/MOBILE.md`
