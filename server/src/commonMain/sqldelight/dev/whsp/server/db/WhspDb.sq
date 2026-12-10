@@ -16,7 +16,14 @@ CREATE TABLE account (
     -- The daily cap (WHSP_DAILY_MESSAGES): how many messages the account's topics took on publish_day, a UTC day numbered from the
     -- epoch. A count from an earlier day is stale: the next message starts the day at 1.
     publish_day INTEGER NOT NULL DEFAULT 0,
-    publish_count INTEGER NOT NULL DEFAULT 0
+    publish_count INTEGER NOT NULL DEFAULT 0,
+    -- Pro on whsp.dev (docs/PROTOCOL.md §6, Plans): the end of the period paid for (null: never paid), and the Stripe customer and
+    -- live subscription it came from. The subscription is null once it ends, and only a live one gets the days of grace.
+    -- plan_cancelled is 1 when the subscription is set to end with the period paid for: it won't renew.
+    plan_until_ms INTEGER,
+    stripe_customer_id TEXT,
+    stripe_subscription_id TEXT,
+    plan_cancelled INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE vault (
@@ -146,6 +153,41 @@ CREATE TABLE server_key (
     created_at_ms INTEGER NOT NULL
 );
 
+-- A payment Stripe told the server about (POST /v1/stripe/webhook): a Checkout Session or an invoice, by its id, so each counts
+-- once. account_id is null until the payment is matched to an account (a renewal can arrive before its checkout). period_end_ms is
+-- the end of the period an invoice paid for, and previous_until_ms the account's plan_until_ms before it, which a whole refund
+-- puts back. No card details: Stripe keeps those.
+CREATE TABLE payment (
+    id TEXT NOT NULL PRIMARY KEY,
+    account_id TEXT REFERENCES account(id) ON DELETE SET NULL,
+    kind TEXT NOT NULL,
+    customer_id TEXT,
+    subscription_id TEXT,
+    payment_intent_id TEXT,
+    interval TEXT,
+    amount_cents INTEGER,
+    currency TEXT,
+    paid_at_ms INTEGER NOT NULL,
+    period_end_ms INTEGER,
+    previous_until_ms INTEGER,
+    refund_charge_id TEXT UNIQUE,
+    refunded_at_ms INTEGER
+);
+
+CREATE INDEX payment_subscription ON payment(subscription_id);
+CREATE INDEX payment_customer ON payment(customer_id);
+
+-- How many messages an account's topics took in each hour (epoch milliseconds / 3,600,000), for the admin's counts over 24 hours, 7
+-- and 30 days. Only counts: never what a message said. Hours older than 30 days are pruned.
+CREATE TABLE publish_hour (
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    hour INTEGER NOT NULL,
+    count INTEGER NOT NULL,
+    PRIMARY KEY (account_id, hour)
+);
+
+CREATE INDEX publish_hour_hour ON publish_hour(hour);
+
 -- account ---------------------------------------------------------------------------------------------------------------
 
 insertAccount:
@@ -162,6 +204,39 @@ SELECT * FROM account WHERE id = ?;
 -- pairings it minted and devices.
 deleteAccount:
 DELETE FROM account WHERE id = ?;
+
+accountPlan:
+SELECT plan_until_ms, stripe_customer_id, stripe_subscription_id, plan_cancelled FROM account WHERE id = ?;
+
+accountBySubscription:
+SELECT id, plan_until_ms FROM account WHERE stripe_subscription_id = ?;
+
+accountIdByEmail:
+SELECT id FROM account WHERE email = ?;
+
+setStripeIds:
+UPDATE account SET stripe_customer_id = ?, stripe_subscription_id = ?, plan_cancelled = 0 WHERE id = ?;
+
+setPlanCancelled:
+UPDATE account SET plan_cancelled = ? WHERE stripe_subscription_id = ?;
+
+setPlanUntil:
+UPDATE account SET plan_until_ms = ? WHERE id = ?;
+
+-- A subscription that ended: no more grace, and Pro ends at :endedAt if that's sooner than what was paid for.
+endSubscription:
+UPDATE account SET stripe_subscription_id = NULL, plan_cancelled = 0, plan_until_ms = min(coalesce(plan_until_ms, :endedAt), :endedAt)
+WHERE stripe_subscription_id = :subscriptionId;
+
+-- The admin's list (GET /v1/admin/accounts): metadata only, never a vault, key or message.
+adminAccounts:
+SELECT a.id, a.email, a.created_at_ms, a.plan_until_ms, a.stripe_customer_id, a.stripe_subscription_id, a.plan_cancelled,
+    (SELECT max(last_used_at_ms) FROM session s WHERE s.account_id = a.id) AS last_active_at_ms,
+    (SELECT count(*) FROM topic t WHERE t.account_id = a.id) AS topic_count,
+    (SELECT count(*) FROM device d WHERE d.account_id = a.id) AS device_count,
+    (SELECT p.interval FROM payment p WHERE p.account_id = a.id AND p.interval IS NOT NULL ORDER BY p.paid_at_ms DESC LIMIT 1) AS interval
+FROM account a
+ORDER BY a.created_at_ms, a.id;
 
 updateAccountKeys:
 UPDATE account SET auth_salt = ?, auth_hash = ?, recovery_salt = ?, recovery_hash = ? WHERE id = ?;
@@ -226,6 +301,13 @@ SELECT id, kind, webhook_token_hash FROM topic WHERE account_id = ? ORDER BY cre
 
 countTopicsForAccount:
 SELECT count(*) FROM topic WHERE account_id = ?;
+
+-- How many of its account's topics are older than :topicId (by creation, then id): the topic's place in the order the plan's cap
+-- counts from, 0 for the oldest.
+topicsOlderThan:
+SELECT count(*) FROM topic t, topic me
+WHERE me.id = :topicId AND t.account_id = me.account_id
+    AND (t.created_at_ms < me.created_at_ms OR (t.created_at_ms = me.created_at_ms AND t.id < me.id));
 
 deleteTopic:
 DELETE FROM topic WHERE id = ? AND account_id = ?;
@@ -293,6 +375,20 @@ SELECT publish_day, publish_count FROM account WHERE id = ?;
 
 setPublishCount:
 UPDATE account SET publish_day = ?, publish_count = ? WHERE id = ?;
+
+countPublishHour:
+INSERT INTO publish_hour(account_id, hour, count) VALUES (?, ?, 1)
+ON CONFLICT(account_id, hour) DO UPDATE SET count = count + 1;
+
+-- Messages per account since :since (an hour's number), for the admin.
+publishedSince:
+SELECT account_id, sum(count) AS total FROM publish_hour WHERE hour >= :since GROUP BY account_id;
+
+publishedByAccountSince:
+SELECT coalesce(sum(count), 0) FROM publish_hour WHERE account_id = ? AND hour >= ?;
+
+deleteOldPublishHours:
+DELETE FROM publish_hour WHERE hour < ?;
 
 insertTombstone:
 INSERT INTO tombstone(account_id, seq, topic_id, message_id, removed_at_ms) VALUES (?, ?, ?, ?, ?);
@@ -390,6 +486,38 @@ SELECT device_id, topic_id FROM device_muted_topic WHERE account_id = ?;
 -- Through device_registered.
 deleteStaleDevices:
 DELETE FROM device WHERE registered_at_ms < ?;
+
+-- payment ---------------------------------------------------------------------------------------------------------------
+
+paymentById:
+SELECT * FROM payment WHERE id = ?;
+
+insertPayment:
+INSERT INTO payment(id, account_id, kind, customer_id, subscription_id, payment_intent_id, interval, amount_cents, currency,
+    paid_at_ms, period_end_ms, previous_until_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Invoices that came before their checkout told us whose they are.
+unmatchedInvoicesForSubscription:
+SELECT * FROM payment WHERE subscription_id = ? AND account_id IS NULL AND kind = 'invoice' AND refunded_at_ms IS NULL;
+
+matchPayment:
+UPDATE payment SET account_id = ?, previous_until_ms = ? WHERE id = ?;
+
+paymentByPaymentIntent:
+SELECT * FROM payment WHERE payment_intent_id = ?;
+
+newestUnrefundedForCustomer:
+SELECT * FROM payment WHERE customer_id = ? AND refunded_at_ms IS NULL AND kind = 'invoice' ORDER BY paid_at_ms DESC LIMIT 1;
+
+paymentByRefundCharge:
+SELECT * FROM payment WHERE refund_charge_id = ?;
+
+setRefunded:
+UPDATE payment SET refunded_at_ms = ?, refund_charge_id = ? WHERE id = ?;
+
+unmatchedPayments:
+SELECT * FROM payment WHERE account_id IS NULL ORDER BY paid_at_ms DESC;
 
 -- server_key ------------------------------------------------------------------------------------------------------------
 

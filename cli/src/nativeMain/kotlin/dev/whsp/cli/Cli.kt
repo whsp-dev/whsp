@@ -52,6 +52,11 @@ internal fun refusalMessage(e: ServerRefusal): String = when (e.code) {
             ?: "this account has as many topics as this server lets it hold"
         "$held: remove one ('whsp topics rm <name>') to add another (${e.code})"
     }
+    ErrorCode.TOPIC_DISABLED -> {
+        val oldest = e.limit?.let { "the account's plan takes messages on its ${count(it, "oldest topic")}" }
+            ?: "the account has more topics than its plan takes"
+        "this topic is paused: $oldest. Upgrade the plan, or remove a topic ('whsp topics rm <name>'), to turn it back on (${e.code})"
+    }
     ErrorCode.DAILY_LIMIT -> {
         val sent = e.limit?.let { "this account's topics have sent their ${count(it, "message")} for today" }
             ?: "this account's topics have sent as many messages as this server takes in a day"

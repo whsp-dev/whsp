@@ -1,0 +1,37 @@
+-- Version 9 to 10: Pro on whsp.dev (docs/PROTOCOL.md §6, Plans). An account keeps the end of the period paid for and the Stripe
+-- customer and subscription it came from; each payment Stripe reports is kept once, by its id; and each account's messages are
+-- counted per hour for the admin's 24-hour, 7-day and 30-day counts. Every account from before is on the free plan.
+
+ALTER TABLE account ADD COLUMN plan_until_ms INTEGER;
+ALTER TABLE account ADD COLUMN stripe_customer_id TEXT;
+ALTER TABLE account ADD COLUMN stripe_subscription_id TEXT;
+ALTER TABLE account ADD COLUMN plan_cancelled INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE payment (
+    id TEXT NOT NULL PRIMARY KEY,
+    account_id TEXT REFERENCES account(id) ON DELETE SET NULL,
+    kind TEXT NOT NULL,
+    customer_id TEXT,
+    subscription_id TEXT,
+    payment_intent_id TEXT,
+    interval TEXT,
+    amount_cents INTEGER,
+    currency TEXT,
+    paid_at_ms INTEGER NOT NULL,
+    period_end_ms INTEGER,
+    previous_until_ms INTEGER,
+    refund_charge_id TEXT UNIQUE,
+    refunded_at_ms INTEGER
+);
+
+CREATE INDEX payment_subscription ON payment(subscription_id);
+CREATE INDEX payment_customer ON payment(customer_id);
+
+CREATE TABLE publish_hour (
+    account_id TEXT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+    hour INTEGER NOT NULL,
+    count INTEGER NOT NULL,
+    PRIMARY KEY (account_id, hour)
+);
+
+CREATE INDEX publish_hour_hour ON publish_hour(hour);

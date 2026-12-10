@@ -3,8 +3,13 @@ package dev.whsp.server
 import dev.whsp.core.AccountDevice
 import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AccountMeResponse
+import dev.whsp.core.AccountStatus
 import dev.whsp.core.AccountTopic
 import dev.whsp.core.AccountTopicsResponse
+import dev.whsp.core.AdminAccount
+import dev.whsp.core.AdminAccountList
+import dev.whsp.core.AdminPayment
+import dev.whsp.core.AdminTotals
 import dev.whsp.core.AuthSessionResponse
 import dev.whsp.core.DeleteAccountRequest
 import dev.whsp.core.DeviceBundlePayload
@@ -84,7 +89,8 @@ private val WIRE_MODELS: List<KSerializer<*>> = listOf(
     WebPushKeys.serializer(), WebPushPayload.serializer(), AccountDevice.serializer(), AccountDeviceList.serializer(),
     TopicRegistration.serializer(), WebhookTokenUpdate.serializer(), AccountTopic.serializer(), AccountTopicsResponse.serializer(),
     WebhookReceipt.serializer(),
-    MinVersions.serializer(),
+    MinVersions.serializer(), AccountStatus.serializer(), AdminAccount.serializer(), AdminTotals.serializer(), AdminPayment.serializer(),
+    AdminAccountList.serializer(),
 )
 
 /** @Serializable classes in WhspModels.kt that never cross the wire. */
@@ -104,6 +110,7 @@ private val PLAIN_NUMBERS = mapOf(
     "cursor" to "the seq a client asks for changes after",
     "since" to "a cursor, sent back",
     "limit" to "the cap a *_limit refusal reached; the code says what it counts",
+    "amount_cents" to "a payment in its currency's smallest unit, as Stripe gives it",
 )
 
 /** Fields named `<thing>_id` inside that thing, where its own id would be `id`. */
@@ -115,14 +122,16 @@ private val OWN_IDS_BY_NAME = mapOf(
 /**
  * Fields that end in s and are not lists. `web_push_keys` is one object holding a browser subscription's two keys, the `keys` of
  * `PushSubscription.toJSON()`, and `push_keys` an iPhone's two in the same format. `min_versions` is one object holding a
- * version per platform, and `ios` is a platform's name.
+ * version per platform, `ios` is a platform's name, `renews` says whether a plan's subscription pays for the next period, and
+ * `totals` is one object of every account's counts.
  */
-private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys", "min_versions", "ios")
+private val NOT_PLURALS = setOf("status", "web_push_keys", "push_keys", "min_versions", "ios", "renews", "totals")
 
 /** Error codes outside the bad_ / invalid_ / _limit families, with the one status each has. */
 private val NAMED_CODES = mapOf(
     "signup_closed" to 403,
     "captcha_failed" to 403,
+    "topic_disabled" to 403,
     "not_found" to 404,
     "unknown_topic" to 404,
     "cursor_expired" to 410,

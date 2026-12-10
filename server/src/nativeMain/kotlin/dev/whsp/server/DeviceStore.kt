@@ -45,7 +45,7 @@ sealed interface DeviceRemoval {
 class DeviceStore(
     private val database: WhspDatabase,
     private val clock: Clock = Clock.System,
-    private val maxDevicesPerAccount: Int? = MAX_DEVICES_PER_ACCOUNT,
+    private val plans: Plans = Plans(),
     private val staleAfterMs: Long = STALE_AFTER_MS,
 ) {
     private val q get() = database.q
@@ -79,7 +79,7 @@ class DeviceStore(
                     session.tokenHash, platform, token, now, pushKeys?.p256dh, pushKeys?.auth, apnsEnvironment, sealedName, accountId, deviceId,
                 )
             } else {
-                val cap = maxDevicesPerAccount
+                val cap = plans.limitsFor(accountId).maxDevices
                 if (cap != null && q.countOtherDevices(accountId, deviceId).executeAsOne() >= cap) {
                     forbidden("device_limit", "An account has at most $cap devices: sign one out first", cap)
                 }
@@ -113,7 +113,7 @@ class DeviceStore(
         devices = q.listDevices(accountId).executeAsList().map {
             AccountDevice(it.id, it.platform, it.sealed_name, it.created_at_ms, it.registered_at_ms, it.registered_at_ms + staleAfterMs)
         },
-        maxDeviceCount = maxDevicesPerAccount,
+        maxDeviceCount = plans.limitsFor(accountId).maxDevices,
     )
 
     /** The devices of [accountId] that a wake-up may go to, with what each muted. */

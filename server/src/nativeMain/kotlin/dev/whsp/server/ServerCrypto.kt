@@ -1,6 +1,7 @@
 package dev.whsp.server
 
 import dev.whyoleg.cryptography.CryptographyProvider
+import dev.whyoleg.cryptography.algorithms.HMAC
 import dev.whyoleg.cryptography.algorithms.SHA256
 import dev.whyoleg.cryptography.random.CryptographyRandom
 import kotlin.io.encoding.Base64
@@ -14,6 +15,13 @@ internal object ServerCrypto {
     private const val CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
     fun sha256(bytes: ByteArray): ByteArray = sha256.hashBlocking(bytes)
+
+    /** HMAC-SHA256 of [data] under [key]: how Stripe signs its webhooks ([Payments]). */
+    fun hmacSha256(key: ByteArray, data: ByteArray): ByteArray = CryptographyProvider.Default.get(HMAC)
+        .keyDecoder(SHA256)
+        .decodeFromByteArrayBlocking(HMAC.Key.Format.RAW, key)
+        .signatureGenerator()
+        .generateSignatureBlocking(data)
 
     fun randomBytes(size: Int): ByteArray = CryptographyRandom.nextBytes(size)
 

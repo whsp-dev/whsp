@@ -49,6 +49,11 @@ class VaultTest {
             refusalMessage(ServerRefusal(403, "topic_limit", "an older server names no limit")),
         )
         assertEquals(
+            "this topic is paused: the account's plan takes messages on its 5 oldest topics. Upgrade the plan, or remove a topic " +
+                "('whsp topics rm <name>'), to turn it back on (topic_disabled)",
+            refusalMessage(ServerRefusal(403, "topic_disabled", "x", limit = 5)),
+        )
+        assertEquals(
             "this account's topics have sent their 250 messages for today: sending works again in 3 h 12 min, when the next day starts (UTC) (daily_limit)",
             refusalMessage(ServerRefusal(403, "daily_limit", "x", retryAfterSeconds = 3 * 3_600 + 12 * 60, limit = 250)),
         )

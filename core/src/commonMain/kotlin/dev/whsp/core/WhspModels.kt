@@ -233,6 +233,8 @@ data class AccountTopic(
     @SerialName("topic_id") val topicId: String,
     val kind: String,
     @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("webhook_token_hash") val webhookTokenHash: String? = null,
+    /** Paused: past the account's plan's topic cap, counted from its oldest topic. Sending to it is `403 topic_disabled`. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val disabled: Boolean = false,
 )
 
 /**
@@ -281,6 +283,9 @@ data class ServerPublicConfig(
     @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
     @SerialName("max_ttl_seconds") val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
     @SerialName("min_versions") val minVersions: MinVersions = MinVersions(),
+    /** Where to buy Pro by the month and by the year (docs/PROTOCOL.md §6, Plans); null on a server that sells nothing. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("upgrade_monthly_url") val upgradeMonthlyUrl: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("upgrade_yearly_url") val upgradeYearlyUrl: String? = null,
 )
 
 /**
@@ -374,6 +379,87 @@ data class AuthSessionResponse(@SerialName("account_id") val accountId: String, 
 
 @Serializable
 data class AccountMeResponse(@SerialName("account_id") val accountId: String, val email: String, @SerialName("created_at_ms") val createdAtMs: Long)
+
+/** The plans an account can be on (docs/PROTOCOL.md §6, Plans). A server that sells nothing has every account on [FREE]. */
+object AccountPlan {
+    const val FREE = "free"
+    const val PRO = "pro"
+}
+
+/**
+ * `GET /v1/account`: the account, its [plan] and the caps that plan gives it (the same fields `GET /v1/config` has, which are the free
+ * plan's), with what it uses of them. [planEndsAtMs] is the end of the period paid for (null: never paid), and [renews] whether a live
+ * subscription will pay for the next one. [todayMessageCount] counts the current UTC day, as the daily cap does. [admin] is true only for
+ * the server's admin (`WHSP_ADMIN_EMAIL`).
+ */
+@Serializable
+data class AccountStatus(
+    @SerialName("account_id") val accountId: String,
+    val email: String,
+    @SerialName("created_at_ms") val createdAtMs: Long,
+    val plan: String = AccountPlan.FREE,
+    @SerialName("plan_ends_at_ms") val planEndsAtMs: Long? = null,
+    val renews: Boolean = false,
+    @SerialName("max_topic_count") val maxTopicCount: Int,
+    @SerialName("max_device_count") val maxDeviceCount: Int? = null,
+    @SerialName("max_daily_message_count") val maxDailyMessageCount: Int? = null,
+    @SerialName("max_ttl_seconds") val maxTtlSeconds: Int,
+    @SerialName("topic_count") val topicCount: Int,
+    @SerialName("today_message_count") val todayMessageCount: Int,
+    val admin: Boolean = false,
+)
+
+/** One account in `GET /v1/admin/accounts`: metadata and counts only, never a vault, key or message. */
+@Serializable
+data class AdminAccount(
+    val id: String,
+    val email: String,
+    @SerialName("created_at_ms") val createdAtMs: Long,
+    @SerialName("last_active_at_ms") val lastActiveAtMs: Long? = null,
+    val plan: String,
+    /** `month` or `year`, from its newest payment; null when it never paid. */
+    val interval: String? = null,
+    @SerialName("plan_ends_at_ms") val planEndsAtMs: Long? = null,
+    val renews: Boolean = false,
+    @SerialName("stripe_customer_id") val stripeCustomerId: String? = null,
+    @SerialName("topic_count") val topicCount: Int,
+    @SerialName("device_count") val deviceCount: Int,
+    @SerialName("day_message_count") val dayMessageCount: Long,
+    @SerialName("week_message_count") val weekMessageCount: Long,
+    @SerialName("month_message_count") val monthMessageCount: Long,
+)
+
+/** Every account together, for the top of the admin page. */
+@Serializable
+data class AdminTotals(
+    @SerialName("account_count") val accountCount: Int,
+    @SerialName("pro_account_count") val proAccountCount: Int,
+    @SerialName("monthly_count") val monthlyCount: Int,
+    @SerialName("yearly_count") val yearlyCount: Int,
+    @SerialName("topic_count") val topicCount: Long,
+    @SerialName("device_count") val deviceCount: Long,
+    @SerialName("day_message_count") val dayMessageCount: Long,
+    @SerialName("week_message_count") val weekMessageCount: Long,
+    @SerialName("month_message_count") val monthMessageCount: Long,
+)
+
+/** A payment Stripe reported that no account here could be matched to: the admin sorts it out in Stripe. */
+@Serializable
+data class AdminPayment(
+    val id: String,
+    @SerialName("customer_id") val customerId: String? = null,
+    @SerialName("amount_cents") val amountCents: Long? = null,
+    val currency: String? = null,
+    @SerialName("paid_at_ms") val paidAtMs: Long,
+)
+
+/** `GET /v1/admin/accounts`. */
+@Serializable
+data class AdminAccountList(
+    val accounts: List<AdminAccount>,
+    val totals: AdminTotals,
+    @SerialName("unmatched_payments") val unmatchedPayments: List<AdminPayment> = emptyList(),
+)
 
 @Serializable
 data class PutVaultRequest(

@@ -37,8 +37,8 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 9 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
-// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
+// Version 10 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
+// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics, 9.sqm plans, payments and hourly message counts). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
 // next numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest
 // checks.
 private val PINNED = """
@@ -54,6 +54,10 @@ table account
   pruned_seq INTEGER NOT NULL DEFAULT 0
   publish_day INTEGER NOT NULL DEFAULT 0
   publish_count INTEGER NOT NULL DEFAULT 0
+  plan_until_ms INTEGER
+  stripe_customer_id TEXT
+  stripe_subscription_id TEXT
+  plan_cancelled INTEGER NOT NULL DEFAULT 0
   unique (email)
 table device
   account_id TEXT NOT NULL PRIMARY KEY
@@ -109,6 +113,31 @@ table message
   index message_expiry (expires_at_ms)
   index message_topic (topic_id, seq)
   index message_topic_account (topic_id, account_seq)
+table payment
+  id TEXT NOT NULL PRIMARY KEY
+  account_id TEXT
+  kind TEXT NOT NULL
+  customer_id TEXT
+  subscription_id TEXT
+  payment_intent_id TEXT
+  interval TEXT
+  amount_cents INTEGER
+  currency TEXT
+  paid_at_ms INTEGER NOT NULL
+  period_end_ms INTEGER
+  previous_until_ms INTEGER
+  refund_charge_id TEXT
+  refunded_at_ms INTEGER
+  foreign key account_id -> account(id) on delete SET NULL
+  unique (refund_charge_id)
+  index payment_customer (customer_id)
+  index payment_subscription (subscription_id)
+table publish_hour
+  account_id TEXT NOT NULL PRIMARY KEY
+  hour INTEGER NOT NULL PRIMARY KEY
+  count INTEGER NOT NULL
+  foreign key account_id -> account(id) on delete CASCADE
+  index publish_hour_hour (hour)
 table server_key
   name TEXT NOT NULL PRIMARY KEY
   private_key BLOB NOT NULL

@@ -53,11 +53,17 @@ object ErrorCode {
     const val INVALID_TOKEN = "invalid_token"
     const val INVALID_CREDENTIALS = "invalid_credentials"
     const val INVALID_RECOVERY_KEY = "invalid_recovery_key"
+
+    /** Only Stripe's webhook sends it; listed so the table and the client agree. */
+    const val INVALID_SIGNATURE = "invalid_signature"
     const val SIGNUP_CLOSED = "signup_closed"
     const val CAPTCHA_FAILED = "captcha_failed"
     const val TOPIC_LIMIT = "topic_limit"
     const val DEVICE_LIMIT = "device_limit"
     const val DAILY_LIMIT = "daily_limit"
+
+    /** A publish to a topic past the account's plan's topic cap: paused until the account is under it again. */
+    const val TOPIC_DISABLED = "topic_disabled"
     const val NOT_FOUND = "not_found"
     const val UNKNOWN_TOPIC = "unknown_topic"
     const val METHOD_NOT_ALLOWED = "method_not_allowed"
@@ -83,8 +89,9 @@ object ErrorCode {
     val STATUS: Map<String, Int> = mapOf(
         BAD_REQUEST to 400, BAD_TOPIC_ID to 400, BAD_VERSION to 400, BAD_CIPHERTEXT to 400, BAD_EMAIL to 400, BAD_KEY to 400,
         BAD_VAULT to 400, BAD_BUNDLE to 400, BAD_DEVICE to 400, BAD_TTL to 400, BAD_PAYLOAD to 400, BAD_WEBHOOK_TOKEN to 400,
-        INVALID_TOKEN to 401, INVALID_CREDENTIALS to 401, INVALID_RECOVERY_KEY to 401,
+        INVALID_TOKEN to 401, INVALID_CREDENTIALS to 401, INVALID_RECOVERY_KEY to 401, INVALID_SIGNATURE to 401,
         SIGNUP_CLOSED to 403, CAPTCHA_FAILED to 403, TOPIC_LIMIT to 403, DEVICE_LIMIT to 403, DAILY_LIMIT to 403,
+        TOPIC_DISABLED to 403,
         NOT_FOUND to 404, UNKNOWN_TOPIC to 404,
         METHOD_NOT_ALLOWED to 405,
         EMAIL_TAKEN to 409, VAULT_CONFLICT to 409, TOPIC_TAKEN to 409, PAIRING_TAKEN to 409, PAIRING_NOT_MINTED to 409, WRONG_TOPIC_KIND to 409,

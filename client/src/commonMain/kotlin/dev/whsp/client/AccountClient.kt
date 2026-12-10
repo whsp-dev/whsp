@@ -2,6 +2,7 @@ package dev.whsp.client
 
 import dev.whsp.core.AccountDeviceList
 import dev.whsp.core.AccountMeResponse
+import dev.whsp.core.AccountStatus
 import dev.whsp.core.AccountTopic
 import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AuthSessionResponse
@@ -94,6 +95,9 @@ class AccountClient(private val http: HttpClient, private val server: ServerUrl)
 
     /** The account [token] signs in; `401 invalid_token` once it's revoked. */
     suspend fun me(token: String): AccountMeResponse = api.decode(api.send { get(api.url("/v1/auth/me")) { bearer(token) } })
+
+    /** The account's plan and the caps it gives (`GET /v1/account`, docs/PROTOCOL.md §6, Plans). */
+    suspend fun account(token: String): AccountStatus = api.decode(api.send { get(api.url("/v1/account")) { bearer(token) } })
 
     /** Revokes [token] on the server. */
     suspend fun logout(token: String) = api.check(api.send { post(api.url("/v1/auth/logout")) { bearer(token) } })

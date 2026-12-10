@@ -176,7 +176,7 @@ class RelayServerTest {
     fun `an account holds a limited number of topics`() = runTest {
         val database = WhspDatabase.inMemory()
         try {
-            val store = RelayStore(database, maxTopicsPerAccount = 1)
+            val store = RelayStore(database, plans = Plans(free = PlanLimits(maxTopics = 1)))
             store.registerForTest(database, WhspCrypto.generateTopicKeyPair().topicId)
             val refused = assertFailsWith<ApiException> { store.registerForTest(database, WhspCrypto.generateTopicKeyPair().topicId) }
             assertEquals("topic_limit", refused.code)

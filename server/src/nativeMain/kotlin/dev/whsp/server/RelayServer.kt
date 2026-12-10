@@ -96,7 +96,10 @@ class WhspServices(
     pushSender: PushSender? = null,
     pushTiming: PushTiming = PushTiming(),
 ) {
-    val devices = DeviceStore(database, clock, maxDevicesPerAccount = config.maxDevices)
+    /** Each account's caps: the free plan's, or Pro's on a server that sells it ([Payments]). */
+    val plans = config.plans(database, clock)
+
+    val devices = DeviceStore(database, clock, plans = plans)
 
     /** The key that signs web pushes, made on first start; browsers subscribe with its public half (`GET /v1/config`). */
     val vapid = VapidKey.load(database, clock)
@@ -121,13 +124,15 @@ class WhspServices(
     val relay = RelayStore(
         database,
         clock = clock,
-        maxTopicsPerAccount = config.maxTopics,
-        maxTtlSeconds = config.maxTtlSeconds,
-        maxMessagesPerDay = config.dailyMessages,
+        plans = plans,
         onStored = { push.notify(it) },
     )
     val auth = AuthService(database, config.allowSignup, captcha, clock)
     val pairing = PairingService(database, auth, clock)
+    val overview = AccountOverview(database, plans, relay, config.adminEmail, clock)
+
+    /** Stripe's webhook, on a server that sells Pro. */
+    val payments = config.stripeWebhookSecret?.let { Payments(database, it, clock) }
     val limits = RateLimits(RateLimiter(clock), TrustedProxies(config.trustedProxies))
     val staticFiles = config.webDir?.let { StaticFiles(it) }
 
@@ -218,6 +223,7 @@ fun Application.whspModule(services: WhspServices, runReaper: Boolean = false) {
         topicRoutes(services.relay, services.auth, services.limits, services.config.minVersions)
         webhookRoutes(services.relay, services.auth, services.limits)
         accountRoutes(services.auth, services.relay, services.limits)
+        planRoutes(services)
         deviceRoutes(services.auth, services.devices, services.limits)
         pairingRoutes(services.auth, services.pairing, services.limits)
         siteRoutes(services.config.appAssociation, services.staticFiles)
@@ -575,7 +581,29 @@ private fun Route.accountRoutes(auth: AuthService, relay: RelayStore, limits: Ra
     }
 }
 
-/** `GET /v1/config`: what this server allows and the caps every account here has. */
+/**
+ * `GET /v1/account`, the account's plan and caps; `GET /v1/admin/accounts`, the admin's list; and, on a server that sells Pro,
+ * Stripe's webhook (docs/PROTOCOL.md §6, Plans). The webhook reads its body as bytes: the signature covers them exactly.
+ */
+private fun Route.planRoutes(services: WhspServices) {
+    get("/v1/account") { call.respond(services.overview.status(call.session(services.auth))) }
+    get("/v1/admin/accounts") { call.respond(services.overview.adminList(call.session(services.auth))) }
+    val payments = services.payments ?: return
+    post("/v1/stripe/webhook") {
+        services.limits.check(call, RateLimit.WEBHOOK)
+        val body = call.receiveChannel().readBuffer(MAX_STRIPE_EVENT_BYTES + 1).readByteArray()
+        if (body.size > MAX_STRIPE_EVENT_BYTES) throw ApiException(HttpStatusCode.PayloadTooLarge, "payload_too_large", "A Stripe event is at most 512 KB")
+        payments.handleWebhook(body, call.request.headers[STRIPE_SIGNATURE])
+        call.respond(HttpStatusCode.NoContent)
+    }
+}
+
+private const val STRIPE_SIGNATURE = "Stripe-Signature"
+
+/** Stripe's events are a few kilobytes; one with many invoice lines stays well under this. */
+private const val MAX_STRIPE_EVENT_BYTES = 512L * 1024
+
+/** `GET /v1/config`: what this server allows and the free plan's caps (every account's, on a server that sells nothing). */
 private fun Route.configRoute(services: WhspServices) {
     get("/v1/config") {
         call.respond(
@@ -588,6 +616,8 @@ private fun Route.configRoute(services: WhspServices) {
                 maxDailyMessageCount = services.config.dailyMessages,
                 maxTtlSeconds = services.config.maxTtlSeconds,
                 minVersions = services.config.minVersions,
+                upgradeMonthlyUrl = services.config.upgradeMonthlyUrl,
+                upgradeYearlyUrl = services.config.upgradeYearlyUrl,
             ),
         )
     }

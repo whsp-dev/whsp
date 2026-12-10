@@ -13,6 +13,9 @@ enum class RateLimit(val requests: Int, val windowMs: Long) {
     PAIRING_START(10, 60_000L),
     PUBLISH(120, 60_000L),
     DEVICES(30, 60_000L),
+
+    /** Stripe's webhook: Stripe sends a few events per payment, and retries; anything else gets `401 invalid_signature` anyway. */
+    WEBHOOK(120, 60_000L),
 }
 
 /**

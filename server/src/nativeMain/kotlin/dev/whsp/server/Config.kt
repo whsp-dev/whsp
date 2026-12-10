@@ -36,6 +36,11 @@ fun interface Clock {
  * - `WHSP_MAX_TOPICS` (`100`): the most topics one account may register, `1` to `100`
  * - `WHSP_MAX_DEVICES` (`20`): the most devices and browsers one account may register for push, `1` to `100`, or `none` for no cap
  * - `WHSP_DAILY_MESSAGES` (unset, no cap): the most messages one account's topics take in a UTC day
+ * - The four caps above are the free plan's, and every account's on a server that sells nothing. `WHSP_STRIPE_WEBHOOK_SECRET` (the
+ *   Stripe webhook endpoint's `whsec_` secret) sells Pro ([Payments]): `WHSP_STRIPE_MONTHLY_LINK` and `WHSP_STRIPE_YEARLY_LINK` are the
+ *   two payment links clients open, and `WHSP_PRO_MAX_TOPICS` (`100`), `WHSP_PRO_MAX_DEVICES` (`20`), `WHSP_PRO_DAILY_MESSAGES` (`5000`)
+ *   and `WHSP_PRO_MAX_TTL` (`7d`) Pro's caps, read like the free ones
+ * - `WHSP_ADMIN_EMAIL`: the account that may read `GET /v1/admin/accounts`; unset, nobody may
  * - `WHSP_FCM_CREDENTIALS`: a Firebase service account's JSON file, to wake phones through FCM; unset, push is off
  * - `WHSP_FCM_PROJECT`: the Firebase project the app's tokens belong to, when not the service account's own `project_id`
  * - `WHSP_APNS_KEY`, `WHSP_APNS_KEY_ID`, `WHSP_APNS_TEAM_ID`, `WHSP_APNS_TOPIC`: the team's APNs key (the `.p8` file's path), that
@@ -60,6 +65,11 @@ data class ServerConfig(
     val maxTopics: Int = WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
     val maxDevices: Int? = WhspProtocol.MAX_DEVICES_PER_ACCOUNT,
     val dailyMessages: Int? = null,
+    val stripeWebhookSecret: String? = null,
+    val upgradeMonthlyUrl: String? = null,
+    val upgradeYearlyUrl: String? = null,
+    val pro: PlanLimits = PRO_DEFAULTS,
+    val adminEmail: String? = null,
     val fcm: FcmSettings? = null,
     val apns: ApnsSettings? = null,
     val pushContact: String = DEFAULT_PUSH_CONTACT,
@@ -78,12 +88,37 @@ data class ServerConfig(
         require(dailyMessages == null || dailyMessages in 1..MAX_DAILY_MESSAGES) {
             "WHSP_DAILY_MESSAGES must be from 1 to $MAX_DAILY_MESSAGES"
         }
+        require(stripeWebhookSecret != null || (upgradeMonthlyUrl == null && upgradeYearlyUrl == null)) {
+            "WHSP_STRIPE_MONTHLY_LINK and WHSP_STRIPE_YEARLY_LINK need WHSP_STRIPE_WEBHOOK_SECRET, or a payment would make no Pro"
+        }
+        require(listOfNotNull(upgradeMonthlyUrl, upgradeYearlyUrl).all { it.startsWith("https://") }) {
+            "WHSP_STRIPE_MONTHLY_LINK and WHSP_STRIPE_YEARLY_LINK must be https: URLs"
+        }
+        require(pro.maxTopics in 1..WhspProtocol.MAX_TOPICS_PER_ACCOUNT) { "WHSP_PRO_MAX_TOPICS must be from 1 to ${WhspProtocol.MAX_TOPICS_PER_ACCOUNT}" }
         require(pushContact.startsWith("mailto:") || pushContact.startsWith("https://")) {
             "WHSP_PUSH_CONTACT must be a mailto: or https: URL"
         }
     }
 
+    /** The free plan's caps: the `WHSP_MAX_*` and `WHSP_DAILY_MESSAGES` settings. */
+    val free: PlanLimits get() = PlanLimits(maxTopics, maxDevices, dailyMessages, maxTtlSeconds)
+
+    /** Whether this server sells Pro: only with Stripe's webhook secret, so a payment can make one. */
+    val sellsPro: Boolean get() = stripeWebhookSecret != null
+
+    fun plans(database: WhspDatabase, clock: Clock): Plans = Plans(database, free, pro.takeIf { sellsPro }, clock)
+
     companion object {
+        /** Pro's caps when its settings are unset (PLAN.md, Limits). */
+        val PRO_DEFAULTS = PlanLimits(
+            maxTopics = WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
+            maxDevices = PRO_MAX_DEVICES,
+            dailyMessages = PRO_DAILY_MESSAGES,
+            maxTtlSeconds = WhspProtocol.MAX_TTL_SECONDS,
+        )
+        private const val PRO_MAX_DEVICES = WhspProtocol.MAX_DEVICES_PER_ACCOUNT
+        private const val PRO_DAILY_MESSAGES = 5_000
+
         /** A yes-or-no setting that is on unless it says `false`, `0` or `no`. */
         private fun onUnlessOff(value: String?): Boolean = value?.lowercase()?.let { it !in setOf("false", "0", "no") } ?: true
 
@@ -120,6 +155,16 @@ data class ServerConfig(
                     ?: WhspProtocol.MAX_TOPICS_PER_ACCOUNT,
                 maxDevices = countOrNone("WHSP_MAX_DEVICES", env("WHSP_MAX_DEVICES"), MAX_DEVICES_CEILING, WhspProtocol.MAX_DEVICES_PER_ACCOUNT),
                 dailyMessages = count("WHSP_DAILY_MESSAGES", env("WHSP_DAILY_MESSAGES"), MAX_DAILY_MESSAGES),
+                stripeWebhookSecret = env("WHSP_STRIPE_WEBHOOK_SECRET"),
+                upgradeMonthlyUrl = env("WHSP_STRIPE_MONTHLY_LINK"),
+                upgradeYearlyUrl = env("WHSP_STRIPE_YEARLY_LINK"),
+                pro = PlanLimits(
+                    maxTopics = count("WHSP_PRO_MAX_TOPICS", env("WHSP_PRO_MAX_TOPICS"), WhspProtocol.MAX_TOPICS_PER_ACCOUNT) ?: PRO_DEFAULTS.maxTopics,
+                    maxDevices = countOrNone("WHSP_PRO_MAX_DEVICES", env("WHSP_PRO_MAX_DEVICES"), MAX_DEVICES_CEILING, PRO_MAX_DEVICES),
+                    dailyMessages = count("WHSP_PRO_DAILY_MESSAGES", env("WHSP_PRO_DAILY_MESSAGES"), MAX_DAILY_MESSAGES) ?: PRO_DAILY_MESSAGES,
+                    maxTtlSeconds = env("WHSP_PRO_MAX_TTL")?.let(::parseMaxTtl) ?: PRO_DEFAULTS.maxTtlSeconds,
+                ),
+                adminEmail = env("WHSP_ADMIN_EMAIL")?.lowercase(),
                 fcm = fcmSettings(env("WHSP_FCM_CREDENTIALS"), env("WHSP_FCM_PROJECT")),
                 apns = apnsSettings(env("WHSP_APNS_KEY"), env("WHSP_APNS_KEY_ID"), env("WHSP_APNS_TEAM_ID"), env("WHSP_APNS_TOPIC")),
                 pushContact = env("WHSP_PUSH_CONTACT") ?: DEFAULT_PUSH_CONTACT,

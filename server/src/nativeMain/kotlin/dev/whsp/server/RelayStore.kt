@@ -87,7 +87,7 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  * holds a topic deletes its messages.
  *
  * Each account numbers its changes (docs/PROTOCOL.md §3, Sync): a stored message takes the next number, and so does each removal,
- * which leaves a tombstone kept for [maxTtlSeconds]. A client that holds a number (its cursor) asks for what came after it.
+ * which leaves a tombstone kept for the longest lifetime any plan has. A client that holds a number (its cursor) asks for what came after it.
  *
  * Each message stored is handed to [onStored] (the push fan-out, which only queues it), after its live connections have it.
  *
@@ -95,17 +95,16 @@ class Sink(capacity: Int = DEFAULT_CAPACITY) {
  * ([publish]); a webhook topic takes bodies posted to its URL ([publishWebhook]), which are sealed here with its public key and
  * then stored exactly as an envelope is. The server keeps only `SHA-256` of a webhook token.
  *
- * Every account has the same caps (docs/PROTOCOL.md §3, `GET /v1/config`): [maxTopicsPerAccount] registered, [maxMessagesPerDay]
- * stored across its topics in a UTC day (none when null), each kept at most [maxTtlSeconds]. An account already over a cap the
- * operator lowered keeps what it has; it can't add more.
+ * Each account has its plan's caps ([Plans], docs/PROTOCOL.md §6): topics registered, messages stored across its topics in a UTC
+ * day, and the longest each is kept. An account with more topics than its cap (a plan that ended, or a cap the operator lowered)
+ * keeps them all, but only the oldest up to the cap take messages: the rest are paused (`403 topic_disabled`) until it's under the
+ * cap again.
  */
 class RelayStore(
     private val database: WhspDatabase,
     private val maxMessagesPerTopic: Int = 200,
     private val clock: Clock = Clock.System,
-    private val maxTopicsPerAccount: Int = MAX_TOPICS_PER_ACCOUNT,
-    private val maxTtlSeconds: Int = WhspProtocol.MAX_TTL_SECONDS,
-    private val maxMessagesPerDay: Int? = null,
+    private val plans: Plans = Plans(),
     private val onStored: (Published) -> Unit = {},
 ) {
     private val q get() = database.q
@@ -143,8 +142,9 @@ class RelayStore(
                         Registered(created = false)
                     }
                     held != null -> conflict("topic_taken", "Another account holds this topic id")
-                    q.countTopicsForAccount(accountId).executeAsOne() >= maxTopicsPerAccount -> {
-                        forbidden("topic_limit", "An account holds at most $maxTopicsPerAccount topics: remove one first", maxTopicsPerAccount)
+                    q.countTopicsForAccount(accountId).executeAsOne() >= plans.limitsFor(accountId).maxTopics -> {
+                        val cap = plans.limitsFor(accountId).maxTopics
+                        forbidden("topic_limit", "An account holds at most $cap topics: remove one first", cap)
                     }
                     else -> {
                         if (hash != null) {
@@ -179,9 +179,15 @@ class RelayStore(
         }
     }
 
-    /** Every topic [accountId] holds, oldest first, with its kind and a webhook topic's token hash (docs/PROTOCOL.md §4). */
+    /**
+     * Every topic [accountId] holds, oldest first, with its kind, a webhook topic's token hash, and whether it's paused: past the plan's
+     * topic cap, counted from the oldest (docs/PROTOCOL.md §4).
+     */
     suspend fun topicList(accountId: String): List<AccountTopic> = mutex.withLock {
-        q.topicListForAccount(accountId).executeAsList().map { AccountTopic(it.id, it.kind, it.webhook_token_hash?.let(ServerCrypto::encode)) }
+        val cap = plans.limitsFor(accountId).maxTopics
+        q.topicListForAccount(accountId).executeAsList().mapIndexed { index, topic ->
+            AccountTopic(topic.id, topic.kind, topic.webhook_token_hash?.let(ServerCrypto::encode), disabled = index >= cap)
+        }
     }
 
     /**
@@ -286,7 +292,7 @@ class RelayStore(
 
     /**
      * Stores a message on [topicId] for the account that holds it, kept for the lifetime [envelope] asks or this server's longest,
-     * whichever is shorter (`expires_at_ms` says which), and counted against the account's day ([maxMessagesPerDay]).
+     * whichever is shorter (`expires_at_ms` says which), and counted against the account's day (its plan's daily cap).
      */
     suspend fun publish(topicId: String, envelope: PublishEnvelope): RelayMessage = mutex.withLock {
         requireTtl(envelope.ttlSeconds)
@@ -299,10 +305,14 @@ class RelayStore(
         if (ttlSeconds < WhspProtocol.MIN_TTL_SECONDS) badRequest("bad_ttl", "ttl_seconds must be at least ${WhspProtocol.MIN_TTL_SECONDS} (1 h)")
     }
 
-    /** Stores [envelope] on [topicId] of [accountId] and tells whoever follows it; under the lock. */
+    /**
+     * Stores [envelope] on [topicId] of [accountId] and tells whoever follows it; under the lock. Every way of sending comes here, so
+     * a paused topic ([requireActive]) and the daily cap refuse each of them, before anything is stored.
+     */
     private fun store(topicId: String, accountId: String, envelope: PublishEnvelope): RelayMessage {
         val now = clock.nowMs()
-        val expiresAtMs = now + minOf(envelope.ttlSeconds, maxTtlSeconds) * 1000L
+        val limits = plans.limitsFor(accountId)
+        val expiresAtMs = now + minOf(envelope.ttlSeconds, limits.maxTtlSeconds) * 1000L
         val message = RelayMessage(
             id = ServerCrypto.randomId(12),
             topicId = topicId,
@@ -313,7 +323,9 @@ class RelayStore(
             expiresAtMs = expiresAtMs,
         )
         val (seq, pushedOut) = database.db.transactionWithResult {
-            countToday(accountId, now)
+            requireActive(topicId, accountId, limits.maxTopics)
+            countToday(accountId, now, limits.dailyMessages)
+            q.countPublishHour(accountId, now / MS_PER_HOUR)
             val seq = nextSeq(accountId)
             q.insertMessage(
                 id = message.id,
@@ -439,9 +451,10 @@ class RelayStore(
                     Triple(it.topic_id, it.account_id, RemovedEvent(it.id, it.topic_id, tombstone(it.account_id, it.topic_id, it.id, now)))
                 }
                 q.deleteExpiredMessages(now)
-                val keptSince = now - maxTtlSeconds * 1000L
+                val keptSince = now - plans.longestTtlSeconds * 1000L
                 q.raisePrunedSeq(keptSince)
                 q.deleteOldTombstones(keptSince)
+                q.deleteOldPublishHours(now / MS_PER_HOUR - PUBLISH_HOURS_KEPT)
                 expired
             }
             expired.forEach { (topicId, accountId, event) -> deliver(topicId, accountId, event) }
@@ -544,14 +557,34 @@ class RelayStore(
     private fun Message.toNumberedMessage() = toRelayMessage().copy(seq = account_seq)
 
     /**
-     * Counts one more message for [accountId] in the UTC day of [now], or refuses it with `403 daily_limit` once the day has
-     * [maxMessagesPerDay], with `Retry-After` until the next day starts. Inside the publishing transaction, so a refusal stores nothing.
+     * Refuses a message for [topicId] with `403 topic_disabled` when [accountId] holds more than [cap] topics and this one isn't among
+     * the [cap] oldest: it's paused until the account is under its plan's cap again (Pro, or another topic removed).
      */
-    private fun countToday(accountId: String, now: Long) {
+    private fun requireActive(topicId: String, accountId: String, cap: Int) {
+        if (q.countTopicsForAccount(accountId).executeAsOne() <= cap) return
+        if (q.topicsOlderThan(topicId).executeAsOne() < cap) return
+        forbidden(
+            "topic_disabled",
+            "This topic is paused: the account's plan takes messages on its $cap oldest topics. Upgrade, or remove a topic, to turn it back on",
+            cap,
+        )
+    }
+
+    /** How many messages [accountId]'s topics took in the UTC day of [now], as the daily cap counts them. */
+    suspend fun messagesToday(accountId: String, now: Long = clock.nowMs()): Int = mutex.withLock {
+        val stored = q.publishCount(accountId).executeAsOne()
+        if (stored.publish_day == now / MS_PER_DAY) stored.publish_count.toInt() else 0
+    }
+
+    /**
+     * Counts one more message for [accountId] in the UTC day of [now], or refuses it with `403 daily_limit` once the day has
+     * [cap] (none when null), with `Retry-After` until the next day starts. Inside the publishing transaction, so a refusal stores nothing.
+     */
+    private fun countToday(accountId: String, now: Long, cap: Int?) {
         val day = now / MS_PER_DAY
         val stored = q.publishCount(accountId).executeAsOne()
         val sent = if (stored.publish_day == day) stored.publish_count else 0L
-        maxMessagesPerDay?.let { cap ->
+        if (cap != null) {
             if (sent >= cap) {
                 val retryAfter = ((day + 1) * MS_PER_DAY - now + MS_PER_SECOND - 1) / MS_PER_SECOND
                 forbidden(
@@ -572,6 +605,10 @@ class RelayStore(
 
         private const val MS_PER_SECOND = 1_000L
         private const val MS_PER_DAY = 86_400_000L
+        const val MS_PER_HOUR = 3_600_000L
+
+        /** How many hours of message counts are kept for the admin: 30 days. */
+        const val PUBLISH_HOURS_KEPT = 30 * 24L
     }
 }
 
