@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { m } from '$lib/paraglide/messages';
+	import { siteHref } from '$lib/site/href';
 	import { detectPlatform, PLATFORMS, type Platform } from '$lib/site/platform';
 	import {
 		APT_INSTALL,
@@ -127,6 +128,13 @@ whsp pub "backup finished"`;
 			{m.site_start_key_text()}
 		</p>
 		<CodeBlock code={keyCommands} label={m.site_start_key_copy()} />
+		<p class="mt-2 font-sans text-sm leading-relaxed text-fg-muted">
+			<ParaglideMessage message={m.site_start_more} inputs={{}}>
+				{#snippet link({ children }: Markup)}<a class="link-quiet" href={siteHref('/docs/cli')}>
+						{@render children?.()}
+					</a>{/snippet}
+			</ParaglideMessage>
+		</p>
 	{/snippet}
 	{@render step(m.site_start_step_login(), login)}
 	{@render step(m.site_start_step_topic(), topic)}

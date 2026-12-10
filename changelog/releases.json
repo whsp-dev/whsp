@@ -23,6 +23,7 @@
 		"webhook-topics": { "kind": "new", "clients": ["web", "android", "ios"], "notable": true },
 		"webhook-ntfy-settings": { "kind": "better", "clients": ["web", "android", "ios"], "notable": true },
 		"webhook-templates": { "kind": "new", "clients": ["web", "android", "ios"], "notable": true },
+		"site-docs": { "kind": "new", "clients": ["web"], "notable": true },
 		"app-notification-beside-inbox": { "kind": "fixed", "clients": ["android", "ios"], "notable": false },
 		"update-when-too-old": { "kind": "new", "clients": ["web", "android", "ios"], "notable": false },
 		"web-whats-new-got-it": { "kind": "fixed", "clients": ["web"], "notable": false },

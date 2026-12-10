@@ -1023,5 +1023,21 @@
 	"admin_unmatched_panel": "unmatched payments",
 	"admin_unmatched_nobody_explainer": "No account matched these payments: the checkout had no account id and its address isn’t an account’s. Signing up later doesn’t match them, so find the customer in Stripe and refund them.",
 	"admin_unmatched_deleted_explainer": "These payments are from accounts deleted since. Find the customer in Stripe and refund them if they’re owed.",
-	"site_plans_pro_link": "Upgrade from your account"
+	"site_plans_pro_link": "Upgrade from your account",
+	"site_nav_docs": "Docs",
+	"site_footer_docs": "Docs",
+	"site_start_more": "Everything else the CLI does, from its options to reading in a terminal: {#link}Use the CLI{/link}.",
+	"docs_nav_label": "Docs",
+	"docs_pages_label": "Previous and next page",
+	"docs_previous": "Previous",
+	"docs_next": "Next",
+	"docs_english_only": "This page is in English only for now.",
+	"docs_index_title": "Docs",
+	"docs_index_description": "How to use whsp: the CLI, running your own server, and how your messages stay private.",
+	"docs_cli_title": "Use the CLI",
+	"docs_cli_description": "Install the whsp CLI, sign a machine in, make topics, send from scripts, cron and CI, and read in a terminal.",
+	"docs_self_hosting_title": "Run your own server",
+	"docs_self_hosting_description": "Run the same server whsp.dev runs on a Linux machine of yours, with your own limits.",
+	"docs_security_title": "How your messages stay private",
+	"docs_security_description": "What whsp seals and where, what the server sees and what it never does, in plain words."
 }

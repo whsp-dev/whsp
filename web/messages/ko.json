@@ -992,5 +992,21 @@
 	"admin_unmatched_panel": "연결되지 않은 결제",
 	"admin_unmatched_nobody_explainer": "이 결제와 일치하는 계정이 없어요. 결제에 계정 ID가 없었고 그 주소도 어떤 계정의 주소가 아니에요. 나중에 가입해도 연결되지 않으니 Stripe에서 고객을 찾아 환불하세요.",
 	"admin_unmatched_deleted_explainer": "이 결제는 그 뒤 삭제된 계정의 결제예요. 환불해야 한다면 Stripe에서 고객을 찾아 환불하세요.",
-	"site_plans_pro_link": "계정에서 업그레이드"
+	"site_plans_pro_link": "계정에서 업그레이드",
+	"site_nav_docs": "문서",
+	"site_footer_docs": "문서",
+	"site_start_more": "옵션부터 터미널에서 읽기까지, CLI의 나머지 기능: {#link}CLI 사용하기{/link}",
+	"docs_nav_label": "문서",
+	"docs_pages_label": "이전 및 다음 페이지",
+	"docs_previous": "이전",
+	"docs_next": "다음",
+	"docs_english_only": "이 페이지는 아직 영어로만 볼 수 있어요.",
+	"docs_index_title": "문서",
+	"docs_index_description": "whsp 사용법: CLI, 직접 운영하는 서버, 메시지가 비공개로 유지되는 방식.",
+	"docs_cli_title": "CLI 사용하기",
+	"docs_cli_description": "whsp CLI를 설치하고, 기기에서 로그인하고, 토픽을 만들고, 스크립트·cron·CI에서 보내고, 터미널에서 읽어요.",
+	"docs_self_hosting_title": "직접 서버 운영하기",
+	"docs_self_hosting_description": "whsp.dev와 같은 서버를 내 Linux 기기에서 내 한도로 운영해요.",
+	"docs_security_title": "메시지가 비공개로 유지되는 방식",
+	"docs_security_description": "whsp가 무엇을 어디서 봉인하는지, 서버가 보는 것과 절대 보지 못하는 것을 쉬운 말로 설명해요."
 }

@@ -1060,5 +1060,21 @@
 	"admin_unmatched_panel": "paiements non rapprochés",
 	"admin_unmatched_nobody_explainer": "Aucun compte ne correspond à ces paiements : le paiement n’avait pas d’id de compte et son adresse n’est celle d’aucun compte. Une inscription ultérieure ne les rapproche pas, alors retrouvez le client dans Stripe et remboursez-le.",
 	"admin_unmatched_deleted_explainer": "Ces paiements viennent de comptes supprimés depuis. Retrouvez le client dans Stripe et remboursez-le si cela lui est dû.",
-	"site_plans_pro_link": "Passer à Pro depuis votre compte"
+	"site_plans_pro_link": "Passer à Pro depuis votre compte",
+	"site_nav_docs": "Docs",
+	"site_footer_docs": "Docs",
+	"site_start_more": "Tout le reste de la CLI, de ses options à la lecture dans un terminal : {#link}Utiliser la CLI{/link}.",
+	"docs_nav_label": "Docs",
+	"docs_pages_label": "Page précédente et suivante",
+	"docs_previous": "Précédent",
+	"docs_next": "Suivant",
+	"docs_english_only": "Cette page n’existe qu’en anglais pour l’instant.",
+	"docs_index_title": "Docs",
+	"docs_index_description": "Comment utiliser whsp : la CLI, votre propre serveur, et comment vos messages restent privés.",
+	"docs_cli_title": "Utiliser la CLI",
+	"docs_cli_description": "Installez la CLI whsp, connectez une machine, créez des sujets, envoyez depuis vos scripts, cron et la CI, et lisez dans un terminal.",
+	"docs_self_hosting_title": "Héberger votre serveur",
+	"docs_self_hosting_description": "Faites tourner le même serveur que whsp.dev sur une machine Linux à vous, avec vos propres limites.",
+	"docs_security_title": "Comment vos messages restent privés",
+	"docs_security_description": "Ce que whsp scelle et où, ce que le serveur voit et ce qu’il ne voit jamais, en termes simples."
 }

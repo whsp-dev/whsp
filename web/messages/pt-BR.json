@@ -1060,5 +1060,21 @@
 	"admin_unmatched_panel": "pagamentos sem conta",
 	"admin_unmatched_nobody_explainer": "Nenhuma conta corresponde a estes pagamentos: o checkout não tinha id de conta e o endereço não é de nenhuma conta. Criar a conta depois não os associa, então encontre o cliente na Stripe e reembolse-o.",
 	"admin_unmatched_deleted_explainer": "Estes pagamentos são de contas excluídas depois. Encontre o cliente na Stripe e reembolse-o se for devido.",
-	"site_plans_pro_link": "Faça upgrade pela sua conta"
+	"site_plans_pro_link": "Faça upgrade pela sua conta",
+	"site_nav_docs": "Docs",
+	"site_footer_docs": "Docs",
+	"site_start_more": "Todo o resto da CLI, das opções à leitura no terminal: {#link}Usar a CLI{/link}.",
+	"docs_nav_label": "Docs",
+	"docs_pages_label": "Página anterior e próxima",
+	"docs_previous": "Anterior",
+	"docs_next": "Próxima",
+	"docs_english_only": "Por enquanto, esta página está só em inglês.",
+	"docs_index_title": "Docs",
+	"docs_index_description": "Como usar o whsp: a CLI, seu próprio servidor e como suas mensagens continuam privadas.",
+	"docs_cli_title": "Usar a CLI",
+	"docs_cli_description": "Instale a CLI do whsp, entre em uma máquina, crie tópicos, envie de scripts, cron e CI, e leia no terminal.",
+	"docs_self_hosting_title": "Ter seu próprio servidor",
+	"docs_self_hosting_description": "Rode o mesmo servidor do whsp.dev em uma máquina Linux sua, com seus próprios limites.",
+	"docs_security_title": "Como suas mensagens continuam privadas",
+	"docs_security_description": "O que o whsp sela e onde, o que o servidor vê e o que nunca vê, em palavras simples."
 }

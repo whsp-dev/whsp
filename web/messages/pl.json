@@ -1100,5 +1100,21 @@
 	"admin_unmatched_panel": "nieprzypisane płatności",
 	"admin_unmatched_nobody_explainer": "Żadne konto nie pasuje do tych płatności: płatność nie miała id konta, a jej adres nie należy do żadnego konta. Późniejsza rejestracja ich nie przypisze, więc znajdź klienta w Stripe i zwróć mu pieniądze.",
 	"admin_unmatched_deleted_explainer": "Te płatności pochodzą z kont usuniętych w międzyczasie. Znajdź klienta w Stripe i zwróć mu pieniądze, jeśli mu się należą.",
-	"site_plans_pro_link": "Przejdź na Pro ze swojego konta"
+	"site_plans_pro_link": "Przejdź na Pro ze swojego konta",
+	"site_nav_docs": "Dokumentacja",
+	"site_footer_docs": "Dokumentacja",
+	"site_start_more": "Wszystko inne o CLI, od opcji po czytanie w terminalu: {#link}Korzystanie z CLI{/link}.",
+	"docs_nav_label": "Dokumentacja",
+	"docs_pages_label": "Poprzednia i następna strona",
+	"docs_previous": "Wstecz",
+	"docs_next": "Dalej",
+	"docs_english_only": "Ta strona jest na razie tylko po angielsku.",
+	"docs_index_title": "Dokumentacja",
+	"docs_index_description": "Jak korzystać z whsp: CLI, własny serwer i to, jak twoje wiadomości pozostają prywatne.",
+	"docs_cli_title": "Korzystanie z CLI",
+	"docs_cli_description": "Zainstaluj CLI whsp, zaloguj się na maszynie, twórz tematy, wysyłaj ze skryptów, crona i CI i czytaj w terminalu.",
+	"docs_self_hosting_title": "Własny serwer",
+	"docs_self_hosting_description": "Uruchom ten sam serwer co whsp.dev na swojej maszynie z Linuksem, z własnymi limitami.",
+	"docs_security_title": "Jak twoje wiadomości pozostają prywatne",
+	"docs_security_description": "Co whsp pieczętuje i gdzie, co widzi serwer, a czego nigdy, prostymi słowami."
 }

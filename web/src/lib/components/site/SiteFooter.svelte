@@ -22,6 +22,7 @@
 				<a class="inline-block py-1 link-quiet" href={siteHref('/')}>{m.app_footer_site()}</a>
 				<a class="inline-block py-1 link-quiet" href={resolve('/app/changes')}>{m.app_footer_changes()}</a>
 			{/if}
+			<a class="inline-block py-1 link-quiet" href={siteHref('/docs')}>{m.site_footer_docs()}</a>
 			<a class="inline-block py-1 link-quiet" href={siteHref('/privacy')}>{m.site_footer_privacy()}</a>
 			<a class="inline-block py-1 link-quiet" href={siteHref('/terms')}>{m.site_footer_terms()}</a>
 			<a class="inline-block py-1 link-quiet" href={siteHref('/delete-account')}>{m.site_footer_delete_account()}</a>

@@ -34,5 +34,6 @@
 	"paused-topics": "Os tópicos acima do limite de tópicos do seu plano agora aparecem como pausados, com o motivo, e enviar para um deles avisa que está pausado em vez de falhar sem explicação.",
 	"app-send-test-lifetime": "Ao enviar um teste pelo app, escolha por quanto tempo ele é guardado, até o máximo que seu plano permite, como na web.",
 	"app-mac-fields": "No Mac, os campos do app voltaram a ter o menu: você pode colar neles com ⌘V ou Colar, e o app Senhas pode preenchê-los.",
-	"app-mac-larger": "No Mac, o app aparece maior para o texto ficar mais fácil de ler, e a barra de título segue o tema escolhido nos Ajustes."
+	"app-mac-larger": "No Mac, o app aparece maior para o texto ficar mais fácil de ler, e a barra de título segue o tema escolhido nos Ajustes.",
+	"site-docs": "O site agora tem docs: como usar a CLI, como ter seu próprio servidor e como suas mensagens continuam privadas, em palavras simples."
 }

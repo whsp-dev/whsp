@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TableScroll from '$lib/components/site/TableScroll.svelte';
 	import { resolve } from '$app/paths';
 	import RepoLink from '$lib/components/site/RepoLink.svelte';
 	import { legal } from '$lib/site/legal';
@@ -72,9 +73,7 @@
 	</li>
 </ul>
 <p>Sealed topics stay end-to-end encrypted (What we can’t see, above).</p>
-<!-- A table wider than a phone scrolls sideways, so the keyboard has to reach it. -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="table-scroll" role="region" aria-label="Sealed and webhook topics compared" tabindex="0">
+<TableScroll label="Sealed and webhook topics compared">
 	<table>
 		<thead>
 			<tr><td></td><th scope="col">Sealed</th><th scope="col">Webhook</th></tr>
@@ -90,12 +89,10 @@
 			</tr>
 		</tbody>
 	</table>
-</div>
+</TableScroll>
 
 <h2>What the relay stores</h2>
-<!-- A table wider than a phone scrolls sideways, so the keyboard has to reach it. -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="table-scroll" role="region" aria-label="What the relay stores" tabindex="0">
+<TableScroll label="What the relay stores">
 	<table>
 		<thead>
 			<tr><th>What</th><th>Why</th><th>How long</th></tr>
@@ -206,7 +203,7 @@
 			</tr>
 		</tbody>
 	</table>
-</div>
+</TableScroll>
 
 <h3>What the relay sees but doesn’t store</h3>
 <ul>

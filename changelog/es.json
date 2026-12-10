@@ -34,5 +34,6 @@
 	"paused-topics": "Los temas que superan el límite de temas de tu plan ahora aparecen como pausados, con el motivo, y enviar a uno avisa de que está pausado en lugar de fallar sin explicación.",
 	"app-send-test-lifetime": "Al enviar una prueba desde la app, elige cuánto tiempo se guarda, hasta lo máximo que permite tu plan, como en la web.",
 	"app-mac-fields": "En un Mac, los campos de la app vuelven a tener su menú: puedes pegar en ellos con ⌘V o Pegar, y Contraseñas puede rellenarlos.",
-	"app-mac-larger": "En un Mac, la app se ve más grande para que el texto se lea mejor, y la barra de título sigue el tema que elijas en Ajustes."
+	"app-mac-larger": "En un Mac, la app se ve más grande para que el texto se lea mejor, y la barra de título sigue el tema que elijas en Ajustes.",
+	"site-docs": "La web ya tiene docs: cómo usar la CLI, cómo tener tu propio servidor y cómo tus mensajes siguen siendo privados, en palabras sencillas."
 }

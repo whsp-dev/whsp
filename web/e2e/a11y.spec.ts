@@ -52,7 +52,17 @@ for (const locale of ['en-GB', 'de'] as const) {
 		});
 	}
 
-	for (const route of ['/', '/privacy', '/terms', '/delete-account', '/update'] as const) {
+	for (const route of [
+		'/',
+		'/docs',
+		'/docs/cli',
+		'/docs/self-hosting',
+		'/docs/security',
+		'/privacy',
+		'/terms',
+		'/delete-account',
+		'/update'
+	] as const) {
 		const path = localizePath(route, locale);
 		test(`${path} has one main landmark and one h1`, async ({ page }) => {
 			await page.goto(path);
@@ -63,6 +73,10 @@ for (const locale of ['en-GB', 'de'] as const) {
 
 	for (const theme of ['dark', 'light'] as const) {
 		for (const [name, route] of [
+			['docs', '/docs'],
+			['cli docs', '/docs/cli'],
+			['self-hosting docs', '/docs/self-hosting'],
+			['security docs', '/docs/security'],
 			['privacy policy', '/privacy'],
 			['terms of service', '/terms'],
 			['delete account page', '/delete-account'],
@@ -96,8 +110,43 @@ test('the german legal pages show the english-only notice and keep lang en-GB on
 		await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 		await expect(page.getByTestId('legal-english-only')).toHaveText(m.legal_english_only({}, { locale: 'de' }));
-		await expect(page.locator('main .legal')).toHaveAttribute('lang', 'en-GB');
+		await expect(page.locator('main .prose-text')).toHaveAttribute('lang', 'en-GB');
 	}
+});
+
+test('the german docs are in german with no english-only notice', async ({ page }) => {
+	await page.goto(localizePath('/docs/security', 'de'));
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+	await expect(
+		page.getByRole('heading', { level: 1, name: m.docs_security_title({}, { locale: 'de' }) })
+	).toBeVisible();
+	await expect(page.getByTestId('docs-english-only')).toHaveCount(0);
+	await expect(page.locator('main .prose-text')).not.toHaveAttribute('lang');
+	const contents = page.getByRole('navigation', { name: m.docs_nav_label({}, { locale: 'de' }) });
+	await contents.getByRole('link', { name: m.docs_cli_title({}, { locale: 'de' }) }).click();
+	await expect(page).toHaveURL(/\/de\/docs\/cli$/);
+});
+
+test('the docs are reached from the landing and lead from page to page', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('contentinfo').getByRole('link', { name: 'Docs' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Docs' })).toBeVisible();
+	await page.getByRole('main').getByRole('link', { name: 'Use the CLI', exact: true }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Use the CLI' })).toBeVisible();
+	const contents = page.getByRole('navigation', { name: 'Docs' });
+	await expect(contents.getByRole('link', { name: 'Use the CLI' })).toHaveAttribute('aria-current', 'page');
+	const pages = page.getByRole('navigation', { name: 'Previous and next page' });
+	await pages.getByRole('link', { name: /Run your own server/ }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Run your own server' })).toBeVisible();
+	await page
+		.getByRole('navigation', { name: 'Previous and next page' })
+		.getByRole('link', { name: /How your messages/ })
+		.click();
+	await expect(page.getByRole('heading', { level: 1, name: 'How your messages stay private' })).toBeVisible();
+
+	await page.goto('/#pricing');
+	await page.getByRole('link', { name: 'How to self-host' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Run your own server' })).toBeVisible();
 });
 
 test('the german footer links the german legal pages', async ({ page }) => {

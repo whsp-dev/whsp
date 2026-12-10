@@ -992,5 +992,21 @@
 	"admin_unmatched_panel": "未匹配的付款",
 	"admin_unmatched_nobody_explainer": "没有账户与这些付款匹配：结账时没有账户 ID，其邮箱地址也不属于任何账户。之后注册也不会匹配，请在 Stripe 中找到该客户并退款。",
 	"admin_unmatched_deleted_explainer": "这些付款来自之后被删除的账户。如应退款，请在 Stripe 中找到该客户并退款。",
-	"site_plans_pro_link": "从你的账户升级"
+	"site_plans_pro_link": "从你的账户升级",
+	"site_nav_docs": "文档",
+	"site_footer_docs": "文档",
+	"site_start_more": "CLI 的其他用法，从选项到在终端中阅读：{#link}使用 CLI{/link}",
+	"docs_nav_label": "文档",
+	"docs_pages_label": "上一页和下一页",
+	"docs_previous": "上一页",
+	"docs_next": "下一页",
+	"docs_english_only": "此页面目前仅有英文版。",
+	"docs_index_title": "文档",
+	"docs_index_description": "如何使用 whsp：CLI、自己的服务器，以及消息如何保持私密。",
+	"docs_cli_title": "使用 CLI",
+	"docs_cli_description": "安装 whsp CLI，在机器上登录，创建主题，从脚本、cron 和 CI 发送，并在终端中阅读。",
+	"docs_self_hosting_title": "运行自己的服务器",
+	"docs_self_hosting_description": "在你自己的 Linux 机器上运行与 whsp.dev 相同的服务器，并设置你自己的限额。",
+	"docs_security_title": "消息如何保持私密",
+	"docs_security_description": "用简单的话说明 whsp 在哪里封装什么，服务器能看到什么、永远看不到什么。"
 }

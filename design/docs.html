@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Mock: /docs</title>
+<style>
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-weight: 100 800; src: url("../web/node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+/* Colours from design/tokens.json (light theme, as web/src/lib/styles/tokens.css has it). */
+:root {
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace; --sans: "Inter Variable", system-ui, sans-serif;
+  --bg-canvas: #f3f6f3; --bg-surface: #ffffff; --bg-elevated: #ebf0ec; --bg-subtle: #e4ebe5;
+  --fg-primary: #0a140d; --fg-muted: #3f5245; --fg-quiet: #516557; --fg-subtle: #637869;
+  --border: #c5d3c8; --border-strong: #9ab09f; --accent: #0b5e26; --accent-muted: #d9ecdf;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #6b726d; font-family: var(--mono); padding: 24px; color: #fff; }
+.intro, .notes { max-width: 1100px; font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.notes li { margin: 6px 0 6px 20px; }
+.intro b, .notes b, .notes code { font-family: var(--mono); }
+h2.section { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 36px 0 12px; }
+.new { outline: 2px dotted #ff5fd2; outline-offset: 3px; }
+
+/* The site: SiteHeader, a docs column with its contents beside it, SiteFooter. */
+.site { background: var(--bg-canvas); color: var(--fg-primary); width: 1100px; }
+.site.phone { width: 375px; }
+.s-head { border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 24px; }
+.site.phone .s-head { padding: 0 16px; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.logo svg { width: 22px; height: 18px; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 3; }
+.navl { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-muted); }
+.navl.on { color: var(--fg-primary); border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+.s-head .sp { margin-left: auto; }
+.btn { height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--bg-surface); font-size: 13px; }
+.docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1024px; margin: 0 auto; padding: 48px 24px 56px; }
+.site.phone .docs { grid-template-columns: 1fr; gap: 20px; padding: 28px 16px 40px; }
+.toc { position: sticky; top: 0; align-self: start; display: grid; gap: 4px; font-size: 13px; }
+.toc .ovl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); margin-bottom: 6px; }
+.toc a { color: var(--fg-muted); padding: 4px 0 4px 12px; border-left: 2px solid transparent; text-decoration: none; }
+.toc a.on { color: var(--fg-primary); border-left-color: var(--accent); font-weight: 600; }
+.toc .sub { margin-left: 12px; font-family: var(--sans); font-size: 12.5px; }
+.toc-phone { border: 1px solid var(--border); background: var(--bg-surface); padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; }
+.toc-phone span:last-child { color: var(--fg-subtle); }
+.prose { max-width: 68ch; }
+.prose h1 { font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; }
+.site.phone .prose h1 { font-size: 28px; }
+.prose .lead { font-family: var(--sans); font-size: 17px; line-height: 1.6; color: var(--fg-muted); margin-top: 14px; }
+.prose h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 40px 0 12px; }
+.prose h3 { font-size: 16px; font-weight: 600; margin: 24px 0 8px; }
+.prose p, .prose li { font-family: var(--sans); font-size: 15px; line-height: 1.7; color: var(--fg-muted); }
+.prose p + p { margin-top: 12px; }
+.prose ul { margin: 10px 0 10px 18px; list-style: square; }
+.prose ul li::marker { color: var(--accent); }
+.prose ol { margin: 10px 0 10px 22px; }
+.prose strong { color: var(--fg-primary); font-weight: 600; }
+.prose a { color: var(--fg-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.prose code { font-family: var(--mono); font-size: .88em; background: var(--bg-subtle); padding: 1px 4px; }
+.code { margin: 12px 0; border: 1px solid var(--border); background: var(--bg-subtle); font-size: 13px; line-height: 1.7; padding: 10px 14px; display: flex; justify-content: space-between; gap: 12px; color: var(--fg-primary); white-space: pre-wrap; }
+.code .c { color: var(--fg-subtle); }
+.code .cp { border-left: 1px solid var(--border); padding-left: 10px; color: var(--fg-subtle); font-size: 11px; align-self: center; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0; font-family: var(--sans); font-size: 14px; }
+th, td { border-top: 1px solid var(--border); padding: 8px 10px 8px 0; text-align: left; vertical-align: top; color: var(--fg-muted); line-height: 1.55; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); font-weight: 400; }
+td:first-child { color: var(--fg-primary); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
+.site.phone .cards { grid-template-columns: 1fr; }
+.card { border: 1px solid var(--border); background: var(--bg-surface); padding: 18px; display: grid; gap: 8px; align-content: start; }
+.card b { font-size: 15px; }
+.card p { font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--fg-muted); }
+.card .go { font-size: 12px; color: var(--accent); letter-spacing: .05em; }
+.next { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 48px; padding-top: 16px; font-size: 13px; }
+.next span { color: var(--fg-subtle); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; display: block; }
+.s-foot { border-top: 1px solid var(--border); padding: 20px 24px; font-size: 12px; color: var(--fg-subtle); display: flex; gap: 20px; }
+.callout { border: 1px dashed var(--border-strong); padding: 10px 14px; margin: 16px 0; font-family: var(--sans); font-size: 14px; color: var(--fg-muted); line-height: 1.6; }
+.figs { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+figcaption { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <p><b>W5, /docs.</b> Three pages a person needs beyond the landing's quick start, plus a short index: <b>Use the CLI</b>,
+  <b>Run your own server</b> and <b>How your messages stay private</b>. Written from README.md and docs/ARCHITECTURE.md in the site's
+  voice, laid out as the legal pages are (the same header, prose and tables) with the section's contents beside the text.
+  Pink dots mark what's new on the landing.</p>
+</div>
+
+<h2 class="section">The calls I made, and why</h2>
+<ul class="notes">
+  <li><b>Pages, not one long page.</b> Each answers one question someone arrives with, and each can be linked: the landing's
+    "self-host" link goes to Run your own server, the privacy policy's short version to How your messages stay private.</li>
+  <li><b>The quick start stays on the landing.</b> It already has the per-platform tabs; the docs index links to it instead of
+    repeating it, and Use the CLI starts where it ends.</li>
+  <li><b>Room for what's planned.</b> H7's service guides become <code>/docs/services/&lt;name&gt;</code> and B3's publishing
+    guide <code>/docs/publishing</code>: the contents column takes them when they're written, with nothing shown before then.</li>
+  <li><b>Self-hosting tells the truth:</b> there's no prebuilt server yet, so the page says you build it from the source on a Mac
+    and push it with <code>deploy/push.sh</code>. A server release archive is a PLAN item.</li>
+  <li><b>Translation.</b> These are long technical documents with commands in them. My recommendation: keep each page whole per
+    locale in <code>src/lib/content/&lt;locale&gt;/</code>, as the legal pages are, English first with the existing English-only
+    notice, and translate them in a follow-up. Titles, the contents column and the landing's links are messages in all 14 now.</li>
+</ul>
+
+<h2 class="section">/docs, the index (desktop)</h2>
+<div class="site">
+  <div class="s-head"><span class="logo"><svg viewBox="0 0 22 18"><path d="M1 3l5 12 5-10 5 10 5-12"/></svg>whsp</span>
+    <span class="navl on">Docs</span><span class="navl">GitHub</span><span class="sp"></span><span class="btn">Web app</span></div>
+  <div class="docs">
+    <nav class="toc"><span class="ovl">Docs</span><a class="on">Overview</a><a>Use the CLI</a><a>Run your own server</a><a>How your messages stay private</a></nav>
+    <div class="prose">
+      <h1>Docs</h1>
+      <p class="lead">whsp sends notifications from the machines that do the work to the devices you carry, sealed so the server in
+        between can’t read them. New here? The <a>quick start</a> takes two minutes: an account, the CLI, a first message.</p>
+      <div class="cards">
+        <div class="card"><b>Use the CLI</b><p>Install it, sign a machine in, make topics, send from scripts, cron and CI, and read in a terminal.</p><span class="go">whsp pub · whsp sub →</span></div>
+        <div class="card"><b>Run your own server</b><p>The same server whsp.dev runs, on a Linux machine of yours, with your own limits.</p><span class="go">self-hosting →</span></div>
+        <div class="card"><b>How your messages stay private</b><p>What’s sealed and where, what the server sees and what it never does, in plain words.</p><span class="go">security →</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><span>Privacy</span><span>Terms</span><span>What’s new</span></div>
+</div>
+
+<h2 class="section">/docs/security (desktop)</h2>
+<div class="site">
+  <div class="s-head"><span class="logo"><svg viewBox="0 0 22 18"><path d="M1 3l5 12 5-10 5 10 5-12"/></svg>whsp</span>
+    <span class="navl on">Docs</span><span class="navl">GitHub</span><span class="sp"></span><span class="btn">Web app</span></div>
+  <div class="docs">
+    <nav class="toc"><span class="ovl">Docs</span><a>Overview</a><a>Use the CLI</a><a>Run your own server</a><a class="on">How your messages stay private</a>
+      <a class="sub">Sealed where they’re sent</a><a class="sub">What the server sees</a><a class="sub">Your password and keys</a><a class="sub">Keys for machines</a><a class="sub">Webhook topics</a><a class="sub">Notifications</a><a class="sub">Check it yourself</a></nav>
+    <div class="prose">
+      <h1>How your messages stay private</h1>
+      <p class="lead">A message is sealed on the machine that sends it and opened only on your devices. The server in between
+        stores and forwards something it can’t open, whether it’s whsp.dev or a server of your own.</p>
+
+      <h2>Sealed where they’re sent</h2>
+      <p>Each topic has its own pair of keys. <code>whsp pub</code> seals a message with the topic’s public key before it leaves
+        the machine; only the topic’s secret key opens it, and that key is in your vault, on your devices. The server gets an
+        envelope: which topic it’s for, how urgent it is, how long to keep it, and bytes it can’t read.</p>
+
+      <h2>What the server sees</h2>
+      <table>
+        <tr><th>The server sees</th><th>It never sees</th></tr>
+        <tr><td>Which topics are yours, as ids</td><td>Your topics’ names</td></tr>
+        <tr><td>When each message arrives, its size, its priority and how long to keep it</td><td>What a sealed topic’s messages say</td></tr>
+        <tr><td>Your email, and which devices you’ve signed in</td><td>Your password, your recovery key or your devices’ names</td></tr>
+        <tr><td>The addresses your devices connect from</td><td>Any key that opens a message or your vault</td></tr>
+      </table>
+      <p>That’s by design: the priority stays outside so urgent messages go first, and how long to keep a message so the server
+        knows when to delete it. If what a topic’s timing would say matters, split it into two topics.</p>
+
+      <h2>Your password and keys</h2>
+      <p>Your password never leaves your device. It’s turned into keys there: one proves it’s you, the other unlocks your
+        <strong>vault</strong>, where your topics’ names and keys are kept, encrypted. The server stores the vault and can’t open
+        it, which is how a new device gets every topic when you sign in.</p>
+      <p>The <strong>recovery key</strong> you’re shown at sign-up opens the same vault. Keep it: if you forget your password, it
+        gets you back in with nothing lost. Without either, nobody can open your vault, us included.</p>
+
+      <h2>Keys for machines</h2>
+      <p>A server or a cron job doesn’t need your account. Give it a topic’s <strong>publish key</strong>
+        (<code>whsp_pub_…</code>): it can send to that topic and nothing else. If it leaks, someone can send to that topic, but
+        can’t read it or anything else; make a new topic and replace the key.</p>
+
+      <h2>Webhook topics</h2>
+      <p>Some apps can only call a URL. For them you can make a topic a <strong>webhook topic</strong>, a choice you make when
+        you add it. Its messages reach the server as they were sent, and the server seals each one the moment it arrives and keeps
+        only the sealed copy. So the server does see what those messages say, on their way in, and never a sealed topic’s. To keep
+        such an app sealed end to end, run <code>whsp bridge</code> next to it.</p>
+
+      <h2>Notifications</h2>
+      <p>To reach a phone or a browser while its app is closed, the server asks Apple, Google or the browser’s maker to wake it.
+        They learn that something arrived and when, never what: the message inside stays sealed until your device opens it.</p>
+
+      <h2>Check it yourself</h2>
+      <p>whsp’s source is published. The <a>architecture</a> has the full security model and the <a>protocol</a> every
+        detail of the encryption, with test vectors every client passes.</p>
+      <div class="next"><a>← <span>Previous</span>Run your own server</a><a></a></div>
+    </div>
+  </div>
+</div>
+
+<h2 class="section">/docs/cli on a phone, and /docs/self-hosting (desktop)</h2>
+<div class="figs">
+<figure>
+<figcaption>/docs/cli · 375 px</figcaption>
+<div class="site phone">
+  <div class="s-head"><span class="logo"><svg viewBox="0 0 22 18"><path d="M1 3l5 12 5-10 5 10 5-12"/></svg>whsp</span>
+    <span class="navl on">Docs</span><span class="sp"></span><span class="btn">Web app</span></div>
+  <div class="docs">
+    <div class="toc-phone"><span>Use the CLI</span><span>Contents ▾</span></div>
+    <div class="prose">
+      <h1>Use the CLI</h1>
+      <p class="lead">Send from scripts, cron and CI, and read in a terminal. macOS (Apple silicon) and Linux.</p>
+      <h2>Install</h2>
+      <p>On a Mac, or Linux with Homebrew:</p>
+      <div class="code"><span>$ brew install whsp-dev/whsp/whsp</span><span class="cp">copy</span></div>
+      <p>Debian, Ubuntu, Fedora, RHEL, Arch and the release archive each have their commands in the <a>quick start</a>.</p>
+      <h2>Sign in</h2>
+      <p><code>whsp login</code> prints a link. Open it where you’re signed in to the web app, check the code and approve: no
+        password is typed in the terminal.</p>
+      <h2>Topics</h2>
+      <div class="code"><span>$ whsp topics add backups
+$ whsp topics</span><span class="cp">copy</span></div>
+      <h2>Send</h2>
+      <div class="code"><span>$ whsp pub backups "nightly done"
+$ df -h / | whsp pub alerts \
+    --title Disk --priority high</span><span class="cp">copy</span></div>
+      <table><tr><th>Option</th><th>What it does</th></tr>
+        <tr><td><code>--title</code></td><td>A title above the text</td></tr>
+        <tr><td><code>--priority</code></td><td><code>1</code>–<code>5</code>, or <code>min</code> to <code>max</code></td></tr>
+        <tr><td><code>--tag</code></td><td>Tags, repeated or with commas</td></tr>
+        <tr><td><code>--click</code></td><td>A link the notification opens</td></tr>
+        <tr><td><code>--ttl</code></td><td>How long it’s kept: <code>1h</code> to <code>7d</code></td></tr></table>
+      <h2>From a server</h2>
+      <p>Give it a publish key, not your account:</p>
+      <div class="code"><span>$ whsp topics key backups > backups.env</span><span class="cp">copy</span></div>
+      <p>…</p>
+    </div>
+  </div>
+</div>
+</figure>
+
+<figure>
+<figcaption>/docs/self-hosting · desktop</figcaption>
+<div class="site" style="width: 700px">
+  <div class="docs" style="grid-template-columns: 1fr; padding-top: 32px">
+    <div class="prose">
+      <h1>Run your own server</h1>
+      <p class="lead">Most people don’t need to: whsp.dev is free, and it can’t read a sealed topic’s messages any more than a
+        server of yours could. If you like running your own, it’s the same server, for personal and other noncommercial use.</p>
+      <h2>What you need</h2>
+      <ul><li>A Linux machine (Debian 13 or Raspberry Pi OS, x64 or arm64) with SQLite 3.40 or newer</li>
+        <li>A domain with HTTPS in front of it: a reverse proxy or a tunnel</li>
+        <li>A Mac to build it on, for now: there’s no prebuilt server yet</li></ul>
+      <h2>Install</h2>
+      <div class="code"><span>$ deploy/push.sh you@host arm64
+$ ssh -t you@host 'sudoedit /etc/whsp.env &amp;&amp; sudo systemctl start whsp'</span><span class="cp">copy</span></div>
+      <p>It runs as its own user, keeps its database in <code>/var/lib/whsp</code> and listens on <code>127.0.0.1</code> for
+        your proxy. Running <code>push.sh</code> again updates it and keeps your settings and data.</p>
+      <h2>Settings</h2>
+      <table><tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td><code>WHSP_ALLOW_SIGNUP</code></td><td><code>false</code> once your own account exists, so nobody else signs up</td></tr>
+        <tr><td><code>WHSP_MAX_TOPICS</code></td><td>The most topics an account has: <code>100</code> unless set</td></tr>
+        <tr><td><code>WHSP_DAILY_MESSAGES</code></td><td>The most messages an account takes a day: no limit unless set</td></tr>
+        <tr><td><code>WHSP_MAX_TTL</code></td><td>The longest a message is kept: <code>7d</code> unless set</td></tr>
+        <tr><td><code>WHSP_TRUSTED_PROXIES</code></td><td>Your proxy’s address, so each client gets its own rate limits</td></tr></table>
+      <p>Every setting is in the <a>protocol</a>.</p>
+      <h2>Use it</h2>
+      <p>Sign up in its web app, then point the CLI at it with <code>whsp login --server https://whsp.example.com</code>. The
+        phone apps use whsp.dev for now: choosing your own server in them is coming.</p>
+      <h2>Back up</h2>
+      <p>Your settings, and a copy of the database taken while it runs:</p>
+      <div class="code"><span>$ sqlite3 /var/lib/whsp/whsp.db "VACUUM INTO '/backup/whsp.db'"</span><span class="cp">copy</span></div>
+    </div>
+  </div>
+</div>
+</figure>
+</div>
+
+<h2 class="section">The landing: where /docs is linked</h2>
+<div class="site" style="width: 1100px">
+  <div class="s-head"><span class="logo"><svg viewBox="0 0 22 18"><path d="M1 3l5 12 5-10 5 10 5-12"/></svg>whsp</span>
+    <span class="navl">How it works</span><span class="navl">Get started</span><span class="navl">Pricing</span><span class="navl new">Docs</span><span class="sp"></span><span class="btn">Web app</span></div>
+  <div class="s-foot"><span>Privacy</span><span>Terms</span><span class="new">Docs</span><span>What’s new</span><span>Source</span></div>
+  <div class="docs" style="grid-template-columns: 1fr; padding: 20px 24px">
+    <div class="prose"><p>And in place: the quick start’s last step links <span class="new"><a>Use the CLI</a></span> for
+      everything after the first message, the pricing section’s “run it yourself” links <span class="new"><a>Run your own server</a></span>,
+      and the privacy policy’s short version links <span class="new"><a>How your messages stay private</a></span>.</p></div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1024,5 +1024,21 @@
 	"admin_unmatched_panel": "eşleşmeyen ödemeler",
 	"admin_unmatched_nobody_explainer": "Bu ödemelerle hiçbir hesap eşleşmedi: ödemede hesap kimliği yoktu ve adresi hiçbir hesaba ait değil. Sonradan kaydolmak onları eşleştirmez, bu yüzden müşteriyi Stripe’ta bul ve parasını iade et.",
 	"admin_unmatched_deleted_explainer": "Bu ödemeler sonradan silinen hesaplara ait. Hak ediyorsa müşteriyi Stripe’ta bul ve parasını iade et.",
-	"site_plans_pro_link": "Hesabından Pro’ya geç"
+	"site_plans_pro_link": "Hesabından Pro’ya geç",
+	"site_nav_docs": "Belgeler",
+	"site_footer_docs": "Belgeler",
+	"site_start_more": "CLI’ın geri kalanı, seçeneklerinden terminalde okumaya kadar: {#link}CLI’ı kullanmak{/link}.",
+	"docs_nav_label": "Belgeler",
+	"docs_pages_label": "Önceki ve sonraki sayfa",
+	"docs_previous": "Önceki",
+	"docs_next": "Sonraki",
+	"docs_english_only": "Bu sayfa şimdilik yalnızca İngilizce.",
+	"docs_index_title": "Belgeler",
+	"docs_index_description": "whsp nasıl kullanılır: CLI, kendi sunucun ve iletilerinin nasıl gizli kaldığı.",
+	"docs_cli_title": "CLI’ı kullanmak",
+	"docs_cli_description": "whsp CLI’ı kur, bir makinede oturum aç, konular oluştur, betiklerden, cron’dan ve CI’dan gönder, terminalde oku.",
+	"docs_self_hosting_title": "Kendi sunucunu çalıştırmak",
+	"docs_self_hosting_description": "whsp.dev’in çalıştırdığı sunucunun aynısını kendi Linux makinende, kendi sınırlarınla çalıştır.",
+	"docs_security_title": "İletilerin nasıl gizli kalır",
+	"docs_security_description": "whsp neyi nerede mühürler, sunucu neyi görür ve neyi asla görmez, sade bir dille."
 }

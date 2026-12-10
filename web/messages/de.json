@@ -1024,5 +1024,21 @@
 	"admin_unmatched_panel": "Nicht zugeordnete Zahlungen",
 	"admin_unmatched_nobody_explainer": "Zu diesen Zahlungen passte kein Konto: Der Checkout hatte keine Konto-ID, und seine Adresse gehört zu keinem Konto. Eine spätere Registrierung ordnet sie nicht zu, also suche den Kunden in Stripe und erstatte ihm den Betrag.",
 	"admin_unmatched_deleted_explainer": "Diese Zahlungen stammen von inzwischen gelöschten Konten. Suche den Kunden in Stripe und erstatte ihm den Betrag, falls er ihm zusteht.",
-	"site_plans_pro_link": "Upgrade in deinem Konto"
+	"site_plans_pro_link": "Upgrade in deinem Konto",
+	"site_nav_docs": "Doku",
+	"site_footer_docs": "Doku",
+	"site_start_more": "Alles Weitere zur CLI, von den Optionen bis zum Lesen im Terminal: {#link}Die CLI nutzen{/link}.",
+	"docs_nav_label": "Doku",
+	"docs_pages_label": "Vorige und nächste Seite",
+	"docs_previous": "Zurück",
+	"docs_next": "Weiter",
+	"docs_english_only": "Diese Seite gibt es vorerst nur auf Englisch.",
+	"docs_index_title": "Doku",
+	"docs_index_description": "So nutzt du whsp: die CLI, ein eigener Server und wie deine Nachrichten privat bleiben.",
+	"docs_cli_title": "Die CLI nutzen",
+	"docs_cli_description": "Installiere die whsp-CLI, melde einen Rechner an, lege Topics an, sende aus Skripten, Cron und CI und lies im Terminal.",
+	"docs_self_hosting_title": "Eigenen Server betreiben",
+	"docs_self_hosting_description": "Betreibe denselben Server wie whsp.dev auf einem eigenen Linux-Rechner, mit deinen eigenen Limits.",
+	"docs_security_title": "Wie deine Nachrichten privat bleiben",
+	"docs_security_description": "Was whsp wo versiegelt, was der Server sieht und was nie, in einfachen Worten."
 }

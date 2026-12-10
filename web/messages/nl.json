@@ -1024,5 +1024,21 @@
 	"admin_unmatched_panel": "niet-gekoppelde betalingen",
 	"admin_unmatched_nobody_explainer": "Geen account hoort bij deze betalingen: de checkout had geen account-id en het adres is van geen enkel account. Later registreren koppelt ze niet, dus zoek de klant op in Stripe en betaal hem terug.",
 	"admin_unmatched_deleted_explainer": "Deze betalingen zijn van accounts die sindsdien zijn verwijderd. Zoek de klant op in Stripe en betaal hem terug als hij daar recht op heeft.",
-	"site_plans_pro_link": "Upgraden vanuit je account"
+	"site_plans_pro_link": "Upgraden vanuit je account",
+	"site_nav_docs": "Docs",
+	"site_footer_docs": "Docs",
+	"site_start_more": "Al het andere van de CLI, van de opties tot lezen in een terminal: {#link}De CLI gebruiken{/link}.",
+	"docs_nav_label": "Docs",
+	"docs_pages_label": "Vorige en volgende pagina",
+	"docs_previous": "Vorige",
+	"docs_next": "Volgende",
+	"docs_english_only": "Deze pagina is voorlopig alleen in het Engels.",
+	"docs_index_title": "Docs",
+	"docs_index_description": "Zo gebruik je whsp: de CLI, je eigen server en hoe je berichten privé blijven.",
+	"docs_cli_title": "De CLI gebruiken",
+	"docs_cli_description": "Installeer de whsp-CLI, meld een machine aan, maak topics, verstuur vanuit scripts, cron en CI en lees in een terminal.",
+	"docs_self_hosting_title": "Je eigen server draaien",
+	"docs_self_hosting_description": "Draai dezelfde server als whsp.dev op een eigen Linux-machine, met je eigen limieten.",
+	"docs_security_title": "Hoe je berichten privé blijven",
+	"docs_security_description": "Wat whsp verzegelt en waar, wat de server ziet en wat nooit, in gewone woorden."
 }

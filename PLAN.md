@@ -22,7 +22,10 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 ### Web
 
-- [ ] **W5** `/docs`: running the CLI and a relay, the security model in plain words, linked from the landing.
+- [x] **W5** `/docs` (done 2026-12-10): Use the CLI, Run your own server and How your messages stay private, with an index,
+  linked from the landing's header, footer, quick start and pricing, in all 14 locales: each page is a whole document per
+  locale (`src/lib/content/<locale>/docs/`, found by `docsDocument`), and one missing shows the English with a notice.
+- [ ] **W18** The docs' translations were written without a native speaker: have one read each locale's.
 - [ ] **W11** A message of a topic the web's copy of the vault doesn't have means the vault changed (docs/PROTOCOL.md §3, Sync):
   fetch the vault again. Today the inbox keeps its ciphertext and shows it once the topic reaches the vault by a save or a
   reload.
@@ -236,6 +239,8 @@ The target, decided 2026-12-06:
   keys, so a self-hosted server wakes a phone through a push relay on `whsp.dev` that carries only ciphertext, the way ntfy's
   `upstream-base-url` does; the relay decides who may use it (free and rate-limited at personal scale). Without it a self-hosted
   phone gets messages only while the app is open (iOS) or through a connection it holds open (Android).
+- **S5** A ready-made `whsp-server` to download (release archives for Linux x64 and arm64, with the web app), so self-hosting
+  doesn't need a Mac to build on; `/docs/self-hosting` then installs from it instead of `deploy/push.sh`.
 - **M5** Localised store listings (`mobile/store/listing.md`) and localised store screenshots from `StoreScreenshotTest` for Google Play and the App Store before shipping non-English store releases.
 - **U1** The app's swipe deletes a message at 40% of the row, without asking: easy to hit while scrolling. A higher threshold, or
   one that wants a deliberate fling.

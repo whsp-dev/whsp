@@ -22,6 +22,7 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { Platform } from '$lib/site/platform';
 	import { FREE, PRO, formatCount, formatEuros, type Plan } from '$lib/site/plans';
+	import { siteHref } from '$lib/site/href';
 	import { LICENCE, LICENCE_URL, REPO } from '$lib/site/project';
 
 	// whsp.dev (PLAN.md W3), after design/landing/IDEAS.md: what whsp does, proved by the hero sealing a real message, then where
@@ -146,6 +147,7 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 			<NavLink class="hidden md:inline" href="#how">{m.site_nav_how()}</NavLink>
 			<NavLink class="hidden md:inline" href="#start">{m.site_nav_start()}</NavLink>
 			<NavLink class="hidden md:inline" href="#pricing">{m.site_nav_pricing()}</NavLink>
+			<NavLink class="hidden sm:inline" href={siteHref('/docs')}>{m.site_nav_docs()}</NavLink>
 			<RepoNavLink>{m.site_nav_github()}</RepoNavLink>
 		{/snippet}
 	</SiteHeader>
@@ -282,7 +284,9 @@ link. Coming soon is drawn dashed, as in Where it runs. -->
 						{code}
 					/>
 				{/snippet}
-				{#snippet selfLink()}<a class="link-quiet" href="#source">{m.site_plans_self_link()}</a>{/snippet}
+				{#snippet selfLink()}<a class="link-quiet" href={siteHref('/docs/self-hosting')}>
+						{m.site_plans_self_link()}
+					</a>{/snippet}
 				{@render planCard(
 					m.site_plans_status_available(),
 					true,

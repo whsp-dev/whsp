@@ -992,5 +992,21 @@
 	"admin_unmatched_panel": "未照合の支払い",
 	"admin_unmatched_nobody_explainer": "これらの支払いに一致するアカウントがありません。チェックアウトにアカウント ID がなく、そのメールアドレスもどのアカウントのものでもありません。後から登録しても一致しないため、Stripe で顧客を探して返金してください。",
 	"admin_unmatched_deleted_explainer": "これらの支払いは、その後削除されたアカウントのものです。返金が必要な場合は、Stripe で顧客を探して返金してください。",
-	"site_plans_pro_link": "アカウントからアップグレード"
+	"site_plans_pro_link": "アカウントからアップグレード",
+	"site_nav_docs": "ドキュメント",
+	"site_footer_docs": "ドキュメント",
+	"site_start_more": "オプションからターミナルでの閲覧まで、CLI のその他の使い方：{#link}CLI を使う{/link}",
+	"docs_nav_label": "ドキュメント",
+	"docs_pages_label": "前後のページ",
+	"docs_previous": "前へ",
+	"docs_next": "次へ",
+	"docs_english_only": "このページは今のところ英語のみです。",
+	"docs_index_title": "ドキュメント",
+	"docs_index_description": "whsp の使い方：CLI、自分のサーバー、メッセージが非公開に保たれる仕組み。",
+	"docs_cli_title": "CLI を使う",
+	"docs_cli_description": "whsp CLI をインストールし、マシンでサインインし、トピックを作り、スクリプト・cron・CI から送信し、ターミナルで読みます。",
+	"docs_self_hosting_title": "自分のサーバーを動かす",
+	"docs_self_hosting_description": "whsp.dev と同じサーバーを、自分の Linux マシンで自分の上限を決めて動かします。",
+	"docs_security_title": "メッセージが非公開に保たれる仕組み",
+	"docs_security_description": "whsp が何をどこで封印するか、サーバーに見えるものと決して見えないものを、わかりやすく説明します。"
 }

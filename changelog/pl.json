@@ -34,5 +34,6 @@
 	"paused-topics": "Tematy ponad limit tematów Twojego planu są teraz oznaczone jako wstrzymane, z podaniem powodu, a wysłanie do takiego tematu mówi, że jest wstrzymany, zamiast kończyć się błędem bez wyjaśnienia.",
 	"app-send-test-lifetime": "Wysyłając test z aplikacji, wybierasz, jak długo będzie przechowywany, do maksimum, na jakie pozwala Twój plan, tak jak w przeglądarce.",
 	"app-mac-fields": "Na Macu pola aplikacji znów mają swoje menu: możesz w nie wklejać skrótem ⌘V lub poleceniem Wklej, a Hasła mogą je wypełniać.",
-	"app-mac-larger": "Na Macu aplikacja jest większa, więc tekst łatwiej się czyta, a pasek tytułu dopasowuje się do motywu wybranego w ustawieniach."
+	"app-mac-larger": "Na Macu aplikacja jest większa, więc tekst łatwiej się czyta, a pasek tytułu dopasowuje się do motywu wybranego w ustawieniach.",
+	"site-docs": "Strona ma teraz dokumentację: jak korzystać z CLI, jak uruchomić własny serwer i jak twoje wiadomości pozostają prywatne, prostymi słowami."
 }

@@ -8,7 +8,17 @@ import { locales, localizeHref, type Locale } from '$lib/paraglide/runtime';
 export const SITE_ORIGIN: string = __WHSP_SITE_ORIGIN__;
 
 /** The pages search engines may index, as their routes. */
-export const INDEXED_PAGES = ['/', '/privacy', '/terms', '/delete-account', '/update'] as const;
+export const INDEXED_PAGES = [
+	'/',
+	'/docs',
+	'/docs/cli',
+	'/docs/self-hosting',
+	'/docs/security',
+	'/privacy',
+	'/terms',
+	'/delete-account',
+	'/update'
+] as const;
 
 /** Site pages outside `/app` that carry `noindex`: reachable and kept out of `robots.txt` and `sitemap.xml`. */
 export const UNINDEXED_PAGES = ['/human-check'] as const;
