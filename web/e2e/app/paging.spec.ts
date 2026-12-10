@@ -86,7 +86,7 @@ test('a reload opens the cache and fetches only what changed while it was closed
 	// No history page: the cache had it, and the socket replayed what changed since its cursor.
 	expect(asked).toHaveLength(1);
 	expect(frames.filter((f) => f.type === 'subscribe')).toEqual([
-		{ type: 'subscribe', token: expect.any(String), since: 2 }
+		{ type: 'subscribe', token: expect.any(String), since: 2, client: expect.stringMatching(/^web\//) }
 	]);
 });
 
