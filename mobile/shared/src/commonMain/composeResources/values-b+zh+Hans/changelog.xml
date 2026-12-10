@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">超出套餐主题上限的主题现在会显示为已暂停并说明原因；向其发送时会提示已暂停，而不是无故失败。</string>
+    <string name="changelog_app_send_test_lifetime">从应用发送测试时，可以像在网页上一样选择保留多久，最长为你的套餐允许的期限。</string>
+    <string name="changelog_webhook_templates">自带固定格式 Webhook 的服务（如 GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun 和 Netdata）现在可以向 Webhook 主题发送：在主题的“服务”标签页或应用的“连接服务”中选择服务，即可获得它的 URL 和粘贴位置。</string>
+    <string name="changelog_app_mac_fields">在 Mac 上，App 中的输入框重新有了菜单：可以用 ⌘V 或“粘贴”粘贴内容，“密码”也能自动填充。</string>
+    <string name="changelog_app_mac_larger">在 Mac 上，App 显示得更大，文字更易阅读，标题栏也会跟随你在设置中选择的主题。</string>
     <string name="changelog_webhook_topics">添加主题时现在可以选择 Webhook：它会获得一个私密 URL，Home Assistant、Uptime Kuma 或任何能调用 URL 的程序都可以向它发送，服务器会在每条消息到达时将其封装，而已封装主题仍保持端到端加密。</string>
     <string name="changelog_webhook_ntfy_settings">带 ntfy 设置的应用（如 Uptime Kuma、Healthchecks.io 和 Node-RED）现在可以向 Webhook 主题发送：把它的 URL 填为服务器，主题填任意词。</string>
     <string name="changelog_app_notification_beside_inbox">在平板电脑上，点按通知会在收件箱旁打开该消息并选中其所在行；单独显示的消息或主题始终带有返回箭头。</string>

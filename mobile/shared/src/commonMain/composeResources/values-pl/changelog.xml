@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Tematy ponad limit tematów Twojego planu są teraz oznaczone jako wstrzymane, z podaniem powodu, a wysłanie do takiego tematu mówi, że jest wstrzymany, zamiast kończyć się błędem bez wyjaśnienia.</string>
+    <string name="changelog_app_send_test_lifetime">Wysyłając test z aplikacji, wybierasz, jak długo będzie przechowywany, do maksimum, na jakie pozwala Twój plan, tak jak w przeglądarce.</string>
+    <string name="changelog_webhook_templates">Usługi, które wysyłają własny webhook o stałym formacie, takie jak GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun i Netdata, mogą teraz wysyłać do tematu webhook: wybierz usługę na karcie Usługa tematu albo w Połącz usługę w aplikacji, by dostać jej URL i wiedzieć, gdzie go wkleić.</string>
+    <string name="changelog_app_mac_fields">Na Macu pola aplikacji znów mają swoje menu: możesz w nie wklejać skrótem ⌘V lub poleceniem Wklej, a Hasła mogą je wypełniać.</string>
+    <string name="changelog_app_mac_larger">Na Macu aplikacja jest większa, więc tekst łatwiej się czyta, a pasek tytułu dopasowuje się do motywu wybranego w ustawieniach.</string>
     <string name="changelog_webhook_topics">Dodając temat, możesz teraz wybrać webhook: temat dostaje prywatny URL, na który Home Assistant, Uptime Kuma lub cokolwiek, co potrafi wywołać URL, może wysyłać, a serwer pieczętuje każdą wiadomość po jej nadejściu, podczas gdy zapieczętowane tematy pozostają szyfrowane end-to-end.</string>
     <string name="changelog_webhook_ntfy_settings">Aplikacje z ustawieniem ntfy, takie jak Uptime Kuma, Healthchecks.io i Node-RED, mogą teraz wysyłać do tematu webhook: podaj im jego URL jako serwer i dowolne słowo jako temat.</string>
     <string name="changelog_app_notification_beside_inbox">Na tablecie stuknięcie powiadomienia otwiera wiadomość obok skrzynki odbiorczej z zaznaczonym wierszem, a wiadomość lub temat wyświetlany osobno zawsze ma strzałkę wstecz.</string>

@@ -39,6 +39,7 @@
 		"app-mac-larger": { "kind": "better", "clients": ["ios"], "notable": false }
 	},
 	"releases": [
+		{ "client": "app", "id": "1.4.0", "date": "2026-12-10", "items": ["paused-topics", "app-send-test-lifetime", "webhook-templates", "app-mac-fields", "app-mac-larger"] },
 		{ "client": "web", "id": "2026-12-10", "date": "2026-12-10", "items": ["pro-plan-web", "paused-topics", "webhook-templates", "site-docs"] },
 		{ "client": "app", "id": "1.3.1", "date": "2026-12-09", "items": ["webhook-topics", "webhook-ntfy-settings", "app-notification-beside-inbox", "update-when-too-old", "app-field-above-keyboard", "app-devices-row-fits", "topic-added-confirm", "app-message-at-once", "app-topic-pane-title", "app-priority-picker-clearer", "delete-asks-first", "busy-in-button"] },
 		{ "client": "web", "id": "2026-12-09", "date": "2026-12-09", "items": ["webhook-topics", "update-when-too-old", "web-whats-new-got-it", "webhook-ntfy-settings", "topic-added-confirm", "delete-asks-first", "busy-in-button"] },

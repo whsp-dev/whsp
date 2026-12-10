@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Topics über dem Topic-Limit deines Plans werden jetzt als pausiert angezeigt, mit Grund, und wer an eines sendet, erfährt, dass es pausiert ist, statt ohne Grund zu scheitern.</string>
+    <string name="changelog_app_send_test_lifetime">Beim Senden eines Tests aus der App wählst du, wie lange er aufbewahrt wird, bis zum Längsten, das dein Plan erlaubt, wie im Web.</string>
+    <string name="changelog_webhook_templates">Dienste mit einem festen eigenen Webhook, etwa GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun und Netdata, können jetzt an ein Webhook-Topic senden: Wähle den Dienst im Tab „Dienst“ des Topics oder in der App unter „Dienst verbinden“, und du bekommst seine URL und wo du sie einfügst.</string>
+    <string name="changelog_app_mac_fields">Auf dem Mac haben die Felder der App wieder ihr Menü: Du kannst mit ⌘V oder „Einsetzen“ etwas einfügen, und Passwörter kann sie ausfüllen.</string>
+    <string name="changelog_app_mac_larger">Auf dem Mac wird die App größer dargestellt, damit sich der Text besser lesen lässt, und die Titelleiste folgt dem Design, das du in den Einstellungen wählst.</string>
     <string name="changelog_webhook_topics">Beim Hinzufügen eines Topics kannst du jetzt Webhook wählen: Es bekommt eine private URL, an die Home Assistant, Uptime Kuma oder alles andere, das eine URL aufrufen kann, senden kann, und der Server versiegelt jede Nachricht beim Eintreffen, während versiegelte Topics Ende-zu-Ende-verschlüsselt bleiben.</string>
     <string name="changelog_webhook_ntfy_settings">Apps mit einer ntfy-Einstellung, etwa Uptime Kuma, Healthchecks.io und Node-RED, können jetzt an ein Webhook-Topic senden: Gib ihnen seine URL als Server und ein beliebiges Wort als Topic.</string>
     <string name="changelog_app_notification_beside_inbox">Auf einem Tablet öffnet ein Tippen auf eine Benachrichtigung die Nachricht neben dem Posteingang mit markierter Zeile, und eine allein angezeigte Nachricht oder ein Thema hat immer den Zurück-Pfeil.</string>

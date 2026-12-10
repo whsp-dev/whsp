@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Topics past your plan’s topic limit are now shown as paused, with why, and sending to one says it’s paused instead of failing without a reason.</string>
+    <string name="changelog_app_send_test_lifetime">When you send a test from the app, pick how long it’s kept, up to the longest your plan allows, as on the web.</string>
+    <string name="changelog_webhook_templates">Services that send a fixed webhook of their own, such as GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun and Netdata, can now post to a webhook topic: pick the service on the topic’s Service tab, or under Connect a service in the app, for its URL and where to paste it.</string>
+    <string name="changelog_app_mac_fields">On a Mac, the app\'s fields have their menu again: you can paste into them, with ⌘V or Paste, and Passwords can fill them in.</string>
+    <string name="changelog_app_mac_larger">On a Mac, the app is drawn larger so its text is easier to read, and the title bar follows the theme you pick in Settings.</string>
     <string name="changelog_webhook_topics">When you add a topic you can now choose Webhook: it gets a private URL that Home Assistant, Uptime Kuma or anything else that can call a URL can post to, and the server seals each message as it arrives, while sealed topics stay end-to-end.</string>
     <string name="changelog_webhook_ntfy_settings">Apps with an ntfy setting, such as Uptime Kuma, Healthchecks.io and Node-RED, can now post to a webhook topic: give them its URL as the server and any word as the topic.</string>
     <string name="changelog_app_notification_beside_inbox">On a tablet, tapping a notification opens its message beside the inbox with its row selected, and a message or topic shown on its own always has its back arrow.</string>

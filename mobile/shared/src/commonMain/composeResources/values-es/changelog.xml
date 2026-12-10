@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Los temas que superan el límite de temas de tu plan ahora aparecen como pausados, con el motivo, y enviar a uno avisa de que está pausado en lugar de fallar sin explicación.</string>
+    <string name="changelog_app_send_test_lifetime">Al enviar una prueba desde la app, elige cuánto tiempo se guarda, hasta lo máximo que permite tu plan, como en la web.</string>
+    <string name="changelog_webhook_templates">Los servicios que envían un webhook propio de formato fijo, como GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun y Netdata, ahora pueden publicar en un tema webhook: elige el servicio en la pestaña Servicio del tema, o en Conectar un servicio en la app, para ver su URL y dónde pegarla.</string>
+    <string name="changelog_app_mac_fields">En un Mac, los campos de la app vuelven a tener su menú: puedes pegar en ellos con ⌘V o Pegar, y Contraseñas puede rellenarlos.</string>
+    <string name="changelog_app_mac_larger">En un Mac, la app se ve más grande para que el texto se lea mejor, y la barra de título sigue el tema que elijas en Ajustes.</string>
     <string name="changelog_webhook_topics">Al añadir un tema ahora puedes elegir Webhook: recibe una URL privada a la que Home Assistant, Uptime Kuma o cualquier cosa que pueda llamar a una URL puede enviar, y el servidor sella cada mensaje al llegar, mientras que los temas sellados siguen cifrados de extremo a extremo.</string>
     <string name="changelog_webhook_ntfy_settings">Las apps con un ajuste de ntfy, como Uptime Kuma, Healthchecks.io y Node-RED, ahora pueden publicar en un tema webhook: dales su URL como servidor y cualquier palabra como tema.</string>
     <string name="changelog_app_notification_beside_inbox">En una tableta, tocar una notificación abre su mensaje junto a la bandeja de entrada con su fila seleccionada, y un mensaje o tema que se muestra solo siempre tiene su flecha para volver.</string>

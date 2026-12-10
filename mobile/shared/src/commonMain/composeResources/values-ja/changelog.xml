@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">プランのトピック上限を超えたトピックは一時停止中として理由とともに表示され、送信しようとすると理由なく失敗するのではなく、一時停止中であることが表示されるようになりました。</string>
+    <string name="changelog_app_send_test_lifetime">アプリからテストを送るとき、Web と同じように、プランで許される最長までの保持期間を選べます。</string>
+    <string name="changelog_webhook_templates">GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun、Netdata など、独自の決まった形式で Webhook を送るサービスから Webhook トピックに送信できるようになりました。トピックの「サービス」タブ、またはアプリの「サービスを接続」でサービスを選ぶと、その URL と貼り付け先がわかります。</string>
+    <string name="changelog_app_mac_fields">Mac でアプリの入力欄にメニューが戻りました。⌘V や「ペースト」で貼り付けでき、「パスワード」で自動入力もできます。</string>
+    <string name="changelog_app_mac_larger">Mac ではアプリが大きく表示され、文字が読みやすくなりました。タイトルバーも設定で選んだテーマに合わせます。</string>
     <string name="changelog_webhook_topics">トピックを追加するときに Webhook を選べるようになりました。Home Assistant や Uptime Kuma など、URL を呼び出せるものなら何でも送信できるプライベート URL が付き、サーバーが届いた各メッセージをその場で封印します。封印済みトピックはこれまでどおりエンドツーエンドです。</string>
     <string name="changelog_webhook_ntfy_settings">Uptime Kuma、Healthchecks.io、Node-RED など ntfy の設定があるアプリから Webhook トピックに送信できるようになりました。その URL をサーバーに、任意の単語をトピックに指定してください。</string>
     <string name="changelog_app_notification_beside_inbox">タブレットで通知をタップすると、受信トレイの横にそのメッセージが開き、該当する行が選択されます。単独で表示されるメッセージやトピックには常に戻る矢印が表示されます。</string>

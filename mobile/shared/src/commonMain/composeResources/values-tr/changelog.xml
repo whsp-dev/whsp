@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Planınızın konu sınırını aşan konular artık nedeniyle birlikte duraklatılmış olarak gösteriliyor; bunlardan birine gönderim, nedensiz başarısız olmak yerine konunun duraklatıldığını söylüyor.</string>
+    <string name="changelog_app_send_test_lifetime">Uygulamadan test gönderirken, web’de olduğu gibi, planınızın izin verdiği en uzun süreye kadar ne kadar saklanacağını seçin.</string>
+    <string name="changelog_webhook_templates">GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun ve Netdata gibi kendi sabit webhook’unu gönderen hizmetler artık bir webhook konusuna gönderebilir: URL’sini ve nereye yapıştıracağını görmek için hizmeti konunun Hizmet sekmesinden ya da uygulamada Bir hizmet bağla’dan seç.</string>
+    <string name="changelog_app_mac_fields">Mac’te uygulamanın alanlarında menü yeniden var: ⌘V ya da Yapıştır ile yapıştırabilir, Parolalar ile doldurabilirsiniz.</string>
+    <string name="changelog_app_mac_larger">Mac’te uygulama daha büyük gösteriliyor, böylece metin daha kolay okunuyor; başlık çubuğu da Ayarlar’da seçtiğiniz temaya uyuyor.</string>
     <string name="changelog_webhook_topics">Bir konu eklerken artık Webhook’u seçebilirsin: konu, Home Assistant’ın, Uptime Kuma’nın veya URL çağırabilen herhangi bir şeyin gönderebileceği özel bir URL alır ve sunucu her mesajı geldiği anda mühürler; mühürlü konular ise uçtan uca şifreli kalır.</string>
     <string name="changelog_webhook_ntfy_settings">Uptime Kuma, Healthchecks.io ve Node-RED gibi ntfy ayarı olan uygulamalar artık bir webhook konusuna gönderebilir: onlara URL’sini sunucu, herhangi bir kelimeyi de konu olarak ver.</string>
     <string name="changelog_app_notification_beside_inbox">Tablette bir bildirime dokunmak, mesajını gelen kutusunun yanında satırı seçili olarak açar; tek başına gösterilen bir mesaj veya konunun her zaman geri oku vardır.</string>

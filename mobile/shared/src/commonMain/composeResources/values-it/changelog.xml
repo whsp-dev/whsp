@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Gli argomenti oltre il limite del tuo piano ora appaiono in pausa, con il motivo, e un invio a uno di essi dice che è in pausa invece di fallire senza spiegazioni.</string>
+    <string name="changelog_app_send_test_lifetime">Quando invii un test dall’app, scegli per quanto viene conservato, fino al massimo consentito dal tuo piano, come sul web.</string>
+    <string name="changelog_webhook_templates">I servizi che inviano un proprio webhook dal formato fisso, come GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, ora possono pubblicare in un topic webhook: scegli il servizio nella scheda Servizio del topic, o in Collega un servizio nell’app, per avere il suo URL e sapere dove incollarlo.</string>
+    <string name="changelog_app_mac_fields">Su Mac, i campi dell’app hanno di nuovo il loro menu: puoi incollarvi con ⌘V o Incolla, e Password può compilarli.</string>
+    <string name="changelog_app_mac_larger">Su Mac, l’app appare più grande così il testo si legge meglio, e la barra del titolo segue il tema che scegli nelle impostazioni.</string>
     <string name="changelog_webhook_topics">Quando aggiungi un topic ora puoi scegliere Webhook: riceve un URL privato a cui Home Assistant, Uptime Kuma o qualsiasi cosa sappia chiamare un URL può inviare, e il server sigilla ogni messaggio all’arrivo, mentre i topic sigillati restano cifrati end-to-end.</string>
     <string name="changelog_webhook_ntfy_settings">Le app con un’impostazione ntfy, come Uptime Kuma, Healthchecks.io e Node-RED, ora possono pubblicare in un topic webhook: indica il suo URL come server e una parola qualsiasi come topic.</string>
     <string name="changelog_app_notification_beside_inbox">Su un tablet, toccare una notifica apre il messaggio accanto alla posta in arrivo con la sua riga selezionata, e un messaggio o un argomento mostrato da solo ha sempre la freccia per tornare indietro.</string>

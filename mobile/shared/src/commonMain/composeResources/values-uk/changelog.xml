@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Теми понад ліміт тем вашого тарифу тепер позначено як призупинені, з причиною, а надсилання до такої теми повідомляє, що її призупинено, замість помилки без пояснень.</string>
+    <string name="changelog_app_send_test_lifetime">Надсилаючи тест із застосунку, обирайте, скільки його зберігати, аж до максимуму вашого тарифу, як у вебверсії.</string>
+    <string name="changelog_webhook_templates">Сервіси, що надсилають власний вебхук фіксованого вигляду, як-от GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun і Netdata, тепер можуть надсилати в тему-вебхук: виберіть сервіс на вкладці «Сервіс» теми або в розділі «Підключити сервіс» у застосунку, і ви побачите його URL і куди його вставити.</string>
+    <string name="changelog_app_mac_fields">На Mac поля застосунку знову мають меню: у них можна вставляти через ⌘V або «Вставити», а «Паролі» можуть їх заповнювати.</string>
+    <string name="changelog_app_mac_larger">На Mac застосунок відображається більшим, щоб текст було легше читати, а рядок заголовка відповідає темі, вибраній у налаштуваннях.</string>
     <string name="changelog_webhook_topics">Додаючи тему, тепер можна вибрати вебхук: тема отримує приватний URL, на який можуть надсилати Home Assistant, Uptime Kuma або будь-що, що вміє викликати URL, а сервер запечатує кожне повідомлення під час отримання, тоді як запечатані теми лишаються з наскрізним шифруванням.</string>
     <string name="changelog_webhook_ntfy_settings">Застосунки з налаштуванням ntfy, як-от Uptime Kuma, Healthchecks.io і Node-RED, тепер можуть надсилати в тему-вебхук: вкажіть їм її URL як сервер і будь-яке слово як тему.</string>
     <string name="changelog_app_notification_beside_inbox">На планшеті натискання сповіщення відкриває повідомлення поруч із вхідними, виділяючи його рядок, а повідомлення чи тема, показані окремо, завжди мають стрілку «Назад».</string>

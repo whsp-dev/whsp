@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Topics boven de topiclimiet van je abonnement staan nu als gepauzeerd, met de reden, en wie ernaar verstuurt, krijgt te horen dat het gepauzeerd is in plaats van een fout zonder uitleg.</string>
+    <string name="changelog_app_send_test_lifetime">Als je vanuit de app een test verstuurt, kies je hoe lang die bewaard blijft, tot het langste dat je abonnement toestaat, net als op het web.</string>
+    <string name="changelog_webhook_templates">Diensten die een eigen webhook met een vaste vorm sturen, zoals GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun en Netdata, kunnen nu naar een webhook-topic posten: kies de dienst op het tabblad Dienst van het topic, of onder Een dienst koppelen in de app, voor de URL en waar je die plakt.</string>
+    <string name="changelog_app_mac_fields">Op een Mac hebben de velden van de app weer hun menu: je kunt erin plakken met ⌘V of Plak, en Wachtwoorden kan ze invullen.</string>
+    <string name="changelog_app_mac_larger">Op een Mac wordt de app groter weergegeven, zodat de tekst beter leesbaar is, en de titelbalk volgt het thema dat je in Instellingen kiest.</string>
     <string name="changelog_webhook_topics">Bij het toevoegen van een topic kun je nu Webhook kiezen: het krijgt een privé-URL waarnaar Home Assistant, Uptime Kuma of alles wat een URL kan aanroepen kan posten, en de server verzegelt elk bericht zodra het binnenkomt, terwijl verzegelde topics end-to-end versleuteld blijven.</string>
     <string name="changelog_webhook_ntfy_settings">Apps met een ntfy-instelling, zoals Uptime Kuma, Healthchecks.io en Node-RED, kunnen nu naar een webhook-topic posten: geef ze de URL ervan als server en een willekeurig woord als topic.</string>
     <string name="changelog_app_notification_beside_inbox">Op een tablet opent een tik op een melding het bericht naast de inbox met de rij geselecteerd, en een bericht of onderwerp dat los wordt getoond heeft altijd zijn terugpijl.</string>

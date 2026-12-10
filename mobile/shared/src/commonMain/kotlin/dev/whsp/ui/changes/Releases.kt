@@ -6,6 +6,8 @@ import dev.whsp.ui.resources.changelog_app_devices_row_fits
 import dev.whsp.ui.resources.changelog_app_field_above_keyboard
 import dev.whsp.ui.resources.changelog_app_foreground_notifications
 import dev.whsp.ui.resources.changelog_app_keyboard_tap_away
+import dev.whsp.ui.resources.changelog_app_mac_fields
+import dev.whsp.ui.resources.changelog_app_mac_larger
 import dev.whsp.ui.resources.changelog_app_message_at_once
 import dev.whsp.ui.resources.changelog_app_muted_topics_readable
 import dev.whsp.ui.resources.changelog_app_notification_beside_inbox
@@ -13,6 +15,7 @@ import dev.whsp.ui.resources.changelog_app_password_manager
 import dev.whsp.ui.resources.changelog_app_priority_labels
 import dev.whsp.ui.resources.changelog_app_priority_picker_clearer
 import dev.whsp.ui.resources.changelog_app_send_test
+import dev.whsp.ui.resources.changelog_app_send_test_lifetime
 import dev.whsp.ui.resources.changelog_app_share_topic_key
 import dev.whsp.ui.resources.changelog_app_topic_pane_title
 import dev.whsp.ui.resources.changelog_app_topics
@@ -20,16 +23,59 @@ import dev.whsp.ui.resources.changelog_busy_in_button
 import dev.whsp.ui.resources.changelog_delete_asks_first
 import dev.whsp.ui.resources.changelog_devices_list
 import dev.whsp.ui.resources.changelog_form_errors_on_their_field
+import dev.whsp.ui.resources.changelog_paused_topics
 import dev.whsp.ui.resources.changelog_recovery_key_check_row
 import dev.whsp.ui.resources.changelog_topic_added_confirm
 import dev.whsp.ui.resources.changelog_update_when_too_old
 import dev.whsp.ui.resources.changelog_webhook_ntfy_settings
+import dev.whsp.ui.resources.changelog_webhook_templates
 import dev.whsp.ui.resources.changelog_webhook_topics
 import dev.whsp.ui.resources.changelog_wording_device_limit
 import dev.whsp.ui.resources.changelog_wording_several_languages
 
 /** The app's releases, newest first, each change with the platforms it reaches. */
 internal val RELEASES: List<Release> = listOf(
+    Release(
+        version = "1.4.0",
+        date = "2026-12-10",
+        changes = listOf(
+            Change(
+                id = "paused-topics",
+                kind = ChangeKind.New,
+                text = Res.string.changelog_paused_topics,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-send-test-lifetime",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_app_send_test_lifetime,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "webhook-templates",
+                kind = ChangeKind.New,
+                text = Res.string.changelog_webhook_templates,
+                notable = true,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-mac-fields",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_mac_fields,
+                notable = false,
+                platforms = setOf(ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-mac-larger",
+                kind = ChangeKind.Better,
+                text = Res.string.changelog_app_mac_larger,
+                notable = false,
+                platforms = setOf(ChangePlatform.Ios),
+            ),
+        ),
+    ),
     Release(
         version = "1.3.1",
         date = "2026-12-09",

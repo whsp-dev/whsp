@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_paused_topics">Les sujets au-delà de la limite de votre forfait apparaissent désormais en pause, avec la raison, et un envoi vers l’un d’eux indique qu’il est en pause au lieu d’échouer sans explication.</string>
+    <string name="changelog_app_send_test_lifetime">Quand vous envoyez un test depuis l’app, choisissez combien de temps il est conservé, jusqu’au maximum de votre forfait, comme sur le web.</string>
+    <string name="changelog_webhook_templates">Les services qui envoient leur propre webhook au format fixe, comme GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun et Netdata, peuvent désormais publier dans un sujet webhook : choisissez le service dans l’onglet Service du sujet, ou sous Connecter un service dans l’app, pour obtenir son URL et savoir où la coller.</string>
+    <string name="changelog_app_mac_fields">Sur Mac, les champs de l’app retrouvent leur menu : vous pouvez y coller avec ⌘V ou Coller, et Mots de passe peut les remplir.</string>
+    <string name="changelog_app_mac_larger">Sur Mac, l’app s’affiche en plus grand pour que le texte soit plus lisible, et la barre de titre suit le thème choisi dans les réglages.</string>
     <string name="changelog_webhook_topics">En ajoutant un sujet, vous pouvez désormais choisir Webhook : il reçoit une URL privée à laquelle Home Assistant, Uptime Kuma ou tout ce qui sait appeler une URL peut envoyer, et le serveur scelle chaque message à son arrivée, tandis que les sujets scellés restent chiffrés de bout en bout.</string>
     <string name="changelog_webhook_ntfy_settings">Les apps dotées d’un réglage ntfy, comme Uptime Kuma, Healthchecks.io et Node-RED, peuvent désormais publier dans un sujet webhook : donnez-leur son URL comme serveur et n’importe quel mot comme sujet.</string>
     <string name="changelog_app_notification_beside_inbox">Sur une tablette, toucher une notification ouvre son message à côté de la boîte de réception, sa ligne sélectionnée, et un message ou un sujet affiché seul a toujours sa flèche de retour.</string>
