@@ -2,6 +2,8 @@ package dev.whsp.server
 
 import dev.whsp.core.AccountPlan
 import dev.whsp.core.WhspProtocol
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * The caps one plan gives an account (docs/PROTOCOL.md §6): topics registered, devices getting push (null: no cap), messages its
@@ -57,8 +59,25 @@ class Plans(
 
     fun limitsFor(accountId: String): PlanLimits = current(accountId).limits
 
-    private fun isGranted(accountId: String): Boolean =
-        grantedEmails.isNotEmpty() && database?.q?.accountById(accountId)?.executeAsOneOrNull()?.email in grantedEmails
+    /**
+     * Whether [grantedEmails] has the account's address, looked up once per account: every cap check asks, and an account's address
+     * never changes (nor is an id used again).
+     */
+    @OptIn(ExperimentalAtomicApi::class)
+    private fun isGranted(accountId: String): Boolean {
+        if (grantedEmails.isEmpty()) return false
+        granted.load()[accountId]?.let { return it }
+        val email = database?.q?.accountById(accountId)?.executeAsOneOrNull()?.email ?: return false
+        return (email in grantedEmails).also { answer ->
+            while (true) {
+                val seen = granted.load()
+                if (granted.compareAndSet(seen, seen + (accountId to answer))) break
+            }
+        }
+    }
+
+    @OptIn(ExperimentalAtomicApi::class)
+    private val granted = AtomicReference(emptyMap<String, Boolean>())
 
     companion object {
         /** How long Pro lasts past the paid period while the subscription is live: Stripe retries a failed card for days. */

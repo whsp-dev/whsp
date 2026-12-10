@@ -95,6 +95,9 @@ data class ServerConfig(
         require(stripeWebhookSecret != null || (upgradeMonthlyUrl == null && upgradeYearlyUrl == null)) {
             "WHSP_STRIPE_MONTHLY_LINK and WHSP_STRIPE_YEARLY_LINK need WHSP_STRIPE_WEBHOOK_SECRET, or a payment would make no Pro"
         }
+        require((upgradeMonthlyUrl == null) == (upgradeYearlyUrl == null)) {
+            "WHSP_STRIPE_MONTHLY_LINK and WHSP_STRIPE_YEARLY_LINK go together: set both or neither"
+        }
         require(listOfNotNull(upgradeMonthlyUrl, upgradeYearlyUrl).all { it.startsWith("https://") }) {
             "WHSP_STRIPE_MONTHLY_LINK and WHSP_STRIPE_YEARLY_LINK must be https: URLs"
         }

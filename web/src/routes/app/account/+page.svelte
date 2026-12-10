@@ -49,12 +49,13 @@
 
 	// Back from Stripe (`?upgraded=1`, the payment links' redirect): the plan changes once Stripe tells the server, usually within
 	// seconds, so ask again every few seconds for a while, then say it may take longer. The parameter is read once and dropped from
-	// the address as the asking starts, so a reload or a bookmark doesn't wait for a payment again.
+	// the address as the asking starts, so a reload or a bookmark doesn't wait for a payment again. Once Pro is on, a new session token
+	// doesn't start the asking over.
 	const upgraded = page.url.searchParams.get('upgraded') === '1';
 	let confirming = $state<'waiting' | 'done' | 'slow' | null>(null);
 	$effect(() => {
 		const token = session.status === 'unlocked' ? session.liveToken : null;
-		if (token === null || !upgraded) return;
+		if (token === null || !upgraded || untrack(() => confirming) === 'done') return;
 		let stopped = false;
 		const started = Date.now();
 		untrack(() => {

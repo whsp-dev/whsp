@@ -143,7 +143,11 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
         }
     }
 
-    /** Which invoice a payment intent paid (API 2025-03-31 and later), so a refund, which names only the intent, finds it. */
+    /**
+     * Which invoice a payment intent paid (API 2025-03-31 and later), so a refund, which names only the intent, finds it. An
+     * `invoice_payment` carries no metadata and may come before its invoice, so every one is kept, other products' too: a pair of
+     * ids no payment here matches changes nothing.
+     */
     private fun invoicePaymentPaid(invoicePayment: JsonObject) {
         val invoice = invoicePayment.text("invoice") ?: return
         val intent = invoicePayment.obj("payment")?.text("payment_intent") ?: return
@@ -153,6 +157,8 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
     /**
      * A subscription created, changed or ended: its status, whether it's set to end with its period, and when it ended. Only the
      * newest event counts, so one delivered late changes nothing; one before its checkout is kept until the checkout names the account.
+     * Stripe's times are whole seconds, so of two in the same second an `incomplete` status (a card still being confirmed) never
+     * replaces another: it comes first.
      */
     private fun subscriptionChanged(subscription: JsonObject, at: Long) {
         if (!subscription.isOurs()) return
@@ -166,6 +172,7 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
             when {
                 known == null -> q.insertSubscription(id, null, customer, status, if (cancelling) 1L else 0L, endedAt, at)
                 known.updated_at_ms > at -> return@transaction
+                known.updated_at_ms == at && status in EARLY_STATUSES && known.status !in EARLY_STATUSES -> return@transaction
                 else -> q.updateSubscription(status, if (cancelling) 1L else 0L, endedAt, at, customer, id)
             }
             log.i { "Subscription $id is $status" }
@@ -232,6 +239,9 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
         /** `no_payment_required` is a session paid in full by a coupon. */
         private val PAID_STATUSES = setOf("paid", "no_payment_required")
         private val ENDED_STATUSES = setOf("canceled", "incomplete_expired")
+
+        /** A subscription's statuses before its first payment went through: never newer than another in the same second. */
+        private val EARLY_STATUSES = setOf(null, "incomplete")
     }
 }
 

@@ -50,7 +50,8 @@ Pro's caps default to what whsp.dev sells (100 topics, 5,000 messages a day, 7 d
 - In test mode first: the same steps with test prices, links and endpoint secret, then a payment with Stripe's test card. The
   account page should show Pro within seconds, and `/app/admin` the account as Pro, monthly or yearly, with its due date.
 - Against a server on this machine, `stripe listen --forward-to localhost:8080/v1/stripe/webhook` prints a `whsec_` secret for
-  `WHSP_STRIPE_WEBHOOK_SECRET` and forwards test mode's events; `stripe trigger invoice.paid` and the like send one.
+  `WHSP_STRIPE_WEBHOOK_SECRET` and forwards test mode's events. Pay through the sandbox's tagged links: `stripe trigger`'s events
+  carry no `product` metadata, so the server answers them `204` and changes nothing.
 - Stripe's dashboard shows each webhook delivery and the server's answer: `204` taken, `401 invalid_signature` a wrong secret
   (or a clock more than 5 minutes off), `400` an event the server couldn't read. A failed delivery is retried by Stripe.
 - A whole refund in Stripe takes back the period that payment paid for, and only that one; Stripe goes on billing, so cancel the

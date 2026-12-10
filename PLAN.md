@@ -192,7 +192,7 @@ The target, decided 2026-12-06:
   webhook (no API key); Pro lasts to the period's end plus 3 days' grace while the subscription is live. When Pro lapses nothing
   is deleted: the five oldest topics keep working and the rest are paused (`403 topic_disabled`), greyed out in the web app and
   the phone app. The apps sell nothing and name no price. Devices follow the usual cap: adding refused at or over it, nobody
-  signed out. The CLI says why a topic is paused but doesn't mark paused topics in `whsp topics` (it lists from the vault).
+  signed out. The CLI says why a topic is paused and marks paused topics in `whsp topics`.
 - [x] **L7** The admin page, `/app/admin` (done 2026-12-10), for `WHSP_ADMIN_EMAIL`'s account only (the server answers anyone
   else `404`): each account's email, plan and interval, due date, last active, topics, devices and messages over 24 hours, 7 and
   30 days (hourly counts, never content), totals for every account, and payments no account matched.

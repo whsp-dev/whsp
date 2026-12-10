@@ -95,6 +95,16 @@ class PlansTest {
     }
 
     @Test
+    fun `one payment link without the other stops the server`() {
+        assertEquals(
+            "WHSP_STRIPE_MONTHLY_LINK and WHSP_STRIPE_YEARLY_LINK go together: set both or neither",
+            assertFailsWith<IllegalArgumentException> {
+                ServerConfig(stripeWebhookSecret = "whsec_test", upgradeMonthlyUrl = "https://buy.stripe.com/test_month")
+            }.message,
+        )
+    }
+
+    @Test
     fun `a paid invoice gives pro until its period ends and the grace after`() {
         val clock = MutableClock()
         withServer(selling, clock) { _, client ->
@@ -206,6 +216,19 @@ class PlansTest {
             clock.now = end
             client.stripe(clock, subscriptionDeleted(end)).assertStatus(HttpStatusCode.NoContent)
             assertEquals(AccountPlan.FREE, client.status(token).plan)
+        }
+    }
+
+    @Test
+    fun `an incomplete subscription in the same second as its activation never replaces it`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic().token
+            client.stripe(clock, checkout("cs_1", client.status(token).accountId)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, clock.now + MONTH_MS)).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, subscriptionUpdated(status = "active")).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, subscriptionUpdated(status = "incomplete")).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.PRO to true, client.status(token).let { it.plan to it.renews })
         }
     }
 
