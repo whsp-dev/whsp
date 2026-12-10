@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -25,14 +26,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
+import dev.whsp.ui.components.field.DISABLED
 import dev.whsp.ui.components.modifier.dashedFrame
 import dev.whsp.ui.components.modifier.frame
+import dev.whsp.ui.components.text.Tag
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.topic_added_sealed
 import dev.whsp.ui.resources.topic_added_sealed_muted
 import dev.whsp.ui.resources.topic_added_webhook
 import dev.whsp.ui.resources.topic_added_webhook_muted
+import dev.whsp.ui.resources.topic_paused
 import dev.whsp.ui.theme.WhspGeometry
 import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.stringResource
@@ -48,6 +52,8 @@ private const val BADGE_BORDER = 0.4f
  * ("sealed" or "webhook"), the topic page's line, and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
  * muted topic's frame is dashed. The top rule turns phosphor while the row is pressed or focused, as the web's on hover.
  * [selected] marks the row whose topic is open beside the list: the elevated surface in a strong frame, as a message row's.
+ * A [paused] topic (past the plan's topic cap, so it takes no messages) has its badge and lines in the disabled look, and a
+ * "paused" tag before the actions; it still opens, to be deleted or read.
  */
 @Composable
 fun TopicRow(
@@ -58,6 +64,7 @@ fun TopicRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     selected: Boolean = false,
+    paused: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = WhspTheme.colors
@@ -90,8 +97,9 @@ fun TopicRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.three),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopicBadge(muted, webhook)
-        Column(Modifier.weight(1f)) {
+        val dim = Modifier.alpha(if (paused) DISABLED else 1f)
+        Box(dim) { TopicBadge(muted, webhook) }
+        Column(Modifier.weight(1f).then(dim)) {
             Text(
                 name,
                 style = WhspTheme.type.title,
@@ -113,6 +121,7 @@ fun TopicRow(
                 color = colors.fgMuted,
             )
         }
+        if (paused) Tag(stringResource(Res.string.topic_paused))
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.one), content = actions)
     }
 }

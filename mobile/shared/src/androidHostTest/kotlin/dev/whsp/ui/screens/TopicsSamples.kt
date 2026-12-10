@@ -21,6 +21,7 @@ import dev.whsp.ui.components.overlay.SCRIM
 import dev.whsp.ui.components.overlay.SheetPanelContent
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_topic_disabled
 import dev.whsp.ui.resources.error_topic_name_taken
 import dev.whsp.ui.resources.send_title
 import dev.whsp.ui.resources.topic_adding
@@ -59,6 +60,9 @@ internal val sampleTopics = listOf(
 )
 
 internal val topicsList = TopicsUiState(topics = sampleTopics)
+
+/** An account past its plan's topic cap: its newest topics are paused. */
+internal val topicsPaused = TopicsUiState(topics = sampleTopics.map { it.copy(paused = it.id == "t1" || it.id == "t5") })
 internal val topicsEmpty = TopicsUiState()
 
 @Composable
@@ -114,6 +118,7 @@ private const val SAMPLE_PUBLISH_KEY = "BMkRm-ZG9bz-JzCfk-R1W21Ir4GQuXUkYGa7vlk8
 internal val topicOpen = TopicUiState("backups", NOW - 2 * DAY, SAMPLE_PUBLISH_KEY)
 internal val topicMuted = topicOpen.copy(name = "weekly-digest", addedAtMs = NOW - 35 * DAY, muted = true)
 internal val topicGone = TopicUiState(gone = true)
+internal val topicPaused = topicOpen.copy(paused = UiMessage(Res.string.error_topic_disabled, listOf("5")))
 
 private const val SAMPLE_HOOK_URL = "https://whsp.dev/v1/hook/whsp_hook_q3Lx8VnR0cTb2WkYp5dHsAq3Lx8VnR0cTb2WkYp5d"
 

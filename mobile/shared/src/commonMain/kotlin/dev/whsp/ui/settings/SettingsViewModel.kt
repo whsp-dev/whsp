@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dev.whsp.client.ErrorCode
 import dev.whsp.client.LogTag
 import dev.whsp.client.WhspLog
+import dev.whsp.core.AccountPlan
+import dev.whsp.core.AccountStatus
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.Devices
+import dev.whsp.data.Plan
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.data.WakeUps
@@ -29,7 +32,8 @@ import kotlin.time.Clock
  * Settings (docs/MOBILE.md, A7): the theme, saved on this phone and followed at once, and Lock and Sign out, both of which end
  * here whatever the server says (the session forgets the keys first). The Devices row counts the account's devices, read as it
  * opens and again whenever this device's registration goes through or is refused; when there was no room for this device,
- * Replace frees one for it (design/devices.html, P5).
+ * Replace frees one for it (design/devices.html, P5). The account's plan and its limits are read as it opens; when they can't be,
+ * the section stays hidden.
  */
 class SettingsViewModel(
     private val session: Session,
@@ -38,9 +42,11 @@ class SettingsViewModel(
     whatsNew: WhatsNew,
     private val devices: Devices,
     wakeUps: WakeUps,
+    private val plan: Plan,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
     private val busy = MutableStateFlow(false)
+    private val planItem = MutableStateFlow<PlanItem?>(null)
     private val replace = MutableStateFlow(Replace())
     private val server = config.server.http.substringAfter("://")
 
@@ -56,8 +62,9 @@ class SettingsViewModel(
     }
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(base, devices.list, wakeUps.refusal, replace) { state, list, refusal, replacing ->
+        combine(base, devices.list, wakeUps.refusal, replace, planItem) { state, list, refusal, replacing, planned ->
             state.copy(
+                plan = planned,
                 devices = list,
                 nowMs = clock.now().toEpochMilliseconds(),
                 noRoom = refusal?.code == ErrorCode.DEVICE_LIMIT,
@@ -68,6 +75,7 @@ class SettingsViewModel(
 
     init {
         viewModelScope.launch { wakeUps.refusal.collect { refreshDevices() } }
+        viewModelScope.launch { readPlan() }
     }
 
     fun onTheme(choice: ThemeChoice) = settings.setTheme(choice)
@@ -108,6 +116,19 @@ class SettingsViewModel(
         }
     }
 
+    private suspend fun readPlan() {
+        try {
+            planItem.value = plan.read()?.item()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // No connection, a refusal or an older server: the plan's section is left out, and the rest of Settings works.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            log.i { "the plan wasn't read for Settings (${e::class.simpleName})" }
+        }
+    }
+
     private fun act(block: suspend () -> Unit) {
         if (busy.value) return
         busy.value = true
@@ -126,4 +147,18 @@ class SettingsViewModel(
     private companion object {
         val log = WhspLog.logger(LogTag.UI)
     }
+}
+
+/** The plan as Settings shows it: any plan but Pro reads Free, and only Pro has a period paid for. */
+private fun AccountStatus.item(): PlanItem {
+    val pro = plan == AccountPlan.PRO
+    return PlanItem(
+        pro = pro,
+        topicCount = topicCount,
+        maxTopicCount = maxTopicCount,
+        todayMessageCount = todayMessageCount,
+        maxDailyMessageCount = maxDailyMessageCount,
+        endsAtMs = planEndsAtMs.takeIf { pro },
+        renews = renews,
+    )
 }

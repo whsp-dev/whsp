@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">%1$s에 추가됨 · 웹훅</string>
     <string name="topic_added_sealed_muted">%1$s에 추가됨 · 봉인됨 · 음소거됨</string>
     <string name="topic_added_webhook_muted">%1$s에 추가됨 · 웹훅 · 음소거됨</string>
+    <string name="topic_paused">일시 중지됨</string>
 
     <string name="email">이메일</string>
     <string name="password">비밀번호</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">이 기기는 알림을 받지 못해요. 계정에서 이미 이 서버가 허용하는 최대치만큼 기기와 브라우저가 알림을 받고 있어요. 그중 하나에서 whsp에서 로그아웃하거나 알림을 끈 뒤 여기서 whsp를 다시 여세요.</string>
     <string name="error_daily_limit">토픽에서 오늘 이 서버가 허용하는 최대치인 %1$s개의 메시지를 모두 보냈어요. 다음 날이 시작되면(UTC) 다시 보낼 수 있어요.</string>
     <string name="error_daily_limit_any">토픽에서 이 서버가 하루에 허용하는 모든 메시지를 보냈어요. 다음 날이 시작되면(UTC) 다시 보낼 수 있어요.</string>
+    <string name="error_topic_disabled">이 토픽은 일시 중지되었어요. 현재 플랜은 가장 오래된 토픽 %1$s개에서만 메시지를 받아요. 토픽을 삭제하면 그다음으로 오래된 토픽이 다시 켜져요.</string>
+    <string name="error_topic_disabled_any">이 토픽은 일시 중지되었어요. 현재 플랜은 가장 오래된 토픽에서만 메시지를 받아요. 토픽을 삭제하면 그다음으로 오래된 토픽이 다시 켜져요.</string>
     <string name="error_topic_taken">해당 토픽은 다른 계정에 속해 있어요. 다시 추가해 보세요.</string>
     <string name="error_wrong_topic_kind">이 토픽은 그 방식으로 메시지를 받지 않아요. 받는 방식은 토픽을 만들 때 정해졌어요.</string>
     <string name="error_bad_payload">웹훅이 이 메시지를 거부했어요. 제목이나 내용이 필요해요.</string>
@@ -242,6 +245,14 @@
     <string name="settings_sign_out">로그아웃</string>
     <string name="settings_devices">기기</string>
     <string name="settings_delete_account">계정 삭제</string>
+    <string name="settings_plan_group">플랜</string>
+    <string name="settings_plan">플랜</string>
+    <string name="settings_plan_free">무료</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">%1$s에 갱신</string>
+    <string name="settings_plan_ends">%1$s에 종료</string>
+    <string name="settings_plan_topics">토픽</string>
+    <string name="settings_plan_messages">오늘 메시지</string>
     <string name="settings_about_group">정보</string>
     <string name="settings_about">정보</string>
     <string name="settings_changes">새로운 기능</string>
@@ -355,6 +366,7 @@
     <string name="topics_sealed">이름과 키는 저장하기 전에 이 기기에서 봉인돼요. 서버에는 봉인된 사본만 남아요.</string>
     <string name="topics_list_label">내 토픽</string>
     <string name="topic_open">%1$s 열기</string>
+    <string name="topic_open_paused">%1$s 열기, 일시 중지됨</string>
     <string name="topic_new">새 토픽</string>
     <string name="topic_kind_label">메시지를 받는 방식</string>
     <string name="topic_kind_sealed">봉인됨</string>

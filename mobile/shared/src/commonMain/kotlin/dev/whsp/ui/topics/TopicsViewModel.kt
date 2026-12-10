@@ -26,9 +26,9 @@ import kotlinx.coroutines.launch
 
 /**
  * The topics list and its Add sheet (docs/MOBILE.md, A5). The vault is in memory once unlocked, so the list shows at once; opening
- * it fetches the vault again quietly, for a topic made elsewhere. Whether the sheet is up is kept in [savedState], so it survives the
- * process being stopped, and so is the way picked for the new topic: Sealed or Webhook, [server] sealing a webhook topic's
- * messages. [startAdding] opens it once, for the inbox's Add topic. Once a topic is added, Add topic reads Added for a moment.
+ * it fetches the vault again quietly, for a topic made elsewhere, and which topics the server has paused. Whether the sheet is up
+ * is kept in [savedState], so it survives the process being stopped, and so is the way picked for the new topic: Sealed or
+ * Webhook, [server] sealing a webhook topic's messages. [startAdding] opens it once, for the inbox's Add topic. Once a topic is added, Add topic reads Added for a moment.
  */
 class TopicsViewModel(
     private val topics: Topics,
@@ -47,9 +47,11 @@ class TopicsViewModel(
     private var settle: Job? = null
 
     val uiState: StateFlow<TopicsUiState> =
-        combine(topics.vault, adding, local, webhook) { vault, open, local, webhook ->
+        combine(topics.vault, topics.paused, adding, local, webhook) { vault, paused, open, local, webhook ->
             TopicsUiState(
-                topics = vault?.topics.orEmpty().map { TopicItem(it.topicId, it.name, it.createdAtMs, it.muted, it.isWebhook) },
+                topics = vault?.topics.orEmpty().map {
+                    TopicItem(it.topicId, it.name, it.createdAtMs, it.muted, it.isWebhook, paused = it.topicId in paused.ids)
+                },
                 adding = open,
                 busy = local.busy,
                 nameError = local.nameError,

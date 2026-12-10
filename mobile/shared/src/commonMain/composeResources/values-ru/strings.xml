@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">добавлена %1$s · вебхук</string>
     <string name="topic_added_sealed_muted">добавлена %1$s · запечатанная · заглушена</string>
     <string name="topic_added_webhook_muted">добавлена %1$s · вебхук · заглушена</string>
+    <string name="topic_paused">приостановлена</string>
 
     <string name="email">Email</string>
     <string name="password">Пароль</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">Это устройство не получает уведомления: к вашему аккаунту уже подключено максимум устройств и браузеров, который разрешает сервер. Выйдите из whsp на одном из них или отключите там уведомления, затем снова откройте whsp здесь.</string>
     <string name="error_daily_limit">Ваши темы уже отправили все сообщения за сегодня (лимит сервера: %1$s). Отправка снова заработает с началом нового дня (UTC).</string>
     <string name="error_daily_limit_any">Ваши темы уже отправили все сообщения, которые сервер принимает за день. Отправка снова заработает с началом нового дня (UTC).</string>
+    <string name="error_topic_disabled">Эта тема приостановлена: ваш тариф принимает сообщения только в самых старых темах (%1$s). Если удалить тему, снова включится следующая по возрасту.</string>
+    <string name="error_topic_disabled_any">Эта тема приостановлена: ваш тариф принимает сообщения только в самых старых темах. Если удалить тему, снова включится следующая по возрасту.</string>
     <string name="error_topic_taken">Эта тема принадлежит другому аккаунту. Попробуйте добавить её снова.</string>
     <string name="error_wrong_topic_kind">Эта тема не принимает сообщения таким способом. Способ приёма задан при её создании.</string>
     <string name="error_bad_payload">Вебхук отклонил это сообщение. Нужен заголовок или текст.</string>
@@ -251,6 +254,14 @@
     <string name="settings_sign_out">Выйти</string>
     <string name="settings_devices">Устройства</string>
     <string name="settings_delete_account">Удалить аккаунт</string>
+    <string name="settings_plan_group">тариф</string>
+    <string name="settings_plan">Тариф</string>
+    <string name="settings_plan_free">Бесплатный</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Продлится %1$s</string>
+    <string name="settings_plan_ends">Закончится %1$s</string>
+    <string name="settings_plan_topics">Темы</string>
+    <string name="settings_plan_messages">Сообщения сегодня</string>
     <string name="settings_about_group">о приложении</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_changes">Что нового</string>
@@ -382,6 +393,7 @@
     <string name="topics_sealed">Названия и ключи запечатываются на этом устройстве перед сохранением. Сервер хранит только запечатанную копию.</string>
     <string name="topics_list_label">Ваши темы</string>
     <string name="topic_open">Открыть %1$s</string>
+    <string name="topic_open_paused">Открыть %1$s, приостановлена</string>
     <string name="topic_new">новая тема</string>
     <string name="topic_kind_label">Как она принимает сообщения</string>
     <string name="topic_kind_sealed">Запечатанная</string>

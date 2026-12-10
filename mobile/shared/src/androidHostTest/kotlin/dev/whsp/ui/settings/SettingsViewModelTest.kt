@@ -4,11 +4,14 @@ import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.ServerUrl
 import dev.whsp.client.Unreachable
+import dev.whsp.core.AccountPlan
+import dev.whsp.core.AccountStatus
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.Device
 import dev.whsp.data.DeviceList
 import dev.whsp.data.FakeDevices
+import dev.whsp.data.FakePlan
 import dev.whsp.data.FakeSession
 import dev.whsp.data.MemoryPreferences
 import dev.whsp.data.SessionState
@@ -23,6 +26,7 @@ import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class SettingsViewModelTest {
@@ -35,8 +39,9 @@ class SettingsViewModelTest {
 
     private val devices = FakeDevices(DeviceList(listOf(phone("me", mine = true), phone("old")), max = 2))
     private val wakeUps = WakeUps()
+    private val plan = FakePlan(status(AccountPlan.FREE))
 
-    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()), devices, wakeUps)
+    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()), devices, wakeUps, plan)
 
     @Test
     fun `settings show the account the server and the version`() {
@@ -89,6 +94,35 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the plan shows its limits and what the account uses of them`() {
+        val shown = viewModel().uiState.value.plan
+        assertEquals(PlanItem(pro = false, topicCount = 3, maxTopicCount = 5, todayMessageCount = 12, maxDailyMessageCount = 250), shown)
+    }
+
+    @Test
+    fun `a pro plan shows when its period ends and whether it renews`() {
+        plan.status = status(AccountPlan.PRO, endsAtMs = 1_800_000_000_000L, renews = true)
+        val shown = checkNotNull(viewModel().uiState.value.plan)
+        assertTrue(shown.pro)
+        assertEquals(1_800_000_000_000L, shown.endsAtMs)
+        assertTrue(shown.renews)
+    }
+
+    @Test
+    fun `a free plan shows no end even when a pro period once ended`() {
+        plan.status = status(AccountPlan.FREE, endsAtMs = 1_700_000_000_000L)
+        assertNull(viewModel().uiState.value.plan?.endsAtMs)
+    }
+
+    @Test
+    fun `a plan that can't be read leaves its section out`() {
+        plan.fails = Unreachable("whsp.example.com", "offline")
+        val state = viewModel().uiState.value
+        assertNull(state.plan)
+        assertEquals("alice@example.com", state.email)
+    }
+
+    @Test
     fun `a replace that fails says why and frees nothing`() {
         val model = viewModel()
         devices.fails = Unreachable("whsp.example.com", "offline")
@@ -100,3 +134,17 @@ class SettingsViewModelTest {
 
 private fun phone(id: String, mine: Boolean = false) =
     Device(id, browser = false, name = id, createdAtMs = 0, registeredAtMs = 0, expiresAtMs = 0, thisDevice = mine)
+
+private fun status(plan: String, endsAtMs: Long? = null, renews: Boolean = false) = AccountStatus(
+    accountId = "a1",
+    email = "alice@example.com",
+    createdAtMs = 0,
+    plan = plan,
+    planEndsAtMs = endsAtMs,
+    renews = renews,
+    maxTopicCount = 5,
+    maxDailyMessageCount = 250,
+    maxTtlSeconds = 86_400,
+    topicCount = 3,
+    todayMessageCount = 12,
+)

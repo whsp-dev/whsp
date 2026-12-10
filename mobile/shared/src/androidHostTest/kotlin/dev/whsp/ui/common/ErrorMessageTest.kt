@@ -11,6 +11,8 @@ import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.error_bad_payload
 import dev.whsp.ui.resources.error_payload_too_large_send
 import dev.whsp.ui.resources.error_payload_too_large_webhook
+import dev.whsp.ui.resources.error_topic_disabled
+import dev.whsp.ui.resources.error_topic_disabled_any
 import dev.whsp.ui.resources.error_unknown_topic
 import dev.whsp.ui.resources.error_webhook_new_url_unsent
 import dev.whsp.ui.resources.error_webhook_url_stopped
@@ -57,6 +59,14 @@ class ErrorMessageTest {
             ),
             said,
         )
+    }
+
+    @Test
+    fun `a paused topic says the plan's cap or without one says so without a number`() {
+        val capped = ServerRefusal(403, ErrorCode.TOPIC_DISABLED, ErrorCode.TOPIC_DISABLED, limit = 5)
+        assertEquals(UiMessage(Res.string.error_topic_disabled, listOf("5")), errorMessage(capped, Doing.Send))
+        val uncapped = ServerRefusal(403, ErrorCode.TOPIC_DISABLED, ErrorCode.TOPIC_DISABLED)
+        assertEquals(UiMessage(Res.string.error_topic_disabled_any), errorMessage(uncapped, Doing.Post))
     }
 
     @Test

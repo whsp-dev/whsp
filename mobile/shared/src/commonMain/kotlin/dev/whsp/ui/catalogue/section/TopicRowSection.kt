@@ -30,5 +30,6 @@ internal fun Topics() {
             IconButton(Lucide.BellOff, label = stringResource(Res.string.sample_unmute, digest), onClick = {})
         }
         TopicRow(name = topic, added = stringResource(Res.string.sample_topic_added), muted = false, webhook = true, onClick = {}, selected = true)
+        TopicRow(name = digest, added = stringResource(Res.string.sample_topic_digest_added), muted = false, webhook = false, onClick = {}, paused = true)
     }
 }

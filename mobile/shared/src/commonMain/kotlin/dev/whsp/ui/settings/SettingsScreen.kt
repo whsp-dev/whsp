@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.composeunstyled.Text
 import dev.whsp.ui.common.ScreenColumn
+import dev.whsp.ui.common.formatDate
 import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.device.DevicePips
@@ -33,6 +34,14 @@ import dev.whsp.ui.resources.settings_lock
 import dev.whsp.ui.resources.settings_notifications
 import dev.whsp.ui.resources.settings_notifications_off
 import dev.whsp.ui.resources.settings_notifications_on
+import dev.whsp.ui.resources.settings_plan
+import dev.whsp.ui.resources.settings_plan_ends
+import dev.whsp.ui.resources.settings_plan_free
+import dev.whsp.ui.resources.settings_plan_group
+import dev.whsp.ui.resources.settings_plan_messages
+import dev.whsp.ui.resources.settings_plan_pro
+import dev.whsp.ui.resources.settings_plan_renews
+import dev.whsp.ui.resources.settings_plan_topics
 import dev.whsp.ui.resources.settings_server
 import dev.whsp.ui.resources.settings_server_sheet
 import dev.whsp.ui.resources.settings_server_soon
@@ -45,7 +54,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Settings (docs/MOBILE.md, A7) as ordinary rows: this phone's (the server, notifications, the theme), the account's (Lock, Sign
- * out, Delete account), What's new and About. The account's card opens with its devices, counted against the server's limit.
+ * out, Delete account), the account's plan and its limits once read, What's new and About. The account's card opens with its
+ * devices, counted against the server's limit.
  * The Server row looks like the rest; opening it says choosing a server is coming soon.
  */
 @Composable
@@ -96,6 +106,7 @@ fun SettingsScreen(
             SettingRow(stringResource(Res.string.settings_sign_out), divider = true, chevron = false, onClick = onSignOut.takeUnless { uiState.busy })
             SettingRow(stringResource(Res.string.settings_delete_account), danger = true, divider = true, onClick = onDeleteAccount)
         }
+        uiState.plan?.let { PlanCard(it) }
         Card(label = stringResource(Res.string.settings_about_group), padded = false) {
             SettingRow(
                 stringResource(Res.string.settings_changes),
@@ -119,4 +130,23 @@ fun SettingsScreen(
         replacing = uiState.replacing,
         error = uiState.replaceError,
     )
+}
+
+/**
+ * The account's plan, Free or Pro, with when a Pro period renews or ends, and what it uses of its caps: facts only, never a price
+ * or a way to buy (the stores' rules).
+ */
+@Composable
+private fun PlanCard(plan: PlanItem) {
+    Card(label = stringResource(Res.string.settings_plan_group), padded = false) {
+        SettingRow(
+            stringResource(Res.string.settings_plan),
+            value = stringResource(if (plan.pro) Res.string.settings_plan_pro else Res.string.settings_plan_free),
+            detail = plan.endsAtMs?.let { stringResource(if (plan.renews) Res.string.settings_plan_renews else Res.string.settings_plan_ends, formatDate(it)) },
+        )
+        SettingRow(stringResource(Res.string.settings_plan_topics), value = placesTaken(plan.topicCount, plan.maxTopicCount), divider = true)
+        plan.maxDailyMessageCount?.let { max ->
+            SettingRow(stringResource(Res.string.settings_plan_messages), value = placesTaken(plan.todayMessageCount, max), divider = true)
+        }
+    }
 }

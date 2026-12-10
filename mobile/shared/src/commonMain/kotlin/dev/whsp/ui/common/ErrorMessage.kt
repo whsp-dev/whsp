@@ -42,6 +42,8 @@ import dev.whsp.ui.resources.error_server
 import dev.whsp.ui.resources.error_server_busy
 import dev.whsp.ui.resources.error_signup_closed
 import dev.whsp.ui.resources.error_something
+import dev.whsp.ui.resources.error_topic_disabled
+import dev.whsp.ui.resources.error_topic_disabled_any
 import dev.whsp.ui.resources.error_topic_limit
 import dev.whsp.ui.resources.error_topic_name_blank
 import dev.whsp.ui.resources.error_topic_name_taken
@@ -108,6 +110,7 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
     ErrorCode.DEVICE_LIMIT -> deviceLimit(error)
     ErrorCode.DAILY_LIMIT ->
         error.limit?.let { UiMessage(Res.string.error_daily_limit, listOf(it.toString())) } ?: UiMessage(Res.string.error_daily_limit_any)
+    ErrorCode.TOPIC_DISABLED -> pausedMessage(error.limit)
     ErrorCode.TOPIC_TAKEN -> UiMessage(Res.string.error_topic_taken)
     ErrorCode.WRONG_TOPIC_KIND -> UiMessage(Res.string.error_wrong_topic_kind)
     ErrorCode.BAD_PAYLOAD -> UiMessage(Res.string.error_bad_payload)
@@ -127,6 +130,13 @@ private fun refusalMessage(error: ServerRefusal, doing: Doing): UiMessage = when
 /** The device cap is the server's: it names its number, and a refusal without one says so without a number of the app's. */
 private fun deviceLimit(error: ServerRefusal): UiMessage =
     error.limit?.let { UiMessage(Res.string.error_device_limit, listOf(it.toString())) } ?: UiMessage(Res.string.error_device_limit_any)
+
+/**
+ * Why a paused topic takes no messages: the plan takes them on its [cap] oldest topics, and deleting one brings the next back. It
+ * names the plan's limit only: the app sells nothing and points nowhere to pay (the stores' rules).
+ */
+fun pausedMessage(cap: Int?): UiMessage =
+    cap?.let { UiMessage(Res.string.error_topic_disabled, listOf(it.toString())) } ?: UiMessage(Res.string.error_topic_disabled_any)
 
 private fun rateLimited(seconds: Long?, sending: Boolean): UiMessage = when {
     seconds == null -> UiMessage(if (sending) Res.string.error_rate_limited_send else Res.string.error_rate_limited)

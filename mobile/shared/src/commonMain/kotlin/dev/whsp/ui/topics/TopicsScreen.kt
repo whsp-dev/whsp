@@ -38,6 +38,7 @@ import dev.whsp.ui.resources.topic_kind_webhook
 import dev.whsp.ui.resources.topic_kind_webhook_note
 import dev.whsp.ui.resources.topic_new
 import dev.whsp.ui.resources.topic_open
+import dev.whsp.ui.resources.topic_open_paused
 import dev.whsp.ui.resources.topics_add
 import dev.whsp.ui.resources.topics_added
 import dev.whsp.ui.resources.topics_empty_body
@@ -52,7 +53,8 @@ private val Chevron = 16.dp
 
 /**
  * Topics (docs/MOBILE.md, A5): what a topic is, **Add topic** at the top whether the list is empty or not (so nothing moves when
- * the first arrives), every topic as a [TopicRow] that opens its screen, muted ones dashed, and what the server holds of them.
+ * the first arrives), every topic as a [TopicRow] that opens its screen, muted ones dashed, paused ones dimmed and tagged, and what
+ * the server holds of them.
  * [selected] is the topic open beside the list on a wide window,
  * which also takes the heading's cursor. A topic deleted from its screen leaves focus where it was ([focus]).
  */
@@ -90,7 +92,7 @@ fun TopicsScreen(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
                 uiState.topics.forEach { topic ->
-                    val label = stringResource(Res.string.topic_open, topic.name)
+                    val label = stringResource(if (topic.paused) Res.string.topic_open_paused else Res.string.topic_open, topic.name)
                     TopicRow(
                         name = topic.name,
                         added = formatDate(topic.addedAtMs),
@@ -99,6 +101,7 @@ fun TopicsScreen(
                         modifier = focus.row(topic.id).semantics { contentDescription = label },
                         onClick = { onOpen(topic.id) },
                         selected = topic.id == selected,
+                        paused = topic.paused,
                     ) {
                         Icon(Lucide.ChevronRight, contentDescription = null, tint = WhspTheme.colors.fgMuted, modifier = Modifier.size(Chevron))
                     }

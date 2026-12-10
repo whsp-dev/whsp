@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">dodano %1$s · webhook</string>
     <string name="topic_added_sealed_muted">dodano %1$s · zapieczętowany · wyciszony</string>
     <string name="topic_added_webhook_muted">dodano %1$s · webhook · wyciszony</string>
+    <string name="topic_paused">wstrzymany</string>
 
     <string name="email">E-mail</string>
     <string name="password">Hasło</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">To urządzenie nie dostaje powiadomień: twoje konto osiągnęło już maksymalną liczbę urządzeń i przeglądarek z powiadomieniami na tym serwerze. Wyloguj się z whsp na jednym z nich albo wyłącz tam powiadomienia, a potem otwórz whsp tutaj ponownie.</string>
     <string name="error_daily_limit">Twoje tematy wyczerpały już dzienny limit wiadomości tego serwera (%1$s). Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
     <string name="error_daily_limit_any">Twoje tematy wysłały wszystkie wiadomości, jakie ten serwer przyjmuje w ciągu dnia. Wysyłanie znów zadziała wraz z początkiem kolejnego dnia (UTC).</string>
+    <string name="error_topic_disabled">Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w twoich najstarszych tematach (%1$s). Usunięcie tematu włącza kolejny najstarszy.</string>
+    <string name="error_topic_disabled_any">Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w twoich najstarszych tematach. Usunięcie tematu włącza kolejny najstarszy.</string>
     <string name="error_topic_taken">Ten temat należy do innego konta. Spróbuj dodać go ponownie.</string>
     <string name="error_wrong_topic_kind">Ten temat nie odbiera wiadomości w ten sposób. Sposób ich odbierania ustalono przy jego tworzeniu.</string>
     <string name="error_bad_payload">Webhook odrzucił tę wiadomość. Potrzebuje tytułu lub treści.</string>
@@ -251,6 +254,14 @@
     <string name="settings_sign_out">Wyloguj się</string>
     <string name="settings_devices">Urządzenia</string>
     <string name="settings_delete_account">Usuń konto</string>
+    <string name="settings_plan_group">plan</string>
+    <string name="settings_plan">Plan</string>
+    <string name="settings_plan_free">Darmowy</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Odnawia się %1$s</string>
+    <string name="settings_plan_ends">Kończy się %1$s</string>
+    <string name="settings_plan_topics">Tematy</string>
+    <string name="settings_plan_messages">Wiadomości dzisiaj</string>
     <string name="settings_about_group">o aplikacji</string>
     <string name="settings_about">O aplikacji</string>
     <string name="settings_changes">Co nowego</string>
@@ -382,6 +393,7 @@
     <string name="topics_sealed">Nazwy i klucze są pieczętowane na tym urządzeniu przed zapisaniem. Serwer przechowuje tylko zapieczętowaną kopię.</string>
     <string name="topics_list_label">Twoje tematy</string>
     <string name="topic_open">Otwórz %1$s</string>
+    <string name="topic_open_paused">Otwórz %1$s, wstrzymany</string>
     <string name="topic_new">nowy temat</string>
     <string name="topic_kind_label">Jak odbiera wiadomości</string>
     <string name="topic_kind_sealed">Zapieczętowany</string>

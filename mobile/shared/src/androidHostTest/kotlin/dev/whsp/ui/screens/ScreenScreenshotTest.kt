@@ -36,6 +36,7 @@ import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.recovery_confirm_wrong
 import dev.whsp.ui.resources.sign_in_email_required
 import dev.whsp.ui.resources.sign_in_password_required
+import dev.whsp.ui.settings.PlanItem
 import dev.whsp.ui.settings.SettingsScreen
 import dev.whsp.ui.settings.SettingsUiState
 import dev.whsp.ui.signin.SignInScreen
@@ -110,6 +111,8 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "devices-loading" to { Devices(DevicesUiState.Loading) },
     "devices-unreachable" to { Devices(DevicesUiState.Error(UiMessage(Res.string.error_unreachable))) },
     "inbox-devices-full" to { Inbox(inboxList.copy(devicesFull = DevicesFull(3))) },
+    "settings-plan" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0", plan = samplePlan)) },
+    "settings-plan-free" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0", plan = sampleFreePlan)) },
     "settings-changes-unseen" to { Settings(SettingsUiState(SAMPLE_EMAIL, "whsp.dev", ThemeChoice.System, "0.1.0", changesUnseen = true)) },
     "about" to { About(AboutUiState("0.1.0", "b1f5c85a0e", SAMPLE_LIBRARIES)) },
     "changes-empty" to { ChangesScreen(ChangesUiState(emptyList(), emptySet()), onBack = {}) },
@@ -124,6 +127,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "update-newer-vault" to { Update(UpdateUiState(UpdateNeed.NewerVault, "whsp.dev", "1.2.1", UpdateSource.Download)) },
     "topics" to { Topics(topicsList) },
     "topics-empty" to { Topics(topicsEmpty) },
+    "topics-paused" to { Topics(topicsPaused) },
     "topics-add-sheet" to { AddSheet() },
     "topics-add-sheet-busy" to { AddSheet(busy = true) },
     "topics-add-sheet-error" to { AddSheet(error = nameTaken) },
@@ -133,6 +137,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "topic-delete-confirm" to { DeleteConfirm() },
     "topic-delete-refused" to { DeleteConfirm(error = UiMessage(Res.string.error_unreachable)) },
     "topic-gone" to { Topic(topicGone) },
+    "topic-paused" to { Topic(topicPaused) },
     "topic-send-sheet" to { SendSheet() },
     "topic-send-sheet-busy" to { SendSheet(busy = true) },
     "topic-send-sheet-sent" to { SendSheet(sent = true) },
@@ -184,6 +189,20 @@ private const val APACHE_START =
     "Apache License Version 2.0, January 2004 https://www.apache.org/licenses/\n\nTERMS AND CONDITIONS FOR USE, REPRODUCTION, AND " +
         "DISTRIBUTION\n\n1. Definitions.\n\n\"License\" shall mean the terms and conditions for use, reproduction, and distribution as " +
         "defined by Sections 1 through 9 of this document."
+
+/** A Pro plan that renews, well within its caps. */
+internal val samplePlan = PlanItem(
+    pro = true,
+    topicCount = 7,
+    maxTopicCount = 100,
+    todayMessageCount = 132,
+    maxDailyMessageCount = 5000,
+    endsAtMs = NOW + 24 * 86_400_000L,
+    renews = true,
+)
+
+/** The free plan, at its topic cap. */
+internal val sampleFreePlan = PlanItem(pro = false, topicCount = 5, maxTopicCount = 5, todayMessageCount = 41, maxDailyMessageCount = 250)
 
 @Composable
 internal fun Settings(state: SettingsUiState) = SettingsScreen(

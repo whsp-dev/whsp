@@ -19,7 +19,9 @@ import dev.whsp.data.InboxVisibility
 import dev.whsp.data.LicenceSource
 import dev.whsp.data.Licences
 import dev.whsp.data.MessageCache
+import dev.whsp.data.Plan
 import dev.whsp.data.ServerClock
+import dev.whsp.data.ServerPlan
 import dev.whsp.data.Session
 import dev.whsp.data.SqlMessageCache
 import dev.whsp.data.Topics
@@ -87,6 +89,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { DeletedHere() }
     single { WakeUps() }
     single<Devices> { AccountDevices(get(), get(), get(), get()) }
+    single<Plan> { ServerPlan(get(), get()) }
     single { InboxVisibility() }
     // viewModelOf asks the graph for every constructor parameter, defaults too: a ViewModel that has one is built by hand.
     viewModel { SignInViewModel(get()) }
@@ -94,7 +97,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModelOf(::RecoveryKeyViewModel)
     viewModel { InboxViewModel(get(), get(), get(), wakeUps = get(), handoff = get()) }
     viewModel { (id: String) -> MessageViewModel(id, get(), get(), handoff = get(), savedState = get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DevicesViewModel(get(), get()) }
     viewModel { AboutViewModel(get(), get()) }
     viewModel { ChangesViewModel(get()) }

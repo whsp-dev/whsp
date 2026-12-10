@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">aggiunto il %1$s · webhook</string>
     <string name="topic_added_sealed_muted">aggiunto il %1$s · sigillato · silenziato</string>
     <string name="topic_added_webhook_muted">aggiunto il %1$s · webhook · silenziato</string>
+    <string name="topic_paused">in pausa</string>
 
     <string name="email">Email</string>
     <string name="password">Password</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">Questo dispositivo non riceve notifiche: il tuo account ha già tanti dispositivi e browser che le ricevono quanti ne consente questo server. Esci da whsp su uno di essi oppure disattiva le sue notifiche, poi riapri whsp qui.</string>
     <string name="error_daily_limit">I tuoi topic hanno raggiunto il limite di %1$s messaggi per oggi, il massimo accettato da questo server. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
     <string name="error_daily_limit_any">I tuoi topic hanno inviato tutti i messaggi accettati da questo server in un giorno. L’invio riprenderà all’inizio del giorno successivo (UTC).</string>
+    <string name="error_topic_disabled">Questo topic è in pausa: il tuo piano accetta messaggi solo sui tuoi %1$s topic più vecchi. Eliminando un topic si riattiva il successivo più vecchio.</string>
+    <string name="error_topic_disabled_any">Questo topic è in pausa: il tuo piano accetta messaggi solo sui tuoi topic più vecchi. Eliminando un topic si riattiva il successivo più vecchio.</string>
     <string name="error_topic_taken">Questo topic appartiene a un altro account. Prova ad aggiungerlo di nuovo.</string>
     <string name="error_wrong_topic_kind">Questo topic non riceve messaggi in questo modo. Come li riceve è stato deciso quando è stato creato.</string>
     <string name="error_bad_payload">Il webhook ha rifiutato questo messaggio. Serve un titolo o un testo.</string>
@@ -248,6 +251,14 @@
     <string name="settings_sign_out">Esci</string>
     <string name="settings_devices">Dispositivi</string>
     <string name="settings_delete_account">Elimina account</string>
+    <string name="settings_plan_group">piano</string>
+    <string name="settings_plan">Piano</string>
+    <string name="settings_plan_free">Gratuito</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Si rinnova il %1$s</string>
+    <string name="settings_plan_ends">Termina il %1$s</string>
+    <string name="settings_plan_topics">Topic</string>
+    <string name="settings_plan_messages">Messaggi oggi</string>
     <string name="settings_about_group">informazioni</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_changes">Novità</string>
@@ -373,6 +384,7 @@
     <string name="topics_sealed">Nomi e chiavi vengono sigillati su questo dispositivo prima di essere salvati. Il server conserva solo la copia sigillata.</string>
     <string name="topics_list_label">I tuoi topic</string>
     <string name="topic_open">Apri %1$s</string>
+    <string name="topic_open_paused">Apri %1$s, in pausa</string>
     <string name="topic_new">nuovo topic</string>
     <string name="topic_kind_label">Come riceve i messaggi</string>
     <string name="topic_kind_sealed">Sigillato</string>

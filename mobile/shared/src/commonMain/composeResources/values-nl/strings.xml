@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">toegevoegd op %1$s · webhook</string>
     <string name="topic_added_sealed_muted">toegevoegd op %1$s · verzegeld · gedempt</string>
     <string name="topic_added_webhook_muted">toegevoegd op %1$s · webhook · gedempt</string>
+    <string name="topic_paused">gepauzeerd</string>
 
     <string name="email">E-mailadres</string>
     <string name="password">Wachtwoord</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">Dit apparaat ontvangt geen meldingen: je account heeft al zoveel apparaten en browsers die meldingen ontvangen als deze server toestaat. Log op een daarvan uit bij whsp of zet daar de meldingen uit en open whsp hier daarna opnieuw.</string>
     <string name="error_daily_limit">Je topics hebben vandaag hun %1$s berichten verstuurd, het maximum dat deze server accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
     <string name="error_daily_limit_any">Je topics hebben alle berichten verstuurd die deze server op één dag accepteert. Verzenden werkt weer zodra de volgende dag begint (UTC).</string>
+    <string name="error_topic_disabled">Dit topic is gepauzeerd: je abonnement neemt alleen berichten aan op je %1$s oudste topics. Verwijder je een topic, dan gaat het volgende oudste weer aan.</string>
+    <string name="error_topic_disabled_any">Dit topic is gepauzeerd: je abonnement neemt alleen berichten aan op je oudste topics. Verwijder je een topic, dan gaat het volgende oudste weer aan.</string>
     <string name="error_topic_taken">Dat topic hoort bij een ander account. Probeer het opnieuw toe te voegen.</string>
     <string name="error_wrong_topic_kind">Dit topic ontvangt geen berichten op die manier. Hoe het ze ontvangt, is vastgelegd toen het werd gemaakt.</string>
     <string name="error_bad_payload">De webhook heeft dit bericht geweigerd. Het heeft een titel of een tekst nodig.</string>
@@ -245,6 +248,14 @@
     <string name="settings_sign_out">Uitloggen</string>
     <string name="settings_devices">Apparaten</string>
     <string name="settings_delete_account">Account verwijderen</string>
+    <string name="settings_plan_group">abonnement</string>
+    <string name="settings_plan">Abonnement</string>
+    <string name="settings_plan_free">Gratis</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Wordt verlengd op %1$s</string>
+    <string name="settings_plan_ends">Loopt af op %1$s</string>
+    <string name="settings_plan_topics">Topics</string>
+    <string name="settings_plan_messages">Berichten vandaag</string>
     <string name="settings_about_group">over</string>
     <string name="settings_about">Over</string>
     <string name="settings_changes">Wat is er nieuw</string>
@@ -364,6 +375,7 @@
     <string name="topics_sealed">Namen en sleutels worden op dit apparaat verzegeld voordat ze worden opgeslagen. De server bewaart alleen de verzegelde kopie.</string>
     <string name="topics_list_label">Je topics</string>
     <string name="topic_open">%1$s openen</string>
+    <string name="topic_open_paused">%1$s openen, gepauzeerd</string>
     <string name="topic_new">nieuw topic</string>
     <string name="topic_kind_label">Hoe het berichten ontvangt</string>
     <string name="topic_kind_sealed">Verzegeld</string>

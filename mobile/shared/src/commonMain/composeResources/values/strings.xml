@@ -45,6 +45,8 @@
     <string name="topic_added_webhook">added %1$s · webhook</string>
     <string name="topic_added_sealed_muted">added %1$s · sealed · muted</string>
     <string name="topic_added_webhook_muted">added %1$s · webhook · muted</string>
+    <!-- A paused topic: past the plan's topic cap, so it takes no messages. The row's tag, and what a screen reader says of the row. -->
+    <string name="topic_paused">paused</string>
 
     <!-- Fields shared by the account screens. -->
     <string name="email">Email</string>
@@ -125,6 +127,8 @@
     <string name="error_device_limit_any">This device gets no notifications: your account already has as many devices and browsers getting them as this server allows. Sign out of whsp on one of them, or turn its notifications off, then open whsp here again.</string>
     <string name="error_daily_limit">Your topics have sent their %1$s messages for today, the most this server takes. Sending works again when the next day starts (UTC).</string>
     <string name="error_daily_limit_any">Your topics have sent all the messages this server takes in a day. Sending works again when the next day starts (UTC).</string>
+    <string name="error_topic_disabled">This topic is paused: your plan takes messages on its %1$s oldest topics. Deleting a topic turns on the next oldest.</string>
+    <string name="error_topic_disabled_any">This topic is paused: your plan takes messages on only its oldest topics. Deleting a topic turns on the next oldest.</string>
     <string name="error_topic_taken">That topic belongs to another account. Try adding it again.</string>
     <string name="error_wrong_topic_kind">This topic doesn’t receive messages that way. How it receives them was set when it was made.</string>
     <string name="error_bad_payload">The webhook refused this message. It needs a title or a message.</string>
@@ -398,6 +402,7 @@ The nightly backup still finished.</string>
     <string name="topics_sealed">Names and keys are sealed on this device before they’re saved. The server holds only the sealed copy.</string>
     <string name="topics_list_label">Your topics</string>
     <string name="topic_open">Open %1$s</string>
+    <string name="topic_open_paused">Open %1$s, paused</string>
     <string name="topic_new">new topic</string>
     <string name="topic_kind_label">How it receives messages</string>
     <string name="topic_kind_sealed">Sealed</string>
@@ -483,6 +488,15 @@ The nightly backup still finished.</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_devices">Devices</string>
     <string name="settings_delete_account">Delete account</string>
+    <!-- The account's plan and its limits. Never a price, a way to buy or the word upgrade: the stores don't allow it in the app. -->
+    <string name="settings_plan_group">plan</string>
+    <string name="settings_plan">Plan</string>
+    <string name="settings_plan_free">Free</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Renews on %1$s</string>
+    <string name="settings_plan_ends">Ends on %1$s</string>
+    <string name="settings_plan_topics">Topics</string>
+    <string name="settings_plan_messages">Messages today</string>
     <string name="settings_about_group">about</string>
     <string name="settings_about">About</string>
     <string name="settings_changes">What’s new</string>

@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">%1$s tarihinde eklendi · webhook</string>
     <string name="topic_added_sealed_muted">%1$s tarihinde eklendi · mühürlü · sessizde</string>
     <string name="topic_added_webhook_muted">%1$s tarihinde eklendi · webhook · sessizde</string>
+    <string name="topic_paused">duraklatıldı</string>
 
     <string name="email">E-posta</string>
     <string name="password">Parola</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">Bu cihaz bildirim alamıyor: hesabında zaten bu sunucunun izin verdiği kadar bildirim alan cihaz ve tarayıcı var. Bunlardan birinde whsp oturumunu kapat veya bildirimlerini kapat, sonra whsp’yi burada yeniden aç.</string>
     <string name="error_daily_limit">Konuların bugünlük %1$s iletisini gönderdi; bu sunucunun kabul ettiği en yüksek sayı bu. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
     <string name="error_daily_limit_any">Konuların bu sunucunun bir günde kabul ettiği tüm iletileri gönderdi. Gönderme işlemi yeni gün (UTC) başladığında tekrar çalışır.</string>
+    <string name="error_topic_disabled">Bu konu duraklatıldı: planın yalnızca en eski %1$s konunda ileti kabul eder. Bir konuyu silersen sıradaki en eski konu yeniden açılır.</string>
+    <string name="error_topic_disabled_any">Bu konu duraklatıldı: planın yalnızca en eski konularında ileti kabul eder. Bir konuyu silersen sıradaki en eski konu yeniden açılır.</string>
     <string name="error_topic_taken">Bu konu başka bir hesaba ait. Tekrar eklemeyi dene.</string>
     <string name="error_wrong_topic_kind">Bu konu iletileri bu yolla almıyor. İletileri nasıl alacağı, oluşturulduğunda belirlendi.</string>
     <string name="error_bad_payload">Webhook bu iletiyi reddetti. Bir başlık ya da metin gerekiyor.</string>
@@ -245,6 +248,14 @@
     <string name="settings_sign_out">Oturumu kapat</string>
     <string name="settings_devices">Cihazlar</string>
     <string name="settings_delete_account">Hesabı sil</string>
+    <string name="settings_plan_group">plan</string>
+    <string name="settings_plan">Plan</string>
+    <string name="settings_plan_free">Ücretsiz</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">%1$s tarihinde yenilenir</string>
+    <string name="settings_plan_ends">%1$s tarihinde biter</string>
+    <string name="settings_plan_topics">Konular</string>
+    <string name="settings_plan_messages">Bugünkü iletiler</string>
     <string name="settings_about_group">hakkında</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_changes">Yenilikler</string>
@@ -364,6 +375,7 @@
     <string name="topics_sealed">Adlar ve anahtarlar kaydedilmeden önce bu cihazda mühürlenir. Sunucuda yalnızca mühürlü kopya bulunur.</string>
     <string name="topics_list_label">Konuların</string>
     <string name="topic_open">%1$s konusunu aç</string>
+    <string name="topic_open_paused">%1$s konusunu aç, duraklatıldı</string>
     <string name="topic_new">yeni konu</string>
     <string name="topic_kind_label">İletileri nasıl alır</string>
     <string name="topic_kind_sealed">Mühürlü</string>

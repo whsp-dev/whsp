@@ -326,10 +326,47 @@ class AccountTopicsTest {
     }
 
     @Test
-    fun `topics load without asking the server about webhooks when there are none`() = runTest {
+    fun `topics load with one listing of the server's topics`() = runTest {
         val (_, topics) = backgroundScope.signedUp()
         topics.add("backups")
         topics.refresh()
-        assertEquals(0, server.topicsListed)
+        assertEquals(1, server.topicsListed)
+    }
+
+    @Test
+    fun `topics past the plan's cap show as paused once topics load`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val old = topics.add("backups")
+        val new = topics.add("nas")
+        assertEquals(PausedTopics(), topics.paused.value)
+        server.topicTake = 1
+        topics.refresh()
+        assertEquals(PausedTopics(setOf(new.topicId), cap = 1), topics.paused.value)
+        assertFalse(old.topicId in topics.paused.value.ids)
+    }
+
+    @Test
+    fun `a send refused as paused lists the topics again`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        val new = topics.add("nas")
+        server.topicTake = 1
+        val refused = assertFailsWith<ServerRefusal> { topics.send(new.topicId, null, "hi", 3) }
+        assertEquals(ErrorCode.TOPIC_DISABLED, refused.code)
+        assertEquals(1, refused.limit)
+        assertEquals(setOf(new.topicId), topics.paused.value.ids)
+    }
+
+    @Test
+    fun `deleting a topic while some are paused turns on the next oldest`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val old = topics.add("backups")
+        val new = topics.add("nas")
+        server.topicTake = 1
+        topics.refresh()
+        topics.delete(old.topicId)
+        assertEquals(PausedTopics(), topics.paused.value)
+        topics.send(new.topicId, null, "hi", 3)
+        assertEquals(new.topicId, server.published.single().first)
     }
 }

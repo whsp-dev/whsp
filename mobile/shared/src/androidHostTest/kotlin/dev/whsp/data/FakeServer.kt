@@ -6,6 +6,8 @@ import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
 import dev.whsp.core.AccountDevice
 import dev.whsp.core.AccountDeviceList
+import dev.whsp.core.AccountPlan
+import dev.whsp.core.AccountStatus
 import dev.whsp.core.AccountTopic
 import dev.whsp.core.AccountTopicsResponse
 import dev.whsp.core.AuthSessionResponse
@@ -104,6 +106,17 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     /** The most topics an account may register, when set: one more is refused with `topic_limit`. */
     var topicCap: Int? = null
 
+    /**
+     * How many of an account's topics take messages, when set, as a plan's cap does once the account is past it: the newer ones are
+     * listed `disabled`, and a publish to one is refused with `topic_disabled`.
+     */
+    var topicTake: Int? = null
+
+    /** The plan `GET /v1/account` gives, and when its period ends; its caps are [topicCap] (or 5) and 250 messages a day. */
+    var plan: String = AccountPlan.FREE
+    var planEndsAtMs: Long? = null
+    var renews = false
+
     /** Runs as a vault save arrives, before it's checked: another device saving first, say. */
     var beforeVaultPut: (email: String) -> Unit = {}
 
@@ -187,6 +200,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
                 if (removed) respond("", HttpStatusCode.NoContent) else refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
             }
             path == "/v1/account" && request.method == HttpMethod.Delete -> deleteAccount(request)
+            path == "/v1/account" && request.method == HttpMethod.Get -> withToken(request) { token -> accountStatus(tokens.getValue(token)) }
             path.startsWith(RELAY) && request.method == HttpMethod.Post -> publish(path.removePrefix(RELAY), request)
             else -> refuse(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND)
         }
@@ -201,6 +215,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     }
 
     private suspend fun MockRequestHandleScope.publish(topicId: String, request: HttpRequestData): HttpResponseData {
+        val take = topicTake
+        if (take != null && topics.values.any { topicId in it.drop(take) }) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_DISABLED, take)
         val envelope = json.decodeFromString(PublishEnvelope.serializer(), request.text())
         published += topicId to envelope
         val message = RelayMessage("m${published.size}", topicId, ciphertext = envelope.ciphertext, createdAtMs = UPDATED_AT_MS, priority = envelope.priority)
@@ -233,12 +249,18 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         else -> null
     }
 
-    /** Every topic the account holds, oldest first, each webhook topic with its token's hash. */
+    /** Every topic the account holds, oldest first, each webhook topic with its token's hash, those past [topicTake] disabled. */
     private suspend fun MockRequestHandleScope.listTopics(token: String): HttpResponseData {
         topicsListed++
-        val listed = topics[tokens.getValue(token)].orEmpty().map { id ->
+        val take = topicTake
+        val listed = topics[tokens.getValue(token)].orEmpty().mapIndexed { i, id ->
             val hook = hooks[id]
-            AccountTopic(id, if (hook == null) TopicKind.SEALED else TopicKind.WEBHOOK, hook?.let { WhspCrypto.webhookTokenHash(it) })
+            AccountTopic(
+                id,
+                if (hook == null) TopicKind.SEALED else TopicKind.WEBHOOK,
+                hook?.let { WhspCrypto.webhookTokenHash(it) },
+                disabled = take != null && i >= take,
+            )
         }
         return ok(json.encodeToString(AccountTopicsResponse.serializer(), AccountTopicsResponse(listed)))
     }
@@ -346,6 +368,25 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         }
     }
 
+    /** The account [email]'s plan, its caps and what it uses of them, as `GET /v1/account` gives them. */
+    private fun MockRequestHandleScope.accountStatus(email: String): HttpResponseData {
+        val status = AccountStatus(
+            accountId = "a-$email",
+            email = email,
+            createdAtMs = UPDATED_AT_MS,
+            plan = plan,
+            planEndsAtMs = planEndsAtMs,
+            renews = renews,
+            maxTopicCount = topicCap ?: FREE_TOPICS,
+            maxDeviceCount = deviceCap,
+            maxDailyMessageCount = FREE_MESSAGES,
+            maxTtlSeconds = DAY_SECONDS,
+            topicCount = topics[email].orEmpty().size,
+            todayMessageCount = published.size,
+        )
+        return ok(json.encodeToString(AccountStatus.serializer(), status))
+    }
+
     /** The account's devices, most recently active first, and its cap, as `GET /v1/account/devices` gives them. */
     private fun MockRequestHandleScope.listDevices(email: String): HttpResponseData {
         val listed = devices.value.filterValues { tokens[it.first] == email }.map { (id, held) ->
@@ -400,6 +441,11 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         const val HOOK_TOKEN = "/webhook-token"
         const val UPDATED_AT_MS = 1_796_472_000_000L
         const val DEVICE_LIFETIME_MS = 60 * 86_400_000L
+
+        // The free plan's caps, as whsp.dev sets them.
+        const val FREE_TOPICS = 5
+        const val FREE_MESSAGES = 250
+        const val DAY_SECONDS = 86_400
     }
 }
 

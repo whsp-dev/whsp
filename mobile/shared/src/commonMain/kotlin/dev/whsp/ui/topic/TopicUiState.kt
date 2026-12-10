@@ -14,7 +14,8 @@ enum class TopicWork { Rename, Delete, Send, NewUrl }
  * a test sheet is up, at [priority]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
  * [sendError] for one that didn't. A [webhook] topic has its [webhookUrl] in place of the publish key (null when this vault has
  * no token for it), shown only up to [webhookUrlShown] characters until revealed; [confirmingNewUrl] while New URL asks first,
- * and [newUrl] once it made one here.
+ * and [newUrl] once it made one here. [paused] says why the server takes no messages for it while it's past the plan's topic
+ * cap (null while it takes them): Send a test waits.
  */
 @Immutable
 data class TopicUiState(
@@ -40,6 +41,7 @@ data class TopicUiState(
     val webhookUrlShown: Int = 0,
     val newUrl: Boolean = false,
     val confirmingNewUrl: Boolean = false,
+    val paused: UiMessage? = null,
 )
 
 /** A message's priority unless the sender picks another (docs/PROTOCOL.md). */

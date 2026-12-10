@@ -11,6 +11,7 @@ import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
+import dev.whsp.ui.common.pausedMessage
 import dev.whsp.ui.common.topicNameMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -71,7 +72,7 @@ class TopicViewModel(
     private val webhookUrlShown = topics.webhookUrl(WEBHOOK_TOKEN_PREFIX).length
 
     val uiState: StateFlow<TopicUiState> =
-        combine(topics.vault, local, sheets) { vault, local, sheets ->
+        combine(topics.vault, topics.paused, local, sheets) { vault, paused, local, sheets ->
             val found = vault?.topics?.firstOrNull { it.topicId == topicId }
             if (found != null) last = found
             val topic = found ?: last.takeIf { local.working == TopicWork.Delete || local.deleted }
@@ -98,6 +99,7 @@ class TopicViewModel(
                 webhookUrlShown = webhookUrlShown,
                 newUrl = local.newUrl,
                 confirmingNewUrl = sheets.confirmingNewUrl && topic?.webhookToken != null,
+                paused = pausedMessage(paused.cap).takeIf { topicId in paused.ids },
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicUiState())
 

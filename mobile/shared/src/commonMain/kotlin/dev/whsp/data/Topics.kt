@@ -21,6 +21,9 @@ import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
@@ -35,6 +38,13 @@ class TopicNameRefused(val problem: TopicNameProblem) : Exception(problem.name)
 class NewUrlUnsent(override val cause: Exception) : Exception(cause)
 
 /**
+ * The account's paused topics, by id ([ids]): past its plan's topic cap, counted from its oldest, so the server refuses messages
+ * to them (`403 topic_disabled`) until the account is under the cap again. [cap] is how many of its topics take messages, the
+ * ones not paused; null while none is.
+ */
+data class PausedTopics(val ids: Set<String> = emptySet(), val cap: Int? = null)
+
+/**
  * The account's topics, as the vault holds them, and the changes the app makes to them (docs/MOBILE.md, A5). Keys are made on the
  * phone and kept in the vault, sealed; the server only registers a topic's id and stores the sealed vault (docs/PROTOCOL.md §4).
  * Failures are thrown as the client throws them ([ServerRefusal], [Unreachable]), a name the vault won't take as
@@ -44,7 +54,10 @@ interface Topics {
     /** The vault as this version reads it, or null with no account open. */
     val vault: Flow<TopicVault?>
 
-    /** Fetches the vault again, for a topic made or changed on another device; never throws. */
+    /** The topics the server has paused, as it last listed them: none until it has. */
+    val paused: StateFlow<PausedTopics>
+
+    /** Fetches the vault again, for a topic made or changed on another device, and which topics are paused; never throws. */
     suspend fun refresh()
 
     /**
@@ -101,13 +114,38 @@ class AccountTopics(
 ) : Topics {
     override val vault: Flow<TopicVault?> = session.state.map { (it as? SessionState.Unlocked)?.vault }.distinctUntilChanged()
 
+    private val pausedNow = MutableStateFlow(PausedTopics())
+    override val paused: StateFlow<PausedTopics> = pausedNow.asStateFlow()
+
     /**
-     * Fetches the vault, then gives the server every webhook token the vault holds that it lacks (a new URL whose call failed after
-     * the vault took it, here or on another device). Never throws.
+     * Fetches the vault, then lists the server's topics, which says which are paused, and gives the server every webhook token the
+     * vault holds that it lacks (a new URL whose call failed after the vault took it, here or on another device). Never throws.
      */
     override suspend fun refresh() {
         session.refreshVault()
-        syncWebhooksQuietly()
+        val held = listQuietly() ?: return
+        syncWebhooksQuietly(held)
+    }
+
+    /** The server's topics, noting which are paused; null when they couldn't be listed. */
+    private suspend fun listQuietly(): List<AccountTopic>? {
+        val account = session.account
+        if (account == null) {
+            pausedNow.value = PausedTopics()
+            return null
+        }
+        return try {
+            api.topics(account.token).also { listed ->
+                val ids = listed.filter { it.disabled }.mapTo(mutableSetOf()) { it.topicId }
+                pausedNow.value = PausedTopics(ids, (listed.size - ids.size).takeIf { ids.isNotEmpty() })
+            }
+        } catch (e: Unreachable) {
+            log.i(e) { "the server's topics couldn't be listed: no connection" }
+            null
+        } catch (e: ServerRefusal) {
+            log.i(e) { "the server's topics couldn't be listed" }
+            null
+        }
     }
 
     /**
@@ -222,12 +260,10 @@ class AccountTopics(
         throw VaultKeptChanging(VAULT_EDIT_TRIES)
     }
 
-    /** [syncWebhook] for every webhook topic in the vault, against one listing of the server's topics. Never throws. */
-    private suspend fun syncWebhooksQuietly() {
+    /** [syncWebhook] for every webhook topic in the vault, against one listing of the server's topics ([held]). Never throws. */
+    private suspend fun syncWebhooksQuietly(held: List<AccountTopic>) {
         try {
             val hooks = session.vaultSnapshot(fresh = false).topics.filter { it.isWebhook && it.webhookToken != null }
-            if (hooks.isEmpty()) return
-            val held = api.topics(token())
             hooks.forEach { syncWebhook(it.topicId, held) }
         } catch (e: Unreachable) {
             log.i(e) { "webhook tokens couldn't be checked: no connection" }
@@ -262,7 +298,7 @@ class AccountTopics(
     /**
      * Out of the vault first, then unregistered: even when another device took it out, one that stopped before unregistering leaves
      * this to do. Out of the vault, it's deleted: nothing can read it any more, so an unregistering that fails is let go, and what
-     * the server still sends it is never opened.
+     * the server still sends it is never opened. With topics paused, the next oldest takes messages again: they're listed anew.
      */
     override suspend fun delete(topicId: String) {
         session.editVault { current -> VaultChange.Remove(topicId).takeIf { current.topics.any { it.topicId == topicId } } }
@@ -276,9 +312,20 @@ class AccountTopics(
         ) {
             log.i(e) { "a deleted topic couldn't be unregistered: let go" }
         }
+        if (pausedNow.value.ids.isNotEmpty()) listQuietly()
     }
 
+    /** A topic the server says is paused is listed anew, so the list shows it paused too. */
     override suspend fun send(topicId: String, title: String?, body: String, priority: Int) {
+        try {
+            sendTo(topicId, title, body, priority)
+        } catch (e: ServerRefusal) {
+            if (e.code == ErrorCode.TOPIC_DISABLED) listQuietly()
+            throw e
+        }
+    }
+
+    private suspend fun sendTo(topicId: String, title: String?, body: String, priority: Int) {
         val topic = currentTopics().firstOrNull { it.topicId == topicId } ?: throw NoSuchElementException(topicId)
         if (topic.isWebhook) {
             // The topic's screen offers a test only with a URL to post to: a vault without one gets New URL first.

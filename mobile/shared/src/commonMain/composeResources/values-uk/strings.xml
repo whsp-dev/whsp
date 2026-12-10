@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">додано %1$s · вебхук</string>
     <string name="topic_added_sealed_muted">додано %1$s · запечатана · заглушена</string>
     <string name="topic_added_webhook_muted">додано %1$s · вебхук · заглушена</string>
+    <string name="topic_paused">призупинена</string>
 
     <string name="email">Електронна пошта</string>
     <string name="password">Пароль</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">Цей пристрій не отримуватиме сповіщень: у вашому акаунті вже досягнуто максимуму пристроїв і браузерів зі сповіщеннями, який дозволяє цей сервер. Вийдіть із whsp на одному з них або вимкніть там сповіщення, а потім відкрийте whsp тут знову.</string>
     <string name="error_daily_limit">Ваші теми вже вичерпали денний ліміт повідомлень цього сервера (%1$s). Надсилання знову запрацює з початком наступної доби (UTC).</string>
     <string name="error_daily_limit_any">Ваші теми вже надіслали всі повідомлення, які цей сервер приймає за день. Надсилання знову запрацює з початком наступної доби (UTC).</string>
+    <string name="error_topic_disabled">Цю тему призупинено: ваш тариф приймає повідомлення лише в найстаріших темах (%1$s). Якщо видалити тему, знову ввімкнеться наступна за віком.</string>
+    <string name="error_topic_disabled_any">Цю тему призупинено: ваш тариф приймає повідомлення лише в найстаріших темах. Якщо видалити тему, знову ввімкнеться наступна за віком.</string>
     <string name="error_topic_taken">Ця тема належить іншому акаунту. Спробуйте додати її ще раз.</string>
     <string name="error_wrong_topic_kind">Ця тема не приймає повідомлення таким способом. Спосіб приймання задано під час її створення.</string>
     <string name="error_bad_payload">Вебхук відхилив це повідомлення. Потрібен заголовок або текст.</string>
@@ -251,6 +254,14 @@
     <string name="settings_sign_out">Вийти</string>
     <string name="settings_devices">Пристрої</string>
     <string name="settings_delete_account">Видалити акаунт</string>
+    <string name="settings_plan_group">тариф</string>
+    <string name="settings_plan">Тариф</string>
+    <string name="settings_plan_free">Безкоштовний</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Продовжиться %1$s</string>
+    <string name="settings_plan_ends">Завершиться %1$s</string>
+    <string name="settings_plan_topics">Теми</string>
+    <string name="settings_plan_messages">Повідомлення сьогодні</string>
     <string name="settings_about_group">про застосунок</string>
     <string name="settings_about">Про застосунок</string>
     <string name="settings_changes">Що нового</string>
@@ -382,6 +393,7 @@
     <string name="topics_sealed">Назви й ключі запечатуються на цьому пристрої перед збереженням. Сервер зберігає лише запечатану копію.</string>
     <string name="topics_list_label">Ваші теми</string>
     <string name="topic_open">Відкрити %1$s</string>
+    <string name="topic_open_paused">Відкрити %1$s, призупинена</string>
     <string name="topic_new">нова тема</string>
     <string name="topic_kind_label">Як вона приймає повідомлення</string>
     <string name="topic_kind_sealed">Запечатана</string>

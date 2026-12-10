@@ -8,11 +8,14 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * A [Topics] the ViewModel tests drive: the vault set by hand, each change made to it as the real one would, and [fails] thrown
+ * A [Topics] the ViewModel tests drive: the vault and the paused topics set by hand, each change made to it as the real one would, and [fails] thrown
  * instead when set. [hold] keeps the next change waiting until it's completed, to see the screen while it's busy.
  */
 class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Topics {
     override val vault = MutableStateFlow<TopicVault?>(TopicVault(version = version, updatedAtMs = 1, topics = topics))
+
+    /** Which topics the server has paused, set by hand. */
+    override val paused = MutableStateFlow(PausedTopics())
 
     var fails: Exception? = null
     var hold: CompletableDeferred<Unit>? = null

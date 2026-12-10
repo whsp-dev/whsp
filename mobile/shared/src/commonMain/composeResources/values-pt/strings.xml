@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">desde %1$s · webhook</string>
     <string name="topic_added_sealed_muted">desde %1$s · selado · silenciado</string>
     <string name="topic_added_webhook_muted">desde %1$s · webhook · silenciado</string>
+    <string name="topic_paused">pausado</string>
 
     <string name="email">E-mail</string>
     <string name="password">Senha</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">Este dispositivo não recebe notificações: sua conta já tem tantos dispositivos e navegadores recebendo notificações quanto este servidor permite. Saia do whsp em um deles ou desative as notificações dele e abra o whsp aqui novamente.</string>
     <string name="error_daily_limit">Seus tópicos já enviaram suas %1$s mensagens de hoje, o máximo que este servidor aceita. Os envios voltam a funcionar quando o próximo dia começar (UTC).</string>
     <string name="error_daily_limit_any">Seus tópicos já enviaram todas as mensagens que este servidor aceita em um dia. Os envios voltam a funcionar quando o próximo dia começar (UTC).</string>
+    <string name="error_topic_disabled">Este tópico está pausado: seu plano aceita mensagens apenas nos seus %1$s tópicos mais antigos. Excluir um tópico reativa o próximo mais antigo.</string>
+    <string name="error_topic_disabled_any">Este tópico está pausado: seu plano aceita mensagens apenas nos seus tópicos mais antigos. Excluir um tópico reativa o próximo mais antigo.</string>
     <string name="error_topic_taken">Esse tópico pertence a outra conta. Tente adicioná-lo novamente.</string>
     <string name="error_wrong_topic_kind">Este tópico não recebe mensagens dessa forma. Como ele as recebe foi definido quando ele foi criado.</string>
     <string name="error_bad_payload">O webhook recusou esta mensagem. Ela precisa de um título ou de um texto.</string>
@@ -248,6 +251,14 @@
     <string name="settings_sign_out">Sair</string>
     <string name="settings_devices">Dispositivos</string>
     <string name="settings_delete_account">Excluir conta</string>
+    <string name="settings_plan_group">plano</string>
+    <string name="settings_plan">Plano</string>
+    <string name="settings_plan_free">Grátis</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">Renova em %1$s</string>
+    <string name="settings_plan_ends">Termina em %1$s</string>
+    <string name="settings_plan_topics">Tópicos</string>
+    <string name="settings_plan_messages">Mensagens hoje</string>
     <string name="settings_about_group">sobre</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_changes">Novidades</string>
@@ -373,6 +384,7 @@
     <string name="topics_sealed">Nomes e chaves são selados neste dispositivo antes de serem salvos. O servidor guarda apenas a cópia selada.</string>
     <string name="topics_list_label">Seus tópicos</string>
     <string name="topic_open">Abrir %1$s</string>
+    <string name="topic_open_paused">Abrir %1$s, pausado</string>
     <string name="topic_new">novo tópico</string>
     <string name="topic_kind_label">Como ele recebe mensagens</string>
     <string name="topic_kind_sealed">Selado</string>

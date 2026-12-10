@@ -6,6 +6,7 @@ import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
 import dev.whsp.client.VaultKeptChanging
 import dev.whsp.data.FakeTopics
+import dev.whsp.data.PausedTopics
 import dev.whsp.ui.MainDispatcherRule
 import dev.whsp.ui.common.MIN_BUSY_MS
 import dev.whsp.ui.common.UiMessage
@@ -39,6 +40,14 @@ class TopicsViewModelTest {
         val state = viewModel().uiState.value
         assertEquals(listOf("backups" to false, "digest" to true), state.topics.map { it.name to it.muted })
         assertEquals(1, topics.refreshes)
+    }
+
+    @Test
+    fun `topics the server paused show as paused in the list`() {
+        val model = viewModel()
+        assertEquals(listOf(false, false), model.uiState.value.topics.map { it.paused })
+        topics.paused.value = PausedTopics(setOf("tm"), cap = 1)
+        assertEquals(listOf("backups" to false, "digest" to true), model.uiState.value.topics.map { it.name to it.paused })
     }
 
     @Test

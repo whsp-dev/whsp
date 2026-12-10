@@ -34,6 +34,7 @@
     <string name="topic_added_webhook">添加于 %1$s · Webhook</string>
     <string name="topic_added_sealed_muted">添加于 %1$s · 已封装 · 已静音</string>
     <string name="topic_added_webhook_muted">添加于 %1$s · Webhook · 已静音</string>
+    <string name="topic_paused">已暂停</string>
 
     <string name="email">邮箱</string>
     <string name="password">密码</string>
@@ -108,6 +109,8 @@
     <string name="error_device_limit_any">此设备无法接收通知：你的账户中接收通知的设备和浏览器已达到此服务器的上限。请在其中任意一个上退出 whsp 或关闭它的通知，然后在此处重新打开 whsp。</string>
     <string name="error_daily_limit">你的主题今日已发送 %1$s 条消息，达到此服务器的每日上限。新的一天（UTC）开始后即可恢复发送。</string>
     <string name="error_daily_limit_any">你的主题今日已发送此服务器每日允许的全部消息。新的一天（UTC）开始后即可恢复发送。</string>
+    <string name="error_topic_disabled">此主题已暂停：你的套餐只在最早的 %1$s 个主题上接收消息。删除一个主题后，下一个最早的主题会重新启用。</string>
+    <string name="error_topic_disabled_any">此主题已暂停：你的套餐只在最早的部分主题上接收消息。删除一个主题后，下一个最早的主题会重新启用。</string>
     <string name="error_topic_taken">该主题属于另一个账户。请重新尝试添加。</string>
     <string name="error_wrong_topic_kind">此主题不以这种方式接收消息。它的接收方式在创建时就已确定。</string>
     <string name="error_bad_payload">Webhook 拒绝了这条消息。它需要标题或正文。</string>
@@ -242,6 +245,14 @@
     <string name="settings_sign_out">退出登录</string>
     <string name="settings_devices">设备</string>
     <string name="settings_delete_account">删除账户</string>
+    <string name="settings_plan_group">套餐</string>
+    <string name="settings_plan">套餐</string>
+    <string name="settings_plan_free">免费</string>
+    <string name="settings_plan_pro">Pro</string>
+    <string name="settings_plan_renews">将于 %1$s 续订</string>
+    <string name="settings_plan_ends">将于 %1$s 结束</string>
+    <string name="settings_plan_topics">主题</string>
+    <string name="settings_plan_messages">今日消息</string>
     <string name="settings_about_group">关于</string>
     <string name="settings_about">关于</string>
     <string name="settings_changes">新功能</string>
@@ -355,6 +366,7 @@
     <string name="topics_sealed">名称和密钥会先在此设备上封装，再保存。服务器只保存封装后的副本。</string>
     <string name="topics_list_label">你的主题</string>
     <string name="topic_open">打开 %1$s</string>
+    <string name="topic_open_paused">打开 %1$s（已暂停）</string>
     <string name="topic_new">新建主题</string>
     <string name="topic_kind_label">接收消息的方式</string>
     <string name="topic_kind_sealed">已封装</string>

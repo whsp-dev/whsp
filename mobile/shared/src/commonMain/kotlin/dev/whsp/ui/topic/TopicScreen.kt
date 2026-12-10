@@ -22,6 +22,7 @@ import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
 import dev.whsp.ui.components.code.CodeBlock
 import dev.whsp.ui.components.code.KeyField
+import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.EmptyState
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.field.FieldHint
@@ -86,7 +87,8 @@ import org.jetbrains.compose.resources.stringResource
  * One topic (docs/MOBILE.md, A5): its publish key and the ready `whsp pub` line, each to copy or share (they work offline), or for a
  * webhook topic its URL, concealed until revealed, to copy, with Send a test and New URL, which asks first ([WebhookCard]); then
  * Mute as a switch with its result, Rename and Delete as rows. Delete asks first.
- * A topic deleted on another device says so. [besideList], it fills its pane beside Topics, with no back arrow.
+ * A topic deleted on another device says so; a paused one says why under its heading, and Send a test waits. [besideList], it
+ * fills its pane beside Topics, with no back arrow.
  */
 @Composable
 fun TopicScreen(
@@ -117,6 +119,7 @@ fun TopicScreen(
         PageHeading(uiState.name, meta = stringResource(addedLine(uiState.webhook, uiState.muted), added))
         // While a confirm is up, why it was refused is said in it.
         FormAlert(uiState.error?.takeUnless { uiState.confirmingDelete || uiState.confirmingNewUrl }?.text())
+        FormAlert(uiState.paused?.text(), tone = AlertTone.Warning)
         if (uiState.webhook) {
             WebhookCard(uiState, onSend = send.onOpen, onNewUrl = newUrl.onOpen)
         } else {
@@ -149,7 +152,13 @@ private fun SealedCards(uiState: TopicUiState, onSend: () -> Unit) {
             share = true,
         )
         OrDivider(Modifier.padding(vertical = WhspTheme.spacing.four))
-        Button(stringResource(Res.string.topic_send_test), onClick = onSend, modifier = Modifier.fillMaxWidth(), icon = Lucide.Send)
+        Button(
+            stringResource(Res.string.topic_send_test),
+            onClick = onSend,
+            modifier = Modifier.fillMaxWidth(),
+            icon = Lucide.Send,
+            enabled = uiState.paused == null,
+        )
     }
 }
 
@@ -192,7 +201,7 @@ private fun WebhookCard(uiState: TopicUiState, onSend: () -> Unit, onNewUrl: () 
                         stringResource(Res.string.topic_send_test),
                         onClick = onSend,
                         icon = Lucide.Send,
-                        enabled = uiState.working == null || uiState.working == TopicWork.Send,
+                        enabled = uiState.paused == null && (uiState.working == null || uiState.working == TopicWork.Send),
                     )
                 }
                 Button(

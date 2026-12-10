@@ -5,9 +5,11 @@ import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
 import dev.whsp.data.FakeTopics
+import dev.whsp.data.PausedTopics
 import dev.whsp.ui.MainDispatcherRule
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.error_topic_disabled
 import dev.whsp.ui.resources.error_topic_name_taken
 import dev.whsp.ui.resources.error_unreachable
 import dev.whsp.ui.resources.error_webhook_url_stopped
@@ -35,6 +37,16 @@ class TopicViewModelTest {
         assertEquals("BPubt1", state.publicKey)
         assertFalse(state.toString().contains("sect1"))
         assertFalse(state.gone)
+    }
+
+    @Test
+    fun `a paused topic says why with the plan's cap and another topic doesn't`() {
+        val model = viewModel()
+        assertNull(model.uiState.value.paused)
+        topics.paused.value = PausedTopics(setOf("t1"), cap = 1)
+        assertEquals(UiMessage(Res.string.error_topic_disabled, listOf("1")), model.uiState.value.paused)
+        topics.paused.value = PausedTopics(setOf("t2"), cap = 1)
+        assertNull(model.uiState.value.paused)
     }
 
     @Test
