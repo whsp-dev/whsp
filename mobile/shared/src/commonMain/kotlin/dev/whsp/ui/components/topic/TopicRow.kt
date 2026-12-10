@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
-import dev.whsp.ui.components.field.DISABLED
 import dev.whsp.ui.components.modifier.dashedFrame
 import dev.whsp.ui.components.modifier.frame
 import dev.whsp.ui.components.text.Tag
@@ -52,8 +50,9 @@ private const val BADGE_BORDER = 0.4f
  * ("sealed" or "webhook"), the topic page's line, and [actions] at the end, such as mute, rename and delete as ghost icon buttons. A
  * muted topic's frame is dashed. The top rule turns phosphor while the row is pressed or focused, as the web's on hover.
  * [selected] marks the row whose topic is open beside the list: the elevated surface in a strong frame, as a message row's.
- * A [paused] topic (past the plan's topic cap, so it takes no messages) has its badge and lines in the disabled look, and a
- * "paused" tag before the actions; it still opens, to be deleted or read.
+ * A [paused] topic (past the plan's topic cap, so it takes no messages) has the muted look in colours, as the web's card does
+ * (a dashed frame, the badge in grey, the name in fg-muted), never faded, so it stays as readable as any row, and a "paused" tag
+ * before the actions; it still opens, to be deleted or read.
  */
 @Composable
 fun TopicRow(
@@ -74,8 +73,10 @@ fun TopicRow(
     val focused by interaction.collectIsFocusedAsState()
     val lit = pressed || focused
     val edge = if (selected) colors.borderStrong else colors.border
+    // Muted and paused look alike, as on the web: neither takes the phosphor that says a topic is live.
+    val quiet = muted || paused
     val frame =
-        if (muted) {
+        if (quiet) {
             Modifier.dashedFrame(edge)
         } else {
             Modifier.frame(edge, top = if (lit) colors.accent else colors.borderStrong, topWidth = WhspGeometry.accentWidth)
@@ -97,13 +98,12 @@ fun TopicRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.three),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val dim = Modifier.alpha(if (paused) DISABLED else 1f)
-        Box(dim) { TopicBadge(muted, webhook) }
-        Column(Modifier.weight(1f).then(dim)) {
+        TopicBadge(muted, webhook, quiet)
+        Column(Modifier.weight(1f)) {
             Text(
                 name,
                 style = WhspTheme.type.title,
-                color = if (muted) colors.fgMuted else colors.fgPrimary,
+                color = if (quiet) colors.fgMuted else colors.fgPrimary,
                 singleLine = true,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -126,15 +126,18 @@ fun TopicRow(
     }
 }
 
-/** A lock, or the webhook for a [webhook] topic, in phosphor; a crossed-out bell in grey for a muted topic. */
+/**
+ * A lock, or the webhook for a [webhook] topic, in phosphor; a crossed-out bell in grey for a muted topic. [quiet] (muted or
+ * paused) puts it in grey.
+ */
 @Composable
-private fun TopicBadge(muted: Boolean, webhook: Boolean) {
+private fun TopicBadge(muted: Boolean, webhook: Boolean, quiet: Boolean) {
     val colors = WhspTheme.colors
     Box(
         Modifier
             .size(Badge)
-            .frame(if (muted) colors.borderStrong else colors.accent.copy(alpha = BADGE_BORDER))
-            .background(if (muted) colors.bgElevated else colors.accentMuted),
+            .frame(if (quiet) colors.borderStrong else colors.accent.copy(alpha = BADGE_BORDER))
+            .background(if (quiet) colors.bgElevated else colors.accentMuted),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -144,7 +147,7 @@ private fun TopicBadge(muted: Boolean, webhook: Boolean) {
                 else -> Lucide.Lock
             },
             contentDescription = null,
-            tint = if (muted) colors.fgMuted else colors.accent,
+            tint = if (quiet) colors.fgMuted else colors.accent,
             modifier = Modifier.size(BadgeIcon),
         )
     }

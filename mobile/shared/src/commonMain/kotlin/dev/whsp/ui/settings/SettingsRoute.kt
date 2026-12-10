@@ -3,6 +3,7 @@ package dev.whsp.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.whsp.ui.components.platform.rememberNotificationSettings
 import org.koin.compose.viewmodel.koinViewModel
@@ -19,6 +20,10 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.onShown()
+        onStopOrDispose {}
+    }
     val notifications = rememberNotificationSettings()
     SettingsScreen(
         uiState = uiState,

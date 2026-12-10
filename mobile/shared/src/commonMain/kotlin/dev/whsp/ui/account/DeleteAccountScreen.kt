@@ -14,6 +14,7 @@ import dev.whsp.ui.common.ScreenColumn
 import dev.whsp.ui.common.text
 import dev.whsp.ui.components.button.Button
 import dev.whsp.ui.components.button.ButtonVariant
+import dev.whsp.ui.components.feedback.AlertTone
 import dev.whsp.ui.components.feedback.Busy
 import dev.whsp.ui.components.feedback.FormAlert
 import dev.whsp.ui.components.field.FieldWithError
@@ -31,6 +32,7 @@ import dev.whsp.ui.resources.delete_account_panel
 import dev.whsp.ui.resources.delete_account_panel_meta
 import dev.whsp.ui.resources.delete_account_password
 import dev.whsp.ui.resources.delete_account_submit
+import dev.whsp.ui.resources.delete_account_subscription
 import dev.whsp.ui.resources.delete_account_title
 import dev.whsp.ui.resources.delete_account_whats_kept
 import dev.whsp.ui.resources.home_signed_in
@@ -39,7 +41,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Deleting the account (the web's Account page): what goes, what backups keep for a while, then the password and a destructive
- * button. The card's rule stays at rest: nothing here should look inviting.
+ * button. The card's rule stays at rest: nothing here should look inviting. A subscription that renews is warned of first: deleting
+ * the account doesn't cancel it.
  */
 @Composable
 fun DeleteAccountScreen(uiState: DeleteAccountUiState, onBack: () -> Unit, onDelete: (String) -> Unit, onReadMore: () -> Unit, modifier: Modifier = Modifier) {
@@ -68,6 +71,7 @@ fun DeleteAccountScreen(uiState: DeleteAccountUiState, onBack: () -> Unit, onDel
             active = false,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
+                if (uiState.renews) FormAlert(stringResource(Res.string.delete_account_subscription), tone = AlertTone.Warning)
                 Text(stringResource(Res.string.delete_account_explainer), style = WhspTheme.type.prose, color = colors.fgMuted)
                 Text(stringResource(Res.string.delete_account_backups), style = WhspTheme.type.prose, color = colors.fgMuted)
                 TextLink(stringResource(Res.string.delete_account_whats_kept), onClick = onReadMore)

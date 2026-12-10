@@ -32,8 +32,10 @@ import kotlin.time.Clock
  * Settings (docs/MOBILE.md, A7): the theme, saved on this phone and followed at once, and Lock and Sign out, both of which end
  * here whatever the server says (the session forgets the keys first). The Devices row counts the account's devices, read as it
  * opens and again whenever this device's registration goes through or is refused; when there was no room for this device,
- * Replace frees one for it (design/devices.html, P5). The account's plan and its limits are read as it opens; when they can't be,
- * the section stays hidden.
+ * Replace frees one for it (design/devices.html, P5). The account's plan and its limits are read as it opens and again each time
+ * it comes back to the front (a plan paid for on the web meanwhile); when they can't be, the section stays as it was, hidden at
+ * first. A Free plan on a server that sells nothing (no `upgrade_monthly_url` in its `/v1/config`, a server of one's own) isn't
+ * shown: there's no other plan there to tell it from.
  */
 class SettingsViewModel(
     private val session: Session,
@@ -49,6 +51,11 @@ class SettingsViewModel(
     private val planItem = MutableStateFlow<PlanItem?>(null)
     private val replace = MutableStateFlow(Replace())
     private val server = config.server.http.substringAfter("://")
+
+    // Whether the server sells Pro, once its config was read; and whether the screen has come to the front yet (the first time,
+    // init has just read the plan).
+    private var sells: Boolean? = null
+    private var shown = false
 
     private val base = combine(session.state, settings.theme, busy, whatsNew.seen) { state, theme, working, seen ->
         SettingsUiState(
@@ -75,6 +82,15 @@ class SettingsViewModel(
 
     init {
         viewModelScope.launch { wakeUps.refusal.collect { refreshDevices() } }
+        viewModelScope.launch { readPlan() }
+    }
+
+    /** The screen came to the front: the plan is read again, after the first time, which init has just done. */
+    fun onShown() {
+        if (!shown) {
+            shown = true
+            return
+        }
         viewModelScope.launch { readPlan() }
     }
 
@@ -118,7 +134,8 @@ class SettingsViewModel(
 
     private suspend fun readPlan() {
         try {
-            planItem.value = plan.read()?.item()
+            val status = plan.read()
+            planItem.value = status?.takeIf { it.plan == AccountPlan.PRO || sells() }?.item(clock.now().toEpochMilliseconds())
         } catch (e: CancellationException) {
             throw e
         } catch (
@@ -128,6 +145,8 @@ class SettingsViewModel(
             log.i { "the plan wasn't read for Settings (${e::class.simpleName})" }
         }
     }
+
+    private suspend fun sells(): Boolean = sells ?: (session.config().upgradeMonthlyUrl != null).also { sells = it }
 
     private fun act(block: suspend () -> Unit) {
         if (busy.value) return
@@ -149,8 +168,11 @@ class SettingsViewModel(
     }
 }
 
-/** The plan as Settings shows it: any plan but Pro reads Free, and only Pro has a period paid for. */
-private fun AccountStatus.item(): PlanItem {
+/**
+ * The plan as Settings shows it at [nowMs]: any plan but Pro reads Free, and only Pro has a period paid for. A period already over
+ * (the server's few days of grace while a renewal's payment goes through) has no date to show: it isn't one to come.
+ */
+private fun AccountStatus.item(nowMs: Long): PlanItem {
     val pro = plan == AccountPlan.PRO
     return PlanItem(
         pro = pro,
@@ -158,7 +180,7 @@ private fun AccountStatus.item(): PlanItem {
         maxTopicCount = maxTopicCount,
         todayMessageCount = todayMessageCount,
         maxDailyMessageCount = maxDailyMessageCount,
-        endsAtMs = planEndsAtMs.takeIf { pro },
+        endsAtMs = planEndsAtMs?.takeIf { pro && it > nowMs },
         renews = renews,
     )
 }

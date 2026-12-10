@@ -10,7 +10,7 @@ import dev.whsp.ui.theme.ThemeChoice
  * new has releases not yet seen ([changesUnseen]), and Lock or Sign out under way. [devices] is the account's device list once read,
  * at [nowMs]; [noRoom] says the server refused this device for want of room, so Notifications offers to replace one ([replacing],
  * and why that failed, [replaceError]). [plan] is the account's plan and its limits once read (null until then, or when it couldn't
- * be: the section isn't shown).
+ * be, or for a Free plan on a server that sells nothing: the section isn't shown).
  */
 @Immutable
 data class SettingsUiState(

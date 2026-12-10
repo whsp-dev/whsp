@@ -40,6 +40,16 @@ class TopicViewModelTest {
     }
 
     @Test
+    fun `the paused topics are asked again each time the topic comes to the front`() {
+        val model = viewModel()
+        assertEquals(0, topics.pausedRefreshes)
+        model.onShown()
+        model.onShown()
+        assertEquals(2, topics.pausedRefreshes)
+        assertEquals(0, topics.refreshes)
+    }
+
+    @Test
     fun `a paused topic says why with the plan's cap and another topic doesn't`() {
         val model = viewModel()
         assertNull(model.uiState.value.paused)

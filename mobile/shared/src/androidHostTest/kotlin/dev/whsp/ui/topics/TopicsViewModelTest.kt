@@ -43,6 +43,24 @@ class TopicsViewModelTest {
     }
 
     @Test
+    fun `coming back to the front asks again which topics are paused`() {
+        val model = viewModel()
+        model.onShown()
+        assertEquals(0, topics.pausedRefreshes)
+        model.onShown()
+        assertEquals(1, topics.pausedRefreshes)
+        assertEquals(1, topics.refreshes)
+    }
+
+    @Test
+    fun `a topic no longer paused shows as taking messages again`() {
+        val model = viewModel()
+        topics.paused.value = PausedTopics(setOf("tm"), cap = 1)
+        topics.paused.value = PausedTopics()
+        assertEquals(listOf(false, false), model.uiState.value.topics.map { it.paused })
+    }
+
+    @Test
     fun `topics the server paused show as paused in the list`() {
         val model = viewModel()
         assertEquals(listOf(false, false), model.uiState.value.topics.map { it.paused })

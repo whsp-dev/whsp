@@ -6,6 +6,7 @@ import dev.whsp.client.ServerUrl
 import dev.whsp.client.Unreachable
 import dev.whsp.core.AccountPlan
 import dev.whsp.core.AccountStatus
+import dev.whsp.core.ServerPublicConfig
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.Device
@@ -28,12 +29,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class SettingsViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val session = FakeSession(FakeSession.unlocked("alice@example.com"))
+    private val session = FakeSession(FakeSession.unlocked("alice@example.com")).apply {
+        // A server that sells Pro, as whsp.dev: a Free plan shows there.
+        config = { ServerPublicConfig(upgradeMonthlyUrl = "https://whsp.example.com/pro") }
+    }
     private val preferences = MemoryPreferences()
     private val config = AppConfig(ServerUrl.parse("https://whsp.example.com"), "0.1.0", "abc123")
 
@@ -41,7 +47,12 @@ class SettingsViewModelTest {
     private val wakeUps = WakeUps()
     private val plan = FakePlan(status(AccountPlan.FREE))
 
-    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()), devices, wakeUps, plan)
+    private var nowMs = NOW_MS
+    private val clock = object : Clock {
+        override fun now() = Instant.fromEpochMilliseconds(nowMs)
+    }
+
+    private fun viewModel() = SettingsViewModel(session, AppSettings(preferences), config, WhatsNew(preferences, emptyList()), devices, wakeUps, plan, clock)
 
     @Test
     fun `settings show the account the server and the version`() {
@@ -101,11 +112,42 @@ class SettingsViewModelTest {
 
     @Test
     fun `a pro plan shows when its period ends and whether it renews`() {
-        plan.status = status(AccountPlan.PRO, endsAtMs = 1_800_000_000_000L, renews = true)
+        plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS + DAY_MS, renews = true)
         val shown = checkNotNull(viewModel().uiState.value.plan)
         assertTrue(shown.pro)
-        assertEquals(1_800_000_000_000L, shown.endsAtMs)
+        assertEquals(NOW_MS + DAY_MS, shown.endsAtMs)
         assertTrue(shown.renews)
+    }
+
+    @Test
+    fun `a pro period already over shows no date while its renewal is still due`() {
+        plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS - DAY_MS, renews = true)
+        val shown = checkNotNull(viewModel().uiState.value.plan)
+        assertTrue(shown.pro)
+        assertNull(shown.endsAtMs)
+    }
+
+    @Test
+    fun `the plan is read again when settings come back to the front`() {
+        val model = viewModel()
+        model.onShown()
+        assertFalse(checkNotNull(model.uiState.value.plan).pro)
+        plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS + DAY_MS, renews = true)
+        model.onShown()
+        assertTrue(checkNotNull(model.uiState.value.plan).pro)
+    }
+
+    @Test
+    fun `a free plan on a server that sells nothing leaves the section out`() {
+        session.config = { ServerPublicConfig() }
+        assertNull(viewModel().uiState.value.plan)
+    }
+
+    @Test
+    fun `a pro plan on a server that sells nothing still shows`() {
+        session.config = { ServerPublicConfig() }
+        plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS + DAY_MS)
+        assertTrue(checkNotNull(viewModel().uiState.value.plan).pro)
     }
 
     @Test
@@ -131,6 +173,9 @@ class SettingsViewModelTest {
         assertEquals(emptyList(), devices.replaced)
     }
 }
+
+private const val NOW_MS = 1_796_472_000_000L
+private const val DAY_MS = 86_400_000L
 
 private fun phone(id: String, mine: Boolean = false) =
     Device(id, browser = false, name = id, createdAtMs = 0, registeredAtMs = 0, expiresAtMs = 0, thisDevice = mine)

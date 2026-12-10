@@ -132,8 +132,9 @@ private fun deviceLimit(error: ServerRefusal): UiMessage =
     error.limit?.let { UiMessage(Res.string.error_device_limit, listOf(it.toString())) } ?: UiMessage(Res.string.error_device_limit_any)
 
 /**
- * Why a paused topic takes no messages: the plan takes them on its [cap] oldest topics, and deleting one brings the next back. It
- * names the plan's limit only: the app sells nothing and points nowhere to pay (the stores' rules).
+ * Why a paused topic takes no messages: the plan takes them on its [cap] oldest topics, and deleting one of those (not a paused
+ * one) brings the oldest paused topic back. It names the plan's limit only: the app sells nothing and points nowhere to pay (the
+ * stores' rules).
  */
 fun pausedMessage(cap: Int?): UiMessage =
     cap?.let { UiMessage(Res.string.error_topic_disabled, listOf(it.toString())) } ?: UiMessage(Res.string.error_topic_disabled_any)

@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.whsp.ui.common.DeletedHere
 import dev.whsp.ui.common.rememberListFocus
@@ -30,6 +31,10 @@ fun TopicsRoute(
     deletedHere: DeletedHere = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.onShown()
+        onStopOrDispose {}
+    }
     val name = rememberTextFieldState()
     LaunchedEffect(name) { snapshotFlow { name.text.toString() }.drop(1).collect { viewModel.onNameEdited() } }
     // A topic added: the next Add starts from an empty name.

@@ -3,7 +3,11 @@ package dev.whsp.ui.account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.whsp.client.ErrorCode
+import dev.whsp.client.LogTag
 import dev.whsp.client.ServerRefusal
+import dev.whsp.client.WhspLog
+import dev.whsp.core.AccountPlan
+import dev.whsp.data.Plan
 import dev.whsp.data.Session
 import dev.whsp.data.SessionState
 import dev.whsp.ui.common.Doing
@@ -24,10 +28,30 @@ import kotlinx.coroutines.launch
 
 /**
  * Deleting the account, as the web's Account page does (docs/MOBILE.md, A7): the password again, then the session deletes it on
- * the server and forgets everything here, and the app goes back to sign-in, which says so.
+ * the server and forgets everything here, and the app goes back to sign-in, which says so. The account's [plan] is read as it
+ * opens: a Pro subscription that renews is said first, as deleting the account leaves it to be cancelled where it was bought.
  */
-class DeleteAccountViewModel(private val session: Session, private val minBusyMs: Long = MIN_BUSY_MS) : ViewModel() {
+class DeleteAccountViewModel(private val session: Session, private val plan: Plan, private val minBusyMs: Long = MIN_BUSY_MS) : ViewModel() {
     private val local = MutableStateFlow(DeleteAccountUiState())
+
+    init {
+        viewModelScope.launch { readPlan() }
+    }
+
+    private suspend fun readPlan() {
+        try {
+            val status = plan.read() ?: return
+            val renews = status.plan == AccountPlan.PRO && status.renews
+            local.update { it.copy(renews = renews) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // No connection or an older server: no warning, and deleting works as before.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            log.i { "the plan wasn't read before deleting the account (${e::class.simpleName})" }
+        }
+    }
 
     val uiState: StateFlow<DeleteAccountUiState> =
         combine(session.state, local) { state, mine -> mine.copy(email = (state as? SessionState.Unlocked)?.email.orEmpty()) }
@@ -57,5 +81,9 @@ class DeleteAccountViewModel(private val session: Session, private val minBusyMs
                 local.update { it.copy(busy = false) }
             }
         }
+    }
+
+    private companion object {
+        val log = WhspLog.logger(LogTag.UI)
     }
 }

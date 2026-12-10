@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.whsp.ui.common.DeletedHere
 import dev.whsp.ui.resources.Res
@@ -30,6 +31,10 @@ fun TopicRoute(
     deletedHere: DeletedHere = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.onShown()
+        onStopOrDispose {}
+    }
     val name = rememberTextFieldState()
     val title = rememberTextFieldState()
     val body = rememberTextFieldState()

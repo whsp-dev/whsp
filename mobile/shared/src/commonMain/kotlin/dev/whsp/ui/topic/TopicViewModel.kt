@@ -103,6 +103,14 @@ class TopicViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicUiState())
 
+    /**
+     * The screen came to the front (opened, or the app back from the background): which topics are paused is asked again, so a
+     * plan grown elsewhere (paid for on the web) turns this one back on without reopening it.
+     */
+    fun onShown() {
+        viewModelScope.launch { topics.refreshPaused() }
+    }
+
     fun onMute(muted: Boolean) {
         local.update { it.copy(muting = muted, error = null) }
         viewModelScope.launch {

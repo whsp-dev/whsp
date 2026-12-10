@@ -28,6 +28,13 @@ class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Top
         refreshes++
     }
 
+    /** How many times the paused topics alone were asked for again. */
+    var pausedRefreshes = 0
+
+    override suspend fun refreshPaused() {
+        pausedRefreshes++
+    }
+
     override suspend fun add(name: String, webhook: Boolean): VaultTopic {
         act()
         TopicNames.problem(held, name)?.let { throw TopicNameRefused(it) }

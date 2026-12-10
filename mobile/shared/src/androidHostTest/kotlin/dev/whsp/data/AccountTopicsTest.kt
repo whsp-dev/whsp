@@ -31,7 +31,7 @@ class AccountTopicsTest {
         session.state.first { it != SessionState.Starting }
         session.signUp(EMAIL, "correct horse battery staple", captchaToken = null)
         session.recoveryKeySaved()
-        return session to AccountTopics(session, server.client, server.relay)
+        return session to AccountTopics(session, server.client, server.relay, this)
     }
 
     private fun AccountSession.topics() = assertIs<SessionState.Unlocked>(state.value).vault.topics
@@ -187,7 +187,7 @@ class AccountTopicsTest {
         val other = AccountSession(server.client, MemorySecretStore(), MemoryPreferences(), backgroundScope, iterations = ROUNDS)
         other.state.first { it != SessionState.Starting }
         other.signIn(EMAIL, "correct horse battery staple")
-        AccountTopics(other, server.client, server.relay).newWebhookUrl(topic.topicId)
+        AccountTopics(other, server.client, server.relay, backgroundScope).newWebhookUrl(topic.topicId)
 
         val refused = assertFailsWith<ServerRefusal> { topics.send(topic.topicId, title = null, body = "Opened", priority = 3) }
         assertEquals(ErrorCode.UNKNOWN_TOPIC, refused.code)
@@ -343,6 +343,44 @@ class AccountTopicsTest {
         topics.refresh()
         assertEquals(PausedTopics(setOf(new.topicId), cap = 1), topics.paused.value)
         assertFalse(old.topicId in topics.paused.value.ids)
+    }
+
+    @Test
+    fun `asking for the paused topics again shows a plan grown elsewhere`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        val new = topics.add("nas")
+        server.topicTake = 1
+        topics.refreshPaused()
+        assertEquals(setOf(new.topicId), topics.paused.value.ids)
+        server.topicTake = null
+        topics.refreshPaused()
+        assertEquals(PausedTopics(), topics.paused.value)
+    }
+
+    @Test
+    fun `locking forgets the paused topics and unlocking lists them again`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        val new = topics.add("nas")
+        server.topicTake = 1
+        topics.refreshPaused()
+        assertEquals(setOf(new.topicId), topics.paused.value.ids)
+        session.lock()
+        assertEquals(PausedTopics(), topics.paused.first { it.ids.isEmpty() })
+        session.signIn(EMAIL, "correct horse battery staple")
+        assertEquals(setOf(new.topicId), topics.paused.first { it.ids.isNotEmpty() }.ids)
+    }
+
+    @Test
+    fun `signing out forgets the paused topics`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        topics.add("nas")
+        server.topicTake = 1
+        topics.refreshPaused()
+        session.signOut()
+        assertEquals(PausedTopics(), topics.paused.first { it.ids.isEmpty() })
     }
 
     @Test

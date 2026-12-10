@@ -26,7 +26,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The topics list and its Add sheet (docs/MOBILE.md, A5). The vault is in memory once unlocked, so the list shows at once; opening
- * it fetches the vault again quietly, for a topic made elsewhere, and which topics the server has paused. Whether the sheet is up
+ * it fetches the vault again quietly, for a topic made elsewhere, and which topics the server has paused, which it asks again
+ * each time it comes back to the front. Whether the sheet is up
  * is kept in [savedState], so it survives the process being stopped, and so is the way picked for the new topic: Sealed or
  * Webhook, [server] sealing a webhook topic's messages. [startAdding] opens it once, for the inbox's Add topic. Once a topic is added, Add topic reads Added for a moment.
  */
@@ -45,6 +46,9 @@ class TopicsViewModel(
 
     // Turns Added back into Add topic.
     private var settle: Job? = null
+
+    // Whether the screen has come to the front yet: the first time, init's refresh has just asked which topics are paused.
+    private var shown = false
 
     val uiState: StateFlow<TopicsUiState> =
         combine(topics.vault, topics.paused, adding, local, webhook) { vault, paused, open, local, webhook ->
@@ -66,6 +70,18 @@ class TopicsViewModel(
         if (startAdding && savedState.get<Boolean>(STARTED) == null) setAdding(true)
         savedState[STARTED] = true
         viewModelScope.launch { topics.refresh() }
+    }
+
+    /**
+     * The screen came to the front again (the app back from the background, or the screen shown again): which topics are
+     * paused is asked again, so a plan grown elsewhere (paid for on the web) shows at once.
+     */
+    fun onShown() {
+        if (!shown) {
+            shown = true
+            return
+        }
+        viewModelScope.launch { topics.refreshPaused() }
     }
 
     /** The way the new topic receives messages was picked: by [webhook], or sealed. Not while it's being made. */

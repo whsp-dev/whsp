@@ -20,12 +20,14 @@ import dev.whsp.core.TopicVault
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /** A name the vault won't take for a topic: blank, too long or already used ([TopicNames]). Nothing was saved. */
@@ -59,6 +61,12 @@ interface Topics {
 
     /** Fetches the vault again, for a topic made or changed on another device, and which topics are paused; never throws. */
     suspend fun refresh()
+
+    /**
+     * Asks the server again which topics are paused, and nothing else: a screen showing them come back to the front, after a plan
+     * changed elsewhere (paid for on the web). Never throws.
+     */
+    suspend fun refreshPaused()
 
     /**
      * Makes a topic called [name] (trimmed) and saves it in the vault; the new topic. It receives messages sealed by their senders,
@@ -105,17 +113,37 @@ private val NOT_ABOUT_THE_TOPIC = setOf(ErrorCode.INVALID_TOKEN, ErrorCode.VAULT
 
 private const val UPDATE_REQUIRED = "update_required"
 
-/** [Topics] for the account open in [session], over [api]; tests are sent through [relay]. */
+/**
+ * [Topics] for the account open in [session], over [api]; tests are sent through [relay]. In [scope], for as long as it runs, it
+ * follows the session: locked or signed out, no topic is paused any more; unlocked again, the paused ones are listed anew.
+ */
 class AccountTopics(
     private val session: AccountSession,
     private val api: AccountClient,
     private val relay: RelayClient,
+    scope: CoroutineScope,
     private val clock: Clock = Clock.System,
 ) : Topics {
     override val vault: Flow<TopicVault?> = session.state.map { (it as? SessionState.Unlocked)?.vault }.distinctUntilChanged()
 
     private val pausedNow = MutableStateFlow(PausedTopics())
     override val paused: StateFlow<PausedTopics> = pausedNow.asStateFlow()
+
+    init {
+        scope.launch {
+            // The account open as this starts: already listed, or about to be, by the screen that asked for these topics.
+            var open = (session.state.value as? SessionState.Unlocked)?.accountId
+            session.state.map { (it as? SessionState.Unlocked)?.accountId }.distinctUntilChanged().collect { id ->
+                if (id != open) pausedNow.value = PausedTopics()
+                if (id != null && id != open) listQuietly()
+                open = id
+            }
+        }
+    }
+
+    override suspend fun refreshPaused() {
+        listQuietly()
+    }
 
     /**
      * Fetches the vault, then lists the server's topics, which says which are paused, and gives the server every webhook token the
@@ -137,7 +165,8 @@ class AccountTopics(
         return try {
             api.topics(account.token).also { listed ->
                 val ids = listed.filter { it.disabled }.mapTo(mutableSetOf()) { it.topicId }
-                pausedNow.value = PausedTopics(ids, (listed.size - ids.size).takeIf { ids.isNotEmpty() })
+                // Locked or signed out meanwhile, the list belongs to an account no longer open: it isn't shown.
+                if (session.account === account) pausedNow.value = PausedTopics(ids, (listed.size - ids.size).takeIf { ids.isNotEmpty() })
             }
         } catch (e: Unreachable) {
             log.i(e) { "the server's topics couldn't be listed: no connection" }
@@ -298,7 +327,8 @@ class AccountTopics(
     /**
      * Out of the vault first, then unregistered: even when another device took it out, one that stopped before unregistering leaves
      * this to do. Out of the vault, it's deleted: nothing can read it any more, so an unregistering that fails is let go, and what
-     * the server still sends it is never opened. With topics paused, the next oldest takes messages again: they're listed anew.
+     * the server still sends it is never opened. With topics paused, deleting one that takes messages turns on the oldest paused one:
+     * they're listed anew.
      */
     override suspend fun delete(topicId: String) {
         session.editVault { current -> VaultChange.Remove(topicId).takeIf { current.topics.any { it.topicId == topicId } } }
