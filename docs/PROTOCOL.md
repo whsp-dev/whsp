@@ -680,7 +680,10 @@ The accounts at `WHSP_PRO_EMAILS`' addresses and `WHSP_ADMIN_EMAIL`'s are Pro fo
   minutes), else `401 invalid_signature`; an event that isn't JSON is `400 bad_request`. It answers `204`. It acts on
   `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `invoice.paid`, `invoice_payment.paid` (which invoice a
   payment intent paid, since API version 2025-03-31), `customer.subscription.created`, `customer.subscription.updated`,
-  `customer.subscription.deleted` and `charge.refunded`, and ignores the rest.
+  `customer.subscription.deleted` and `charge.refunded`, and ignores the rest. The Stripe account may sell other products and
+  every endpoint gets every event, so a checkout, an invoice and a subscription count only with `product` = `whsp_pro` in their
+  metadata (an invoice's is its subscription's, under `parent.subscription_details`): the payment links set it on the session and,
+  through `subscription_data`, on the subscription. Others change nothing and are listed nowhere.
 
 ---
 

@@ -361,6 +361,23 @@ class PlansTest {
     }
 
     @Test
+    fun `another product's checkout invoice and subscription on the same stripe account change nothing here`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic("owner@example.com").token
+            client.stripe(clock, checkout("cs_other", null, subscription = "sub_other", product = "wireway_pro")).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, subscriptionUpdated(id = "sub_other", product = "wireway_pro")).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_other", clock.now, clock.now + YEAR_MS, subscription = "sub_other", product = "wireway_pro"))
+                .assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.FREE, client.status(token).plan)
+
+            val admin = client.adminList(client.ownedTopic("admin@example.com").token)
+            assertEquals(emptyList(), admin.unmatchedPayments.map { it.id })
+            assertEquals(emptyList(), admin.liveDeletedSubscriptions.map { it.id })
+        }
+    }
+
+    @Test
     fun `only what stripe signed within five minutes is taken`() {
         val clock = MutableClock()
         withServer(selling, clock) { _, client ->
@@ -444,13 +461,20 @@ class PlansTest {
     private fun event(type: String, data: String, createdMs: Long = 1_800_000_000_000L) =
         """{"id":"evt_${type.hashCode()}","type":"$type","created":${createdMs / 1000},"data":{"object":$data}}"""
 
-    private fun checkout(id: String, accountId: String?, email: String = "owner@example.com", subscription: String = "sub_1", paymentIntent: String? = null) =
-        event(
-            "checkout.session.completed",
-            """{"id":"$id","object":"checkout.session","payment_status":"paid","client_reference_id":${accountId.json()},""" +
-                """"customer":"cus_1","subscription":"$subscription","customer_details":{"email":"$email"},"amount_total":300,"currency":"eur",""" +
-                """"payment_intent":${paymentIntent.json()}}""",
-        )
+    private fun checkout(
+        id: String,
+        accountId: String?,
+        email: String = "owner@example.com",
+        subscription: String = "sub_1",
+        paymentIntent: String? = null,
+        product: String = Payments.PRODUCT,
+    ) = event(
+        "checkout.session.completed",
+        """{"id":"$id","object":"checkout.session","payment_status":"paid","client_reference_id":${accountId.json()},""" +
+            """"metadata":{"product":"$product"},""" +
+            """"customer":"cus_1","subscription":"$subscription","customer_details":{"email":"$email"},"amount_total":300,"currency":"eur",""" +
+            """"payment_intent":${paymentIntent.json()}}""",
+    )
 
     private fun String?.json() = this?.let { "\"$it\"" } ?: "null"
 
@@ -462,11 +486,12 @@ class PlansTest {
         subscription: String = "sub_1",
         paymentIntent: String? = null,
         lines: List<Triple<Long, Long, Long>> = listOf(Triple(300L, startMs, endMs)),
+        product: String = Payments.PRODUCT,
     ) = event(
         "invoice.paid",
         """{"id":"$id","object":"invoice","customer":"cus_1","amount_paid":300,"currency":"eur","billing_reason":"subscription_cycle",""" +
             """"payment_intent":${paymentIntent.json()},""" +
-            """"parent":{"subscription_details":{"subscription":"$subscription"}},""" +
+            """"parent":{"subscription_details":{"subscription":"$subscription","metadata":{"product":"$product"}}},""" +
             """"lines":{"data":[""" +
             lines.joinToString(",") { (amount, from, to) -> """{"amount":$amount,"period":{"start":${from / 1000},"end":${to / 1000}}}""" } +
             """]}}""",
@@ -485,15 +510,18 @@ class PlansTest {
         status: String = "active",
         createdMs: Long = 1_800_000_000_000L,
         id: String = "sub_1",
+        product: String = Payments.PRODUCT,
     ) = event(
         "customer.subscription.updated",
-        """{"id":"$id","object":"subscription","customer":"cus_1","status":"$status","cancel_at_period_end":$cancelAtPeriodEnd}""",
+        """{"id":"$id","object":"subscription","customer":"cus_1","status":"$status","cancel_at_period_end":$cancelAtPeriodEnd,""" +
+            """"metadata":{"product":"$product"}}""",
         createdMs,
     )
 
     private fun subscriptionDeleted(endedAtMs: Long, id: String = "sub_1") = event(
         "customer.subscription.deleted",
-        """{"id":"$id","object":"subscription","customer":"cus_1","status":"canceled","ended_at":${endedAtMs / 1000}}""",
+        """{"id":"$id","object":"subscription","customer":"cus_1","status":"canceled","ended_at":${endedAtMs / 1000},""" +
+            """"metadata":{"product":"${Payments.PRODUCT}"}}""",
         endedAtMs,
     )
 

@@ -31,6 +31,9 @@ internal fun stripeSignatureValid(body: ByteArray, header: String, secret: Strin
  * Selling Pro through Stripe (docs/PROTOCOL.md §6, Plans; docs/payments.md): `POST /v1/stripe/webhook`, signed with the endpoint's
  * secret. The server holds no Stripe API key and never a card: everything it knows came in these events.
  *
+ * - The Stripe account may sell other products, and every endpoint gets every event, so a checkout, invoice or subscription counts
+ *   only when it carries `product` = [PRODUCT] in its metadata (the payment links set it on the session and on the subscription,
+ *   which its invoices copy). Anything else is left alone.
  * - A paid Checkout Session ties its customer and subscription to the account the web app named (`client_reference_id`), or failing
  *   that the account with the address given at checkout; a payment no account matches is kept for the admin.
  * - A paid invoice pays for its period, a month or a year alike: the account is Pro until the latest period an invoice of its
@@ -66,7 +69,7 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
     }
 
     private fun checkoutPaid(session: JsonObject, paidAt: Long) {
-        if (session.text("payment_status") !in PAID_STATUSES) return
+        if (session.text("payment_status") !in PAID_STATUSES || !session.isOurs()) return
         val id = session.text("id") ?: unreadable()
         val customer = session.text("customer")
         val subscription = session.text("subscription")
@@ -106,7 +109,9 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
     private fun invoicePaid(invoice: JsonObject, paidAt: Long) {
         val id = invoice.text("id") ?: unreadable()
         // Since API version 2025-03-31 it is under parent; before that, on the invoice itself.
-        val subscription = invoice.obj("parent")?.obj("subscription_details")?.text("subscription") ?: invoice.text("subscription") ?: return
+        val details = invoice.obj("parent")?.obj("subscription_details") ?: invoice.obj("subscription_details")
+        if (details?.isOurs() != true) return
+        val subscription = details.text("subscription") ?: invoice.text("subscription") ?: return
         val periods = (invoice.obj("lines")?.get("data") as? JsonArray).orEmpty()
             .mapNotNull { it as? JsonObject }
             .filter { (it.long("amount") ?: 0L) >= 0L }
@@ -150,6 +155,7 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
      * newest event counts, so one delivered late changes nothing; one before its checkout is kept until the checkout names the account.
      */
     private fun subscriptionChanged(subscription: JsonObject, at: Long) {
+        if (!subscription.isOurs()) return
         val id = subscription.text("id") ?: unreadable()
         val status = subscription.text("status")
         val cancelling = (subscription["cancel_at_period_end"] as? JsonPrimitive)?.booleanOrNull == true || subscription.long("cancel_at") != null
@@ -198,6 +204,9 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
         unreadable()
     }
 
+    /** Whether this checkout, subscription or invoice's subscription details are whsp Pro's, not another product's on the account. */
+    private fun JsonObject.isOurs(): Boolean = obj("metadata")?.text("product") == PRODUCT
+
     private fun unreadable(): Nothing = badRequest("bad_request", "That isn't the Stripe event this call expects")
 
     private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
@@ -209,6 +218,9 @@ class Payments(private val database: WhspDatabase, private val webhookSecret: St
     companion object {
         /** How far a signature's time may be from our clock: Stripe's own libraries' default. Stripe signs each retry anew. */
         const val SIGNATURE_TOLERANCE_MS = 5 * 60_000L
+
+        /** The `product` metadata whsp Pro's payment links put on their checkouts and subscriptions (docs/payments.md). */
+        const val PRODUCT = "whsp_pro"
 
         const val KIND_CHECKOUT = "checkout"
         const val KIND_INVOICE = "invoice"

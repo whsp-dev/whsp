@@ -20,6 +20,10 @@ events, what the server keeps) is `docs/PROTOCOL.md` §6, Plans; this is the ope
 2. Two payment links, one per price:
    - After payment, redirect to `https://whsp.dev/app/account?upgraded=1` (the page waits for the webhook and says when Pro is on).
    - One subscription per customer; collect the address; don't ask for anything else.
+   - Metadata `product` = `whsp_pro` on the link and on its subscriptions: `stripe payment_links create ... -d
+     "metadata[product]=whsp_pro" -d "subscription_data[metadata][product]=whsp_pro"`.
+     The server takes only what carries it, since the account also sells Wireway and every endpoint gets every event. Wireway's
+     own webhook in turn ignores what carries it.
 3. A webhook endpoint at `https://whsp.dev/v1/stripe/webhook`, on the account's current API version, with these events:
    - `checkout.session.completed`, `checkout.session.async_payment_succeeded`
    - `invoice.paid`, `invoice_payment.paid` (which invoice a payment paid: a refund names only the payment)
