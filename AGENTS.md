@@ -113,6 +113,13 @@ packages' checksums (`pkgrel` + 1) the same way, and rebuilds and deploys `pkg.w
 - Tests leave nothing behind: unique in-memory database names, temp folders deleted in `finally`.
 - `protocol/test-vectors.json` is checked on every run and rewritten only by `WHSP_UPDATE_VECTORS=1 ./gradlew :core:jvmTest`.
 
+## One product, two clients
+
+- A change a person sees or touches (words, looks, sizes, icons, when something shows, refreshes or is disabled) lands on the web
+  and the app in the same commit, or the same commit adds a `PLAN.md` item for the side that can't have it yet.
+  `design/PARITY.md` has the screens on each side, the steps before committing, and the only differences kept on purpose.
+- A new look, state or component goes into `design/LANGUAGE.md` in the same commit. A difference not listed in PARITY.md is a bug.
+
 ## Mobile
 
 - `mobile/` (Compose Multiplatform, Android first) follows `docs/MOBILE.md`, Conventions: one component per file in
