@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import dev.whsp.ui.components.platform.RefreshesPaste
+import dev.whsp.ui.components.platform.textInputImeOptions
 import dev.whsp.ui.theme.WhspTheme
 
 /**
@@ -40,17 +42,19 @@ fun TextFieldWithButton(
     val focused by interaction.collectIsFocusedAsState()
     Labelled(label, enabled = true, modifier = modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two), verticalAlignment = Alignment.CenterVertically) {
-            BasicTextField(
-                state = state,
-                textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
-                cursorBrush = SolidColor(colors.accent),
-                keyboardOptions = keyboardOptions,
-                onKeyboardAction = closesKeyboard(onKeyboardAction, keyboardOptions.imeAction),
-                lineLimits = TextFieldLineLimits.SingleLine,
-                interactionSource = interaction,
-                modifier = Modifier.weight(1f).well(focused, isError).semantics { contentDescription = label },
-                decorator = { inner -> FieldBox(placeholder = null, empty = state.text.isEmpty(), inner) },
-            )
+            RefreshesPaste { refresh ->
+                BasicTextField(
+                    state = state,
+                    textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
+                    cursorBrush = SolidColor(colors.accent),
+                    keyboardOptions = keyboardOptions.copy(platformImeOptions = keyboardOptions.platformImeOptions ?: textInputImeOptions()),
+                    onKeyboardAction = closesKeyboard(onKeyboardAction, keyboardOptions.imeAction),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    interactionSource = interaction,
+                    modifier = refresh.weight(1f).well(focused, isError).semantics { contentDescription = label },
+                    decorator = { inner -> FieldBox(placeholder = null, empty = state.text.isEmpty(), inner) },
+                )
+            }
             button()
         }
     }

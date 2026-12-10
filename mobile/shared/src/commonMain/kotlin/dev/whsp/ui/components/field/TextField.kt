@@ -18,7 +18,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import dev.whsp.ui.components.platform.autofillImeOptions
+import dev.whsp.ui.components.platform.RefreshesPaste
+import dev.whsp.ui.components.platform.textInputImeOptions
 import dev.whsp.ui.theme.WhspTheme
 
 /**
@@ -41,23 +42,25 @@ fun TextField(
     val type = WhspTheme.type
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val options = keyboardOptions.copy(platformImeOptions = keyboardOptions.platformImeOptions ?: autofillImeOptions(contentType))
+    val options = keyboardOptions.copy(platformImeOptions = keyboardOptions.platformImeOptions ?: textInputImeOptions(contentType))
     Labelled(label, enabled, modifier = modifier) {
-        BasicTextField(
-            state = state,
-            enabled = enabled,
-            textStyle = type.small.copy(color = colors.fgPrimary),
-            cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = options,
-            onKeyboardAction = closesKeyboard(onKeyboardAction, keyboardOptions.imeAction),
-            lineLimits = TextFieldLineLimits.SingleLine,
-            interactionSource = interaction,
-            modifier =
-            Modifier.well(focused, isError).semantics {
-                contentDescription = label
-                if (contentType != null) this.contentType = contentType
-            },
-            decorator = { inner -> FieldBox(placeholder, empty = state.text.isEmpty(), inner) },
-        )
+        RefreshesPaste { refresh ->
+            BasicTextField(
+                state = state,
+                enabled = enabled,
+                textStyle = type.small.copy(color = colors.fgPrimary),
+                cursorBrush = SolidColor(colors.accent),
+                keyboardOptions = options,
+                onKeyboardAction = closesKeyboard(onKeyboardAction, keyboardOptions.imeAction),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                interactionSource = interaction,
+                modifier =
+                refresh.well(focused, isError).semantics {
+                    contentDescription = label
+                    if (contentType != null) this.contentType = contentType
+                },
+                decorator = { inner -> FieldBox(placeholder, empty = state.text.isEmpty(), inner) },
+            )
+        }
     }
 }

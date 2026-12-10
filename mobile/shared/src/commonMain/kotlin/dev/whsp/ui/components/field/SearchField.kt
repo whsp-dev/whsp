@@ -25,6 +25,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
+import dev.whsp.ui.components.platform.RefreshesPaste
+import dev.whsp.ui.components.platform.textInputImeOptions
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.theme.WhspTheme
 
@@ -39,23 +41,30 @@ fun SearchField(state: TextFieldState, label: String, modifier: Modifier = Modif
     val focused by interaction.collectIsFocusedAsState()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.oneHalf)) {
         Labelled(label, enabled = true) {
-            BasicTextField(
-                state = state,
-                textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
-                cursorBrush = SolidColor(colors.accent),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Search),
-                // Search filters as you type, so the key only puts the keyboard away to show the results.
-                onKeyboardAction = closesKeyboard(handler = null, ImeAction.Search),
-                lineLimits = TextFieldLineLimits.SingleLine,
-                interactionSource = interaction,
-                modifier = Modifier.well(focused, isError = false).semantics { contentDescription = label },
-                decorator = { inner ->
-                    Row(Modifier.padding(start = WhspTheme.spacing.three), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Lucide.Search, contentDescription = null, tint = colors.fgMuted, modifier = Modifier.size(SearchIcon))
-                        Box(Modifier.weight(1f)) { FieldBox(placeholder = null, empty = state.text.isEmpty(), inner) }
-                    }
-                },
-            )
+            RefreshesPaste { refresh ->
+                BasicTextField(
+                    state = state,
+                    textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
+                    cursorBrush = SolidColor(colors.accent),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Search,
+                        platformImeOptions = textInputImeOptions(),
+                    ),
+                    // Search filters as you type, so the key only puts the keyboard away to show the results.
+                    onKeyboardAction = closesKeyboard(handler = null, ImeAction.Search),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    interactionSource = interaction,
+                    modifier = refresh.well(focused, isError = false).semantics { contentDescription = label },
+                    decorator = { inner ->
+                        Row(Modifier.padding(start = WhspTheme.spacing.three), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Lucide.Search, contentDescription = null, tint = colors.fgMuted, modifier = Modifier.size(SearchIcon))
+                            Box(Modifier.weight(1f)) { FieldBox(placeholder = null, empty = state.text.isEmpty(), inner) }
+                        }
+                    },
+                )
+            }
         }
         if (hint != null) FieldHint(hint)
     }

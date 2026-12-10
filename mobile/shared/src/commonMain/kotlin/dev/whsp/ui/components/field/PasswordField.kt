@@ -35,7 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.keepsKeyboard
-import dev.whsp.ui.components.platform.autofillImeOptions
+import dev.whsp.ui.components.platform.RefreshesPaste
+import dev.whsp.ui.components.platform.textInputImeOptions
 import dev.whsp.ui.icons.Lucide
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.password_hide
@@ -84,26 +85,28 @@ fun PasswordField(
             }
         },
     ) {
-        BasicSecureTextField(
-            state = state,
-            enabled = enabled,
-            textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
-            cursorBrush = SolidColor(colors.accent),
-            keyboardOptions =
-            KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                autoCorrectEnabled = false,
-                platformImeOptions = autofillImeOptions(contentType),
-            ),
-            onKeyboardAction = closesKeyboard(onKeyboardAction, ImeAction.Default),
-            textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
-            interactionSource = interaction,
-            modifier =
-            Modifier.well(focused, isError).semantics {
-                contentDescription = label
-                this.contentType = contentType
-            },
-            decorator = { inner -> FieldBox(placeholder = null, empty = false, inner) },
-        )
+        RefreshesPaste { refresh ->
+            BasicSecureTextField(
+                state = state,
+                enabled = enabled,
+                textStyle = WhspTheme.type.small.copy(color = colors.fgPrimary),
+                cursorBrush = SolidColor(colors.accent),
+                keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    autoCorrectEnabled = false,
+                    platformImeOptions = textInputImeOptions(contentType),
+                ),
+                onKeyboardAction = closesKeyboard(onKeyboardAction, ImeAction.Default),
+                textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+                interactionSource = interaction,
+                modifier =
+                refresh.well(focused, isError).semantics {
+                    contentDescription = label
+                    this.contentType = contentType
+                },
+                decorator = { inner -> FieldBox(placeholder = null, empty = false, inner) },
+            )
+        }
     }
 }

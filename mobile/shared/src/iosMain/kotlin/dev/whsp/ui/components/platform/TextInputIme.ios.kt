@@ -4,12 +4,17 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.PlatformImeOptions
 import dev.whsp.ui.components.field.AccountContentTypes
+import platform.Foundation.NSProcessInfo
+import platform.Foundation.iOSAppOnMac
 import platform.UIKit.UITextContentTypeNewPassword
 import platform.UIKit.UITextContentTypePassword
 import platform.UIKit.UITextContentTypeUsername
 
+// The iPad app on a Mac (Apple silicon): Compose's own text input has no menu, paste or AutoFill there.
+internal val onMac = NSProcessInfo.processInfo.iOSAppOnMac
+
 @OptIn(ExperimentalComposeUiApi::class)
-internal actual fun autofillImeOptions(contentType: ContentType?): PlatformImeOptions? {
+internal actual fun textInputImeOptions(contentType: ContentType?): PlatformImeOptions? {
     val uikitType =
         when (contentType) {
             ContentType.Password -> UITextContentTypePassword
@@ -20,6 +25,10 @@ internal actual fun autofillImeOptions(contentType: ContentType?): PlatformImeOp
             -> UITextContentTypeUsername
             // Any other type keeps Compose's own choice from the keyboard type (email, password, phone).
             else -> null
-        } ?: return null
-    return PlatformImeOptions { textContentType(uikitType) }
+        }
+    if (uikitType == null && !onMac) return null
+    return PlatformImeOptions {
+        if (uikitType != null) textContentType(uikitType)
+        if (onMac) usingNativeTextInput(true)
+    }
 }

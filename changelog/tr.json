@@ -31,5 +31,6 @@
 	"busy-in-button": "Çalışan bir düğme artık her yerde simgesinin yerinde dönüyor ve rengini ve boyutunu koruyor: giriş, kayıt, silme ve kaydetmede aynı şekilde.",
 	"pro-plan-web": "Pro satışta: ayda 3 € veya yılda 30 € karşılığında daha fazla konu, mesaj ve cihaz; hesap sayfanızdan satın alınır ve bu sayfa artık planınızı ve ne kadarını kullandığınızı da gösterir.",
 	"paused-topics": "Planınızın konu sınırını aşan konular artık nedeniyle birlikte duraklatılmış olarak gösteriliyor; bunlardan birine gönderim, nedensiz başarısız olmak yerine konunun duraklatıldığını söylüyor.",
-	"app-send-test-lifetime": "Uygulamadan test gönderirken, web’de olduğu gibi, planınızın izin verdiği en uzun süreye kadar ne kadar saklanacağını seçin."
+	"app-send-test-lifetime": "Uygulamadan test gönderirken, web’de olduğu gibi, planınızın izin verdiği en uzun süreye kadar ne kadar saklanacağını seçin.",
+	"app-mac-fields": "Mac’te uygulamanın alanlarında menü yeniden var: ⌘V ya da Yapıştır ile yapıştırabilir, Parolalar ile doldurabilirsiniz."
 }
