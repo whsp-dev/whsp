@@ -504,8 +504,9 @@ SELECT * FROM payment WHERE subscription_id = ? AND account_id IS NULL AND kind 
 matchPayment:
 UPDATE payment SET account_id = ?, previous_until_ms = ? WHERE id = ?;
 
+-- A first payment can be both a checkout and its invoice: the invoice, which holds the period, is the one a refund takes back.
 paymentByPaymentIntent:
-SELECT * FROM payment WHERE payment_intent_id = ?;
+SELECT * FROM payment WHERE payment_intent_id = ? ORDER BY kind = 'invoice' DESC, paid_at_ms DESC LIMIT 1;
 
 newestUnrefundedForCustomer:
 SELECT * FROM payment WHERE customer_id = ? AND refunded_at_ms IS NULL AND kind = 'invoice' ORDER BY paid_at_ms DESC LIMIT 1;

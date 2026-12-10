@@ -191,6 +191,22 @@ class PlansTest {
     }
 
     @Test
+    fun `a refund of a first payment its checkout and invoice share ends pro`() {
+        val clock = MutableClock()
+        withServer(selling, clock) { _, client ->
+            val token = client.ownedTopic().token
+            val accountId = client.status(token).accountId
+            client.stripe(clock, checkout("cs_1", accountId, paymentIntent = "pi_1")).assertStatus(HttpStatusCode.NoContent)
+            client.stripe(clock, invoice("in_1", clock.now, clock.now + MONTH_MS, paymentIntent = "pi_1"))
+                .assertStatus(HttpStatusCode.NoContent)
+            assertEquals(AccountPlan.PRO, client.status(token).plan)
+
+            client.stripe(clock, refund("ch_1", paymentIntent = "pi_1")).assertStatus(HttpStatusCode.NoContent)
+            assertEquals(null to AccountPlan.FREE, client.status(token).let { it.planEndsAtMs to it.plan })
+        }
+    }
+
+    @Test
     fun `only what stripe signed within five minutes is taken`() {
         val clock = MutableClock()
         withServer(selling, clock) { _, client ->
@@ -274,15 +290,20 @@ class PlansTest {
     private fun event(type: String, data: String, createdMs: Long = 1_800_000_000_000L) =
         """{"id":"evt_${type.hashCode()}","type":"$type","created":${createdMs / 1000},"data":{"object":$data}}"""
 
-    private fun checkout(id: String, accountId: String?, email: String = "owner@example.com", subscription: String = "sub_1") = event(
-        "checkout.session.completed",
-        """{"id":"$id","object":"checkout.session","payment_status":"paid","client_reference_id":${accountId?.let { "\"$it\"" } ?: "null"},""" +
-            """"customer":"cus_1","subscription":"$subscription","customer_details":{"email":"$email"},"amount_total":300,"currency":"eur"}""",
-    )
+    private fun checkout(id: String, accountId: String?, email: String = "owner@example.com", subscription: String = "sub_1", paymentIntent: String? = null) =
+        event(
+            "checkout.session.completed",
+            """{"id":"$id","object":"checkout.session","payment_status":"paid","client_reference_id":${accountId.json()},""" +
+                """"customer":"cus_1","subscription":"$subscription","customer_details":{"email":"$email"},"amount_total":300,"currency":"eur",""" +
+                """"payment_intent":${paymentIntent.json()}}""",
+        )
 
-    private fun invoice(id: String, startMs: Long, endMs: Long, subscription: String = "sub_1") = event(
+    private fun String?.json() = this?.let { "\"$it\"" } ?: "null"
+
+    private fun invoice(id: String, startMs: Long, endMs: Long, subscription: String = "sub_1", paymentIntent: String? = null) = event(
         "invoice.paid",
         """{"id":"$id","object":"invoice","customer":"cus_1","amount_paid":300,"currency":"eur","billing_reason":"subscription_cycle",""" +
+            """"payment_intent":${paymentIntent.json()},""" +
             """"parent":{"subscription_details":{"subscription":"$subscription"}},""" +
             """"lines":{"data":[{"period":{"start":${startMs / 1000},"end":${endMs / 1000}}}]}}""",
         startMs,
@@ -300,9 +321,9 @@ class PlansTest {
     )
 
     /** A whole refund of the customer's newest payment not refunded yet: subscription charges name no invoice. */
-    private fun refund(chargeId: String) = event(
+    private fun refund(chargeId: String, paymentIntent: String? = null) = event(
         "charge.refunded",
-        """{"id":"$chargeId","object":"charge","customer":"cus_1","refunded":true,"payment_intent":null}""",
+        """{"id":"$chargeId","object":"charge","customer":"cus_1","refunded":true,"payment_intent":${paymentIntent.json()}}""",
     )
 
     private companion object {
