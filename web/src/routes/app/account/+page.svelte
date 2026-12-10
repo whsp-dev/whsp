@@ -211,18 +211,22 @@
 			</ParaglideMessage>
 		</PageHeading>
 
-		<PlanPanel
-			status={limits.plan}
-			failed={limits.failed}
-			monthlyUrl={limits.upgradeMonthlyUrl}
-			yearlyUrl={limits.upgradeYearlyUrl}
-			pausedCount={limits.paused.length}
-			{confirming}
-			onretry={() => {
-				const token = session.liveToken;
-				if (token !== null) void limits.refresh(token);
-			}}
-		/>
+		<!-- A server of one's own sells nothing and has no plans (docs/ARCHITECTURE.md), so a Free account there sees no plan, as in the
+		app; Pro (bought before it stopped selling) still shows until it ends. -->
+		{#if limits.upgradeMonthlyUrl !== null || limits.plan?.plan === 'pro'}
+			<PlanPanel
+				status={limits.plan}
+				failed={limits.failed}
+				monthlyUrl={limits.upgradeMonthlyUrl}
+				yearlyUrl={limits.upgradeYearlyUrl}
+				pausedCount={limits.paused.length}
+				{confirming}
+				onretry={() => {
+					const token = session.liveToken;
+					if (token !== null) void limits.refresh(token);
+				}}
+			/>
+		{/if}
 		{#if limits.plan?.admin === true}
 			<p class="font-mono text-sm"><a class="link-quiet" href={resolve('/app/admin')}>{m.account_admin_link()}</a></p>
 		{/if}

@@ -255,7 +255,7 @@
     <string name="settings_plan_renews">%1$s tarihinde yenilenir</string>
     <string name="settings_plan_ends">%1$s tarihinde biter</string>
     <string name="settings_plan_topics">Konular</string>
-    <string name="settings_plan_messages">Bugünkü iletiler</string>
+    <string name="settings_plan_messages">Bugünkü iletiler (UTC)</string>
     <string name="settings_about_group">hakkında</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_changes">Yenilikler</string>

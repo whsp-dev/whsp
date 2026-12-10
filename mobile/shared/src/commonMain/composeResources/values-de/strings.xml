@@ -255,7 +255,7 @@
     <string name="settings_plan_renews">Verlängert sich am %1$s</string>
     <string name="settings_plan_ends">Endet am %1$s</string>
     <string name="settings_plan_topics">Topics</string>
-    <string name="settings_plan_messages">Nachrichten heute</string>
+    <string name="settings_plan_messages">Nachrichten heute (UTC)</string>
     <string name="settings_about_group">Über</string>
     <string name="settings_about">Über</string>
     <string name="settings_changes">Neuigkeiten</string>

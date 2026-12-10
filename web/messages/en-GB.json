@@ -919,8 +919,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} topic is paused: your plan takes messages on its {max} oldest topics. Upgrade, or delete a topic, to turn it back on.",
-				"countPlural=*": "{count} topics are paused: your plan takes messages on its {max} oldest topics. Upgrade, or delete topics, to turn them back on."
+				"countPlural=one": "{count} topic is paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic. Upgrading turns every paused topic back on.",
+				"countPlural=*": "{count} topics are paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic. Upgrading turns every paused topic back on."
 			}
 		}
 	],
@@ -929,8 +929,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} topic is paused: your plan takes messages on its {max} oldest topics. Delete a topic to turn it back on.",
-				"countPlural=*": "{count} topics are paused: your plan takes messages on its {max} oldest topics. Delete topics to turn them back on."
+				"countPlural=one": "{count} topic is paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic.",
+				"countPlural=*": "{count} topics are paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic."
 			}
 		}
 	],
@@ -958,11 +958,12 @@
 	"account_plan_buy_monthly": "Pro monthly · {price}",
 	"account_plan_checkout_note": "You pay on Stripe’s checkout, which handles the payment and the tax; whsp never sees your card.",
 	"account_admin_link": "Accounts and payments (admin)",
-	"topic_paused": "Paused: your plan takes messages on its {max} oldest topics. Upgrade, or delete another topic, to turn this one back on.",
-	"topic_paused_unsold": "Paused: your plan takes messages on its {max} oldest topics. Delete another topic to turn this one back on.",
+	"topic_paused": "Paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic. Upgrading turns every paused topic back on.",
+	"topic_paused_unsold": "Paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic.",
 	"topic_paused_no_test": "This topic is paused, so it takes no messages.",
-	"error_topic_disabled": "This topic is paused: your plan takes messages on its {max} oldest topics. Upgrade, or delete another topic, to turn it back on.",
-	"error_topic_disabled_unsold": "This topic is paused: your plan takes messages on its {max} oldest topics. Delete another topic to turn it back on.",
+	"topic_paused_tag": "paused",
+	"error_topic_disabled": "This topic is paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic. Upgrading turns every paused topic back on.",
+	"error_topic_disabled_unsold": "This topic is paused: your plan takes messages on its {max} oldest topics. Deleting one of those turns on the oldest paused topic.",
 	"admin_title": "Accounts",
 	"admin_intro": "Every account on this server, with its plan and how many messages it sent. Never what they said.",
 	"admin_loading": "Reading the accounts…",

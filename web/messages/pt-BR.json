@@ -953,9 +953,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Faça upgrade ou exclua um tópico para reativá-lo.",
-				"countPlural=many": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Faça upgrade ou exclua tópicos para reativá-los.",
-				"countPlural=*": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Faça upgrade ou exclua tópicos para reativá-los."
+				"countPlural=one": "{count} tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo. Com um upgrade, todos os tópicos pausados são reativados.",
+				"countPlural=many": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo. Com um upgrade, todos os tópicos pausados são reativados.",
+				"countPlural=*": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo. Com um upgrade, todos os tópicos pausados são reativados."
 			}
 		}
 	],
@@ -964,9 +964,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Exclua um tópico para reativá-lo.",
-				"countPlural=many": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Exclua tópicos para reativá-los.",
-				"countPlural=*": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Exclua tópicos para reativá-los."
+				"countPlural=one": "{count} tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo.",
+				"countPlural=many": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo.",
+				"countPlural=*": "{count} tópicos estão pausados: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo."
 			}
 		}
 	],
@@ -995,11 +995,12 @@
 	"account_plan_buy_monthly": "Pro mensal · {price}",
 	"account_plan_checkout_note": "Você paga no checkout do Stripe, que cuida do pagamento e dos impostos; o whsp nunca vê seu cartão.",
 	"account_admin_link": "Contas e pagamentos (admin)",
-	"topic_paused": "Pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Faça upgrade ou exclua outro tópico para reativar este.",
-	"topic_paused_unsold": "Pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Exclua outro tópico para reativar este.",
+	"topic_paused": "Pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo. Com um upgrade, todos os tópicos pausados são reativados.",
+	"topic_paused_unsold": "Pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo.",
 	"topic_paused_no_test": "Este tópico está pausado, então não aceita mensagens.",
-	"error_topic_disabled": "Este tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Faça upgrade ou exclua outro tópico para reativá-lo.",
-	"error_topic_disabled_unsold": "Este tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Exclua outro tópico para reativá-lo.",
+	"topic_paused_tag": "pausado",
+	"error_topic_disabled": "Este tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo. Com um upgrade, todos os tópicos pausados são reativados.",
+	"error_topic_disabled_unsold": "Este tópico está pausado: seu plano aceita mensagens nos {max} tópicos mais antigos. Excluir um deles reativa o tópico pausado mais antigo.",
 	"admin_title": "Contas",
 	"admin_intro": "Todas as contas deste servidor, com o plano e quantas mensagens cada uma enviou. Nunca o que diziam.",
 	"admin_loading": "Lendo as contas…",

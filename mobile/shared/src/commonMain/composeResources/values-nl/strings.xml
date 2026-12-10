@@ -255,7 +255,7 @@
     <string name="settings_plan_renews">Wordt verlengd op %1$s</string>
     <string name="settings_plan_ends">Loopt af op %1$s</string>
     <string name="settings_plan_topics">Topics</string>
-    <string name="settings_plan_messages">Berichten vandaag</string>
+    <string name="settings_plan_messages">Berichten vandaag (UTC)</string>
     <string name="settings_about_group">over</string>
     <string name="settings_about">Over</string>
     <string name="settings_changes">Wat is er nieuw</string>

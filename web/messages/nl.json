@@ -920,8 +920,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Upgrade of verwijder een topic om het weer aan te zetten.",
-				"countPlural=*": "{count} topics zijn gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Upgrade of verwijder topics om ze weer aan te zetten."
+				"countPlural=one": "{count} topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan. Met een upgrade gaan alle gepauzeerde topics weer aan.",
+				"countPlural=*": "{count} topics zijn gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan. Met een upgrade gaan alle gepauzeerde topics weer aan."
 			}
 		}
 	],
@@ -930,8 +930,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder een topic om het weer aan te zetten.",
-				"countPlural=*": "{count} topics zijn gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder topics om ze weer aan te zetten."
+				"countPlural=one": "{count} topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan.",
+				"countPlural=*": "{count} topics zijn gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan."
 			}
 		}
 	],
@@ -959,11 +959,12 @@
 	"account_plan_buy_monthly": "Pro per maand · {price}",
 	"account_plan_checkout_note": "Je betaalt in de checkout van Stripe, die de betaling en de btw afhandelt; whsp ziet je kaart nooit.",
 	"account_admin_link": "Accounts en betalingen (beheer)",
-	"topic_paused": "Gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Upgrade of verwijder een ander topic om dit weer aan te zetten.",
-	"topic_paused_unsold": "Gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder een ander topic om dit weer aan te zetten.",
+	"topic_paused": "Gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan. Met een upgrade gaan alle gepauzeerde topics weer aan.",
+	"topic_paused_unsold": "Gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan.",
 	"topic_paused_no_test": "Dit topic is gepauzeerd en neemt dus geen berichten aan.",
-	"error_topic_disabled": "Dit topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Upgrade of verwijder een ander topic om het weer aan te zetten.",
-	"error_topic_disabled_unsold": "Dit topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder een ander topic om het weer aan te zetten.",
+	"topic_paused_tag": "gepauzeerd",
+	"error_topic_disabled": "Dit topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan. Met een upgrade gaan alle gepauzeerde topics weer aan.",
+	"error_topic_disabled_unsold": "Dit topic is gepauzeerd: je pakket neemt alleen berichten aan op de {max} oudste topics. Verwijder je er een van, dan gaat het oudste gepauzeerde topic weer aan.",
 	"admin_title": "Accounts",
 	"admin_intro": "Elk account op deze server, met zijn pakket en hoeveel berichten het verstuurde. Nooit wat erin stond.",
 	"admin_loading": "Accounts ophalen…",

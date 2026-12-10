@@ -891,7 +891,7 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=*": "토픽 {count}개가 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 다시 켜려면 업그레이드하거나 토픽을 삭제하세요."
+				"countPlural=*": "토픽 {count}개가 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 그중 하나를 삭제하면 일시 중지된 토픽 중 가장 오래된 토픽이 다시 켜져요. 업그레이드하면 일시 중지된 토픽이 모두 다시 켜져요."
 			}
 		}
 	],
@@ -900,7 +900,7 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=*": "토픽 {count}개가 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 다시 켜려면 토픽을 삭제하세요."
+				"countPlural=*": "토픽 {count}개가 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 그중 하나를 삭제하면 일시 중지된 토픽 중 가장 오래된 토픽이 다시 켜져요."
 			}
 		}
 	],
@@ -927,11 +927,12 @@
 	"account_plan_buy_monthly": "Pro 월간 · {price}",
 	"account_plan_checkout_note": "결제와 세금을 처리하는 Stripe 결제 페이지에서 결제해요. whsp는 카드 정보를 절대 보지 않아요.",
 	"account_admin_link": "계정 및 결제 (관리자)",
-	"topic_paused": "일시 중지됨: 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 이 토픽을 다시 켜려면 업그레이드하거나 다른 토픽을 삭제하세요.",
-	"topic_paused_unsold": "일시 중지됨: 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 이 토픽을 다시 켜려면 다른 토픽을 삭제하세요.",
+	"topic_paused": "일시 중지됨: 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 그중 하나를 삭제하면 일시 중지된 토픽 중 가장 오래된 토픽이 다시 켜져요. 업그레이드하면 일시 중지된 토픽이 모두 다시 켜져요.",
+	"topic_paused_unsold": "일시 중지됨: 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 그중 하나를 삭제하면 일시 중지된 토픽 중 가장 오래된 토픽이 다시 켜져요.",
 	"topic_paused_no_test": "이 토픽은 일시 중지되어 메시지를 받지 않아요.",
-	"error_topic_disabled": "이 토픽은 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 다시 켜려면 업그레이드하거나 다른 토픽을 삭제하세요.",
-	"error_topic_disabled_unsold": "이 토픽은 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 다시 켜려면 다른 토픽을 삭제하세요.",
+	"topic_paused_tag": "일시 중지됨",
+	"error_topic_disabled": "이 토픽은 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 그중 하나를 삭제하면 일시 중지된 토픽 중 가장 오래된 토픽이 다시 켜져요. 업그레이드하면 일시 중지된 토픽이 모두 다시 켜져요.",
+	"error_topic_disabled_unsold": "이 토픽은 일시 중지됐어요. 요금제에서는 가장 오래된 토픽 {max}개에서만 메시지를 받아요. 그중 하나를 삭제하면 일시 중지된 토픽 중 가장 오래된 토픽이 다시 켜져요.",
 	"admin_title": "계정",
 	"admin_intro": "이 서버의 모든 계정과 요금제, 보낸 메시지 수예요. 메시지 내용은 절대 보이지 않아요.",
 	"admin_loading": "계정을 불러오는 중…",

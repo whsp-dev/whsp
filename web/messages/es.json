@@ -953,9 +953,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Mejora tu plan o elimina un tema para reactivarlo.",
-				"countPlural=many": "{count} de temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Mejora tu plan o elimina temas para reactivarlos.",
-				"countPlural=*": "{count} temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Mejora tu plan o elimina temas para reactivarlos."
+				"countPlural=one": "{count} tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo. Si mejoras tu plan, todos los temas en pausa se reactivan.",
+				"countPlural=many": "{count} de temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo. Si mejoras tu plan, todos los temas en pausa se reactivan.",
+				"countPlural=*": "{count} temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo. Si mejoras tu plan, todos los temas en pausa se reactivan."
 			}
 		}
 	],
@@ -964,9 +964,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Elimina un tema para reactivarlo.",
-				"countPlural=many": "{count} de temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Elimina temas para reactivarlos.",
-				"countPlural=*": "{count} temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Elimina temas para reactivarlos."
+				"countPlural=one": "{count} tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo.",
+				"countPlural=many": "{count} de temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo.",
+				"countPlural=*": "{count} temas están en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo."
 			}
 		}
 	],
@@ -995,11 +995,12 @@
 	"account_plan_buy_monthly": "Pro mensual · {price}",
 	"account_plan_checkout_note": "Pagas en la página de pago de Stripe, que gestiona el pago y los impuestos; whsp nunca ve tu tarjeta.",
 	"account_admin_link": "Cuentas y pagos (admin)",
-	"topic_paused": "En pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Mejora tu plan o elimina otro tema para reactivar este.",
-	"topic_paused_unsold": "En pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Elimina otro tema para reactivar este.",
+	"topic_paused": "En pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo. Si mejoras tu plan, todos los temas en pausa se reactivan.",
+	"topic_paused_unsold": "En pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo.",
 	"topic_paused_no_test": "Este tema está en pausa, así que no acepta mensajes.",
-	"error_topic_disabled": "Este tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Mejora tu plan o elimina otro tema para reactivarlo.",
-	"error_topic_disabled_unsold": "Este tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Elimina otro tema para reactivarlo.",
+	"topic_paused_tag": "en pausa",
+	"error_topic_disabled": "Este tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo. Si mejoras tu plan, todos los temas en pausa se reactivan.",
+	"error_topic_disabled_unsold": "Este tema está en pausa: tu plan acepta mensajes en sus {max} temas más antiguos. Al eliminar uno de ellos, se activa el tema en pausa más antiguo.",
 	"admin_title": "Cuentas",
 	"admin_intro": "Todas las cuentas de este servidor, con su plan y cuántos mensajes enviaron. Nunca lo que decían.",
 	"admin_loading": "Leyendo las cuentas…",

@@ -258,7 +258,7 @@
     <string name="settings_plan_renews">Si rinnova il %1$s</string>
     <string name="settings_plan_ends">Termina il %1$s</string>
     <string name="settings_plan_topics">Topic</string>
-    <string name="settings_plan_messages">Messaggi oggi</string>
+    <string name="settings_plan_messages">Messaggi oggi (UTC)</string>
     <string name="settings_about_group">informazioni</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_changes">Novità</string>

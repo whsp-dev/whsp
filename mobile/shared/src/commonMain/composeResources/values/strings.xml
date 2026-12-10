@@ -496,7 +496,7 @@ The nightly backup still finished.</string>
     <string name="settings_plan_renews">Renews on %1$s</string>
     <string name="settings_plan_ends">Ends on %1$s</string>
     <string name="settings_plan_topics">Topics</string>
-    <string name="settings_plan_messages">Messages today</string>
+    <string name="settings_plan_messages">Messages today (UTC)</string>
     <string name="settings_about_group">about</string>
     <string name="settings_about">About</string>
     <string name="settings_changes">What’s new</string>

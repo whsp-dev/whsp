@@ -920,8 +920,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Mach ein Upgrade oder lösche ein Topic, um es wieder einzuschalten.",
-				"countPlural=*": "{count} Topics sind pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Mach ein Upgrade oder lösche Topics, um sie wieder einzuschalten."
+				"countPlural=one": "{count} Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv. Mit einem Upgrade sind alle pausierten Topics wieder aktiv.",
+				"countPlural=*": "{count} Topics sind pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv. Mit einem Upgrade sind alle pausierten Topics wieder aktiv."
 			}
 		}
 	],
@@ -930,8 +930,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche ein Topic, um es wieder einzuschalten.",
-				"countPlural=*": "{count} Topics sind pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche Topics, um sie wieder einzuschalten."
+				"countPlural=one": "{count} Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv.",
+				"countPlural=*": "{count} Topics sind pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv."
 			}
 		}
 	],
@@ -959,11 +959,12 @@
 	"account_plan_buy_monthly": "Pro monatlich · {price}",
 	"account_plan_checkout_note": "Du bezahlst im Checkout von Stripe, das die Zahlung und die Steuern abwickelt; whsp sieht deine Karte nie.",
 	"account_admin_link": "Konten und Zahlungen (Admin)",
-	"topic_paused": "Pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Mach ein Upgrade oder lösche ein anderes Topic, um dieses wieder einzuschalten.",
-	"topic_paused_unsold": "Pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche ein anderes Topic, um dieses wieder einzuschalten.",
+	"topic_paused": "Pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv. Mit einem Upgrade sind alle pausierten Topics wieder aktiv.",
+	"topic_paused_unsold": "Pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv.",
 	"topic_paused_no_test": "Dieses Topic ist pausiert und nimmt daher keine Nachrichten an.",
-	"error_topic_disabled": "Dieses Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Mach ein Upgrade oder lösche ein anderes Topic, um es wieder einzuschalten.",
-	"error_topic_disabled_unsold": "Dieses Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Lösche ein anderes Topic, um es wieder einzuschalten.",
+	"topic_paused_tag": "pausiert",
+	"error_topic_disabled": "Dieses Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv. Mit einem Upgrade sind alle pausierten Topics wieder aktiv.",
+	"error_topic_disabled_unsold": "Dieses Topic ist pausiert: Dein Tarif nimmt Nachrichten nur in seinen {max} ältesten Topics an. Löschst du eines davon, ist das älteste pausierte Topic wieder aktiv.",
 	"admin_title": "Konten",
 	"admin_intro": "Jedes Konto auf diesem Server, mit seinem Tarif und der Zahl der gesendeten Nachrichten. Nie, was darin stand.",
 	"admin_loading": "Konten werden geladen…",

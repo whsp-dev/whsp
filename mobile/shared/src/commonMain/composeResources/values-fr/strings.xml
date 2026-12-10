@@ -258,7 +258,7 @@
     <string name="settings_plan_renews">Renouvelée le %1$s</string>
     <string name="settings_plan_ends">Se termine le %1$s</string>
     <string name="settings_plan_topics">Sujets</string>
-    <string name="settings_plan_messages">Messages aujourd’hui</string>
+    <string name="settings_plan_messages">Messages aujourd’hui (UTC)</string>
     <string name="settings_about_group">à propos</string>
     <string name="settings_about">À propos</string>
     <string name="settings_changes">Nouveautés</string>

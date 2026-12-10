@@ -23,6 +23,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
+	import Tag from '$lib/components/site/Tag.svelte';
 	import { errorMessage, isAboutTopicName } from '$lib/app/messages';
 	import type { Session } from '$lib/app/session.svelte';
 	import { topicKind, type VaultTopic } from '$lib/crypto';
@@ -294,12 +295,16 @@
 						/>{/if}
 				</span>
 				<div class="min-w-0">
-					<h2
-						id={`name-${topic.topic_id}`}
-						class={['truncate text-base font-semibold', (topic.muted || paused) && 'text-fg-muted']}
-					>
-						{topic.name}
-					</h2>
+					<div class="flex min-w-0 items-center gap-2">
+						<h2
+							id={`name-${topic.topic_id}`}
+							class={['truncate text-base font-semibold', (topic.muted || paused) && 'text-fg-muted']}
+						>
+							{topic.name}
+						</h2>
+						<!-- As the app's topic row: the plan has paused it, which the notice below explains. -->
+						{#if paused}<Tag class="shrink-0">{m.topic_paused_tag()}</Tag>{/if}
+					</div>
 					<p class="text-xs text-fg-muted">
 						<!-- The way the topic receives messages, which can't change: its title says so on hover. -->
 						{#snippet way({ children }: Markup)}<span title={m.topic_kind_fixed_hint()} data-testid="topic-kind">

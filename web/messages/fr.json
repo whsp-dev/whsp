@@ -953,9 +953,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez un sujet pour le réactiver.",
-				"countPlural=many": "{count} de sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez des sujets pour les réactiver.",
-				"countPlural=*": "{count} sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez des sujets pour les réactiver."
+				"countPlural=one": "{count} sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause. Passer à une offre supérieure réactive tous les sujets en pause.",
+				"countPlural=many": "{count} de sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause. Passer à une offre supérieure réactive tous les sujets en pause.",
+				"countPlural=*": "{count} sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause. Passer à une offre supérieure réactive tous les sujets en pause."
 			}
 		}
 	],
@@ -964,9 +964,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez un sujet pour le réactiver.",
-				"countPlural=many": "{count} de sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez des sujets pour les réactiver.",
-				"countPlural=*": "{count} sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez des sujets pour les réactiver."
+				"countPlural=one": "{count} sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause.",
+				"countPlural=many": "{count} de sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause.",
+				"countPlural=*": "{count} sujets sont en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause."
 			}
 		}
 	],
@@ -995,11 +995,12 @@
 	"account_plan_buy_monthly": "Pro mensuel · {price}",
 	"account_plan_checkout_note": "Vous payez sur la page de paiement de Stripe, qui gère le paiement et les taxes ; whsp ne voit jamais votre carte.",
 	"account_admin_link": "Comptes et paiements (admin)",
-	"topic_paused": "En pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez un autre sujet pour réactiver celui-ci.",
-	"topic_paused_unsold": "En pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez un autre sujet pour réactiver celui-ci.",
+	"topic_paused": "En pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause. Passer à une offre supérieure réactive tous les sujets en pause.",
+	"topic_paused_unsold": "En pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause.",
 	"topic_paused_no_test": "Ce sujet est en pause, il n’accepte donc aucun message.",
-	"error_topic_disabled": "Ce sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Passez à une offre supérieure ou supprimez un autre sujet pour le réactiver.",
-	"error_topic_disabled_unsold": "Ce sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimez un autre sujet pour le réactiver.",
+	"topic_paused_tag": "en pause",
+	"error_topic_disabled": "Ce sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause. Passer à une offre supérieure réactive tous les sujets en pause.",
+	"error_topic_disabled_unsold": "Ce sujet est en pause : votre offre accepte les messages sur ses {max} sujets les plus anciens. Supprimer l’un d’eux réactive le plus ancien sujet en pause.",
 	"admin_title": "Comptes",
 	"admin_intro": "Chaque compte de ce serveur, avec son offre et le nombre de messages envoyés. Jamais leur contenu.",
 	"admin_loading": "Lecture des comptes…",

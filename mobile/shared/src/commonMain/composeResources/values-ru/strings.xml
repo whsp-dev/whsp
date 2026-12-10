@@ -261,7 +261,7 @@
     <string name="settings_plan_renews">Продлится %1$s</string>
     <string name="settings_plan_ends">Закончится %1$s</string>
     <string name="settings_plan_topics">Темы</string>
-    <string name="settings_plan_messages">Сообщения сегодня</string>
+    <string name="settings_plan_messages">Сообщения сегодня (UTC)</string>
     <string name="settings_about_group">о приложении</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_changes">Что нового</string>

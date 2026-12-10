@@ -920,8 +920,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için planını yükselt ya da bir konu sil.",
-				"countPlural=*": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için planını yükselt ya da konu sil."
+				"countPlural=one": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır. Planını yükseltirsen duraklatılmış tüm konular yeniden açılır.",
+				"countPlural=*": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır. Planını yükseltirsen duraklatılmış tüm konular yeniden açılır."
 			}
 		}
 	],
@@ -930,8 +930,8 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için bir konu sil.",
-				"countPlural=*": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için konu sil."
+				"countPlural=one": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır.",
+				"countPlural=*": "{count} konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır."
 			}
 		}
 	],
@@ -959,11 +959,12 @@
 	"account_plan_buy_monthly": "Aylık Pro · {price}",
 	"account_plan_checkout_note": "Ödemeyi ve vergiyi yöneten Stripe ödeme sayfasında ödersin; whsp kartını hiçbir zaman görmez.",
 	"account_admin_link": "Hesaplar ve ödemeler (yönetici)",
-	"topic_paused": "Duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunu yeniden açmak için planını yükselt ya da başka bir konu sil.",
-	"topic_paused_unsold": "Duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunu yeniden açmak için başka bir konu sil.",
+	"topic_paused": "Duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır. Planını yükseltirsen duraklatılmış tüm konular yeniden açılır.",
+	"topic_paused_unsold": "Duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır.",
 	"topic_paused_no_test": "Bu konu duraklatıldı, bu yüzden mesaj kabul etmiyor.",
-	"error_topic_disabled": "Bu konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için planını yükselt ya da başka bir konu sil.",
-	"error_topic_disabled_unsold": "Bu konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Yeniden açmak için başka bir konu sil.",
+	"topic_paused_tag": "duraklatıldı",
+	"error_topic_disabled": "Bu konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır. Planını yükseltirsen duraklatılmış tüm konular yeniden açılır.",
+	"error_topic_disabled_unsold": "Bu konu duraklatıldı: planın yalnızca en eski {max} konudaki mesajları kabul eder. Bunlardan birini silersen duraklatılmış en eski konu yeniden açılır.",
 	"admin_title": "Hesaplar",
 	"admin_intro": "Bu sunucudaki her hesap, planı ve kaç mesaj gönderdiğiyle birlikte. Ne yazdıkları asla.",
 	"admin_loading": "Hesaplar okunuyor…",

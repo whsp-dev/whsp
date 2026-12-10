@@ -252,7 +252,7 @@
     <string name="settings_plan_renews">%1$s に更新</string>
     <string name="settings_plan_ends">%1$s に終了</string>
     <string name="settings_plan_topics">トピック</string>
-    <string name="settings_plan_messages">今日のメッセージ</string>
+    <string name="settings_plan_messages">今日のメッセージ（UTC）</string>
     <string name="settings_about_group">このアプリについて</string>
     <string name="settings_about">このアプリについて</string>
     <string name="settings_changes">新機能</string>

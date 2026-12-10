@@ -40,9 +40,9 @@ test('a full account says how many topics it may hold and what to do', () => {
 
 test('a paused topic suggests upgrading only where the server sells pro', () => {
 	const paused = new ApiError(403, 'topic_disabled', 'x', null, null, undefined, 5);
-	expect(errorMessage(paused, 'send', { sellsPro: true })).toContain('Upgrade');
+	expect(errorMessage(paused, 'send', { sellsPro: true })).toContain('Upgrading');
 	expect(errorMessage(paused, 'send')).toBe(
-		'This topic is paused: your plan takes messages on its 5 oldest topics. Delete another topic to turn it back on.'
+		'This topic is paused: your plan takes messages on its 5 oldest topics. Deleting one of those turns on the oldest paused topic.'
 	);
 });
 

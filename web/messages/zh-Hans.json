@@ -891,7 +891,7 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=*": "{count} 个主题已暂停：你的方案只接收最早的 {max} 个主题的消息。升级方案或删除主题即可重新开启。"
+				"countPlural=*": "{count} 个主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除其中一个后，最早的已暂停主题会重新启用。升级方案后，所有已暂停的主题都会重新开启。"
 			}
 		}
 	],
@@ -900,7 +900,7 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=*": "{count} 个主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除主题即可重新开启。"
+				"countPlural=*": "{count} 个主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除其中一个后，最早的已暂停主题会重新启用。"
 			}
 		}
 	],
@@ -927,11 +927,12 @@
 	"account_plan_buy_monthly": "Pro 月付 · {price}",
 	"account_plan_checkout_note": "你在 Stripe 的结账页面付款，由它处理付款和税费；whsp 永远看不到你的银行卡。",
 	"account_admin_link": "账户和付款（管理员）",
-	"topic_paused": "已暂停：你的方案只接收最早的 {max} 个主题的消息。升级方案或删除另一个主题即可重新开启此主题。",
-	"topic_paused_unsold": "已暂停：你的方案只接收最早的 {max} 个主题的消息。删除另一个主题即可重新开启此主题。",
+	"topic_paused": "已暂停：你的方案只接收最早的 {max} 个主题的消息。删除其中一个后，最早的已暂停主题会重新启用。升级方案后，所有已暂停的主题都会重新开启。",
+	"topic_paused_unsold": "已暂停：你的方案只接收最早的 {max} 个主题的消息。删除其中一个后，最早的已暂停主题会重新启用。",
 	"topic_paused_no_test": "此主题已暂停，因此不接收消息。",
-	"error_topic_disabled": "此主题已暂停：你的方案只接收最早的 {max} 个主题的消息。升级方案或删除另一个主题即可重新开启。",
-	"error_topic_disabled_unsold": "此主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除另一个主题即可重新开启。",
+	"topic_paused_tag": "已暂停",
+	"error_topic_disabled": "此主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除其中一个后，最早的已暂停主题会重新启用。升级方案后，所有已暂停的主题都会重新开启。",
+	"error_topic_disabled_unsold": "此主题已暂停：你的方案只接收最早的 {max} 个主题的消息。删除其中一个后，最早的已暂停主题会重新启用。",
 	"admin_title": "账户",
 	"admin_intro": "此服务器上的每个账户，及其方案和发送的消息数量。绝不包括消息内容。",
 	"admin_loading": "正在读取账户…",

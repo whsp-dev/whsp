@@ -248,6 +248,13 @@ Line height is CSS's: half the leading above the line and half below, never trim
 
 A form's refusal sits under the form, after its button, with the field's border in danger: never a toast, never inside the field.
 
+**Paused.** A topic past its plan's topic cap takes no messages until there's room (docs/PROTOCOL.md §6, Plans). It has the
+muted look, drawn in colours and never faded, so it reads as well as any topic: the dashed frame, the badge in grey
+(`hairline-strong` on `bgElevated`) with Lucide's circle-pause in place of its lock or webhook, the name in `fgMuted`, and a
+`paused` tag after the name (`Tag`, plain). Where the topic itself is open (the web's card, the app's topic page) a warning alert
+with the circle-pause says why and what turns it back on, and Send a test message waits; the inbox still shows what it received.
+The web's card and the app's row and page say it alike, in the same words.
+
 **Segmented choice.** One of a few values in a row of segments (the app's priority picker): the picked segment is set apart
 from the elevated sheet it sits on, sunk to `bgCanvas` in dark and raised to `bgSurface` in light, in a 1 px `hairline-strong`
 frame, its name in `fgPrimary` and semibold; the rest `fgMuted` on nothing, split by hairlines in a `hairline-strong` box. Quiet on
@@ -304,7 +311,11 @@ From the copy the web ships (`web/messages/en-GB.json`, ready for translation li
 - **Empty states teach**: they say where things come from and give the command to try (`whsp pub alerts "backup finished"`).
 - **A command works where the words around it say it does.** `whsp pub <topic name>` needs a CLI signed in to the account;
   a machine holding only a publish key runs `whsp pub --pub <key>`. Name the right one, the same way on the web and in the app.
-- **A tag is a status, never a date**: "available", "coming soon", "planned".
+- **A tag is a status, never a date**: "available", "coming soon", "planned", "paused".
+- **Plans are facts, not a pitch.** A limit is the account's ("the most this account can have", "this account's daily limit"),
+  never the server's. "Upgrade" and a price appear only on the web, and only where the server sells Pro; the apps never sell, so
+  their words never mention upgrading, a price or where to pay. A paused topic says what pauses it and what turns it back on:
+  deleting one of the active topics turns on the oldest paused one, and (where Pro is sold) upgrading turns them all back on.
 
 ## Components
 
@@ -329,8 +340,10 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Message page | None: the web shows messages only in its list (`app/MessageCard.svelte`) | `message/MessageDetail.kt` (with `PriorityLabel`, `MessageLinks`) | A message as a page, not a card: the meta line, the title as the page heading with its cursor in the priority's colour, the body as selectable prose, tags, the link and full-width actions, and where it was opened. Delete sits at the end of the back bar; beside the inbox on a wide window the page fills its pane and the bar has no back arrow |
 | Message row | `app/MessageCard.svelte`, in the list | `message/MessageRow.kt` | A message in the app's list: the card's frame and rule, the title on one line and the body on two, a phosphor square while unread. Selected (its message open beside the list): the elevated surface in a strong frame |
 | Swipe actions | None | `message/SwipeActions.kt` | Towards the start deletes, towards the end marks read; both are accessibility actions too |
-| Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5). Selected (its topic open beside the list): the elevated surface in a strong frame, as the message row's. The badge says how the topic receives messages, a lock (sealed) or Lucide's webhook, a bell-off over either while muted; the added line names the way, "sealed" or "webhook", titled with why it can't change (H4) |
+| Topic row | The header of `app/TopicCard.svelte` | `topic/TopicRow.kt` | The app lists topics; their keys open on the topic's own screen (A5). Selected (its topic open beside the list): the elevated surface in a strong frame, as the message row's. The badge says how the topic receives messages, a lock (sealed) or Lucide's webhook, a bell-off over either while muted, a circle-pause over all of them while paused (Paused, under States); the added line names the way, "sealed" or "webhook", titled with why it can't change (H4) |
 | Device list | The account page's devices panel (L5) | `device/DeviceRow.kt`, `device/DeviceMeter.kt`, `device/DevicePips.kt`, `device/FreePlaceRow.kt`, `device/SuggestionCard.kt` | `design/devices.html`: a device's glyph (the app, or a browser's globe; phosphor for this one, dashed when idle), name, what it is and when it was added, when it was last active (amber when idle), an ×; the places as the password meter's segments or pips, amber when full, words alone past 20 or with no limit; the suggestion under an amber rule with one wide Replace |
+| Plan | `app/PlanPanel.svelte`, on the account page | The plan card in `settings/SettingsScreen.kt` | The account's plan, Free or Pro, when Pro renews or ends, and what it uses of its caps, as facts. The web's also sells Pro (two payment links, a sentence on checkout), waits for Stripe after paying, says how to cancel, and counts paused topics; the app's never sells, names a price or links to a payment. Neither shows on a server that sells nothing while the account is Free: there's no other plan to tell it from |
+| Limit list | `LimitList.svelte`: names in `fgMuted` and figures on the right, between dashed rules | `SettingRow`s in the plan card | A plan's limits: what one gives (the landing's plan cards) or what the account uses of them ("3 of 5") |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
 | Notice | `app/Notice.svelte` (`tone` danger, warning, accent or muted, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone`, an `icon` and an `action` | The inbox's banners: a refused connection, reconnecting, a topic gone, a muted topic picked (with Unmute). Alerts, the rules (States) |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |

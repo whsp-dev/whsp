@@ -252,7 +252,7 @@
     <string name="settings_plan_renews">将于 %1$s 续订</string>
     <string name="settings_plan_ends">将于 %1$s 结束</string>
     <string name="settings_plan_topics">主题</string>
-    <string name="settings_plan_messages">今日消息</string>
+    <string name="settings_plan_messages">今日消息（UTC）</string>
     <string name="settings_about_group">关于</string>
     <string name="settings_about">关于</string>
     <string name="settings_changes">新功能</string>

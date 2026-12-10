@@ -990,10 +990,10 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń temat, aby go znowu włączyć.",
-				"countPlural=few": "{count} tematy są wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń tematy, aby je znowu włączyć.",
-				"countPlural=many": "{count} tematów jest wstrzymanych: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń tematy, aby je znowu włączyć.",
-				"countPlural=*": "{count} tematu jest wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń tematy, aby je znowu włączyć."
+				"countPlural=one": "{count} temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat. Po przejściu na wyższy plan wszystkie wstrzymane tematy znów się włączą.",
+				"countPlural=few": "{count} tematy są wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat. Po przejściu na wyższy plan wszystkie wstrzymane tematy znów się włączą.",
+				"countPlural=many": "{count} tematów jest wstrzymanych: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat. Po przejściu na wyższy plan wszystkie wstrzymane tematy znów się włączą.",
+				"countPlural=*": "{count} tematu jest wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat. Po przejściu na wyższy plan wszystkie wstrzymane tematy znów się włączą."
 			}
 		}
 	],
@@ -1002,10 +1002,10 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń temat, aby go znowu włączyć.",
-				"countPlural=few": "{count} tematy są wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń tematy, aby je znowu włączyć.",
-				"countPlural=many": "{count} tematów jest wstrzymanych: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń tematy, aby je znowu włączyć.",
-				"countPlural=*": "{count} tematu jest wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń tematy, aby je znowu włączyć."
+				"countPlural=one": "{count} temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat.",
+				"countPlural=few": "{count} tematy są wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat.",
+				"countPlural=many": "{count} tematów jest wstrzymanych: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat.",
+				"countPlural=*": "{count} tematu jest wstrzymane: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat."
 			}
 		}
 	],
@@ -1035,11 +1035,12 @@
 	"account_plan_buy_monthly": "Pro miesięcznie · {price}",
 	"account_plan_checkout_note": "Płacisz na stronie płatności Stripe, która obsługuje płatność i podatki; whsp nigdy nie widzi twojej karty.",
 	"account_admin_link": "Konta i płatności (admin)",
-	"topic_paused": "Wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń inny temat, aby znowu włączyć ten.",
-	"topic_paused_unsold": "Wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń inny temat, aby znowu włączyć ten.",
+	"topic_paused": "Wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat. Po przejściu na wyższy plan wszystkie wstrzymane tematy znów się włączą.",
+	"topic_paused_unsold": "Wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat.",
 	"topic_paused_no_test": "Ten temat jest wstrzymany, więc nie przyjmuje wiadomości.",
-	"error_topic_disabled": "Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Przejdź na wyższy plan lub usuń inny temat, aby go znowu włączyć.",
-	"error_topic_disabled_unsold": "Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usuń inny temat, aby go znowu włączyć.",
+	"topic_paused_tag": "wstrzymany",
+	"error_topic_disabled": "Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat. Po przejściu na wyższy plan wszystkie wstrzymane tematy znów się włączą.",
+	"error_topic_disabled_unsold": "Ten temat jest wstrzymany: twój plan przyjmuje wiadomości tylko w {max} najstarszych tematach. Usunięcie jednego z nich włącza najstarszy wstrzymany temat.",
 	"admin_title": "Konta",
 	"admin_intro": "Każde konto na tym serwerze, z jego planem i liczbą wysłanych wiadomości. Nigdy ich treść.",
 	"admin_loading": "Wczytywanie kont…",

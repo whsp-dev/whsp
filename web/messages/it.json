@@ -953,9 +953,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Passa a un piano superiore o elimina un topic per riattivarlo.",
-				"countPlural=many": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Passa a un piano superiore o elimina dei topic per riattivarli.",
-				"countPlural=*": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Passa a un piano superiore o elimina dei topic per riattivarli."
+				"countPlural=one": "{count} topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio. Passando a un piano superiore si riattivano tutti i topic in pausa.",
+				"countPlural=many": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio. Passando a un piano superiore si riattivano tutti i topic in pausa.",
+				"countPlural=*": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio. Passando a un piano superiore si riattivano tutti i topic in pausa."
 			}
 		}
 	],
@@ -964,9 +964,9 @@
 			"declarations": ["input count", "input max", "local countPlural = count: plural"],
 			"selectors": ["countPlural"],
 			"match": {
-				"countPlural=one": "{count} topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Elimina un topic per riattivarlo.",
-				"countPlural=many": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Elimina dei topic per riattivarli.",
-				"countPlural=*": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Elimina dei topic per riattivarli."
+				"countPlural=one": "{count} topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio.",
+				"countPlural=many": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio.",
+				"countPlural=*": "{count} topic sono in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio."
 			}
 		}
 	],
@@ -995,11 +995,12 @@
 	"account_plan_buy_monthly": "Pro mensile · {price}",
 	"account_plan_checkout_note": "Paghi sul checkout di Stripe, che gestisce il pagamento e le tasse; whsp non vede mai la tua carta.",
 	"account_admin_link": "Account e pagamenti (admin)",
-	"topic_paused": "In pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Passa a un piano superiore o elimina un altro topic per riattivare questo.",
-	"topic_paused_unsold": "In pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Elimina un altro topic per riattivare questo.",
+	"topic_paused": "In pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio. Passando a un piano superiore si riattivano tutti i topic in pausa.",
+	"topic_paused_unsold": "In pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio.",
 	"topic_paused_no_test": "Questo topic è in pausa, quindi non accetta messaggi.",
-	"error_topic_disabled": "Questo topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Passa a un piano superiore o elimina un altro topic per riattivarlo.",
-	"error_topic_disabled_unsold": "Questo topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Elimina un altro topic per riattivarlo.",
+	"topic_paused_tag": "in pausa",
+	"error_topic_disabled": "Questo topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio. Passando a un piano superiore si riattivano tutti i topic in pausa.",
+	"error_topic_disabled_unsold": "Questo topic è in pausa: il tuo piano accetta messaggi sui suoi {max} topic più vecchi. Eliminandone uno si riattiva il topic in pausa più vecchio.",
 	"admin_title": "Account",
 	"admin_intro": "Ogni account su questo server, con il suo piano e quanti messaggi ha inviato. Mai cosa dicevano.",
 	"admin_loading": "Lettura degli account…",
