@@ -426,7 +426,7 @@
     <string name="topic_service_netdata_about">Netdata Cloud 告警</string>
     <string name="topic_service_netdata_step_1">在空间设置中，打开 %1$s。</string>
     <string name="topic_service_netdata_step_2">添加一个 %1$s 方式并粘贴 URL。</string>
-    <string name="topic_service_netdata_step_3">保持身份验证关闭，然后保存。</string>
+    <string name="topic_service_netdata_step_3">点击 %1$s，把这里收到的消息中的令牌粘贴回 Netdata，然后保存。</string>
     <string name="topic_webhook_url_copy">复制 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_url_reveal">显示 %1$s 的 Webhook URL</string>
     <string name="topic_webhook_url_hide">隐藏 %1$s 的 Webhook URL</string>

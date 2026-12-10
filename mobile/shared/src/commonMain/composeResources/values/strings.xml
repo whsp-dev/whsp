@@ -462,7 +462,7 @@ The nightly backup still finished.</string>
     <string name="topic_service_netdata_about">Netdata Cloud alerts</string>
     <string name="topic_service_netdata_step_1">In the space’s settings, open %1$s.</string>
     <string name="topic_service_netdata_step_2">Add a %1$s method and paste the URL.</string>
-    <string name="topic_service_netdata_step_3">Leave authentication off, then save.</string>
+    <string name="topic_service_netdata_step_3">Press %1$s, paste the token from the message that arrives here back into Netdata, then save.</string>
     <string name="topic_webhook_url_copy">Copy webhook URL of %1$s</string>
     <string name="topic_webhook_url_reveal">Reveal webhook URL of %1$s</string>
     <string name="topic_webhook_url_hide">Hide webhook URL of %1$s</string>

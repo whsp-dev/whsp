@@ -878,7 +878,7 @@
 	"topic_service_netdata_about": "Alerty z Netdata Cloud",
 	"topic_service_netdata_step_1": "W ustawieniach przestrzeni otwórz {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Dodaj metodę {#ui}{ui}{/ui} i wklej URL.",
-	"topic_service_netdata_step_3": "Zostaw uwierzytelnianie wyłączone i zapisz.",
+	"topic_service_netdata_step_3": "Kliknij {#ui}{ui}{/ui}, wklej do Netdata token z wiadomości, która tu przyjdzie, i zapisz.",
 	"topic_secret_key_label": "Klucz tajny",
 	"topic_secret_hide": "Ukryj klucz tajny",
 	"topic_secret_reveal": "Odkryj klucz tajny",

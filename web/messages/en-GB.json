@@ -820,7 +820,7 @@
 	"topic_service_netdata_about": "Netdata Cloud alerts",
 	"topic_service_netdata_step_1": "In the space’s settings, open {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Add a {#ui}{ui}{/ui} method and paste the URL.",
-	"topic_service_netdata_step_3": "Leave authentication off, then save.",
+	"topic_service_netdata_step_3": "Press {#ui}{ui}{/ui}, paste the token from the message that arrives here back into Netdata, then save.",
 	"topic_secret_key_label": "Secret key",
 	"topic_secret_hide": "Hide secret key",
 	"topic_secret_reveal": "Reveal secret key",

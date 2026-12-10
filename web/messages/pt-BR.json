@@ -847,7 +847,7 @@
 	"topic_service_netdata_about": "Alertas do Netdata Cloud",
 	"topic_service_netdata_step_1": "Nas configurações do espaço, abra {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Adicione um método {#ui}{ui}{/ui} e cole a URL.",
-	"topic_service_netdata_step_3": "Deixe a autenticação desligada e salve.",
+	"topic_service_netdata_step_3": "Clique em {#ui}{ui}{/ui}, cole no Netdata o token da mensagem que chega aqui e salve.",
 	"topic_secret_key_label": "Chave secreta",
 	"topic_secret_hide": "Ocultar chave secreta",
 	"topic_secret_reveal": "Revelar chave secreta",

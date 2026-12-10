@@ -444,7 +444,7 @@
     <string name="topic_service_netdata_about">Alertes de Netdata Cloud</string>
     <string name="topic_service_netdata_step_1">Dans les réglages de l’espace, ouvrez %1$s.</string>
     <string name="topic_service_netdata_step_2">Ajoutez une méthode %1$s et collez l’URL.</string>
-    <string name="topic_service_netdata_step_3">Laissez l’authentification désactivée, puis enregistrez.</string>
+    <string name="topic_service_netdata_step_3">Cliquez sur %1$s, collez dans Netdata le jeton du message qui arrive ici, puis enregistrez.</string>
     <string name="topic_webhook_url_copy">Copier l’URL du webhook de %1$s</string>
     <string name="topic_webhook_url_reveal">Afficher l’URL du webhook de %1$s</string>
     <string name="topic_webhook_url_hide">Masquer l’URL du webhook de %1$s</string>

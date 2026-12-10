@@ -426,7 +426,7 @@
     <string name="topic_service_netdata_about">Netdata Cloud のアラート</string>
     <string name="topic_service_netdata_step_1">スペースの設定で %1$s を開きます。</string>
     <string name="topic_service_netdata_step_2">%1$s の方法を追加し、URL を貼り付けます。</string>
-    <string name="topic_service_netdata_step_3">認証はオフのままにして保存します。</string>
+    <string name="topic_service_netdata_step_3">%1$s を押し、ここに届くメッセージのトークンを Netdata に貼り付けて保存します。</string>
     <string name="topic_webhook_url_copy">%1$s の Webhook URL をコピー</string>
     <string name="topic_webhook_url_reveal">%1$s の Webhook URL を表示</string>
     <string name="topic_webhook_url_hide">%1$s の Webhook URL を隠す</string>

@@ -797,7 +797,7 @@
 	"topic_service_netdata_about": "Netdata Cloud のアラート",
 	"topic_service_netdata_step_1": "スペースの設定で {#ui}{ui}{/ui} を開きます。",
 	"topic_service_netdata_step_2": "{#ui}{ui}{/ui} の方法を追加し、URL を貼り付けます。",
-	"topic_service_netdata_step_3": "認証はオフのままにして保存します。",
+	"topic_service_netdata_step_3": "{#ui}{ui}{/ui} を押し、ここに届くメッセージのトークンを Netdata に貼り付けて保存します。",
 	"topic_secret_key_label": "秘密キー",
 	"topic_secret_hide": "秘密キーを隠す",
 	"topic_secret_reveal": "秘密キーを表示",

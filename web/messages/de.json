@@ -820,7 +820,7 @@
 	"topic_service_netdata_about": "Alarme aus Netdata Cloud",
 	"topic_service_netdata_step_1": "Öffne in den Einstellungen des Space {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Füge eine Methode {#ui}{ui}{/ui} hinzu und füge die URL ein.",
-	"topic_service_netdata_step_3": "Lass die Authentifizierung aus und speichere.",
+	"topic_service_netdata_step_3": "Drücke {#ui}{ui}{/ui}, füge den Token aus der Nachricht, die hier ankommt, in Netdata ein und speichere.",
 	"topic_secret_key_label": "Geheimschlüssel",
 	"topic_secret_hide": "Geheimschlüssel verbergen",
 	"topic_secret_reveal": "Geheimschlüssel anzeigen",

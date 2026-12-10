@@ -435,7 +435,7 @@
     <string name="topic_service_netdata_about">Alerts van Netdata Cloud</string>
     <string name="topic_service_netdata_step_1">Open in de instellingen van de space %1$s.</string>
     <string name="topic_service_netdata_step_2">Voeg een methode %1$s toe en plak de URL.</string>
-    <string name="topic_service_netdata_step_3">Laat authenticatie uit en sla op.</string>
+    <string name="topic_service_netdata_step_3">Klik op %1$s, plak het token uit het bericht dat hier binnenkomt in Netdata en sla op.</string>
     <string name="topic_webhook_url_copy">Webhook-URL van %1$s kopiëren</string>
     <string name="topic_webhook_url_reveal">Webhook-URL van %1$s tonen</string>
     <string name="topic_webhook_url_hide">Webhook-URL van %1$s verbergen</string>

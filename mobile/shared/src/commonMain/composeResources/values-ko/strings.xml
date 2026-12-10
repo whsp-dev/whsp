@@ -426,7 +426,7 @@
     <string name="topic_service_netdata_about">Netdata Cloud 알림</string>
     <string name="topic_service_netdata_step_1">스페이스 설정에서 %1$s을 여세요.</string>
     <string name="topic_service_netdata_step_2">%1$s 방식을 추가하고 URL을 붙여 넣으세요.</string>
-    <string name="topic_service_netdata_step_3">인증은 끈 채로 저장하세요.</string>
+    <string name="topic_service_netdata_step_3">%1$s 버튼을 누르고, 여기로 오는 메시지의 토큰을 Netdata에 붙여 넣은 뒤 저장하세요.</string>
     <string name="topic_webhook_url_copy">%1$s의 웹훅 URL 복사</string>
     <string name="topic_webhook_url_reveal">%1$s의 웹훅 URL 보기</string>
     <string name="topic_webhook_url_hide">%1$s의 웹훅 URL 숨기기</string>

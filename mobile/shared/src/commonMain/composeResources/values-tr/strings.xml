@@ -435,7 +435,7 @@
     <string name="topic_service_netdata_about">Netdata Cloud uyarıları</string>
     <string name="topic_service_netdata_step_1">Alanın ayarlarında %1$s sayfasını aç.</string>
     <string name="topic_service_netdata_step_2">Bir %1$s yöntemi ekle ve URL’yi yapıştır.</string>
-    <string name="topic_service_netdata_step_3">Kimlik doğrulamayı kapalı bırak, sonra kaydet.</string>
+    <string name="topic_service_netdata_step_3">%1$s düğmesine bas, buraya gelen iletideki belirteci Netdata’ya yapıştır, sonra kaydet.</string>
     <string name="topic_webhook_url_copy">%1$s konusunun webhook URL’sini kopyala</string>
     <string name="topic_webhook_url_reveal">%1$s webhook URL’sini göster</string>
     <string name="topic_webhook_url_hide">%1$s webhook URL’sini gizle</string>

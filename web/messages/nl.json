@@ -820,7 +820,7 @@
 	"topic_service_netdata_about": "Alerts van Netdata Cloud",
 	"topic_service_netdata_step_1": "Open in de instellingen van de space {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Voeg een methode {#ui}{ui}{/ui} toe en plak de URL.",
-	"topic_service_netdata_step_3": "Laat authenticatie uit en sla op.",
+	"topic_service_netdata_step_3": "Klik op {#ui}{ui}{/ui}, plak het token uit het bericht dat hier binnenkomt in Netdata en sla op.",
 	"topic_secret_key_label": "Geheime sleutel",
 	"topic_secret_hide": "Geheime sleutel verbergen",
 	"topic_secret_reveal": "Geheime sleutel tonen",

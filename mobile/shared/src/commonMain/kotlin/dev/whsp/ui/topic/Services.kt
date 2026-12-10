@@ -104,9 +104,9 @@ val SERVICES: List<Service> = listOf(
         "Netdata",
         Res.string.topic_service_netdata_about,
         listOf(
-            ServiceStep(Res.string.topic_service_netdata_step_1, "Alerts & Notifications → Notification Methods"),
+            ServiceStep(Res.string.topic_service_netdata_step_1, "Alerts & Notifications"),
             ServiceStep(Res.string.topic_service_netdata_step_2, "Webhook"),
-            ServiceStep(Res.string.topic_service_netdata_step_3),
+            ServiceStep(Res.string.topic_service_netdata_step_3, "Test"),
         ),
     ),
 )

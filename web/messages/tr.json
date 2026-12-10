@@ -820,7 +820,7 @@
 	"topic_service_netdata_about": "Netdata Cloud uyarıları",
 	"topic_service_netdata_step_1": "Alanın ayarlarında {#ui}{ui}{/ui} sayfasını aç.",
 	"topic_service_netdata_step_2": "Bir {#ui}{ui}{/ui} yöntemi ekle ve URL’yi yapıştır.",
-	"topic_service_netdata_step_3": "Kimlik doğrulamayı kapalı bırak, sonra kaydet.",
+	"topic_service_netdata_step_3": "{#ui}{ui}{/ui} düğmesine bas, buraya gelen iletideki belirteci Netdata’ya yapıştır, sonra kaydet.",
 	"topic_secret_key_label": "Gizli anahtar",
 	"topic_secret_hide": "Gizli anahtarı gizle",
 	"topic_secret_reveal": "Gizli anahtarı göster",

@@ -453,7 +453,7 @@
     <string name="topic_service_netdata_about">Alerty z Netdata Cloud</string>
     <string name="topic_service_netdata_step_1">W ustawieniach przestrzeni otwórz %1$s.</string>
     <string name="topic_service_netdata_step_2">Dodaj metodę %1$s i wklej URL.</string>
-    <string name="topic_service_netdata_step_3">Zostaw uwierzytelnianie wyłączone i zapisz.</string>
+    <string name="topic_service_netdata_step_3">Kliknij %1$s, wklej do Netdata token z wiadomości, która tu przyjdzie, i zapisz.</string>
     <string name="topic_webhook_url_copy">Kopiuj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_url_reveal">Odkryj URL webhooka tematu %1$s</string>
     <string name="topic_webhook_url_hide">Ukryj URL webhooka tematu %1$s</string>

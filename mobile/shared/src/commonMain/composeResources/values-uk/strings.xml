@@ -453,7 +453,7 @@
     <string name="topic_service_netdata_about">Сповіщення Netdata Cloud</string>
     <string name="topic_service_netdata_step_1">У налаштуваннях простору відкрийте %1$s.</string>
     <string name="topic_service_netdata_step_2">Додайте метод %1$s і вставте URL.</string>
-    <string name="topic_service_netdata_step_3">Залиште автентифікацію вимкненою та збережіть.</string>
+    <string name="topic_service_netdata_step_3">Натисніть %1$s, вставте в Netdata токен із повідомлення, яке надійде сюди, і збережіть.</string>
     <string name="topic_webhook_url_copy">Скопіювати URL вебхука теми %1$s</string>
     <string name="topic_webhook_url_reveal">Показати URL вебхука теми %1$s</string>
     <string name="topic_webhook_url_hide">Приховати URL вебхука теми %1$s</string>

@@ -76,9 +76,9 @@ export const SERVICES: readonly Service[] = [
 		name: 'Netdata',
 		about: m.topic_service_netdata_about,
 		steps: [
-			{ message: m.topic_service_netdata_step_1, ui: 'Alerts & Notifications → Notification Methods' },
+			{ message: m.topic_service_netdata_step_1, ui: 'Alerts & Notifications' },
 			{ message: m.topic_service_netdata_step_2, ui: 'Webhook' },
-			plain(m.topic_service_netdata_step_3)
+			{ message: m.topic_service_netdata_step_3, ui: 'Test' }
 		]
 	}
 ];

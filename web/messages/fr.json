@@ -847,7 +847,7 @@
 	"topic_service_netdata_about": "Alertes de Netdata Cloud",
 	"topic_service_netdata_step_1": "Dans les réglages de l’espace, ouvrez {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Ajoutez une méthode {#ui}{ui}{/ui} et collez l’URL.",
-	"topic_service_netdata_step_3": "Laissez l’authentification désactivée, puis enregistrez.",
+	"topic_service_netdata_step_3": "Cliquez sur {#ui}{ui}{/ui}, collez dans Netdata le jeton du message qui arrive ici, puis enregistrez.",
 	"topic_secret_key_label": "Clé secrète",
 	"topic_secret_hide": "Masquer la clé secrète",
 	"topic_secret_reveal": "Afficher la clé secrète",

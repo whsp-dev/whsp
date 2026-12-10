@@ -797,7 +797,7 @@
 	"topic_service_netdata_about": "Netdata Cloud 告警",
 	"topic_service_netdata_step_1": "在空间设置中，打开 {#ui}{ui}{/ui}。",
 	"topic_service_netdata_step_2": "添加一个 {#ui}{ui}{/ui} 方式并粘贴 URL。",
-	"topic_service_netdata_step_3": "保持身份验证关闭，然后保存。",
+	"topic_service_netdata_step_3": "点击 {#ui}{ui}{/ui}，把这里收到的消息中的令牌粘贴回 Netdata，然后保存。",
 	"topic_secret_key_label": "秘密密钥",
 	"topic_secret_hide": "隐藏秘密密钥",
 	"topic_secret_reveal": "显示秘密密钥",

@@ -878,7 +878,7 @@
 	"topic_service_netdata_about": "Сповіщення Netdata Cloud",
 	"topic_service_netdata_step_1": "У налаштуваннях простору відкрийте {#ui}{ui}{/ui}.",
 	"topic_service_netdata_step_2": "Додайте метод {#ui}{ui}{/ui} і вставте URL.",
-	"topic_service_netdata_step_3": "Залиште автентифікацію вимкненою та збережіть.",
+	"topic_service_netdata_step_3": "Натисніть {#ui}{ui}{/ui}, вставте в Netdata токен із повідомлення, яке надійде сюди, і збережіть.",
 	"topic_secret_key_label": "Секретний ключ",
 	"topic_secret_hide": "Сховати секретний ключ",
 	"topic_secret_reveal": "Показати секретний ключ",
