@@ -24,6 +24,7 @@ const icons = [
 	'chevrons-down',
 	'chevrons-up',
 	'circle-alert',
+	'circle-pause',
 	'copy',
 	'external-link',
 	'eye',

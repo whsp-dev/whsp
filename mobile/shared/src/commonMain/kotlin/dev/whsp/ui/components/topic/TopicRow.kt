@@ -98,7 +98,7 @@ fun TopicRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.three),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopicBadge(muted, webhook, quiet)
+        TopicBadge(muted, webhook, paused, quiet)
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -127,11 +127,11 @@ fun TopicRow(
 }
 
 /**
- * A lock, or the webhook for a [webhook] topic, in phosphor; a crossed-out bell in grey for a muted topic. [quiet] (muted or
- * paused) puts it in grey.
+ * A lock, or the webhook for a [webhook] topic, in phosphor; a crossed-out bell in grey for a muted topic, and a paused circle for a
+ * [paused] one, as on the web. [quiet] (muted or paused) puts it in grey.
  */
 @Composable
-private fun TopicBadge(muted: Boolean, webhook: Boolean, quiet: Boolean) {
+private fun TopicBadge(muted: Boolean, webhook: Boolean, paused: Boolean, quiet: Boolean) {
     val colors = WhspTheme.colors
     Box(
         Modifier
@@ -142,6 +142,7 @@ private fun TopicBadge(muted: Boolean, webhook: Boolean, quiet: Boolean) {
     ) {
         Icon(
             when {
+                paused -> Lucide.CirclePause
                 muted -> Lucide.BellOff
                 webhook -> Lucide.Webhook
                 else -> Lucide.Lock
