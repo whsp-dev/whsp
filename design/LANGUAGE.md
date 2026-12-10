@@ -362,7 +362,8 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Back bar | None | `navigation/BackBar.kt` | A ghost back arrow above a screen opened from another, 12 dp above its heading as the inbox's top bar is; the web has the browser's |
 | Toggle | None | `selection/Toggle.kt` | An on/off switch, drawn from the tokens |
 | Theme toggle | `app/ThemeToggle.svelte` | `selection/ThemeToggle.kt` | |
-| Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | Five segments, min to max, a field's width, the picked one in the segmented choice's look (States); the web keeps its select |
+| Segmented choice | The send form's `select`s | `selection/SegmentedChoice.kt` | A few options as segments in one box, a field's width, the picked one in the segmented choice's look (States); names never break, all set smaller together when they don't fit; the web keeps its selects |
+| Priority picker | The send form's priority `select` | `selection/PriorityPicker.kt` | A segmented choice of the five priorities, min to max |
 | Dialog | `ui/alert-dialog/` | `overlay/Dialog.kt`, `overlay/DialogPanelContent.kt` | |
 | Confirm | `app/ConfirmDialog.svelte` (on `ui/alert-dialog/`) | `overlay/ConfirmDialog.kt`, `overlay/ConfirmActions.kt` | Confirms, the rules (Buttons) |
 | Bottom sheet | None | `overlay/BottomSheet.kt`, `overlay/SheetPanelContent.kt` | The dialog's frame from the bottom edge |
@@ -377,7 +378,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Website pages | `site/GetStarted.svelte`, `site/SealDemo.svelte`, `site/StoreLinks.svelte`, `site/StoreMark.svelte`, `site/DistroMark.svelte`, `site/LegalPage.svelte`, `site/PageHead.svelte` | None | The landing and legal pages are the website's; the app's About and Licence link to them |
 | Release | `app/ReleasePanel.svelte`, `app/ChangeKindTag.svelte` | `changes/ReleaseCard.kt`, `changes/ChangeList.kt`, `changes/ChangeKindTag.kt` | What's new: a release and its changes, each with its kind's tag (design/changelog.md) |
 | What's new pop-up | `app/WhatsNewDialog.svelte` | `WhatsNewSheet` in `ui/changes/` | Once after an update with a notable change: a dialog on the web, a bottom sheet in the app |
-| Send form | `app/SendForm.svelte` | `SendTestSheet` in `ui/topic/` | A test message sealed on the device, as `whsp pub` would: inside the web's topic card, a bottom sheet in the app. Only the web offers a lifetime (PARITY.md, Known gaps) |
+| Send form | `app/SendForm.svelte` | `SendTestSheet` in `ui/topic/` | A test message sealed on the device, as `whsp pub` would: inside the web's topic card, a bottom sheet in the app. Priority, then Keep for: the lifetimes from an hour up to the account's longest (its plan's `max_ttl_seconds`), three days picked, or the longest when that's less |
 | Button pair | Two `Button`s in a `flex flex-wrap gap-2` row | `layout/ButtonPair.kt` | Buttons sharing a row, each half of it; stacked when a label doesn't fit |
 | CLI panel | `app/CliPanel.svelte` | None | Reading the inbox in a terminal, the commands to copy: for a computer, not a phone |
 | Language switcher | `app/LanguageSwitcher.svelte` | None | The app follows the phone's language setting |

@@ -448,17 +448,30 @@
     <string name="topic_none_title">Тема не открыта</string>
     <string name="topic_none_body">Выберите тему, чтобы увидеть её ключ публикации.</string>
     <string name="send_title">отправить тест в %1$s</string>
-    <string name="send_intro">Запечатывается на этом устройстве, как это сделал бы whsp pub. Сервер видит приоритет, но не заголовок и не сообщение.</string>
+    <string name="send_intro">Запечатывается на этом устройстве, как это сделал бы whsp pub. Сервер видит приоритет и срок хранения, но никогда не видит заголовок и само сообщение.</string>
     <string name="send_title_label">Заголовок (необязательно)</string>
     <string name="send_body_label">Сообщение</string>
     <string name="send_priority_label">Приоритет</string>
+    <string name="send_ttl_label">Хранить</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d час</item>
+        <item quantity="few">%1$d часа</item>
+        <item quantity="many">%1$d часов</item>
+        <item quantity="other">%1$d часа</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
     <string name="priority_default">обычный</string>
     <string name="send_submit">Отправить</string>
     <string name="send_sending">Отправка…</string>
     <string name="send_status_sending">Запечатываем здесь, затем отправляем…</string>
     <string name="send_sent">Отправлено</string>
     <string name="send_status_sent">Запечатано на этом устройстве и отправлено. Оно во входящих.</string>
-    <string name="send_intro_webhook">Отправляется на URL её вебхука, как это сделает любое приложение. Сервер запечатывает заголовок и сообщение, как только они приходят.</string>
+    <string name="send_intro_webhook">Отправляется на URL её вебхука, как это сделает любое приложение. Сервер запечатывает заголовок и сообщение, как только они приходят, и читает приоритет и срок хранения.</string>
     <string name="send_status_sending_webhook">Отправляем на URL вебхука…</string>
     <string name="send_status_sent_webhook">Отправлено на URL вебхука и запечатано сервером. Оно во входящих.</string>
     <string name="update_title">Обновите whsp</string>

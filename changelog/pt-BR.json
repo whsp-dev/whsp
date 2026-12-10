@@ -30,5 +30,6 @@
 	"delete-asks-first": "Excluir uma mensagem, um tópico ou um dispositivo pelo botão agora pergunta antes, do mesmo jeito em todo lugar, e só fecha quando já foi; se o servidor recusar, a pergunta fica aberta e diz por quê. Deslizar na caixa de entrada continua excluindo na hora.",
 	"busy-in-button": "Um botão em andamento agora gira no lugar do seu ícone e mantém a cor e o tamanho, em todo lugar: ao entrar, ao se cadastrar, ao excluir e ao salvar.",
 	"pro-plan-web": "O Pro está à venda: mais tópicos, mensagens e dispositivos por € 3 por mês ou € 30 por ano, comprado na página da sua conta, que agora também mostra seu plano e quanto você usa dele.",
-	"paused-topics": "Os tópicos acima do limite de tópicos do seu plano agora aparecem como pausados, com o motivo, e enviar para um deles avisa que está pausado em vez de falhar sem explicação."
+	"paused-topics": "Os tópicos acima do limite de tópicos do seu plano agora aparecem como pausados, com o motivo, e enviar para um deles avisa que está pausado em vez de falhar sem explicação.",
+	"app-send-test-lifetime": "Ao enviar um teste pelo app, escolha por quanto tempo ele é guardado, até o máximo que seu plano permite, como na web."
 }

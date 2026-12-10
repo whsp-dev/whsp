@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.whsp.core.WhspProtocol
 import dev.whsp.ui.common.UiMessage
 import dev.whsp.ui.common.text
 import dev.whsp.ui.components.layout.ColumnMax
@@ -42,6 +43,7 @@ import dev.whsp.ui.topic.SendActions
 import dev.whsp.ui.topic.SendTestForm
 import dev.whsp.ui.topic.TopicScreen
 import dev.whsp.ui.topic.TopicUiState
+import dev.whsp.ui.topic.lifetimesUpTo
 import dev.whsp.ui.topics.TopicItem
 import dev.whsp.ui.topics.TopicNameForm
 import dev.whsp.ui.topics.TopicsScreen
@@ -155,6 +157,7 @@ private fun sampleSend(body: String = "") = SendActions(
     body = remember { TextFieldState(body) },
     onOpen = {},
     onPriority = {},
+    onTtl = {},
     onSubmit = {},
     onDismiss = {},
 )
@@ -165,8 +168,21 @@ internal fun SendSheet(busy: Boolean = false, sent: Boolean = false, webhook: Bo
     val topic = if (webhook) topicWebhook else topicOpen
     OverSheet({ Topic(topic) }, stringResource(Res.string.send_title, topic.name)) {
         val send = sampleSend(if (sent) "" else stringResource(Res.string.topic_example_message, topic.name))
-        SendTestForm(send.title, send.body, DEFAULT_PRIORITY, busy, sent = sent, justSent = sent, error = null, onPriority = {
-        }, onSubmit = {}, webhook = webhook)
+        SendTestForm(
+            send.title,
+            send.body,
+            DEFAULT_PRIORITY,
+            lifetimes = lifetimesUpTo(WhspProtocol.MAX_TTL_SECONDS),
+            ttl = WhspProtocol.DEFAULT_TTL_SECONDS,
+            busy = busy,
+            sent = sent,
+            justSent = sent,
+            error = null,
+            onPriority = {},
+            onTtl = {},
+            onSubmit = {},
+            webhook = webhook,
+        )
     }
 }
 

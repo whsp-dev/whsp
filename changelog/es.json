@@ -30,5 +30,6 @@
 	"delete-asks-first": "Borrar un mensaje, un tema o un dispositivo con su botón ahora pregunta antes, igual en todas partes, y solo se cierra cuando ya no está; si el servidor lo rechaza, la pregunta sigue abierta y dice por qué. Deslizar en la bandeja de entrada sigue borrando al instante.",
 	"busy-in-button": "Un botón que está trabajando ahora gira en lugar de su icono y conserva su color y su tamaño en todas partes: al iniciar sesión, al registrarse, al borrar y al guardar.",
 	"pro-plan-web": "Ya puedes comprar Pro: más temas, mensajes y dispositivos por 3 € al mes o 30 € al año, desde la página de tu cuenta, que ahora también muestra tu plan y cuánto usas de él.",
-	"paused-topics": "Los temas que superan el límite de temas de tu plan ahora aparecen como pausados, con el motivo, y enviar a uno avisa de que está pausado en lugar de fallar sin explicación."
+	"paused-topics": "Los temas que superan el límite de temas de tu plan ahora aparecen como pausados, con el motivo, y enviar a uno avisa de que está pausado en lugar de fallar sin explicación.",
+	"app-send-test-lifetime": "Al enviar una prueba desde la app, elige cuánto tiempo se guarda, hasta lo máximo que permite tu plan, como en la web."
 }

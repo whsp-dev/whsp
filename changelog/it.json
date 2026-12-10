@@ -30,5 +30,6 @@
 	"delete-asks-first": "Eliminare un messaggio, un topic o un dispositivo con il suo pulsante ora chiede prima, ovunque allo stesso modo, e si chiude solo quando non c’è più; se il server rifiuta, la domanda resta aperta e dice perché. Uno scorrimento nella posta in arrivo elimina ancora subito.",
 	"busy-in-button": "Un pulsante al lavoro ora gira al posto della sua icona e mantiene colore e dimensioni, ovunque: accesso, registrazione, eliminazione e salvataggio.",
 	"pro-plan-web": "Pro è in vendita: più argomenti, messaggi e dispositivi per 3 € al mese o 30 € all’anno, da acquistare nella pagina del tuo account, che ora mostra anche il tuo piano e quanto ne usi.",
-	"paused-topics": "Gli argomenti oltre il limite del tuo piano ora appaiono in pausa, con il motivo, e un invio a uno di essi dice che è in pausa invece di fallire senza spiegazioni."
+	"paused-topics": "Gli argomenti oltre il limite del tuo piano ora appaiono in pausa, con il motivo, e un invio a uno di essi dice che è in pausa invece di fallire senza spiegazioni.",
+	"app-send-test-lifetime": "Quando invii un test dall’app, scegli per quanto viene conservato, fino al massimo consentito dal tuo piano, come sul web."
 }

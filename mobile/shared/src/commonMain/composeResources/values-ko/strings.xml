@@ -421,17 +421,24 @@
     <string name="topic_none_title">열린 토픽 없음</string>
     <string name="topic_none_body">토픽을 선택하면 전송 키를 볼 수 있어요.</string>
     <string name="send_title">%1$s에 테스트 보내기</string>
-    <string name="send_intro">whsp pub처럼 이 기기에서 봉인해요. 서버에는 우선순위만 보이고 제목이나 메시지는 보이지 않아요.</string>
+    <string name="send_intro">whsp pub처럼 이 기기에서 봉인해요. 서버는 우선순위와 보관 기간만 볼 수 있고, 제목이나 메시지는 절대 볼 수 없어요.</string>
     <string name="send_title_label">제목(선택 사항)</string>
     <string name="send_body_label">메시지</string>
     <string name="send_priority_label">우선순위</string>
+    <string name="send_ttl_label">보관 기간</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="other">%1$d시간</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
     <string name="priority_default">기본</string>
     <string name="send_submit">보내기</string>
     <string name="send_sending">보내는 중…</string>
     <string name="send_status_sending">여기서 봉인한 뒤 보내는 중…</string>
     <string name="send_sent">전송됨</string>
     <string name="send_status_sent">이 기기에서 봉인해 보냈어요. 받은 메시지에 있어요.</string>
-    <string name="send_intro_webhook">다른 앱처럼 웹훅 URL로 보내요. 제목과 메시지는 도착하는 즉시 서버가 봉인해요.</string>
+    <string name="send_intro_webhook">다른 앱처럼 웹훅 URL로 보내요. 서버는 제목과 메시지를 도착하는 즉시 봉인하고, 우선순위와 보관 기간을 읽어요.</string>
     <string name="send_status_sending_webhook">웹훅 URL로 보내는 중…</string>
     <string name="send_status_sent_webhook">웹훅 URL로 보냈고 서버가 봉인했어요. 받은 메시지에 있어요.</string>
     <string name="update_title">whsp 업데이트</string>

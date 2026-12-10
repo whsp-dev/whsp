@@ -439,17 +439,28 @@
     <string name="topic_none_title">Nessun topic aperto</string>
     <string name="topic_none_body">Scegli un topic per vedere la sua chiave di pubblicazione.</string>
     <string name="send_title">invia una prova a %1$s</string>
-    <string name="send_intro">Sigillato su questo dispositivo, come farebbe whsp pub. Il server vede la priorità, mai il titolo né il messaggio.</string>
+    <string name="send_intro">Sigillato su questo dispositivo, come farebbe whsp pub. Il server vede la priorità e la durata di conservazione, mai il titolo né il messaggio.</string>
     <string name="send_title_label">Titolo (opzionale)</string>
     <string name="send_body_label">Messaggio</string>
     <string name="send_priority_label">Priorità</string>
+    <string name="send_ttl_label">Conserva per</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="many">%1$d ore</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="many">%1$d giorni</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
     <string name="priority_default">normale</string>
     <string name="send_submit">Invia</string>
     <string name="send_sending">Invio…</string>
     <string name="send_status_sending">Sigillatura qui, poi invio…</string>
     <string name="send_sent">Inviato</string>
     <string name="send_status_sent">Sigillato su questo dispositivo e inviato. È nella tua posta in arrivo.</string>
-    <string name="send_intro_webhook">Pubblicato sull’URL del suo webhook, come farebbe qualsiasi app. Il server sigilla il titolo e il messaggio appena arrivano.</string>
+    <string name="send_intro_webhook">Pubblicato sull’URL del suo webhook, come farebbe qualsiasi app. Il server sigilla il titolo e il messaggio appena arrivano, e legge la priorità e la durata di conservazione.</string>
     <string name="send_status_sending_webhook">Pubblicazione sull’URL del webhook…</string>
     <string name="send_status_sent_webhook">Pubblicato sull’URL del webhook e sigillato dal server. È nella tua posta in arrivo.</string>
     <string name="update_title">Aggiorna whsp</string>

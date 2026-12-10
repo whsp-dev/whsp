@@ -3,7 +3,11 @@ package dev.whsp.ui.topic
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.whsp.client.LogTag
+import dev.whsp.client.WhspLog
 import dev.whsp.core.VaultTopic
+import dev.whsp.core.WhspProtocol
+import dev.whsp.data.Plan
 import dev.whsp.data.TopicNameRefused
 import dev.whsp.data.Topics
 import dev.whsp.ui.common.Doing
@@ -27,13 +31,16 @@ import kotlinx.coroutines.launch
 
 /**
  * One topic, by [topicId] (docs/MOBILE.md, A5): its publish key and the `whsp pub` line, which need no network, and mute, rename
- * and delete, which save the vault, and a test sent from here. A webhook topic has its URL instead, and New URL, which replaces it. Which sheet or confirm is up (and the priority picked) is kept in
+ * and delete, which save the vault, and a test sent from here, kept as long as picked, up to the longest the account's [plan]
+ * gives. A webhook topic has its URL instead, and New URL, which replaces it. Which sheet or confirm is up (and the priority and
+ * lifetime picked) is kept in
  * [savedState], so it survives the process being stopped. Deleting takes it out of the vault before the delete is done: the screen
  * shows it as it was, Delete's spinner up, until the delete is, then closes.
  */
 class TopicViewModel(
     private val topicId: String,
     private val topics: Topics,
+    private val plan: Plan,
     private val savedState: SavedStateHandle,
     private val minBusyMs: Long = MIN_BUSY_MS,
 ) : ViewModel() {
@@ -51,7 +58,14 @@ class TopicViewModel(
         val newUrl: Boolean = false,
     )
 
-    private data class Sheets(val renaming: Boolean, val confirming: Boolean, val sending: Boolean, val priority: Int, val confirmingNewUrl: Boolean)
+    private data class Sheets(
+        val renaming: Boolean,
+        val confirming: Boolean,
+        val sending: Boolean,
+        val priority: Int,
+        val ttl: Int?,
+        val confirmingNewUrl: Boolean,
+    )
 
     private val local = MutableStateFlow(Local())
     private val sheets = MutableStateFlow(
@@ -60,10 +74,14 @@ class TopicViewModel(
             confirming = savedState.get<Boolean>(CONFIRMING) ?: false,
             sending = savedState.get<Boolean>(SENDING) ?: false,
             priority = savedState.get<Int>(PRIORITY) ?: DEFAULT_PRIORITY,
+            ttl = savedState.get<Int>(TTL),
             confirmingNewUrl = savedState.get<Boolean>(CONFIRMING_NEW_URL) ?: false,
         ),
     )
     private var settle: Job? = null
+
+    // The longest the account's messages are kept, once its plan was read: until then, the protocol's default.
+    private val maxTtl = MutableStateFlow(WhspProtocol.DEFAULT_TTL_SECONDS)
 
     /** The topic as last seen in the vault: shown while it's being deleted here, after it has left the vault. */
     private var last: VaultTopic? = null
@@ -72,7 +90,7 @@ class TopicViewModel(
     private val webhookUrlShown = topics.webhookUrl(WEBHOOK_TOKEN_PREFIX).length
 
     val uiState: StateFlow<TopicUiState> =
-        combine(topics.vault, topics.paused, local, sheets) { vault, paused, local, sheets ->
+        combine(topics.vault, topics.paused, local, sheets, maxTtl) { vault, paused, local, sheets, maxTtl ->
             val found = vault?.topics?.firstOrNull { it.topicId == topicId }
             if (found != null) last = found
             val topic = found ?: last.takeIf { local.working == TopicWork.Delete || local.deleted }
@@ -91,6 +109,8 @@ class TopicViewModel(
                 confirmingDelete = sheets.confirming && topic != null,
                 sending = sheets.sending && topic != null,
                 priority = sheets.priority,
+                lifetimes = lifetimesUpTo(maxTtl),
+                ttl = ttl(sheets, maxTtl),
                 sent = local.sent,
                 justSent = local.justSent,
                 sendError = local.sendError,
@@ -109,6 +129,7 @@ class TopicViewModel(
      */
     fun onShown() {
         viewModelScope.launch { topics.refreshPaused() }
+        readMaxTtl()
     }
 
     fun onMute(muted: Boolean) {
@@ -224,6 +245,10 @@ class TopicViewModel(
         save { it.copy(priority = priority) }
     }
 
+    fun onTtl(seconds: Int) {
+        save { it.copy(ttl = seconds) }
+    }
+
     /** Seals and sends [body] (with [title], when there's one) at the picked priority; the button reads Sent for a moment after. */
     fun onSubmitSend(title: String, body: String) {
         if (local.value.working != null || body.isBlank()) return
@@ -231,7 +256,10 @@ class TopicViewModel(
         local.update { it.copy(working = TopicWork.Send, sent = false, justSent = false, sendError = null) }
         viewModelScope.launch {
             try {
-                atLeast(minBusyMs) { topics.send(topicId, title.trim().ifEmpty { null }, body.trimEnd(), sheets.value.priority) }
+                val picked = sheets.value
+                atLeast(minBusyMs) {
+                    topics.send(topicId, title.trim().ifEmpty { null }, body.trimEnd(), picked.priority, ttl(picked, maxTtl.value))
+                }
                 local.update { it.copy(working = null, sent = true, justSent = true) }
                 settle = viewModelScope.launch {
                     delay(SENT_MS)
@@ -261,6 +289,25 @@ class TopicViewModel(
         errorMessage(e, Doing.Vault)
     }
 
+    /** The lifetime picked, or the first one offered when none was or the account no longer has it (its plan shrank). */
+    private fun ttl(sheets: Sheets, maxTtl: Int): Int = sheets.ttl?.takeIf { it in lifetimesUpTo(maxTtl) } ?: defaultLifetime(maxTtl)
+
+    /** Reads the longest the account's messages are kept; one that can't be read leaves the protocol's default offered. */
+    private fun readMaxTtl() {
+        viewModelScope.launch {
+            try {
+                plan.read()?.let { maxTtl.value = it.maxTtlSeconds }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                // The server shortens a lifetime past the account's longest, so the default is a safe offer whatever went wrong.
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                log.i { "the plan wasn't read for the lifetimes (${e::class.simpleName})" }
+            }
+        }
+    }
+
     private fun setRenaming(open: Boolean) = save { it.copy(renaming = open) }
 
     private fun setConfirming(open: Boolean) = save { it.copy(confirming = open) }
@@ -274,6 +321,7 @@ class TopicViewModel(
         savedState[CONFIRMING] = next.confirming
         savedState[SENDING] = next.sending
         savedState[PRIORITY] = next.priority
+        savedState[TTL] = next.ttl
         savedState[CONFIRMING_NEW_URL] = next.confirmingNewUrl
     }
 
@@ -284,9 +332,12 @@ class TopicViewModel(
         const val SENDING = "sending"
         const val CONFIRMING_NEW_URL = "confirmingNewUrl"
         const val PRIORITY = "priority"
+        const val TTL = "ttl"
 
         // How long Send reads Sent after a test went, as on the web.
         const val SENT_MS = 2000L
+
+        val log = WhspLog.logger(LogTag.UI)
 
         // A webhook token's fixed start (docs/PROTOCOL.md §1), which a concealed URL still shows.
         const val WEBHOOK_TOKEN_PREFIX = "whsp_hook_"

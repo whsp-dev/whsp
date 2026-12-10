@@ -64,14 +64,15 @@ class WebhookTopicsTest {
     }
 
     @Test
-    fun `a post to a webhook url from the client arrives sealed with its title and priority`() = withRelay { relay ->
+    fun `a post to a webhook url from the client arrives sealed with its title priority and lifetime`() = withRelay { relay ->
         val token = relay.signUp()
         val keys = WhspCrypto.generateTopicKeyPair()
         val hook = WhspCrypto.newWebhookToken()
         relay.account.registerWebhookTopic(token, keys.topicId, keys.publicKey, hook, relay.account.vault(token).revision)
-        val posted = relay.relay.publishWebhook(hook, title = "Door", body = "Opened", priority = 4)
+        val posted = relay.relay.publishWebhook(hook, title = "Door", body = "Opened", priority = 4, ttlSeconds = 3_600)
         val stored = relay.relay.history(keys.topicId).single()
         assertEquals(stored.id, posted.id)
+        assertEquals(3_600_000L, posted.expiresAtMs - stored.createdAtMs, "kept the hour asked for")
         val opened = WhspCrypto.open(keys.privateKey, keys.topicId, stored.ciphertext)
         assertEquals(listOf("Door", "Opened", 4, "webhook"), listOf(opened.title, opened.body, opened.priority, opened.via))
         val gone = assertFailsWith<ServerRefusal> { relay.relay.publishWebhook(hook + "x", null, "Hi", 3) }

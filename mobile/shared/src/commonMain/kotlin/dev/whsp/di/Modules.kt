@@ -105,7 +105,7 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     viewModel { (id: String) -> LicenceViewModel(id, get()) }
     viewModel { DeleteAccountViewModel(get(), get()) }
     viewModel { (startAdding: Boolean) -> TopicsViewModel(get(), get(), config.server.http.substringAfter("://"), startAdding) }
-    viewModel { (id: String) -> TopicViewModel(id, get(), get()) }
+    viewModel { (id: String) -> TopicViewModel(id, get(), get(), get()) }
     viewModel { UpdateViewModel(get(), get(), config) }
 }
 

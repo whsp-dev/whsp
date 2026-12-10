@@ -430,17 +430,26 @@
     <string name="topic_none_title">Geen topic geopend</string>
     <string name="topic_none_body">Kies een topic om de publicatiesleutel te zien.</string>
     <string name="send_title">test naar %1$s verzenden</string>
-    <string name="send_intro">Op dit apparaat verzegeld, zoals whsp pub dat doet. De server ziet de prioriteit, nooit de titel of het bericht.</string>
+    <string name="send_intro">Op dit apparaat verzegeld, zoals whsp pub dat doet. De server ziet de prioriteit en hoe lang het bewaard blijft, nooit de titel of het bericht.</string>
     <string name="send_title_label">Titel (optioneel)</string>
     <string name="send_body_label">Bericht</string>
     <string name="send_priority_label">Prioriteit</string>
+    <string name="send_ttl_label">Bewaren voor</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d uur</item>
+        <item quantity="other">%1$d uur</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
     <string name="priority_default">standaard</string>
     <string name="send_submit">Verzenden</string>
     <string name="send_sending">Verzenden…</string>
     <string name="send_status_sending">Hier verzegelen, daarna verzenden…</string>
     <string name="send_sent">Verzonden</string>
     <string name="send_status_sent">Op dit apparaat verzegeld en verzonden. Het staat in je postvak.</string>
-    <string name="send_intro_webhook">Gepost naar de webhook-URL, zoals elke app dat doet. De server verzegelt de titel en het bericht zodra ze aankomen.</string>
+    <string name="send_intro_webhook">Gepost naar de webhook-URL, zoals elke app dat doet. De server verzegelt de titel en het bericht zodra ze aankomen, en leest de prioriteit en hoe lang het bewaard blijft.</string>
     <string name="send_status_sending_webhook">Posten naar de webhook-URL…</string>
     <string name="send_status_sent_webhook">Naar de webhook-URL gepost en door de server verzegeld. Het staat in je postvak.</string>
     <string name="update_title">Werk whsp bij</string>

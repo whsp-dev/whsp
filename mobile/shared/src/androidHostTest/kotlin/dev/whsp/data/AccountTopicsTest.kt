@@ -139,10 +139,10 @@ class AccountTopicsTest {
     fun `a test is sealed here and the relay gets only ciphertext and its priority`() = runTest {
         val (_, topics) = backgroundScope.signedUp()
         val topic = topics.add("backups")
-        topics.send(topic.topicId, title = "Nightly", body = "Hello from backups", priority = 4)
+        topics.send(topic.topicId, title = "Nightly", body = "Hello from backups", priority = 4, ttlSeconds = 3_600)
         val (topicId, envelope) = server.published.single()
         assertEquals(topic.topicId, topicId)
-        assertEquals(4, envelope.priority)
+        assertEquals(4 to 3_600, envelope.priority to envelope.ttlSeconds)
         assertFalse(envelope.ciphertext.contains("Hello"))
         val opened = WhspCrypto.open(topic.privateKey, topic.topicId, envelope.ciphertext)
         assertEquals("Nightly", opened.title)
@@ -175,9 +175,9 @@ class AccountTopicsTest {
     fun `a test to a webhook topic is posted to its url as json`() = runTest {
         val (_, topics) = backgroundScope.signedUp()
         val topic = topics.add("front-door", webhook = true)
-        topics.send(topic.topicId, title = null, body = "Opened", priority = 4)
+        topics.send(topic.topicId, title = null, body = "Opened", priority = 4, ttlSeconds = 3_600)
         assertEquals(emptyList(), server.published)
-        assertEquals(topic.topicId to """{"body":"Opened","priority":4}""", server.hooked.single())
+        assertEquals(topic.topicId to """{"body":"Opened","priority":4,"ttl_seconds":3600}""", server.hooked.single())
     }
 
     @Test
@@ -189,7 +189,7 @@ class AccountTopicsTest {
         other.signIn(EMAIL, "correct horse battery staple")
         AccountTopics(other, server.client, server.relay, backgroundScope).newWebhookUrl(topic.topicId)
 
-        val refused = assertFailsWith<ServerRefusal> { topics.send(topic.topicId, title = null, body = "Opened", priority = 3) }
+        val refused = assertFailsWith<ServerRefusal> { topics.send(topic.topicId, title = null, body = "Opened", priority = 3, ttlSeconds = 3_600) }
         assertEquals(ErrorCode.UNKNOWN_TOPIC, refused.code)
         assertEquals(server.hooks.getValue(topic.topicId), session.topics().single().webhookToken)
     }
@@ -389,7 +389,7 @@ class AccountTopicsTest {
         topics.add("backups")
         val new = topics.add("nas")
         server.topicTake = 1
-        val refused = assertFailsWith<ServerRefusal> { topics.send(new.topicId, null, "hi", 3) }
+        val refused = assertFailsWith<ServerRefusal> { topics.send(new.topicId, null, "hi", 3, 3_600) }
         assertEquals(ErrorCode.TOPIC_DISABLED, refused.code)
         assertEquals(1, refused.limit)
         assertEquals(setOf(new.topicId), topics.paused.value.ids)
@@ -404,7 +404,7 @@ class AccountTopicsTest {
         topics.refresh()
         topics.delete(old.topicId)
         assertEquals(PausedTopics(), topics.paused.value)
-        topics.send(new.topicId, null, "hi", 3)
+        topics.send(new.topicId, null, "hi", 3, 3_600)
         assertEquals(new.topicId, server.published.single().first)
     }
 }

@@ -460,17 +460,26 @@ The nightly backup still finished.</string>
 
     <!-- Send a test (docs/MOBILE.md, A5): a sheet on the topic's screen, and the priority it goes at. -->
     <string name="send_title">send a test to %1$s</string>
-    <string name="send_intro">Sealed on this device, as whsp pub would. The server sees the priority, never the title or the message.</string>
+    <string name="send_intro">Sealed on this device, as whsp pub would. The server sees the priority and how long to keep it, never the title or the message.</string>
     <string name="send_title_label">Title (optional)</string>
     <string name="send_body_label">Message</string>
     <string name="send_priority_label">Priority</string>
+    <string name="send_ttl_label">Keep for</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
     <string name="priority_default">default</string>
     <string name="send_submit">Send</string>
     <string name="send_sending">Sending…</string>
     <string name="send_status_sending">Sealing it here, then sending…</string>
     <string name="send_sent">Sent</string>
     <string name="send_status_sent">Sealed on this device and sent. It’s in your inbox.</string>
-    <string name="send_intro_webhook">Posted to its webhook URL, as any app would. The server seals the title and the message as they arrive.</string>
+    <string name="send_intro_webhook">Posted to its webhook URL, as any app would. The server seals the title and the message as they arrive, and reads the priority and how long to keep it.</string>
     <string name="send_status_sending_webhook">Posting it to the webhook URL…</string>
     <string name="send_status_sent_webhook">Posted to the webhook URL and sealed by the server. It’s in your inbox.</string>
 

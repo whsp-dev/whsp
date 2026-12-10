@@ -53,10 +53,7 @@ the other side has, or "None" and why. They can't tell whether two twins look al
 
 ## Known gaps
 
-Differences to fix, each a `PLAN.md` item until it's gone (U6 for the one below).
-
-- **A test message's lifetime.** The web's send form offers how long to keep it, up to the server's longest; the app's send sheet
-  always uses the server's default.
+Differences to fix, each a `PLAN.md` item until it's gone. None now.
 
 ## Deliberate differences
 

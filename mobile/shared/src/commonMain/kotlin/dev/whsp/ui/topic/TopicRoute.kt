@@ -76,6 +76,7 @@ fun TopicRoute(
                 viewModel.onSend()
             },
             onPriority = viewModel::onPriority,
+            onTtl = viewModel::onTtl,
             onSubmit = { viewModel.onSubmitSend(title.text.toString(), body.text.toString()) },
             onDismiss = viewModel::onDismissSend,
         ),

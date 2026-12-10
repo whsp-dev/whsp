@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.whsp.core.WhspProtocol
 import dev.whsp.ui.app.ListDetail
 import dev.whsp.ui.app.panes
 import dev.whsp.ui.inbox.InboxUiState
@@ -33,6 +34,7 @@ import dev.whsp.ui.theme.ThemeChoice
 import dev.whsp.ui.theme.WhspTheme
 import dev.whsp.ui.topic.DEFAULT_PRIORITY
 import dev.whsp.ui.topic.SendTestForm
+import dev.whsp.ui.topic.lifetimesUpTo
 import org.jetbrains.compose.resources.stringResource
 import org.json.JSONObject
 import org.junit.Rule
@@ -136,11 +138,14 @@ private fun SendTest(samples: StoreSamples, behind: @Composable () -> Unit) {
             remember { TextFieldState(samples.sendTitle) },
             remember { TextFieldState(samples.sendBody) },
             DEFAULT_PRIORITY,
+            lifetimes = lifetimesUpTo(WhspProtocol.MAX_TTL_SECONDS),
+            ttl = WhspProtocol.DEFAULT_TTL_SECONDS,
             busy = false,
             sent = false,
             justSent = false,
             error = null,
             onPriority = {},
+            onTtl = {},
             onSubmit = {},
         )
     }

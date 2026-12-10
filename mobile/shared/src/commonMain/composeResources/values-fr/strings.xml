@@ -439,17 +439,28 @@
     <string name="topic_none_title">Aucun sujet ouvert</string>
     <string name="topic_none_body">Choisissez un sujet pour voir sa clé de publication.</string>
     <string name="send_title">envoyer un test à %1$s</string>
-    <string name="send_intro">Scellé sur cet appareil, comme le ferait whsp pub. Le serveur voit la priorité, jamais le titre ni le message.</string>
+    <string name="send_intro">Scellé sur cet appareil, comme le ferait whsp pub. Le serveur voit la priorité et la durée de conservation, jamais le titre ni le message.</string>
     <string name="send_title_label">Titre (facultatif)</string>
     <string name="send_body_label">Message</string>
     <string name="send_priority_label">Priorité</string>
+    <string name="send_ttl_label">Conserver pendant</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d heure</item>
+        <item quantity="many">%1$d d’heures</item>
+        <item quantity="other">%1$d heures</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d de jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
     <string name="priority_default">normale</string>
     <string name="send_submit">Envoyer</string>
     <string name="send_sending">Envoi…</string>
     <string name="send_status_sending">Scellement ici, puis envoi…</string>
     <string name="send_sent">Envoyé</string>
     <string name="send_status_sent">Scellé sur cet appareil et envoyé. Il est dans votre boîte de réception.</string>
-    <string name="send_intro_webhook">Publié sur l’URL de son webhook, comme le ferait n’importe quelle app. Le serveur scelle le titre et le message dès leur arrivée.</string>
+    <string name="send_intro_webhook">Publié sur l’URL de son webhook, comme le ferait n’importe quelle app. Le serveur scelle le titre et le message dès leur arrivée, et lit la priorité et la durée de conservation.</string>
     <string name="send_status_sending_webhook">Publication sur l’URL du webhook…</string>
     <string name="send_status_sent_webhook">Publié sur l’URL du webhook et scellé par le serveur. Il est dans votre boîte de réception.</string>
     <string name="update_title">Mettre whsp à jour</string>

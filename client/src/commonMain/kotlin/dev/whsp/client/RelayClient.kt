@@ -39,15 +39,17 @@ class RelayClient(private val http: HttpClient, private val server: ServerUrl) {
 
     /**
      * Posts a message to a webhook topic's URL, for its [webhookToken], as any app would (docs/PROTOCOL.md §3): the documented JSON,
-     * a [body] with its [title] when there's one, at [priority]. The server seals it as it arrives. `404` [ErrorCode.UNKNOWN_TOPIC]
+     * a [body] with its [title] when there's one, at [priority], kept [ttlSeconds] (the server's default when null; one past its
+     * longest is shortened to it). The server seals it as it arrives. `404` [ErrorCode.UNKNOWN_TOPIC]
      * for a token that was replaced, `400` [ErrorCode.BAD_PAYLOAD] naming what's wrong. The answer is the stored message's id and
      * when it runs out, as any sender gets.
      */
-    suspend fun publishWebhook(webhookToken: String, title: String?, body: String, priority: Int): WebhookReceipt {
+    suspend fun publishWebhook(webhookToken: String, title: String?, body: String, priority: Int, ttlSeconds: Int? = null): WebhookReceipt {
         val message = buildJsonObject {
             if (title != null) put("title", title)
             put("body", body)
             put("priority", priority)
+            if (ttlSeconds != null) put("ttl_seconds", ttlSeconds)
         }
         return api.decode(api.send { post(api.url("/v1/hook/$webhookToken")) { json(message.toString()) } })
     }

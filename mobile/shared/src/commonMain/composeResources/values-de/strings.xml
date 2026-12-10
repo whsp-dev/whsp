@@ -430,17 +430,26 @@
     <string name="topic_none_title">Kein Topic geöffnet</string>
     <string name="topic_none_body">Wähle ein Topic, um seinen Sendeschlüssel zu sehen.</string>
     <string name="send_title">Test an %1$s senden</string>
-    <string name="send_intro">Auf diesem Gerät versiegelt, so wie whsp pub es tut. Der Server sieht die Priorität, nie den Titel oder die Nachricht.</string>
+    <string name="send_intro">Auf diesem Gerät versiegelt, so wie whsp pub es tut. Der Server sieht die Priorität und die Aufbewahrungsdauer, niemals den Titel oder die Nachricht.</string>
     <string name="send_title_label">Titel (optional)</string>
     <string name="send_body_label">Nachricht</string>
     <string name="send_priority_label">Priorität</string>
+    <string name="send_ttl_label">Aufbewahren für</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
     <string name="priority_default">standard</string>
     <string name="send_submit">Senden</string>
     <string name="send_sending">Wird gesendet…</string>
     <string name="send_status_sending">Wird hier versiegelt und dann gesendet…</string>
     <string name="send_sent">Gesendet</string>
     <string name="send_status_sent">Auf diesem Gerät versiegelt und gesendet. Sie ist in deinem Posteingang.</string>
-    <string name="send_intro_webhook">An seine Webhook-URL gesendet, wie jede App es tut. Der Server versiegelt Titel und Nachricht, sobald sie ankommen.</string>
+    <string name="send_intro_webhook">An seine Webhook-URL gesendet, wie jede App es tut. Der Server versiegelt Titel und Nachricht, sobald sie ankommen, und liest die Priorität und die Aufbewahrungsdauer.</string>
     <string name="send_status_sending_webhook">Wird an die Webhook-URL gesendet…</string>
     <string name="send_status_sent_webhook">An die Webhook-URL gesendet und vom Server versiegelt. Sie ist in deinem Posteingang.</string>
     <string name="update_title">whsp aktualisieren</string>

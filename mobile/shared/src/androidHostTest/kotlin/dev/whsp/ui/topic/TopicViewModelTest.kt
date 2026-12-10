@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import dev.whsp.client.ErrorCode
 import dev.whsp.client.ServerRefusal
 import dev.whsp.client.Unreachable
+import dev.whsp.core.AccountStatus
+import dev.whsp.core.WhspProtocol
+import dev.whsp.data.FakePlan
 import dev.whsp.data.FakeTopics
 import dev.whsp.data.PausedTopics
 import dev.whsp.ui.MainDispatcherRule
@@ -27,8 +30,9 @@ class TopicViewModelTest {
 
     private val topics = FakeTopics(listOf(FakeTopics.topic("t1", "backups"), FakeTopics.topic("t2", "ci")))
     private val hooks = FakeTopics(listOf(FakeTopics.hook("t3", "front-door")))
+    private val plan = FakePlan()
 
-    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) = TopicViewModel("t1", topics, saved, minBusyMs = 0)
+    private fun viewModel(saved: SavedStateHandle = SavedStateHandle()) = TopicViewModel("t1", topics, plan, saved, minBusyMs = 0)
 
     @Test
     fun `the topic shows its name and publish key and never its secret key`() {
@@ -179,11 +183,47 @@ class TopicViewModelTest {
         model.onSend()
         model.onPriority(5)
         model.onSubmitSend("  ", "Hello from backups\n")
-        assertEquals(listOf<List<Any?>>(listOf("t1", null, "Hello from backups", 5)), topics.sent)
+        assertEquals(listOf<List<Any?>>(listOf("t1", null, "Hello from backups", 5, WhspProtocol.DEFAULT_TTL_SECONDS)), topics.sent)
         val state = model.uiState.value
         assertTrue(state.sent)
         assertTrue(state.justSent)
         assertTrue(state.sending)
+    }
+
+    @Test
+    fun `a test goes kept as long as picked from what the plan keeps`() {
+        plan.status = status(maxTtlSeconds = WhspProtocol.MAX_TTL_SECONDS)
+        val model = viewModel()
+        model.onShown()
+        assertEquals(listOf(3_600, 43_200, 86_400, 259_200, 604_800), model.uiState.value.lifetimes)
+        model.onSend()
+        model.onTtl(604_800)
+        model.onSubmitSend("", "Hello")
+        assertEquals(604_800, topics.sent.single()[4])
+    }
+
+    @Test
+    fun `a plan that keeps less offers only that and picks its longest`() {
+        plan.status = status(maxTtlSeconds = 86_400)
+        val model = viewModel()
+        model.onShown()
+        assertEquals(listOf(3_600, 43_200, 86_400) to 86_400, model.uiState.value.let { it.lifetimes to it.ttl })
+    }
+
+    @Test
+    fun `a longest that isn't one of the lifetimes is offered too`() {
+        plan.status = status(maxTtlSeconds = 14 * 86_400)
+        val model = viewModel()
+        model.onShown()
+        assertEquals(1_209_600, model.uiState.value.lifetimes.last())
+    }
+
+    @Test
+    fun `a plan that can't be read offers lifetimes up to the default`() {
+        plan.fails = Unreachable("whsp.test", "connection refused")
+        val model = viewModel()
+        model.onShown()
+        assertEquals(WhspProtocol.DEFAULT_TTL_SECONDS, model.uiState.value.lifetimes.last())
     }
 
     @Test
@@ -207,15 +247,16 @@ class TopicViewModelTest {
     }
 
     @Test
-    fun `the send sheet and its priority come back after the process is stopped`() {
+    fun `the send sheet its priority and its lifetime come back after the process is stopped`() {
         val saved = SavedStateHandle()
         viewModel(saved).apply {
             onSend()
             onPriority(1)
+            onTtl(3_600)
         }
         val state = viewModel(saved).uiState.value
         assertTrue(state.sending)
-        assertEquals(1, state.priority)
+        assertEquals(1 to 3_600, state.priority to state.ttl)
     }
 
     @Test
@@ -223,7 +264,7 @@ class TopicViewModelTest {
         val sealed = viewModel().uiState.value
         assertFalse(sealed.webhook)
         assertNull(sealed.webhookUrl)
-        val state = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0).uiState.value
+        val state = TopicViewModel("t3", hooks, plan, SavedStateHandle(), minBusyMs = 0).uiState.value
         assertTrue(state.webhook)
         assertEquals(FakeTopics.HOOKS + "whsp_hook_t3", state.webhookUrl)
         assertEquals(FakeTopics.HOOKS + "whsp_hook_", checkNotNull(state.webhookUrl).take(state.webhookUrlShown))
@@ -231,7 +272,7 @@ class TopicViewModelTest {
 
     @Test
     fun `new url asks first and keeping the url changes nothing`() {
-        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        val model = TopicViewModel("t3", hooks, plan, SavedStateHandle(), minBusyMs = 0)
         model.onNewUrl()
         assertTrue(model.uiState.value.confirmingNewUrl)
         assertNull(model.uiState.value.working)
@@ -243,7 +284,7 @@ class TopicViewModelTest {
     @Test
     fun `new url replaces the url once confirmed and says the old one stopped`() {
         val hold = CompletableDeferred<Unit>().also { hooks.hold = it }
-        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        val model = TopicViewModel("t3", hooks, plan, SavedStateHandle(), minBusyMs = 0)
         model.onNewUrl()
         model.onConfirmNewUrl()
         assertEquals(TopicWork.NewUrl, model.uiState.value.working)
@@ -259,7 +300,7 @@ class TopicViewModelTest {
     @Test
     fun `a new url that fails keeps the old one and says why`() {
         hooks.fails = Unreachable("whsp.test", "connection refused")
-        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        val model = TopicViewModel("t3", hooks, plan, SavedStateHandle(), minBusyMs = 0)
         model.onNewUrl()
         model.onConfirmNewUrl()
         assertFalse(model.uiState.value.newUrl)
@@ -270,7 +311,7 @@ class TopicViewModelTest {
     @Test
     fun `a webhook topic whose vault lost its token has no url`() {
         val lost = FakeTopics(listOf(FakeTopics.hook("t9", "door", token = null)))
-        val state = TopicViewModel("t9", lost, SavedStateHandle(), minBusyMs = 0).uiState.value
+        val state = TopicViewModel("t9", lost, plan, SavedStateHandle(), minBusyMs = 0).uiState.value
         assertTrue(state.webhook)
         assertNull(state.webhookUrl)
     }
@@ -278,7 +319,7 @@ class TopicViewModelTest {
     @Test
     fun `new url makes one at once when there's no url to lose`() {
         val lost = FakeTopics(listOf(FakeTopics.hook("t9", "door", token = null)))
-        val model = TopicViewModel("t9", lost, SavedStateHandle(), minBusyMs = 0)
+        val model = TopicViewModel("t9", lost, plan, SavedStateHandle(), minBusyMs = 0)
         model.onNewUrl()
         assertFalse(model.uiState.value.confirmingNewUrl)
         assertTrue(model.uiState.value.newUrl)
@@ -288,16 +329,26 @@ class TopicViewModelTest {
     @Test
     fun `the new url confirm survives a restart`() {
         val saved = SavedStateHandle()
-        TopicViewModel("t3", hooks, saved, minBusyMs = 0).onNewUrl()
-        assertTrue(TopicViewModel("t3", hooks, saved, minBusyMs = 0).uiState.value.confirmingNewUrl)
+        TopicViewModel("t3", hooks, plan, saved, minBusyMs = 0).onNewUrl()
+        assertTrue(TopicViewModel("t3", hooks, plan, saved, minBusyMs = 0).uiState.value.confirmingNewUrl)
     }
 
     @Test
     fun `a test to a webhook url the server no longer knows says the url stopped`() {
         hooks.fails = ServerRefusal(404, ErrorCode.UNKNOWN_TOPIC, ErrorCode.UNKNOWN_TOPIC)
-        val model = TopicViewModel("t3", hooks, SavedStateHandle(), minBusyMs = 0)
+        val model = TopicViewModel("t3", hooks, plan, SavedStateHandle(), minBusyMs = 0)
         model.onSend()
         model.onSubmitSend("", "Opened")
         assertEquals(UiMessage(Res.string.error_webhook_url_stopped), model.uiState.value.sendError)
     }
 }
+
+private fun status(maxTtlSeconds: Int) = AccountStatus(
+    accountId = "a1",
+    email = "alice@example.com",
+    createdAtMs = 0,
+    maxTopicCount = 5,
+    maxTtlSeconds = maxTtlSeconds,
+    topicCount = 1,
+    todayMessageCount = 0,
+)

@@ -1,6 +1,7 @@
 package dev.whsp.ui.topic
 
 import androidx.compose.runtime.Immutable
+import dev.whsp.core.WhspProtocol
 import dev.whsp.ui.common.UiMessage
 
 /** What a press on the topic's screen is waiting for: its button shows the spinner, and the others wait. */
@@ -11,7 +12,7 @@ enum class TopicWork { Rename, Delete, Send, NewUrl }
  * whether it's [muted]. [gone] when it left the vault on another device;
  * [deleted] once this phone deleted it, so the screen closes. [renaming] while the Rename sheet is up, with what went wrong there;
  * [confirmingDelete] while Delete asks first; [error] for a failure of mute or delete, under the heading. [sending] while the Send
- * a test sheet is up, at [priority]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
+ * a test sheet is up, at [priority] and kept [ttl] seconds, one of [lifetimes]: [sent] once a test went (until the next), [justSent] for the moment its button says so, and
  * [sendError] for one that didn't. A [webhook] topic has its [webhookUrl] in place of the publish key (null when this vault has
  * no token for it), shown only up to [webhookUrlShown] characters until revealed; [confirmingNewUrl] while New URL asks first,
  * and [newUrl] once it made one here. [paused] says why the server takes no messages for it while it's past the plan's topic
@@ -33,6 +34,8 @@ data class TopicUiState(
     val confirmingDelete: Boolean = false,
     val sending: Boolean = false,
     val priority: Int = DEFAULT_PRIORITY,
+    val lifetimes: List<Int> = lifetimesUpTo(WhspProtocol.DEFAULT_TTL_SECONDS),
+    val ttl: Int = WhspProtocol.DEFAULT_TTL_SECONDS,
     val sent: Boolean = false,
     val justSent: Boolean = false,
     val sendError: UiMessage? = null,

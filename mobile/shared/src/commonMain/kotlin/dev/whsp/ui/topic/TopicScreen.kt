@@ -232,6 +232,7 @@ class SendActions(
     val body: TextFieldState,
     val onOpen: () -> Unit,
     val onPriority: (Int) -> Unit,
+    val onTtl: (Int) -> Unit,
     val onSubmit: () -> Unit,
     val onDismiss: () -> Unit,
 )
@@ -286,12 +287,15 @@ private fun SendSheet(uiState: TopicUiState, send: SendActions) {
         title = send.title,
         body = send.body,
         priority = uiState.priority,
+        lifetimes = uiState.lifetimes,
+        ttl = uiState.ttl,
         busy = uiState.working == TopicWork.Send,
         webhook = uiState.webhook,
         sent = uiState.sent,
         justSent = uiState.justSent,
         error = uiState.sendError?.text(),
         onPriority = send.onPriority,
+        onTtl = send.onTtl,
         onSubmit = send.onSubmit,
         onDismiss = send.onDismiss,
     )

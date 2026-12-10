@@ -93,11 +93,11 @@ interface Topics {
     suspend fun delete(topicId: String)
 
     /**
-     * Seals a message to topic [topicId] here, with its publish key, and sends only the ciphertext and [priority], kept for the
-     * server's default lifetime. It arrives in the inbox like any other. Reads the vault only, so a newer whsp's vault sends too.
+     * Seals a message to topic [topicId] here, with its publish key, and sends only the ciphertext, [priority] and how long to keep
+     * it, [ttlSeconds] (the server shortens one past the account's longest). It arrives in the inbox like any other. Reads the vault only, so a newer whsp's vault sends too.
      * To a webhook topic it posts the documented JSON to the topic's URL instead, as any app would, for the server to seal.
      */
-    suspend fun send(topicId: String, title: String?, body: String, priority: Int)
+    suspend fun send(topicId: String, title: String?, body: String, priority: Int, ttlSeconds: Int)
 }
 
 private val log = WhspLog.logger(LogTag.SESSION)
@@ -346,21 +346,21 @@ class AccountTopics(
     }
 
     /** A topic the server says is paused is listed anew, so the list shows it paused too. */
-    override suspend fun send(topicId: String, title: String?, body: String, priority: Int) {
+    override suspend fun send(topicId: String, title: String?, body: String, priority: Int, ttlSeconds: Int) {
         try {
-            sendTo(topicId, title, body, priority)
+            sendTo(topicId, title, body, priority, ttlSeconds)
         } catch (e: ServerRefusal) {
             if (e.code == ErrorCode.TOPIC_DISABLED) listQuietly()
             throw e
         }
     }
 
-    private suspend fun sendTo(topicId: String, title: String?, body: String, priority: Int) {
+    private suspend fun sendTo(topicId: String, title: String?, body: String, priority: Int, ttlSeconds: Int) {
         val topic = currentTopics().firstOrNull { it.topicId == topicId } ?: throw NoSuchElementException(topicId)
         if (topic.isWebhook) {
             // The topic's screen offers a test only with a URL to post to: a vault without one gets New URL first.
             try {
-                relay.publishWebhook(checkNotNull(topic.webhookToken), title, body, priority)
+                relay.publishWebhook(checkNotNull(topic.webhookToken), title, body, priority, ttlSeconds)
             } catch (e: ServerRefusal) {
                 // A URL the server no longer knows was most likely replaced on another device: fetch the vault, so its new one shows.
                 if (e.code == ErrorCode.UNKNOWN_TOPIC) refresh()
@@ -369,7 +369,10 @@ class AccountTopics(
             return
         }
         val payload = NotificationPayload(title = title, body = body, priority = priority, sentAtMs = clock.now().toEpochMilliseconds())
-        relay.publish(topicId, PublishEnvelope(ciphertext = WhspCrypto.seal(topic.publicKey, payload), priority = priority))
+        relay.publish(
+            topicId,
+            PublishEnvelope(ciphertext = WhspCrypto.seal(topic.publicKey, payload), ttlSeconds = ttlSeconds, priority = priority),
+        )
     }
 
     private fun currentTopics(): List<VaultTopic> = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty()

@@ -448,17 +448,30 @@
     <string name="topic_none_title">Немає відкритої теми</string>
     <string name="topic_none_body">Виберіть тему, щоб побачити її ключ публікації.</string>
     <string name="send_title">надіслати тест у %1$s</string>
-    <string name="send_intro">Запечатується на цьому пристрої, як це зробив би whsp pub. Сервер бачить пріоритет, але не заголовок і не повідомлення.</string>
+    <string name="send_intro">Запечатується на цьому пристрої, як це зробив би whsp pub. Сервер бачить пріоритет і термін зберігання, але ніколи не бачить заголовок чи повідомлення.</string>
     <string name="send_title_label">Заголовок (необов’язково)</string>
     <string name="send_body_label">Повідомлення</string>
     <string name="send_priority_label">Пріоритет</string>
+    <string name="send_ttl_label">Зберігати</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d година</item>
+        <item quantity="few">%1$d години</item>
+        <item quantity="many">%1$d годин</item>
+        <item quantity="other">%1$d години</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
     <string name="priority_default">звичайний</string>
     <string name="send_submit">Надіслати</string>
     <string name="send_sending">Надсилання…</string>
     <string name="send_status_sending">Запечатування тут, а потім надсилання…</string>
     <string name="send_sent">Надіслано</string>
     <string name="send_status_sent">Запечатано на цьому пристрої й надіслано. Воно у ваших вхідних.</string>
-    <string name="send_intro_webhook">Надсилається на URL її вебхука, як це зробив би будь-який застосунок. Сервер запечатує заголовок і повідомлення, щойно вони надходять.</string>
+    <string name="send_intro_webhook">Надсилається на URL її вебхука, як це зробив би будь-який застосунок. Сервер запечатує заголовок і повідомлення, щойно вони надходять, і читає пріоритет і термін зберігання.</string>
     <string name="send_status_sending_webhook">Надсилаємо на URL вебхука…</string>
     <string name="send_status_sent_webhook">Надіслано на URL вебхука й запечатано сервером. Воно у ваших вхідних.</string>
     <string name="update_title">Оновіть whsp</string>

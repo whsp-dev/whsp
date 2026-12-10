@@ -439,17 +439,28 @@
     <string name="topic_none_title">Nenhum tópico aberto</string>
     <string name="topic_none_body">Escolha um tópico para ver a chave de publicação dele.</string>
     <string name="send_title">enviar um teste para %1$s</string>
-    <string name="send_intro">Selada neste dispositivo, como o whsp pub faria. O servidor vê a prioridade, nunca o título nem a mensagem.</string>
+    <string name="send_intro">Selada neste dispositivo, como o whsp pub faria. O servidor vê a prioridade e por quanto tempo manter, nunca o título nem a mensagem.</string>
     <string name="send_title_label">Título (opcional)</string>
     <string name="send_body_label">Mensagem</string>
     <string name="send_priority_label">Prioridade</string>
+    <string name="send_ttl_label">Manter por</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
     <string name="priority_default">normal</string>
     <string name="send_submit">Enviar</string>
     <string name="send_sending">Enviando…</string>
     <string name="send_status_sending">Selando aqui e depois enviando…</string>
     <string name="send_sent">Enviada</string>
     <string name="send_status_sent">Selada neste dispositivo e enviada. Ela está na sua caixa de entrada.</string>
-    <string name="send_intro_webhook">Publicada na URL do webhook, como qualquer app faria. O servidor sela o título e a mensagem assim que chegam.</string>
+    <string name="send_intro_webhook">Publicada na URL do webhook, como qualquer app faria. O servidor sela o título e a mensagem assim que chegam e lê a prioridade e por quanto tempo manter.</string>
     <string name="send_status_sending_webhook">Publicando na URL do webhook…</string>
     <string name="send_status_sent_webhook">Publicada na URL do webhook e selada pelo servidor. Ela está na sua caixa de entrada.</string>
     <string name="update_title">Atualize o whsp</string>

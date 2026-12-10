@@ -30,5 +30,6 @@
 	"delete-asks-first": "Een bericht, topic of apparaat met zijn knop verwijderen vraagt nu eerst, overal op dezelfde manier, en sluit pas als het weg is; weigert de server, dan blijft de vraag open en zegt waarom. Vegen in de inbox verwijdert nog steeds meteen.",
 	"busy-in-button": "Een knop die bezig is, draait nu overal op de plek van zijn pictogram en houdt zijn kleur en grootte: bij inloggen, registreren, verwijderen en opslaan.",
 	"pro-plan-web": "Pro is te koop: meer topics, berichten en apparaten voor € 3 per maand of € 30 per jaar, te kopen op je accountpagina, die nu ook je abonnement laat zien en hoeveel je ervan gebruikt.",
-	"paused-topics": "Topics boven de topiclimiet van je abonnement staan nu als gepauzeerd, met de reden, en wie ernaar verstuurt, krijgt te horen dat het gepauzeerd is in plaats van een fout zonder uitleg."
+	"paused-topics": "Topics boven de topiclimiet van je abonnement staan nu als gepauzeerd, met de reden, en wie ernaar verstuurt, krijgt te horen dat het gepauzeerd is in plaats van een fout zonder uitleg.",
+	"app-send-test-lifetime": "Als je vanuit de app een test verstuurt, kies je hoe lang die bewaard blijft, tot het langste dat je abonnement toestaat, net als op het web."
 }

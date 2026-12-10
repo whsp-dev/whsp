@@ -421,17 +421,24 @@
     <string name="topic_none_title">未打开主题</string>
     <string name="topic_none_body">选择一个主题以查看其发送密钥。</string>
     <string name="send_title">向 %1$s 发送测试</string>
-    <string name="send_intro">在这台设备上封装，与 whsp pub 一样。服务器只能看到优先级，看不到标题和消息。</string>
+    <string name="send_intro">在这台设备上封装，与 whsp pub 一样。服务器只能看到优先级和保留时长，永远看不到标题或消息内容。</string>
     <string name="send_title_label">标题（可选）</string>
     <string name="send_body_label">消息</string>
     <string name="send_priority_label">优先级</string>
+    <string name="send_ttl_label">保留时长</string>
+    <plurals name="send_lifetime_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="send_lifetime_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
     <string name="priority_default">默认</string>
     <string name="send_submit">发送</string>
     <string name="send_sending">正在发送…</string>
     <string name="send_status_sending">正在本地封装并发送…</string>
     <string name="send_sent">已发送</string>
     <string name="send_status_sent">已在这台设备上封装并发送。消息已在你的收件箱中。</string>
-    <string name="send_intro_webhook">像任何应用一样发送到该主题的 Webhook URL。服务器会在标题和消息到达时将其封装。</string>
+    <string name="send_intro_webhook">像任何应用一样发送到该主题的 Webhook URL。服务器会在标题和消息到达时将其封装，并读取优先级和保留时长。</string>
     <string name="send_status_sending_webhook">正在发送到 Webhook URL…</string>
     <string name="send_status_sent_webhook">已发送到 Webhook URL，并由服务器封装。消息已在你的收件箱中。</string>
     <string name="update_title">更新 whsp</string>
