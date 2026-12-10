@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { m } from '../../src/lib/paraglide/messages';
 import {
@@ -208,6 +210,58 @@ test('the ntfy tab gives the url as the server and a word as the topic and an nt
 	await expect(inboxMessage(page, 'Laundry')).toContainText('Washer done.');
 });
 
+/** A case from the protocol's webhook cases, as the service sends it. */
+function serviceCase(name: string): { headers: Record<string, string>; body: string } {
+	const file = join(import.meta.dirname, '..', '..', '..', 'protocol', 'webhook-cases.json');
+	const cases = (
+		JSON.parse(readFileSync(file, 'utf8')) as {
+			cases: { name: string; content_type: string; headers?: Record<string, string>; body: string }[];
+		}
+	).cases;
+	const found = cases.find((c) => c.name === name);
+	if (found === undefined) throw new Error(`no webhook case named ${name}`);
+	return { headers: { 'content-type': found.content_type, ...found.headers }, body: found.body };
+}
+
+test('the service tab gives a url naming the service with its steps and a post from it arrives', async ({
+	page,
+	request
+}) => {
+	await signUp(page);
+	await addWebhookTopic(page, 'repo');
+	const card = topic(page, 'repo');
+	await card.getByRole('tab', { name: 'Service' }).click();
+	await expect(card.getByText(m.topic_service_intro())).toBeVisible();
+
+	// Concealed, the URL still shows which service it names after the dots.
+	const shown = card.getByTestId('webhook-service-url');
+	await expect(shown).toContainText(HIDDEN);
+	await expect(shown).toContainText('?template=github');
+	const steps = card.getByTestId('webhook-service-steps').getByRole('listitem');
+	await expect(steps).toHaveCount(3);
+	const githubFirst = await steps.first().innerText();
+
+	const service = card.getByRole('combobox', { name: 'Service' });
+	await service.selectOption('grafana');
+	await expect(shown).toContainText('?template=grafana');
+	await expect(steps.first()).not.toHaveText(githubFirst);
+
+	await service.selectOption('github');
+	await card
+		.getByRole('tabpanel', { name: 'Service' })
+		.getByRole('button', { name: 'Reveal webhook URL of repo' })
+		.click();
+	const url = (await card.getByTestId('webhook-url').innerText()).trim();
+	expect(url).toMatch(/\/v1\/hook\/whsp_hook_[A-Za-z0-9_-]+$/);
+	await expect(shown).toHaveText(`${url}?template=github`);
+
+	const sample = serviceCase('github pull request opened');
+	const posted = await request.post(`${url}?template=github`, { data: sample.body, headers: sample.headers });
+	expect(posted.status()).toBe(200);
+	await openInbox(page);
+	await expect(inboxMessage(page, 'Codertocat/Hello-World · #2 opened')).toContainText('Update the README');
+});
+
 test.describe('on a 375 px phone', () => {
 	test.use({ viewport: { width: 375, height: 812 } });
 
@@ -216,7 +270,7 @@ test.describe('on a 375 px phone', () => {
 		await addWebhookTopic(page, 'front-door');
 		await revealedUrl(page, 'front-door');
 		const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-		for (const name of ['curl', 'Home Assistant', 'ntfy', 'Test from here']) {
+		for (const name of ['curl', 'Home Assistant', 'ntfy', 'Service', 'Test from here']) {
 			await topic(page, 'front-door').getByRole('tab', { name }).click();
 			expect(await overflow(), name).toBeLessThanOrEqual(0);
 		}
