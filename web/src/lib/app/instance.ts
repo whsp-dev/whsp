@@ -56,7 +56,11 @@ export const inbox = new Inbox({
 	onSessionEnded: () => session.sessionEnded(),
 	onUpdateRequired: () => void reloadForUpdate(),
 	// A message of a topic made on another device: the vault changed, so it's fetched again and the topic's messages open.
-	onUnknownTopics: () => void session.refreshVault()
+	onUnknownTopics: () => void session.refreshVault(),
+	// A topic that left the account: gone only if a fresh vault still holds it (deleted elsewhere, it's out of the vault first).
+	onTopicsSuspected: (topicIds) => session.topicsSuspected(topicIds),
+	// The cache started over, so a `topic_removed` may have been missed: the account's topics are checked again.
+	onStartedOver: () => void session.checkTopics()
 });
 
 // When the inbox drops messages (expired, or removed by the relay), a notification still showing an expired one comes down too.

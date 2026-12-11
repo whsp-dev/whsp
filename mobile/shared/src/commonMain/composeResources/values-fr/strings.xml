@@ -388,6 +388,14 @@
     <string name="topics_list_label">Vos sujets</string>
     <string name="topic_open">Ouvrir %1$s</string>
     <string name="topic_open_paused">Ouvrir %1$s, en pause</string>
+    <string name="inbox_topic_gone">Le serveur ne connaît plus %1$s : rien de ce qui y est envoyé n’arrive. Supprimez-le de vos sujets.</string>
+    <string name="inbox_topics_gone">Le serveur ne connaît plus %1$s : rien de ce qui y est envoyé n’arrive. Supprimez-les de vos sujets.</string>
+    <string name="inbox_topics_gone_open">Ouvrir les sujets</string>
+    <string name="topic_not_carried_tag">absent du serveur</string>
+    <string name="topic_open_not_carried">Ouvrir %1$s, absent du serveur</string>
+    <string name="topic_not_carried">Le serveur ne connaît plus ce sujet : rien de ce qui y est envoyé n’arrive. Supprimez-le de vos sujets.</string>
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s et %2$s</string>
     <string name="topic_new">nouveau sujet</string>
     <string name="topic_kind_label">Comment il reçoit les messages</string>
     <string name="topic_kind_sealed">Scellé</string>

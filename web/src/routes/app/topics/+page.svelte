@@ -61,7 +61,7 @@
 
 	// Each load of the topics sends the server any webhook URL it hasn't taken yet: a new one whose call failed, say.
 	$effect(() => {
-		if (session.status === 'unlocked') void session.checkWebhookTokens();
+		if (session.status === 'unlocked') void session.checkTopics();
 	});
 
 	// Arriving from a link to the form (the inbox's "Add a topic"): the cursor goes straight to the name.
@@ -244,6 +244,7 @@
 							{session}
 							maxTtlSeconds={limits.maxTtlSeconds}
 							paused={limits.paused.includes(topic.topic_id)}
+							gone={session.goneTopics.has(topic.topic_id)}
 							maxTopics={limits.topics}
 							sellsPro={limits.upgradeMonthlyUrl !== null}
 							ondelete={() => deleteTopic(topic)}

@@ -17,6 +17,22 @@ class FakeTopics(topics: List<VaultTopic> = emptyList(), version: Int = 1) : Top
     /** Which topics the server has paused, set by hand. */
     override val paused = MutableStateFlow(PausedTopics())
 
+    /** Which of the vault's topics the server no longer carries, set by hand. */
+    override val gone = MutableStateFlow(emptySet<String>())
+
+    /** Each batch of topics named as maybe gone, and how many times the inbox asked for a check or started over. */
+    val suspected = mutableListOf<Set<String>>()
+    var checks = 0
+    var startsOver = 0
+
+    override fun topicsSuspected(topicIds: Collection<String>) {
+        suspected += topicIds.toSet()
+    }
+
+    override fun checkTopics(always: Boolean) {
+        if (always) startsOver++ else checks++
+    }
+
     var fails: Exception? = null
     var hold: CompletableDeferred<Unit>? = null
     var refreshes = 0

@@ -379,6 +379,14 @@
     <string name="topics_list_label">Deine Topics</string>
     <string name="topic_open">%1$s öffnen</string>
     <string name="topic_open_paused">%1$s öffnen, pausiert</string>
+    <string name="inbox_topic_gone">Der Server führt %1$s nicht mehr, daher kommt nichts an, was dorthin gesendet wird. Entferne es aus deinen Topics.</string>
+    <string name="inbox_topics_gone">Der Server führt %1$s nicht mehr, daher kommt nichts an, was dorthin gesendet wird. Entferne sie aus deinen Topics.</string>
+    <string name="inbox_topics_gone_open">Topics öffnen</string>
+    <string name="topic_not_carried_tag">nicht auf dem Server</string>
+    <string name="topic_open_not_carried">%1$s öffnen, nicht auf dem Server</string>
+    <string name="topic_not_carried">Der Server führt dieses Topic nicht mehr, daher kommt nichts an, was dorthin gesendet wird. Lösche es aus deinen Topics.</string>
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s und %2$s</string>
     <string name="topic_new">Neues Topic</string>
     <string name="topic_kind_label">Wie es Nachrichten empfängt</string>
     <string name="topic_kind_sealed">Versiegelt</string>

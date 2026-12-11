@@ -45,6 +45,7 @@ import dev.whsp.ui.common.ListFocus
 import dev.whsp.ui.common.formatDay
 import dev.whsp.ui.common.formatTime
 import dev.whsp.ui.common.localDay
+import dev.whsp.ui.common.nameList
 import dev.whsp.ui.common.text
 import dev.whsp.ui.components.brand.Logo
 import dev.whsp.ui.components.button.Button
@@ -82,6 +83,9 @@ import dev.whsp.ui.resources.inbox_opening_messages
 import dev.whsp.ui.resources.inbox_search_hint
 import dev.whsp.ui.resources.inbox_search_label
 import dev.whsp.ui.resources.inbox_title
+import dev.whsp.ui.resources.inbox_topic_gone
+import dev.whsp.ui.resources.inbox_topics_gone
+import dev.whsp.ui.resources.inbox_topics_gone_open
 import dev.whsp.ui.resources.inbox_unmute
 import dev.whsp.ui.resources.topics_title
 import dev.whsp.ui.theme.WhspTheme
@@ -169,6 +173,8 @@ fun InboxScreen(
                 full != null -> item(key = NOTIFICATIONS) { NoRoomCard(full, onOpenDevices, onHideDevicesFull) }
                 notificationAsk != null -> item(key = NOTIFICATIONS) { NotificationCard(notificationAsk, onTurnOnNotifications, onNotNow) }
             }
+            // Topics the server no longer carries: nothing sent to them arrives until they're removed (docs/PROTOCOL.md §3, Sync).
+            if (uiState.goneTopics.isNotEmpty()) item(key = GONE) { TopicsGone(uiState.goneTopics) { onTopics(false) } }
             when (uiState.empty) {
                 InboxEmpty.NoTopics -> item(key = EMPTY) { InboxEmptyState(uiState, onTopics) }
                 else -> messages(
@@ -369,6 +375,7 @@ private const val DIM_MS = 150
 private const val DIM_LABEL = "stale"
 private const val HEADING = "heading"
 private const val NOTIFICATIONS = "notifications"
+private const val GONE = "topics-gone"
 private const val SEARCH = "search"
 private const val FILTERS = "filters"
 private const val COUNT = "count"
@@ -381,3 +388,18 @@ private const val FOOTER = "footer"
 private const val DAY = "day-"
 private const val MORE = "+"
 private const val TAG_EXAMPLE = "#tag"
+
+/** The alert naming the topics the server no longer carries, with the way to Topics, where they're deleted. */
+@Composable
+private fun TopicsGone(names: List<String>, onOpen: () -> Unit) {
+    val list = nameList(names)
+    val message = if (names.size == 1) stringResource(Res.string.inbox_topic_gone, list) else stringResource(Res.string.inbox_topics_gone, list)
+    FormAlert(message, tone = AlertTone.Warning, icon = Lucide.CloudOff) {
+        Button(
+            stringResource(Res.string.inbox_topics_gone_open),
+            onClick = onOpen,
+            variant = ButtonVariant.Secondary,
+            size = ButtonSize.Sm,
+        )
+    }
+}

@@ -1,5 +1,7 @@
 package dev.whsp.data
 
+import dev.whsp.client.ErrorCode
+import dev.whsp.client.ServerRefusal
 import io.ktor.http.toHttpDate
 import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +19,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
@@ -207,6 +210,52 @@ class InboxSyncTest {
         sync.refresh()
         assertEquals(2, feed.histories.size)
         assertEquals(listOf<Long?>(3, 2, 1), sync.seqs())
+    }
+
+    /** An inbox that tells what it heard of topics leaving into [suspected], and of starting over into [startsOver]. */
+    private val suspected = mutableListOf<Set<String>>()
+    private var startsOver = 0
+
+    private suspend fun TestScope.telling(): InboxSync = InboxSync(
+        feed,
+        cache,
+        backgroundScope.signedIn(),
+        backgroundScope,
+        retry = { 1.seconds },
+        clock = clock,
+        topicsSuspected = { suspected += it },
+        startedOver = { startsOver++ },
+    )
+
+    @Test
+    fun `a topic that leaves the account is told of for the topics to check`() = runTest {
+        feed.store("ta")
+        val sync = telling()
+        sync.foreground = true
+        sync.status.first { it == LiveStatus.Live }
+        feed.removeTopic("ta")
+        runCurrent()
+        assertEquals(listOf(setOf("ta")), suspected)
+    }
+
+    @Test
+    fun `a topic page the server refuses as unknown is told of for the topics to check`() = runTest {
+        repeat(3) { feed.store("ta") }
+        val sync = telling()
+        // Nothing cached yet, so the topic's page goes to the server.
+        feed.unknownTopic = "ta"
+        val refused = assertFailsWith<ServerRefusal> { sync.page(CacheFilter("ta"), before = null) }
+        assertEquals(ErrorCode.UNKNOWN_TOPIC, refused.code)
+        assertEquals(listOf(setOf("ta")), suspected)
+    }
+
+    @Test
+    fun `an expired cursor tells that the inbox started over`() = runTest {
+        val sync = telling()
+        sync.refresh()
+        feed.cursorExpired = true
+        sync.refresh()
+        assertEquals(1, startsOver)
     }
 
     @Test

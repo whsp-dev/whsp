@@ -405,6 +405,17 @@ The nightly backup still finished.</string>
     <string name="topics_list_label">Your topics</string>
     <string name="topic_open">Open %1$s</string>
     <string name="topic_open_paused">Open %1$s, paused</string>
+    <!-- A sealed topic the server no longer carries (docs/PROTOCOL.md §3, Sync): the inbox's alert, naming one topic or several, and its button to Topics. -->
+    <string name="inbox_topic_gone">The server no longer carries %1$s, so nothing sent to it arrives. Remove it from your topics.</string>
+    <string name="inbox_topics_gone">The server no longer carries %1$s, so nothing sent to them arrives. Remove them from your topics.</string>
+    <string name="inbox_topics_gone_open">Open topics</string>
+    <!-- The same topic in Topics: the row's tag, what a screen reader says of the row, and the alert on its page. -->
+    <string name="topic_not_carried_tag">not on the server</string>
+    <string name="topic_open_not_carried">Open %1$s, not on the server</string>
+    <string name="topic_not_carried">The server no longer carries this topic, so nothing sent to it arrives. Delete it from your topics.</string>
+    <!-- A list of names, as the web's Intl.ListFormat gives it: the start and middle joins, and the last. -->
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s and %2$s</string>
     <string name="topic_new">new topic</string>
     <string name="topic_kind_label">How it receives messages</string>
     <string name="topic_kind_sealed">Sealed</string>

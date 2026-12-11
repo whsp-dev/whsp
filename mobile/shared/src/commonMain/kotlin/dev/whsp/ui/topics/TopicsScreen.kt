@@ -38,6 +38,7 @@ import dev.whsp.ui.resources.topic_kind_webhook
 import dev.whsp.ui.resources.topic_kind_webhook_note
 import dev.whsp.ui.resources.topic_new
 import dev.whsp.ui.resources.topic_open
+import dev.whsp.ui.resources.topic_open_not_carried
 import dev.whsp.ui.resources.topic_open_paused
 import dev.whsp.ui.resources.topics_add
 import dev.whsp.ui.resources.topics_added
@@ -92,7 +93,7 @@ fun TopicsScreen(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.three)) {
                 uiState.topics.forEach { topic ->
-                    val label = stringResource(if (topic.paused) Res.string.topic_open_paused else Res.string.topic_open, topic.name)
+                    val label = openLabel(topic)
                     TopicRow(
                         name = topic.name,
                         added = formatDate(topic.addedAtMs),
@@ -102,6 +103,7 @@ fun TopicsScreen(
                         onClick = { onOpen(topic.id) },
                         selected = topic.id == selected,
                         paused = topic.paused,
+                        gone = topic.gone,
                     ) {
                         Icon(Lucide.ChevronRight, contentDescription = null, tint = WhspTheme.colors.fgMuted, modifier = Modifier.size(Chevron))
                     }
@@ -145,3 +147,14 @@ internal fun WayChoice(webhook: Boolean, server: String, enabled: Boolean, onWay
         enabled = enabled,
     )
 }
+
+/** What a screen reader says of [topic]'s row: that it opens, and why it takes no messages when it doesn't. */
+@Composable
+private fun openLabel(topic: TopicItem): String = stringResource(
+    when {
+        topic.gone -> Res.string.topic_open_not_carried
+        topic.paused -> Res.string.topic_open_paused
+        else -> Res.string.topic_open
+    },
+    topic.name,
+)

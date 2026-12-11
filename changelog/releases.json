@@ -1,5 +1,7 @@
 {
 	"items": {
+		"web-topics-registered-again": { "kind": "fixed", "clients": ["web"], "notable": false },
+		"app-topics-registered-again": { "kind": "new", "clients": ["android", "ios"], "notable": false },
 		"web-new-topic-at-once": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"message-expiry": { "kind": "new", "clients": ["web", "android", "ios"], "notable": false },
 		"pro-plan-web": { "kind": "new", "clients": ["web"], "notable": true },

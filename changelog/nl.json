@@ -1,4 +1,6 @@
 {
+	"web-topics-registered-again": "Een topic dat de server kwijt is, wordt nu vanzelf opnieuw geregistreerd, zodat de berichten weer aankomen, en de webapp waarschuwt niet meer voor een topic dat net op een ander apparaat is verwijderd.",
+	"app-topics-registered-again": "Een topic dat de server kwijt is, wordt nu vanzelf opnieuw geregistreerd, zodat de berichten weer aankomen; neemt de server het niet terug, dan laat de app het je weten en brengt je naar Topics om het te verwijderen.",
 	"web-new-topic-at-once": "Een bericht in een topic dat je net op een ander apparaat hebt toegevoegd, verschijnt nu meteen in de webapp, zonder de pagina te herladen.",
 	"message-expiry": "Elk bericht laat nu zien wanneer het verloopt en van de server verdwijnt.",
 	"devices-list": "Je accountpagina en de instellingen van de app tonen nu de apparaten en browsers die meldingen krijgen, met hun namen verzegeld zodat alleen jouw apparaten ze kunnen lezen, en als je account vol is, kun je het apparaat vervangen dat het langst inactief is.",

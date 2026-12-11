@@ -172,6 +172,14 @@ A client's **cursor** is the `seq` of the last change it applied (`0` on an acco
 - **Topics** are the account's own on the server; the client sends no list. A topic registered since the cursor needs nothing of
   its own: it held no messages when registered, so every message it has is numbered after that and comes in the delta. A message
   of a topic the client's copy of the vault doesn't have means the vault changed: it fetches the vault again.
+- A topic in the vault that the account no longer holds on the server (an older client, a registration lost) is registered
+  again. A client suspects one from a `GET /v1/account/topics` listing (as it unlocks, and after `410 cursor_expired`) that lacks
+  a topic in the vault as it stood before the list was asked for, and from a `topic_removed`, a filtered page answered
+  `404 unknown_topic` or a publish answered `unknown_topic`. It fetches the vault again first, and registers only a topic the
+  fresh vault still holds: every client takes a topic out of the vault before it unregisters it, so a deletion on another device
+  is never put back. A sealed topic is sent as `PUT /v1/account/topics/{topicId}`, a webhook topic with its token (§4). One the
+  server refuses (`403 topic_limit`, `409 topic_taken`, `409 wrong_topic_kind`) takes no messages, and the client says so until
+  it's deleted; a fetch or a registration that gets no answer changes nothing.
 - Each removal leaves a **tombstone** (which message or topic, and when), kept for the server's longest lifetime (`WHSP_MAX_TTL`,
   `7 d` unless changed), after which anything it removed would have expired anyway. A cursor from before the oldest tombstone
   kept, or past the account's newest change (another server's, or from before a server's database was replaced), is

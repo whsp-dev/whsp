@@ -114,11 +114,22 @@ class InboxViewModel(
     private var fullHidden = false
     private var searchJob: Job? = null
 
+    /** The vault's topics the server no longer carries ([Topics.gone]). */
+    private var gone: Set<String> = emptySet()
+
     init {
         viewModelScope.launch { source.ready.collect { if (it) reload() } }
         viewModelScope.launch { source.events.collect(::onEvent) }
         viewModelScope.launch { source.status.collect(::onStatus) }
         viewModelScope.launch { session.state.map(::vaultOf).distinctUntilChanged().collect(::onVault) }
+        viewModelScope.launch {
+            topicStore.gone.collect {
+                gone = it
+                publish()
+            }
+        }
+        // Shown with the topics not yet listed since this account opened (the listing as it unlocked failed): listed now.
+        topicStore.checkTopics(always = false)
         viewModelScope.launch {
             wakeUps.refusal.collect { refusal ->
                 // A new refusal shows the card again after Not now; a registration that went through hides it for good.
@@ -537,6 +548,7 @@ class InboxViewModel(
                 deleteError = deleteError,
                 unmuting = unmuting,
                 unmuteError = unmuteError,
+                goneTopics = vault.filter { it.topicId in gone }.map { it.name },
                 live = live,
                 search = progress,
                 empty = emptiness(rows.isEmpty(), unmuted.isEmpty(), progress),

@@ -24,9 +24,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   linked from the landing's header, footer, quick start and pricing, in all 14 locales: each page is a whole document per
   locale (`src/lib/content/<locale>/docs/`, found by `docsDocument`), and one missing shows the English with a notice.
 - [ ] **W18** The docs' translations were written without a native speaker: have one read each locale's.
-- [ ] **W12** A vault topic unregistered on another device before this browser's cache existed is named as gone only when the
-  inbox is filtered to it (`404 unknown_topic`): following the account, the server sends `topic_removed` only in a delta. A route
-  listing the account's topic ids would let the app compare them with the vault's on unlock.
 - [ ] **W13** Two tabs of one account each follow the socket and write the same IndexedDB cache. Writes are idempotent and floors
   only go down, but a tab with an older cursor can write it back over a newer one (the next load replays a little more). Untested:
   test it, or let one tab own the socket (a `BroadcastChannel` or Web Locks).

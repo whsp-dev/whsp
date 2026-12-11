@@ -1,4 +1,6 @@
 {
+	"web-topics-registered-again": "Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar, e o aplicativo web não avisa mais sobre um tópico que acabou de ser excluído em outro dispositivo.",
+	"app-topics-registered-again": "Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar; se o servidor não o aceitar de volta, o aplicativo avisa e leva você aos tópicos para removê-lo.",
 	"web-new-topic-at-once": "Uma mensagem de um tópico que você acabou de adicionar em outro dispositivo agora aparece no aplicativo web assim que chega, sem recarregar a página.",
 	"message-expiry": "Cada mensagem agora mostra quando expira e sai do servidor.",
 	"devices-list": "A página da sua conta e as configurações do app agora listam os dispositivos e navegadores que recebem notificações, com os nomes selados para que só os seus dispositivos possam lê-los, e quando a conta está cheia você pode substituir o que está inativo há mais tempo.",

@@ -1,4 +1,6 @@
 {
+	"web-topics-registered-again": "Temat, który serwer utracił, jest teraz rejestrowany ponownie automatycznie, więc jego wiadomości znowu docierają, a aplikacja webowa nie ostrzega już o temacie właśnie usuniętym na innym urządzeniu.",
+	"app-topics-registered-again": "Temat, który serwer utracił, jest teraz rejestrowany ponownie automatycznie, więc jego wiadomości znowu docierają; jeśli serwer go nie przyjmie, aplikacja o tym informuje i prowadzi do tematów, by go usunąć.",
 	"web-new-topic-at-once": "Wiadomość w temacie, który właśnie dodałeś na innym urządzeniu, pojawia się teraz w aplikacji webowej od razu, bez przeładowania strony.",
 	"message-expiry": "Każda wiadomość pokazuje teraz, kiedy wygasa i znika z serwera.",
 	"devices-list": "Strona konta i ustawienia aplikacji pokazują teraz urządzenia i przeglądarki, które dostają powiadomienia, z nazwami zapieczętowanymi tak, że odczytają je tylko twoje urządzenia, a gdy konto jest pełne, możesz zastąpić to nieaktywne najdłużej.",

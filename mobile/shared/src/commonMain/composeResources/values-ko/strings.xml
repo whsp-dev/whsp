@@ -370,6 +370,14 @@
     <string name="topics_list_label">내 토픽</string>
     <string name="topic_open">%1$s 열기</string>
     <string name="topic_open_paused">%1$s 열기, 일시 중지됨</string>
+    <string name="inbox_topic_gone">서버에 %1$s 토픽이 더 이상 없어서 보낸 내용이 도착하지 않아요. 내 토픽에서 삭제하세요.</string>
+    <string name="inbox_topics_gone">서버에 %1$s 토픽이 더 이상 없어서 보낸 내용이 도착하지 않아요. 내 토픽에서 삭제하세요.</string>
+    <string name="inbox_topics_gone_open">토픽 열기</string>
+    <string name="topic_not_carried_tag">서버에 없음</string>
+    <string name="topic_open_not_carried">%1$s 열기, 서버에 없음</string>
+    <string name="topic_not_carried">서버에 이 토픽이 더 이상 없어서 보낸 내용이 도착하지 않아요. 내 토픽에서 삭제하세요.</string>
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s 및 %2$s</string>
     <string name="topic_new">새 토픽</string>
     <string name="topic_kind_label">메시지를 받는 방식</string>
     <string name="topic_kind_sealed">봉인됨</string>

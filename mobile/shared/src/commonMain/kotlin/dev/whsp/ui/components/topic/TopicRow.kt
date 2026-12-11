@@ -34,6 +34,7 @@ import dev.whsp.ui.resources.topic_added_sealed
 import dev.whsp.ui.resources.topic_added_sealed_muted
 import dev.whsp.ui.resources.topic_added_webhook
 import dev.whsp.ui.resources.topic_added_webhook_muted
+import dev.whsp.ui.resources.topic_not_carried_tag
 import dev.whsp.ui.resources.topic_paused
 import dev.whsp.ui.theme.WhspGeometry
 import dev.whsp.ui.theme.WhspTheme
@@ -52,7 +53,8 @@ private const val BADGE_BORDER = 0.4f
  * [selected] marks the row whose topic is open beside the list: the elevated surface in a strong frame, as a message row's.
  * A [paused] topic (past the plan's topic cap, so it takes no messages) has the muted look in colours, as the web's card does
  * (a dashed frame, the badge in grey, the name in fg-muted), never faded, so it stays as readable as any row, and a "paused" tag
- * before the actions; it still opens, to be deleted or read.
+ * before the actions; it still opens, to be deleted or read. A [gone] topic (one the server no longer carries) looks the same with
+ * a crossed-out cloud and a "not on the server" tag, and wins over paused, as on the web.
  */
 @Composable
 fun TopicRow(
@@ -64,6 +66,7 @@ fun TopicRow(
     onClick: (() -> Unit)? = null,
     selected: Boolean = false,
     paused: Boolean = false,
+    gone: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = WhspTheme.colors
@@ -73,8 +76,8 @@ fun TopicRow(
     val focused by interaction.collectIsFocusedAsState()
     val lit = pressed || focused
     val edge = if (selected) colors.borderStrong else colors.border
-    // Muted and paused look alike, as on the web: neither takes the phosphor that says a topic is live.
-    val quiet = muted || paused
+    // Muted, paused and gone look alike, as on the web: none takes the phosphor that says a topic is live.
+    val quiet = muted || paused || gone
     val frame =
         if (quiet) {
             Modifier.dashedFrame(edge)
@@ -98,7 +101,7 @@ fun TopicRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.three),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TopicBadge(muted, webhook, paused, quiet)
+        TopicBadge(muted, webhook, paused, gone, quiet)
         Column(Modifier.weight(1f)) {
             Text(
                 name,
@@ -121,17 +124,26 @@ fun TopicRow(
                 color = colors.fgMuted,
             )
         }
-        if (paused) Tag(stringResource(Res.string.topic_paused))
+        StatusTag(paused, gone)
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.one), content = actions)
+    }
+}
+
+/** Why the topic takes no messages: not on the server, which wins, or paused; nothing while it takes them. */
+@Composable
+private fun StatusTag(paused: Boolean, gone: Boolean) {
+    when {
+        gone -> Tag(stringResource(Res.string.topic_not_carried_tag))
+        paused -> Tag(stringResource(Res.string.topic_paused))
     }
 }
 
 /**
  * A lock, or the webhook for a [webhook] topic, in phosphor; a crossed-out bell in grey for a muted topic, and a paused circle for a
- * [paused] one, as on the web. [quiet] (muted or paused) puts it in grey.
+ * [paused] one and a crossed-out cloud for a [gone] one, as on the web. [quiet] (muted, paused or gone) puts it in grey.
  */
 @Composable
-private fun TopicBadge(muted: Boolean, webhook: Boolean, paused: Boolean, quiet: Boolean) {
+private fun TopicBadge(muted: Boolean, webhook: Boolean, paused: Boolean, gone: Boolean, quiet: Boolean) {
     val colors = WhspTheme.colors
     Box(
         Modifier
@@ -142,6 +154,7 @@ private fun TopicBadge(muted: Boolean, webhook: Boolean, paused: Boolean, quiet:
     ) {
         Icon(
             when {
+                gone -> Lucide.CloudOff
                 paused -> Lucide.CirclePause
                 muted -> Lucide.BellOff
                 webhook -> Lucide.Webhook

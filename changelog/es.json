@@ -1,4 +1,6 @@
 {
+	"web-topics-registered-again": "Un tema que el servidor perdió ahora se vuelve a registrar solo, así que sus mensajes vuelven a llegar, y la aplicación web ya no avisa de un tema que acabas de eliminar en otro dispositivo.",
+	"app-topics-registered-again": "Un tema que el servidor perdió ahora se vuelve a registrar solo, así que sus mensajes vuelven a llegar; si el servidor no lo acepta de nuevo, la aplicación te avisa y te lleva a Temas para eliminarlo.",
 	"web-new-topic-at-once": "Un mensaje de un tema que acabas de añadir en otro dispositivo ahora aparece en la aplicación web en cuanto llega, sin recargar la página.",
 	"message-expiry": "Cada mensaje muestra ahora cuándo caduca y sale del servidor.",
 	"devices-list": "La página de tu cuenta y los ajustes de la app ahora muestran los dispositivos y navegadores que reciben notificaciones, con sus nombres sellados para que solo tus dispositivos puedan leerlos, y cuando tu cuenta está llena puedes reemplazar el que lleva más tiempo inactivo.",

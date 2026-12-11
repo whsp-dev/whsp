@@ -379,6 +379,14 @@
     <string name="topics_list_label">Konuların</string>
     <string name="topic_open">%1$s konusunu aç</string>
     <string name="topic_open_paused">%1$s konusunu aç, duraklatıldı</string>
+    <string name="inbox_topic_gone">Sunucu artık %1$s konusunu tutmuyor, bu yüzden ona gönderilen hiçbir şey ulaşmıyor. Onu konularından kaldır.</string>
+    <string name="inbox_topics_gone">Sunucu artık şu konuları tutmuyor: %1$s. Bu yüzden onlara gönderilen hiçbir şey ulaşmıyor. Onları konularından kaldır.</string>
+    <string name="inbox_topics_gone_open">Konuları aç</string>
+    <string name="topic_not_carried_tag">sunucuda yok</string>
+    <string name="topic_open_not_carried">%1$s konusunu aç, sunucuda yok</string>
+    <string name="topic_not_carried">Sunucu artık bu konuyu tutmuyor, bu yüzden ona gönderilen hiçbir şey ulaşmıyor. Onu konularından kaldır.</string>
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s ve %2$s</string>
     <string name="topic_new">yeni konu</string>
     <string name="topic_kind_label">İletileri nasıl alır</string>
     <string name="topic_kind_sealed">Mühürlü</string>

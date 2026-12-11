@@ -77,7 +77,19 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { AccountSession(get(), get(), get(), get(), forgetCache = { get<MessageCache>().destroy() }) }
     single<AccountFeed> { ClientFeed(get(), get()) }
     single { AppUpdate(get(), config.version, get(), mark = get()) }
-    single { InboxSync(get(), get(), get(), get(), clock = get(), updateRequired = { get<AppUpdate>().refused(null) }) }
+    single {
+        InboxSync(
+            get(),
+            get(),
+            get(),
+            get(),
+            clock = get(),
+            updateRequired = { get<AppUpdate>().refused(null) },
+            // A topic that left the account is gone only if a fresh vault still holds it; a cache started over lists them again.
+            topicsSuspected = { get<Topics>().topicsSuspected(it) },
+            startedOver = { get<Topics>().checkTopics(always = true) },
+        )
+    }
     single<InboxSource> { get<InboxSync>() }
     single<Session> { get<AccountSession>() }
     single { AppSettings(get()) }

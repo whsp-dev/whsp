@@ -5,10 +5,18 @@ import dev.whsp.ui.common.UiMessage
 
 /**
  * A topic as the list shows it: never its keys, which only its own screen shows (the publish key alone), how it receives
- * messages ([webhook], or sealed), and whether the server has [paused] it (past the plan's topic cap).
+ * messages ([webhook], or sealed), and whether the server has [paused] it (past the plan's topic cap) or no longer carries it at all ([gone]).
  */
 @Immutable
-data class TopicItem(val id: String, val name: String, val addedAtMs: Long, val muted: Boolean, val webhook: Boolean = false, val paused: Boolean = false)
+data class TopicItem(
+    val id: String,
+    val name: String,
+    val addedAtMs: Long,
+    val muted: Boolean,
+    val webhook: Boolean = false,
+    val paused: Boolean = false,
+    val gone: Boolean = false,
+)
 
 /**
  * Topics (docs/MOBILE.md, A5): the vault's [topics] in its order. [adding] while the Add sheet is up, [busy] while its topic is made and saved, with what went wrong under

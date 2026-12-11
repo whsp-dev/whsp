@@ -32,6 +32,9 @@ class FakeFeed : AccountFeed {
 
     /** Every request and the socket are refused as too old for the server, while set. */
     var updateRequired = false
+
+    /** A topic whose pages the server refuses as `unknown_topic`, as it does one the account no longer holds. */
+    var unknownTopic: String? = null
     val histories = mutableListOf<Pair<Long?, CacheFilter>>()
     var connections = 0
 
@@ -79,6 +82,7 @@ class FakeFeed : AccountFeed {
 
     override suspend fun history(token: String, before: Long?, limit: Int, filter: CacheFilter): MessagePage {
         check()
+        if (filter.topic != null && filter.topic == unknownTopic) throw ServerRefusal(404, ErrorCode.UNKNOWN_TOPIC, "no such topic")
         histories += before to filter
         val older = held.values.filter { (before == null || it.seq!! < before) && filter.matches(it) }.sortedByDescending { it.seq }
         return MessagePage(older.take(limit), seq, more = older.size > limit)

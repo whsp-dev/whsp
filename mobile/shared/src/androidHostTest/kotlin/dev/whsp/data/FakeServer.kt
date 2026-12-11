@@ -227,6 +227,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     private suspend fun MockRequestHandleScope.publish(topicId: String, request: HttpRequestData): HttpResponseData {
         val take = topicTake
         if (take != null && topics.values.any { topicId in it.drop(take) }) return refuse(HttpStatusCode.Forbidden, ErrorCode.TOPIC_DISABLED, take)
+        // As the server: a topic no account holds takes nothing.
+        if (topics.values.none { topicId in it }) return refuse(HttpStatusCode.NotFound, ErrorCode.UNKNOWN_TOPIC)
         val envelope = json.decodeFromString(PublishEnvelope.serializer(), request.text())
         published += topicId to envelope
         val message = RelayMessage("m${published.size}", topicId, ciphertext = envelope.ciphertext, createdAtMs = UPDATED_AT_MS, priority = envelope.priority)

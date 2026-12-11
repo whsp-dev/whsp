@@ -490,6 +490,249 @@ describe('topics made on another device', () => {
 	});
 });
 
+describe('topics the server lost', () => {
+	/** Unregisters [name] on the server only, as an old client or a lost registration leaves it: the vault still holds it. */
+	async function orphan(server: FakeWhspServer, session: Session, name: string): Promise<string> {
+		const id = idOf(session, name);
+		const response = await server.fetch(`/v1/account/topics/${id}`, {
+			method: 'DELETE',
+			headers: { authorization: `Bearer ${session.liveToken ?? ''}` }
+		});
+		expect(response.status).toBe(204);
+		return id;
+	}
+
+	function idOf(session: Session, name: string): string {
+		return session.vault?.topics.find((t) => t.name === name)?.topic_id ?? '';
+	}
+
+	/** The ids of the topics the server holds for the account. */
+	async function carried(server: FakeWhspServer, session: Session): Promise<string[]> {
+		const listed = await new ApiClient(server.fetch).topics(session.liveToken ?? '');
+		return listed.map((t) => t.topic_id);
+	}
+
+	/** Every check of the topics, and what it named, has run: a check names suspects, whose webhooks start another check. */
+	async function settled(session: Session): Promise<void> {
+		for (let i = 0; i < 2; i++) {
+			await session.topicsChecked;
+			await session.suspectsChecked;
+		}
+	}
+
+	function registrations(server: FakeWhspServer, id: string): number {
+		return server.calls.filter((c) => c === `PUT /v1/account/topics/${id}`).length;
+	}
+
+	test('a sealed topic the server lost is registered again as the topics are checked', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		await session.addTopic('backups');
+		const id = await orphan(server, session, 'alerts');
+		await session.checkTopics();
+		await settled(session);
+		expect(await carried(server, session)).toContain(id);
+		expect(session.goneTopics.size).toBe(0);
+	});
+
+	test("a topic the server won't take back is named gone and leaves with it", async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		await session.addTopic('backups');
+		const id = await orphan(server, session, 'alerts');
+		// The account is at its cap without it.
+		server.topicLimit = 1;
+		await session.checkTopics();
+		await settled(session);
+		expect([...session.goneTopics]).toEqual([id]);
+
+		// Nothing is kept: signing in again finds it again.
+		const again = device(server);
+		await again.signIn(EMAIL, PASSWORD);
+		await settled(again);
+		expect([...again.goneTopics]).toEqual([id]);
+
+		await session.deleteTopic(id);
+		expect(session.goneTopics.size).toBe(0);
+	});
+
+	test('a topic deleted on another device is never registered again nor named gone', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = idOf(session, 'alerts');
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.deleteTopic(id);
+		// This vault still has it: the check misses it, and the inbox hears its `topic_removed`.
+		await session.checkTopics();
+		session.topicsSuspected([id]);
+		await settled(session);
+		expect(registrations(server, id)).toBe(1);
+		expect(await carried(server, session)).toEqual([]);
+		expect(session.goneTopics.size).toBe(0);
+		expect(names(session)).toEqual([]);
+	});
+
+	test('a topic deleted on another device is never registered again when the vault fetch fails', async () => {
+		const server = new FakeWhspServer();
+		let vaultFails = false;
+		const session = new Session({
+			api: new ApiClient((input, init) =>
+				vaultFails && input.endsWith('/v1/account/vault') && (init?.method ?? 'GET') === 'GET'
+					? Promise.reject(new TypeError('offline'))
+					: server.fetch(input, init)
+			),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.addTopic('alerts');
+		const id = idOf(session, 'alerts');
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.deleteTopic(id);
+		vaultFails = true;
+		session.topicsSuspected([id]);
+		await settled(session);
+		expect(await carried(server, session)).toEqual([]);
+	});
+
+	test('a topic this device deleted costs no vault fetch when its removal comes back', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = idOf(session, 'alerts');
+		await session.deleteTopic(id);
+		const reads = server.calls.filter((c) => c === 'GET /v1/account/vault').length;
+		session.topicsSuspected([id]);
+		await session.suspectsChecked;
+		expect(server.calls.filter((c) => c === 'GET /v1/account/vault')).toHaveLength(reads);
+	});
+
+	test('a topic added elsewhere while the list is on its way is registered once', async () => {
+		const server = new FakeWhspServer();
+		// The account's topics are listed as they stood when asked, but answered only after another device added one.
+		let hold: (() => Promise<void>) | null = null;
+		const fetch: Fetch = async (input, init) => {
+			if (hold !== null && input.endsWith('/v1/account/topics') && (init?.method ?? 'GET') === 'GET') {
+				const answer = await server.fetch(input, init);
+				const run = hold;
+				hold = null;
+				await run();
+				return answer;
+			}
+			return server.fetch(input, init);
+		};
+		const session = new Session({
+			api: new ApiClient(fetch),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.topicsChecked;
+		hold = async () => {
+			const other = device(server);
+			await other.signIn(EMAIL, PASSWORD);
+			await other.addTopic('backups');
+			await session.refreshVault();
+		};
+		await session.checkTopics();
+		await settled(session);
+		expect(names(session)).toEqual(['backups']);
+		expect(registrations(server, idOf(session, 'backups'))).toBe(1);
+		expect(session.goneTopics.size).toBe(0);
+	});
+
+	test('a webhook topic the server lacks is sent again and never named gone', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('hook', 'webhook');
+		const id = await orphan(server, session, 'hook');
+		session.topicsSuspected([id]);
+		await settled(session);
+		expect(session.goneTopics.size).toBe(0);
+		expect(registrations(server, id)).toBe(2);
+	});
+
+	test('a list or a vault fetch that fails changes nothing', async () => {
+		const server = new FakeWhspServer();
+		let offline = false;
+		const session = new Session({
+			api: new ApiClient((input, init) =>
+				offline ? Promise.reject(new TypeError('offline')) : server.fetch(input, init)
+			),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.addTopic('alerts');
+		const id = await orphan(server, session, 'alerts');
+		offline = true;
+		await session.checkTopics();
+		session.topicsSuspected([id]);
+		await settled(session);
+		expect(session.goneTopics.size).toBe(0);
+		expect(registrations(server, id)).toBe(1);
+		expect(session.status).toBe('unlocked');
+	});
+
+	test('topics named together make one vault fetch', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		await session.addTopic('backups');
+		const one = await orphan(server, session, 'alerts');
+		const two = await orphan(server, session, 'backups');
+		const reads = server.calls.filter((c) => c === 'GET /v1/account/vault').length;
+		session.topicsSuspected([one, two]);
+		await session.suspectsChecked;
+		expect(server.calls.filter((c) => c === 'GET /v1/account/vault')).toHaveLength(reads + 1);
+		expect((await carried(server, session)).sort()).toEqual([one, two].sort());
+	});
+
+	test('a send the server answers unknown_topic registers its topic again for the next', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const id = await orphan(server, session, 'alerts');
+		await expect(session.publish(id, { body: 'hello' }, 3600)).rejects.toMatchObject({ code: 'unknown_topic' });
+		await session.suspectsChecked;
+		await session.publish(id, { body: 'hello again' }, 3600);
+		expect(session.goneTopics.size).toBe(0);
+	});
+
+	test('signing out forgets what was gone and drops an answer that comes after it', async () => {
+		const server = new FakeWhspServer();
+		// Signed in again, the account's topics can't be listed: only what was kept could name one gone.
+		let listFails = false;
+		const session = new Session({
+			api: new ApiClient((input, init) =>
+				listFails && input.endsWith('/v1/account/topics')
+					? Promise.reject(new TypeError('offline'))
+					: server.fetch(input, init)
+			),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.addTopic('alerts');
+		const id = await orphan(server, session, 'alerts');
+		server.topicLimit = 0;
+		await session.checkTopics();
+		await settled(session);
+		expect(session.goneTopics.size).toBe(1);
+		session.topicsSuspected([id]);
+		const out = session.signOut();
+		await session.suspectsChecked;
+		await out;
+		expect(session.goneTopics.size).toBe(0);
+		listFails = true;
+		await session.signIn(EMAIL, PASSWORD);
+		await settled(session);
+		expect(session.goneTopics.size).toBe(0);
+	});
+});
+
 describe('topic registration', () => {
 	/** What a script given the publish key does: seal a message to it and post it to the relay. */
 	async function publish(server: FakeWhspServer, publicKey: string, topicId: string): Promise<number> {
@@ -592,7 +835,7 @@ describe('webhook topics', () => {
 		expect(server.topics.size).toBe(0);
 		const other = device(server);
 		await other.signIn(EMAIL, PASSWORD);
-		await other.webhookTokensChecked;
+		await other.topicsChecked;
 		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
 		expect(await session.publish(topic?.topic_id ?? '', { body: 'opened' }, 3_600)).toHaveProperty('id');
 	});
@@ -607,7 +850,7 @@ describe('webhook topics', () => {
 		const topic = session.vault?.topics[0];
 		expect(topic?.webhook_token).toBeTruthy();
 		expect(server.calls.some((call) => call.startsWith('DELETE '))).toBe(false);
-		await session.checkWebhookTokens();
+		await session.checkTopics();
 		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
 	});
 
@@ -668,7 +911,7 @@ describe('webhook topics', () => {
 		expect(server.webhooks.get(id)).toBe(old);
 		const other = device(server);
 		await other.signIn(EMAIL, PASSWORD);
-		await other.webhookTokensChecked;
+		await other.topicsChecked;
 		expect(server.webhooks.get(id)).toBe(fresh);
 	});
 
@@ -678,7 +921,7 @@ describe('webhook topics', () => {
 		const id = session.vault?.topics[0]?.topic_id ?? '';
 		server.failingTokenSets = 1;
 		expect(await refusal(session.rotateWebhookToken(id))).toBeInstanceOf(WebhookUrlUnsentError);
-		await session.checkWebhookTokens();
+		await session.checkTopics();
 		expect(server.webhooks.get(id)).toBe(session.vault?.topics[0]?.webhook_token);
 	});
 
@@ -687,7 +930,7 @@ describe('webhook topics', () => {
 		server.failingTokenSets = 1;
 		expect(await refusal(session.addTopic('front door', 'webhook'))).toMatchObject({ status: 503 });
 		const topic = session.vault?.topics[0];
-		await session.checkWebhookTokens();
+		await session.checkTopics();
 		expect(server.webhooks.get(topic?.topic_id ?? '')).toBe(topic?.webhook_token);
 	});
 
@@ -695,7 +938,7 @@ describe('webhook topics', () => {
 		const { server, session } = await signedUp();
 		await session.addTopic('front door', 'webhook');
 		server.calls.length = 0;
-		await Promise.all([session.checkWebhookTokens(), session.checkWebhookTokens()]);
+		await Promise.all([session.checkTopics(), session.checkTopics()]);
 		expect(server.calls).toEqual(['GET /v1/account/topics']);
 	});
 
@@ -705,7 +948,7 @@ describe('webhook topics', () => {
 		const other = device(server);
 		server.calls.length = 0;
 		await other.signIn(EMAIL, PASSWORD);
-		await other.webhookTokensChecked;
+		await other.topicsChecked;
 		expect(server.calls).toEqual(['POST /v1/auth/login', 'GET /v1/account/topics']);
 	});
 

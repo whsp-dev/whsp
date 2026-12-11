@@ -237,27 +237,30 @@ test('a first page refused for the token ends the session and one that fails is 
 	expect(flaky.asked).toHaveLength(2);
 });
 
-test('a topic that leaves the account while in the vault is named and comes back with a message', async () => {
+test('a topic that leaves the account is told of for the session to check and its messages go', async () => {
 	const keys = await generateTopicKeyPair();
-	const { inbox, relay, connect, replay, last } = harness();
+	const { inbox, relay, connect, replay, last, suspected } = harness();
 	await connect('whsp_tok_x', 'acct-1', [keys.topicId, 'other']);
 	const one = await relay.publish(keys, { body: 'one' });
 	await replay(messageEvent(one));
 	const events: InboxEvent[] = [];
 	inbox.listen((e) => events.push(e));
 
+	// One change at a time, each told as it's applied; the session decides which the vault still holds.
 	last().event({ type: 'topic_removed', topic_id: keys.topicId, seq: ++relay.seq });
 	last().event({ type: 'topic_removed', topic_id: 'not-in-the-vault', seq: ++relay.seq });
 	await inbox.settled();
-	expect([...inbox.refusedTopics]).toEqual([keys.topicId]);
+	expect(suspected).toEqual([[keys.topicId], ['not-in-the-vault']]);
 	expect(heard(events)).toEqual([`removed  topic ${keys.topicId}`, 'removed  topic not-in-the-vault']);
 	expect(inbox.isGone(one.id, one.topic_id, one.seq)).toBe(true);
+});
 
-	last().event(messageEvent(await relay.publish(keys, { body: 'registered again' })));
+test('an expired cursor tells that the inbox started over', async () => {
+	const { inbox, connect, last, startedOver } = harness();
+	await connect();
+	last().handlers.close(1008, 'cursor_expired');
 	await inbox.settled();
-	expect(inbox.refusedTopics.size).toBe(0);
-	inbox.setTopics(['other']);
-	expect(inbox.refusedTopics.size).toBe(0);
+	expect(startedOver()).toBe(1);
 });
 
 test('a message of a topic the vault lacks asks for the vault once per topic until the connection drops', async () => {
@@ -334,17 +337,17 @@ test('the first page of an empty cache asks for the vault once for a topic it la
 	expect(unknownTopics).toEqual([[made.topicId]]);
 });
 
-test('a topic page the server refuses as unknown names the topic', async () => {
+test('a topic page the server refuses as unknown tells of the topic for the session to check', async () => {
 	const keys = await generateTopicKeyPair();
 	const relay = new FakeRelay();
 	// More than a page, so the cache isn't the whole history and the topic's page goes to the server.
 	for (let i = 0; i < PAGE_SIZE + 5; i++) await relay.publish(keys, { body: `n${String(i)}` });
-	const { inbox, connect } = harness(relay);
+	const { inbox, connect, suspected } = harness(relay);
 	await connect('whsp_tok_x', 'acct-1', ['gone-elsewhere']);
 	relay.failNext = new ApiError(404, 'unknown_topic', 'no such topic');
 	const refused = await inbox.page({ topic: 'gone-elsewhere', minPriority: 1 }, null).catch((e: unknown) => e);
 	expect((refused as ApiError).code).toBe('unknown_topic');
-	expect([...inbox.refusedTopics]).toEqual(['gone-elsewhere']);
+	expect(suspected).toEqual([['gone-elsewhere']]);
 });
 
 test('a page comes from the cache then from the server below what is known and is cached for next time', async () => {

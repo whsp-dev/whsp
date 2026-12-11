@@ -1,3 +1,5 @@
+/* eslint-disable svelte/prefer-svelte-reactivity -- The session works on plain sets of its own and hands the page fresh immutable
+   copies through $state.raw, once per change; the rest never reach the page. */
 import {
 	ApiError,
 	type ApiClient,
@@ -53,6 +55,9 @@ import {
 // The signed-in account in the browser. The token and `vault_data_key` live only in this object's memory: never in localStorage,
 // IndexedDB or a cookie (docs/ARCHITECTURE.md, Security model). A reload forgets them, and the app asks for the password again; only
 // the email is remembered, so that screen can say whose vault it unlocks.
+
+/** The refusals that keep a sealed topic off the account however often it's registered again (docs/PROTOCOL.md §4). */
+const REGISTRATION_REFUSED: ReadonlySet<string> = new Set(['topic_limit', 'topic_taken', 'wrong_topic_kind']);
 
 export type SessionStatus = 'signed-out' | 'locked' | 'unlocked';
 
@@ -163,12 +168,29 @@ export class Session {
 	deleted = $state(false);
 
 	/**
-	 * Settles once the latest check (an unlock, a load of the topics) has sent the server any webhook token the vault holds that it
-	 * doesn't (#checkWebhookTokens); it never rejects. Nothing waits for it but tests.
+	 * The vault's sealed topics the server lost and won't take back (docs/PROTOCOL.md §3, Sync): registered again once a fresh vault
+	 * still held them, and refused (the account's topic cap, an id another account holds). One registered or listed again, or that
+	 * leaves the vault, leaves this too; a lock clears it.
 	 */
-	webhookTokensChecked: Promise<void> = Promise.resolve();
+	readonly goneTopics: ReadonlySet<string> = $derived.by(() => {
+		const sealed = new Set((this.vault?.topics ?? []).filter((t) => topicKind(t) === 'sealed').map((t) => t.topic_id));
+		return new Set([...this.#gone].filter((id) => sealed.has(id)));
+	});
+	#gone = $state.raw<ReadonlySet<string>>(new Set());
+	/** Settles once the topics named as maybe gone so far have been checked against a fresh vault; never rejects. For tests. */
+	suspectsChecked: Promise<void> = Promise.resolve();
+	/** Topics named as maybe gone, waiting for a fresh vault to say ([topicsSuspected]); one confirmation runs at a time. */
+	#suspects = new Set<string>();
+	#confirming = false;
+
+	/**
+	 * Settles once the latest check (an unlock, a load of the topics) has listed the account's topics, handing the sealed ones it
+	 * lacks to [topicsSuspected] and sending the server any webhook token the vault holds that it doesn't (#checkTopics); it never
+	 * rejects. Nothing waits for it but tests.
+	 */
+	topicsChecked: Promise<void> = Promise.resolve();
 	/** The check running now and the unlock it belongs to, so a load of the topics while it runs doesn't start a second. */
-	#tokenCheck: { secrets: Secrets; done: Promise<void> } | null = null;
+	#topicCheck: { secrets: Secrets; done: Promise<void> } | null = null;
 
 	#secrets: Secrets | null = null;
 	/**
@@ -535,6 +557,8 @@ export class Session {
 			});
 		} catch (error) {
 			this.#planRefusal(error);
+			// The account no longer holds this sealed topic, or it was deleted elsewhere and this vault is behind.
+			if (error instanceof ApiError && error.code === 'unknown_topic') this.topicsSuspected([topicId]);
 			throw error;
 		}
 	}
@@ -643,22 +667,93 @@ export class Session {
 	 * vault back. Never throws: offline, or refused, the vault this device has stays (a refused token locks the app as ever).
 	 */
 	refreshVault(): Promise<void> {
+		return this.#refreshQueued().then(() => undefined);
+	}
+
+	/** [refreshVault], saying whether the server answered: only then does the vault held say what the server's does. */
+	#refreshQueued(): Promise<boolean> {
 		const refresh = this.#saves.then(() => this.#reloadQuietly());
 		this.#saves = refresh;
 		return refresh;
 	}
 
 	/**
-	 * Fetches the vault again for what another device changed (a webhook URL it replaced), when the answer at hand is something
-	 * else: the caller reports its own error, so a failed fetch here only leaves the vault as it was.
+	 * Topics that may have left the account: one the check of the topics didn't find, a `topic_removed`, a page or a send answered
+	 * `unknown_topic`. Most often the topic was deleted on another device, which takes it out of the vault before it unregisters it,
+	 * so the vault is fetched again first: a sealed topic the fresh vault still holds is registered again ([registerAgain]), and a
+	 * webhook topic's registration is sent again by the check of the topics. Only topics in the vault as they're named count, so
+	 * this device's own deletions (out of the vault first) cost nothing; named while a fetch runs, they wait for the next one. A
+	 * fetch that fails changes nothing: the next check of the topics tries again.
 	 */
-	async #reloadQuietly(): Promise<void> {
+	topicsSuspected(topicIds: readonly string[]): void {
 		const secrets = this.#secrets;
 		if (secrets === null) return;
+		const held = new Set(readVault(secrets.vault).topics.map((t) => t.topic_id));
+		for (const id of topicIds) if (held.has(id)) this.#suspects.add(id);
+		if (this.#suspects.size === 0 || this.#confirming) return;
+		this.#confirming = true;
+		this.suspectsChecked = this.#confirmSuspects(secrets).finally(() => {
+			this.#confirming = false;
+			// Named for another session (a lock and an unlock while this ran): theirs now.
+			if (this.#suspects.size > 0) this.topicsSuspected([]);
+		});
+	}
+
+	async #confirmSuspects(secrets: Secrets): Promise<void> {
+		while (this.#suspects.size > 0) {
+			const named = [...this.#suspects];
+			this.#suspects.clear();
+			const answered = await this.#refreshQueued();
+			if (this.#secrets !== secrets) {
+				this.#suspects.clear();
+				return;
+			}
+			if (!answered) continue;
+			const topics = readVault(secrets.vault).topics;
+			let hooks = false;
+			for (const id of named) {
+				const topic = topics.find((t) => t.topic_id === id);
+				if (topic === undefined) continue;
+				if (topicKind(topic) === 'webhook') hooks = true;
+				else await this.#registerAgain(secrets, id);
+				if (this.#secrets !== secrets) return;
+			}
+			if (hooks) void this.checkTopics();
+		}
+	}
+
+	/**
+	 * Registers sealed topic [topicId] again, as its keys are in the vault but the server lost it (an old client, a registration
+	 * lost): it takes messages again. One the server won't take back (the account's topic cap, an id another account holds) is
+	 * named gone; without an answer nothing changes, and the next check of the topics tries again.
+	 */
+	async #registerAgain(secrets: Secrets, topicId: string): Promise<void> {
+		try {
+			await this.#api.registerTopic(secrets.token, topicId);
+			if (this.#secrets !== secrets) return;
+			this.#gone = new Set([...this.#gone].filter((id) => id !== topicId));
+		} catch (error) {
+			if (this.#secrets !== secrets) return;
+			if (error instanceof ApiError && REGISTRATION_REFUSED.has(error.code))
+				this.#gone = new Set([...this.#gone, topicId]);
+			else this.#refused(error);
+		}
+	}
+
+	/**
+	 * Fetches the vault again for what another device changed (a webhook URL it replaced), when the answer at hand is something
+	 * else: the caller reports its own error, so a failed fetch here only leaves the vault as it was. True when the server answered
+	 * for this session: the vault held is then the server's, or newer.
+	 */
+	async #reloadQuietly(): Promise<boolean> {
+		const secrets = this.#secrets;
+		if (secrets === null) return false;
 		try {
 			await this.#reload(secrets);
+			return this.#secrets === secrets;
 		} catch {
 			// #reload has already locked the app on a refused token; anything else keeps the vault this device has.
+			return false;
 		}
 	}
 
@@ -712,32 +807,44 @@ export class Session {
 	}
 
 	/**
-	 * Sends the server any webhook token the vault holds that it doesn't, as an unlock does: each load of the topics calls it, so a
-	 * new URL or a topic whose call failed reaches the server without signing in again. One check at a time; it never rejects.
+	 * Checks the vault's topics against the account's, as an unlock does: each load of the topics calls it, and the inbox when it
+	 * starts over, so a sealed topic the server lost is registered again, and a new URL or a topic whose call failed reaches the
+	 * server without signing in again. One check at a time; it never rejects.
 	 */
-	checkWebhookTokens(): Promise<void> {
+	checkTopics(): Promise<void> {
 		const secrets = this.#secrets;
 		if (secrets === null) return Promise.resolve();
-		if (this.#tokenCheck?.secrets !== secrets) {
+		if (this.#topicCheck?.secrets !== secrets) {
 			const check = { secrets, done: Promise.resolve() };
-			check.done = this.#checkWebhookTokens(secrets).finally(() => {
-				if (this.#tokenCheck === check) this.#tokenCheck = null;
+			check.done = this.#checkTopics(secrets).finally(() => {
+				if (this.#topicCheck === check) this.#topicCheck = null;
 			});
-			this.#tokenCheck = check;
+			this.#topicCheck = check;
 		}
-		this.webhookTokensChecked = this.#tokenCheck.done;
-		return this.#tokenCheck.done;
+		this.topicsChecked = this.#topicCheck.done;
+		return this.#topicCheck.done;
 	}
 
 	/**
-	 * After an unlock or on a load of the topics: sends again each webhook token the vault holds that the server doesn't (a topic it doesn't list, or lists with
-	 * another token's hash), as when a call failed after the vault was saved. Quietly: whatever fails is tried at the next check.
+	 * After an unlock, on a load of the topics, or when the inbox starts over: lists the account's topics. A sealed topic of the vault
+	 * that isn't listed goes to [topicsSuspected], to be registered again (its ids are taken first: one added elsewhere meanwhile is
+	 * registered before it's in a vault, so it can't be missed by a list read before). Then sends again each webhook token the vault holds that the server doesn't (a topic it
+	 * doesn't list, or lists with another token's hash), as when a call failed after the vault was saved. Quietly: whatever fails is
+	 * tried at the next check, and a list that fails changes nothing.
 	 */
-	async #checkWebhookTokens(secrets: Secrets): Promise<void> {
-		const hooks = readVault(secrets.vault).topics.filter((t) => topicKind(t) === 'webhook');
-		if (hooks.every((t) => (t.webhook_token ?? null) === null)) return;
+	async #checkTopics(secrets: Secrets): Promise<void> {
+		const topics = readVault(secrets.vault).topics;
+		const sealed = topics.filter((t) => topicKind(t) === 'sealed').map((t) => t.topic_id);
+		const hooks = topics.filter((t) => topicKind(t) === 'webhook');
 		try {
 			const listed = await this.#api.topics(secrets.token);
+			if (this.#secrets !== secrets) return;
+			const held = new Set(listed.map((t) => t.topic_id));
+			// A topic listed is carried again; one missing is registered again once a fresh vault says it's still held, as a deletion
+			// on another device that this vault hasn't seen yet takes it out of the vault before off the account.
+			this.#gone = new Set([...this.#gone].filter((id) => !held.has(id)));
+			const missing = sealed.filter((id) => !held.has(id));
+			if (missing.length > 0) this.topicsSuspected(missing);
 			for (const topic of hooks) {
 				const token = topic.webhook_token ?? null;
 				if (token === null) continue;
@@ -807,7 +914,7 @@ export class Session {
 		this.expired = false;
 		this.deleted = false;
 		this.#remembered.set(response.email);
-		void this.checkWebhookTokens();
+		void this.checkTopics();
 	}
 
 	#close(status: SessionStatus): void {
@@ -815,6 +922,8 @@ export class Session {
 		this.#secrets?.vaultDataKey.fill(0);
 		this.#secrets = null;
 		this.#sealedPairing = null;
+		this.#gone = new Set();
+		this.#suspects.clear();
 		this.vault = null;
 		this.status = status;
 	}

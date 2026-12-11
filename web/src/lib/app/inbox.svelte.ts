@@ -81,6 +81,13 @@ export interface InboxOptions {
 	 * device arrives before this browser's copy names it (docs/PROTOCOL.md §3, Sync). Told once per topic until the connection drops.
 	 */
 	onUnknownTopics?: (topicIds: readonly string[]) => void;
+	/**
+	 * Topics the relay said left the account (a `topic_removed`, or a page of one answered `unknown_topic`): most often deleted on
+	 * another device, which takes a topic out of the vault first, so the session checks a fresh vault before it says any is gone.
+	 */
+	onTopicsSuspected?: (topicIds: readonly string[]) => void;
+	/** The relay couldn't say what changed since the cursor, so the cache started over: a `topic_removed` may have been missed. */
+	onStartedOver?: () => void;
 }
 
 const defaultSchedule = (run: () => void, ms: number) => {
@@ -109,8 +116,6 @@ export class Inbox {
 	 * and ones a reconnect found. What was stored before [start] isn't new; nothing about what was read is kept anywhere.
 	 */
 	unseen = $state.raw<ReadonlyMap<string, string>>(new Map());
-	/** Topics still in the vault that left the account on the server (unregistered on another device). */
-	refusedTopics = $state.raw<ReadonlySet<string>>(new Set());
 
 	readonly #connect: Connect;
 	readonly #history: (token: string, query: HistoryQuery) => Promise<HistoryPage>;
@@ -122,6 +127,8 @@ export class Inbox {
 	readonly #onSessionEnded: () => void;
 	readonly #onUpdateRequired: () => void;
 	readonly #onUnknownTopics: (topicIds: readonly string[]) => void;
+	readonly #onTopicsSuspected: (topicIds: readonly string[]) => void;
+	readonly #onStartedOver: () => void;
 
 	#token: string | null = null;
 	#account: string | null = null;
@@ -170,6 +177,8 @@ export class Inbox {
 		this.#onSessionEnded = options.onSessionEnded ?? (() => undefined);
 		this.#onUpdateRequired = options.onUpdateRequired ?? (() => undefined);
 		this.#onUnknownTopics = options.onUnknownTopics ?? (() => undefined);
+		this.#onTopicsSuspected = options.onTopicsSuspected ?? (() => undefined);
+		this.#onStartedOver = options.onStartedOver ?? (() => undefined);
 	}
 
 	/** Opens [accountId]'s cache and follows the account with [token]. With the token it already has, only the topics change. */
@@ -186,11 +195,9 @@ export class Inbox {
 		void this.#begin(this.#generation);
 	}
 
-	/** The vault's topics changed: one no longer there isn't reported as refused. */
+	/** The vault's topics changed: a message of one it now has is no longer of a topic it lacks. */
 	setTopics(topicIds: readonly string[]): void {
 		this.#topics = new Set(topicIds);
-		const refused = new Set([...this.refusedTopics].filter((id) => this.#topics.has(id)));
-		if (refused.size !== this.refusedTopics.size) this.refusedTopics = refused;
 	}
 
 	/** Disconnects and forgets what's on screen, keeping the cache: locking. */
@@ -220,7 +227,6 @@ export class Inbox {
 		this.ready = false;
 		this.loaded = false;
 		this.unseen = new Map();
-		this.refusedTopics = new Set();
 	}
 
 	/** Stops and deletes the cache: signing out, or leaving the account from the lock screen. */
@@ -309,9 +315,9 @@ export class Inbox {
 				minPriority: filter.minPriority
 			});
 		} catch (error) {
-			// A topic of the vault the account no longer holds on the server: name it, as a `topic_removed` would.
+			// A topic the account no longer holds on the server, or one deleted elsewhere that this vault still has: say so.
 			if (error instanceof ApiError && error.code === 'unknown_topic' && filter.topic !== null)
-				this.#refuse(new Map([[filter.topic, 0]]), []);
+				this.#onTopicsSuspected([filter.topic]);
 			throw error;
 		}
 		const last = page.messages.at(-1);
@@ -440,6 +446,7 @@ export class Inbox {
 			// screen stays until that's in, so nothing flickers.
 			this.#cursor = null;
 			this.status = 'connecting';
+			this.#onStartedOver();
 			const generation = ++this.#generation;
 			void this.#write(() => 'clear').then(() => this.#begin(generation));
 			return;
@@ -512,7 +519,7 @@ export class Inbox {
 		await this.#write(() => (writing === null ? { changes } : { changes, cursor: writing }));
 		if (!current()) return;
 		this.#cursor = cursor;
-		this.#refuse(topics, kept);
+		if (topics.size > 0) this.#onTopicsSuspected([...topics.keys()]);
 		this.#askForVault(kept);
 
 		if (removed.size > 0 || topics.size > 0) {
@@ -621,15 +628,6 @@ export class Inbox {
 
 	#tell(event: InboxEvent): void {
 		for (const listener of this.#listeners) listener(event);
-	}
-
-	/** A topic that left the account while still in the vault is refused; one that has messages again is back. */
-	#refuse(left: ReadonlyMap<string, number>, added: readonly NumberedMessage[]): void {
-		const refused = new Set(this.refusedTopics);
-		for (const id of left.keys()) if (this.#topics.has(id)) refused.add(id);
-		for (const m of added) refused.delete(m.topic_id);
-		if (refused.size !== this.refusedTopics.size || [...refused].some((id) => !this.refusedTopics.has(id)))
-			this.refusedTopics = refused;
 	}
 
 	/** Tells of the topics of [messages] the vault doesn't have, each once, apart from the connection so it never holds it up. */

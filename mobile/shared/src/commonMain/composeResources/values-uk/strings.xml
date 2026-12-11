@@ -397,6 +397,14 @@
     <string name="topics_list_label">Ваші теми</string>
     <string name="topic_open">Відкрити %1$s</string>
     <string name="topic_open_paused">Відкрити %1$s, призупинена</string>
+    <string name="inbox_topic_gone">На сервері більше немає теми %1$s, тому все, що до неї надсилають, не надходить. Видаліть її зі своїх тем.</string>
+    <string name="inbox_topics_gone">На сервері більше немає тем %1$s, тому все, що до них надсилають, не надходить. Видаліть їх зі своїх тем.</string>
+    <string name="inbox_topics_gone_open">Відкрити теми</string>
+    <string name="topic_not_carried_tag">немає на сервері</string>
+    <string name="topic_open_not_carried">Відкрити %1$s, немає на сервері</string>
+    <string name="topic_not_carried">На сервері більше немає цієї теми, тому все, що до неї надсилають, не надходить. Видаліть її зі своїх тем.</string>
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s і %2$s</string>
     <string name="topic_new">нова тема</string>
     <string name="topic_kind_label">Як вона приймає повідомлення</string>
     <string name="topic_kind_sealed">Запечатана</string>

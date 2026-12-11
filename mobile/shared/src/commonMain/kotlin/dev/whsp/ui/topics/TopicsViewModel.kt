@@ -58,10 +58,10 @@ class TopicsViewModel(
     private var shown = false
 
     val uiState: StateFlow<TopicsUiState> =
-        combine(topics.vault, topics.paused, adding, local, webhook) { vault, paused, open, local, webhook ->
+        combine(combine(topics.vault, topics.paused, topics.gone, ::Triple), adding, local, webhook) { (vault, paused, gone), open, local, webhook ->
             TopicsUiState(
                 topics = vault?.topics.orEmpty().map {
-                    TopicItem(it.topicId, it.name, it.createdAtMs, it.muted, it.isWebhook, paused = it.topicId in paused.ids)
+                    TopicItem(it.topicId, it.name, it.createdAtMs, it.muted, it.isWebhook, paused = it.topicId in paused.ids, gone = it.topicId in gone)
                 },
                 adding = open,
                 busy = local.busy,

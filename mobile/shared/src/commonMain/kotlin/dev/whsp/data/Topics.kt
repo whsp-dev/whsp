@@ -21,13 +21,21 @@ import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspCrypto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 /** A name the vault won't take for a topic: blank, too long or already used ([TopicNames]). Nothing was saved. */
@@ -58,6 +66,28 @@ interface Topics {
 
     /** The topics the server has paused, as it last listed them: none until it has. */
     val paused: StateFlow<PausedTopics>
+
+    /**
+     * The vault's sealed topics the server lost and won't take back (docs/PROTOCOL.md §3, Sync): registered again once a fresh
+     * vault still held them, and refused (the account's topic cap, an id another account holds). One registered or listed again, or
+     * that leaves the vault, leaves this; a lock clears it.
+     */
+    val gone: StateFlow<Set<String>>
+
+    /**
+     * Topics the inbox heard leave the account (a `topic_removed`, a page answered `unknown_topic`). Most often deleted on another
+     * device, which takes a topic out of the vault first, so the vault is fetched again first: a sealed topic it still holds is
+     * registered again (named [gone] if the server refuses), and a webhook topic's registration is sent again. Only topics in the
+     * vault as they're named count. Returns at once.
+     */
+    fun topicsSuspected(topicIds: Collection<String>)
+
+    /**
+     * Lists the account's topics again, registering again the sealed ones the server lost: [always] when the inbox started over (its cursor expired), so a
+     * topic's leaving may have been missed; otherwise only if nothing has since this account opened (the inbox shown on a cold
+     * launch, the listing as it unlocked having failed). Returns at once.
+     */
+    fun checkTopics(always: Boolean)
 
     /** Fetches the vault again, for a topic made or changed on another device, and which topics are paused; never throws. */
     suspend fun refresh()
@@ -113,6 +143,9 @@ private val NOT_ABOUT_THE_TOPIC = setOf(ErrorCode.INVALID_TOKEN, ErrorCode.VAULT
 
 private const val UPDATE_REQUIRED = "update_required"
 
+/** The refusals that keep a sealed topic off the account however often it's registered again (docs/PROTOCOL.md §4). */
+private val REGISTRATION_REFUSED = setOf(ErrorCode.TOPIC_LIMIT, ErrorCode.TOPIC_TAKEN, ErrorCode.WRONG_TOPIC_KIND)
+
 /**
  * [Topics] for the account open in [session], over [api]; tests are sent through [relay]. In [scope], for as long as it runs, it
  * follows the session: locked or signed out, no topic is paused any more; unlocked again, the paused ones are listed anew.
@@ -121,7 +154,7 @@ class AccountTopics(
     private val session: AccountSession,
     private val api: AccountClient,
     private val relay: RelayClient,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     private val clock: Clock = Clock.System,
 ) : Topics {
     override val vault: Flow<TopicVault?> = session.state.map { (it as? SessionState.Unlocked)?.vault }.distinctUntilChanged()
@@ -129,12 +162,33 @@ class AccountTopics(
     private val pausedNow = MutableStateFlow(PausedTopics())
     override val paused: StateFlow<PausedTopics> = pausedNow.asStateFlow()
 
+    private val goneNow = MutableStateFlow(emptySet<String>())
+    override val gone: StateFlow<Set<String>> =
+        combine(goneNow, session.state) { ids, state ->
+            val sealed = (state as? SessionState.Unlocked)?.vault?.topics.orEmpty().filter { !it.isWebhook }.map { it.topicId }
+            ids.intersect(sealed.toSet())
+        }.stateIn(scope, SharingStarted.Eagerly, emptySet())
+
+    /** The open account the topics were last listed for, so [checkTopics] lists once per unlock. */
+    private var checkedFor: OpenAccount? = null
+
+    /** Topics named as maybe gone, waiting for a fresh vault ([topicsSuspected]); one confirmation at a time takes them all. */
+    private val suspects = MutableStateFlow(emptySet<String>())
+    private val confirming = Mutex()
+
+    /** The latest confirmation; for tests. */
+    internal var suspectsChecked: Job? = null
+
     init {
         scope.launch {
             // The account open as this starts: already listed, or about to be, by the screen that asked for these topics.
             var open = (session.state.value as? SessionState.Unlocked)?.accountId
             session.state.map { (it as? SessionState.Unlocked)?.accountId }.distinctUntilChanged().collect { id ->
-                if (id != open) pausedNow.value = PausedTopics()
+                if (id != open) {
+                    pausedNow.value = PausedTopics()
+                    goneNow.value = emptySet()
+                    suspects.value = emptySet()
+                }
                 if (id != null && id != open) listQuietly()
                 open = id
             }
@@ -155,18 +209,88 @@ class AccountTopics(
         syncWebhooksQuietly(held)
     }
 
-    /** The server's topics, noting which are paused; null when they couldn't be listed. */
+    override fun checkTopics(always: Boolean) {
+        val account = session.account ?: return
+        if (always || account !== checkedFor) scope.launch { check() }
+    }
+
+    /** Lists the server's topics (which names the paused ones and registers again the lost ones), then gives it the webhook tokens it lacks. */
+    private suspend fun check() {
+        val held = listQuietly() ?: return
+        syncWebhooksQuietly(held)
+    }
+
+    override fun topicsSuspected(topicIds: Collection<String>) {
+        val held = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty().map { it.topicId }.toSet()
+        val named = topicIds.filter { it in held }
+        if (named.isEmpty()) return
+        suspects.update { it + named }
+        suspectsChecked = scope.launch { confirming.withLock { confirmSuspects() } }
+    }
+
+    /**
+     * Takes every topic named so far and fetches the vault (queued behind a save, never adopting an older one): a sealed topic it
+     * still holds is registered again ([registerAgain]); a webhook topic it still holds is sent again. A fetch that fails changes
+     * nothing, so a topic deleted elsewhere is never put back: the next listing tries again. Named while a fetch runs, a topic waits
+     * for the next.
+     */
+    private suspend fun confirmSuspects() {
+        while (true) {
+            val named = suspects.getAndUpdate { emptySet() }
+            if (named.isEmpty()) return
+            val account = session.account ?: return
+            if (!session.fetchVault() || session.account !== account) continue
+            val topics = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty().filter { it.topicId in named }
+            for (topic in topics.filter { !it.isWebhook }) {
+                registerAgain(account, topic.topicId)
+                if (session.account !== account) return
+            }
+            if (topics.any { it.isWebhook }) check()
+        }
+    }
+
+    /**
+     * Registers sealed topic [topicId] again, as its keys are in the vault but the server lost it (an old client, a registration
+     * lost): it takes messages again. One the server won't take back (the account's topic cap, an id another account holds) is
+     * [gone]; without an answer nothing changes, and the next listing tries again.
+     */
+    private suspend fun registerAgain(account: OpenAccount, topicId: String) {
+        try {
+            api.registerTopic(account.token, topicId)
+            if (session.account === account) goneNow.update { it - topicId }
+        } catch (e: ServerRefusal) {
+            if (session.account !== account) return
+            if (e.code in REGISTRATION_REFUSED) goneNow.update { it + topicId } else session.refused(e)
+        } catch (e: Unreachable) {
+            log.i(e) { "a topic the server lost couldn't be registered again: no connection" }
+        }
+    }
+
+    /**
+     * The server's topics, noting which are paused, and sending the vault's sealed topics it lacks to be registered again
+     * ([topicsSuspected]); null when they couldn't be listed. The vault's ids are taken first: a topic added elsewhere meanwhile is registered before it's in a vault,
+     * so a list read before can't miss it.
+     */
     private suspend fun listQuietly(): List<AccountTopic>? {
         val account = session.account
         if (account == null) {
             pausedNow.value = PausedTopics()
             return null
         }
+        val sealed = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty().filter { !it.isWebhook }.map { it.topicId }
         return try {
             api.topics(account.token).also { listed ->
                 val ids = listed.filter { it.disabled }.mapTo(mutableSetOf()) { it.topicId }
                 // Locked or signed out meanwhile, the list belongs to an account no longer open: it isn't shown.
-                if (session.account === account) pausedNow.value = PausedTopics(ids, (listed.size - ids.size).takeIf { ids.isNotEmpty() })
+                if (session.account === account) {
+                    pausedNow.value = PausedTopics(ids, (listed.size - ids.size).takeIf { ids.isNotEmpty() })
+                    val listedIds = listed.map { it.topicId }.toSet()
+                    // A topic listed is carried again; one missing is registered again once a fresh vault says it's still held, as a
+                    // deletion on another device that this vault hasn't seen yet takes it out of the vault before off the account.
+                    goneNow.update { known -> known - listedIds }
+                    checkedFor = account
+                    topicsSuspected(sealed.filter { it !in listedIds })
+                }
             }
         } catch (e: Unreachable) {
             log.i(e) { "the server's topics couldn't be listed: no connection" }
@@ -369,10 +493,16 @@ class AccountTopics(
             return
         }
         val payload = NotificationPayload(title = title, body = body, priority = priority, sentAtMs = clock.now().toEpochMilliseconds())
-        relay.publish(
-            topicId,
-            PublishEnvelope(ciphertext = WhspCrypto.seal(topic.publicKey, payload), ttlSeconds = ttlSeconds, priority = priority),
-        )
+        try {
+            relay.publish(
+                topicId,
+                PublishEnvelope(ciphertext = WhspCrypto.seal(topic.publicKey, payload), ttlSeconds = ttlSeconds, priority = priority),
+            )
+        } catch (e: ServerRefusal) {
+            // The account no longer holds this sealed topic, or it was deleted elsewhere and this vault is behind.
+            if (e.code == ErrorCode.UNKNOWN_TOPIC) topicsSuspected(setOf(topicId))
+            throw e
+        }
     }
 
     private fun currentTopics(): List<VaultTopic> = (session.state.value as? SessionState.Unlocked)?.vault?.topics.orEmpty()

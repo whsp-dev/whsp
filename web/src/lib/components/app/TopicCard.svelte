@@ -8,6 +8,7 @@
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import House from '@lucide/svelte/icons/house';
 	import CirclePause from '@lucide/svelte/icons/circle-pause';
+	import CloudOff from '@lucide/svelte/icons/cloud-off';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -63,12 +64,14 @@
 	// [ondelete] deletes the topic (keeping its card as it is meanwhile) and throws a refusal, and [ondeleted] runs once the confirm
 	// has closed, to let the card go and move focus to what takes its place. [paused] is a topic past the plan's topic cap, which the
 	// server refuses messages for (`topic_disabled`): greyed out, with why, and no test from here; [maxTopics] is that cap.
-	// [sellsPro] is whether the server sells Pro: only then does a paused topic suggest upgrading.
+	// [sellsPro] is whether the server sells Pro: only then does a paused topic suggest upgrading. [gone] is a topic the server no
+	// longer carries (docs/PROTOCOL.md §3, Sync): drawn as paused is, with why, and no test from here; it wins over paused.
 	let {
 		topic,
 		session,
 		maxTtlSeconds,
 		paused = false,
+		gone = false,
 		maxTopics = 0,
 		sellsPro = false,
 		ondelete,
@@ -79,12 +82,16 @@
 		session: Session;
 		maxTtlSeconds: number;
 		paused?: boolean;
+		gone?: boolean;
 		maxTopics?: number;
 		sellsPro?: boolean;
 		ondelete: () => Promise<void>;
 		ondeleted: () => void;
 		ref?: HTMLElement | null | undefined;
 	} = $props();
+
+	// Muted, paused or gone: the muted look.
+	const quiet = $derived(topic.muted || paused || gone);
 
 	let renaming = $state(false);
 	let newName = $state('');
@@ -249,7 +256,7 @@
 	bind:this={ref}
 	tabindex="-1"
 	aria-labelledby={`name-${topic.topic_id}`}
-	data-muted={topic.muted || paused}
+	data-muted={quiet}
 	data-paused={paused}
 	data-testid="topic-card"
 	class="border border-t-2 border-hairline border-t-hairline-strong bg-surface transition-[border-color,box-shadow] outline-none focus-within:border-t-phosphor hover:border-t-phosphor focus-visible:ring-1 focus-visible:ring-phosphor data-[muted=true]:border-dashed"
@@ -286,30 +293,29 @@
 				<span
 					class={[
 						'flex size-9 shrink-0 items-center justify-center border',
-						topic.muted || paused
+						quiet
 							? 'border-hairline-strong bg-elevated text-fg-muted'
 							: 'border-phosphor/40 bg-phosphor-muted text-phosphor'
 					]}
 					aria-hidden="true"
 				>
-					{#if paused}<CirclePause class="size-4" strokeWidth={1.5} />{:else if topic.muted}<BellOff
+					{#if gone}<CloudOff class="size-4" strokeWidth={1.5} />{:else if paused}<CirclePause
 							class="size-4"
 							strokeWidth={1.5}
-						/>{:else if kind === 'webhook'}<Webhook class="size-4" strokeWidth={1.5} />{:else}<Lock
+						/>{:else if topic.muted}<BellOff class="size-4" strokeWidth={1.5} />{:else if kind === 'webhook'}<Webhook
 							class="size-4"
 							strokeWidth={1.5}
-						/>{/if}
+						/>{:else}<Lock class="size-4" strokeWidth={1.5} />{/if}
 				</span>
 				<div class="min-w-0">
 					<div class="flex min-w-0 items-center gap-2">
-						<h2
-							id={`name-${topic.topic_id}`}
-							class={['truncate text-base font-semibold', (topic.muted || paused) && 'text-fg-muted']}
-						>
+						<h2 id={`name-${topic.topic_id}`} class={['truncate text-base font-semibold', quiet && 'text-fg-muted']}>
 							{topic.name}
 						</h2>
-						<!-- As the app's topic row: the plan has paused it, which the notice below explains. -->
-						{#if paused}<Tag class="shrink-0">{m.topic_paused_tag()}</Tag>{/if}
+						<!-- As the app's topic row: gone from the server, or paused by the plan, which the notice below explains. -->
+						{#if gone}<Tag class="shrink-0">{m.topic_gone_tag()}</Tag>{:else if paused}<Tag class="shrink-0">
+								{m.topic_paused_tag()}
+							</Tag>{/if}
 					</div>
 					<p class="text-xs text-fg-muted">
 						<!-- The way the topic receives messages, which can't change: its title says so on hover. -->
@@ -388,7 +394,11 @@
 			</div>
 		{/if}
 	</header>
-	{#if paused}
+	{#if gone}
+		<div class="border-b border-dashed border-hairline px-4 py-3">
+			<Notice tone="warning" icon={CloudOff} data-testid="topic-gone">{m.topic_gone()}</Notice>
+		</div>
+	{:else if paused}
 		<div class="border-b border-dashed border-hairline px-4 py-3">
 			<Notice tone="warning" icon={CirclePause} data-testid="topic-paused">
 				{sellsPro ? m.topic_paused({ max: maxTopics }) : m.topic_paused_unsold({ max: maxTopics })}
@@ -623,7 +633,9 @@
 				{/if}
 				{#if testable}
 					<Tabs.Content value="browser" class="p-3 outline-none focus-visible:ring-1 focus-visible:ring-phosphor">
-						{#if paused}
+						{#if gone}
+							<p class="text-sm text-fg-muted">{m.topic_gone_no_test()}</p>
+						{:else if paused}
 							<p class="text-sm text-fg-muted">{m.topic_paused_no_test()}</p>
 						{:else}
 							<SendForm {session} {topic} {maxTtlSeconds} {sellsPro} />

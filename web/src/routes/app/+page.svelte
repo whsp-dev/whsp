@@ -2,6 +2,7 @@
 	import type { Markup } from '$lib/i18n';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
+	import CloudOff from '@lucide/svelte/icons/cloud-off';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Eye from '@lucide/svelte/icons/eye';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
@@ -38,6 +39,7 @@
 	import { errorMessage } from '$lib/app/messages';
 	import { PageWindow } from '$lib/app/pageWindow';
 	import { dateLocale } from '$lib/i18n';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import { atLeast } from '$lib/app/busy';
 	import { inPlaceOf } from '$lib/app/focus';
 	import { m } from '$lib/paraglide/messages';
@@ -182,7 +184,9 @@
 			clearTimeout(timer);
 		};
 	});
-	const refused = $derived([...inbox.refusedTopics].map((id) => names.get(id)).filter((name) => name !== undefined));
+	// The vault's topics the server no longer carries, in the vault's order, named as the locale lists names.
+	const gone = $derived(topics.filter((t) => session.goneTopics.has(t.topic_id)).map((t) => t.name));
+	const goneList = $derived(new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(gone));
 	const priorityLabel = $derived(priorityName(minPriority));
 	const filterOptions = $derived([
 		{ value: 'all', label: m.inbox_filter_all() },
@@ -431,13 +435,12 @@
 			<Notice tone="danger" role="alert">{pushError}</Notice>
 		{/if}
 
-		{#if refused.length > 0}
-			<Notice tone="warning">
-				<ParaglideMessage message={m.inbox_topics_gone} inputs={{ topics: refused.join(', ') }}>
-					{#snippet link({ children }: Markup)}<a class="link-quiet" href={resolve('/app/topics')}>
-							{@render children?.()}
-						</a>{/snippet}
-				</ParaglideMessage>
+		{#if gone.length > 0}
+			<Notice tone="warning" icon={CloudOff} data-testid="topics-gone">
+				{gone.length === 1 ? m.inbox_topic_gone({ topic: goneList }) : m.inbox_topics_gone({ topics: goneList })}
+				{#snippet action()}
+					<Button variant="outline" size="sm" href={resolve('/app/topics')}>{m.inbox_topics_gone_open()}</Button>
+				{/snippet}
 			</Notice>
 		{/if}
 

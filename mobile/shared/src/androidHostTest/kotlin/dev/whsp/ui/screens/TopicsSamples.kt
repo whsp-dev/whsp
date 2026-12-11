@@ -33,6 +33,7 @@ import dev.whsp.ui.resources.topic_delete_text
 import dev.whsp.ui.resources.topic_delete_title
 import dev.whsp.ui.resources.topic_example_message
 import dev.whsp.ui.resources.topic_new
+import dev.whsp.ui.resources.topic_not_carried
 import dev.whsp.ui.resources.topic_service_sheet_title
 import dev.whsp.ui.resources.topic_webhook_new_url_confirm
 import dev.whsp.ui.resources.topic_webhook_new_url_keep
@@ -124,6 +125,8 @@ internal val topicOpen = TopicUiState("backups", NOW - 2 * DAY, SAMPLE_PUBLISH_K
 internal val topicMuted = topicOpen.copy(name = "weekly-digest", addedAtMs = NOW - 35 * DAY, muted = true)
 internal val topicGone = TopicUiState(gone = true)
 internal val topicPaused = topicOpen.copy(paused = UiMessage(Res.string.error_topic_disabled, listOf("5")))
+internal val topicNotCarried = topicOpen.copy(paused = UiMessage(Res.string.topic_not_carried), notCarried = true)
+internal val topicsNotCarried = TopicsUiState(topics = sampleTopics.map { it.copy(paused = it.id == "t5", gone = it.id == "t1") })
 
 private const val SAMPLE_HOOK_URL = "https://whsp.dev/v1/hook/whsp_hook_q3Lx8VnR0cTb2WkYp5dHsAq3Lx8VnR0cTb2WkYp5d"
 

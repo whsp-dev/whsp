@@ -1,4 +1,6 @@
 {
+	"web-topics-registered-again": "Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau, et l’application web ne signale plus un sujet tout juste supprimé sur un autre appareil.",
+	"app-topics-registered-again": "Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau ; si le serveur le refuse, l’application vous le dit et vous mène aux sujets pour le supprimer.",
 	"web-new-topic-at-once": "Un message sur un sujet que vous venez d’ajouter sur un autre appareil s’affiche désormais dans l’application web dès son arrivée, sans recharger la page.",
 	"message-expiry": "Chaque message indique désormais quand il expire et quitte le serveur.",
 	"devices-list": "La page de votre compte et les réglages de l’app listent désormais les appareils et navigateurs qui reçoivent des notifications, leurs noms scellés pour que seuls vos appareils puissent les lire, et quand votre compte est plein, vous pouvez remplacer celui qui est inactif depuis le plus longtemps.",

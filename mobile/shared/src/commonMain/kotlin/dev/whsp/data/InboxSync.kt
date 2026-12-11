@@ -62,6 +62,10 @@ class InboxSync(
     private val retry: (attempt: Int) -> Duration = ::backoff,
     private val clock: ServerClock = ServerClock(),
     private val updateRequired: () -> Unit = {},
+    /** Topics the relay said left the account, for the topics to check against a fresh vault ([Topics.topicsSuspected]). */
+    private val topicsSuspected: (Set<String>) -> Unit = {},
+    /** The cache started over (the cursor expired), so a topic's leaving may have been missed ([Topics.checkTopics]). */
+    private val startedOver: () -> Unit = {},
 ) : InboxSource {
     private val mutableStatus = MutableStateFlow(LiveStatus.Paused)
     override val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
@@ -169,6 +173,8 @@ class InboxSync(
         val page = try {
             feed.history(account.token, below, PAGE_SIZE, filter)
         } catch (e: ServerRefusal) {
+            // A topic the account no longer holds on the server, or one deleted elsewhere that this vault still has: say so.
+            if (e.code == ErrorCode.UNKNOWN_TOPIC) filter.topic?.let { topicsSuspected(setOf(it)) }
             refused(e)
             throw e
         }
@@ -243,6 +249,7 @@ class InboxSync(
         removedTopics += topics
         if (added.isNotEmpty()) mutableEvents.emit(InboxEvent.Added(added))
         if (ids.isNotEmpty() || topics.isNotEmpty()) mutableEvents.emit(InboxEvent.Removed(ids, topics))
+        if (topics.isNotEmpty()) topicsSuspected(topics.keys)
         askForVault(added)
     }
 
@@ -394,6 +401,7 @@ class InboxSync(
         }
         ErrorCode.CURSOR_EXPIRED -> {
             log.i { "the cursor expired: dropping the cache" }
+            startedOver()
             writes.withLock {
                 cache.clear()
                 cursor = null

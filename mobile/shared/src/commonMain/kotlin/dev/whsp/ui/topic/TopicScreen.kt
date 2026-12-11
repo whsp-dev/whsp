@@ -119,7 +119,7 @@ fun TopicScreen(
         PageHeading(uiState.name, meta = stringResource(addedLine(uiState.webhook, uiState.muted), added))
         // While a confirm is up, why it was refused is said in it.
         FormAlert(uiState.error?.takeUnless { uiState.confirmingDelete || uiState.confirmingNewUrl }?.text())
-        FormAlert(uiState.paused?.text(), tone = AlertTone.Warning)
+        FormAlert(uiState.paused?.text(), tone = AlertTone.Warning, icon = if (uiState.notCarried) Lucide.CloudOff else Lucide.CirclePause)
         if (uiState.webhook) {
             WebhookCard(uiState, onSend = send.onOpen, onNewUrl = newUrl.onOpen)
             uiState.webhookUrl?.let { ServicesCard(uiState.name, it, uiState.webhookUrlShown) }

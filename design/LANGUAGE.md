@@ -245,7 +245,7 @@ Line height is CSS's: half the leading above the line and half below, never trim
 | Icon | 16, the 1.5 px stroke, in the tone, nudged 2 down to sit on the first line. By tone: a circled `!` for danger and warning, a check for accent. A caller may name what it's about instead: info for a fact (on the web, a vault saved by a newer whsp than its own), a bell or an eye for the notification offers |
 | Tones | **Danger**: a refusal, the form's own (`role="alert"`, read out at once). **Warning**: something to watch or fix elsewhere. **Accent** (phosphor): something worth turning on (read out politely). **Muted**: a choice the reader made that changes what they see (the inbox showing a muted topic): the muted look, a dashed `hairline-strong` line, no fill, a bell-off and the text in `fgMuted`, never read out (it follows their own pick). Something done is never an alert: see Done, under Busy |
 | Dashed | A passing state (the connection coming back): a dashed line of the tone, no fill, no icon, the text in `fgMuted`. The web's inbox only: the app shows its connection in the status line |
-| Action | A button at the end of the line, wrapping under the sentence when there's no room (the sentence's basis is 240): Retry now, Turn on, Unmute. On the app, so far only the muted note's Unmute |
+| Action | A button at the end of the line, wrapping under the sentence when there's no room (the sentence's basis is 240): Retry now, Turn on, Unmute, Open topics. On the app, so far the muted note's Unmute and the gone topics' Open topics |
 
 A form's refusal sits under the form, after its button, with the field's border in danger: never a toast, never inside the field.
 
@@ -255,6 +255,13 @@ muted look, drawn in colours and never faded, so it reads as well as any topic: 
 `paused` tag after the name (`Tag`, plain). Where the topic itself is open (the web's card, the app's topic page) a warning alert
 with the circle-pause says why and what turns it back on, and Send a test message waits; the inbox still shows what it received.
 The web's card and the app's row and page say it alike, in the same words.
+
+**Not on the server.** A sealed topic the server lost is registered again without a word; one it won't take back (the account's
+topic cap, an id another account holds: docs/PROTOCOL.md §3, Sync) takes nothing until it's deleted.
+It looks like a paused one, with Lucide's cloud-off in the badge and a `not on the server` tag, and wins over paused. Its card or
+page has a warning alert with the cloud-off saying so, and Send a test message waits. The inbox has a warning alert with the
+cloud-off naming them all (one sentence for one topic, another for several, the names joined as the language joins a list) and an
+Open topics button (`Button` outline, `sm` on the web; Secondary, Sm on the app).
 
 **Segmented choice.** One of a few values in a row of segments (the app's priority picker): the picked segment is set apart
 from the elevated sheet it sits on, sunk to `bgCanvas` in dark and raised to `bgSurface` in light, in a 1 px `hairline-strong`
@@ -351,7 +358,7 @@ and shown in both themes by the debug build's catalogue (`dev.whsp.ui.catalogue`
 | Plan | `app/PlanPanel.svelte`, on the account page | The plan card in `settings/SettingsScreen.kt` | The account's plan, Free or Pro, when Pro renews or ends, and what it uses of its caps, as facts. The web's also sells Pro (two payment links, a sentence on checkout), waits for Stripe after paying, says how to cancel, and counts paused topics; the app's never sells, names a price or links to a payment. Neither shows on a server that sells nothing while the account is Free: there's no other plan to tell it from |
 | Limit list | `LimitList.svelte`: names in `fgMuted` and figures on the right, between dashed rules | `SettingRow`s in the plan card | A plan's limits: what one gives (the landing's plan cards) or what the account uses of them ("3 of 5") |
 | Page heading | `app/PageHeading.svelte` | `text/PageHeading.kt` | |
-| Notice | `app/Notice.svelte` (`tone` danger, warning, accent or muted, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone`, an `icon` and an `action` | The inbox's banners: a refused connection, reconnecting, a topic gone, a muted topic picked (with Unmute). Alerts, the rules (States) |
+| Notice | `app/Notice.svelte` (`tone` danger, warning, accent or muted, an `icon`, `dashed`, an `action`) | `feedback/FormAlert.kt` with `AlertTone`, an `icon` and an `action` | The inbox's banners: a refused connection, reconnecting, topics the server no longer carries (with Open topics), a muted topic picked (with Unmute). Alerts, the rules (States) |
 | Form alert | `app/FormAlert.svelte`, a `Notice` read out at once | `feedback/FormAlert.kt` with `AlertTone` | |
 | Empty state | `app/EmptyState.svelte` (a title, a sentence, the command to try) | `feedback/EmptyState.kt` | |
 | Footnote | `app/Footnote.svelte` | `text/Footnote.kt` | A glyph and a note over a dashed rule, closing a page or a list (Quiet text): what stays sealed (a lock: a message's page, Topics), the end of the inbox's history (history). The web's vault line under its topics is a status, not a footnote |

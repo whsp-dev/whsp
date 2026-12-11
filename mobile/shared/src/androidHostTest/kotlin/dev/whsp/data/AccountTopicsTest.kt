@@ -9,14 +9,24 @@ import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspCrypto
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val ROUNDS = 1000
 private const val EMAIL = "alice@example.com"
@@ -418,5 +428,143 @@ class AccountTopicsTest {
         assertEquals(PausedTopics(), topics.paused.value)
         topics.send(new.topicId, null, "hi", 3, 3_600)
         assertEquals(new.topicId, server.published.single().first)
+    }
+
+    /** Another device of the account, signed in on the same server: its own session and topics. */
+    private suspend fun CoroutineScope.otherDevice(): AccountTopics {
+        val session = AccountSession(server.client, MemorySecretStore(), MemoryPreferences(), this, iterations = ROUNDS)
+        session.state.first { it != SessionState.Starting }
+        session.signIn(EMAIL, "correct horse battery staple") {}
+        return AccountTopics(session, server.client, server.relay, this)
+    }
+
+    /** What [topics] names gone once what was asked of it has run. */
+    // runCurrent settles the gone flow, which follows the vault on the test's scheduler.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun TestScope.goneAfter(topics: AccountTopics): Set<String> {
+        topics.suspectsChecked?.join()
+        runCurrent()
+        return topics.gone.value
+    }
+
+    @Test
+    fun `a sealed topic the server lost is registered again once topics load`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        val lost = topics.add("nas")
+        server.topics.getValue(EMAIL).remove(lost.topicId)
+        topics.refresh()
+        assertEquals(emptySet(), goneAfter(topics))
+        assertTrue(lost.topicId in server.topics.getValue(EMAIL))
+    }
+
+    @Test
+    fun `a topic the server won't take back is gone and leaves with it`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        topics.add("backups")
+        val lost = topics.add("nas")
+        server.topics.getValue(EMAIL).remove(lost.topicId)
+        // The account is at its cap without it.
+        server.topicCap = 1
+        topics.refresh()
+        assertEquals(setOf(lost.topicId), goneAfter(topics))
+        topics.delete(lost.topicId)
+        assertEquals(emptySet(), goneAfter(topics))
+    }
+
+    @Test
+    fun `a topic deleted on another device is never registered again nor named gone`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        backgroundScope.otherDevice().delete(topic.topicId)
+        // This vault still has it: the inbox hears its removal.
+        topics.topicsSuspected(setOf(topic.topicId))
+        assertEquals(emptySet(), goneAfter(topics))
+        assertEquals(emptyList(), session.topics())
+        assertEquals(emptySet(), server.topics.getValue(EMAIL))
+    }
+
+    @Test
+    fun `a topic the inbox names that a fresh vault still holds is registered again`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        server.topics.getValue(EMAIL).remove(topic.topicId)
+        topics.topicsSuspected(setOf(topic.topicId))
+        assertEquals(emptySet(), goneAfter(topics))
+        assertTrue(topic.topicId in server.topics.getValue(EMAIL))
+    }
+
+    @Test
+    fun `a send the server answers unknown_topic registers its topic again for the next`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        server.topics.getValue(EMAIL).remove(topic.topicId)
+        val refused = assertFailsWith<ServerRefusal> { topics.send(topic.topicId, null, "hello", priority = 3, ttlSeconds = 3600) }
+        assertEquals(ErrorCode.UNKNOWN_TOPIC, refused.code)
+        assertEquals(emptySet(), goneAfter(topics))
+        topics.send(topic.topicId, null, "hello again", priority = 3, ttlSeconds = 3600)
+    }
+
+    @Test
+    fun `a topic not in the vault costs no vault fetch`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val reads = server.vaultReads
+        topics.topicsSuspected(setOf("deleted-here"))
+        assertEquals(emptySet(), goneAfter(topics))
+        assertEquals(reads, server.vaultReads)
+    }
+
+    @Test
+    fun `a webhook topic the server lacks is registered again and never named gone`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("front-door", webhook = true)
+        server.topics.getValue(EMAIL).clear()
+        server.hooks.clear()
+        topics.topicsSuspected(setOf(topic.topicId))
+        assertEquals(emptySet(), goneAfter(topics))
+        assertEquals(topic.webhookToken, server.hooks.getValue(topic.topicId))
+    }
+
+    @Test
+    fun `a topic deleted elsewhere is never registered again when the vault fetch fails`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        backgroundScope.otherDevice().delete(topic.topicId)
+        server.whileVaultRead = { throw IOException("connection refused") }
+        topics.topicsSuspected(setOf(topic.topicId))
+        assertEquals(emptySet(), goneAfter(topics))
+        assertEquals(emptySet(), server.topics.getValue(EMAIL))
+    }
+
+    @Test
+    fun `a lock forgets what was gone`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        val topic = topics.add("backups")
+        server.topics.getValue(EMAIL).remove(topic.topicId)
+        server.topicCap = 0
+        topics.refresh()
+        assertEquals(setOf(topic.topicId), goneAfter(topics))
+        session.lock()
+        assertEquals(emptySet(), goneAfter(topics))
+    }
+
+    @Test
+    fun `the inbox shown lists the topics only when nothing has since the account opened`() = runTest {
+        val (_, topics) = backgroundScope.signedUp()
+        // Nothing listed yet since the account opened: the first ask lists; a second doesn't; one after a start-over always does.
+        // The listings run on the engine's thread, so each is waited for.
+        topics.checkTopics(always = false)
+        assertEquals(1, listings(atLeast = 1))
+        topics.checkTopics(always = false)
+        assertEquals(1, listings(atLeast = 1))
+        topics.checkTopics(always = true)
+        assertEquals(2, listings(atLeast = 2))
+    }
+
+    /** Waits for the listings of the server's topics to reach [atLeast], then a moment more, so one too many shows. */
+    private suspend fun listings(atLeast: Int): Int = withContext(Dispatchers.Default) {
+        withTimeoutOrNull(5.seconds) { while (server.topicsListed < atLeast) delay(5.milliseconds) }
+        delay(100.milliseconds)
+        server.topicsListed
     }
 }

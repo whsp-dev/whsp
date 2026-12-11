@@ -17,6 +17,8 @@ import dev.whsp.ui.common.atLeast
 import dev.whsp.ui.common.errorMessage
 import dev.whsp.ui.common.pausedMessage
 import dev.whsp.ui.common.topicNameMessage
+import dev.whsp.ui.resources.Res
+import dev.whsp.ui.resources.topic_not_carried
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -90,7 +92,7 @@ class TopicViewModel(
     private val webhookUrlShown = topics.webhookUrl(WEBHOOK_TOKEN_PREFIX).length
 
     val uiState: StateFlow<TopicUiState> =
-        combine(topics.vault, topics.paused, local, sheets, maxTtl) { vault, paused, local, sheets, maxTtl ->
+        combine(combine(topics.vault, topics.paused, topics.gone, ::Triple), local, sheets, maxTtl) { (vault, paused, gone), local, sheets, maxTtl ->
             val found = vault?.topics?.firstOrNull { it.topicId == topicId }
             if (found != null) last = found
             val topic = found ?: last.takeIf { local.working == TopicWork.Delete || local.deleted }
@@ -119,7 +121,13 @@ class TopicViewModel(
                 webhookUrlShown = webhookUrlShown,
                 newUrl = local.newUrl,
                 confirmingNewUrl = sheets.confirmingNewUrl && topic?.webhookToken != null,
-                paused = pausedMessage(paused.cap).takeIf { topicId in paused.ids },
+                // Not carried at all wins over paused, as on the web: either way the server takes nothing for it.
+                paused = when (topicId) {
+                    in gone -> UiMessage(Res.string.topic_not_carried)
+                    in paused.ids -> pausedMessage(paused.cap)
+                    else -> null
+                },
+                notCarried = topicId in gone,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, TopicUiState())
 

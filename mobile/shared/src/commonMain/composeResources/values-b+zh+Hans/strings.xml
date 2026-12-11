@@ -370,6 +370,14 @@
     <string name="topics_list_label">你的主题</string>
     <string name="topic_open">打开 %1$s</string>
     <string name="topic_open_paused">打开 %1$s（已暂停）</string>
+    <string name="inbox_topic_gone">服务器已不再保存 %1$s，发送到它的内容都不会送达。请从你的主题中将其移除。</string>
+    <string name="inbox_topics_gone">服务器已不再保存 %1$s，发送到它们的内容都不会送达。请从你的主题中将它们移除。</string>
+    <string name="inbox_topics_gone_open">打开主题</string>
+    <string name="topic_not_carried_tag">不在服务器上</string>
+    <string name="topic_open_not_carried">打开 %1$s（不在服务器上）</string>
+    <string name="topic_not_carried">服务器已不再保存此主题，发送到它的内容都不会送达。请从你的主题中将其移除。</string>
+    <string name="list_middle">%1$s、%2$s</string>
+    <string name="list_end">%1$s和%2$s</string>
     <string name="topic_new">新建主题</string>
     <string name="topic_kind_label">接收消息的方式</string>
     <string name="topic_kind_sealed">已封装</string>

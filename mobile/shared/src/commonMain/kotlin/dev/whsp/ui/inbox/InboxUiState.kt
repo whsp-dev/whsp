@@ -73,6 +73,8 @@ data class InboxUiState(
     val unmuteError: UiMessage? = null,
     /** The server refused to wake this device because every place is taken (`device_limit`): the card that says so. */
     val devicesFull: DevicesFull? = null,
+    /** The names of the vault's topics the server no longer carries, in the vault's order: the alert that says so. */
+    val goneTopics: List<String> = emptyList(),
     val live: LiveState = LiveState.Waiting,
     val search: SearchProgress? = null,
     val empty: InboxEmpty? = null,

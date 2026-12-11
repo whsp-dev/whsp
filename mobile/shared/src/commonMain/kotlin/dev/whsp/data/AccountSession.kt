@@ -120,21 +120,33 @@ class AccountSession(
      * one, or one written wrong), the sealed copy stays: it runs unattended (at launch, on a push), so it never throws.
      */
     override suspend fun refreshVault() {
-        val account = open ?: return
+        fetchVault()
+    }
+
+    /**
+     * [refreshVault], saying whether the server answered for the account still open: only then does the vault held say what the
+     * server's does (taken, or newer already, a save having landed meanwhile). What a topic's leaving is checked against.
+     */
+    suspend fun fetchVault(): Boolean {
+        val account = open ?: return false
         try {
             adopt(account, api.vault(account.token))
+            return open === account
         } catch (e: ServerRefusal) {
             log.i(e) { "refreshing the vault was refused" }
             refused(e)
+            return false
         } catch (e: Unreachable) {
             // Offline: the topics as last sealed stay.
             log.i(e) { "refreshing the vault: no connection, the sealed copy stays" }
+            return false
         } catch (
             // A vault that won't open here (NewerVaultException, a broken one) or one that won't seal: what's sealed stays.
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             if (e is CancellationException) throw e
             log.e(e) { "refreshing the vault failed: the sealed copy stays" }
+            return false
         }
     }
 

@@ -1,4 +1,6 @@
 {
+	"web-topics-registered-again": "Ein Topic, das der Server verloren hat, wird jetzt von selbst wieder registriert, sodass seine Nachrichten wieder ankommen, und die Web-App warnt nicht mehr vor einem Topic, das gerade auf einem anderen Gerät gelöscht wurde.",
+	"app-topics-registered-again": "Ein Topic, das der Server verloren hat, wird jetzt von selbst wieder registriert, sodass seine Nachrichten wieder ankommen; nimmt der Server es nicht zurück, sagt die App es dir und bringt dich zu Topics, um es zu entfernen.",
 	"web-new-topic-at-once": "Eine Nachricht an ein Topic, das du gerade auf einem anderen Gerät hinzugefügt hast, erscheint jetzt sofort in der Web-App, ohne dass du die Seite neu laden musst.",
 	"message-expiry": "Jede Nachricht zeigt jetzt, wann sie abläuft und vom Server verschwindet.",
 	"devices-list": "Deine Kontoseite und die Einstellungen der App listen jetzt die Geräte und Browser auf, die Benachrichtigungen bekommen, ihre Namen so versiegelt, dass nur deine Geräte sie lesen können, und ist dein Konto voll, kannst du das am längsten inaktive ersetzen.",

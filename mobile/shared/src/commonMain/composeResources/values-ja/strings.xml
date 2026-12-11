@@ -370,6 +370,14 @@
     <string name="topics_list_label">あなたのトピック</string>
     <string name="topic_open">%1$s を開く</string>
     <string name="topic_open_paused">%1$s を開く（一時停止中）</string>
+    <string name="inbox_topic_gone">サーバーには %1$s がもうないため、送られたものは届きません。トピック一覧から削除してください。</string>
+    <string name="inbox_topics_gone">サーバーには %1$s がもうないため、送られたものは届きません。トピック一覧から削除してください。</string>
+    <string name="inbox_topics_gone_open">トピックを開く</string>
+    <string name="topic_not_carried_tag">サーバーにありません</string>
+    <string name="topic_open_not_carried">%1$s を開く（サーバーにありません）</string>
+    <string name="topic_not_carried">サーバーにはこのトピックがもうないため、送られたものは届きません。トピック一覧から削除してください。</string>
+    <string name="list_middle">%1$s、%2$s</string>
+    <string name="list_end">%1$s、%2$s</string>
     <string name="topic_new">新しいトピック</string>
     <string name="topic_kind_label">メッセージの受け取り方</string>
     <string name="topic_kind_sealed">封印済み</string>

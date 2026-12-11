@@ -388,6 +388,14 @@
     <string name="topics_list_label">Seus tópicos</string>
     <string name="topic_open">Abrir %1$s</string>
     <string name="topic_open_paused">Abrir %1$s, pausado</string>
+    <string name="inbox_topic_gone">O servidor não mantém mais %1$s, então nada enviado para ele chega. Remova-o dos seus tópicos.</string>
+    <string name="inbox_topics_gone">O servidor não mantém mais %1$s, então nada enviado para eles chega. Remova-os dos seus tópicos.</string>
+    <string name="inbox_topics_gone_open">Abrir tópicos</string>
+    <string name="topic_not_carried_tag">fora do servidor</string>
+    <string name="topic_open_not_carried">Abrir %1$s, fora do servidor</string>
+    <string name="topic_not_carried">O servidor não mantém mais este tópico, então nada enviado para ele chega. Remova-o dos seus tópicos.</string>
+    <string name="list_middle">%1$s, %2$s</string>
+    <string name="list_end">%1$s e %2$s</string>
     <string name="topic_new">novo tópico</string>
     <string name="topic_kind_label">Como ele recebe mensagens</string>
     <string name="topic_kind_sealed">Selado</string>
