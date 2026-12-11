@@ -39,5 +39,6 @@
 	"site-docs": "Die Website hat jetzt eine Doku: wie du die CLI nutzt, wie du einen eigenen Server betreibst und wie deine Nachrichten privat bleiben, in einfachen Worten.",
 	"app-new-topic-opens": "Auf einem Tablet öffnet sich ein neu hinzugefügtes Topic sofort neben der Liste.",
 	"app-message-text-selectable": "Text, den du in einer Nachricht durch langes Drücken markierst, bleibt jetzt markiert, damit du ihn kopieren kannst, und auch die Überschrift der Nachricht lässt sich markieren.",
-	"app-mac-device-name": "Auf dem Mac erscheint die App in den Geräten deines Kontos jetzt als Mac, nicht als iPad."
+	"app-mac-device-name": "Auf dem Mac erscheint die App in den Geräten deines Kontos jetzt als Mac, nicht als iPad.",
+	"app-settings-instant": "Die Einstellungen öffnen sich jetzt mit deinem Tarif und deinen Geräten schon da, statt sie einen Moment später nachzuladen."
 }

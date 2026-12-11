@@ -32,10 +32,11 @@ import kotlin.time.Clock
  * Settings (docs/MOBILE.md, A7): the theme, saved on this phone and followed at once, and Lock and Sign out, both of which end
  * here whatever the server says (the session forgets the keys first). The Devices row counts the account's devices, read as it
  * opens and again whenever this device's registration goes through or is refused; when there was no room for this device,
- * Replace frees one for it (design/devices.html, P5). The account's plan and its limits are read as it opens and again each time
- * it comes back to the front (a plan paid for on the web meanwhile); when they can't be, the section stays as it was, hidden at
- * first. A Free plan on a server that sells nothing (no `upgrade_monthly_url` in its `/v1/config`, a server of one's own) isn't
- * shown: there's no other plan there to tell it from.
+ * Replace frees one for it (design/devices.html, P5). The account's plan and its limits show as [Plan] last read them, as the
+ * account unlocked, so the section is there as Settings opens; they're read again as it opens and each time it comes back to the
+ * front (a plan paid for on the web meanwhile). When they can't be, the section stays as it was, hidden if never read. A Free plan
+ * on a server that sells nothing (no `upgrade_monthly_url` in its `/v1/config`, a server of one's own) isn't shown: there's no
+ * other plan there to tell it from.
  */
 class SettingsViewModel(
     private val session: Session,
@@ -48,13 +49,10 @@ class SettingsViewModel(
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
     private val busy = MutableStateFlow(false)
-    private val planItem = MutableStateFlow<PlanItem?>(null)
     private val replace = MutableStateFlow(Replace())
     private val server = config.server.http.substringAfter("://")
 
-    // Whether the server sells Pro, once its config was read; and whether the screen has come to the front yet (the first time,
-    // init has just read the plan).
-    private var sells: Boolean? = null
+    // Whether the screen has come to the front yet (the first time, init has just read the plan).
     private var shown = false
 
     private val base = combine(session.state, settings.theme, busy, whatsNew.seen) { state, theme, working, seen ->
@@ -69,11 +67,12 @@ class SettingsViewModel(
     }
 
     val uiState: StateFlow<SettingsUiState> =
-        combine(base, devices.list, wakeUps.refusal, replace, planItem) { state, list, refusal, replacing, planned ->
+        combine(base, devices.list, wakeUps.refusal, replace, plan.current) { state, list, refusal, replacing, planned ->
+            val nowMs = clock.now().toEpochMilliseconds()
             state.copy(
-                plan = planned,
+                plan = planned?.takeIf { it.status.plan == AccountPlan.PRO || it.sells }?.status?.item(nowMs),
                 devices = list,
-                nowMs = clock.now().toEpochMilliseconds(),
+                nowMs = nowMs,
                 noRoom = refusal?.code == ErrorCode.DEVICE_LIMIT,
                 replacing = replacing.id,
                 replaceError = replacing.error,
@@ -134,19 +133,16 @@ class SettingsViewModel(
 
     private suspend fun readPlan() {
         try {
-            val status = plan.read()
-            planItem.value = status?.takeIf { it.plan == AccountPlan.PRO || sells() }?.item(clock.now().toEpochMilliseconds())
+            plan.refresh()
         } catch (e: CancellationException) {
             throw e
         } catch (
-            // No connection, a refusal or an older server: the plan's section is left out, and the rest of Settings works.
+            // No connection, a refusal or an older server: the plan's section stays as it was, and the rest of Settings works.
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
             log.i { "the plan wasn't read for Settings (${e::class.simpleName})" }
         }
     }
-
-    private suspend fun sells(): Boolean = sells ?: (session.config().upgradeMonthlyUrl != null).also { sells = it }
 
     private fun act(block: suspend () -> Unit) {
         if (busy.value) return

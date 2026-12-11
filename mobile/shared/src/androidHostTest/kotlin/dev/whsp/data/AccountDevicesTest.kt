@@ -31,7 +31,7 @@ class AccountDevicesTest {
         session.state.first { it != SessionState.Starting }
         session.signUp(EMAIL, "correct horse battery staple", captchaToken = null)
         session.recoveryKeySaved()
-        return session to AccountDevices(session, server.client, preferences, wakeUps)
+        return session to AccountDevices(session, server.client, preferences, wakeUps, this)
     }
 
     private suspend fun AccountSession.seal(id: String, name: String) = WhspAccountCrypto.sealDeviceName(checkNotNull(account).vaultDataKey, id, name)
@@ -50,6 +50,16 @@ class AccountDevicesTest {
         assertTrue(list.holdsPlace)
         assertFalse(list.full)
         assertEquals(list, devices.list.value)
+    }
+
+    @Test
+    fun `the list is read as the account unlocks and forgotten as it locks`() = runTest {
+        val (session, devices) = backgroundScope.signedUp()
+        server.addDevice(EMAIL, "this-phone")
+        session.lock()
+        assertNull(devices.list.first { it == null })
+        session.signIn(EMAIL, "correct horse battery staple")
+        assertEquals(listOf("this-phone"), devices.list.first { it != null }?.devices?.map { it.id })
     }
 
     @Test

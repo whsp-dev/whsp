@@ -39,5 +39,6 @@
 	"site-docs": "Il sito ora ha i docs: come usare la CLI, come gestire un server tuo e come i tuoi messaggi restano privati, in parole semplici.",
 	"app-new-topic-opens": "Su un tablet, un argomento che aggiungi si apre subito accanto all’elenco.",
 	"app-message-text-selectable": "Il testo che selezioni in un messaggio tenendolo premuto ora resta selezionato, così puoi copiarlo, e si può selezionare anche l’intestazione del messaggio.",
-	"app-mac-device-name": "Su Mac, l’app ora compare come Mac tra i dispositivi del tuo account, non come iPad."
+	"app-mac-device-name": "Su Mac, l’app ora compare come Mac tra i dispositivi del tuo account, non come iPad.",
+	"app-settings-instant": "Le impostazioni ora si aprono con il tuo piano e i tuoi dispositivi già visibili, invece di mostrarli un attimo dopo."
 }

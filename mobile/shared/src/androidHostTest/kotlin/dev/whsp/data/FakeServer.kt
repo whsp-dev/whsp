@@ -117,6 +117,9 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     var planEndsAtMs: Long? = null
     var renews = false
 
+    /** Whether `GET /v1/config` fails, as a server between restarts might. */
+    var configFails = false
+
     /** Runs as a vault save arrives, before it's checked: another device saving first, say. */
     var beforeVaultPut: (email: String) -> Unit = {}
 
@@ -177,8 +180,7 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
         webhookRoute(path, request)?.let { return it }
         topicRoute(path, request)?.let { return it }
         return when {
-            path == "/v1/config" ->
-                ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey)))
+            path == "/v1/config" -> config()
             path == "/v1/auth/signup" -> signUp(json.decodeFromString(SignupRequest.serializer(), request.text()))
             path == "/v1/auth/login" -> logIn(json.decodeFromString(LoginRequest.serializer(), request.text()))
             path == "/v1/auth/logout" -> withToken(request) { token ->
@@ -427,6 +429,12 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     }
 
     private fun MockRequestHandleScope.ok(body: String) = respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+
+    private fun MockRequestHandleScope.config() = if (configFails) {
+        respond("", HttpStatusCode.ServiceUnavailable)
+    } else {
+        ok(json.encodeToString(ServerPublicConfig.serializer(), ServerPublicConfig(1, allowSignup, siteKey)))
+    }
 
     private fun MockRequestHandleScope.refuse(status: HttpStatusCode, code: String, limit: Int? = null) =
         respond(json.encodeToString(RelayError.serializer(), RelayError(code, code, limit)), status, headersOf(HttpHeaders.ContentType, "application/json"))

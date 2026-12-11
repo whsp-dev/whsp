@@ -40,7 +40,7 @@ class DeleteAccountViewModel(private val session: Session, private val plan: Pla
 
     private suspend fun readPlan() {
         try {
-            val status = plan.read() ?: return
+            val status = plan.refresh() ?: return
             val renews = status.plan == AccountPlan.PRO && status.renews
             local.update { it.copy(renews = renews) }
         } catch (e: CancellationException) {

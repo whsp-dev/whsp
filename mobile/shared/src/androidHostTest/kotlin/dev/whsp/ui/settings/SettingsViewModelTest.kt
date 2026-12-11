@@ -6,7 +6,6 @@ import dev.whsp.client.ServerUrl
 import dev.whsp.client.Unreachable
 import dev.whsp.core.AccountPlan
 import dev.whsp.core.AccountStatus
-import dev.whsp.core.ServerPublicConfig
 import dev.whsp.data.AppConfig
 import dev.whsp.data.AppSettings
 import dev.whsp.data.Device
@@ -15,6 +14,7 @@ import dev.whsp.data.FakeDevices
 import dev.whsp.data.FakePlan
 import dev.whsp.data.FakeSession
 import dev.whsp.data.MemoryPreferences
+import dev.whsp.data.PlanStatus
 import dev.whsp.data.SessionState
 import dev.whsp.data.WakeUps
 import dev.whsp.ui.MainDispatcherRule
@@ -36,15 +36,14 @@ class SettingsViewModelTest {
     @get:Rule
     val main = MainDispatcherRule()
 
-    private val session = FakeSession(FakeSession.unlocked("alice@example.com")).apply {
-        // A server that sells Pro, as whsp.dev: a Free plan shows there.
-        config = { ServerPublicConfig(upgradeMonthlyUrl = "https://whsp.example.com/pro") }
-    }
+    private val session = FakeSession(FakeSession.unlocked("alice@example.com"))
     private val preferences = MemoryPreferences()
     private val config = AppConfig(ServerUrl.parse("https://whsp.example.com"), "0.1.0", "abc123")
 
     private val devices = FakeDevices(DeviceList(listOf(phone("me", mine = true), phone("old")), max = 2))
     private val wakeUps = WakeUps()
+
+    // A server that sells Pro, as whsp.dev: a Free plan shows there.
     private val plan = FakePlan(status(AccountPlan.FREE))
 
     private var nowMs = NOW_MS
@@ -147,13 +146,13 @@ class SettingsViewModelTest {
 
     @Test
     fun `a free plan on a server that sells nothing leaves the section out`() {
-        session.config = { ServerPublicConfig() }
+        plan.sells = false
         assertNull(viewModel().uiState.value.plan)
     }
 
     @Test
     fun `a pro plan on a server that sells nothing still shows`() {
-        session.config = { ServerPublicConfig() }
+        plan.sells = false
         plan.status = status(AccountPlan.PRO, endsAtMs = NOW_MS + DAY_MS)
         assertTrue(checkNotNull(viewModel().uiState.value.plan).pro)
     }
@@ -162,6 +161,13 @@ class SettingsViewModelTest {
     fun `a free plan shows no end even when a pro period once ended`() {
         plan.status = status(AccountPlan.FREE, endsAtMs = 1_700_000_000_000L)
         assertNull(viewModel().uiState.value.plan?.endsAtMs)
+    }
+
+    @Test
+    fun `a plan already read shows as settings open even when it can't be read again`() {
+        plan.held.value = PlanStatus(status(AccountPlan.PRO, endsAtMs = NOW_MS + DAY_MS), sells = true)
+        plan.fails = Unreachable("whsp.example.com", "offline")
+        assertTrue(checkNotNull(viewModel().uiState.value.plan).pro)
     }
 
     @Test

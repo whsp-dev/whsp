@@ -9,10 +9,14 @@ import dev.whsp.core.AccountDevice
 import dev.whsp.core.DeviceRegistration
 import dev.whsp.core.WhspAccountCrypto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * One device of the account getting notifications (docs/PROTOCOL.md §4, Devices): an install of the app, or a [browser]. [name] is
@@ -65,11 +69,31 @@ interface Devices {
 
 private val log = WhspLog.logger(LogTag.SESSION)
 
-/** [Devices] of the account open in [session], over [api]; this install is the one [preferences] keeps the id of. */
-class AccountDevices(private val session: AccountSession, private val api: AccountClient, private val preferences: Preferences, private val wakeUps: WakeUps) :
-    Devices {
+/**
+ * [Devices] of the account open in [session], over [api]; this install is the one [preferences] keeps the id of. In [scope], for as
+ * long as it runs, it follows the session: listed as an account unlocks, so Settings opens with its count, and forgotten as it
+ * locks or signs out.
+ */
+class AccountDevices(
+    private val session: AccountSession,
+    private val api: AccountClient,
+    private val preferences: Preferences,
+    private val wakeUps: WakeUps,
+    scope: CoroutineScope,
+) : Devices {
     private val held = MutableStateFlow<DeviceList?>(null)
     override val list: StateFlow<DeviceList?> = held.asStateFlow()
+
+    init {
+        scope.launch {
+            var open: String? = null
+            session.state.map { (it as? SessionState.Unlocked)?.accountId }.distinctUntilChanged().collect { id ->
+                if (id != open) held.value = null
+                if (id != null && id != open) refreshQuietly()
+                open = id
+            }
+        }
+    }
 
     override suspend fun refresh(): DeviceList {
         val account = session.account ?: return DeviceList(emptyList(), null).also { held.value = null }
@@ -78,7 +102,21 @@ class AccountDevices(private val session: AccountSession, private val api: Accou
         val devices = answer.devices
             .map { it.opened(account.vaultDataKey, mine) }
             .sortedByDescending { it.thisDevice }
-        return DeviceList(devices, answer.maxDeviceCount).also { held.value = it }
+        // Locked or signed out meanwhile, the list belongs to an account no longer open: it isn't kept.
+        return DeviceList(devices, answer.maxDeviceCount).also { if (session.account === account) held.value = it }
+    }
+
+    private suspend fun refreshQuietly() {
+        try {
+            refresh()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (
+            // No connection or a refusal: Settings and Devices list them again as they open.
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            log.i { "the devices weren't listed as the account opened (${e::class.simpleName})" }
+        }
     }
 
     override suspend fun remove(id: String) {

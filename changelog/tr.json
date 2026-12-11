@@ -39,5 +39,6 @@
 	"site-docs": "Web sitesinde artık belgeler var: CLI’ı nasıl kullanacağın, kendi sunucunu nasıl çalıştıracağın ve iletilerinin nasıl gizli kaldığı, sade bir dille.",
 	"app-new-topic-opens": "Tablette eklediğiniz konu hemen listenin yanında açılır.",
 	"app-message-text-selectable": "Bir mesajda basılı tutarak seçtiğiniz metin artık seçili kalıyor, böylece kopyalayabilirsiniz; mesajın başlığı da seçilebiliyor.",
-	"app-mac-device-name": "Mac’te uygulama artık hesabının cihazlarında iPad olarak değil, Mac olarak görünüyor."
+	"app-mac-device-name": "Mac’te uygulama artık hesabının cihazlarında iPad olarak değil, Mac olarak görünüyor.",
+	"app-settings-instant": "Ayarlar artık planın ve cihazların bir an sonra dolmak yerine hazır şekilde açılıyor."
 }

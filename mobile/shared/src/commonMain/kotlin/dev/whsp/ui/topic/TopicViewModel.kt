@@ -296,7 +296,7 @@ class TopicViewModel(
     private fun readMaxTtl() {
         viewModelScope.launch {
             try {
-                plan.read()?.let { maxTtl.value = it.maxTtlSeconds }
+                plan.refresh()?.let { maxTtl.value = it.maxTtlSeconds }
             } catch (e: CancellationException) {
                 throw e
             } catch (

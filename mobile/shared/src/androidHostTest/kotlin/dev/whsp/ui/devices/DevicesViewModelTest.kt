@@ -51,7 +51,7 @@ class DevicesViewModelTest {
         session.state.first { it != SessionState.Starting }
         session.signUp(EMAIL, "correct horse battery staple", captchaToken = null)
         session.recoveryKeySaved()
-        return session to AccountDevices(session, server.client, preferences, wakeUps)
+        return session to AccountDevices(session, server.client, preferences, wakeUps, this)
     }
 
     private suspend fun AccountSession.seal(id: String, name: String) = WhspAccountCrypto.sealDeviceName(checkNotNull(account).vaultDataKey, id, name)

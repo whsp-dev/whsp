@@ -39,5 +39,6 @@
 	"site-docs": "The website has docs: how to use the CLI, how to run your own server, and how your messages stay private, in plain words.",
 	"app-new-topic-opens": "On a tablet, a topic you add opens beside the list at once.",
 	"app-message-text-selectable": "Text you select in a message, by pressing and holding it, now stays selected so you can copy it, and the message’s heading can be selected too.",
-	"app-mac-device-name": "On a Mac, the app now shows up as a Mac in your account’s devices, not as an iPad."
+	"app-mac-device-name": "On a Mac, the app now shows up as a Mac in your account’s devices, not as an iPad.",
+	"app-settings-instant": "Settings now opens with your plan and your devices already there, instead of filling them in a moment later."
 }

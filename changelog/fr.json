@@ -39,5 +39,6 @@
 	"site-docs": "Le site a maintenant des docs : utiliser la CLI, héberger votre propre serveur, et comment vos messages restent privés, en termes simples.",
 	"app-new-topic-opens": "Sur une tablette, un sujet que vous ajoutez s’ouvre aussitôt à côté de la liste.",
 	"app-message-text-selectable": "Le texte que vous sélectionnez dans un message par un appui long reste désormais sélectionné pour que vous puissiez le copier, et le titre du message peut aussi être sélectionné.",
-	"app-mac-device-name": "Sur Mac, l’app apparaît désormais comme un Mac dans les appareils de votre compte, et non comme un iPad."
+	"app-mac-device-name": "Sur Mac, l’app apparaît désormais comme un Mac dans les appareils de votre compte, et non comme un iPad.",
+	"app-settings-instant": "Les réglages s’ouvrent désormais avec ton forfait et tes appareils déjà affichés, au lieu de les ajouter un instant plus tard."
 }

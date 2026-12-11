@@ -89,8 +89,10 @@ fun appModule(config: AppConfig, licences: LicenceSource): Module = module {
     single { MessageHandoff() }
     single { DeletedHere() }
     single { WakeUps() }
-    single<Devices> { AccountDevices(get(), get(), get(), get()) }
-    single<Plan> { ServerPlan(get(), get()) }
+    // The scope: the device list follows the session too, listed as it unlocks so Settings opens with its count.
+    single<Devices>(createdAtStart = true) { AccountDevices(get(), get(), get(), get(), get()) }
+    // The scope: the plan follows the session, read as it unlocks so Settings opens with it, forgotten as it locks.
+    single<Plan>(createdAtStart = true) { ServerPlan(get(), get(), get()) }
     single { InboxVisibility() }
     // viewModelOf asks the graph for every constructor parameter, defaults too: a ViewModel that has one is built by hand.
     viewModel { SignInViewModel(get()) }

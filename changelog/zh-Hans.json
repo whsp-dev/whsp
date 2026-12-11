@@ -39,5 +39,6 @@
 	"site-docs": "网站现在有文档了：如何使用 CLI、如何运行自己的服务器，以及消息如何保持私密，都用简单的话说明。",
 	"app-new-topic-opens": "在平板上，你添加的主题会立即在列表旁打开。",
 	"app-message-text-selectable": "在消息中长按选中的文字现在会保持选中，方便你复制，消息的标题也可以选中了。",
-	"app-mac-device-name": "在 Mac 上，应用现在会在你账户的设备列表中显示为 Mac，而不是 iPad。"
+	"app-mac-device-name": "在 Mac 上，应用现在会在你账户的设备列表中显示为 Mac，而不是 iPad。",
+	"app-settings-instant": "现在打开设置时，你的套餐和设备会立即显示，而不是稍后才出现。"
 }
