@@ -1,7 +1,7 @@
 package dev.whsp.cli
 
 import dev.whsp.client.AccountClient
-import dev.whsp.client.configureWhsp
+import dev.whsp.client.whspHttpClient
 import dev.whsp.core.TopicKind
 import dev.whsp.core.VaultTopic
 import dev.whsp.core.WhspAccountCrypto
@@ -11,7 +11,6 @@ import dev.whsp.server.PlanLimits
 import dev.whsp.server.RateLimit
 import dev.whsp.server.ServerConfig
 import dev.whsp.server.WhspDatabase
-import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.plugin
 import io.ktor.client.request.get
@@ -249,7 +248,7 @@ class AccountEndToEndTest {
 
             // The browser writes the vault between the cli's read and its write, once: the cli's first write meets 409.
             var raced = 0
-            val racing = HttpClient { configureWhsp(clientFor(emptyList())) }
+            val racing = whspHttpClient(clientFor(emptyList()))
             racing.plugin(HttpSend).intercept { request ->
                 if (raced == 0 && request.method == HttpMethod.Put && request.url.buildString().substringBefore('?').endsWith("/v1/account/vault")) {
                     raced++
@@ -276,7 +275,7 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
 
             var raced = 0
-            val racing = HttpClient { configureWhsp(clientFor(emptyList())) }
+            val racing = whspHttpClient(clientFor(emptyList()))
             racing.plugin(HttpSend).intercept { request ->
                 if (request.method == HttpMethod.Put &&
                     request.url.buildString().substringBefore('?').endsWith("/v1/account/vault")
@@ -465,7 +464,7 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, login(http, relay.url, dir, web).code)
 
             // The server takes the registration, but its answer never arrives.
-            val cut = HttpClient { configureWhsp(clientFor(emptyList())) }
+            val cut = whspHttpClient(clientFor(emptyList()))
             cut.plugin(HttpSend).intercept { request ->
                 val call = execute(request)
                 val path = request.url.buildString().substringBefore('?')

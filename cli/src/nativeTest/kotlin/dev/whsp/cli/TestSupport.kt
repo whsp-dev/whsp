@@ -1,6 +1,6 @@
 package dev.whsp.cli
 
-import dev.whsp.client.configureWhsp
+import dev.whsp.client.whspHttpClient
 import dev.whsp.core.TopicKeyPair
 import dev.whsp.server.Clock
 import dev.whsp.server.ServerConfig
@@ -151,7 +151,7 @@ fun withRelay(
     block: suspend (http: HttpClient, relay: LocalRelay) -> Unit,
 ) = runBlocking {
     val relay = LocalRelay(database, clock, config)
-    val http = HttpClient { configureWhsp(clientFor(emptyList())) }
+    val http = whspHttpClient(clientFor(emptyList()))
     try {
         relay.start()
         block(http, relay)

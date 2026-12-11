@@ -193,10 +193,6 @@ The target, decided 2026-12-06:
 
 ### Release readiness
 
-- [ ] **R11** `whsp sub` refused for its version sometimes first says it "can't reach" the server ("the connection closed without
-  saying why; retrying in 1 s") and only then that it's too old: the refused socket's close reason is lost now and then, so
-  `UpdateEndToEndTest`'s `a whsp under the server's minimum says how to update it` fails about one run in three. Find which side
-  drops it (the server's close on a refused handshake, or how the CLI reads it) and fix that, not the test.
 - [ ] **R10** The CLI's tests on Fedora: its SQLite can't open the in-process server's named in-memory database
   (`SQLITE_CANTOPEN`), so 39 of them fail there; on Debian all pass. Only the tests: the CLI itself doesn't link SQLite.
 - [x] **R7** Homebrew: tap `whsp-dev/homebrew-whsp` (public), formula `whsp`, the CLI only (`whsp-server` isn't packaged

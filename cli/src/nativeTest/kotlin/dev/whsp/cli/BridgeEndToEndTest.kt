@@ -3,7 +3,7 @@ package dev.whsp.cli
 import dev.whsp.client.AccountClient
 import dev.whsp.client.RelayClient
 import dev.whsp.client.ServerUrl
-import dev.whsp.client.configureWhsp
+import dev.whsp.client.whspHttpClient
 import dev.whsp.core.MinVersions
 import dev.whsp.core.WhspCrypto
 import dev.whsp.server.ServerConfig
@@ -104,7 +104,7 @@ class BridgeEndToEndTest {
     fun `a bridge under the relay's minimum says so and passes the refusal on`() = withRelay(config = bridgeMinimum("99.0.0")) { http, relay ->
         val server = ServerUrl.parse(relay.url)
         val keys = relay.ownedTopic(http)
-        HttpClient { configureWhsp(clientFor(listOf("bridge"))) }.use { bridgeHttp ->
+        whspHttpClient(clientFor(listOf("bridge"))).use { bridgeHttp ->
             val console = RecordingConsole()
             val minimum: suspend () -> String? = { AccountClient(bridgeHttp, server).config().minVersions.bridge }
             val bridge = Bridge(RelayClient(bridgeHttp, server), console, nowMs = { 1_800_000_000_000L }, minimum = minimum)
