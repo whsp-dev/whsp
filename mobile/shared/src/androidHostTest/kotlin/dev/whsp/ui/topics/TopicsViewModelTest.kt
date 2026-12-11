@@ -91,6 +91,18 @@ class TopicsViewModelTest {
     }
 
     @Test
+    fun `a topic added is offered for opening once`() {
+        val model = viewModel()
+        model.onAdd()
+        assertNull(model.uiState.value.added)
+        model.onSubmit("nas")
+        val added = model.uiState.value.added
+        assertEquals("nas", model.uiState.value.topics.single { it.id == added }.name)
+        model.onAddedOpened()
+        assertNull(model.uiState.value.added)
+    }
+
+    @Test
     fun `a topic refused never reads added`() {
         val model = viewModel()
         model.onAdd()

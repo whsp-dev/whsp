@@ -35,5 +35,6 @@
 	"app-send-test-lifetime": "Quand vous envoyez un test depuis l’app, choisissez combien de temps il est conservé, jusqu’au maximum de votre forfait, comme sur le web.",
 	"app-mac-fields": "Sur Mac, les champs de l’app retrouvent leur menu : vous pouvez y coller avec ⌘V ou Coller, et Mots de passe peut les remplir.",
 	"app-mac-larger": "Sur Mac, l’app s’affiche en plus grand pour que le texte soit plus lisible, et la barre de titre suit le thème choisi dans les réglages.",
-	"site-docs": "Le site a maintenant des docs : utiliser la CLI, héberger votre propre serveur, et comment vos messages restent privés, en termes simples."
+	"site-docs": "Le site a maintenant des docs : utiliser la CLI, héberger votre propre serveur, et comment vos messages restent privés, en termes simples.",
+	"app-new-topic-opens": "Sur une tablette, un sujet que vous ajoutez s’ouvre aussitôt à côté de la liste."
 }

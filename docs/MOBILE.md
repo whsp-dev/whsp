@@ -294,7 +294,8 @@ catalogue and pinned by Roborazzi screenshots (`mobile/shared/src/androidHostTes
   the message across the rest, with no back arrow and Delete top right. The open message's row is selected (the elevated surface
   in a strong frame, its priority rule kept); with nothing open the right side says so, so nothing is opened, and marked read,
   before it's picked. One cursor at a time: on the open message's heading in its priority's colour, or on "Inbox". Opening
-  another message takes the open one's place, so Back goes to the inbox. On a foldable held open the split sits on the fold
+  another message takes the open one's place, so Back goes to the inbox. Topics and a topic share the screen the same way, and a
+  topic just added opens beside the list at once (on a phone the list stays, the new row in it). On a foldable held open the split sits on the fold
   (Jetpack WindowManager); the open message is on the back stack, so turning, folding and unfolding keep it open. Every other
   screen keeps its one column, bar included, at most 512 dp wide and centred (the web's `max-w-lg`, so the app and the site match
   on a wide screen), and so do the inbox on its own and sheets. Pinned at 1280 x 800 dp by `TabletScreenshotTest`.

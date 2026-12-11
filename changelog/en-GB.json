@@ -35,5 +35,6 @@
 	"app-send-test-lifetime": "When you send a test from the app, pick how long it’s kept, up to the longest your plan allows, as on the web.",
 	"app-mac-fields": "On a Mac, the app's fields have their menu again: you can paste into them, with ⌘V or Paste, and Passwords can fill them in.",
 	"app-mac-larger": "On a Mac, the app is drawn larger so its text is easier to read, and the title bar follows the theme you pick in Settings.",
-	"site-docs": "The website has docs: how to use the CLI, how to run your own server, and how your messages stay private, in plain words."
+	"site-docs": "The website has docs: how to use the CLI, how to run your own server, and how your messages stay private, in plain words.",
+	"app-new-topic-opens": "On a tablet, a topic you add opens beside the list at once."
 }

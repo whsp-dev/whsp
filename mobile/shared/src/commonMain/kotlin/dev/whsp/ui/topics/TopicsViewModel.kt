@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
  * it fetches the vault again quietly, for a topic made elsewhere, and which topics the server has paused, which it asks again
  * each time it comes back to the front. Whether the sheet is up
  * is kept in [savedState], so it survives the process being stopped, and so is the way picked for the new topic: Sealed or
- * Webhook, [server] sealing a webhook topic's messages. [startAdding] opens it once, for the inbox's Add topic. Once a topic is added, Add topic reads Added for a moment.
+ * Webhook, [server] sealing a webhook topic's messages. [startAdding] opens it once, for the inbox's Add topic. Once a topic is added, Add topic reads Added for a moment,
+ * and the topic is [TopicsUiState.added] until it's opened beside the list.
  */
 class TopicsViewModel(
     private val topics: Topics,
@@ -38,7 +39,13 @@ class TopicsViewModel(
     startAdding: Boolean = false,
     private val minBusyMs: Long = MIN_BUSY_MS,
 ) : ViewModel() {
-    private data class Local(val busy: Boolean = false, val nameError: UiMessage? = null, val sheetError: UiMessage? = null, val justAdded: Boolean = false)
+    private data class Local(
+        val busy: Boolean = false,
+        val nameError: UiMessage? = null,
+        val sheetError: UiMessage? = null,
+        val justAdded: Boolean = false,
+        val added: String? = null,
+    )
 
     private val adding = MutableStateFlow(savedState.get<Boolean>(ADDING) ?: false)
     private val local = MutableStateFlow(Local())
@@ -61,6 +68,7 @@ class TopicsViewModel(
                 nameError = local.nameError,
                 sheetError = local.sheetError,
                 justAdded = local.justAdded,
+                added = local.added,
                 webhook = webhook,
                 server = server,
             )
@@ -105,6 +113,11 @@ class TopicsViewModel(
         setAdding(false)
     }
 
+    /** The topic just added was opened beside the list, or there's no room for it there: it's not opened again. */
+    fun onAddedOpened() {
+        local.update { it.copy(added = null) }
+    }
+
     /** The name was edited: what was wrong with the last one no longer applies. */
     fun onNameEdited() {
         local.update { if (it.busy) it else it.copy(nameError = null) }
@@ -117,8 +130,8 @@ class TopicsViewModel(
         viewModelScope.launch {
             try {
                 val webhook = uiState.value.webhook
-                atLeast(minBusyMs) { topics.add(name, webhook) }
-                local.value = Local(justAdded = true)
+                val topic = atLeast(minBusyMs) { topics.add(name, webhook) }
+                local.value = Local(justAdded = true, added = topic.topicId)
                 setAdding(false)
                 settle = viewModelScope.launch {
                     delay(ADDED_MS)

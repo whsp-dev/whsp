@@ -196,6 +196,8 @@ private fun EntryProviderScope<NavKey>.topicEntries(backStack: NavBackStack<NavK
                 onOpen = { backStack.openTopic(it, besideList()) },
                 startAdding = key.add,
                 selected = if (besideList()) (backStack.lastOrNull() as? AppKey.Topic)?.id else null,
+                // A new topic opens beside the list at once; on a phone the list stays, the new row in it.
+                onOpenNew = { if (besideList()) backStack.openTopic(it, besideList = true) },
             )
         }
     }
