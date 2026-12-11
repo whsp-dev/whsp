@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Wyszukiwanie z wieloma wynikami wstrzymuje się po około 200 wiadomościach i rusza dalej na twoje życzenie, aby nie otwierać całej historii naraz.</string>
+    <string name="changelog_inbox_search_fixes">Wyszukiwanie wiadomości zatrzymuje się, gdy je zatrzymasz, pomija wyciszone tematy i poprawnie liczy przeszukane wiadomości.</string>
+    <string name="changelog_app_topics_registered_again">Temat, który serwer utracił, jest teraz rejestrowany ponownie automatycznie, więc jego wiadomości znowu docierają; jeśli serwer go nie przyjmie, aplikacja o tym informuje i prowadzi do tematów, by go usunąć.</string>
+    <string name="changelog_message_expiry">Każda wiadomość pokazuje teraz, kiedy wygasa i znika z serwera.</string>
+    <string name="changelog_app_new_topic_opens">Na tablecie dodany temat od razu otwiera się obok listy.</string>
+    <string name="changelog_app_message_text_selectable">Tekst zaznaczony w wiadomości przytrzymaniem palca pozostaje teraz zaznaczony, więc możesz go skopiować, a nagłówek wiadomości też da się zaznaczyć.</string>
+    <string name="changelog_app_mac_device_name">Na Macu aplikacja jest teraz widoczna na liście urządzeń konta jako Mac, a nie iPad.</string>
+    <string name="changelog_app_settings_instant">Ustawienia otwierają się teraz od razu z Twoim planem i urządzeniami, zamiast uzupełniać je chwilę później.</string>
+    <string name="changelog_live_status_quiet_connect">Przy otwieraniu skrzynki odbiorczej lub powrocie do aplikacji nie miga już „Łączenie…” ani „Ponowne łączenie…”: status pokazuje to tylko wtedy, gdy połączenie trwa dłużej niż sekundę.</string>
     <string name="changelog_paused_topics">Tematy ponad limit tematów Twojego planu są teraz oznaczone jako wstrzymane, z podaniem powodu, a wysłanie do takiego tematu mówi, że jest wstrzymany, zamiast kończyć się błędem bez wyjaśnienia.</string>
     <string name="changelog_app_send_test_lifetime">Wysyłając test z aplikacji, wybierasz, jak długo będzie przechowywany, do maksimum, na jakie pozwala Twój plan, tak jak w przeglądarce.</string>
     <string name="changelog_webhook_templates">Usługi, które wysyłają własny webhook o stałym formacie, takie jak GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun i Netdata, mogą teraz wysyłać do tematu webhook: wybierz usługę na karcie Usługa tematu albo w Połącz usługę w aplikacji, by dostać jej URL i wiedzieć, gdzie go wkleić.</string>

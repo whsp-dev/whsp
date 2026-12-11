@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Une recherche qui trouve beaucoup de messages se met en pause après environ 200 et reprend à votre demande, pour ne pas ouvrir tout votre historique d’un coup.</string>
+    <string name="changelog_inbox_search_fixes">La recherche de messages s’arrête quand vous l’arrêtez, ignore les sujets en sourdine et compte correctement les messages parcourus.</string>
+    <string name="changelog_app_topics_registered_again">Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau ; si le serveur le refuse, l’application vous le dit et vous mène aux sujets pour le supprimer.</string>
+    <string name="changelog_message_expiry">Chaque message indique désormais quand il expire et quitte le serveur.</string>
+    <string name="changelog_app_new_topic_opens">Sur une tablette, un sujet que vous ajoutez s’ouvre aussitôt à côté de la liste.</string>
+    <string name="changelog_app_message_text_selectable">Le texte que vous sélectionnez dans un message par un appui long reste désormais sélectionné pour que vous puissiez le copier, et le titre du message peut aussi être sélectionné.</string>
+    <string name="changelog_app_mac_device_name">Sur Mac, l’app apparaît désormais comme un Mac dans les appareils de votre compte, et non comme un iPad.</string>
+    <string name="changelog_app_settings_instant">Les réglages s’ouvrent désormais avec ton forfait et tes appareils déjà affichés, au lieu de les ajouter un instant plus tard.</string>
+    <string name="changelog_live_status_quiet_connect">À l’ouverture de la boîte de réception, ou au retour dans l’app, « Connexion… » ou « Reconnexion… » ne s’affiche plus brièvement : le statut ne l’indique que si la connexion prend plus d’une seconde.</string>
     <string name="changelog_paused_topics">Les sujets au-delà de la limite de votre forfait apparaissent désormais en pause, avec la raison, et un envoi vers l’un d’eux indique qu’il est en pause au lieu d’échouer sans explication.</string>
     <string name="changelog_app_send_test_lifetime">Quand vous envoyez un test depuis l’app, choisissez combien de temps il est conservé, jusqu’au maximum de votre forfait, comme sur le web.</string>
     <string name="changelog_webhook_templates">Les services qui envoient leur propre webhook au format fixe, comme GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun et Netdata, peuvent désormais publier dans un sujet webhook : choisissez le service dans l’onglet Service du sujet, ou sous Connecter un service dans l’app, pour obtenir son URL et savoir où la coller.</string>

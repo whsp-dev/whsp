@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Çok sonuç bulan bir arama yaklaşık 200 iletiden sonra duraklar ve sen isteyince devam eder; böylece tüm geçmişin bir anda açılmaz.</string>
+    <string name="changelog_inbox_search_fixes">İleti araması durdurduğunda duruyor, sessizdeki konuları atlıyor ve kaç iletiye baktığını doğru sayıyor.</string>
+    <string name="changelog_app_topics_registered_again">Sunucunun kaybettiği bir konu artık kendiliğinden yeniden kaydediliyor, böylece mesajları yine ulaşıyor; sunucu onu geri almazsa uygulama bunu söylüyor ve kaldırman için seni Konular’a götürüyor.</string>
+    <string name="changelog_message_expiry">Her mesaj artık ne zaman sona erip sunucudan silineceğini gösteriyor.</string>
+    <string name="changelog_app_new_topic_opens">Tablette eklediğiniz konu hemen listenin yanında açılır.</string>
+    <string name="changelog_app_message_text_selectable">Bir mesajda basılı tutarak seçtiğiniz metin artık seçili kalıyor, böylece kopyalayabilirsiniz; mesajın başlığı da seçilebiliyor.</string>
+    <string name="changelog_app_mac_device_name">Mac’te uygulama artık hesabının cihazlarında iPad olarak değil, Mac olarak görünüyor.</string>
+    <string name="changelog_app_settings_instant">Ayarlar artık planın ve cihazların bir an sonra dolmak yerine hazır şekilde açılıyor.</string>
+    <string name="changelog_live_status_quiet_connect">Gelen kutusunu açarken ya da uygulamaya dönerken artık kısa süreliğine “Bağlanıyor…” veya “Yeniden bağlanıyor…” görünmüyor: durum bunu yalnızca bağlantı bir saniyeden uzun sürdüğünde gösteriyor.</string>
     <string name="changelog_paused_topics">Planınızın konu sınırını aşan konular artık nedeniyle birlikte duraklatılmış olarak gösteriliyor; bunlardan birine gönderim, nedensiz başarısız olmak yerine konunun duraklatıldığını söylüyor.</string>
     <string name="changelog_app_send_test_lifetime">Uygulamadan test gönderirken, web’de olduğu gibi, planınızın izin verdiği en uzun süreye kadar ne kadar saklanacağını seçin.</string>
     <string name="changelog_webhook_templates">GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun ve Netdata gibi kendi sabit webhook’unu gönderen hizmetler artık bir webhook konusuna gönderebilir: URL’sini ve nereye yapıştıracağını görmek için hizmeti konunun Hizmet sekmesinden ya da uygulamada Bir hizmet bağla’dan seç.</string>

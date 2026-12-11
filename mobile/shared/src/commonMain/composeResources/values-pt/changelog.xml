@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Uma busca com muitos resultados pausa depois de cerca de 200 mensagens e continua quando você pede, para não abrir todo o seu histórico de uma vez.</string>
+    <string name="changelog_inbox_search_fixes">A busca de mensagens para quando você a interrompe, ignora os tópicos silenciados e conta corretamente quantas mensagens já verificou.</string>
+    <string name="changelog_app_topics_registered_again">Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar; se o servidor não o aceitar de volta, o aplicativo avisa e leva você aos tópicos para removê-lo.</string>
+    <string name="changelog_message_expiry">Cada mensagem agora mostra quando expira e sai do servidor.</string>
+    <string name="changelog_app_new_topic_opens">No tablet, o tópico que você adiciona abre na hora ao lado da lista.</string>
+    <string name="changelog_app_message_text_selectable">O texto que você seleciona em uma mensagem tocando e segurando agora continua selecionado para você copiá-lo, e o título da mensagem também pode ser selecionado.</string>
+    <string name="changelog_app_mac_device_name">No Mac, o app agora aparece como Mac nos dispositivos da sua conta, e não como iPad.</string>
+    <string name="changelog_app_settings_instant">Os ajustes agora abrem com seu plano e seus dispositivos já à vista, em vez de preenchê-los um instante depois.</string>
+    <string name="changelog_live_status_quiet_connect">Ao abrir a caixa de entrada, ou ao voltar para o app, “Conectando…” ou “Reconectando…” não pisca mais na tela: o status só mostra isso quando a conexão leva mais de um segundo.</string>
     <string name="changelog_paused_topics">Os tópicos acima do limite de tópicos do seu plano agora aparecem como pausados, com o motivo, e enviar para um deles avisa que está pausado em vez de falhar sem explicação.</string>
     <string name="changelog_app_send_test_lifetime">Ao enviar um teste pelo app, escolha por quanto tempo ele é guardado, até o máximo que seu plano permite, como na web.</string>
     <string name="changelog_webhook_templates">Serviços que enviam um webhook próprio de formato fixo, como GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, agora podem publicar em um tópico webhook: escolha o serviço na aba Serviço do tópico, ou em Conectar um serviço no app, para ver a URL e onde colá-la.</string>

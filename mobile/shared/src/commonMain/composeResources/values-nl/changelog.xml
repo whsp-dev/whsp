@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Een zoekopdracht met veel resultaten pauzeert na ongeveer 200 berichten en gaat verder als je dat vraagt, zodat niet je hele geschiedenis in één keer wordt geopend.</string>
+    <string name="changelog_inbox_search_fixes">Zoeken in berichten stopt wanneer jij het stopt, slaat gedempte topics over en telt goed hoeveel berichten zijn doorzocht.</string>
+    <string name="changelog_app_topics_registered_again">Een topic dat de server kwijt is, wordt nu vanzelf opnieuw geregistreerd, zodat de berichten weer aankomen; neemt de server het niet terug, dan laat de app het je weten en brengt je naar Topics om het te verwijderen.</string>
+    <string name="changelog_message_expiry">Elk bericht laat nu zien wanneer het verloopt en van de server verdwijnt.</string>
+    <string name="changelog_app_new_topic_opens">Op een tablet opent een topic dat je toevoegt meteen naast de lijst.</string>
+    <string name="changelog_app_message_text_selectable">Tekst die je in een bericht selecteert door erop te drukken en vast te houden, blijft nu geselecteerd zodat je hem kunt kopiëren, en ook de kop van het bericht is te selecteren.</string>
+    <string name="changelog_app_mac_device_name">Op een Mac staat de app nu als Mac bij de apparaten van je account, niet als iPad.</string>
+    <string name="changelog_app_settings_instant">Instellingen opent nu met je abonnement en je apparaten er al in, in plaats van ze even later aan te vullen.</string>
+    <string name="changelog_live_status_quiet_connect">Bij het openen van het postvak, of bij terugkeer naar de app, flitst er geen “Verbinden…” of “Opnieuw verbinden…” meer: de status toont dat alleen als de verbinding langer dan een seconde duurt.</string>
     <string name="changelog_paused_topics">Topics boven de topiclimiet van je abonnement staan nu als gepauzeerd, met de reden, en wie ernaar verstuurt, krijgt te horen dat het gepauzeerd is in plaats van een fout zonder uitleg.</string>
     <string name="changelog_app_send_test_lifetime">Als je vanuit de app een test verstuurt, kies je hoe lang die bewaard blijft, tot het langste dat je abonnement toestaat, net als op het web.</string>
     <string name="changelog_webhook_templates">Diensten die een eigen webhook met een vaste vorm sturen, zoals GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun en Netdata, kunnen nu naar een webhook-topic posten: kies de dienst op het tabblad Dienst van het topic, of onder Een dienst koppelen in de app, voor de URL en waar je die plakt.</string>

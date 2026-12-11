@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Una ricerca con molti risultati si mette in pausa dopo circa 200 messaggi e riprende quando lo chiedi, per non aprire tutta la cronologia in una volta.</string>
+    <string name="changelog_inbox_search_fixes">La ricerca nei messaggi si ferma quando la fermi, salta i topic silenziati e conta correttamente i messaggi esaminati.</string>
+    <string name="changelog_app_topics_registered_again">Un topic che il server ha perso ora viene registrato di nuovo da solo, quindi i suoi messaggi tornano ad arrivare; se il server non lo riprende, l’app te lo dice e ti porta ai topic per rimuoverlo.</string>
+    <string name="changelog_message_expiry">Ogni messaggio ora mostra quando scade e lascia il server.</string>
+    <string name="changelog_app_new_topic_opens">Su un tablet, un argomento che aggiungi si apre subito accanto all’elenco.</string>
+    <string name="changelog_app_message_text_selectable">Il testo che selezioni in un messaggio tenendolo premuto ora resta selezionato, così puoi copiarlo, e si può selezionare anche l’intestazione del messaggio.</string>
+    <string name="changelog_app_mac_device_name">Su Mac, l’app ora compare come Mac tra i dispositivi del tuo account, non come iPad.</string>
+    <string name="changelog_app_settings_instant">Le impostazioni ora si aprono con il tuo piano e i tuoi dispositivi già visibili, invece di mostrarli un attimo dopo.</string>
+    <string name="changelog_live_status_quiet_connect">Aprendo la posta in arrivo, o tornando all’app, non lampeggia più «Connessione…» o «Riconnessione…»: lo stato lo indica solo se la connessione richiede più di un secondo.</string>
     <string name="changelog_paused_topics">Gli argomenti oltre il limite del tuo piano ora appaiono in pausa, con il motivo, e un invio a uno di essi dice che è in pausa invece di fallire senza spiegazioni.</string>
     <string name="changelog_app_send_test_lifetime">Quando invii un test dall’app, scegli per quanto viene conservato, fino al massimo consentito dal tuo piano, come sul web.</string>
     <string name="changelog_webhook_templates">I servizi che inviano un proprio webhook dal formato fisso, come GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun e Netdata, ora possono pubblicare in un topic webhook: scegli il servizio nella scheda Servizio del topic, o in Collega un servizio nell’app, per avere il suo URL e sapere dove incollarlo.</string>

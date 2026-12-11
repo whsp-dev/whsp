@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Eine Suche mit vielen Treffern hält nach etwa 200 Nachrichten an und läuft auf Wunsch weiter, damit nicht dein ganzer Verlauf auf einmal geöffnet wird.</string>
+    <string name="changelog_inbox_search_fixes">Die Suche in Nachrichten hält an, wenn du sie anhältst, überspringt stummgeschaltete Topics und zählt richtig, wie viele Nachrichten sie durchsucht hat.</string>
+    <string name="changelog_app_topics_registered_again">Ein Topic, das der Server verloren hat, wird jetzt von selbst wieder registriert, sodass seine Nachrichten wieder ankommen; nimmt der Server es nicht zurück, sagt die App es dir und bringt dich zu Topics, um es zu entfernen.</string>
+    <string name="changelog_message_expiry">Jede Nachricht zeigt jetzt, wann sie abläuft und vom Server verschwindet.</string>
+    <string name="changelog_app_new_topic_opens">Auf einem Tablet öffnet sich ein neu hinzugefügtes Topic sofort neben der Liste.</string>
+    <string name="changelog_app_message_text_selectable">Text, den du in einer Nachricht durch langes Drücken markierst, bleibt jetzt markiert, damit du ihn kopieren kannst, und auch die Überschrift der Nachricht lässt sich markieren.</string>
+    <string name="changelog_app_mac_device_name">Auf dem Mac erscheint die App in den Geräten deines Kontos jetzt als Mac, nicht als iPad.</string>
+    <string name="changelog_app_settings_instant">Die Einstellungen öffnen sich jetzt mit deinem Tarif und deinen Geräten schon da, statt sie einen Moment später nachzuladen.</string>
+    <string name="changelog_live_status_quiet_connect">Beim Öffnen des Posteingangs oder bei der Rückkehr zur App blitzt nicht mehr kurz „Verbindung wird hergestellt…“ oder „Verbindung wird wiederhergestellt…“ auf: Der Status zeigt das nur noch, wenn die Verbindung länger als eine Sekunde dauert.</string>
     <string name="changelog_paused_topics">Topics über dem Topic-Limit deines Plans werden jetzt als pausiert angezeigt, mit Grund, und wer an eines sendet, erfährt, dass es pausiert ist, statt ohne Grund zu scheitern.</string>
     <string name="changelog_app_send_test_lifetime">Beim Senden eines Tests aus der App wählst du, wie lange er aufbewahrt wird, bis zum Längsten, das dein Plan erlaubt, wie im Web.</string>
     <string name="changelog_webhook_templates">Dienste mit einem festen eigenen Webhook, etwa GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun und Netdata, können jetzt an ein Webhook-Topic senden: Wähle den Dienst im Tab „Dienst“ des Topics oder in der App unter „Dienst verbinden“, und du bekommst seine URL und wo du sie einfügst.</string>

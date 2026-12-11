@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">结果很多的搜索会在找到约 200 条消息后暂停，并在你需要时继续，不会一次打开全部历史消息。</string>
+    <string name="changelog_inbox_search_fixes">搜索消息时，停止后会立即停下，会跳过已静音的主题，并正确统计已搜索的消息数。</string>
+    <string name="changelog_app_topics_registered_again">服务器丢失的主题现在会自动重新注册，消息会再次送达；如果服务器不再接受它，应用会告诉你，并带你前往主题页面将其移除。</string>
+    <string name="changelog_message_expiry">每条消息现在会显示它何时过期并从服务器删除。</string>
+    <string name="changelog_app_new_topic_opens">在平板上，你添加的主题会立即在列表旁打开。</string>
+    <string name="changelog_app_message_text_selectable">在消息中长按选中的文字现在会保持选中，方便你复制，消息的标题也可以选中了。</string>
+    <string name="changelog_app_mac_device_name">在 Mac 上，应用现在会在你账户的设备列表中显示为 Mac，而不是 iPad。</string>
+    <string name="changelog_app_settings_instant">现在打开设置时，你的套餐和设备会立即显示，而不是稍后才出现。</string>
+    <string name="changelog_live_status_quiet_connect">打开收件箱或回到应用时，不再闪现“正在连接…”或“正在重新连接…”：只有连接超过一秒时，状态才会这样显示。</string>
     <string name="changelog_paused_topics">超出套餐主题上限的主题现在会显示为已暂停并说明原因；向其发送时会提示已暂停，而不是无故失败。</string>
     <string name="changelog_app_send_test_lifetime">从应用发送测试时，可以像在网页上一样选择保留多久，最长为你的套餐允许的期限。</string>
     <string name="changelog_webhook_templates">自带固定格式 Webhook 的服务（如 GitHub、Grafana、Alertmanager、Sonarr、Radarr、Diun 和 Netdata）现在可以向 Webhook 主题发送：在主题的“服务”标签页或应用的“连接服务”中选择服务，即可获得它的 URL 和粘贴位置。</string>

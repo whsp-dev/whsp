@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">A search that finds a lot pauses after about 200 messages, and goes on when you ask, so your whole history isn’t opened at once.</string>
+    <string name="changelog_inbox_search_fixes">Searching messages stops when you stop it, skips muted topics and counts correctly how many messages it has looked at.</string>
+    <string name="changelog_app_topics_registered_again">A topic the server lost is now registered again by itself, so its messages arrive again; if the server won’t take it back, the app says so and takes you to Topics to remove it.</string>
+    <string name="changelog_message_expiry">Each message now shows when it expires and leaves the server.</string>
+    <string name="changelog_app_new_topic_opens">On a tablet, a topic you add opens beside the list at once.</string>
+    <string name="changelog_app_message_text_selectable">Text you select in a message, by pressing and holding it, now stays selected so you can copy it, and the message’s heading can be selected too.</string>
+    <string name="changelog_app_mac_device_name">On a Mac, the app now shows up as a Mac in your account’s devices, not as an iPad.</string>
+    <string name="changelog_app_settings_instant">Settings now opens with your plan and your devices already there, instead of filling them in a moment later.</string>
+    <string name="changelog_live_status_quiet_connect">Opening the inbox, or coming back to the app, no longer flashes “Connecting…” or “Reconnecting…”: the status only says so when the connection takes more than a second.</string>
     <string name="changelog_paused_topics">Topics past your plan’s topic limit are now shown as paused, with why, and sending to one says it’s paused instead of failing without a reason.</string>
     <string name="changelog_app_send_test_lifetime">When you send a test from the app, pick how long it’s kept, up to the longest your plan allows, as on the web.</string>
     <string name="changelog_webhook_templates">Services that send a fixed webhook of their own, such as GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun and Netdata, can now post to a webhook topic: pick the service on the topic’s Service tab, or under Connect a service in the app, for its URL and where to paste it.</string>

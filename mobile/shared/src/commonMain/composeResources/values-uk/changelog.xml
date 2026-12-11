@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_inbox_search_pauses">Пошук із великою кількістю результатів призупиняється приблизно після 200 повідомлень і триває на ваше прохання, щоб не відкривати всю історію одразу.</string>
+    <string name="changelog_inbox_search_fixes">Пошук у повідомленнях зупиняється, коли ви його зупиняєте, пропускає заглушені теми й правильно рахує переглянуті повідомлення.</string>
+    <string name="changelog_app_topics_registered_again">Тема, яку втратив сервер, тепер реєструється знову сама, і її повідомлення знову надходять; якщо сервер її не приймає, застосунок повідомляє про це й відкриває теми, щоб її видалити.</string>
+    <string name="changelog_message_expiry">Тепер кожне повідомлення показує, коли воно спливає й зникає із сервера.</string>
+    <string name="changelog_app_new_topic_opens">На планшеті додана тема одразу відкривається поруч зі списком.</string>
+    <string name="changelog_app_message_text_selectable">Текст, виділений у повідомленні довгим натисканням, тепер лишається виділеним, тож його можна скопіювати; заголовок повідомлення теж можна виділити.</string>
+    <string name="changelog_app_mac_device_name">На Mac застосунок тепер показується в пристроях вашого облікового запису як Mac, а не як iPad.</string>
+    <string name="changelog_app_settings_instant">Налаштування тепер відкриваються одразу з вашим тарифом і пристроями, а не доповнюють їх за мить.</string>
+    <string name="changelog_live_status_quiet_connect">Під час відкриття вхідних або повернення до застосунку більше не блимає «Підключення…» чи «Повторне підключення…»: статус показує це, лише якщо підключення триває понад секунду.</string>
     <string name="changelog_paused_topics">Теми понад ліміт тем вашого тарифу тепер позначено як призупинені, з причиною, а надсилання до такої теми повідомляє, що її призупинено, замість помилки без пояснень.</string>
     <string name="changelog_app_send_test_lifetime">Надсилаючи тест із застосунку, обирайте, скільки його зберігати, аж до максимуму вашого тарифу, як у вебверсії.</string>
     <string name="changelog_webhook_templates">Сервіси, що надсилають власний вебхук фіксованого вигляду, як-от GitHub, Grafana, Alertmanager, Sonarr, Radarr, Diun і Netdata, тепер можуть надсилати в тему-вебхук: виберіть сервіс на вкладці «Сервіс» теми або в розділі «Підключити сервіс» у застосунку, і ви побачите його URL і куди його вставити.</string>
