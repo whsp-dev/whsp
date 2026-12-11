@@ -20,8 +20,8 @@ private object FieldTouch {
 
 /**
  * Puts the keyboard away (clears focus) when a tap anywhere in [content] lands outside a text field: on empty space, text, a
- * button, a chip or a row, which still do what they do. A drag or a scroll is no tap and leaves it. The app's screens are in one,
- * and each sheet in its own, as a sheet opens in a window of its own.
+ * button, a chip or a row, which still do what they do. A drag, a scroll or a long press (which selects text) is no tap and
+ * leaves it. The app's screens are in one, and each sheet in its own, as a sheet opens in a window of its own.
  */
 @Composable
 fun ClearFocusOnTap(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -34,11 +34,14 @@ fun ClearFocusOnTap(modifier: Modifier = Modifier, content: @Composable () -> Un
                 FieldTouch.keeps = false
                 var moved = 0f
                 var lifted = false
-                // Until the finger lifts, goes (a cancelled gesture) or moves past the slop (a drag or a scroll).
-                while (!lifted && moved <= viewConfiguration.touchSlop) {
-                    val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
-                    moved += change.positionChange().getDistance()
-                    lifted = !change.pressed
+                // Until the finger lifts, goes (a cancelled gesture) or moves past the slop (a drag or a scroll). Held past the
+                // long-press timeout it's no tap either: a long press selects text, and clearing focus would drop the selection.
+                withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    while (!lifted && moved <= viewConfiguration.touchSlop) {
+                        val change = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull
+                        moved += change.positionChange().getDistance()
+                        lifted = !change.pressed
+                    }
                 }
                 if (lifted && moved <= viewConfiguration.touchSlop && !FieldTouch.keeps) focusManager.clearFocus()
             }

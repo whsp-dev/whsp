@@ -40,10 +40,10 @@ private const val SHORT_BODY = 80
 /**
  * One message as a page of its own, under the screen's back bar: a meta line (the topic, the priority unless it's the default, the
  * [time]), then the title as the page's heading, its cursor in the priority's colour. A message without a title is headed by its
- * body when that's short and on one line, otherwise by its topic. Then the body as prose the reader can select and copy, the tags,
- * the link and the actions ([MessageLinks]), and, behind a dashed divider, where it was opened, and for one that came [byWebhook],
- * that the server sealed it as it arrived. The web shows messages only in its list (`MessageCard.svelte`); this is the app's page
- * for one.
+ * body when that's short and on one line, otherwise by its topic. The heading and the body are prose the reader can select and
+ * copy. Then the tags, the link and the actions ([MessageLinks]), and, behind a dashed divider, where it was opened, and for one
+ * that came [byWebhook], that the server sealed it as it arrived. The web shows messages only in its list (`MessageCard.svelte`);
+ * this is the app's page for one.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,7 +71,8 @@ fun MessageDetail(
                 Spacer(Modifier.weight(1f))
                 Text(time, style = type.caption, color = colors.fgMuted, singleLine = true)
             }
-            PageHeading(heading, cursorColor = priorityColor(priority, colors))
+            // Selectable too: a short body stands as the heading, and a title is worth copying as well.
+            SelectionContainer { PageHeading(heading, cursorColor = priorityColor(priority, colors)) }
         }
 
         // A webhook message may have a title and no body.

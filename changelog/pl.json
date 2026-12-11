@@ -36,5 +36,6 @@
 	"app-mac-fields": "Na Macu pola aplikacji znów mają swoje menu: możesz w nie wklejać skrótem ⌘V lub poleceniem Wklej, a Hasła mogą je wypełniać.",
 	"app-mac-larger": "Na Macu aplikacja jest większa, więc tekst łatwiej się czyta, a pasek tytułu dopasowuje się do motywu wybranego w ustawieniach.",
 	"site-docs": "Strona ma teraz dokumentację: jak korzystać z CLI, jak uruchomić własny serwer i jak twoje wiadomości pozostają prywatne, prostymi słowami.",
-	"app-new-topic-opens": "Na tablecie dodany temat od razu otwiera się obok listy."
+	"app-new-topic-opens": "Na tablecie dodany temat od razu otwiera się obok listy.",
+	"app-message-text-selectable": "Tekst zaznaczony w wiadomości przytrzymaniem palca pozostaje teraz zaznaczony, więc możesz go skopiować, a nagłówek wiadomości też da się zaznaczyć."
 }

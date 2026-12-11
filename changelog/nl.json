@@ -36,5 +36,6 @@
 	"app-mac-fields": "Op een Mac hebben de velden van de app weer hun menu: je kunt erin plakken met ⌘V of Plak, en Wachtwoorden kan ze invullen.",
 	"app-mac-larger": "Op een Mac wordt de app groter weergegeven, zodat de tekst beter leesbaar is, en de titelbalk volgt het thema dat je in Instellingen kiest.",
 	"site-docs": "De website heeft nu docs: hoe je de CLI gebruikt, hoe je je eigen server draait en hoe je berichten privé blijven, in gewone woorden.",
-	"app-new-topic-opens": "Op een tablet opent een topic dat je toevoegt meteen naast de lijst."
+	"app-new-topic-opens": "Op een tablet opent een topic dat je toevoegt meteen naast de lijst.",
+	"app-message-text-selectable": "Tekst die je in een bericht selecteert door erop te drukken en vast te houden, blijft nu geselecteerd zodat je hem kunt kopiëren, en ook de kop van het bericht is te selecteren."
 }

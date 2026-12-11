@@ -37,7 +37,8 @@
 		"busy-in-button": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
 		"app-mac-fields": { "kind": "fixed", "clients": ["ios"], "notable": false },
 		"app-mac-larger": { "kind": "better", "clients": ["ios"], "notable": false },
-		"app-new-topic-opens": { "kind": "better", "clients": ["android", "ios"], "notable": false }
+		"app-new-topic-opens": { "kind": "better", "clients": ["android", "ios"], "notable": false },
+		"app-message-text-selectable": { "kind": "fixed", "clients": ["android", "ios"], "notable": false }
 	},
 	"releases": [
 		{ "client": "app", "id": "1.4.0", "date": "2026-12-10", "items": ["paused-topics", "app-send-test-lifetime", "webhook-templates", "app-mac-fields", "app-mac-larger"] },

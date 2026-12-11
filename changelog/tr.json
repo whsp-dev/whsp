@@ -36,5 +36,6 @@
 	"app-mac-fields": "Mac’te uygulamanın alanlarında menü yeniden var: ⌘V ya da Yapıştır ile yapıştırabilir, Parolalar ile doldurabilirsiniz.",
 	"app-mac-larger": "Mac’te uygulama daha büyük gösteriliyor, böylece metin daha kolay okunuyor; başlık çubuğu da Ayarlar’da seçtiğiniz temaya uyuyor.",
 	"site-docs": "Web sitesinde artık belgeler var: CLI’ı nasıl kullanacağın, kendi sunucunu nasıl çalıştıracağın ve iletilerinin nasıl gizli kaldığı, sade bir dille.",
-	"app-new-topic-opens": "Tablette eklediğiniz konu hemen listenin yanında açılır."
+	"app-new-topic-opens": "Tablette eklediğiniz konu hemen listenin yanında açılır.",
+	"app-message-text-selectable": "Bir mesajda basılı tutarak seçtiğiniz metin artık seçili kalıyor, böylece kopyalayabilirsiniz; mesajın başlığı da seçilebiliyor."
 }
