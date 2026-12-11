@@ -33,12 +33,16 @@ class FakeInbox(private val pageSize: Int = 3) : InboxSource {
     val pages = mutableListOf<Pair<CacheFilter, Long?>>()
     var deleteFails = false
 
+    /** Pages fail to load while set: offline. */
+    var pageFails = false
+
     /** A refresh is refused with this, while set: `update_required`, say. */
     var refreshFails: Exception? = null
     private var seq = 0L
 
     override suspend fun page(filter: CacheFilter, before: Long?): InboxPage {
         pages += filter to before
+        if (pageFails) throw ServerRefusal(SERVER_ERROR, "server_error", "server_error")
         val below = held.filter { filter.matches(it.message) && (before == null || (it.message.seq ?: 0) < before) }
         return InboxPage(below.take(pageSize), more = below.size > pageSize)
     }

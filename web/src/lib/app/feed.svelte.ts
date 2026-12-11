@@ -40,15 +40,16 @@ export interface FeedPage {
 	readonly open: boolean;
 }
 
-/** What a vault topic gives the feed: its id and the key that opens its messages. */
+/** What a vault topic gives the feed: its id, the key that opens its messages, and whether it's muted: All leaves those out. */
 export interface FeedTopic {
 	readonly topic_id: string;
 	readonly private_key: string;
+	readonly muted?: boolean;
 }
 
 /**
  * The search's progress: `idle` without a query; `running` through older pages; `stopped` by the reader; `done` at the end of the
- * history. [searched] is how many messages it has looked at, [oldestMs] when the oldest of them arrived.
+ * history. [searched] is how many of the messages the list shows it has looked at, [oldestMs] when the oldest of them arrived.
  */
 export interface SearchProgress {
 	readonly state: 'idle' | 'running' | 'stopped' | 'done';
@@ -79,13 +80,25 @@ export class Feed {
 	announcement = $state('');
 	filter = $state.raw<CacheFilter>(EVERYTHING);
 	query = $state('');
-	search = $state.raw<SearchProgress>(IDLE);
-	/** Ids of the loaded messages that match the query. */
+	#searchState = $state<SearchProgress['state']>('idle');
+	/** Pages the current search has looked at, by key. */
+	#searchedPages = $state.raw<ReadonlySet<number>>(new Set());
+	/** Counted from the list as it is, so it stays true as messages arrive and leave. */
+	search = $derived.by((): SearchProgress => {
+		if (this.#searchState === 'idle') return IDLE;
+		const looked = this.pages
+			.filter((p) => this.#searchedPages.has(p.key))
+			.flatMap((p) => p.entries.filter(this.#shows));
+		return { state: this.#searchState, searched: looked.length, oldestMs: oldest(looked) };
+	});
+	/** Ids of the loaded messages that match the query, of the topics the list shows. */
 	matched = $state.raw<ReadonlySet<string>>(new Set());
 
 	readonly #inbox: Inbox;
 	readonly #open: (privateKey: string, topicId: string, ciphertext: string) => Promise<NotificationPayload>;
 	#keys = new Map<string, string>();
+	/** The topics All shows: the vault's unmuted ones. */
+	#followed = $state.raw<ReadonlySet<string>>(new Set());
 	#unlisten: (() => void) | null = null;
 	/** Which list is current: a filter change or a reset starts another, and work for an older one is dropped. */
 	#view = 0;
@@ -96,8 +109,6 @@ export class Feed {
 	#before: number | null = null;
 	/** New messages told while the newest page was on its way: added once it's in. */
 	#early: NumberedMessage[] = [];
-	/** Pages the current search has looked at, by key. */
-	#searchedPages = new Set<number>();
 	/** The older page on its way, if any. */
 	#loading: Promise<void> | null = null;
 	/** The message kept in the list while its delete is confirmed ([keep]), and the removals of it held until it's let go. */
@@ -113,7 +124,7 @@ export class Feed {
 
 	/** Shows the inbox, opening messages with [topics]' keys. */
 	start(topics: readonly FeedTopic[]): void {
-		this.#keys = new Map(topics.map((t) => [t.topic_id, t.private_key]));
+		this.#hold(topics);
 		this.#unlisten = this.#inbox.listen((event) => this.#heard(event));
 		if (this.#inbox.ready) this.#reload();
 	}
@@ -126,14 +137,34 @@ export class Feed {
 		this.#run++;
 		this.pages = [];
 		this.opened = new Map();
+		this.matched = new Set();
 	}
 
-	/** The vault's topics changed: a topic new to it may have messages here already, so the list is read again. */
+	/**
+	 * The vault's topics changed: a topic new to it may have messages here already, so the list is read again. A search looks again
+	 * once the list shows a topic it didn't (one unmuted), and lets go of what it found in one the list no longer shows.
+	 */
 	setTopics(topics: readonly FeedTopic[]): void {
 		const added = topics.some((t) => !this.#keys.has(t.topic_id));
-		this.#keys = new Map(topics.map((t) => [t.topic_id, t.private_key]));
-		if (added && this.#unlisten !== null && this.#inbox.ready) this.#reload();
+		const before = this.#followed;
+		this.#hold(topics);
+		if (added && this.#unlisten !== null && this.#inbox.ready) {
+			this.#reload();
+			return;
+		}
+		if (this.query === '' || this.filter.topic !== null) return;
+		if ([...this.#followed].some((id) => !before.has(id))) this.#startSearch();
+		else if ([...before].some((id) => !this.#followed.has(id))) this.#keepShownMatches();
 	}
+
+	#hold(topics: readonly FeedTopic[]): void {
+		this.#keys = new Map(topics.map((t) => [t.topic_id, t.private_key]));
+		this.#followed = new Set(topics.filter((t) => t.muted !== true).map((t) => t.topic_id));
+	}
+
+	/** Whether the list shows [m]'s topic: the one picked, muted or not, or any unmuted one. */
+	readonly #shows = (m: { readonly topicId: string }): boolean =>
+		this.filter.topic === null ? this.#followed.has(m.topicId) : m.topicId === this.filter.topic;
 
 	/** Shows what matches [filter], from its newest page. */
 	setFilter(filter: CacheFilter): void {
@@ -172,7 +203,7 @@ export class Feed {
 		}
 		await this.#step(async () => {
 			if (view !== this.#view) return;
-			const added = await this.#addPage(page, view, this.search.state === 'running');
+			const added = await this.#addPage(page, view);
 			if (added === null) return;
 			this.older = 'idle';
 			if (!this.ready) {
@@ -203,43 +234,85 @@ export class Feed {
 		return this.#step(async () => {
 			const page = this.pages.find((p) => p.key === key);
 			if (view !== this.#view || page === undefined || page.open) return;
-			const opened = await this.#reopen(page);
-			if (view !== this.#view || opened === null) return;
-			this.pages = this.pages.map((p) => (p.key === key ? { ...p, entries: opened.entries, open: true } : p));
+			const messages = await this.#reopen(page);
+			if (view !== this.#view) return;
+			this.#holdOpen(messages);
+			this.pages = this.pages.map((p) => (p.key === key ? { ...p, entries: messages.map(entry), open: true } : p));
 		});
 	}
 
-	/** Searches for [query]: the matches already opened at once, then on through older pages. A blank query ends the search. */
+	/** Searches for [query]: the matches already opened at once, then on through older pages. One without words ends the search. */
 	setQuery(query: string): void {
-		const trimmed = query.trim();
-		if (trimmed === this.query) return;
-		this.query = trimmed;
-		this.#run++;
-		this.#searchedPages = new Set();
-		const terms = searchTerms(trimmed);
-		if (terms.length === 0) {
-			this.matched = new Set();
-			this.search = IDLE;
-			// What only the search kept open goes.
-			const open = new Set(this.pages.filter((p) => p.open).flatMap((p) => p.entries.map((e) => e.id)));
-			this.opened = new Map([...this.opened].filter(([id]) => open.has(id)));
+		const terms = searchTerms(query);
+		const same = terms.join(' ') === searchTerms(this.query).join(' ');
+		this.query = terms.length === 0 ? '' : query.trim();
+		if (same) return;
+		if (terms.length > 0) {
+			this.#startSearch();
 			return;
 		}
-		this.matched = new Set([...this.opened.values()].filter((m) => matchesSearch(m.payload, terms)).map((m) => m.id));
-		for (const page of this.pages) if (page.open) this.#searchedPages.add(page.key);
+		this.#run++;
+		this.#searchedPages = new Set();
+		this.matched = new Set();
+		this.#searchState = 'idle';
+		this.#keepOpenPages();
+	}
+
+	/**
+	 * Starts the search over: what only the last one held goes, what's open at the top of the list is searched at once, and the walk
+	 * goes on from there. Open pages below a released one wait for the walk, so what's been searched never has a gap in it.
+	 */
+	#startSearch(): void {
+		this.#keepOpenPages();
+		const gap = this.pages.findIndex((p) => !p.open);
+		const top = gap === -1 ? this.pages : this.pages.slice(0, gap);
+		this.#searchedPages = new Set(top.map((p) => p.key));
+		const messages = top.flatMap((p) => p.entries.flatMap((e) => this.opened.get(e.id) ?? []));
+		this.matched = new Set(this.#matches(messages).map((m) => m.id));
 		this.#searchOn();
+	}
+
+	/** Those of [messages] the search finds: of a topic the list shows, with every word. None without a search. */
+	#matches(messages: readonly InboxMessage[]): InboxMessage[] {
+		const terms = searchTerms(this.query);
+		if (terms.length === 0) return [];
+		return messages.filter((m) => this.#shows(m) && matchesSearch(m.payload, terms));
+	}
+
+	#found(matches: readonly InboxMessage[]): void {
+		if (matches.length > 0) this.matched = new Set([...this.matched, ...matches.map((m) => m.id)]);
+	}
+
+	#holdOpen(messages: readonly InboxMessage[]): void {
+		this.opened = new Map([...this.opened, ...messages.map((m) => [m.id, m] as const)]);
+	}
+
+	/** Lets go of every plaintext but the open pages', and [also]. */
+	#keepOpenPages(also: ReadonlySet<string> = new Set()): void {
+		const open = new Set(this.pages.filter((p) => p.open).flatMap((p) => p.entries.map((e) => e.id)));
+		this.opened = new Map([...this.opened].filter(([id]) => open.has(id) || also.has(id)));
+	}
+
+	#keepShownMatches(): void {
+		this.matched = new Set(
+			[...this.matched].filter((id) => {
+				const message = this.opened.get(id);
+				return message !== undefined && this.#shows(message);
+			})
+		);
+		this.#keepOpenPages(this.matched);
 	}
 
 	/** Stops the search where it is; what it found stays. */
 	stopSearch(): void {
-		if (this.search.state !== 'running') return;
+		if (this.#searchState !== 'running') return;
 		this.#run++;
-		this.search = { ...this.search, state: 'stopped' };
+		this.#searchState = 'stopped';
 	}
 
 	/** Carries a stopped search on through older pages. */
 	resumeSearch(): void {
-		if (this.search.state !== 'stopped') return;
+		if (this.#searchState !== 'stopped') return;
 		this.#searchOn();
 	}
 
@@ -287,15 +360,18 @@ export class Feed {
 		this.more = true;
 		this.older = 'idle';
 		this.olderError = null;
-		const searching = searchTerms(this.query).length > 0;
-		this.search = searching ? { ...IDLE, state: 'running' } : IDLE;
+		this.#searchState = this.query === '' ? 'idle' : 'running';
+		const view = this.#view;
 		void this.loadOlder().then(() => {
-			if (searching && this.ready) this.#searchOn();
+			// Stopped, cleared or reloaded meanwhile: there's nothing to carry on.
+			if (view !== this.#view || this.#searchState !== 'running') return;
+			if (this.ready) this.#searchOn();
+			else this.#searchState = 'stopped';
 		});
 	}
 
 	/** Adds a page read from the inbox below the others; gives how many messages it added, or null if the list moved on. */
-	async #addPage(page: InboxPage, view: number, searching: boolean): Promise<number | null> {
+	async #addPage(page: InboxPage, view: number): Promise<number | null> {
 		const known = new Set(this.pages.flatMap((p) => p.entries.map((e) => e.id)));
 		const fresh = page.messages.filter((m) => !known.has(m.id) && matchesFilter(m, this.filter));
 		const opened = await this.#openAll(fresh);
@@ -306,16 +382,13 @@ export class Feed {
 		const kept = opened.filter((m) => !this.#inbox.isGone(m.id, m.topicId, m.seq));
 		if (kept.length === 0) return 0;
 		const key = this.#nextKey++;
-		const terms = searchTerms(this.query);
-		const matches = terms.length === 0 ? [] : kept.filter((m) => matchesSearch(m.payload, terms));
-		// A page the search reads beyond what's on screen keeps only its matches open: it's shown when the search ends, and opened
-		// again then if it comes near.
-		const keepOpen = !searching || this.pages.length === 0;
-		const next = new Map(this.opened);
-		for (const m of keepOpen ? kept : matches) next.set(m.id, m);
-		this.opened = next;
-		if (matches.length > 0) this.matched = new Set([...this.matched, ...matches.map((m) => m.id)]);
-		if (terms.length > 0) this.#searchedPages.add(key);
+		const matches = this.#matches(kept);
+		// A page read during a search, beyond what's on screen, keeps only its matches open, even one that lands after the search
+		// stopped: it's shown when the search ends, and opened again then if it comes near.
+		const keepOpen = this.query === '' || this.pages.length === 0;
+		this.#holdOpen(keepOpen ? kept : matches);
+		this.#found(matches);
+		if (this.query !== '') this.#searchedPages = new Set([...this.#searchedPages, key]);
 		this.pages = [...this.pages, { key, entries: kept.map(entry), open: keepOpen }];
 		return kept.length;
 	}
@@ -334,21 +407,15 @@ export class Feed {
 		}
 		const opened = (await this.#openAll(fresh)).filter((m) => !this.#inbox.isGone(m.id, m.topicId, m.seq)).reverse();
 		if (view !== this.#view || opened.length === 0) return;
-		const next = new Map(this.opened);
-		for (const m of opened) next.set(m.id, m);
-		this.opened = next;
-		const terms = searchTerms(this.query);
-		if (terms.length > 0) {
-			const matches = opened.filter((m) => matchesSearch(m.payload, terms)).map((m) => m.id);
-			if (matches.length > 0) this.matched = new Set([...this.matched, ...matches]);
-		}
+		this.#holdOpen(opened);
+		this.#found(this.#matches(opened));
 		const head = this.pages[0];
 		if (head !== undefined && head.open && head.entries.length < PAGE_SIZE) {
 			this.pages = [{ ...head, entries: [...opened.map(entry), ...head.entries] }, ...this.pages.slice(1)];
 		} else {
 			// The top page is full or released: the new ones start a page of their own, which can be released on its own.
 			const key = this.#nextKey++;
-			if (terms.length > 0) this.#searchedPages.add(key);
+			if (this.query !== '') this.#searchedPages = new Set([...this.#searchedPages, key]);
 			this.pages = [{ key, entries: opened.map(entry), open: true }, ...this.pages];
 		}
 		if (this.#before === null) this.#before = opened.at(-1)?.seq ?? null;
@@ -387,15 +454,10 @@ export class Feed {
 			this.matched = new Set([...this.matched].filter((id) => this.opened.has(id)));
 	}
 
-	/** Opens [page]'s messages again from the cache; what the cache no longer holds has gone. */
-	async #reopen(page: FeedPage): Promise<{ entries: FeedEntry[]; messages: InboxMessage[] } | null> {
-		const stored = await this.#inbox.read(page.entries.map((e) => e.id));
-		const opened = await this.#openAll(stored);
-		const bySeq = opened.sort((a, b) => b.seq - a.seq);
-		const next = new Map(this.opened);
-		for (const m of bySeq) next.set(m.id, m);
-		this.opened = next;
-		return { entries: bySeq.map(entry), messages: bySeq };
+	/** Opens [page]'s messages again from the cache, newest first; what the cache no longer holds has gone. */
+	async #reopen(page: FeedPage): Promise<InboxMessage[]> {
+		const opened = await this.#openAll(await this.#inbox.read(page.entries.map((e) => e.id)));
+		return opened.filter((m) => !this.#inbox.isGone(m.id, m.topicId, m.seq)).sort((a, b) => b.seq - a.seq);
 	}
 
 	/** The search's walk: released pages first (opened, searched, released again), then older pages until the end or a stop. */
@@ -403,8 +465,7 @@ export class Feed {
 		const run = ++this.#run;
 		const view = this.#view;
 		const current = () => run === this.#run && view === this.#view;
-		const terms = searchTerms(this.query);
-		this.search = this.#progress('running');
+		this.#searchState = 'running';
 		void (async () => {
 			for (const page of this.pages) {
 				if (!current()) return;
@@ -412,35 +473,26 @@ export class Feed {
 				await this.#step(async () => {
 					const now = this.pages.find((p) => p.key === page.key);
 					if (!current() || now === undefined) return;
-					const reopened = await this.#reopen(now);
-					if (!current() || reopened === null) return;
-					const matches = new Set(reopened.messages.filter((m) => matchesSearch(m.payload, terms)).map((m) => m.id));
-					this.#searchedPages.add(page.key);
-					if (!now.open) {
-						// Released, it keeps only its matches open.
-						const read = new Set(reopened.messages.map((m) => m.id));
-						this.opened = new Map([...this.opened].filter(([id]) => !read.has(id) || matches.has(id)));
-					}
-					if (matches.size > 0) this.matched = new Set([...this.matched, ...matches]);
+					// A released page keeps only its matches open.
+					const matches = this.#matches(await this.#reopen(now));
+					if (!current()) return;
+					this.#holdOpen(matches);
+					this.#found(matches);
+					this.#searchedPages = new Set([...this.#searchedPages, page.key]);
 				});
-				if (current()) this.search = this.#progress('running');
 			}
 			while (current() && this.more) {
+				// Not followed yet: the reset that says it is starts the list, and this search with it.
+				if (!this.#inbox.ready) return;
 				await this.loadOlder();
 				if (!current()) return;
 				if (this.older === 'failed') {
-					this.search = this.#progress('stopped');
+					this.#searchState = 'stopped';
 					return;
 				}
-				this.search = this.#progress('running');
 			}
-			if (current()) this.search = this.#progress('done');
+			if (current()) this.#searchState = 'done';
 		})();
-	}
-
-	#progress(state: SearchProgress['state']): SearchProgress {
-		const entries = this.pages.flatMap((p) => p.entries);
-		return { state, searched: entries.length, oldestMs: entries.at(-1)?.createdAtMs ?? null };
 	}
 
 	/** Opens [messages] in order; one whose topic isn't in the vault, or that its key can't open, is left out. */
@@ -474,6 +526,10 @@ export class Feed {
 		this.#queue = next.catch(() => undefined);
 		return next;
 	}
+}
+
+function oldest(entries: readonly FeedEntry[]): number | null {
+	return entries.reduce<number | null>((ms, e) => (ms === null ? e.createdAtMs : Math.min(ms, e.createdAtMs)), null);
 }
 
 function entry(m: InboxMessage): FeedEntry {

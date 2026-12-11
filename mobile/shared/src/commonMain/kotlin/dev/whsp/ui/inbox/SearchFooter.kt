@@ -32,7 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SearchFooter(uiState: InboxUiState, onStop: () -> Unit, onResume: () -> Unit, modifier: Modifier = Modifier) {
     val progress = uiState.search ?: return
     val searched = pluralStringResource(Res.plurals.inbox_messages_searched, progress.searched, progress.searched)
-    val date = progress.oldestMs?.let(::formatDay)
+    // The sentence ends with it, and its full stop is enough after an abbreviated month ("3. Dez.").
+    val date = progress.oldestMs?.let(::formatDay)?.removeSuffix(".")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
         if (progress.state == SearchState.Running) {
             Busy(
@@ -51,16 +52,21 @@ internal fun SearchFooter(uiState: InboxUiState, onStop: () -> Unit, onResume: (
             )
         } else {
             val found = pluralStringResource(Res.plurals.inbox_matches, uiState.rows.size, uiState.rows.size)
-            Text(
-                if (progress.state == SearchState.Done || date == null) {
-                    stringResource(Res.string.inbox_search_done, found, searched)
-                } else {
-                    stringResource(Res.string.inbox_search_partial, found, searched, date)
-                },
-                style = WhspTheme.type.caption,
-                color = WhspTheme.colors.fgMuted,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            val result =
+                when {
+                    progress.state == SearchState.Done -> stringResource(Res.string.inbox_search_done, found, searched)
+                    date != null -> stringResource(Res.string.inbox_search_partial, found, searched, date)
+                    // Stopped before it looked at anything: the empty list says so.
+                    else -> null
+                }
+            result?.let {
+                Text(
+                    it,
+                    style = WhspTheme.type.caption,
+                    color = WhspTheme.colors.fgMuted,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
             if (progress.state == SearchState.Stopped) {
                 Button(
                     stringResource(Res.string.inbox_search_older),

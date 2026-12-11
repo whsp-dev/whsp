@@ -1,50 +1,12 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '$lib/api/client';
-import { generateTopicKeyPair, open, type TopicKeyPair } from '$lib/crypto';
-import { Feed, type FeedTopic } from './feed.svelte';
+import { generateTopicKeyPair } from '$lib/crypto';
+import { bodies, relayWith, shown, topic } from './feedTestSupport';
 import { PAGE_SIZE } from './inbox.svelte';
-import { FakeRelay, harness, idle, messageEvent } from './inboxTestSupport';
+import { idle, messageEvent } from './inboxTestSupport';
 
 // The list on screen against a fake relay, with the real crypto counted as it opens each message: a page at a time, never
 // everything at once.
-
-const topic = (keys: TopicKeyPair): FeedTopic => ({ topic_id: keys.topicId, private_key: keys.privateKey });
-
-/** A relay holding [count] messages `n0` (oldest) to `n<count - 1>`, spread over [keys] in turn. */
-async function relayWith(count: number, ...keys: TopicKeyPair[]): Promise<FakeRelay> {
-	const relay = new FakeRelay();
-	for (let i = 0; i < count; i++) {
-		const k = keys[i % keys.length];
-		if (k === undefined) throw new Error('no keys');
-		await relay.publish(k, { body: `n${String(i)}`, tags: i % 10 === 0 ? ['tenth'] : [] }, i % 4 === 0 ? 5 : 3);
-	}
-	return relay;
-}
-
-/** A started inbox on [relay] and a feed on it whose openings are counted. */
-async function shown(relay: FakeRelay, topics: readonly TopicKeyPair[]) {
-	const h = harness(relay);
-	await h.connect(
-		'whsp_tok_x',
-		'acct-1',
-		topics.map((k) => k.topicId)
-	);
-	await h.replay();
-	const opened = { count: 0 };
-	const feed = new Feed(h.inbox, {
-		openMessage: (key, topicId, ciphertext) => {
-			opened.count++;
-			return open(key, topicId, ciphertext);
-		}
-	});
-	feed.start(topics.map(topic));
-	await feed.settled();
-	return { ...h, feed, opened };
-}
-
-function bodies(feed: Feed): string[] {
-	return feed.pages.flatMap((p) => p.entries.map((e) => feed.opened.get(e.id)?.payload.body ?? '?'));
-}
 
 test('unlocking opens only the newest page from the cache', async () => {
 	const keys = await generateTopicKeyPair();
@@ -197,71 +159,6 @@ test('a released page drops its plaintext and is opened again from the cache', a
 	expect(feed.opened.size).toBe(100);
 	expect(opened.count).toBe(150);
 	expect(relay.asked).toHaveLength(2);
-});
-
-test('a search shows the loaded matches at once then carries on through older pages to the end', async () => {
-	const keys = await generateTopicKeyPair();
-	const relay = await relayWith(130, keys);
-	const { feed } = await shown(relay, [keys]);
-	feed.setQuery('#tenth');
-	// n120 and n130 are among the 50 newest: shown before anything older is read.
-	expect([...feed.matched].map((id) => feed.opened.get(id)?.payload.body)).toEqual([
-		'n120',
-		'n110',
-		'n100',
-		'n90',
-		'n80'
-	]);
-	expect(feed.search.state).toBe('running');
-	await idle();
-	await feed.settled();
-	expect(feed.search).toMatchObject({ state: 'done', searched: 130 });
-	expect(feed.matched.size).toBe(13);
-	// The pages the search read beyond the first keep only their matches open.
-	expect(feed.pages.map((p) => p.open)).toEqual([true, false, false]);
-	expect(feed.opened.size).toBe(PAGE_SIZE + 8);
-
-	feed.setQuery('');
-	expect(feed.search.state).toBe('idle');
-	expect(feed.matched.size).toBe(0);
-	expect(feed.opened.size).toBe(PAGE_SIZE);
-});
-
-test('a stopped search keeps what it found and carries on when resumed', async () => {
-	const keys = await generateTopicKeyPair();
-	const relay = await relayWith(200, keys);
-	const { feed } = await shown(relay, [keys]);
-	const release = relay.hold();
-	feed.setQuery('n1');
-	await idle();
-	feed.stopSearch();
-	release();
-	await idle();
-	await feed.settled();
-	expect(feed.search.state).toBe('stopped');
-	const found = feed.matched.size;
-	expect(found).toBeGreaterThan(0);
-
-	feed.resumeSearch();
-	await idle();
-	await feed.settled();
-	expect(feed.search).toMatchObject({ state: 'done', searched: 200 });
-	expect(feed.matched.size).toBeGreaterThan(found);
-});
-
-test('a search looks inside pages that were released too', async () => {
-	const keys = await generateTopicKeyPair();
-	const relay = await relayWith(100, keys);
-	const { feed } = await shown(relay, [keys]);
-	await feed.loadOlder();
-	const older = feed.pages[1];
-	if (older === undefined) throw new Error('no page');
-	feed.release(older.key);
-	feed.setQuery('n10');
-	await idle();
-	await feed.settled();
-	expect([...feed.matched].map((id) => feed.opened.get(id)?.payload.body).sort()).toEqual(['n10']);
-	expect(feed.pages[1]?.open).toBe(false);
 });
 
 test('messages of a topic the vault does not have show once it does', async () => {

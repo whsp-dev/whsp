@@ -1,4 +1,5 @@
 {
+	"inbox-search-fixes": "Wyszukiwanie wiadomości zatrzymuje się, gdy je zatrzymasz, pomija wyciszone tematy i poprawnie liczy przeszukane wiadomości.",
 	"web-two-tabs-deleted": "Gdy whsp jest otwarte w dwóch kartach, usunięta wiadomość nie wraca już po odświeżeniu strony.",
 	"web-topics-registered-again": "Temat, który serwer utracił, jest teraz rejestrowany ponownie automatycznie, więc jego wiadomości znowu docierają, a aplikacja webowa nie ostrzega już o temacie właśnie usuniętym na innym urządzeniu.",
 	"app-topics-registered-again": "Temat, który serwer utracił, jest teraz rejestrowany ponownie automatycznie, więc jego wiadomości znowu docierają; jeśli serwer go nie przyjmie, aplikacja o tym informuje i prowadzi do tematów, by go usunąć.",

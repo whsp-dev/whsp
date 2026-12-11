@@ -206,6 +206,8 @@
 	const olderError = $derived(
 		feed.olderError === null ? null : m.inbox_older_error({ reason: errorMessage(feed.olderError, 'load') })
 	);
+	/** How far back the search has looked: sentences end with it, and their full stop is enough after "3. Dez.". */
+	const searchedTo = $derived(day(feed.search.oldestMs).replace(/\.$/, ''));
 	/** The empty list's heading: what it shows, by topic and priority. */
 	const emptyTitle = $derived.by(() => {
 		const topic = chosen === 'all' ? null : (names.get(chosen) ?? '');
@@ -610,7 +612,7 @@
 									? m.inbox_search_running({ searched: feed.search.searched })
 									: m.inbox_search_running_back_to({
 											searched: feed.search.searched,
-											date: day(feed.search.oldestMs)
+											date: searchedTo
 										})}
 							/>
 							<Button variant="outline" size="sm" onclick={() => feed.stopSearch()}>
@@ -618,14 +620,17 @@
 								{m.inbox_search_stop()}
 							</Button>
 						{:else}
+							<!-- Stopped before it looked at anything, it has nothing to say: the empty list does. -->
 							<p role="status" class="text-xs text-fg-muted">
-								{feed.search.state === 'done'
-									? m.inbox_search_done({ count: shown.length, searched: feed.search.searched })
-									: m.inbox_search_partial({
-											count: shown.length,
-											searched: feed.search.searched,
-											date: day(feed.search.oldestMs)
-										})}
+								{#if feed.search.state === 'done'}
+									{m.inbox_search_done({ count: shown.length, searched: feed.search.searched })}
+								{:else if feed.search.oldestMs !== null}
+									{m.inbox_search_partial({
+										count: shown.length,
+										searched: feed.search.searched,
+										date: searchedTo
+									})}
+								{/if}
 							</p>
 							{#if feed.search.state === 'stopped'}
 								<Button variant="outline" size="sm" onclick={() => feed.resumeSearch()}>

@@ -1,4 +1,5 @@
 {
+	"inbox-search-fixes": "Searching messages stops when you stop it, skips muted topics and counts correctly how many messages it has looked at.",
 	"web-two-tabs-deleted": "A deleted message no longer comes back after a reload when whsp is open in two tabs.",
 	"web-topics-registered-again": "A topic the server lost is now registered again by itself, so its messages arrive again, and the web app no longer warns about a topic just deleted on another device.",
 	"app-topics-registered-again": "A topic the server lost is now registered again by itself, so its messages arrive again; if the server won’t take it back, the app says so and takes you to Topics to remove it.",
