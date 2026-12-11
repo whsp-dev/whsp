@@ -303,3 +303,89 @@ test('a message removed while its page opens again stays away', async () => {
 	expect(feed.opened.has('m60')).toBe(false);
 	expect(bodies(feed)[0]).toBe('n58');
 });
+
+/** A relay with [count] messages, shown by a feed whose search pauses at [searchMatches]. */
+async function pausing(count: number, searchMatches: number) {
+	const keys = await generateTopicKeyPair();
+	const relay = await relayWith(count, keys);
+	return { keys, ...(await shown(relay, [keys], undefined, searchMatches)) };
+}
+
+test('a search that finds a lot pauses and goes on only when asked', async () => {
+	const { feed, relay } = await pausing(300, 60);
+	feed.setQuery('n');
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 100 });
+	expect(feed.matched.size).toBe(100);
+	expect(feed.more).toBe(true);
+	const asked = relay.asked.length;
+	await searched(feed);
+	expect(relay.asked).toHaveLength(asked);
+
+	// As many again from there, not from the start.
+	feed.resumeSearch();
+	feed.resumeSearch();
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 200 });
+	expect(feed.matched.size).toBe(200);
+	feed.resumeSearch();
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'done', searched: 300 });
+});
+
+test('a search that finds its last match at the limit is done', async () => {
+	const { feed } = await pausing(100, 100);
+	feed.setQuery('n');
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'done', searched: 100 });
+});
+
+test('a search pauses among released pages too and says how far it got', async () => {
+	const { feed } = await pausing(200, 60);
+	for (let i = 0; i < 3; i++) await feed.loadOlder();
+	for (const page of feed.pages) feed.release(page.key);
+	feed.setQuery('n');
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 100 });
+	expect(feed.opened.size).toBe(100);
+});
+
+test('a paused search takes messages in and lets them go without going on', async () => {
+	const { feed, relay, keys, last } = await pausing(200, 60);
+	feed.setQuery('n');
+	await searched(feed);
+	last().event(messageEvent(await relay.publish(keys, { body: 'new' })));
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 101 });
+	for (let i = 190; i <= 201; i++) last().event(relay.remove(`m${String(i)}`));
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 89 });
+	expect(feed.matched.size).toBe(89);
+});
+
+test('a new query and a new filter start with a whole allowance', async () => {
+	const { feed } = await pausing(400, 60);
+	feed.setQuery('n');
+	await searched(feed);
+	feed.resumeSearch();
+	await searched(feed);
+	expect(feed.matched.size).toBe(200);
+	feed.setQuery('n3');
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 100 });
+	expect(feed.opened.size).toBeLessThanOrEqual(100);
+	feed.setFilter({ topic: null, minPriority: 5 });
+	await searched(feed);
+	// The 25 of priority 5 that say n3, of 100: under the limit, so it ends.
+	expect(feed.search).toMatchObject({ state: 'done', searched: 100 });
+	feed.setQuery('n');
+	await searched(feed);
+	feed.setFilter({ topic: null, minPriority: 1 });
+	await searched(feed);
+	feed.resumeSearch();
+	await searched(feed);
+	expect(feed.matched.size).toBe(200);
+	feed.setFilter({ topic: null, minPriority: 2 });
+	await searched(feed);
+	expect(feed.search).toMatchObject({ state: 'paused', searched: 100 });
+});

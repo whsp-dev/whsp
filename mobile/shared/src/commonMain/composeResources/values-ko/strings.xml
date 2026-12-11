@@ -225,6 +225,7 @@
     <string name="inbox_search_stop">검색 중지</string>
     <string name="inbox_search_done">%2$s 중 %1$s: 서버가 보관 중인 모든 메시지예요.</string>
     <string name="inbox_search_partial">%2$s 중 %1$s(%3$s까지).</string>
+    <string name="inbox_search_paused">일시 중지됨. 단어를 추가해 검색 범위를 좁히거나 이전 메시지를 검색하세요.</string>
     <string name="inbox_search_older">이전 메시지 검색</string>
     <plurals name="inbox_matches">
         <item quantity="other">%1$d건 일치</item>

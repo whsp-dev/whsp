@@ -1,5 +1,6 @@
 {
 	"items": {
+		"inbox-search-pauses": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false },
 		"inbox-search-fixes": { "kind": "fixed", "clients": ["web", "android", "ios"], "notable": false },
 		"web-two-tabs-deleted": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"web-topics-registered-again": { "kind": "fixed", "clients": ["web"], "notable": false },

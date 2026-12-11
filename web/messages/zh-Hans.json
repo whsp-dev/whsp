@@ -657,6 +657,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "已暂停。可添加一个词来缩小搜索范围，或搜索更早的消息。",
 	"inbox_search_older": "搜索更早的消息",
 	"inbox_load_older": "加载更早的消息",
 	"inbox_load_messages": "加载消息",

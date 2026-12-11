@@ -91,6 +91,7 @@ private val screens: Map<String, @Composable () -> Unit> = mapOf(
     "inbox-muted" to { Inbox(inboxMuted) },
     "inbox-all-muted" to { Inbox(inboxAllMuted) },
     "inbox-search" to { Inbox(inboxSearch) },
+    "inbox-search-paused" to { Inbox(inboxSearchPaused) },
     "message" to { Message(messageOpen) },
     "message-gone" to { Message(messageGone) },
     "message-untitled" to { Message(messageUntitled) },

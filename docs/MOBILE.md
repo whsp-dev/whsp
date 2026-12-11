@@ -75,7 +75,8 @@ commits and handoffs; when one is done it moves to `git log`, and this file keep
     - **Filters by topic and by priority** run on the server (it can see both), so a filtered list pages the same way.
     - **Text search and tags** are inside the encryption, so they run on the device over decrypted pages: the matches already
       loaded show at once, and the search carries on through older pages a page at a time, with its progress shown and a way to
-      stop it.
+      stop it. Every match stays open, so after about 200 the search pauses and goes on only when asked, for as many again
+      (`SEARCH_MATCHES`, the same on both): one that finds nearly everything doesn't decrypt the whole history.
     - **A wake-up or a live event** decrypts only the new messages, never the rest of the list.
     - **How the next page is asked for.** In the app, endless scroll: the lazy list loads the next page as its end comes near, as
       Android lists do. On the web, both: a **Load older messages** button ends the list, and it presses itself when it scrolls

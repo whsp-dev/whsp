@@ -657,6 +657,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "一時停止しました。言葉を追加して絞り込むか、過去のメッセージを検索してください。",
 	"inbox_search_older": "過去のメッセージを検索",
 	"inbox_load_older": "過去のメッセージを読み込む",
 	"inbox_load_messages": "メッセージを読み込む",

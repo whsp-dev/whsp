@@ -384,6 +384,7 @@ The nightly backup still finished.</string>
     <string name="inbox_search_stop">Stop searching</string>
     <string name="inbox_search_done">%1$s in %2$s: every message the server holds.</string>
     <string name="inbox_search_partial">%1$s in %2$s, back to %3$s.</string>
+    <string name="inbox_search_paused">Paused. Add a word to narrow the search, or search older messages.</string>
     <string name="inbox_search_older">Search older messages</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d match</item>

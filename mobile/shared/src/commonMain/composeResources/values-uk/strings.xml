@@ -228,6 +228,7 @@
     <string name="inbox_search_stop">Зупинити пошук</string>
     <string name="inbox_search_done">%1$s · перевірено %2$s: усі повідомлення на сервері.</string>
     <string name="inbox_search_partial">%1$s · перевірено %2$s, аж до %3$s.</string>
+    <string name="inbox_search_paused">Призупинено. Додайте слово, щоб звузити пошук, або шукайте в старіших повідомленнях.</string>
     <string name="inbox_search_older">Шукати в старіших повідомленнях</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d збіг</item>

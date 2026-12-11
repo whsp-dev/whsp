@@ -1,4 +1,5 @@
 {
+	"inbox-search-pauses": "Eine Suche mit vielen Treffern hält nach etwa 200 Nachrichten an und läuft auf Wunsch weiter, damit nicht dein ganzer Verlauf auf einmal geöffnet wird.",
 	"inbox-search-fixes": "Die Suche in Nachrichten hält an, wenn du sie anhältst, überspringt stummgeschaltete Topics und zählt richtig, wie viele Nachrichten sie durchsucht hat.",
 	"web-two-tabs-deleted": "Ist whsp in zwei Tabs geöffnet, taucht eine gelöschte Nachricht nach dem Neuladen nicht mehr wieder auf.",
 	"web-topics-registered-again": "Ein Topic, das der Server verloren hat, wird jetzt von selbst wieder registriert, sodass seine Nachrichten wieder ankommen, und die Web-App warnt nicht mehr vor einem Topic, das gerade auf einem anderen Gerät gelöscht wurde.",

@@ -226,6 +226,7 @@
     <string name="inbox_search_stop">Zoeken stoppen</string>
     <string name="inbox_search_done">%1$s in %2$s: elk bericht dat de server bewaart.</string>
     <string name="inbox_search_partial">%1$s in %2$s, terug tot %3$s.</string>
+    <string name="inbox_search_paused">Gepauzeerd. Voeg een woord toe om gerichter te zoeken, of doorzoek oudere berichten.</string>
     <string name="inbox_search_older">Oudere berichten doorzoeken</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d treffer</item>

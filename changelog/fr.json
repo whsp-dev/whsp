@@ -1,4 +1,5 @@
 {
+	"inbox-search-pauses": "Une recherche qui trouve beaucoup de messages se met en pause après environ 200 et reprend à votre demande, pour ne pas ouvrir tout votre historique d’un coup.",
 	"inbox-search-fixes": "La recherche de messages s’arrête quand vous l’arrêtez, ignore les sujets en sourdine et compte correctement les messages parcourus.",
 	"web-two-tabs-deleted": "Quand whsp est ouvert dans deux onglets, un message supprimé ne réapparaît plus après un rechargement.",
 	"web-topics-registered-again": "Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau, et l’application web ne signale plus un sujet tout juste supprimé sur un autre appareil.",

@@ -226,6 +226,7 @@
     <string name="inbox_search_stop">Aramayı durdur</string>
     <string name="inbox_search_done">%2$s içinde %1$s: sunucunun tuttuğu tüm iletiler.</string>
     <string name="inbox_search_partial">%2$s içinde %1$s, %3$s tarihine kadar.</string>
+    <string name="inbox_search_paused">Duraklatıldı. Aramayı daraltmak için bir kelime ekle veya eski iletileri ara.</string>
     <string name="inbox_search_older">Eski iletileri ara</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d eşleşme</item>

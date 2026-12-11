@@ -225,6 +225,7 @@
     <string name="inbox_search_stop">停止搜索</string>
     <string name="inbox_search_done">在 %2$s中找到 %1$s：已覆盖服务器上保存的全部消息。</string>
     <string name="inbox_search_partial">在 %2$s中找到 %1$s，追溯至 %3$s。</string>
+    <string name="inbox_search_paused">已暂停。可添加一个词来缩小搜索范围，或搜索更早的消息。</string>
     <string name="inbox_search_older">搜索更早的消息</string>
     <plurals name="inbox_matches">
         <item quantity="other">%1$d 条匹配</item>

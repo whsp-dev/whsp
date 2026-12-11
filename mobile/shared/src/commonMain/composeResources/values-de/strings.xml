@@ -226,6 +226,7 @@
     <string name="inbox_search_stop">Suche anhalten</string>
     <string name="inbox_search_done">%1$s in %2$s: alle Nachrichten auf dem Server.</string>
     <string name="inbox_search_partial">%1$s in %2$s, bis %3$s.</string>
+    <string name="inbox_search_paused">Angehalten. Füge ein Wort hinzu, um die Suche einzugrenzen, oder durchsuche ältere Nachrichten.</string>
     <string name="inbox_search_older">Ältere Nachrichten durchsuchen</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d Treffer</item>

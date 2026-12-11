@@ -1,4 +1,5 @@
 {
+	"inbox-search-pauses": "Een zoekopdracht met veel resultaten pauzeert na ongeveer 200 berichten en gaat verder als je dat vraagt, zodat niet je hele geschiedenis in één keer wordt geopend.",
 	"inbox-search-fixes": "Zoeken in berichten stopt wanneer jij het stopt, slaat gedempte topics over en telt goed hoeveel berichten zijn doorzocht.",
 	"web-two-tabs-deleted": "Met whsp open in twee tabbladen komt een verwijderd bericht na het herladen niet meer terug.",
 	"web-topics-registered-again": "Een topic dat de server kwijt is, wordt nu vanzelf opnieuw geregistreerd, zodat de berichten weer aankomen, en de webapp waarschuwt niet meer voor een topic dat net op een ander apparaat is verwijderd.",

@@ -678,6 +678,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "Angehalten. Füge ein Wort hinzu, um die Suche einzugrenzen, oder durchsuche ältere Nachrichten.",
 	"inbox_search_older": "Ältere Nachrichten durchsuchen",
 	"inbox_load_older": "Ältere Nachrichten laden",
 	"inbox_load_messages": "Nachrichten laden",

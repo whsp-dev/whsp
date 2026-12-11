@@ -206,8 +206,18 @@
 	const olderError = $derived(
 		feed.olderError === null ? null : m.inbox_older_error({ reason: errorMessage(feed.olderError, 'load') })
 	);
-	/** How far back the search has looked: sentences end with it, and their full stop is enough after "3. Dez.". */
-	const searchedTo = $derived(day(feed.search.oldestMs).replace(/\.$/, ''));
+	/** How far the search has looked; nothing once it stopped before looking at anything: the empty list says so. */
+	const searchMessage = $derived.by(() => {
+		const { state, searched, oldestMs } = feed.search;
+		// The sentence ends with it, and its full stop is enough after an abbreviated month ("3. Dez.").
+		const date = day(oldestMs).replace(/\.$/, '');
+		if (state === 'running')
+			return oldestMs === null
+				? m.inbox_search_running({ searched })
+				: m.inbox_search_running_back_to({ searched, date });
+		if (state === 'done') return m.inbox_search_done({ count: shown.length, searched });
+		return oldestMs === null ? null : m.inbox_search_partial({ count: shown.length, searched, date });
+	});
 	/** The empty list's heading: what it shows, by topic and priority. */
 	const emptyTitle = $derived.by(() => {
 		const topic = chosen === 'all' ? null : (names.get(chosen) ?? '');
@@ -466,7 +476,7 @@
 						>
 							{m.inbox_list_heading()}
 							<span class="text-phosphor" data-testid="message-count">
-								{count}{feed.more && !searching ? '+' : ''}
+								{count}{(searching ? feed.search.state !== 'done' : feed.more) ? '+' : ''}
 							</span>
 						</h2>
 						<LiveStatus status={inbox.status} {waited} />
@@ -606,38 +616,28 @@
 
 				{#if searching}
 					<div class="flex flex-wrap items-center justify-between gap-3" data-testid="search-progress">
-						{#if feed.search.state === 'running'}
-							<Busy
-								message={feed.search.oldestMs === null
-									? m.inbox_search_running({ searched: feed.search.searched })
-									: m.inbox_search_running_back_to({
-											searched: feed.search.searched,
-											date: searchedTo
-										})}
-							/>
-							<Button variant="outline" size="sm" onclick={() => feed.stopSearch()}>
-								<Square strokeWidth={1.5} aria-hidden="true" />
-								{m.inbox_search_stop()}
-							</Button>
-						{:else}
-							<!-- Stopped before it looked at anything, it has nothing to say: the empty list does. -->
+						<div>
+							<Busy message={searchMessage} spinner={feed.search.state === 'running'} />
+							<!-- Always here, so a screen reader hears it fill: the pause is the search's own doing. -->
 							<p role="status" class="text-xs text-fg-muted">
-								{#if feed.search.state === 'done'}
-									{m.inbox_search_done({ count: shown.length, searched: feed.search.searched })}
-								{:else if feed.search.oldestMs !== null}
-									{m.inbox_search_partial({
-										count: shown.length,
-										searched: feed.search.searched,
-										date: searchedTo
-									})}
-								{/if}
+								{#if feed.search.state === 'paused'}{m.inbox_search_paused()}{/if}
 							</p>
-							{#if feed.search.state === 'stopped'}
-								<Button variant="outline" size="sm" onclick={() => feed.resumeSearch()}>
+						</div>
+						{#if feed.search.state !== 'done'}
+							<!-- One button that changes what it does, so focus stays on it. -->
+							<Button
+								variant="outline"
+								size="sm"
+								onclick={() => (feed.search.state === 'running' ? feed.stopSearch() : feed.resumeSearch())}
+							>
+								{#if feed.search.state === 'running'}
+									<Square strokeWidth={1.5} aria-hidden="true" />
+									{m.inbox_search_stop()}
+								{:else}
 									<Search strokeWidth={1.5} aria-hidden="true" />
 									{m.inbox_search_older()}
-								</Button>
-							{/if}
+								{/if}
+							</Button>
 						{/if}
 					</div>
 				{:else if (feed.ready || feed.older === 'failed') && !(count === 0 && !feed.more)}

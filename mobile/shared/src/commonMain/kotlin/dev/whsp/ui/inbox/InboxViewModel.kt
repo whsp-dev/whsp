@@ -43,7 +43,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * The inbox (docs/MOBILE.md, A4): every unmuted topic's messages, or the picked topic's, muted or not, newest first, a page at a time (decision 10). The newest page
  * opens first and older ones as the reader scrolls near the end; messages far off screen let their plaintext go and are opened
  * again from the cache when the reader comes back. A live message is opened alone, never the rest of the list. The search runs
- * here over opened messages, then on through older pages a page at a time until it's done or stopped, keeping only its matches.
+ * here over opened messages, then on through older pages a page at a time until it's done, stopped, or has found [SEARCH_MATCHES],
+ * keeping only its matches.
  *
  * Nothing shows half-made: a new filter's rows replace the old ones once the first of them are open, and a live message joins once
  * it's open. Only when that takes longer than [OPENING_DELAY] does the list say it's opening, so a quick change never flickers.
@@ -58,6 +59,7 @@ class InboxViewModel(
     private val opening: CoroutineDispatcher = Dispatchers.Default,
     private val wakeUps: WakeUps = WakeUps(),
     private val handoff: MessageHandoff = MessageHandoff(),
+    private val searchMatches: Int = SEARCH_MATCHES,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(InboxUiState())
     val uiState: StateFlow<InboxUiState> = mutableState.asStateFlow()
@@ -113,6 +115,9 @@ class InboxViewModel(
 
     /** The search's state, null without one; how far it has looked is counted from the list as it is ([progress]). */
     private var search: SearchState? = null
+
+    /** How many matches there may be before the search pauses. */
+    private var pauseAt = searchMatches
     private var fullHidden = false
     private var searchJob: Job? = null
 
@@ -239,9 +244,10 @@ class InboxViewModel(
         publish()
     }
 
-    /** Carries a stopped search on through older pages. A list that failed to load is loaded first, and searched once it has. */
+    /** Carries a stopped or paused search on through older pages, for as many matches again. A list that failed to load is loaded first, and searched once it has. */
     fun onResumeSearch() {
-        if (search != SearchState.Stopped) return
+        if (search != SearchState.Stopped && search != SearchState.Paused) return
+        pauseAt = matches.size + searchMatches
         if (ready) runSearch() else reload()
     }
 
@@ -496,9 +502,13 @@ class InboxViewModel(
     private fun forgetMatches() {
         matches = emptyList()
         searched.clear()
+        pauseAt = searchMatches
     }
 
-    /** Searches what's loaded and not yet searched, a page at a time, then older pages from the server until there are none. */
+    /**
+     * Searches what's loaded and not yet searched, a page at a time, then older pages from the server, until there are none or it
+     * has found as many as it may hold.
+     */
     private fun runSearch() {
         searchJob?.cancel()
         // Without a list yet, the search waits for it ([settle]); if it couldn't be loaded, it's stopped until resumed.
@@ -518,6 +528,7 @@ class InboxViewModel(
         val next = visible().filter { it.message.id !in searched }.take(PAGE_SIZE)
         return when {
             next.isEmpty() && !more -> SearchState.Done
+            matches.size >= pauseAt -> SearchState.Paused
             next.isEmpty() -> if (fetchOlder()) SearchState.Running else SearchState.Stopped
             else -> {
                 val keys = vaultKeys()
@@ -634,7 +645,13 @@ class InboxViewModel(
 
     private fun vaultKeys(): Map<String, VaultTopic> = vault.associateBy { it.topicId }
 
-    private companion object {
+    companion object {
+        /**
+         * How many matches a search finds before it pauses, and again each time it's carried on: every match stays open, so one that
+         * finds nearly everything would hold the whole history's plaintext. Counted between pages. The web's `SEARCH_MATCHES`.
+         */
+        const val SEARCH_MATCHES = 200
+
         val SEARCH_DELAY = 250.milliseconds
 
         /** How long making the list ready can take before it says so: quicker than this, the change looks instant. */

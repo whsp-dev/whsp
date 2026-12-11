@@ -38,7 +38,8 @@ sealed interface InboxRow {
     data class Sealed(override val id: String, override val createdAtMs: Long) : InboxRow
 }
 
-enum class SearchState { Running, Done, Stopped }
+/** [Paused]: it has found as many as it holds open at once, and waits to be asked for more. */
+enum class SearchState { Running, Done, Stopped, Paused }
 
 /** How far a search has looked: [searched] messages, back to [oldestMs]. */
 @Immutable
@@ -80,6 +81,9 @@ data class InboxUiState(
     val empty: InboxEmpty? = null,
 ) {
     val searching: Boolean get() = search != null
+
+    /** Whether there may be more than [count]: the list isn't all loaded, or the search hasn't looked through all of it. */
+    val countMore: Boolean get() = search?.let { it.state != SearchState.Done } ?: more
 
     /** The name of the topic filtered by, if one is. */
     val topicName: String? get() = filter.topic?.let { id -> topics.firstOrNull { it.id == id }?.name }

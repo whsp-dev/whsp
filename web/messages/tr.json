@@ -678,6 +678,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "Duraklatıldı. Aramayı daraltmak için bir kelime ekle veya eski iletileri ara.",
 	"inbox_search_older": "Eski iletileri ara",
 	"inbox_load_older": "Eski iletileri yükle",
 	"inbox_load_messages": "İletileri yükle",

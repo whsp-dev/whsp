@@ -20,6 +20,7 @@ import dev.whsp.ui.resources.inbox_messages_searched
 import dev.whsp.ui.resources.inbox_search_done
 import dev.whsp.ui.resources.inbox_search_older
 import dev.whsp.ui.resources.inbox_search_partial
+import dev.whsp.ui.resources.inbox_search_paused
 import dev.whsp.ui.resources.inbox_search_running
 import dev.whsp.ui.resources.inbox_search_running_back_to
 import dev.whsp.ui.resources.inbox_search_stop
@@ -27,28 +28,22 @@ import dev.whsp.ui.theme.WhspTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** How far the search has looked: running with a way to stop it, or what it found, with a way to look further when stopped. */
+/** How far the search has looked: running with a way to stop it, or what it found, with a way to look further when it stopped or paused. */
 @Composable
 internal fun SearchFooter(uiState: InboxUiState, onStop: () -> Unit, onResume: () -> Unit, modifier: Modifier = Modifier) {
     val progress = uiState.search ?: return
     val searched = pluralStringResource(Res.plurals.inbox_messages_searched, progress.searched, progress.searched)
     // The sentence ends with it, and its full stop is enough after an abbreviated month ("3. Dez.").
     val date = progress.oldestMs?.let(::formatDay)?.removeSuffix(".")
+    val running = progress.state == SearchState.Running
     Column(modifier, verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
-        if (progress.state == SearchState.Running) {
+        if (running) {
             Busy(
                 if (date == null) {
                     stringResource(Res.string.inbox_search_running, searched)
                 } else {
                     stringResource(Res.string.inbox_search_running_back_to, searched, date)
                 },
-            )
-            Button(
-                stringResource(Res.string.inbox_search_stop),
-                onClick = onStop,
-                variant = ButtonVariant.Secondary,
-                size = ButtonSize.Sm,
-                icon = Lucide.Square,
             )
         } else {
             val found = pluralStringResource(Res.plurals.inbox_matches, uiState.rows.size, uiState.rows.size)
@@ -59,7 +54,8 @@ internal fun SearchFooter(uiState: InboxUiState, onStop: () -> Unit, onResume: (
                     // Stopped before it looked at anything: the empty list says so.
                     else -> null
                 }
-            result?.let {
+            val paused = if (progress.state == SearchState.Paused) stringResource(Res.string.inbox_search_paused) else null
+            listOfNotNull(result, paused).forEach {
                 Text(
                     it,
                     style = WhspTheme.type.caption,
@@ -67,15 +63,16 @@ internal fun SearchFooter(uiState: InboxUiState, onStop: () -> Unit, onResume: (
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            if (progress.state == SearchState.Stopped) {
-                Button(
-                    stringResource(Res.string.inbox_search_older),
-                    onClick = onResume,
-                    variant = ButtonVariant.Secondary,
-                    size = ButtonSize.Sm,
-                    icon = Lucide.Search,
-                )
-            }
+        }
+        // One button that changes what it does, so focus stays on it.
+        if (progress.state != SearchState.Done) {
+            Button(
+                stringResource(if (running) Res.string.inbox_search_stop else Res.string.inbox_search_older),
+                onClick = if (running) onStop else onResume,
+                variant = ButtonVariant.Secondary,
+                size = ButtonSize.Sm,
+                icon = if (running) Lucide.Square else Lucide.Search,
+            )
         }
     }
 }

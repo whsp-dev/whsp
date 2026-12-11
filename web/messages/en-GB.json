@@ -678,6 +678,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "Paused. Add a word to narrow the search, or search older messages.",
 	"inbox_search_older": "Search older messages",
 	"inbox_load_older": "Load older messages",
 	"inbox_load_messages": "Load messages",

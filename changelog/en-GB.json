@@ -1,4 +1,5 @@
 {
+	"inbox-search-pauses": "A search that finds a lot pauses after about 200 messages, and goes on when you ask, so your whole history isn’t opened at once.",
 	"inbox-search-fixes": "Searching messages stops when you stop it, skips muted topics and counts correctly how many messages it has looked at.",
 	"web-two-tabs-deleted": "A deleted message no longer comes back after a reload when whsp is open in two tabs.",
 	"web-topics-registered-again": "A topic the server lost is now registered again by itself, so its messages arrive again, and the web app no longer warns about a topic just deleted on another device.",

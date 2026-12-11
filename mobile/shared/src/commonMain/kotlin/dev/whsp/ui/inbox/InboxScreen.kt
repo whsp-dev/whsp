@@ -219,7 +219,7 @@ private fun LazyListScope.messages(
             verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.one),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            val count = uiState.count.toString() + if (uiState.more && !uiState.searching) MORE else ""
+            val count = uiState.count.toString() + if (uiState.countMore) MORE else ""
             ListHeading(
                 stringResource(Res.string.inbox_list_heading),
                 Modifier.padding(end = WhspTheme.spacing.three),

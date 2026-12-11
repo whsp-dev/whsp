@@ -11,7 +11,8 @@ import { matchesSearch, searchTerms } from './search';
 // the next older one only when asked (the reader scrolled near the end). Nothing is decrypted all at once. A page far off screen
 // can be released, dropping its plaintext, and restored from the cache when it comes near again, so a long scroll doesn't grow
 // without bound. The topic and priority filters are the server's, so a filtered list pages the same way; the text search runs here,
-// over opened pages, and carries on through older ones a page at a time until it reaches the end or is stopped.
+// over opened pages, and carries on through older ones a page at a time until it reaches the end, is stopped, or has found so much
+// that it waits to be asked (SEARCH_MATCHES).
 
 /** A message as the list shows it: what the relay knows of it, and what only the topic's key opens. */
 export interface InboxMessage {
@@ -48,11 +49,11 @@ export interface FeedTopic {
 }
 
 /**
- * The search's progress: `idle` without a query; `running` through older pages; `stopped` by the reader; `done` at the end of the
- * history. [searched] is how many of the messages the list shows it has looked at, [oldestMs] when the oldest of them arrived.
+ * The search's progress: `idle` without a query; `running` through older pages; `stopped` by the reader, or by a page that failed;
+ * `paused` with {@link SEARCH_MATCHES} found; `done` at the end of the history. [searched] is how many of the messages the list shows it has looked at, [oldestMs] when the oldest of them arrived.
  */
 export interface SearchProgress {
-	readonly state: 'idle' | 'running' | 'stopped' | 'done';
+	readonly state: 'idle' | 'running' | 'stopped' | 'paused' | 'done';
 	readonly searched: number;
 	readonly oldestMs: number | null;
 }
@@ -60,7 +61,16 @@ export interface SearchProgress {
 export interface FeedOptions {
 	/** Opens a message; the real crypto unless a test says otherwise. */
 	openMessage?: (privateKey: string, topicId: string, ciphertext: string) => Promise<NotificationPayload>;
+	/** How many matches pause the search; {@link SEARCH_MATCHES} unless a test says otherwise. */
+	searchMatches?: number;
 }
+
+/**
+ * How many matches a search finds before it pauses, and again each time it's carried on: every match stays open, so one that finds
+ * nearly everything would hold the whole history's plaintext. Counted between pages, so a pause comes up to a page or two over. The
+ * app's `SEARCH_MATCHES`.
+ */
+export const SEARCH_MATCHES = 200;
 
 const IDLE: SearchProgress = { state: 'idle', searched: 0, oldestMs: null };
 
@@ -96,6 +106,9 @@ export class Feed {
 
 	readonly #inbox: Inbox;
 	readonly #open: (privateKey: string, topicId: string, ciphertext: string) => Promise<NotificationPayload>;
+	readonly #searchMatches: number;
+	/** How many matches there may be before the search pauses. */
+	#pauseAt = 0;
 	#keys = new Map<string, string>();
 	/** The topics All shows: the vault's unmuted ones. */
 	#followed = $state.raw<ReadonlySet<string>>(new Set());
@@ -120,6 +133,7 @@ export class Feed {
 	constructor(inbox: Inbox, options: FeedOptions = {}) {
 		this.#inbox = inbox;
 		this.#open = options.openMessage ?? open;
+		this.#searchMatches = options.searchMatches ?? SEARCH_MATCHES;
 	}
 
 	/** Shows the inbox, opening messages with [topics]' keys. */
@@ -269,6 +283,7 @@ export class Feed {
 		this.#searchedPages = new Set(top.map((p) => p.key));
 		const messages = top.flatMap((p) => p.entries.flatMap((e) => this.opened.get(e.id) ?? []));
 		this.matched = new Set(this.#matches(messages).map((m) => m.id));
+		this.#pauseAt = this.#searchMatches;
 		this.#searchOn();
 	}
 
@@ -310,9 +325,10 @@ export class Feed {
 		this.#searchState = 'stopped';
 	}
 
-	/** Carries a stopped search on through older pages. */
+	/** Carries a stopped or paused search on through older pages, for as many matches again. */
 	resumeSearch(): void {
-		if (this.#searchState !== 'stopped') return;
+		if (this.#searchState !== 'stopped' && this.#searchState !== 'paused') return;
+		this.#pauseAt = this.matched.size + this.#searchMatches;
 		this.#searchOn();
 	}
 
@@ -361,6 +377,7 @@ export class Feed {
 		this.older = 'idle';
 		this.olderError = null;
 		this.#searchState = this.query === '' ? 'idle' : 'running';
+		this.#pauseAt = this.#searchMatches;
 		const view = this.#view;
 		void this.loadOlder().then(() => {
 			// Stopped, cleared or reloaded meanwhile: there's nothing to carry on.
@@ -460,7 +477,10 @@ export class Feed {
 		return opened.filter((m) => !this.#inbox.isGone(m.id, m.topicId, m.seq)).sort((a, b) => b.seq - a.seq);
 	}
 
-	/** The search's walk: released pages first (opened, searched, released again), then older pages until the end or a stop. */
+	/**
+	 * The search's walk: released pages first (opened, searched, released again), then older pages, until the end, a stop, or as many
+	 * matches as it may hold.
+	 */
 	#searchOn(): void {
 		const run = ++this.#run;
 		const view = this.#view;
@@ -470,6 +490,7 @@ export class Feed {
 			for (const page of this.pages) {
 				if (!current()) return;
 				if (this.#searchedPages.has(page.key)) continue;
+				if (this.#pauses()) return;
 				await this.#step(async () => {
 					const now = this.pages.find((p) => p.key === page.key);
 					if (!current() || now === undefined) return;
@@ -484,6 +505,7 @@ export class Feed {
 			while (current() && this.more) {
 				// Not followed yet: the reset that says it is starts the list, and this search with it.
 				if (!this.#inbox.ready) return;
+				if (this.#pauses()) return;
 				await this.loadOlder();
 				if (!current()) return;
 				if (this.older === 'failed') {
@@ -493,6 +515,13 @@ export class Feed {
 			}
 			if (current()) this.#searchState = 'done';
 		})();
+	}
+
+	/** Pauses the search if it has found as many as it may hold. */
+	#pauses(): boolean {
+		if (this.matched.size < this.#pauseAt) return false;
+		this.#searchState = 'paused';
+		return true;
 	}
 
 	/** Opens [messages] in order; one whose topic isn't in the vault, or that its key can't open, is left out. */

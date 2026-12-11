@@ -225,6 +225,7 @@
     <string name="inbox_search_stop">検索を停止</string>
     <string name="inbox_search_done">%2$s中 %1$s: サーバーが保持するすべてのメッセージです。</string>
     <string name="inbox_search_partial">%2$s中 %1$s（%3$s まで）。</string>
+    <string name="inbox_search_paused">一時停止しました。言葉を追加して絞り込むか、過去のメッセージを検索してください。</string>
     <string name="inbox_search_older">過去のメッセージを検索</string>
     <plurals name="inbox_matches">
         <item quantity="other">%1$d 件一致</item>

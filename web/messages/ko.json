@@ -657,6 +657,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "일시 중지됨. 단어를 추가해 검색 범위를 좁히거나 이전 메시지를 검색하세요.",
 	"inbox_search_older": "이전 메시지 검색",
 	"inbox_load_older": "이전 메시지 불러오기",
 	"inbox_load_messages": "메시지 불러오기",

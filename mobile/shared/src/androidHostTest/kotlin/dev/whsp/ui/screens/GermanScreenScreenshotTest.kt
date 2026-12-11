@@ -43,6 +43,7 @@ private val germanScreens: Map<String, @Composable () -> Unit> = mapOf(
     "inbox-notifications" to { Inbox(inboxList, NotificationAsk.Ask) },
     "inbox-no-topics" to { Inbox(inboxNoTopics) },
     "inbox-search" to { Inbox(inboxSearch) },
+    "inbox-search-paused" to { Inbox(inboxSearchPaused) },
     "message" to { Message(messageOpen) },
     "message-gone" to { Message(messageGone) },
     "topics" to { Topics(topicsList) },

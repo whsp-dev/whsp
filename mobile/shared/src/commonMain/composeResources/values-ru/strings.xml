@@ -228,6 +228,7 @@
     <string name="inbox_search_stop">Остановить поиск</string>
     <string name="inbox_search_done">%1$s (проверено %2$s): это все сообщения на сервере.</string>
     <string name="inbox_search_partial">%1$s (проверено %2$s), до %3$s.</string>
+    <string name="inbox_search_paused">Приостановлено. Добавьте слово, чтобы сузить поиск, или ищите в старых сообщениях.</string>
     <string name="inbox_search_older">Искать в старых сообщениях</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d совпадение</item>

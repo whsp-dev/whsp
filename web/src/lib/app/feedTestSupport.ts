@@ -25,7 +25,8 @@ export async function relayWith(count: number, ...keys: TopicKeyPair[]): Promise
 export async function shown(
 	relay: FakeRelay,
 	topics: readonly TopicKeyPair[],
-	gate: () => Promise<void> | null = () => null
+	gate: () => Promise<void> | null = () => null,
+	searchMatches?: number
 ) {
 	const h = harness(relay);
 	await h.connect(
@@ -36,6 +37,7 @@ export async function shown(
 	await h.replay();
 	const opened = { count: 0 };
 	const feed = new Feed(h.inbox, {
+		...(searchMatches === undefined ? {} : { searchMatches }),
 		openMessage: async (key, topicId, ciphertext) => {
 			opened.count++;
 			await gate();

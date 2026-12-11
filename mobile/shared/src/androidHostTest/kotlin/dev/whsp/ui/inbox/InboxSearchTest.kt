@@ -20,7 +20,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /** The inbox's search: over what's loaded, then on through older pages ([FakeInbox] has three messages to a page). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -43,8 +45,8 @@ class InboxSearchTest {
 
     private fun vault(vararg muted: TopicKeyPair) = FakeInbox.unlocked(listOf(backups, ci), listOf("backups", "ci"), muted.map { it.topicId }.toSet())
 
-    private fun TestScope.model(opening: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler)) =
-        InboxViewModel(inbox, session, FakeTopics(), opening, handoff = handoff).also { runCurrent() }
+    private fun TestScope.model(opening: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler), searchMatches: Int = InboxViewModel.SEARCH_MATCHES) =
+        InboxViewModel(inbox, session, FakeTopics(), opening, handoff = handoff, searchMatches = searchMatches).also { runCurrent() }
 
     private fun TestScope.search(model: InboxViewModel, text: String) {
         model.onQuery(text)
@@ -237,5 +239,63 @@ class InboxSearchTest {
         val deep = model.uiState.value.rows.single()
         model.onOpen(deep.id)
         assertEquals("deep", handoff.take(deep.id)?.payload?.body)
+    }
+
+    @Test
+    fun `a search that finds a lot pauses and goes on only when asked`() = test {
+        send(backups, 15)
+        val model = model(searchMatches = 4)
+        search(model, "x")
+        assertEquals(Triple(SearchState.Paused, 6, 6), model.found())
+        assertTrue(model.uiState.value.countMore)
+        val asked = inbox.pages.size
+        model.onVisible(0, 5)
+        advanceTimeBy(1000)
+        runCurrent()
+        assertEquals(asked, inbox.pages.size)
+        // As many again from there, not from the start.
+        model.onResumeSearch()
+        runCurrent()
+        assertEquals(Triple(SearchState.Paused, 12, 12), model.found())
+        model.onResumeSearch()
+        runCurrent()
+        assertEquals(Triple(SearchState.Done, 15, 15), model.found())
+        assertFalse(model.uiState.value.countMore)
+    }
+
+    @Test
+    fun `a search that finds its last match at the limit is done`() = test {
+        send(backups, 6)
+        val model = model(searchMatches = 6)
+        search(model, "x")
+        assertEquals(Triple(SearchState.Done, 6, 6), model.found())
+    }
+
+    @Test
+    fun `a paused search takes messages in and lets them go without going on`() = test {
+        send(backups, 9)
+        val model = model(searchMatches = 3)
+        search(model, "x")
+        assertEquals(Triple(SearchState.Paused, 3, 3), model.found())
+        val live = inbox.arrive(backups, NotificationPayload(body = "x live"))
+        runCurrent()
+        assertEquals(Triple(SearchState.Paused, 4, 4), model.found())
+        inbox.events.emit(InboxEvent.Removed(model.uiState.value.rows.map { it.id }.toSet() + live.id, emptyMap()))
+        runCurrent()
+        assertEquals(Triple(SearchState.Paused, 0, 0), model.found())
+        assertEquals(InboxEmpty.NoMatches, model.uiState.value.empty)
+    }
+
+    @Test
+    fun `a new query starts with a whole allowance`() = test {
+        send(backups, 15)
+        val model = model(searchMatches = 4)
+        search(model, "x")
+        model.onResumeSearch()
+        runCurrent()
+        assertEquals(12, model.uiState.value.rows.size)
+        search(model, "x1")
+        // All 12 loaded are looked through at once: x10 to x14 are found.
+        assertEquals(Triple(SearchState.Paused, 5, 12), model.found())
     }
 }

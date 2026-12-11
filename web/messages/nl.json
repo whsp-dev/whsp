@@ -678,6 +678,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "Gepauzeerd. Voeg een woord toe om gerichter te zoeken, of doorzoek oudere berichten.",
 	"inbox_search_older": "Oudere berichten doorzoeken",
 	"inbox_load_older": "Oudere berichten laden",
 	"inbox_load_messages": "Berichten laden",

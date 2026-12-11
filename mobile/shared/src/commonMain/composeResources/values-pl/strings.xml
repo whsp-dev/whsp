@@ -228,6 +228,7 @@
     <string name="inbox_search_stop">Zatrzymaj szukanie</string>
     <string name="inbox_search_done">%1$s (przeszukano %2$s): wszystkie wiadomości na serwerze.</string>
     <string name="inbox_search_partial">%1$s (przeszukano %2$s), aż do %3$s.</string>
+    <string name="inbox_search_paused">Wstrzymano. Dodaj słowo, aby zawęzić wyszukiwanie, lub przeszukaj starsze wiadomości.</string>
     <string name="inbox_search_older">Przeszukaj starsze wiadomości</string>
     <plurals name="inbox_matches">
         <item quantity="one">%1$d trafienie</item>

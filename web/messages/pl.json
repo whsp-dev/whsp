@@ -732,6 +732,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "Wstrzymano. Dodaj słowo, aby zawęzić wyszukiwanie, lub przeszukaj starsze wiadomości.",
 	"inbox_search_older": "Przeszukaj starsze wiadomości",
 	"inbox_load_older": "Wczytaj starsze wiadomości",
 	"inbox_load_messages": "Wczytaj wiadomości",

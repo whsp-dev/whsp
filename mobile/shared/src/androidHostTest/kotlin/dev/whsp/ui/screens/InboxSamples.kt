@@ -99,6 +99,8 @@ internal val inboxSearch =
         live = LiveState.Reconnecting,
         search = SearchProgress(SearchState.Done, 4, NOW - 74 * HOUR),
     )
+internal val inboxSearchPaused =
+    inboxSearch.copy(live = LiveState.Live, search = SearchProgress(SearchState.Paused, 1240, NOW - 74 * HOUR))
 internal val messageOpen = MessageUiState(message = deploy.copy(read = true), topicName = "ci")
 internal val messageGone = MessageUiState(gone = true)
 internal val messageWebhook = MessageUiState(

@@ -1,4 +1,5 @@
 {
+	"inbox-search-pauses": "Uma busca com muitos resultados pausa depois de cerca de 200 mensagens e continua quando você pede, para não abrir todo o seu histórico de uma vez.",
 	"inbox-search-fixes": "A busca de mensagens para quando você a interrompe, ignora os tópicos silenciados e conta corretamente quantas mensagens já verificou.",
 	"web-two-tabs-deleted": "Com o whsp aberto em duas abas, uma mensagem excluída não volta mais a aparecer ao recarregar.",
 	"web-topics-registered-again": "Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar, e o aplicativo web não avisa mais sobre um tópico que acabou de ser excluído em outro dispositivo.",

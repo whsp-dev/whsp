@@ -703,6 +703,7 @@
 			}
 		}
 	],
+	"inbox_search_paused": "En pausa. Añade una palabra para acotar la búsqueda o busca en mensajes anteriores.",
 	"inbox_search_older": "Buscar en mensajes anteriores",
 	"inbox_load_older": "Cargar mensajes anteriores",
 	"inbox_load_messages": "Cargar mensajes",
