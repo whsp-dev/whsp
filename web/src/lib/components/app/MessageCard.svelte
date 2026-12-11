@@ -142,7 +142,7 @@
 			<MessageExpiry atMs={message.expiresAtMs} />
 		{/if}
 		<Button
-			class="ml-auto"
+			class="-mr-2 ml-auto"
 			variant="ghost"
 			size="xs"
 			aria-label={m.message_delete_label({ title: label })}
