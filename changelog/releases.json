@@ -1,5 +1,6 @@
 {
 	"items": {
+		"message-expiry": { "kind": "new", "clients": ["web", "android", "ios"], "notable": false },
 		"pro-plan-web": { "kind": "new", "clients": ["web"], "notable": true },
 		"paused-topics": { "kind": "new", "clients": ["web", "android", "ios"], "notable": false },
 		"app-send-test-lifetime": { "kind": "better", "clients": ["android", "ios"], "notable": false },

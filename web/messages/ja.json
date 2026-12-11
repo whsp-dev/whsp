@@ -681,6 +681,7 @@
 	"message_priority_high": "高",
 	"message_priority_max": "最高",
 	"message_tags_label": "タグ",
+	"message_expires": "{time} に期限切れ",
 	"message_delete_label": "メッセージを削除: {title}",
 	"message_delete": "削除",
 	"message_delete_title": "このメッセージを削除しますか？",

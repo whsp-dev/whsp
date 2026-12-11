@@ -8,6 +8,7 @@ import dev.whsp.ui.components.message.MessageDetail
 import dev.whsp.ui.resources.Res
 import dev.whsp.ui.resources.sample_label
 import dev.whsp.ui.resources.sample_message_backup_body
+import dev.whsp.ui.resources.sample_message_backup_expires
 import dev.whsp.ui.resources.sample_message_backup_time
 import dev.whsp.ui.resources.sample_message_backup_title
 import dev.whsp.ui.resources.sample_message_backups
@@ -43,6 +44,7 @@ internal fun Messages() {
             body = stringResource(Res.string.sample_message_backup_body),
             time = stringResource(Res.string.sample_message_backup_time),
             tags = listOf(stringResource(Res.string.sample_label), stringResource(Res.string.sample_message_nas)),
+            expires = stringResource(Res.string.sample_message_backup_expires),
         )
         MessageDetail(
             topic = stringResource(Res.string.sample_topic),

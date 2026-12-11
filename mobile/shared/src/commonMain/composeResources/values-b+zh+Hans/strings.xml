@@ -28,6 +28,7 @@
     <string name="message_open_link">打开链接</string>
     <string name="message_opened_here">已在此设备上打开。服务器仅保存已封装的副本。</string>
     <string name="message_opened_webhook">通过 Webhook 送达，并在到达时封装。已在此设备上打开。</string>
+    <string name="message_expires">%1$s 过期</string>
     <string name="message_action_unsafe">%1$s：%2$s</string>
 
     <string name="topic_added_sealed">添加于 %1$s · 已封装</string>

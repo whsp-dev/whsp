@@ -28,6 +28,7 @@
     <string name="message_open_link">Otwórz link</string>
     <string name="message_opened_here">Otwarto na tym urządzeniu. Serwer przechowuje tylko zapieczętowaną kopię.</string>
     <string name="message_opened_webhook">Przyszła przez webhook i została zapieczętowana po dotarciu. Otwarto na tym urządzeniu.</string>
+    <string name="message_expires">Wygasa %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">dodano %1$s · zapieczętowany</string>

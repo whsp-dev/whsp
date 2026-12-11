@@ -28,6 +28,7 @@
     <string name="message_open_link">Bağlantıyı aç</string>
     <string name="message_opened_here">Bu cihazda açıldı. Sunucu yalnızca mühürlü kopyayı tutar.</string>
     <string name="message_opened_webhook">Webhook ile geldi ve ulaştığında mühürlendi. Bu cihazda açıldı.</string>
+    <string name="message_expires">Son geçerlilik: %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">%1$s tarihinde eklendi · mühürlü</string>

@@ -28,6 +28,7 @@
     <string name="message_open_link">リンクを開く</string>
     <string name="message_opened_here">このデバイスで開きました。サーバーが保持しているのは封印済みのコピーのみです。</string>
     <string name="message_opened_webhook">Webhook で届き、到着時に封印されました。このデバイスで開きました。</string>
+    <string name="message_expires">%1$s に期限切れ</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">%1$s に追加 · 封印済み</string>

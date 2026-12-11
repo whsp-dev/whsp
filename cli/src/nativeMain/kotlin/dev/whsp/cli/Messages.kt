@@ -17,6 +17,8 @@ data class OpenedMessage(
     /** The vault topic's name, when it was read by name; left out of the JSON for a raw key. */
     @EncodeDefault(EncodeDefault.Mode.NEVER) val topic: String? = null,
     @SerialName("created_at_ms") val createdAtMs: Long,
+    /** When the relay removes it, by the server's clock; left out for a server too old to say. */
+    @SerialName("expires_at_ms") @EncodeDefault(EncodeDefault.Mode.NEVER) val expiresAtMs: Long? = null,
     val title: String?,
     val body: String,
     val priority: Int,
@@ -29,7 +31,7 @@ data class OpenedMessage(
 
     /**
      * Readable lines: the time, the priority when it isn't the default, the title, the body's first line and the tags; then the rest
-     * of the body, the click URL and the actions, indented. Control characters are replaced, so a publisher can't send escape
+     * of the body, the click URL, the actions and when it expires, indented. Control characters are replaced, so a publisher can't send escape
      * sequences to the subscriber's terminal. [labelled] puts the topic's name after the time, for a run that follows several.
      */
     fun toPlainLines(labelled: Boolean = false, formatTime: (Long) -> String): List<String> {
@@ -48,6 +50,7 @@ data class OpenedMessage(
             bodyLines.drop(1).forEach { add("  $it") }
             clickUrl?.let { add("  link: ${printable(it)}") }
             actions.forEach { add("  [${printable(it.label)}] ${printable(it.url)}") }
+            expiresAtMs?.let { add("  expires: ${formatTime(it)}") }
         }
     }
 
@@ -57,6 +60,7 @@ data class OpenedMessage(
             topicId = message.topicId,
             topic = topic,
             createdAtMs = message.createdAtMs,
+            expiresAtMs = message.expiresAtMs,
             title = payload.title,
             body = payload.body,
             priority = payload.priority,

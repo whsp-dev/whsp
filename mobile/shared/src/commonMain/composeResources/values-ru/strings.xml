@@ -28,6 +28,7 @@
     <string name="message_open_link">Открыть ссылку</string>
     <string name="message_opened_here">Открыто на этом устройстве. На сервере хранится только запечатанная копия.</string>
     <string name="message_opened_webhook">Пришло через вебхук и запечатано по прибытии. Открыто на этом устройстве.</string>
+    <string name="message_expires">Истекает %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">добавлена %1$s · запечатанная</string>

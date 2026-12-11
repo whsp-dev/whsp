@@ -729,6 +729,7 @@
 	"message_priority_high": "haute",
 	"message_priority_max": "maximale",
 	"message_tags_label": "Étiquettes",
+	"message_expires": "Expire le {time}",
 	"message_delete_label": "Supprimer le message : {title}",
 	"message_delete": "Supprimer",
 	"message_delete_title": "Supprimer ce message ?",

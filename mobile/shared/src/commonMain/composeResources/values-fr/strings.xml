@@ -28,6 +28,7 @@
     <string name="message_open_link">Ouvrir le lien</string>
     <string name="message_opened_here">Ouvert sur cet appareil. Le serveur ne conserve que la copie scellée.</string>
     <string name="message_opened_webhook">Arrivé par webhook et scellé à son arrivée. Ouvert sur cet appareil.</string>
+    <string name="message_expires">Expire le %1$s</string>
     <string name="message_action_unsafe">%1$s : %2$s</string>
 
     <string name="topic_added_sealed">ajouté le %1$s · scellé</string>

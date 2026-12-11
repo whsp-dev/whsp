@@ -234,7 +234,8 @@ class AccountEndToEndTest {
             }
             assertEquals(ExitCode.OK, run.code, run.err.joinToString("\n"))
             assertTrue(run.out[0].endsWith("  alerts | stored"), run.out[0])
-            assertTrue(run.out[1].endsWith("  backups | live"), run.out[1])
+            // Each message's lines close with when it expires.
+            assertTrue(run.out[2].endsWith("  backups | live"), run.out[2])
         }
     }
 
@@ -368,7 +369,7 @@ class AccountEndToEndTest {
                 assertEquals(ExitCode.OK, runCli(http, "pub", "from cron", env = publisher + configEnv(elsewhere)).code)
                 val sub = runCli(http, "sub", "--once", env = reader + configEnv(elsewhere))
                 assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
-                assertTrue(sub.out.single().endsWith("  from cron"), sub.out.single())
+                assertTrue(sub.out.first().endsWith("  from cron"), sub.out.first())
             }
         }
     }
@@ -384,7 +385,7 @@ class AccountEndToEndTest {
 
             val first = runCli(http, "sub", "alerts", "--once", "--delete", env = env)
             assertEquals(ExitCode.OK, first.code, first.err.joinToString("\n"))
-            assertEquals(2, first.out.size)
+            assertEquals(2, first.out.count { it.startsWith("  expires: ") })
             assertTrue(first.err.isEmpty(), first.err.joinToString("\n"))
             assertEquals(emptyList(), runCli(http, "sub", "alerts", "--once", env = env).out)
         }
@@ -588,9 +589,9 @@ class AccountEndToEndTest {
             assertEquals(ExitCode.OK, runCli(http, "pub", "backups", "to backups", env = env).code)
             val all = runCli(http, "sub", "--once", env = env)
             assertEquals(ExitCode.OK, all.code, all.err.joinToString("\n"))
-            assertEquals(listOf("alerts | to alerts"), all.out.map { it.substringAfter("  ") })
+            assertEquals(listOf("alerts | to alerts"), all.out.filterNot { it.startsWith("  expires: ") }.map { it.substringAfter("  ") })
             val named = runCli(http, "sub", "backups", "--once", env = env)
-            assertTrue(named.out.single().endsWith("to backups"), "a muted topic named on the command line is still read")
+            assertTrue(named.out.first().endsWith("to backups"), "a muted topic named on the command line is still read")
 
             val unmute = runCli(http, "topics", "unmute", "backups", env = env)
             assertEquals(ExitCode.OK, unmute.code, unmute.err.joinToString("\n"))

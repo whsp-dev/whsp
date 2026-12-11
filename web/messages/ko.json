@@ -681,6 +681,7 @@
 	"message_priority_high": "높음",
 	"message_priority_max": "최대",
 	"message_tags_label": "태그",
+	"message_expires": "{time}에 만료",
 	"message_delete_label": "메시지 삭제: {title}",
 	"message_delete": "삭제",
 	"message_delete_title": "이 메시지를 삭제할까요?",

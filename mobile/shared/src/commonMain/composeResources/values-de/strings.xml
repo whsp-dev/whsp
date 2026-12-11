@@ -28,6 +28,7 @@
     <string name="message_open_link">Link öffnen</string>
     <string name="message_opened_here">Auf diesem Gerät geöffnet. Der Server hält nur die versiegelte Kopie.</string>
     <string name="message_opened_webhook">Per Webhook gekommen und bei der Ankunft versiegelt. Auf diesem Gerät geöffnet.</string>
+    <string name="message_expires">Läuft ab am %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">hinzugefügt am %1$s · versiegelt</string>

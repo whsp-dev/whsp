@@ -40,7 +40,7 @@ class BridgeEndToEndTest {
 
         val sub = runCli(http, "sub", "--server", relay.url, "--sec", keys.privateKey, "--once")
         assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
-        assertTrue(sub.out.single().endsWith("[high] Deploy: Release v1.0 is live #ci"), sub.out.single())
+        assertTrue(sub.out.first().endsWith("[high] Deploy: Release v1.0 is live #ci"), sub.out.first())
     }
 
     @Test
@@ -50,7 +50,7 @@ class BridgeEndToEndTest {
         assertEquals(200, sent.status.value, sent.bodyAsText())
 
         val sub = runCli(http, "sub", "--server", relay.url, "--sec", keys.privateKey, "--once")
-        assertTrue(sub.out.single().endsWith("Front door: Door open"), sub.out.single())
+        assertTrue(sub.out.first().endsWith("Front door: Door open"), sub.out.first())
     }
 
     @Test

@@ -31,6 +31,7 @@ const icons = [
 	'eye-off',
 	'globe',
 	'history',
+	'hourglass',
 	'inbox',
 	'info',
 	'loader-circle',

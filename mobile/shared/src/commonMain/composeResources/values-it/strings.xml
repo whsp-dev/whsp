@@ -28,6 +28,7 @@
     <string name="message_open_link">Apri link</string>
     <string name="message_opened_here">Aperto su questo dispositivo. Il server conserva solo la copia sigillata.</string>
     <string name="message_opened_webhook">Arrivato tramite webhook e sigillato all’arrivo. Aperto su questo dispositivo.</string>
+    <string name="message_expires">Scade il %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">aggiunto il %1$s · sigillato</string>

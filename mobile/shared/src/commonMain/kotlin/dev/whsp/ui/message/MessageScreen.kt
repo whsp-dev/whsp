@@ -59,6 +59,7 @@ fun MessageScreen(
                     clickUrl = payload.clickUrl,
                     actions = payload.actions.map { MessageAction(it.label, it.url) },
                     byWebhook = payload.via == NotificationPayload.VIA_WEBHOOK,
+                    expires = message.relay.expiresAtMs?.let { formatDateTime(it) },
                 )
             }
         }

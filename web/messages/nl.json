@@ -703,6 +703,7 @@
 	"message_priority_high": "hoog",
 	"message_priority_max": "maximaal",
 	"message_tags_label": "Tags",
+	"message_expires": "Verloopt op {time}",
 	"message_delete_label": "Bericht verwijderen: {title}",
 	"message_delete": "Verwijderen",
 	"message_delete_title": "Dit bericht verwijderen?",

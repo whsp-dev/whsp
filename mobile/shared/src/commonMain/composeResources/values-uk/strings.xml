@@ -28,6 +28,7 @@
     <string name="message_open_link">Відкрити посилання</string>
     <string name="message_opened_here">Відкрито на цьому пристрої. Сервер зберігає лише запечатану копію.</string>
     <string name="message_opened_webhook">Надійшло через вебхук і запечатано після надходження. Відкрито на цьому пристрої.</string>
+    <string name="message_expires">Спливає %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">додано %1$s · запечатана</string>

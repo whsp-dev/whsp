@@ -28,6 +28,7 @@
     <string name="message_open_link">Link openen</string>
     <string name="message_opened_here">Geopend op dit apparaat. De server bewaart alleen de verzegelde kopie.</string>
     <string name="message_opened_webhook">Via webhook gekomen en bij aankomst verzegeld. Geopend op dit apparaat.</string>
+    <string name="message_expires">Verloopt op %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">toegevoegd op %1$s · verzegeld</string>

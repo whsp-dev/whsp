@@ -28,6 +28,7 @@
     <string name="message_open_link">링크 열기</string>
     <string name="message_opened_here">이 기기에서 열렸어요. 서버는 봉인된 사본만 보관해요.</string>
     <string name="message_opened_webhook">웹훅으로 와서 도착할 때 봉인됐어요. 이 기기에서 열렸어요.</string>
+    <string name="message_expires">%1$s에 만료</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">%1$s에 추가됨 · 봉인됨</string>

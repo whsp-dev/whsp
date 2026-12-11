@@ -759,6 +759,7 @@
 	"message_priority_high": "высокий",
 	"message_priority_max": "максимальный",
 	"message_tags_label": "Теги",
+	"message_expires": "Истекает {time}",
 	"message_delete_label": "Удалить сообщение: {title}",
 	"message_delete": "Удалить",
 	"message_delete_title": "Удалить это сообщение?",

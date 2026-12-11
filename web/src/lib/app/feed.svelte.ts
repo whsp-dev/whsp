@@ -19,6 +19,8 @@ export interface InboxMessage {
 	readonly topicId: string;
 	readonly seq: number;
 	readonly createdAtMs: number;
+	/** When the relay removes it, by the server's clock; null for one cached before the field (docs/PROTOCOL.md §3, Sync). */
+	readonly expiresAtMs: number | null;
 	readonly priority: number;
 	readonly payload: NotificationPayload;
 }
@@ -457,6 +459,7 @@ export class Feed {
 				topicId: message.topic_id,
 				seq: message.seq,
 				createdAtMs: message.created_at_ms,
+				expiresAtMs: message.expires_at_ms ?? null,
 				priority: message.priority,
 				payload
 			};

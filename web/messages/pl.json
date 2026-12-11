@@ -759,6 +759,7 @@
 	"message_priority_high": "wysoki",
 	"message_priority_max": "maksymalny",
 	"message_tags_label": "Tagi",
+	"message_expires": "Wygasa {time}",
 	"message_delete_label": "Usuń wiadomość: {title}",
 	"message_delete": "Usuń",
 	"message_delete_title": "Usunąć tę wiadomość?",

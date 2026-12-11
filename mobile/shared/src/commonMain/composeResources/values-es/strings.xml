@@ -28,6 +28,7 @@
     <string name="message_open_link">Abrir enlace</string>
     <string name="message_opened_here">Abierto en este dispositivo. El servidor solo guarda la copia sellada.</string>
     <string name="message_opened_webhook">Llegó por webhook y se selló al llegar. Abierto en este dispositivo.</string>
+    <string name="message_expires">Caduca el %1$s</string>
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
     <string name="topic_added_sealed">añadido el %1$s · sellado</string>

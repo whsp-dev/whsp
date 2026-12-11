@@ -681,6 +681,7 @@
 	"message_priority_high": "高",
 	"message_priority_max": "最高",
 	"message_tags_label": "标签",
+	"message_expires": "{time} 过期",
 	"message_delete_label": "删除消息：{title}",
 	"message_delete": "删除",
 	"message_delete_title": "删除这条消息？",

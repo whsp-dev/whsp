@@ -39,6 +39,13 @@ class MessagesTest {
     }
 
     @Test
+    fun `when the relay removes it closes the lines and json carries it`() {
+        val opened = OpenedMessage.of(relayed.copy(expiresAtMs = 5000), NotificationPayload(body = "first\nsecond"))
+        assertEquals(listOf("at 1000  first", "  second", "  expires: at 5000"), opened.toPlainLines { "at $it" })
+        assertEquals("5000", Json.parseToJsonElement(opened.toJsonLine()).jsonObject.getValue("expires_at_ms").jsonPrimitive.content)
+    }
+
+    @Test
     fun `control characters cannot reach the terminal`() {
         val payload = NotificationPayload(title = "\u001b[2J", body = "a\u0007b\tc")
         assertEquals(listOf("at 1000  �[2J: a�b\tc"), lines(payload))

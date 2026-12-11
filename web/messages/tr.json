@@ -703,6 +703,7 @@
 	"message_priority_high": "yüksek",
 	"message_priority_max": "en yüksek",
 	"message_tags_label": "Etiketler",
+	"message_expires": "Son geçerlilik: {time}",
 	"message_delete_label": "İletiyi sil: {title}",
 	"message_delete": "Sil",
 	"message_delete_title": "Bu ileti silinsin mi?",

@@ -1,4 +1,5 @@
 {
+	"message-expiry": "Cada mensaje muestra ahora cuándo caduca y sale del servidor.",
 	"devices-list": "La página de tu cuenta y los ajustes de la app ahora muestran los dispositivos y navegadores que reciben notificaciones, con sus nombres sellados para que solo tus dispositivos puedan leerlos, y cuando tu cuenta está llena puedes reemplazar el que lleva más tiempo inactivo.",
 	"web-muted-topics-readable": "Un tema silenciado sigue siendo legible: elígelo en el filtro de temas de la bandeja de entrada para ver sus mensajes, todavía sin notificaciones.",
 	"app-topics": "Añade, renombra, silencia y elimina tus temas en la aplicación, desde Temas en la bandeja de entrada.",

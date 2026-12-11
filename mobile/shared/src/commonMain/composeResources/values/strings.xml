@@ -37,6 +37,7 @@
     <!-- At the foot of a message's page: it was decrypted here, and what the server keeps instead. -->
     <string name="message_opened_here">Opened on this device. The server holds only the sealed copy.</string>
     <string name="message_opened_webhook">Came by webhook and sealed when it arrived. Opened on this device.</string>
+    <string name="message_expires">Expires %1$s</string>
     <!-- An action whose link isn't http or https, shown as text: its label, then the link. -->
     <string name="message_action_unsafe">%1$s: %2$s</string>
 
@@ -244,6 +245,7 @@
     <string name="sample_message_backup_title">Backup finished</string>
     <string name="sample_message_backup_body">nas-01: 412 GB in 38 min.\nNext run at 02:00.</string>
     <string name="sample_message_backup_time">09:41</string>
+    <string name="sample_message_backup_expires">14 Dec, 09:41</string>
     <string name="sample_message_nas">nas</string>
     <string name="sample_message_disk_body">Disk /dev/sda1 is 97% full</string>
     <string name="sample_message_disk_time">4 Dec, 23:12</string>

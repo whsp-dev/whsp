@@ -729,6 +729,7 @@
 	"message_priority_high": "alta",
 	"message_priority_max": "máxima",
 	"message_tags_label": "Etiquetas",
+	"message_expires": "Expira em {time}",
 	"message_delete_label": "Excluir mensagem: {title}",
 	"message_delete": "Excluir",
 	"message_delete_title": "Excluir esta mensagem?",

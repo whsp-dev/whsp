@@ -35,10 +35,11 @@ class EndToEndTest {
 
         val sub = runCli(http, "sub", "--server", server, "--sec", keys.privateKey, "--once")
         assertEquals(ExitCode.OK, sub.code, sub.err.joinToString("\n"))
-        assertEquals(2, sub.out.size)
-        // The time is the relay's (formatted "t<epoch ms>" here), so only its place is checked.
+        assertEquals(3, sub.out.size)
+        // The times are the relay's (formatted "t<epoch ms>" here), so only their places are checked.
         assertTrue(Regex("t\\d+  \\[high] Deploy: Release v1\\.0 is live #ci").matches(sub.out[0]), sub.out[0])
         assertEquals("  [Logs] https://ci.example.com/1", sub.out[1])
+        assertTrue(Regex("  expires: t\\d+").matches(sub.out[2]), sub.out[2])
     }
 
     @Test
@@ -134,7 +135,7 @@ class EndToEndTest {
         val env = mapOf(ENV_PUB_KEY to keys.publicKey, ENV_SEC_KEY to keys.privateKey, ENV_SERVER to server)
         assertEquals(ExitCode.OK, runCli(http, "pub", env = env, stdin = "disk 91% full\n").code)
         val sub = runCli(http, "sub", "--once", env = env)
-        assertTrue(sub.out.single().endsWith("  disk 91% full"), sub.out.single())
+        assertTrue(sub.out.first().endsWith("  disk 91% full"), sub.out.first())
     }
 
     @Test
