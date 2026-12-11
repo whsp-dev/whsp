@@ -1,4 +1,5 @@
 {
+	"web-two-tabs-deleted": "A deleted message no longer comes back after a reload when whsp is open in two tabs.",
 	"web-topics-registered-again": "A topic the server lost is now registered again by itself, so its messages arrive again, and the web app no longer warns about a topic just deleted on another device.",
 	"app-topics-registered-again": "A topic the server lost is now registered again by itself, so its messages arrive again; if the server won’t take it back, the app says so and takes you to Topics to remove it.",
 	"web-new-topic-at-once": "A message on a topic you just added on another device now shows in the web app as it arrives, without reloading the page.",

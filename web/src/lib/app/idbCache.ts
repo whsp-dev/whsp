@@ -1,21 +1,32 @@
 import type { NumberedMessage } from '$lib/api/client';
 import {
+	buried,
+	EVERYTHING,
+	filterKey,
+	firstEpoch,
 	floorFor,
 	hasExpired,
 	lowerFloor,
 	MemoryCache,
+	TOMBSTONE_MS,
 	type CachedPage,
 	type CacheFilter,
+	type CacheStamp,
 	type CacheWrite,
 	type Expiry,
-	type MessageCache
+	type MessageCache,
+	type OpenedCache,
+	type WriteResult
 } from './cache';
 
 // The cache in IndexedDB, through the browser's own API: two stores, nothing that opens anything. `messages` holds each message as
 // the server sent it, by id, with an index on `seq` (the order the lists page in), one on topic then `seq` (a topic's list) and one
-// on `expires_at_ms` (what falls due next; a message without one isn't in it); `meta` holds one record: whose cache it is, the
-// cursor, how far down each list is complete, and the server clock's offset. One account at a time: opening another account's
-// drops what was there, and signing out deletes the database.
+// on `expires_at_ms` (what falls due next; a message without one isn't in it); `meta` holds one record: whose cache it is, its
+// epoch, the cursor, how far down each list is complete, and the server clock's offset; and the tombstones, under
+// `['removed', id]` (when) and `['topic_removed', topicId]` (the removal's seq, and when), kept there so the database needs no new
+// version: a tab still running an older page would fail to open a newer one. One account at a time: opening another account's
+// drops what was there, and signing out deletes the database. Every write is one transaction that reads `meta` first, so the
+// tabs writing to it at once each see the last one's whole.
 
 export const CACHE_DATABASE = 'whsp-cache';
 /** 1: messages and meta; 2: the expiry index. */
@@ -27,10 +38,33 @@ const EXPIRES = 'expires';
 
 interface Meta {
 	account_id: string;
+	/** Absent in a cache kept before tabs were stamped: given one as it's opened. */
+	epoch?: number;
 	cursor: number | null;
 	floors: Record<string, number>;
 	/** Absent until an answer from the server measured it. */
 	clock_offset_ms?: number;
+	/** When tombstones were last pruned, by the server's clock. */
+	pruned_at_ms?: number;
+}
+
+interface TopicTombstone {
+	topic_id: string;
+	seq: number;
+	at: number;
+}
+
+const REMOVED = 'removed';
+const TOPIC_REMOVED = 'topic_removed';
+/** Every tombstone of one kind: a key array sorts after any string, so `[kind, []]` is above every `[kind, id]`. */
+const tombstones = (kind: string) => IDBKeyRange.bound([kind], [kind, []]);
+/** How often tombstones are pruned: they're many (one per message pushed out, at up to thousands a day) and keep a month. */
+const PRUNE_EVERY_MS = 24 * 60 * 60 * 1000;
+
+function isTopicTombstone(value: unknown): value is TopicTombstone {
+	if (typeof value !== 'object' || value === null) return false;
+	const t = value as Record<string, unknown>;
+	return typeof t.topic_id === 'string' && typeof t.seq === 'number' && typeof t.at === 'number';
 }
 
 function done<T>(request: IDBRequest<T>): Promise<T> {
@@ -102,64 +136,116 @@ function stored(m: NumberedMessage): NumberedMessage {
 export class IdbCache implements MessageCache {
 	readonly #factory: IDBFactory;
 	#database: Promise<IDBDatabase> | null = null;
-	#account: string | null = null;
 
 	constructor(factory: IDBFactory) {
 		this.#factory = factory;
 	}
 
-	async open(accountId: string): Promise<number | null> {
-		this.#account = accountId;
+	async open(accountId: string): Promise<OpenedCache> {
 		const db = await this.#db();
 		const tx = db.transaction([MESSAGES, META], 'readwrite');
-		const meta = tx.objectStore(META);
-		const now = (await done(meta.get(META_KEY))) as Meta | undefined;
-		let cursor: number | null = null;
+		const store = tx.objectStore(META);
+		const now = (await done(store.get(META_KEY))) as Meta | undefined;
+		let meta: Meta;
 		if (now?.account_id === accountId) {
-			cursor = now.cursor;
+			meta = now.epoch === undefined ? { ...now, epoch: firstEpoch(null) } : now;
+			if (meta !== now) store.put(meta, META_KEY);
 		} else {
 			tx.objectStore(MESSAGES).clear();
-			meta.put({ account_id: accountId, cursor: null, floors: {} } satisfies Meta, META_KEY);
+			store.delete(tombstones(REMOVED));
+			store.delete(tombstones(TOPIC_REMOVED));
+			meta = { account_id: accountId, epoch: firstEpoch(now?.epoch ?? null), cursor: null, floors: {} };
+			store.put(meta, META_KEY);
 		}
 		await committed(tx);
-		return cursor;
+		return {
+			cursor: meta.cursor,
+			complete: meta.floors[filterKey(EVERYTHING)] !== undefined,
+			stamp: { account: accountId, epoch: meta.epoch ?? 0 }
+		};
 	}
 
-	async write(write: CacheWrite): Promise<void> {
+	async write(stamp: CacheStamp, write: CacheWrite): Promise<WriteResult> {
 		const db = await this.#db();
 		const tx = db.transaction([MESSAGES, META], 'readwrite');
 		const messages = tx.objectStore(MESSAGES);
-		for (const message of write.page ?? []) messages.put(stored(message));
+		const store = tx.objectStore(META);
+		// Read first, and nothing but this transaction's own requests awaited until it commits: a tab's write lands whole, after
+		// or before another's, never between.
+		const meta = (await done(store.get(META_KEY))) as Meta | undefined;
+		// Another account's now, or deleted by a sign-out in another tab: the transaction ends with nothing written.
+		if (meta?.account_id !== stamp.account) return 'gone';
+		const epoch = meta.epoch ?? 0;
+		if (stamp.epoch !== epoch) return 'stale';
+		const start = write.start === true;
+		if (start) {
+			messages.clear();
+			store.delete(tombstones(REMOVED));
+			store.delete(tombstones(TOPIC_REMOVED));
+		}
+		const at = write.at ?? Date.now();
+		const incoming = [
+			...(write.page ?? []),
+			...(write.changes ?? []).flatMap((change) => (change.type === 'message' ? [change.message] : []))
+		];
+		const [found, topicRows] = await Promise.all([
+			Promise.all(incoming.map((m) => done(store.getKey([REMOVED, m.id])))),
+			done(store.getAll(tombstones(TOPIC_REMOVED)))
+		]);
+		const removed = new Set(incoming.filter((_, i) => found[i] !== undefined).map((m) => m.id));
+		const topics = new Map(topicRows.filter(isTopicTombstone).map((t) => [t.topic_id, t.seq]));
+		const put = (m: NumberedMessage) => {
+			if (!buried(m, removed, topics)) messages.put(stored(m));
+		};
+		for (const message of write.page ?? []) put(message);
 		for (const change of write.changes ?? []) {
 			if (change.type === 'message') {
-				messages.put(stored(change.message));
+				put(change.message);
 			} else if (change.type === 'removed') {
 				messages.delete(change.id);
+				removed.add(change.id);
+				store.put(at, [REMOVED, change.id]);
 			} else {
 				const range = IDBKeyRange.bound([change.topic_id, 0], [change.topic_id, change.seq], false, true);
 				const keys = await done(messages.index('topic_seq').getAllKeys(range));
 				for (const key of keys) messages.delete(key);
+				const left = topics.get(change.topic_id);
+				if (left === undefined || left < change.seq) {
+					topics.set(change.topic_id, change.seq);
+					store.put({ topic_id: change.topic_id, seq: change.seq, at } satisfies TopicTombstone, [
+						TOPIC_REMOVED,
+						change.topic_id
+					]);
+				}
 			}
 		}
-		if (write.cursor !== undefined || write.floor !== undefined || write.clockOffsetMs !== undefined) {
-			const store = tx.objectStore(META);
-			const meta = ((await done(store.get(META_KEY))) as Meta | undefined) ?? this.#fresh();
+		if (start || write.cursor !== undefined || write.floor !== undefined || write.clockOffsetMs !== undefined) {
+			const floors = start ? {} : meta.floors;
+			const cursor = start ? null : meta.cursor;
 			const next: Meta = {
 				...meta,
-				cursor: write.cursor ?? meta.cursor,
-				floors: write.floor === undefined ? meta.floors : lowerFloor(meta.floors, write.floor.filter, write.floor.seq)
+				epoch: start ? epoch + 1 : epoch,
+				cursor: write.cursor === undefined ? cursor : cursor === null ? write.cursor : Math.max(cursor, write.cursor),
+				floors: write.floor === undefined ? floors : lowerFloor(floors, write.floor.filter, write.floor.seq)
 			};
 			if (write.clockOffsetMs !== undefined) next.clock_offset_ms = write.clockOffsetMs;
 			store.put(next, META_KEY);
 		}
 		await committed(tx);
+		return 'written';
 	}
 
-	async page(filter: CacheFilter, before: number | null, limit: number, now = -Infinity): Promise<CachedPage> {
+	async page(
+		stamp: CacheStamp,
+		filter: CacheFilter,
+		before: number | null,
+		limit: number,
+		now = -Infinity
+	): Promise<CachedPage> {
 		const db = await this.#db();
 		const tx = db.transaction([MESSAGES, META], 'readonly');
 		const meta = (await done(tx.objectStore(META).get(META_KEY))) as Meta | undefined;
-		const floor = meta === undefined ? null : floorFor(meta.floors, filter);
+		const floor = meta?.account_id === stamp.account ? floorFor(meta.floors, filter) : null;
 		const top = before ?? Infinity;
 		// Nothing complete, or nothing between the floor and [before] (a range IndexedDB refuses to make).
 		if (floor === null || top <= floor) return { messages: [], floor };
@@ -188,16 +274,22 @@ export class IdbCache implements MessageCache {
 		return { messages: found, floor };
 	}
 
-	async get(ids: readonly string[]): Promise<NumberedMessage[]> {
+	async get(stamp: CacheStamp, ids: readonly string[]): Promise<NumberedMessage[]> {
 		const db = await this.#db();
-		const store = db.transaction(MESSAGES, 'readonly').objectStore(MESSAGES);
+		const tx = db.transaction([MESSAGES, META], 'readonly');
+		const meta = (await done(tx.objectStore(META).get(META_KEY))) as Meta | undefined;
+		if (meta?.account_id !== stamp.account) return [];
+		const store = tx.objectStore(MESSAGES);
 		const found = await Promise.all(ids.map((id) => done(store.get(id) as IDBRequest<unknown>)));
 		return found.filter(isMessage);
 	}
 
-	async expire(now: number, deleteBy: number | null): Promise<Expiry> {
+	async expire(stamp: CacheStamp, now: number, deleteBy: number | null): Promise<Expiry> {
 		const db = await this.#db();
-		const tx = db.transaction(MESSAGES, 'readwrite');
+		const tx = db.transaction([MESSAGES, META], 'readwrite');
+		const store = tx.objectStore(META);
+		const meta = (await done(store.get(META_KEY))) as Meta | undefined;
+		if (meta?.account_id !== stamp.account) return { due: [], next: null };
 		const messages = tx.objectStore(MESSAGES);
 		const index = messages.index(EXPIRES);
 		// Ids only: a message's ciphertext can be 64 KB, and a day's worth of hidden ones is read on every check.
@@ -207,6 +299,24 @@ export class IdbCache implements MessageCache {
 			for (const id of ids(await done(index.getAllKeys(IDBKeyRange.upperBound(deleteBy))))) messages.delete(id);
 		const after = await done(index.openKeyCursor(IDBKeyRange.lowerBound(now, true)));
 		const next = typeof after?.key === 'number' ? after.key : null;
+		if (meta.pruned_at_ms === undefined || meta.pruned_at_ms <= now - PRUNE_EVERY_MS) {
+			const [removedKeys, removedAt, topicKeys, topicRows] = await Promise.all([
+				done(store.getAllKeys(tombstones(REMOVED))),
+				done(store.getAll(tombstones(REMOVED))),
+				done(store.getAllKeys(tombstones(TOPIC_REMOVED))),
+				done(store.getAll(tombstones(TOPIC_REMOVED)))
+			]);
+			const old = now - TOMBSTONE_MS;
+			removedKeys.forEach((key, i) => {
+				const at: unknown = removedAt[i];
+				if (typeof at !== 'number' || at <= old) store.delete(key);
+			});
+			topicKeys.forEach((key, i) => {
+				const row: unknown = topicRows[i];
+				if (!isTopicTombstone(row) || row.at <= old) store.delete(key);
+			});
+			store.put({ ...meta, pruned_at_ms: now } satisfies Meta, META_KEY);
+		}
 		await committed(tx);
 		return { due, next };
 	}
@@ -217,24 +327,11 @@ export class IdbCache implements MessageCache {
 		return meta?.clock_offset_ms ?? null;
 	}
 
-	async clear(): Promise<void> {
-		const db = await this.#db();
-		const tx = db.transaction([MESSAGES, META], 'readwrite');
-		tx.objectStore(MESSAGES).clear();
-		tx.objectStore(META).put(this.#fresh(), META_KEY);
-		await committed(tx);
-	}
-
 	async destroy(): Promise<void> {
 		const database = this.#database;
 		this.#database = null;
-		this.#account = null;
 		if (database !== null) (await database.catch(() => null))?.close();
 		await done(this.#factory.deleteDatabase(CACHE_DATABASE));
-	}
-
-	#fresh(): Meta {
-		return { account_id: this.#account ?? '', cursor: null, floors: {} };
 	}
 
 	/** The open database; opened again if another tab's sign-out closed it. */
@@ -271,7 +368,7 @@ class FallbackCache implements MessageCache {
 		this.#cache = cache;
 	}
 
-	async open(accountId: string): Promise<number | null> {
+	async open(accountId: string): Promise<OpenedCache> {
 		try {
 			return await this.#cache.open(accountId);
 		} catch {
@@ -280,28 +377,30 @@ class FallbackCache implements MessageCache {
 		}
 	}
 
-	write(write: CacheWrite): Promise<void> {
-		return this.#cache.write(write);
+	write(stamp: CacheStamp, write: CacheWrite): Promise<WriteResult> {
+		return this.#cache.write(stamp, write);
 	}
 
-	page(filter: CacheFilter, before: number | null, limit: number, now?: number): Promise<CachedPage> {
-		return this.#cache.page(filter, before, limit, now);
+	page(
+		stamp: CacheStamp,
+		filter: CacheFilter,
+		before: number | null,
+		limit: number,
+		now?: number
+	): Promise<CachedPage> {
+		return this.#cache.page(stamp, filter, before, limit, now);
 	}
 
-	expire(now: number, deleteBy: number | null): Promise<Expiry> {
-		return this.#cache.expire(now, deleteBy);
+	expire(stamp: CacheStamp, now: number, deleteBy: number | null): Promise<Expiry> {
+		return this.#cache.expire(stamp, now, deleteBy);
 	}
 
 	clockOffset(): Promise<number | null> {
 		return this.#cache.clockOffset();
 	}
 
-	get(ids: readonly string[]): Promise<NumberedMessage[]> {
-		return this.#cache.get(ids);
-	}
-
-	clear(): Promise<void> {
-		return this.#cache.clear();
+	get(stamp: CacheStamp, ids: readonly string[]): Promise<NumberedMessage[]> {
+		return this.#cache.get(stamp, ids);
 	}
 
 	async destroy(): Promise<void> {

@@ -4,7 +4,7 @@ import { generateTopicKeyPair, open } from '$lib/crypto';
 import { EVERYTHING, MemoryCache } from './cache';
 import { Feed } from './feed.svelte';
 import { EXPIRY_GRACE_MS, type InboxEvent } from './inbox.svelte';
-import { FakeRelay, harness, idle, messageEvent } from './inboxTestSupport';
+import { FakeRelay, harness, idle, messageEvent, peek } from './inboxTestSupport';
 
 // A message's time to live, kept by the inbox itself (docs/PROTOCOL.md §3, Sync, Expiry on the client): hidden from every list
 // once it expires by the server's clock, deleted from the cache once the relay removes it or a day later, so a device clock set
@@ -88,8 +88,8 @@ test('what expired while the app was closed is pruned on start and never shown',
 	again.inbox.listen((e) => events.push(e));
 	await again.connect();
 	expect(ids(await again.inbox.page(EVERYTHING, null))).toEqual(['m3']);
-	expect(await cache.get(['m1'])).toEqual([]);
-	expect(ids({ messages: await cache.get(['m2']) })).toEqual(['m2']);
+	expect(await peek(cache).get(['m1'])).toEqual([]);
+	expect(ids({ messages: await peek(cache).get(['m2']) })).toEqual(['m2']);
 	// Told once, together, before anything is shown.
 	expect(removals(events)).toEqual(['m1 m2']);
 });
@@ -134,7 +134,7 @@ test('a clock put forward offline hides messages early but deletes none within a
 	const offline = harness(relay, cache, server);
 	await offline.connect();
 	expect(ids(await offline.inbox.page(EVERYTHING, null))).toEqual([]);
-	expect(ids({ messages: await cache.get(['m1']) })).toEqual(['m1']);
+	expect(ids({ messages: await peek(cache).get(['m1']) })).toEqual(['m1']);
 	offline.inbox.stop();
 
 	// The clock is put right and a new page load restores the kept offset: the message is back.

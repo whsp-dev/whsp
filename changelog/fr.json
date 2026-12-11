@@ -1,4 +1,5 @@
 {
+	"web-two-tabs-deleted": "Quand whsp est ouvert dans deux onglets, un message supprimé ne réapparaît plus après un rechargement.",
 	"web-topics-registered-again": "Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau, et l’application web ne signale plus un sujet tout juste supprimé sur un autre appareil.",
 	"app-topics-registered-again": "Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau ; si le serveur le refuse, l’application vous le dit et vous mène aux sujets pour le supprimer.",
 	"web-new-topic-at-once": "Un message sur un sujet que vous venez d’ajouter sur un autre appareil s’affiche désormais dans l’application web dès son arrivée, sans recharger la page.",

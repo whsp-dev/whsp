@@ -1,5 +1,6 @@
 {
 	"items": {
+		"web-two-tabs-deleted": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"web-topics-registered-again": { "kind": "fixed", "clients": ["web"], "notable": false },
 		"app-topics-registered-again": { "kind": "new", "clients": ["android", "ios"], "notable": false },
 		"web-new-topic-at-once": { "kind": "fixed", "clients": ["web"], "notable": false },

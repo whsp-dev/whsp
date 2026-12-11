@@ -56,11 +56,14 @@ server and CLI; SvelteKit for the website and web app. The wire format, routes a
    per tab and per reload; a token left behind by a closed tab is valid on the server but known to no one.
    **The inbox's cache holds ciphertext only.** So a reload fetches only what changed, the web app keeps one IndexedDB database
    (`whsp-cache`): each message exactly as the server sent it (`id`, `topic_id`, `version`, `ciphertext`, `created_at_ms`,
-   `priority`, `seq`, `expires_at_ms`), the sync cursor, how far down each list is known to be complete, and how far this device's
-   clock is off the server's. That's what the server itself holds and shows this account, so a copied profile learns nothing the
-   server couldn't tell it; without the password nothing in it opens. A message leaves when its time to live runs out, offline
-   too: hidden at once, deleted once the server confirms it or, offline, a day later (docs/PROTOCOL.md §3, Sync). Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
-   one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out. The phone app
+   `priority`, `seq`, `expires_at_ms`), the sync cursor, how far down each list is known to be complete, how far this device's
+   clock is off the server's, and the ids of removed messages and topics, for `30 d`, so a late copy of one can't come back.
+   That's what the server itself holds and shows this account, so a copied profile learns nothing the server couldn't tell it;
+   without the password nothing in it opens. A message leaves when its time to live runs out, offline too: hidden at once, deleted once the server confirms it or, offline, a day later (docs/PROTOCOL.md §3, Sync). Messages are decrypted in memory a page at a time, and pages far off screen drop their plaintext. The cache belongs to
+   one account (another account signing in drops it), survives a reload and a lock, and is deleted on signing out. Every tab shares
+   it and writes to it from its own connection; each write names the account and the cache's epoch, so a tab signed in to another
+   account, or behind one that started the cache over, changes nothing in it (`web/src/lib/app/cache.ts`). A tab that finds it
+   gone, or another account's, keeps its own in memory until it's next unlocked. The phone app
    keeps the same in SQLite (`whsp-cache.db`, out of backups), expiry and clock offset included, plus a read flag per message that
    never leaves the phone.
    **Notifications while the app is closed are off until turned on, per browser.** On, the browser holds a web push

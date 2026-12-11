@@ -1,4 +1,5 @@
 {
+	"web-two-tabs-deleted": "Met whsp open in twee tabbladen komt een verwijderd bericht na het herladen niet meer terug.",
 	"web-topics-registered-again": "Een topic dat de server kwijt is, wordt nu vanzelf opnieuw geregistreerd, zodat de berichten weer aankomen, en de webapp waarschuwt niet meer voor een topic dat net op een ander apparaat is verwijderd.",
 	"app-topics-registered-again": "Een topic dat de server kwijt is, wordt nu vanzelf opnieuw geregistreerd, zodat de berichten weer aankomen; neemt de server het niet terug, dan laat de app het je weten en brengt je naar Topics om het te verwijderen.",
 	"web-new-topic-at-once": "Een bericht in een topic dat je net op een ander apparaat hebt toegevoegd, verschijnt nu meteen in de webapp, zonder de pagina te herladen.",

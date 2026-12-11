@@ -1,4 +1,5 @@
 {
+	"web-two-tabs-deleted": "whsp iki sekmede açıkken silinen bir mesaj artık sayfa yenilenince geri gelmiyor.",
 	"web-topics-registered-again": "Sunucunun kaybettiği bir konu artık kendiliğinden yeniden kaydediliyor, böylece mesajları yine ulaşıyor; web uygulaması da başka bir cihazda az önce silinen bir konu için artık uyarmıyor.",
 	"app-topics-registered-again": "Sunucunun kaybettiği bir konu artık kendiliğinden yeniden kaydediliyor, böylece mesajları yine ulaşıyor; sunucu onu geri almazsa uygulama bunu söylüyor ve kaldırman için seni Konular’a götürüyor.",
 	"web-new-topic-at-once": "Başka bir cihazda az önce eklediğin bir konuya gelen mesaj artık sayfayı yenilemeden, gelir gelmez web uygulamasında görünür.",

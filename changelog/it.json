@@ -1,4 +1,5 @@
 {
+	"web-two-tabs-deleted": "Con whsp aperto in due schede, un messaggio eliminato non ricompare più dopo aver ricaricato la pagina.",
 	"web-topics-registered-again": "Un topic che il server ha perso ora viene registrato di nuovo da solo, quindi i suoi messaggi tornano ad arrivare, e l’app web non avvisa più di un topic appena eliminato su un altro dispositivo.",
 	"app-topics-registered-again": "Un topic che il server ha perso ora viene registrato di nuovo da solo, quindi i suoi messaggi tornano ad arrivare; se il server non lo riprende, l’app te lo dice e ti porta ai topic per rimuoverlo.",
 	"web-new-topic-at-once": "Un messaggio su un topic che hai appena aggiunto su un altro dispositivo ora appare nell’app web non appena arriva, senza ricaricare la pagina.",

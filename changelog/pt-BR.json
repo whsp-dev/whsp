@@ -1,4 +1,5 @@
 {
+	"web-two-tabs-deleted": "Com o whsp aberto em duas abas, uma mensagem excluída não volta mais a aparecer ao recarregar.",
 	"web-topics-registered-again": "Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar, e o aplicativo web não avisa mais sobre um tópico que acabou de ser excluído em outro dispositivo.",
 	"app-topics-registered-again": "Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar; se o servidor não o aceitar de volta, o aplicativo avisa e leva você aos tópicos para removê-lo.",
 	"web-new-topic-at-once": "Uma mensagem de um tópico que você acabou de adicionar em outro dispositivo agora aparece no aplicativo web assim que chega, sem recarregar a página.",

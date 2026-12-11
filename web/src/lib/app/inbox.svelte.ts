@@ -5,11 +5,14 @@ import { ServerClock } from '$lib/api/serverClock';
 import {
 	EVERYTHING,
 	hasExpired,
+	MemoryCache,
 	type CacheFilter,
+	type CacheStamp,
 	type CacheWrite,
 	type Change,
 	type Expiry,
-	type MessageCache
+	type MessageCache,
+	type WriteResult
 } from './cache';
 import { backoffMs, followFrame, Heartbeat, parseLiveEvent, pingFrame, type Connect, type LiveSocket } from './live';
 
@@ -21,10 +24,16 @@ import { backoffMs, followFrame, Heartbeat, parseLiveEvent, pingFrame, type Conn
 // to carry on from, so the whole history is never fetched up front. Then the connection subscribes with `since`: the relay replays
 // what changed since (new messages, removals, topics gone), each change is written to the cache with the cursor, and from `synced`
 // on it streams changes as they happen. A dropped connection resumes from the cursor; one the relay can no longer serve
-// (`cursor_expired`) drops the cache and starts over. The relay is the authority on what exists (a message goes when it says so),
-// with one exception that holds offline too: a message's time to live (docs/PROTOCOL.md §3, Sync, Expiry on the client). When its
-// `expires_at_ms` passes by the server's clock it leaves every list, count and badge, as if the relay had removed it; the cache
-// deletes it once the relay's `removed` comes or, while not connected, a day later, so a clock set wrong can't destroy what the
+// (`cursor_expired`) starts over: from the cache, if another tab has kept it current since, else from the newest page again.
+//
+// Every tab follows the account on its own connection and writes to the one cache (`cache.ts`): each write carries the stamp the
+// tab opened it with. One the cache refuses as stale (another tab started it over) makes this tab begin again from the cache; one
+// refused because the cache is another account's now, or was deleted by a sign-out in another tab, makes it begin again in a cache
+// of its own, in memory, until it starts again.
+//
+// The relay is the authority on what exists (a message goes when it says so), with one exception that holds offline too: a
+// message's time to live (docs/PROTOCOL.md §3, Sync, Expiry on the client). When its `expires_at_ms` passes by the server's clock
+// it leaves every list, count and badge, as if the relay had removed it; the cache deletes it once the relay's `removed` comes or, while not connected, a day later, so a clock set wrong can't destroy what the
 // relay still holds. A timer wakes for the next one due, not on a fixed poll.
 
 /**
@@ -100,6 +109,18 @@ const POLICY = 1008;
 /** What the browser reports for a connection that ended without a close frame. */
 const ABNORMAL = 1006;
 
+/** The cache a tab opened, and the stamp it opened it with: what it reads and writes with. */
+interface HeldCache {
+	readonly cache: MessageCache;
+	readonly stamp: CacheStamp;
+}
+
+/** A cursor the relay refused, and the cache's epoch as it did. */
+interface ExpiredCursor {
+	readonly epoch: number;
+	readonly cursor: number;
+}
+
 /** One step of the queue the connection's frames go through: a change, or the end of the replay. */
 type Step = { change: Change } | { synced: number };
 
@@ -119,7 +140,10 @@ export class Inbox {
 
 	readonly #connect: Connect;
 	readonly #history: (token: string, query: HistoryQuery) => Promise<HistoryPage>;
-	readonly #cache: MessageCache;
+	/** The browser's, shared by every tab. */
+	readonly #shared: MessageCache;
+	/** The one in use: [#shared], or one in memory once this tab lost it, until [stop]. */
+	#cache: MessageCache;
 	readonly #schedule: (run: () => void, ms: number) => () => void;
 	readonly #now: () => number;
 	readonly #clock: ServerClock;
@@ -135,6 +159,10 @@ export class Inbox {
 	/** The vault's topic ids. */
 	#topics = new Set<string>();
 	#cursor: number | null = null;
+	/** What [#cache] was opened as; null until it is. */
+	#held: HeldCache | null = null;
+	/** The newest change told to the lists since [start]: a replay after beginning again doesn't count older ones as new. */
+	#heard = 0;
 	/** Messages removed since [start]: a history page read before the removal mustn't bring one back. */
 	#gone = new Set<string>();
 	/** Topics that left the account since [start], with the `seq` they left at: their older messages are gone too. */
@@ -169,6 +197,7 @@ export class Inbox {
 	constructor(options: InboxOptions) {
 		this.#connect = options.connect;
 		this.#history = options.history;
+		this.#shared = options.cache;
 		this.#cache = options.cache;
 		this.#schedule = options.schedule ?? defaultSchedule;
 		this.#now = options.now ?? Date.now;
@@ -215,6 +244,9 @@ export class Inbox {
 		this.#account = null;
 		this.#topics = new Set();
 		this.#cursor = null;
+		this.#cache = this.#shared;
+		this.#held = null;
+		this.#heard = 0;
 		this.#gone = new Set();
 		this.#goneTopics = new Map();
 		this.#askedFor = new Set();
@@ -235,7 +267,7 @@ export class Inbox {
 		const writes = this.#writes;
 		this.#writes = Promise.resolve();
 		await writes.catch(() => undefined);
-		await this.#cache.destroy().catch(() => undefined);
+		await this.#shared.destroy().catch(() => undefined);
 	}
 
 	/** While waiting to reconnect, tries now (the browser says it's back online, say). */
@@ -298,8 +330,14 @@ export class Inbox {
 	async page(filter: CacheFilter, before: number | null): Promise<InboxPage> {
 		const token = this.#token;
 		if (token === null) throw new ApiError(401, 'invalid_token', 'Not signed in');
+		// What's written from it goes with the stamp it was read with: a page read before another tab started the cache over can't
+		// land after.
+		const held = this.#held;
 		// One more than a page says whether there's anything after it.
-		const cached = await this.#cache.page(filter, before, PAGE_SIZE + 1, this.#clock.now());
+		const cached =
+			held === null
+				? { messages: [], floor: null }
+				: await held.cache.page(held.stamp, filter, before, PAGE_SIZE + 1, this.#clock.now());
 		if (cached.messages.length > PAGE_SIZE) return { messages: cached.messages.slice(0, PAGE_SIZE), more: true };
 		if (cached.floor === 0) return { messages: cached.messages, more: false };
 		// A whole page cached: the server is asked for what's below it only when the reader gets there.
@@ -323,10 +361,13 @@ export class Inbox {
 		const last = page.messages.at(-1);
 		// The page joins what's complete only when it starts where that ends.
 		const joins = cached.floor !== null && below === cached.floor;
-		await this.#write(() => ({
-			page: page.messages.filter((m) => !this.#isGone(m)),
-			floor: joins ? { filter, seq: page.more && last !== undefined ? last.seq : 0 } : undefined
-		}));
+		await this.#write(
+			() => ({
+				page: page.messages.filter((m) => !this.#isGone(m)),
+				floor: joins ? { filter, seq: page.more && last !== undefined ? last.seq : 0 } : undefined
+			}),
+			held
+		);
 		const messages = [...cached.messages, ...page.messages].filter((m) => !this.#isGone(m));
 		this.#arm(messages);
 		this.#askForVault(page.messages.filter((m) => !this.#isGone(m)));
@@ -335,7 +376,9 @@ export class Inbox {
 
 	/** The cached messages with these ids that the relay still holds: to open a page again. */
 	async read(ids: readonly string[]): Promise<NumberedMessage[]> {
-		return (await this.#cache.get(ids)).filter((m) => !this.#isGone(m));
+		const held = this.#held;
+		if (held === null) return [];
+		return (await held.cache.get(held.stamp, ids)).filter((m) => !this.#isGone(m));
 	}
 
 	/** Resolves once every frame received so far has been written and told; for tests. */
@@ -347,25 +390,47 @@ export class Inbox {
 		}
 	}
 
-	/** Reads the cursor, filling an empty cache with the newest page first, then connects. */
-	async #begin(generation: number): Promise<void> {
+	/**
+	 * Reads the cursor, then connects. A cache with no cursor, or none of the newest page, starts over from the newest page first;
+	 * so does one whose cursor the relay refused ([expired]), unless another tab has moved it on or started it over since.
+	 */
+	async #begin(generation: number, expired: ExpiredCursor | null = null): Promise<void> {
 		const current = () => generation === this.#generation;
 		const token = this.#token;
 		const account = this.#account;
 		if (token === null || account === null) return;
 		try {
-			let cursor = await this.#cache.open(account);
-			this.#clock.restore(await this.#cache.clockOffset());
+			const cache = this.#cache;
+			const opened = await cache.open(account);
+			if (!current()) return;
+			this.#held = { cache, stamp: opened.stamp };
+			let cursor = opened.cursor;
+			this.#clock.restore(await cache.clockOffset());
 			this.#savedOffset = null;
-			if (cursor === null) {
+			const refused =
+				expired !== null && opened.stamp.epoch === expired.epoch && cursor !== null && cursor <= expired.cursor;
+			if (cursor === null || !opened.complete || refused) {
 				const page = await this.#history(token, { ...EVERYTHING, before: null, limit: PAGE_SIZE });
 				if (!current()) return;
 				const last = page.messages.at(-1);
-				await this.#write(() => ({
-					page: page.messages,
-					cursor: page.cursor,
-					floor: { filter: EVERYTHING, seq: page.more && last !== undefined ? last.seq : 0 }
-				}));
+				const result = await this.#write(
+					() => ({
+						start: true,
+						page: page.messages,
+						cursor: page.cursor,
+						floor: { filter: EVERYTHING, seq: page.more && last !== undefined ? last.seq : 0 }
+					}),
+					this.#held,
+					true
+				);
+				if (!current()) return;
+				if (result !== 'written') {
+					// Another tab started it over first: carry on from what it wrote. Or it's no longer ours: in memory, then.
+					if (result === 'gone') this.#loseCache();
+					await this.#begin(generation);
+					return;
+				}
+				this.#held = { cache, stamp: { ...opened.stamp, epoch: opened.stamp.epoch + 1 } };
 				cursor = page.cursor;
 				this.#askForVault(page.messages.filter((m) => !this.#isGone(m)));
 			}
@@ -384,8 +449,44 @@ export class Inbox {
 				this.#onSessionEnded();
 				return;
 			}
-			this.#retryLater(() => void this.#begin(this.#generation));
+			this.#retryLater(() => void this.#begin(this.#generation, expired));
 		}
+	}
+
+	/**
+	 * Drops the connection and begins again once the writes queued so far are in: from the cache, or past [expired]. What's on
+	 * screen stays until then, so nothing flickers; what the cache has moved past isn't replayed, so the session checks the topics.
+	 */
+	#beginAgain(expired: ExpiredCursor | null): void {
+		this.#cancelRetry?.();
+		this.#cancelRetry = null;
+		this.#heartbeat?.stop();
+		this.#heartbeat = null;
+		const generation = ++this.#generation;
+		this.#socket?.close();
+		this.#socket = null;
+		// So a retry begins from the cache too, never from here on the old connection's cursor.
+		this.#cursor = null;
+		this.#steps = [];
+		this.#replaying = false;
+		this.#askedFor = new Set();
+		this.status = 'connecting';
+		this.#onStartedOver();
+		void this.#writes.then(() => this.#begin(generation, expired));
+	}
+
+	/** [held] refused a write: begins again from the cache started over, or from one in memory when this one is no longer ours. */
+	#refused(held: HeldCache | null, result: WriteResult): void {
+		// Only for the cache held now, and once: beginning again (no cursor yet) opens it anew.
+		if (result === 'written' || held === null || held !== this.#held || this.#cursor === null) return;
+		if (result === 'gone') this.#loseCache();
+		this.#beginAgain(null);
+	}
+
+	/** The shared cache is another account's now, or was deleted: this tab keeps its own in memory until [stop]. */
+	#loseCache(): void {
+		this.#cache = new MemoryCache();
+		this.#held = null;
 	}
 
 	#dial(): void {
@@ -442,13 +543,11 @@ export class Inbox {
 			return;
 		}
 		if (code === POLICY && reason === 'cursor_expired') {
-			// The relay can't say what changed since this cursor: drop the cache and start over from the newest page. What's on
-			// screen stays until that's in, so nothing flickers.
-			this.#cursor = null;
-			this.status = 'connecting';
-			this.#onStartedOver();
-			const generation = ++this.#generation;
-			void this.#write(() => 'clear').then(() => this.#begin(generation));
+			// The relay can't say what changed since this cursor: start over, from the cache if another tab has started it over
+			// since or moved it on, else from the newest page.
+			const held = this.#held;
+			const cursor = this.#cursor;
+			this.#beginAgain(held === null || cursor === null ? null : { epoch: held.stamp.epoch, cursor });
 			return;
 		}
 		// An old page: the app reloads it. Were that not possible, it's a refusal like the one below.
@@ -516,7 +615,8 @@ export class Inbox {
 		const kept = added.filter((m) => !this.#isGone(m));
 		this.#arm(kept);
 		const writing = cursor;
-		await this.#write(() => (writing === null ? { changes } : { changes, cursor: writing }));
+		const held = this.#held;
+		const result = await this.#write(() => (writing === null ? { changes } : { changes, cursor: writing }), held, true);
 		if (!current()) return;
 		this.#cursor = cursor;
 		if (topics.size > 0) this.#onTopicsSuspected([...topics.keys()]);
@@ -537,33 +637,40 @@ export class Inbox {
 			this.#replaying = false;
 			this.#replayed = [];
 			this.#attempt = 0;
-			// What a reconnect finds arrived while the connection was down: new. What the first replay finds was already stored.
-			if (this.loaded) this.#addUnseen(replayed);
+			// What a reconnect finds arrived while the connection was down: new. What the first replay finds was already stored, and
+			// so was what a replay after beginning again had heard before.
+			const heard = this.#heard;
+			if (this.loaded) this.#addUnseen(replayed.filter((m) => m.seq > heard));
 			this.loaded = true;
 			if (replayed.length > 0) this.#tell({ type: 'added', messages: replayed });
 		}
+		if (!this.#replaying && cursor !== null) this.#heard = Math.max(this.#heard, cursor);
+		// Told first, even when the cache didn't take them: what it has moved past isn't replayed.
+		this.#refused(held, result);
 	}
 
-	/** Queues a cache write after every earlier one; [build] runs when its turn comes, so it sees every removal before it. */
-	#write(build: () => CacheWrite | 'clear'): Promise<void> {
-		const next = this.#writes.then(async () => {
-			const write = build();
-			if (write === 'clear') {
-				await this.#cache.clear();
-				this.#savedOffset = null;
-				return;
-			}
+	/**
+	 * Queues a cache write after every earlier one; [build] runs when its turn comes, so it sees every removal before it. It's
+	 * for the cache [held] when it was queued (or read, for a page), never one opened after. One the cache refuses begins again
+	 * ([#refused]), unless the caller does ([handled]).
+	 */
+	#write(build: () => CacheWrite, held = this.#held, handled = false): Promise<WriteResult> {
+		const next = this.#writes.then(async (): Promise<WriteResult> => {
+			if (held === null) return 'gone';
+			const write = { ...build(), at: this.#clock.now() };
 			const offset = this.#clock.measured ? this.#clock.offsetMs : null;
 			const saved = this.#savedOffset;
-			if (offset === null || (saved !== null && Math.abs(offset - saved) < OFFSET_SAVE_STEP_MS)) {
-				await this.#cache.write(write);
-				return;
-			}
-			await this.#cache.write({ ...write, clockOffsetMs: offset });
-			this.#savedOffset = offset;
+			const saving = offset !== null && (saved === null || Math.abs(offset - saved) >= OFFSET_SAVE_STEP_MS);
+			const result = await held.cache.write(held.stamp, saving ? { ...write, clockOffsetMs: offset } : write);
+			if (result === 'written' && saving) this.#savedOffset = offset;
+			if (!handled) this.#refused(held, result);
+			return result;
 		});
 		// One failed write (storage full, say) doesn't stop the ones after it; what it would have kept is fetched again.
-		this.#writes = next.catch(() => undefined);
+		this.#writes = next.then(
+			() => undefined,
+			() => undefined
+		);
 		return next;
 	}
 
@@ -576,7 +683,10 @@ export class Inbox {
 		this.#disarm();
 		const now = this.#clock.now();
 		const deleteBy = this.status === 'live' ? null : now - EXPIRY_GRACE_MS;
-		const run = this.#writes.then(() => this.#cache.expire(now, deleteBy));
+		const held = this.#held;
+		const run = this.#writes.then(() =>
+			held === null ? { due: [], next: null } : held.cache.expire(held.stamp, now, deleteBy)
+		);
 		this.#writes = run.then(
 			() => undefined,
 			() => undefined

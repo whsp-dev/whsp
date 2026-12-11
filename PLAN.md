@@ -24,9 +24,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   linked from the landing's header, footer, quick start and pricing, in all 14 locales: each page is a whole document per
   locale (`src/lib/content/<locale>/docs/`, found by `docsDocument`), and one missing shows the English with a notice.
 - [ ] **W18** The docs' translations were written without a native speaker: have one read each locale's.
-- [ ] **W13** Two tabs of one account each follow the socket and write the same IndexedDB cache. Writes are idempotent and floors
-  only go down, but a tab with an older cursor can write it back over a newer one (the next load replays a little more). Untested:
-  test it, or let one tab own the socket (a `BroadcastChannel` or Web Locks).
 - [ ] **W14** A search keeps every match's plaintext for as long as it runs: one that matches nearly everything holds the whole
   history decrypted. Cap the matches it holds (release the oldest, as the list releases far pages) or stop at a limit and say so.
 - [ ] **W10** The legal pages (`/privacy`, `/terms`, details in `web/src/lib/site/legal.ts`): the operator is named on request only

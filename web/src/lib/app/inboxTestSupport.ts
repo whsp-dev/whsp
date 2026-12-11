@@ -1,7 +1,7 @@
 import { ApiError, type HistoryPage, type HistoryQuery, type NumberedMessage } from '$lib/api/client';
 import type { ServerClock } from '$lib/api/serverClock';
 import { seal, type NotificationInput, type TopicKeyPair } from '$lib/crypto';
-import { MemoryCache, type MessageCache } from './cache';
+import { MemoryCache, type CacheFilter, type CacheWrite, type MessageCache } from './cache';
 import { Inbox } from './inbox.svelte';
 import type { LiveHandlers } from './live';
 
@@ -121,6 +121,29 @@ export async function idle(): Promise<void> {
 }
 
 /**
+ * [cache] as a test looks into it: as the account it last opened (`acct-1` until then), stamped with the cache's epoch as it is
+ * at each call, so it never reads or writes as a stale tab.
+ */
+export function peek(cache: MessageCache) {
+	let account = 'acct-1';
+	const stamp = async () => (await cache.open(account)).stamp;
+	return {
+		raw: cache,
+		async open(id: string) {
+			account = id;
+			return (await cache.open(id)).cursor;
+		},
+		write: async (write: CacheWrite) => cache.write(await stamp(), write),
+		page: async (filter: CacheFilter, before: number | null, limit: number, now?: number) =>
+			cache.page(await stamp(), filter, before, limit, now),
+		get: async (ids: readonly string[]) => cache.get(await stamp(), ids),
+		expire: async (now: number, deleteBy: number | null) => cache.expire(await stamp(), now, deleteBy),
+		clockOffset: () => cache.clockOffset(),
+		destroy: () => cache.destroy()
+	};
+}
+
+/**
  * An inbox on [relay] whose connections are fake and whose timers run when the test says: [waits] are the waits before
  * reconnecting, which start while it is `reconnecting`, and [beats] every other (the heartbeat's, and expiry's), by how long each
  * waits. [serverClock] judges expiry; the device's clock unless given.
@@ -173,7 +196,7 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 	return {
 		inbox,
 		relay,
-		cache,
+		cache: peek(cache),
 		sockets,
 		waits,
 		beats,

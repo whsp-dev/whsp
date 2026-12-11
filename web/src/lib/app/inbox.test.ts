@@ -4,7 +4,7 @@ import { ApiError } from '$lib/api/client';
 import { generateTopicKeyPair } from '$lib/crypto';
 import { EVERYTHING, MemoryCache } from './cache';
 import { PAGE_SIZE, type InboxEvent } from './inbox.svelte';
-import { FakeRelay, harness, idle, messageEvent } from './inboxTestSupport';
+import { FakeRelay, harness, idle, messageEvent, peek } from './inboxTestSupport';
 
 // The inbox against a fake relay: history pages as the server answers them and the account socket played frame by frame. The
 // inbox only ever moves ciphertext: it writes what the relay sends to the cache and tells the lists, which open it.
@@ -451,3 +451,217 @@ test('forgetting stops and deletes the cache', async () => {
 function range(from: number, to: number): number[] {
 	return Array.from({ length: from - to + 1 }, (_, i) => from - i);
 }
+
+// Two tabs: two inboxes on one cache, each with its own connection to the relay.
+
+/** The ids of everything the shared cache holds, newest first. */
+async function held(cache: MemoryCache): Promise<string[]> {
+	return (await peek(cache).page(EVERYTHING, null, 100)).messages.map((m) => m.id);
+}
+
+test('a tab behind another never brings back a message the other saw removed', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const shared = new MemoryCache();
+	const [a, b] = [harness(relay, shared), harness(relay, shared)];
+	await a.connect();
+	await a.replay();
+	await b.connect();
+	await b.replay();
+	const doomed = await relay.publish(keys, { body: 'doomed' });
+	const removal = relay.remove(doomed.id);
+	a.last().event(messageEvent(doomed));
+	a.last().event(removal);
+	await a.inbox.settled();
+	// The other tab hears the message only after, and closes before it hears the removal.
+	b.last().event(messageEvent(doomed));
+	await b.inbox.settled();
+	b.inbox.stop();
+	const later = await relay.publish(keys, { body: 'later' });
+	a.last().event(messageEvent(later));
+	await a.inbox.settled();
+	expect(await held(shared)).toEqual([later.id]);
+	expect(await peek(shared).open('acct-1')).toBe(relay.seq);
+});
+
+test('an expired cursor begins from the cache another tab keeps instead of starting over', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const shared = new MemoryCache();
+	const [a, b] = [harness(relay, shared), harness(relay, shared)];
+	await a.connect();
+	await a.replay();
+	await b.connect();
+	await b.replay();
+	const fresh = await relay.publish(keys, { body: 'fresh' });
+	a.last().event(messageEvent(fresh));
+	await a.inbox.settled();
+	const events: InboxEvent[] = [];
+	b.inbox.listen((e) => events.push(e));
+	const asked = relay.asked.length;
+	b.last().handlers.close(1008, 'cursor_expired');
+	await idle();
+	expect(relay.asked).toHaveLength(asked);
+	expect(heard(events)).toEqual(['reset']);
+	b.last().handlers.open();
+	expect(b.last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since: fresh.seq, client: WHSP_CLIENT }]);
+	expect(await held(shared)).toEqual([fresh.id]);
+});
+
+test('a tab that starts the cache over makes the other begin again from it', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const shared = new MemoryCache();
+	const [a, b] = [harness(relay, shared), harness(relay, shared)];
+	await a.connect();
+	await a.replay();
+	await b.connect();
+	await b.replay();
+	// The second tab reads the newest page, held up; meanwhile the first hears a message the page doesn't have, and it's seen.
+	const release = relay.hold();
+	b.last().handlers.close(1008, 'cursor_expired');
+	await idle();
+	const since = relay.seq;
+	const seen = await relay.publish(keys, { body: 'seen' });
+	a.last().event(messageEvent(seen));
+	await a.inbox.settled();
+	a.inbox.markSeen();
+	release();
+	await idle();
+	b.last().handlers.open();
+	expect(b.sockets).toHaveLength(2);
+	// What the first tab hears next can't land in the cache started over: it begins again from there.
+	const next = await relay.publish(keys, { body: 'next' });
+	a.last().event(messageEvent(next));
+	await a.inbox.settled();
+	await idle();
+	expect(a.sockets).toHaveLength(2);
+	a.last().handlers.open();
+	expect(a.last().sent).toEqual([{ type: 'subscribe', token: 'whsp_tok_x', since, client: WHSP_CLIENT }]);
+	await a.replay(messageEvent(seen), messageEvent(next));
+	expect(await held(shared)).toEqual([next.id, seen.id]);
+	// Only what it hadn't shown before is new.
+	expect([...a.inbox.unseen.keys()]).toEqual([next.id]);
+});
+
+test('a tab that fails to begin again tries from the cache and not its old connection', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const shared = new MemoryCache();
+	const [a, b] = [harness(relay, shared), harness(relay, shared)];
+	await a.connect();
+	await a.replay();
+	await b.connect();
+	b.last().handlers.close(1008, 'cursor_expired');
+	await idle();
+	const open = shared.open.bind(shared);
+	shared.open = () => Promise.reject(new Error('storage busy'));
+	const next = await relay.publish(keys, { body: 'next' });
+	a.last().event(messageEvent(next));
+	await a.inbox.settled();
+	await idle();
+	expect(a.inbox.status).toBe('reconnecting');
+	shared.open = open;
+	a.inbox.retryNow();
+	await idle();
+	a.last().handlers.open();
+	await a.replay(messageEvent(next));
+	expect(await held(shared)).toEqual([next.id]);
+});
+
+test('two tabs starting an empty cache at once keep one first page and both follow it', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	for (let i = 0; i < 3; i++) await relay.publish(keys, { body: `n${String(i)}` });
+	const shared = new MemoryCache();
+	const [a, b] = [harness(relay, shared), harness(relay, shared)];
+	const release = relay.hold();
+	a.inbox.start('whsp_tok_x', 'acct-1', []);
+	b.inbox.start('whsp_tok_x', 'acct-1', []);
+	await idle();
+	release();
+	await idle();
+	expect(a.sockets).toHaveLength(1);
+	expect(b.sockets).toHaveLength(1);
+	expect(a.inbox.ready && b.inbox.ready).toBe(true);
+	expect(await held(shared)).toEqual(['m3', 'm2', 'm1']);
+	// Whichever wrote second carries on with the cache the first wrote, so its writes land.
+	b.last().handlers.open();
+	const more = await relay.publish(keys, { body: 'more' });
+	await b.replay(messageEvent(more));
+	expect(await held(shared)).toEqual([more.id, 'm3', 'm2', 'm1']);
+});
+
+test('a tab that locks and unlocks another account writes none of the first one’s messages in its cache', async () => {
+	const keys = await generateTopicKeyPair();
+	const other = new FakeRelay();
+	const late = await other.publish(keys, { body: 'first account' });
+	const shared = new MemoryCache();
+	const tab = harness(new FakeRelay(), shared);
+	await tab.connect();
+	await tab.replay();
+	tab.last().event(messageEvent(late));
+	tab.inbox.stop();
+	tab.inbox.start('whsp_tok_y', 'acct-2', []);
+	await idle();
+	expect(await peek(shared).open('acct-2')).not.toBeNull();
+	expect(await peek(shared).get([late.id])).toEqual([]);
+});
+
+test('a cache with a cursor but no first page starts over from the newest page', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const kept = await relay.publish(keys, { body: 'kept' });
+	const shared = new MemoryCache();
+	await peek(shared).write({ cursor: 1 });
+	const { connect } = harness(relay, shared);
+	await connect();
+	expect(relay.asked).toHaveLength(1);
+	expect(await held(shared)).toEqual([kept.id]);
+});
+
+test('a tab whose cache another tab signed out of keeps its own in memory and leaves nothing in the shared one', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const first = await relay.publish(keys, { body: 'first' });
+	const shared = new MemoryCache();
+	const { inbox, connect, replay, last, sockets } = harness(relay, shared);
+	await connect();
+	await replay();
+	await shared.destroy();
+	const second = await relay.publish(keys, { body: 'second' });
+	last().event(messageEvent(second));
+	await inbox.settled();
+	await idle();
+	// The message the cache didn't take is new all the same, once.
+	expect([...inbox.unseen.keys()]).toEqual([second.id]);
+	expect(sockets).toHaveLength(2);
+	last().handlers.open();
+	await replay();
+	expect(inbox.unseen.size).toBe(1);
+	// Its lists page and open again as before.
+	const asked = relay.asked.length;
+	expect((await inbox.page(EVERYTHING, null)).messages.map((m) => m.id)).toEqual([second.id, first.id]);
+	expect(await inbox.read([first.id, second.id])).toHaveLength(2);
+	expect(relay.asked).toHaveLength(asked);
+	expect(await shared.open('acct-1')).toMatchObject({ cursor: null, complete: false });
+	// Started again (an unlock), it's back on the shared one.
+	inbox.stop();
+	await connect();
+	await replay();
+	expect(await held(shared)).toEqual([second.id, first.id]);
+});
+
+test('a topic that leaves as the cache is refused is still told of', async () => {
+	const keys = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	const shared = new MemoryCache();
+	const { inbox, connect, replay, last, suspected, startedOver } = harness(relay, shared);
+	await connect();
+	await replay();
+	await shared.destroy();
+	last().event({ type: 'topic_removed', topic_id: keys.topicId, seq: ++relay.seq });
+	await inbox.settled();
+	expect(suspected).toEqual([[keys.topicId]]);
+	expect(startedOver()).toBe(1);
+});
