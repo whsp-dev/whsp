@@ -73,6 +73,15 @@ private fun checkPlans(q: WhspDbQueries) {
     assertEquals(0L, q.publishedByAccountSince("acct-1", 0).executeAsOne())
 }
 
+/** 10 (to version 11): a pairing from before keeps everything but the device name, which is gone, as it is from sessions. */
+private fun checkNoDeviceNames(upgraded: WhspDatabase) {
+    val pairing = upgraded.q.livePairingByCode("ABCD-EFGH", 0).executeAsOne()
+    assertEquals(Triple("whsp_pair_pub_x", "approving", "acct-1"), Triple(pairing.cli_public_key, pairing.status, pairing.account_id))
+    for (table in listOf("device_pairing", "session")) {
+        assertEquals(listOf(listOf("0")), upgraded.query("SELECT count(*) FROM pragma_table_info('$table') WHERE name = 'device_name'"))
+    }
+}
+
 /** 9 onwards, each in its own check. */
 private fun checkLaterVersions(q: WhspDbQueries) {
     checkWebhookTopics(q)
@@ -116,7 +125,7 @@ class MigrationTest {
             assertEquals(0, q.syncState("acct-2").executeAsOne().pruned_seq)
             // 3: one topic's history, newest first.
             assertEquals(listOf("msg-3", "msg-1"), q.topicHistoryPage("topic-1", Long.MAX_VALUE, 1, 0, 10).executeAsList().map { it.id })
-            assertEquals("approving", q.livePairingByCode("ABCD-EFGH", 0).executeAsOne().status)
+            checkNoDeviceNames(upgraded)
             // 4: a device belongs to an existing session, its mutes to the device, and both go with the session.
             q.insertDevice("acct-1", "device-1", byteArrayOf(0x0A, 0x0B), "android", "push-1", 4000, 4000, null, null, null, null)
             q.insertMutedTopic("acct-1", "device-1", "topic-1")
@@ -125,7 +134,7 @@ class MigrationTest {
             assertEquals(emptyList(), DeviceStore(upgraded).targets("acct-1"))
             assertEquals(listOf(listOf("0")), upgraded.query("SELECT count(*) FROM device_muted_topic"))
             // 5: a browser keeps its subscription's keys, and the server makes its web push key once and keeps it.
-            q.insertSession(byteArrayOf(0x0C), "acct-1", "browser", 5000, 5000)
+            q.insertSession(byteArrayOf(0x0C), "acct-1", 5000, 5000)
             q.insertDevice("acct-1", "device-2", byteArrayOf(0x0C), "web", "https://fcm.googleapis.com/fcm/send/x", 5000, 5000, "key", "auth", null, null)
             assertEquals("auth", DeviceStore(upgraded).targets("acct-1").single().pushKeys?.auth)
             val vapid = VapidKey.load(upgraded)

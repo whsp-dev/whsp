@@ -1,0 +1,6 @@
+-- Version 10 to 11: the CLI's name stays off the server (docs/PROTOCOL.md §5). A pairing kept the name the CLI sent, for the approval
+-- page, and its session kept it after; now the CLI gives it to the browser in the pairing URL's fragment, which the server never sees,
+-- and a session has no name. The names stored before are erased.
+
+ALTER TABLE device_pairing DROP COLUMN device_name;
+ALTER TABLE session DROP COLUMN device_name;

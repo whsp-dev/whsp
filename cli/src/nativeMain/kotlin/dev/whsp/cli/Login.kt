@@ -10,6 +10,7 @@ import dev.whsp.core.DevicePairStartRequest
 import dev.whsp.core.DevicePairStartResponse
 import dev.whsp.core.WhspAccountCrypto
 import dev.whsp.core.WhspProtocol
+import io.ktor.http.encodeURLParameter
 import platform.posix.system
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -50,10 +51,10 @@ class Login(
         val previous = existingSession(replace)
         val client = account(server)
         val keys = WhspAccountCrypto.generatePairingKeyPair()
-        val pairing = client.startPairing(DevicePairStartRequest(keys.publicKey, deviceName))
+        val pairing = client.startPairing(DevicePairStartRequest(keys.publicKey))
         if (!USER_CODE.matches(pairing.userCode)) throw Unreachable(server.http, "the answer isn't a whsp server's (a malformed code)")
 
-        val url = "${server.http}/app/pair?code=${pairing.userCode}#pub=${keys.publicKey}"
+        val url = pairingUrl(server.http, pairing.userCode, keys.publicKey, deviceName)
         console.err("To sign in this device, open this page where you're signed in to whsp, and approve it:")
         console.err("")
         console.err("  $url")
@@ -217,6 +218,14 @@ class Login(
         private const val HTTP_NOT_FOUND = 404
         private const val HTTP_TOO_MANY_REQUESTS = 429
         private val USER_CODE = Regex("[A-Z0-9]{4}-[A-Z0-9]{4}")
+
+        /**
+         * The approval page for [userCode] (docs/PROTOCOL.md §5). The key and [deviceName] ride in the fragment, which a browser never
+         * sends: the page checks the key against the server's copy and shows the name, which the server never sees. The name is
+         * percent-encoded whole, so `&`, `#` and `+` in it stay part of it.
+         */
+        fun pairingUrl(server: String, userCode: String, cliPublicKey: String, deviceName: String): String =
+            "$server/app/pair?code=$userCode#pub=$cliPublicKey&name=${deviceName.encodeURLParameter()}"
 
         /** `--name`, else this machine's host name, else `whsp-cli`. */
         fun deviceName(args: Args, hostName: String): String {

@@ -28,7 +28,6 @@ interface Pairing {
 	id: string;
 	code: string;
 	cliPublicKey: string;
-	deviceName: string;
 	status: 'pending' | 'approving' | 'approved';
 	accountId: string | null;
 	cliToken: string | null;
@@ -93,14 +92,13 @@ export class FakeWhspServer {
 	};
 
 	/** What `whsp login` does first: a pairing for [cliPublicKey], as `POST /v1/auth/device/start` makes it. */
-	startPairing(cliPublicKey: string, deviceName = 'whsp-cli'): { pairing_id: string; user_code: string } {
+	startPairing(cliPublicKey: string): { pairing_id: string; user_code: string } {
 		const n = this.#next++;
 		const code = `TEST-${String(n).padStart(4, '0')}`;
 		const pairing: Pairing = {
 			id: `pair_${n}`,
 			code,
 			cliPublicKey,
-			deviceName,
 			status: 'pending',
 			accountId: null,
 			cliToken: null,
@@ -164,7 +162,7 @@ export class FakeWhspServer {
 			case 'GET /v1/account/devices':
 				return this.#listDevices(token);
 			case 'POST /v1/auth/device/start':
-				return json(201, { ...this.startPairing(text(body.cli_public_key), text(body.device_name)), expires_at_ms: 0 });
+				return json(201, { ...this.startPairing(text(body.cli_public_key)), expires_at_ms: 0 });
 			case 'GET /v1/auth/device/lookup':
 				return this.#lookupPairing(query.get('code') ?? '', token);
 			case 'POST /v1/auth/device/mint-token':
@@ -411,7 +409,6 @@ export class FakeWhspServer {
 		return json(200, {
 			pairing_id: pairing.id,
 			user_code: pairing.code,
-			device_name: pairing.deviceName,
 			cli_public_key: pairing.cliPublicKey,
 			expires_at_ms: this.#now + 600_000,
 			status: pairing.status

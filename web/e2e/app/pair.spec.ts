@@ -27,7 +27,7 @@ async function expectPairing(page: Page, login: CliLogin) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Approve a sign-in' })).toBeVisible();
 	await expect(page.getByTestId('pair-code')).toHaveText(login.code);
 	await expect(page.getByTestId('pair-device')).toHaveText('build-box');
-	await expect(page).toHaveURL(`/app/pair?code=${login.code}#pub=${login.cli.publicKey}`);
+	await expect(page).toHaveURL(`/app/pair?code=${login.code}#${login.fragment}`);
 }
 
 /** The CLI's view once the browser approved: its account, and a vault key that opens the vault with [topics]. */
@@ -52,7 +52,7 @@ test('a signed out visitor signs in and comes back to approve the cli', async ({
 
 	const login = await startCliLogin(request);
 	await page.goto(login.link);
-	await expect(page).toHaveURL(`/app/sign-in?pair=${login.code}#pub=${login.cli.publicKey}`);
+	await expect(page).toHaveURL(`/app/sign-in?pair=${login.code}#${login.fragment}`);
 	await expect(page.getByTestId('pairing-waiting')).toContainText(login.code);
 	await signIn(page, email, PASSWORD);
 	await expectPairing(page, login);
@@ -69,7 +69,7 @@ test('a locked visitor unlocks and approves without losing the link', async ({ p
 	const { email } = await signUp(page);
 	const login = await startCliLogin(request);
 	await page.goto(login.link);
-	await expect(page).toHaveURL(`/app/sign-in?pair=${login.code}#pub=${login.cli.publicKey}`);
+	await expect(page).toHaveURL(`/app/sign-in?pair=${login.code}#${login.fragment}`);
 	await unlock(page);
 	await expectPairing(page, login);
 	await page.getByRole('button', { name: 'Approve sign-in' }).click();
@@ -81,7 +81,7 @@ test('a new account made from the link comes back to the pairing', async ({ page
 	const login = await startCliLogin(request);
 	await page.goto(login.link);
 	await page.getByRole('link', { name: 'Create one' }).click();
-	await expect(page).toHaveURL(`/app/sign-up?pair=${login.code}#pub=${login.cli.publicKey}`);
+	await expect(page).toHaveURL(`/app/sign-up?pair=${login.code}#${login.fragment}`);
 	await page.getByLabel('Email').fill(uniqueEmail());
 	await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
 	await page.getByRole('button', { name: 'Create account' }).click();
@@ -139,7 +139,7 @@ test('recovering from the link comes back to the pairing', async ({ page, reques
 	const login = await startCliLogin(request);
 	await page.goto(login.link);
 	await page.getByRole('link', { name: 'Forgot password?' }).click();
-	await expect(page).toHaveURL(`/app/recover?pair=${login.code}#pub=${login.cli.publicKey}`);
+	await expect(page).toHaveURL(`/app/recover?pair=${login.code}#${login.fragment}`);
 	await page.getByLabel('Email').fill(email);
 	await page.getByLabel('Recovery key').fill(recoveryKey);
 	await page.getByRole('button', { name: 'Check recovery key' }).click();

@@ -604,10 +604,10 @@ To authenticate the CLI without retyping the master password or letting the serv
 1. CLI generates an ephemeral P-256 keypair:
    - `cliPublicKey = whsp_pair_pub_<base64url(rawPub65)>`
    - `cliPrivateKey = whsp_pair_sec_<base64url(0x01 || u16_be(65) || rawPub65 || u16_be(32) || rawPriv32)>` (102 B, same layout as `whsp_sec_...`; carrying `rawPub` means no client has to derive it from the scalar, and WebCrypto can import it directly as JWK `{ x, y, d }`)
-2. CLI calls `POST /v1/auth/device/start` with `{ cli_public_key, device_name }` and receives `{ pairing_id, user_code: "XXXX-XXXX", expires_at_ms }`.
-3. CLI prints `https://whsp.dev/app/pair?code=XXXX-XXXX#pub=<cliPublicKey>` (fragment `#pub=` is never sent to the server).
+2. CLI calls `POST /v1/auth/device/start` with `{ cli_public_key }` and receives `{ pairing_id, user_code: "XXXX-XXXX", expires_at_ms }`. The server ignores any other field: an older CLI also sends `device_name`, which it drops.
+3. CLI prints `https://whsp.dev/app/pair?code=XXXX-XXXX#pub=<cliPublicKey>&name=<device_name>` (the fragment is never sent to the server; `name` is percent-encoded, at most 64 characters, and the browser drops control characters, so the server never learns the CLI's name). A link without `name` is shown as `whsp-cli`.
 4. In the unlocked browser `/app/pair`:
-   - Browser fetches `GET /v1/auth/device/lookup?code=XXXX-XXXX` and verifies `server.cli_public_key === window.location.hash #pub=` to detect MITM substitution.
+   - Browser fetches `GET /v1/auth/device/lookup?code=XXXX-XXXX` and verifies `server.cli_public_key === window.location.hash #pub=` to detect MITM substitution. It shows the CLI's name from the fragment's `name`, never from the server.
    - Browser calls `POST /v1/auth/device/mint-token` (`Bearer` web token) to mint an isolated CLI Bearer token (`whsp_tok_...`).
    - Browser seals `DeviceBundlePayload = { account_id, email, token, vault_data_key }` to `cliPublicKey` bound to `user_code`:
      - Ephemeral ECDH P-256 + `HKDF-SHA256(salt = cliRawPub, info = "whsp-pair-v1:" || userCode || ":" || ephRawPub, len = 32)` + `AES-256-GCM(aad = "whsp-pair-v1:" || userCode)`.
@@ -617,7 +617,7 @@ To authenticate the CLI without retyping the master password or letting the serv
 
 | Method / Route | Auth | Purpose |
 | :--- | :--- | :--- |
-| `POST /v1/auth/device/start` | Public | `{ cli_public_key, device_name }` → `201` `{ pairing_id, user_code, expires_at_ms }`; pairings live `10 min`; `503` past `1000` live pairings |
+| `POST /v1/auth/device/start` | Public | `{ cli_public_key }` → `201` `{ pairing_id, user_code, expires_at_ms }`; pairings live `10 min`; `503` past `1000` live pairings |
 | `GET /v1/auth/device/lookup?code=` | Bearer | `DevicePairLookupResponse` (`status`: `pending` \| `approving` \| `approved`); `404` if unknown or expired. Codes match case- and dash-insensitively |
 | `POST /v1/auth/device/mint-token` | Bearer | `{ user_code }` → `{ cli_session_token, cli_public_key, pairing_id }`; once per pairing (`409` after) |
 | `POST /v1/auth/device/approve` | Bearer (same account that minted) | `{ user_code, sealed_bundle }` → `204`; `409` if not minted by this account |

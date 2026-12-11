@@ -196,6 +196,8 @@ export interface CliLogin {
 	cli: PairingKeyPair;
 	pairingId: string;
 	code: string;
+	/** What follows `#` in the link: the CLI's key and its name, which only the browser ever sees. */
+	fragment: string;
 	link: string;
 }
 
@@ -203,15 +205,17 @@ export interface CliLogin {
 export async function startCliLogin(request: APIRequestContext, deviceName = 'build-box'): Promise<CliLogin> {
 	const cli = await generatePairingKeyPair();
 	const response = await request.post('/v1/auth/device/start', {
-		data: { cli_public_key: cli.publicKey, device_name: deviceName }
+		data: { cli_public_key: cli.publicKey }
 	});
 	expect(response.status()).toBe(201);
 	const started = (await response.json()) as { pairing_id: string; user_code: string };
+	const fragment = `pub=${cli.publicKey}&name=${encodeURIComponent(deviceName)}`;
 	return {
 		cli,
 		pairingId: started.pairing_id,
 		code: started.user_code,
-		link: `/app/pair?code=${started.user_code}#pub=${cli.publicKey}`
+		fragment,
+		link: `/app/pair?code=${started.user_code}#${fragment}`
 	};
 }
 

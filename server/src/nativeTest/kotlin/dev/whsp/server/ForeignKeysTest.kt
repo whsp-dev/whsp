@@ -44,7 +44,7 @@ class ForeignKeysTest {
                 assertEquals(1, disk.foreignKeys())
                 assertEquals(1L, disk.db.transactionWithResult { disk.foreignKeys() })
                 // A row pointing at nothing is refused.
-                assertFails { disk.q.insertSession(ByteArray(32), "no-such-account", "web", 0, 0) }
+                assertFails { disk.q.insertSession(ByteArray(32), "no-such-account", 0, 0) }
                 assertFails { disk.q.insertMessage("m", "no-such-topic", 1, "c", 3, 0, 1, "no-such-account", 1) }
             } finally {
                 disk.close()

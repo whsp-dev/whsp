@@ -222,11 +222,10 @@ export interface RecoveryCompleteRequest {
 	new_recovery_wrapped_key: string;
 }
 
-/** `GET /v1/auth/device/lookup`: the server's copy of a CLI's pairing, for the browser to show and to check `#pub=` against. */
+/** `GET /v1/auth/device/lookup`: the server's copy of a CLI's pairing, for the browser to check `#pub=` against. */
 export interface PairingLookup {
 	pairing_id: string;
 	user_code: string;
-	device_name: string;
 	cli_public_key: string;
 	expires_at_ms: number;
 	/** `pending` until a browser mints the CLI's token, `approving` until it sends the sealed bundle, then `approved`. */
@@ -458,7 +457,6 @@ export class ApiClient {
 		return this.call('GET', path, null, token, (o) => ({
 			pairing_id: str(o, 'pairing_id'),
 			user_code: str(o, 'user_code'),
-			device_name: str(o, 'device_name'),
 			cli_public_key: str(o, 'cli_public_key'),
 			expires_at_ms: num(o, 'expires_at_ms'),
 			status: str(o, 'status')

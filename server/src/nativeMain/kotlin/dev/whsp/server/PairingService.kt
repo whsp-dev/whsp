@@ -36,7 +36,6 @@ class PairingService(
         if (raw == null || raw.size != 65 || raw[0] != 0x04.toByte()) {
             badRequest("bad_key", "cli_public_key must be ${WhspProtocol.PAIR_PUB_PREFIX}<65-byte P-256 point>")
         }
-        val deviceName = req.deviceName.filter { !it.isISOControl() }.trim().take(MAX_DEVICE_NAME).ifEmpty { "whsp-cli" }
 
         val now = clock.nowMs()
         if (q.countLivePairings(now).executeAsOne() >= maxLivePairings) {
@@ -47,23 +46,23 @@ class PairingService(
         // A clash on the unique user code is vanishingly rare; try a few before giving up.
         repeat(5) {
             val code = ServerCrypto.userCode()
-            val inserted = runCatching { q.insertPairing(id, code, key, deviceName, now, expires) }.isSuccess
+            val inserted = runCatching { q.insertPairing(id, code, key, now, expires) }.isSuccess
             if (inserted) return DevicePairStartResponse(id, code, expires)
         }
         throw ApiException(HttpStatusCode.ServiceUnavailable, "server_busy", "Could not allocate a pairing code, try again")
     }
 
-    /** For the signed-in browser (the route requires a session) to show which device is asking and check its key. */
+    /** For the signed-in browser (the route requires a session) to check the key it was given; the CLI's name never comes here. */
     fun lookup(userCode: String): DevicePairLookupResponse {
         val p = live(userCode)
-        return DevicePairLookupResponse(p.id, p.user_code, p.device_name, p.cli_public_key, p.expires_at_ms, p.status)
+        return DevicePairLookupResponse(p.id, p.user_code, p.cli_public_key, p.expires_at_ms, p.status)
     }
 
     /** Mints the CLI's own session for the signed-in account; only once per pairing. */
     suspend fun mintToken(session: AuthedSession, userCode: String): DeviceMintTokenResponse {
         val p = live(userCode)
         if (p.status != STATUS_PENDING) conflict("pairing_taken", "This pairing was already approved")
-        val (token, hash) = auth.createSession(session.accountId, p.device_name)
+        val (token, hash) = auth.createSession(session.accountId)
         val claimed = q.markPairingApproving(session.accountId, hash, p.id).value
         if (claimed == 0L) {
             auth.revokeSession(hash)
@@ -109,7 +108,6 @@ class PairingService(
         const val STATUS_APPROVED = "approved"
         const val PAIRING_TTL_MS = 10 * 60_000L
         const val MAX_LIVE_PAIRINGS = 1_000L
-        const val MAX_DEVICE_NAME = 64
         const val MAX_BUNDLE_CHARS = 8_192
         const val MIN_BUNDLE_BYTES = 3 + 65 + 28
     }

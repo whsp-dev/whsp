@@ -37,8 +37,9 @@ fun WhspDatabase.schema(): String = buildString {
     }
 }
 
-// Version 10 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
-// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics, 9.sqm subscriptions, payments and hourly message counts). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
+// Version 11 (1.sqm added delta sync, 2.sqm history pages, 3.sqm devices, 4.sqm browsers' keys and the server's key, 5.sqm the daily
+// message count, 6.sqm an iPhone's APNs environment, 7.sqm sealed device names, 8.sqm webhook topics, 9.sqm subscriptions, payments and hourly message counts, 10.sqm
+// no device name on a pairing or a session). A change to the schema is a conscious one: it fails here until this pin changes with it, and it ships with the
 // next numbered migration (server/src/commonMain/sqldelight/migrations/<n>.sqm takes version n to n + 1), which MigrationTest
 // checks.
 private val PINNED = """
@@ -82,7 +83,6 @@ table device_pairing
   id TEXT NOT NULL PRIMARY KEY
   user_code TEXT NOT NULL
   cli_public_key TEXT NOT NULL
-  device_name TEXT NOT NULL
   status TEXT NOT NULL
   account_id TEXT
   session_token_hash BLOB
@@ -146,7 +146,6 @@ table server_key
 table session
   token_hash BLOB NOT NULL PRIMARY KEY
   account_id TEXT NOT NULL
-  device_name TEXT NOT NULL
   created_at_ms INTEGER NOT NULL
   last_used_at_ms INTEGER NOT NULL
   foreign key account_id -> account(id) on delete CASCADE

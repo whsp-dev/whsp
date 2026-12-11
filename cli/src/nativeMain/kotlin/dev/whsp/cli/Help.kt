@@ -141,7 +141,7 @@ object Help {
 
         Options:
           --server <url>    The server (or WHSP_SERVER; default https://whsp.dev)
-          --name <device>   What your account calls this device (default: this machine's name)
+          --name <device>   What the approval page and whoami call this device (default: this machine's name)
           --no-browser      Only print the page, for a machine without a browser
           --force           Replace this device's sign-in, revoking its token once the new one works
 

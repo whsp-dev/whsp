@@ -124,10 +124,7 @@
 			</tr>
 			<tr>
 				<td>Sessions</td>
-				<td>
-					A hash of each sign-in token, the device name it was given (such as a browser’s name, or the name your CLI
-					sends), when it was made and when it was last used, to keep you signed in.
-				</td>
+				<td> A hash of each sign-in token, when it was made and when it was last used, to keep you signed in. </td>
 				<td>Until you sign out, use your recovery key or your account is deleted</td>
 			</tr>
 			<tr>
@@ -180,8 +177,8 @@
 			<tr>
 				<td>CLI sign-in requests</td>
 				<td>
-					When you run <code>whsp login</code>: the CLI’s public key, its device name, the short code and the encrypted
-					bundle your browser sends it.
+					When you run <code>whsp login</code>: the CLI’s public key, the short code and the encrypted bundle your
+					browser sends it. The CLI’s name goes only to your browser, in the link, never to us.
 				</td>
 				<td>10 minutes, or until the CLI collects it</td>
 			</tr>

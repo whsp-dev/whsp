@@ -3,7 +3,7 @@ import type { ResolvedPathname } from '$app/types';
 import { pairLinkOf, pairLinkSuffix, type LinkSuffix, type PairLink } from './pairing';
 
 // The sign-in pages carry where the visitor was going from one to the next, and go there once the vault is open: a pairing that
-// sent them (`?pair=` and `#pub=`, the key still only in the fragment), or the app page that needed an open vault (`?next=`).
+// sent them (`?pair=`, and `#pub=` and `&name=` still only in the fragment), or the app page that needed an open vault (`?next=`).
 
 /** The query parameter that carries the app page to go back to. */
 export const RETURN_PARAM = 'next';

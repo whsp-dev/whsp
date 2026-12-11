@@ -68,10 +68,10 @@ test('a return path that leaves the app falls back to the inbox', () => {
 });
 
 test('a pairing is carried and leads back to the pairing page', () => {
-	const back = returnTo(at('/app/sign-in?pair=abcd-efgh#pub=key'));
-	expect(back.pairing).toEqual({ code: 'ABCD-EFGH', cliPublicKey: 'key' });
-	expect(back.carry).toBe('?pair=ABCD-EFGH#pub=key');
-	expect(back.next).toBe('/app/pair?code=ABCD-EFGH#pub=key');
+	const back = returnTo(at('/app/sign-in?pair=abcd-efgh#pub=key&name=build%20box'));
+	expect(back.pairing).toEqual({ code: 'ABCD-EFGH', cliPublicKey: 'key', deviceName: 'build box' });
+	expect(back.carry).toBe('?pair=ABCD-EFGH#pub=key&name=build+box');
+	expect(back.next).toBe('/app/pair?code=ABCD-EFGH#pub=key&name=build+box');
 });
 
 test('a pairing wins over a return path', () => {

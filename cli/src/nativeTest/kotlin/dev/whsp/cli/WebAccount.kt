@@ -53,7 +53,7 @@ class WebAccount private constructor(
     suspend fun approve(url: String) {
         assertTrue(url.startsWith("$server/app/pair?code="), url)
         val code = url.substringAfter("code=").substringBefore('#')
-        val cliPublicKey = url.substringAfter("#pub=")
+        val cliPublicKey = url.substringAfter("#pub=").substringBefore('&')
         val lookup = http.get("$server/v1/auth/device/lookup") {
             bearer()
             parameter("code", code)

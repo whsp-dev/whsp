@@ -534,8 +534,9 @@ data class DeviceBundlePayload(
     @SerialName("vault_data_key") val vaultDataKey: String,
 )
 
+/** The CLI's name never reaches the server: it travels in the pairing URL's fragment, beside the public key (docs/PROTOCOL.md §5). */
 @Serializable
-data class DevicePairStartRequest(@SerialName("cli_public_key") val cliPublicKey: String, @SerialName("device_name") val deviceName: String = "whsp-cli")
+data class DevicePairStartRequest(@SerialName("cli_public_key") val cliPublicKey: String)
 
 @Serializable
 data class DevicePairStartResponse(
@@ -548,7 +549,6 @@ data class DevicePairStartResponse(
 data class DevicePairLookupResponse(
     @SerialName("pairing_id") val pairingId: String,
     @SerialName("user_code") val userCode: String,
-    @SerialName("device_name") val deviceName: String,
     @SerialName("cli_public_key") val cliPublicKey: String,
     @SerialName("expires_at_ms") val expiresAtMs: Long,
     val status: String,

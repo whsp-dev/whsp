@@ -48,7 +48,8 @@ class AccountEndToEndTest {
             val run = login(http, relay.url, dir, web, "--name", "ci box")
             assertEquals(ExitCode.OK, run.code, run.err.joinToString("\n"))
             assertEquals(listOf("Signed in as alice@example.com on ${relay.url} (0 topics)"), run.out)
-            assertTrue(run.err.any { it.trim().startsWith("${relay.url}/app/pair?code=") }, run.err.joinToString("\n"))
+            val url = run.err.map { it.trim() }.single { it.startsWith("${relay.url}/app/pair?code=") }
+            assertTrue(url.endsWith("&name=ci%20box"), "the name rides in the fragment, never sent to the server: $url")
 
             assertEquals("700".toInt(8), modeOf("$dir/whsp"))
             assertEquals("600".toInt(8), modeOf("$dir/whsp/session.json"))
@@ -609,7 +610,7 @@ class AccountEndToEndTest {
     fun `a rate limited login says how long to wait`() = withRelay { http, relay ->
         withTempDir { dir ->
             // Pairing starts are limited per address; the test and the cli share 127.0.0.1.
-            val start = """{"cli_public_key":"${WhspAccountCrypto.generatePairingKeyPair().publicKey}","device_name":"x"}"""
+            val start = """{"cli_public_key":"${WhspAccountCrypto.generatePairingKeyPair().publicKey}"}"""
             repeat(RateLimit.PAIRING_START.requests) {
                 http.post("${relay.url}/v1/auth/device/start") { setBody(TextContent(start, ContentType.Application.Json)) }
             }

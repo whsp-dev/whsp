@@ -681,7 +681,7 @@ describe('cli pairing', () => {
 	/** What `whsp login` does before it prints the link: a key pair of its own, and a pairing for its public half. */
 	async function cliLogin(server: FakeWhspServer): Promise<{ cli: PairingKeyPair; pairingId: string; code: string }> {
 		const cli = await generatePairingKeyPair();
-		const started = server.startPairing(cli.publicKey, 'build-box');
+		const started = server.startPairing(cli.publicKey);
 		return { cli, pairingId: started.pairing_id, code: started.user_code };
 	}
 
@@ -693,11 +693,11 @@ describe('cli pairing', () => {
 		return body.sealed_bundle;
 	}
 
-	test('the lookup shows the device asking and the key it gave the server', async () => {
+	test('the lookup shows the key the cli gave the server', async () => {
 		const { server, session } = await signedUp();
 		const { cli, code } = await cliLogin(server);
 		const lookup = await session.lookupPairing(code.toLowerCase());
-		expect(lookup).toMatchObject({ user_code: code, device_name: 'build-box', cli_public_key: cli.publicKey });
+		expect(lookup).toMatchObject({ user_code: code, cli_public_key: cli.publicKey });
 		expect(lookup.status).toBe('pending');
 	});
 

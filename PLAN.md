@@ -208,8 +208,8 @@ The target, decided 2026-12-06:
   and browsers getting notifications (`GET /v1/account/devices`), each name sealed with `vault_data_key` so only the account's
   devices read it; removing another one signs it out, and when the account is full both offer to replace the device inactive
   the longest. The cap is the server's (`WHSP_MAX_DEVICES`, `none` for no cap, shown as ∞). Design: `design/devices.html`.
-- [ ] **L6** The CLI's pairing still sends its name in the clear (`device_pairing.device_name`, for the approval page): seal it
-  to the browser that approves it, or drop it.
+- [x] **L6** The CLI's name stays off the server (done 2026-12-11): `whsp login` puts it in the pairing URL's fragment beside its
+  key, the approval page shows it from there, and the server keeps no name on a pairing or a session (migration 10 erased them).
 
 ### Release readiness
 

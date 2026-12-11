@@ -22,7 +22,8 @@
 		looksLikePairingKey,
 		pairLinkOf,
 		pairLinkSuffix,
-		PairingKeyMismatchError
+		PairingKeyMismatchError,
+		UNNAMED_CLI
 	} from '$lib/app/pairing';
 	import { atLeast, MIN_BUSY_MS } from '$lib/app/busy';
 	import { m } from '$lib/paraglide/messages';
@@ -30,9 +31,10 @@
 	/** The command that printed the link, as the page names it. */
 	const LOGIN = 'whsp login';
 
-	// `whsp login` prints /app/pair?code=XXXX-XXXX#pub=<cliPub>. This page checks the key in the fragment against the server's copy
-	// of the pairing, shows what is asking, and on approval seals the account's session and vault key to that key (docs/PROTOCOL.md
-	// §5). Signed out or locked, it goes through sign-in, which brings the visitor back here with the code and the fragment.
+	// `whsp login` prints /app/pair?code=XXXX-XXXX#pub=<cliPub>&name=<name>. This page checks the key in the fragment against the
+	// server's copy of the pairing, shows what is asking (its name only ever from the fragment), and on approval seals the account's
+	// session and vault key to that key (docs/PROTOCOL.md §5). Signed out or locked, it goes through sign-in, which brings the visitor
+	// back here with the code and the fragment.
 	type View =
 		| { kind: 'incomplete' }
 		| { kind: 'checking' }
@@ -43,9 +45,10 @@
 		| { kind: 'gone'; message: string }
 		| { kind: 'failed'; message: string };
 
-	const link = pairLinkOf(page.url) ?? { code: null, cliPublicKey: null };
+	const link = pairLinkOf(page.url) ?? { code: null, cliPublicKey: null, deviceName: null };
 	const code = link.code;
 	const cliPublicKey = link.cliPublicKey;
+	const deviceName = link.deviceName ?? UNNAMED_CLI;
 	const complete = code !== null && cliPublicKey !== null && looksLikePairingKey(cliPublicKey);
 
 	let view = $state<View>(complete ? { kind: 'checking' } : { kind: 'incomplete' });
@@ -159,7 +162,7 @@
 						<dt class="text-xs tracking-widest text-fg-muted uppercase sm:self-center">{m.pair_device_label()}</dt>
 						<dd class="flex min-w-0 items-center gap-2">
 							<TerminalSquare class="size-4 shrink-0 text-fg-muted" strokeWidth={1.5} aria-hidden="true" />
-							<span class="truncate" data-testid="pair-device">{view.lookup.device_name}</span>
+							<span class="truncate" data-testid="pair-device">{deviceName}</span>
 						</dd>
 						<dt class="text-xs tracking-widest text-fg-muted uppercase sm:self-center">{m.pair_account_label()}</dt>
 						<dd class="truncate">{session.email}</dd>
@@ -185,10 +188,7 @@
 			</p>
 		{:else if view.kind === 'approved'}
 			<p class="font-sans text-sm leading-relaxed text-fg-muted" role="status">
-				<ParaglideMessage
-					message={m.pair_approved}
-					inputs={{ device: view.lookup.device_name, email: session.email ?? '' }}
-				>
+				<ParaglideMessage message={m.pair_approved} inputs={{ device: deviceName, email: session.email ?? '' }}>
 					{#snippet value({ children }: Markup)}<span class="font-mono text-fg">{@render children?.()}</span>{/snippet}
 				</ParaglideMessage>
 			</p>

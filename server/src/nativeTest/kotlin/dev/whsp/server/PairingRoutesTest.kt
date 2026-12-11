@@ -16,9 +16,13 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -33,11 +37,10 @@ class PairingRoutesTest {
         val account = testAccount()
         val web = signUp(client, account)
 
-        // CLI: ephemeral keypair, start, print the URL, poll.
+        // CLI: ephemeral keypair, start, print the URL, poll. An older CLI also sends its name, which the server drops.
         val cliKeys = WhspAccountCrypto.generatePairingKeyPair()
         val start = client.post("/v1/auth/device/start") {
-            json()
-            setBody(DevicePairStartRequest(cliKeys.publicKey, "laptop\u0007 cli"))
+            setBody(TextContent("""{"cli_public_key":"${cliKeys.publicKey}","device_name":"laptop"}""", ContentType.Application.Json))
         }
         assertEquals(HttpStatusCode.Created, start.status)
         val started = start.body<DevicePairStartResponse>()
@@ -47,11 +50,12 @@ class PairingRoutesTest {
 
         // Browser: lookup needs a session, and shows the key the CLI printed (MITM check against #pub=).
         client.get("/v1/auth/device/lookup?code=${started.userCode}").assertError(HttpStatusCode.Unauthorized, "invalid_token")
-        val lookup = client.get("/v1/auth/device/lookup?code=${started.userCode.lowercase().replace("-", "")}") {
+        val looked = client.get("/v1/auth/device/lookup?code=${started.userCode.lowercase().replace("-", "")}") {
             bearer(web.token)
-        }.body<DevicePairLookupResponse>()
+        }
+        assertFalse("laptop" in looked.bodyAsText(), "the server keeps no device name")
+        val lookup = looked.body<DevicePairLookupResponse>()
         assertEquals(cliKeys.publicKey, lookup.cliPublicKey)
-        assertEquals("laptop cli", lookup.deviceName)
         assertEquals("pending", lookup.status)
 
         val minted = client.post("/v1/auth/device/mint-token") {

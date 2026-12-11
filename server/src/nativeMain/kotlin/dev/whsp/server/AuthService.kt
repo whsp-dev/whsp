@@ -56,7 +56,7 @@ class AuthService(
             if (q.accountByEmail(email).executeAsOneOrNull() != null) conflict("email_taken", "An account with this email already exists")
             q.insertAccount(accountId, email, authSalt, authHash, recSalt, recHash, now)
             q.insertVault(accountId, req.encryptedVault, req.passwordWrappedKey, req.recoveryWrappedKey, now)
-            q.insertSession(hashToken(token), accountId, WEB_DEVICE, now, now)
+            q.insertSession(hashToken(token), accountId, now, now)
         }
         return AuthSessionResponse(accountId, email, token, vaultRecord(accountId))
     }
@@ -71,7 +71,7 @@ class AuthService(
 
         val token = newToken()
         val now = clock.nowMs()
-        q.insertSession(hashToken(token), account.id, WEB_DEVICE, now, now)
+        q.insertSession(hashToken(token), account.id, now, now)
         return AuthSessionResponse(account.id, account.email, token, vaultRecord(account.id))
     }
 
@@ -155,7 +155,7 @@ class AuthService(
             )
             val sessions = q.sessionTokensForAccount(account.id).executeAsList()
             q.deleteSessionsForAccount(account.id)
-            q.insertSession(hashToken(token), account.id, WEB_DEVICE, now, now)
+            q.insertSession(hashToken(token), account.id, now, now)
             sessions
         }
         sockets.revoke(revoked)
@@ -183,12 +183,12 @@ class AuthService(
         return authenticate("Bearer $token")
     }
 
-    /** Creates a session for [accountId] named [deviceName] (used by device pairing); returns the token and its hash. */
-    fun createSession(accountId: String, deviceName: String): Pair<String, ByteArray> {
+    /** Creates a session for [accountId] (used by device pairing); returns the token and its hash. */
+    fun createSession(accountId: String): Pair<String, ByteArray> {
         val token = newToken()
         val hash = hashToken(token)
         val now = clock.nowMs()
-        q.insertSession(hash, accountId, deviceName, now, now)
+        q.insertSession(hash, accountId, now, now)
         return token to hash
     }
 
@@ -253,7 +253,6 @@ class AuthService(
     }
 
     companion object {
-        const val WEB_DEVICE = "web"
         const val MAX_EMAIL_CHARS = 254
         const val MAX_VAULT_CHARS = 1_048_576
         const val WRAPPED_KEY_BYTES = 60
