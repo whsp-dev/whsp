@@ -74,6 +74,13 @@ kotlin {
     }
 }
 
+// The tests read protocol/'s files from the repository and rewrite the vectors under WHSP_UPDATE_VECTORS=1: both are inputs, or
+// Gradle would call the tests up to date after a vector was edited, or skip the rewrite asked for.
+tasks.withType<AbstractTestTask>().configureEach {
+    inputs.files(rootProject.fileTree("protocol") { include("*.json") }).withPropertyName("protocol").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("whspUpdateVectors", providers.environmentVariable("WHSP_UPDATE_VECTORS").orElse(""))
+}
+
 // The iOS tests run inside a simulator, which passes on only the variables named SIMCTL_CHILD_*, without the prefix: the vectors'
 // path for IosTestVectorsTest.
 tasks.withType<KotlinNativeSimulatorTest>().configureEach {

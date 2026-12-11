@@ -192,3 +192,9 @@ listOf("macosArm64", "linuxX64", "linuxArm64").forEach { target ->
         }
     }
 }
+
+// The tests read protocol/'s cases from the repository (TestSupport.kt): an input, or Gradle would call them up to date after a case
+// was edited.
+tasks.withType<AbstractTestTask>().configureEach {
+    inputs.files(rootProject.fileTree("protocol") { include("*.json") }).withPropertyName("protocol").withPathSensitivity(PathSensitivity.RELATIVE)
+}
