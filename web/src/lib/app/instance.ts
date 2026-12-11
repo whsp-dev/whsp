@@ -54,7 +54,9 @@ export const inbox = new Inbox({
 	cache: browserCache(),
 	clock: serverClock,
 	onSessionEnded: () => session.sessionEnded(),
-	onUpdateRequired: () => void reloadForUpdate()
+	onUpdateRequired: () => void reloadForUpdate(),
+	// A message of a topic made on another device: the vault changed, so it's fetched again and the topic's messages open.
+	onUnknownTopics: () => void session.refreshVault()
 });
 
 // When the inbox drops messages (expired, or removed by the relay), a notification still showing an expired one comes down too.

@@ -638,6 +638,17 @@ export class Session {
 	}
 
 	/**
+	 * Fetches the vault again for a topic made on another device, which the inbox heard from before this browser's copy of the vault
+	 * named it (docs/PROTOCOL.md §3, Sync). It waits for any save under way, so an answer read before that save can't put the older
+	 * vault back. Never throws: offline, or refused, the vault this device has stays (a refused token locks the app as ever).
+	 */
+	refreshVault(): Promise<void> {
+		const refresh = this.#saves.then(() => this.#reloadQuietly());
+		this.#saves = refresh;
+		return refresh;
+	}
+
+	/**
 	 * Fetches the vault again for what another device changed (a webhook URL it replaced), when the answer at hand is something
 	 * else: the caller reports its own error, so a failed fetch here only leaves the vault as it was.
 	 */

@@ -1,4 +1,5 @@
 {
+	"web-new-topic-at-once": "A message on a topic you just added on another device now shows in the web app as it arrives, without reloading the page.",
 	"message-expiry": "Each message now shows when it expires and leaves the server.",
 	"devices-list": "Your account page and the app’s settings now list the devices and browsers getting notifications, their names sealed so only your devices can read them, and when your account is full you can replace the one inactive the longest.",
 	"web-muted-topics-readable": "A muted topic stays readable: pick it in the inbox’s topic filter to see its messages, still without notifications.",

@@ -260,6 +260,80 @@ test('a topic that leaves the account while in the vault is named and comes back
 	expect(inbox.refusedTopics.size).toBe(0);
 });
 
+test('a message of a topic the vault lacks asks for the vault once per topic until the connection drops', async () => {
+	const known = await generateTopicKeyPair();
+	const made = await generateTopicKeyPair();
+	const later = await generateTopicKeyPair();
+	const { inbox, relay, connect, replay, last, waits, unknownTopics } = harness();
+	await connect('whsp_tok_x', 'acct-1', [known.topicId]);
+	// The replay brings a topic made on another device, twice: one ask for it, none for the topic the vault has.
+	await replay(
+		messageEvent(await relay.publish(known, { body: 'known' })),
+		messageEvent(await relay.publish(made, { body: 'first' })),
+		messageEvent(await relay.publish(made, { body: 'second' }))
+	);
+	expect(unknownTopics).toEqual([[made.topicId]]);
+
+	// A topic the vault still lacks isn't asked for again; another one is, live.
+	last().event(messageEvent(await relay.publish(made, { body: 'third' })));
+	last().event(messageEvent(await relay.publish(later, { body: 'live' })));
+	await inbox.settled();
+	expect(unknownTopics).toEqual([[made.topicId], [later.topicId]]);
+
+	// Once the vault has it, its messages are the vault's.
+	inbox.setTopics([known.topicId, made.topicId, later.topicId]);
+	last().event(messageEvent(await relay.publish(made, { body: 'fourth' })));
+	await inbox.settled();
+	expect(unknownTopics).toHaveLength(2);
+
+	// A fetch that failed left a topic unknown: after a reconnect, its next message asks again.
+	inbox.setTopics([known.topicId, made.topicId]);
+	last().handlers.close(1006, '');
+	waits[0]?.run();
+	last().handlers.open();
+	await replay(messageEvent(await relay.publish(later, { body: 'after a drop' })));
+	expect(unknownTopics).toEqual([[made.topicId], [later.topicId], [later.topicId]]);
+
+	// So does a lock.
+	inbox.stop();
+	await connect('whsp_tok_y', 'acct-1', [known.topicId]);
+	await replay(messageEvent(await relay.publish(later, { body: 'after the lock' })));
+	expect(unknownTopics).toEqual([[made.topicId], [later.topicId], [later.topicId], [later.topicId]]);
+});
+
+test('a history page with a topic the vault lacks asks for the vault too', async () => {
+	const known = await generateTopicKeyPair();
+	const made = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	await relay.publish(made, { body: 'before the cache' });
+	// More than a page, so the older one comes from the server when the reader gets there.
+	for (let i = 0; i < PAGE_SIZE; i++) await relay.publish(known, { body: `n${String(i)}` });
+	const { inbox, connect, replay, unknownTopics } = harness(relay);
+	await connect('whsp_tok_x', 'acct-1', [known.topicId]);
+	await replay();
+	expect(unknownTopics).toEqual([]);
+
+	const first = await inbox.page(EVERYTHING, null);
+	expect(unknownTopics).toEqual([]);
+	const older = await inbox.page(EVERYTHING, first.messages.at(-1)?.seq ?? null);
+	expect(older.messages.map((m) => m.topic_id)).toEqual([made.topicId]);
+	expect(unknownTopics).toEqual([[made.topicId]]);
+});
+
+test('the first page of an empty cache asks for the vault once for a topic it lacks', async () => {
+	const known = await generateTopicKeyPair();
+	const made = await generateTopicKeyPair();
+	const relay = new FakeRelay();
+	await relay.publish(made, { body: 'made elsewhere' });
+	await relay.publish(known, { body: 'known' });
+	const { connect, replay, unknownTopics } = harness(relay);
+	await connect('whsp_tok_x', 'acct-1', [known.topicId]);
+	expect(unknownTopics).toEqual([[made.topicId]]);
+	// The replay right after brings it again: still one ask.
+	await replay(messageEvent(await relay.publish(made, { body: 'live' })));
+	expect(unknownTopics).toEqual([[made.topicId]]);
+});
+
 test('a topic page the server refuses as unknown names the topic', async () => {
 	const keys = await generateTopicKeyPair();
 	const relay = new FakeRelay();

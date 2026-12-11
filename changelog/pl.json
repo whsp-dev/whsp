@@ -1,4 +1,5 @@
 {
+	"web-new-topic-at-once": "Wiadomość w temacie, który właśnie dodałeś na innym urządzeniu, pojawia się teraz w aplikacji webowej od razu, bez przeładowania strony.",
 	"message-expiry": "Każda wiadomość pokazuje teraz, kiedy wygasa i znika z serwera.",
 	"devices-list": "Strona konta i ustawienia aplikacji pokazują teraz urządzenia i przeglądarki, które dostają powiadomienia, z nazwami zapieczętowanymi tak, że odczytają je tylko twoje urządzenia, a gdy konto jest pełne, możesz zastąpić to nieaktywne najdłużej.",
 	"web-muted-topics-readable": "Wyciszony temat da się czytać: wybierz go w filtrze tematów w Odebranych, aby zobaczyć jego wiadomości, nadal bez powiadomień.",

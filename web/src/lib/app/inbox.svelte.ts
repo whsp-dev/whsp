@@ -76,6 +76,11 @@ export interface InboxOptions {
 	onSessionEnded?: () => void;
 	/** The relay closed the connection with `update_required`: this page is older than the server wants. */
 	onUpdateRequired?: () => void;
+	/**
+	 * Messages came on the connection for topics the vault doesn't have, which means the vault changed: a topic made on another
+	 * device arrives before this browser's copy names it (docs/PROTOCOL.md §3, Sync). Told once per topic until the connection drops.
+	 */
+	onUnknownTopics?: (topicIds: readonly string[]) => void;
 }
 
 const defaultSchedule = (run: () => void, ms: number) => {
@@ -116,6 +121,7 @@ export class Inbox {
 	readonly #random: () => number;
 	readonly #onSessionEnded: () => void;
 	readonly #onUpdateRequired: () => void;
+	readonly #onUnknownTopics: (topicIds: readonly string[]) => void;
 
 	#token: string | null = null;
 	#account: string | null = null;
@@ -126,6 +132,11 @@ export class Inbox {
 	#gone = new Set<string>();
 	/** Topics that left the account since [start], with the `seq` they left at: their older messages are gone too. */
 	#goneTopics = new Map<string, number>();
+	/**
+	 * Topics not in the vault that [InboxOptions.onUnknownTopics] was told of since the connection last dropped: after a drop it's
+	 * asked again for those still unknown, so a vault fetch that failed is tried again, yet never once per message.
+	 */
+	#askedFor = new Set<string>();
 	#listeners = new Set<(event: InboxEvent) => void>();
 	#socket: LiveSocket | null = null;
 	#heartbeat: Heartbeat | null = null;
@@ -158,6 +169,7 @@ export class Inbox {
 		this.#random = options.random ?? Math.random;
 		this.#onSessionEnded = options.onSessionEnded ?? (() => undefined);
 		this.#onUpdateRequired = options.onUpdateRequired ?? (() => undefined);
+		this.#onUnknownTopics = options.onUnknownTopics ?? (() => undefined);
 	}
 
 	/** Opens [accountId]'s cache and follows the account with [token]. With the token it already has, only the topics change. */
@@ -198,6 +210,7 @@ export class Inbox {
 		this.#cursor = null;
 		this.#gone = new Set();
 		this.#goneTopics = new Map();
+		this.#askedFor = new Set();
 		this.#attempt = 0;
 		this.#replaying = false;
 		this.#replayed = [];
@@ -310,6 +323,7 @@ export class Inbox {
 		}));
 		const messages = [...cached.messages, ...page.messages].filter((m) => !this.#isGone(m));
 		this.#arm(messages);
+		this.#askForVault(page.messages.filter((m) => !this.#isGone(m)));
 		return { messages, more: page.more };
 	}
 
@@ -347,6 +361,7 @@ export class Inbox {
 					floor: { filter: EVERYTHING, seq: page.more && last !== undefined ? last.seq : 0 }
 				}));
 				cursor = page.cursor;
+				this.#askForVault(page.messages.filter((m) => !this.#isGone(m)));
 			}
 			if (!current()) return;
 			// What expired while the app was closed goes before anything is shown.
@@ -409,6 +424,7 @@ export class Inbox {
 	}
 
 	#closed(code: number, reason: string): void {
+		this.#askedFor = new Set();
 		this.#heartbeat?.stop();
 		this.#heartbeat = null;
 		this.#socket = null;
@@ -497,6 +513,7 @@ export class Inbox {
 		if (!current()) return;
 		this.#cursor = cursor;
 		this.#refuse(topics, kept);
+		this.#askForVault(kept);
 
 		if (removed.size > 0 || topics.size > 0) {
 			this.#dropUnseen(removed, topics);
@@ -613,6 +630,16 @@ export class Inbox {
 		for (const m of added) refused.delete(m.topic_id);
 		if (refused.size !== this.refusedTopics.size || [...refused].some((id) => !this.refusedTopics.has(id)))
 			this.refusedTopics = refused;
+	}
+
+	/** Tells of the topics of [messages] the vault doesn't have, each once, apart from the connection so it never holds it up. */
+	#askForVault(messages: readonly NumberedMessage[]): void {
+		const unknown = [...new Set(messages.map((m) => m.topic_id))].filter(
+			(id) => !this.#topics.has(id) && !this.#askedFor.has(id)
+		);
+		if (unknown.length === 0) return;
+		for (const id of unknown) this.#askedFor.add(id);
+		this.#onUnknownTopics(unknown);
 	}
 
 	#addUnseen(messages: readonly NumberedMessage[]): void {

@@ -1,4 +1,5 @@
 {
+	"web-new-topic-at-once": "Un message sur un sujet que vous venez d’ajouter sur un autre appareil s’affiche désormais dans l’application web dès son arrivée, sans recharger la page.",
 	"message-expiry": "Chaque message indique désormais quand il expire et quitte le serveur.",
 	"devices-list": "La page de votre compte et les réglages de l’app listent désormais les appareils et navigateurs qui reçoivent des notifications, leurs noms scellés pour que seuls vos appareils puissent les lire, et quand votre compte est plein, vous pouvez remplacer celui qui est inactif depuis le plus longtemps.",
 	"web-muted-topics-readable": "Un sujet en sourdine reste lisible : choisissez-le dans le filtre par sujet de la boîte de réception pour voir ses messages, toujours sans notifications.",

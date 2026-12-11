@@ -392,6 +392,75 @@ describe('vault edits', () => {
 	});
 });
 
+describe('topics made on another device', () => {
+	test('a topic made on another device reaches this one when the vault is fetched again', async () => {
+		const { server, session } = await signedUp();
+		await session.addTopic('alerts');
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.addTopic('backups');
+		expect(names(session)).toEqual(['alerts']);
+		await session.refreshVault();
+		expect(names(session)).toEqual(['alerts', 'backups']);
+	});
+
+	test('fetching the vault again offline keeps the vault this device has and never throws', async () => {
+		const server = new FakeWhspServer();
+		let offline = false;
+		const session = new Session({
+			api: new ApiClient((input, init) =>
+				offline ? Promise.reject(new TypeError('offline')) : server.fetch(input, init)
+			),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		await session.addTopic('alerts');
+		offline = true;
+		await expect(session.refreshVault()).resolves.toBeUndefined();
+		expect(names(session)).toEqual(['alerts']);
+		expect(session.status).toBe('unlocked');
+	});
+
+	test('a vault fetched again during a save never puts back the vault from before it', async () => {
+		const server = new FakeWhspServer();
+		// The next vault read is answered as it stood when asked, but held until a vault save has gone through: without the queue
+		// the stale answer always lands last. With it, the save waits for the read, so the read goes on its own after a while.
+		let slowRead = false;
+		let saved: () => void = () => undefined;
+		const fetch: Fetch = async (input, init) => {
+			const vault = input.endsWith('/v1/account/vault');
+			if (vault && init?.method === 'PUT') {
+				const answer = await server.fetch(input, init);
+				if (answer.ok) saved();
+				return answer;
+			}
+			if (!slowRead || !vault || (init?.method ?? 'GET') !== 'GET') return server.fetch(input, init);
+			slowRead = false;
+			const answer = await server.fetch(input, init);
+			await new Promise<void>((resolve) => {
+				saved = resolve;
+				setTimeout(resolve, 200);
+			});
+			return answer;
+		};
+		const session = new Session({
+			api: new ApiClient(fetch),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		const other = device(server);
+		await other.signIn(EMAIL, PASSWORD);
+		await other.addTopic('backups');
+		slowRead = true;
+		await Promise.all([session.refreshVault(), session.addTopic('alerts')]);
+		expect(names(session).sort()).toEqual(['alerts', 'backups']);
+	});
+});
+
 describe('topic registration', () => {
 	/** What a script given the publish key does: seal a message to it and post it to the relay. */
 	async function publish(server: FakeWhspServer, publicKey: string, topicId: string): Promise<number> {

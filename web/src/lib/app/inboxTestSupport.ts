@@ -132,6 +132,7 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 	const clock = { now: 0 };
 	let ended = 0;
 	let outdated = 0;
+	const unknownTopics: string[][] = [];
 	const inbox: Inbox = new Inbox({
 		connect: (handlers) => {
 			const socket = new FakeSocket(handlers);
@@ -157,7 +158,8 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 		...(serverClock === undefined ? {} : { clock: serverClock }),
 		random: () => 0.5,
 		onSessionEnded: () => ended++,
-		onUpdateRequired: () => outdated++
+		onUpdateRequired: () => outdated++,
+		onUnknownTopics: (ids) => unknownTopics.push([...ids])
 	});
 	const last = () => {
 		const socket = sockets.at(-1);
@@ -182,6 +184,8 @@ export function harness(relay = new FakeRelay(), cache: MessageCache = new Memor
 		},
 		ended: () => ended,
 		outdated: () => outdated,
+		/** Each time the inbox told of topics the vault doesn't have, which. */
+		unknownTopics,
 		last,
 		/** Starts the inbox and waits for its connection, then opens it: the relay has the subscribe frame. */
 		connect: async (token = 'whsp_tok_x', account = 'acct-1', topics: readonly string[] = []) => {

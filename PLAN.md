@@ -24,9 +24,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   linked from the landing's header, footer, quick start and pricing, in all 14 locales: each page is a whole document per
   locale (`src/lib/content/<locale>/docs/`, found by `docsDocument`), and one missing shows the English with a notice.
 - [ ] **W18** The docs' translations were written without a native speaker: have one read each locale's.
-- [ ] **W11** A message of a topic the web's copy of the vault doesn't have means the vault changed (docs/PROTOCOL.md §3, Sync):
-  fetch the vault again. Today the inbox keeps its ciphertext and shows it once the topic reaches the vault by a save or a
-  reload.
 - [ ] **W12** A vault topic unregistered on another device before this browser's cache existed is named as gone only when the
   inbox is filtered to it (`404 unknown_topic`): following the account, the server sends `topic_removed` only in a delta. A route
   listing the account's topic ids would let the app compare them with the vault's on unlock.

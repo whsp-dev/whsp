@@ -1,4 +1,5 @@
 {
+	"web-new-topic-at-once": "Başka bir cihazda az önce eklediğin bir konuya gelen mesaj artık sayfayı yenilemeden, gelir gelmez web uygulamasında görünür.",
 	"message-expiry": "Her mesaj artık ne zaman sona erip sunucudan silineceğini gösteriyor.",
 	"devices-list": "Hesap sayfan ve uygulamanın ayarları artık bildirim alan cihazları ve tarayıcıları listeliyor, adları yalnızca senin cihazlarının okuyabileceği şekilde mühürlü ve hesabın dolduğunda en uzun süredir etkin olmayanı değiştirebilirsin.",
 	"web-muted-topics-readable": "Sessize alınan bir konu okunabilir kalır: iletilerini görmek için onu gelen kutusunun konu filtresinde seç, yine bildirim olmadan.",
