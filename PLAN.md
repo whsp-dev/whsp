@@ -43,7 +43,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
   platforms are settled.
 
 - [x] **W15** Multi-language infrastructure and all 14 languages (`en-GB`, `de`, `fr`, `es`, `pt-BR`, `it`, `nl`, `pl`, `tr`, `ru`, `uk`, `ja`, `ko`, `zh-Hans`) across the site, web app, Android and iPhone apps, and iOS push extension (`docs/LOCALISATION.md`, `docs/GLOSSARY.md`): locale-prefixed site URLs, `LanguageSwitcher` with `whsp.locale` persistence and `whsp-push` service worker hand-off, `negotiateLocale`, per-app language declarations (`locales_config.xml`, `CFBundleLocalizations`), CJK system font fallbacks and line breaking, parity tests (`i18n.test.ts`, `TranslationParityTest`), e2e checks, and full-resolution screenshots. Remaining before release: fluent human review (Phase 6).
-- [ ] **W17** Translated legal documents (`/privacy`, `/terms`, `/delete-account` in `web/src/lib/content/<locale>/`), legally reviewed per shipped locale, with a "which language binds" line; until then non-English pages show `legal_english_only` above `<div lang="en-GB">`.
 
 ### Webhook topics: a second way in, sealed on arrival
 
@@ -77,13 +76,7 @@ reverses Security model 11 and AGENTS.md's first rule for webhook topics only. I
   locales, Roborazzi screenshots recorded after the change, a What's new item. Shipped: `ChoiceCards` in the sheet (Webhook offered when `/v1/config` allows it), the lock or webhook
   badge and word on every topic, the URL concealed after `whsp_hook_` with copy, Send a test posting the documented JSON
   (`RelayClient.publishWebhook`) and New URL, the message page's line, the three errors, 14 locales and the screenshots.
-- [ ] **H6** Site, legal and listings: the landing line and FAQ, the privacy policy's Webhook topics section and table
-  (en-GB; other locales keep W17's English-only note), the terms checked for any end-to-end promise about every message,
-  `README.md`, the Play data safety form and App Store privacy labels (the owner's, in the consoles). Done on the web: the
-  landing's Two ways in section under the demo, which now says it shows a sealed topic (the site has no FAQ), the privacy section and table, the terms' §7 and the footer's promise, now for sealed
-  topics, and Pricing's promise for every topic; `README.md`'s claims, likewise. The headline is now
-  "Private alerts from everything you run." on the landing page and in `README.md`. Left: the store forms.
-- [ ] **H7** Later, after H6: integrations, made obvious. Start from what ntfy supports (its integrations list and its
+- [ ] **H7** Later: integrations, made obvious. Start from what ntfy supports (its integrations list and its
   pre-defined templates, such as GitHub, Grafana and Alertmanager) and support each one fully: a named template on the webhook
   URL (`?template=github`; the name is the only thing the URL carries) that maps the service's own JSON onto the strict shape,
   cases from real payloads in `protocol/webhook-cases.json`, and a per-service setup guide the topic card links to (a picker

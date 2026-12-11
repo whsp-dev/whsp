@@ -109,7 +109,7 @@ A message reads the locale when it's called. Call it in the template, or in a fu
 
 ### 8. Legal documents and the English-only notice
 
-A legal page is one document per locale in `src/lib/content/<locale>/` (Svelte, words in the template: the one place the check allows them), picked by `localized({ 'en-GB': Privacy })`, which falls back to the base locale. Its title, description, navigation and footer are messages. Until a legal document is translated and legally reviewed (with a line saying which language binds), `LegalPage.svelte` shows `m.legal_english_only()` above it and sets `<div class="legal" lang="en-GB">` around the English document. Facts the documents share (`src/lib/site/legal.ts`) stay in one place.
+A legal page is one document per locale in `src/lib/content/<locale>/` (Svelte, words in the template: the one place the check allows them), picked by `localized({ 'en-GB': Privacy })`, which falls back to the base locale. Its title, description, navigation and footer are messages. The legal documents stay in English only and aren't translated: in every other locale `LegalPage.svelte` shows `m.legal_english_only()` above it and sets `<div class="legal" lang="en-GB">` around the English document. Facts the documents share (`src/lib/site/legal.ts`) stay in one place.
 
 The privacy policy names what leaves a device and where secrets are kept: what the server stores and why, what goes to push
 services, where each client keeps its keys and its (still encrypted) messages, and that none sends analytics. Settings that never
