@@ -38,5 +38,6 @@
 	"app-mac-larger": "Na Macu aplikacja jest większa, więc tekst łatwiej się czyta, a pasek tytułu dopasowuje się do motywu wybranego w ustawieniach.",
 	"site-docs": "Strona ma teraz dokumentację: jak korzystać z CLI, jak uruchomić własny serwer i jak twoje wiadomości pozostają prywatne, prostymi słowami.",
 	"app-new-topic-opens": "Na tablecie dodany temat od razu otwiera się obok listy.",
-	"app-message-text-selectable": "Tekst zaznaczony w wiadomości przytrzymaniem palca pozostaje teraz zaznaczony, więc możesz go skopiować, a nagłówek wiadomości też da się zaznaczyć."
+	"app-message-text-selectable": "Tekst zaznaczony w wiadomości przytrzymaniem palca pozostaje teraz zaznaczony, więc możesz go skopiować, a nagłówek wiadomości też da się zaznaczyć.",
+	"app-mac-device-name": "Na Macu aplikacja jest teraz widoczna na liście urządzeń konta jako Mac, a nie iPad."
 }

@@ -14,6 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.Foundation.NSData
+import platform.Foundation.NSProcessInfo
+import platform.Foundation.iOSAppOnMac
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDevice
 import platform.UIKit.registerForRemoteNotifications
@@ -32,8 +34,8 @@ import kotlin.time.Duration.Companion.seconds
 class ApnsPushService(private val keys: PushKeyStore, environment: String?) : PushService {
     override val platform: String = DeviceRegistration.PLATFORM_IOS
 
-    // "iPhone": the kind of device, never the name its owner gave it.
-    override val deviceName: String = UIDevice.currentDevice.model
+    // "iPhone": the kind of device, never the name its owner gave it. On a Mac the iPad app runs as is, and UIKit says "iPad" there.
+    override val deviceName: String = if (NSProcessInfo.processInfo.iOSAppOnMac) MAC else UIDevice.currentDevice.model
 
     override val apnsEnvironment: String? = environment?.takeIf { it == DeviceRegistration.APNS_PRODUCTION || it == DeviceRegistration.APNS_DEVELOPMENT }
 
@@ -72,6 +74,9 @@ class ApnsPushService(private val keys: PushKeyStore, environment: String?) : Pu
     private companion object {
         val log = WhspLog.logger(LogTag.PUSH)
         val LIMIT = 10.seconds
+
+        // What the devices list calls a Mac, as UIKit would if it told the truth there.
+        const val MAC = "Mac"
     }
 }
 

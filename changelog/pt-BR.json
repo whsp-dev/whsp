@@ -38,5 +38,6 @@
 	"app-mac-larger": "No Mac, o app aparece maior para o texto ficar mais fácil de ler, e a barra de título segue o tema escolhido nos Ajustes.",
 	"site-docs": "O site agora tem docs: como usar a CLI, como ter seu próprio servidor e como suas mensagens continuam privadas, em palavras simples.",
 	"app-new-topic-opens": "No tablet, o tópico que você adiciona abre na hora ao lado da lista.",
-	"app-message-text-selectable": "O texto que você seleciona em uma mensagem tocando e segurando agora continua selecionado para você copiá-lo, e o título da mensagem também pode ser selecionado."
+	"app-message-text-selectable": "O texto que você seleciona em uma mensagem tocando e segurando agora continua selecionado para você copiá-lo, e o título da mensagem também pode ser selecionado.",
+	"app-mac-device-name": "No Mac, o app agora aparece como Mac nos dispositivos da sua conta, e não como iPad."
 }
