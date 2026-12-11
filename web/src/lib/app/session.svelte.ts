@@ -521,7 +521,7 @@ export class Session {
 			} catch (error) {
 				this.#planRefusal(error);
 				if (!(error instanceof ApiError && error.code === 'unknown_topic')) throw error;
-				await this.#reloadQuietly();
+				await this.refreshVault();
 				throw new WebhookUrlStoppedError(topicId);
 			}
 		}
@@ -665,6 +665,9 @@ export class Session {
 	async #reload(secrets: Secrets): Promise<void> {
 		try {
 			const record = await this.#api.vault(secrets.token);
+			// An answer from before a save that landed since (a read outside the queue, or one held up on its way) would put the older
+			// vault back; one at the revision held changes nothing, and taking it again would wake everything that follows the vault.
+			if (record.revision <= secrets.revision) return;
 			const opened = await this.#openVault(secrets.vaultDataKey, record.encrypted_vault);
 			if (this.#secrets !== secrets) return;
 			secrets.revision = record.revision;

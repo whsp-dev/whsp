@@ -459,6 +459,35 @@ describe('topics made on another device', () => {
 		await Promise.all([session.refreshVault(), session.addTopic('alerts')]);
 		expect(names(session).sort()).toEqual(['alerts', 'backups']);
 	});
+
+	test('a vault answer older than the vault held is never taken', async () => {
+		const server = new FakeWhspServer();
+		// The next vault read is answered with a copy taken before a save: an answer held up on its way.
+		let stale: Response | null = null;
+		let serveStale = false;
+		const fetch: Fetch = async (input, init) => {
+			const read = input.endsWith('/v1/account/vault') && (init?.method ?? 'GET') === 'GET';
+			if (read && serveStale && stale !== null) {
+				serveStale = false;
+				return stale;
+			}
+			return server.fetch(input, init);
+		};
+		const session = new Session({
+			api: new ApiClient(fetch),
+			remembered: memoryEmailMemory(),
+			iterations: 1000,
+			now: () => clock++
+		});
+		await session.signUp(EMAIL, PASSWORD, null);
+		stale = await server.fetch('/v1/account/vault', {
+			headers: { authorization: `Bearer ${session.liveToken ?? ''}` }
+		});
+		await session.addTopic('alerts');
+		serveStale = true;
+		await session.refreshVault();
+		expect(names(session)).toEqual(['alerts']);
+	});
 });
 
 describe('topic registration', () => {
