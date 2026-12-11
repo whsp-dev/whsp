@@ -2,5 +2,6 @@
 # config/detekt.yml there, with the rules' plugin. Each change to the rules' defaults says why.
 Compose:
   CompositionLocalAllowlist:
-    # The theme's values reach every component this way, as MaterialTheme's do; nothing else gets a CompositionLocal.
-    allowedCompositionLocals: LocalWhspColors,LocalWhspType,LocalWhspDark
+    # The theme's values reach every component this way, as MaterialTheme's do. LocalCursorStill tells a heading's cursor,
+    # however deep, that its screen is sliding, so it hides. Nothing else gets a CompositionLocal.
+    allowedCompositionLocals: LocalWhspColors,LocalWhspType,LocalWhspDark,LocalCursorStill

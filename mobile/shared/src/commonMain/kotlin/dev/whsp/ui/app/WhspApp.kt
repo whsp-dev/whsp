@@ -27,6 +27,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SinglePaneSceneStrategy
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.whsp.data.AppSettings
@@ -36,6 +37,7 @@ import dev.whsp.data.Session
 import dev.whsp.ui.about.AboutRoute
 import dev.whsp.ui.account.DeleteAccountRoute
 import dev.whsp.ui.changes.ChangesRoute
+import dev.whsp.ui.components.brand.LocalCursorStill
 import dev.whsp.ui.components.modifier.ClearFocusOnTap
 import dev.whsp.ui.components.platform.SystemBars
 import dev.whsp.ui.components.platform.rememberVerticalFold
@@ -207,10 +209,14 @@ private fun EntryProviderScope<NavKey>.topicEntries(backStack: NavBackStack<NavK
     }
 }
 
-/** A screen on the canvas colour, so the one under it doesn't show through while they slide. */
+/** A screen on the canvas colour, so the one under it doesn't show through while they slide; its cursor hides while it moves. */
 @Composable
 private fun Opaque(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas)) { content() }
+    // Not isRunning, which turns true only a frame after the slide starts: that frame showed both cursors.
+    val moving = LocalNavAnimatedContentScope.current.transition.let { it.currentState != it.targetState }
+    Box(Modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas)) {
+        CompositionLocalProvider(LocalCursorStill provides moving) { content() }
+    }
 }
 
 /** The system's Back: it never signs anyone in, so [autofill] is cancelled first, or Android offers to save what was typed once the fields leave. */

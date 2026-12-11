@@ -273,7 +273,8 @@ app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Mo
 - **The cursor** blinks: a block half an em wide and 0.9em tall, 0.1em below the baseline, on for 0.55 s and off for 0.55 s
   (`steps(1)`, 1.1 s). After a heading it sits 4 px from the last word and wraps with it. With less motion it stays on. There's
   one on screen: where two headings show at once (the app's inbox beside a message), it marks the one you're in, and the other
-  keeps its place without it.
+  keeps its place without it. In the app it hides while its screen slides in or out, and blinks again once it
+  settles.
 - **The live dot** (the inbox's connection status): an 8 px square. Live: a steady phosphor dot with a halo that grows and fades
   every 2 s (`animate-ping`). Connecting or reconnecting: the dot itself pulses in warning (`animate-pulse`). Failed: a still
   danger dot. With less motion, all three hold still. The app's (`LiveStatus.kt`) has live and waiting: a refused token locks it.

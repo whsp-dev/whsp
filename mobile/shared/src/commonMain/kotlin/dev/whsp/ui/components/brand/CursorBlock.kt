@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -29,15 +30,23 @@ private const val HALF_MS = BLINK_MS / 2L
 internal val Gap = 4.dp
 
 /**
- * Whether the cursor shows: on for half the cycle, off for the other half. Always on where the reader asked for less motion.
+ * Whether the cursor hides: true while the screen it's on slides in or out, so two cursors blinking out of step don't flicker
+ * across the slide. The app's navigation sets it ([dev.whsp.ui.app.WhspApp]).
+ */
+internal val LocalCursorStill = compositionLocalOf { false }
+
+/**
+ * Whether the cursor shows: on for half the cycle, off for the other half. Always on where the reader asked for less motion;
+ * hidden while [LocalCursorStill] is true, and on again once it isn't.
  * It flips on a timer rather than animating, so the window redraws twice a cycle instead of every frame (the web's `steps(1)`).
  */
 @Composable
 internal fun rememberBlink(): State<Boolean> {
     val reduced = rememberReducedMotion()
-    return produceState(initialValue = true, reduced) {
-        value = true
-        if (reduced) return@produceState
+    val still = LocalCursorStill.current
+    return produceState(initialValue = !still, reduced, still) {
+        value = !still
+        if (reduced || still) return@produceState
         while (true) {
             delay(HALF_MS)
             value = !value
