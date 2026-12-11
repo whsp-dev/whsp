@@ -1,0 +1,17 @@
+{
+    "request": "GET /v1/account/devices",
+    "status": 200,
+    "body": {
+        "devices": [
+            {
+                "id": "browser-0001",
+                "platform": "web",
+                "sealed_name": "y9__7kvs86V_Jyamn1pPWwLESki2Rn4U6BVEdxtPTlN7A83nyV2NRb8hgJY",
+                "created_at_ms": 1800000002000,
+                "registered_at_ms": 1800000002000,
+                "expires_at_ms": 1805184002000
+            }
+        ],
+        "max_device_count": 20
+    }
+}

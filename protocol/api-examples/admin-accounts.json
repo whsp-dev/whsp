@@ -1,0 +1,102 @@
+{
+    "request": "GET /v1/admin/accounts",
+    "status": 200,
+    "body": {
+        "accounts": [
+            {
+                "id": "PzmCHluoKmhahd2p4z6hgw",
+                "email": "payer@example.com",
+                "created_at_ms": 1800000000000,
+                "last_active_at_ms": 1800000000000,
+                "plan": "pro",
+                "interval": "month",
+                "plan_ends_at_ms": 1802592000000,
+                "renews": true,
+                "plan_granted": false,
+                "stripe_customer_id": "cus_1",
+                "topic_count": 0,
+                "device_count": 0,
+                "day_message_count": 0,
+                "week_message_count": 0,
+                "month_message_count": 0
+            },
+            {
+                "id": "Xe4zCylIBL7ymPtt3CC6PQ",
+                "email": "admin@example.com",
+                "created_at_ms": 1800000001000,
+                "last_active_at_ms": 1800000002000,
+                "plan": "pro",
+                "interval": null,
+                "plan_ends_at_ms": null,
+                "renews": false,
+                "plan_granted": true,
+                "stripe_customer_id": null,
+                "topic_count": 2,
+                "device_count": 1,
+                "day_message_count": 2,
+                "week_message_count": 2,
+                "month_message_count": 2
+            },
+            {
+                "id": "SoTj9Fmn_iufzr4PdQ9TTg",
+                "email": "free@example.com",
+                "created_at_ms": 1800000002000,
+                "last_active_at_ms": 1800000002000,
+                "plan": "free",
+                "interval": null,
+                "plan_ends_at_ms": null,
+                "renews": false,
+                "plan_granted": false,
+                "stripe_customer_id": null,
+                "topic_count": 2,
+                "device_count": 0,
+                "day_message_count": 0,
+                "week_message_count": 0,
+                "month_message_count": 0
+            }
+        ],
+        "totals": {
+            "account_count": 3,
+            "pro_account_count": 2,
+            "monthly_count": 1,
+            "yearly_count": 0,
+            "topic_count": 4,
+            "device_count": 1,
+            "day_message_count": 2,
+            "week_message_count": 2,
+            "month_message_count": 2
+        },
+        "unmatched_payments": [
+            {
+                "id": "in_3",
+                "customer_id": "cus_3",
+                "amount_cents": 300,
+                "currency": "eur",
+                "paid_at_ms": 1800000000000,
+                "account_deleted": true
+            },
+            {
+                "id": "cs_3",
+                "customer_id": "cus_3",
+                "amount_cents": 300,
+                "currency": "eur",
+                "paid_at_ms": 1800000000000,
+                "account_deleted": true
+            },
+            {
+                "id": "cs_2",
+                "customer_id": "cus_2",
+                "amount_cents": 300,
+                "currency": "eur",
+                "paid_at_ms": 1800000000000,
+                "account_deleted": false
+            }
+        ],
+        "live_deleted_subscriptions": [
+            {
+                "id": "sub_3",
+                "customer_id": "cus_3"
+            }
+        ]
+    }
+}

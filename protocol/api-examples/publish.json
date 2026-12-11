@@ -1,0 +1,13 @@
+{
+    "request": "POST /v1/topics/{topicId}",
+    "status": 202,
+    "body": {
+        "id": "5sZmt_jba1fqNsBz",
+        "topic_id": "uYURPmWrHt9xkog67Oqd9Q",
+        "version": 1,
+        "ciphertext": "AQBBBPh_LjVZOWvFj9WAYMAlEjrOaH2Tg8TP5PIBscGnPpHye_NNN3wfxGevBK2s_XTKlz-p-Vy-wOatNv39T1loqNqP58fDztqgjIaysjNnB0ZfkUuXUMvsdhE0C6BZqVijEEhXFPUOsJm5q79l_54jP61EiS5gCvj7m2Sqwnuzi01vxKvq_MYDHT_KlyOfEDr4PN5JJlcAHmpHIk11BaZUx_OuRzbQfvTzZzUqoG9XNzn3zmSG0pRGt4yjxvEHQsMDEmmWfUvzBw",
+        "created_at_ms": 1800000002000,
+        "priority": 3,
+        "expires_at_ms": 1800259202000
+    }
+}

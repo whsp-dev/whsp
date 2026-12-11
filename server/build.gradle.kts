@@ -88,6 +88,10 @@ kotlin {
 // The server's tests run the migration check too, so nothing that runs them can miss it.
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest>().configureEach {
     dependsOn("verifySqlDelightMigration")
+    // ApiExamplesTest checks protocol/api-examples/ and rewrites it under WHSP_UPDATE_EXAMPLES=1: both are inputs, or Gradle would
+    // call the tests up to date after an example was edited, or skip the rewrite asked for.
+    inputs.dir(rootProject.file("protocol/api-examples"))
+    inputs.property("whspUpdateExamples", providers.environmentVariable("WHSP_UPDATE_EXAMPLES").orElse(""))
 }
 
 sqldelight {

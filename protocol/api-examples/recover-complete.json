@@ -1,0 +1,16 @@
+{
+    "request": "POST /v1/auth/recover/complete",
+    "status": 200,
+    "body": {
+        "account_id": "Xe4zCylIBL7ymPtt3CC6PQ",
+        "email": "admin@example.com",
+        "token": "whsp_tok_HHwtxqU98H9ltc18nJ-lCKhRFbR6U4QTjACZWMtXeJs",
+        "vault": {
+            "revision": 3,
+            "encrypted_vault": "1sbynREm9z25-3Jl1RCPFEQC9MuCHhn3un7KXafMwlpyFr3u57sDwkFnl8TNyjZcZCRM7nGTyYtS8l3_SbHz-0uPxWfp0rc",
+            "password_wrapped_key": "qqzTKEcYIAvsVTYuAJhBxZS674DRTG2NUtC4bir2NWiAKFouz3heOm34U8Nb_AOehiHOzZlfNVD95RXR",
+            "recovery_wrapped_key": "KeALNuP28y0vAA3xKqVOg8L_DL1jmMo5zuhXrfoeFg4R0E6imPWCa7iczTeePaBa4UbH8Dpf6dffxEgT",
+            "updated_at_ms": 1800000002000
+        }
+    }
+}

@@ -715,3 +715,9 @@ The accounts at `WHSP_PRO_EMAILS`' addresses and `WHSP_ADMIN_EMAIL`'s are Pro fo
 
 Cross-platform parity between Kotlin `:core` (`jvm` + Native) and WebCrypto (`web/src/lib/crypto`) is verified continuously against [protocol/test-vectors.json](../protocol/test-vectors.json).
 Among them, `unknown_payload_vector` is a notification whose payload has fields no client knows, which every client must open with the known fields intact, `unknown_fields_vector` a vault with fields no client knows, which every client must write back as read, and `newer_vault_vector` a vault one `version` past the current one, which every client must open and read but refuse to encrypt again. `webhook_payload_vector` is a payload the server sealed for a webhook topic, carrying `via`, which every client must open with `via` intact. `device_name_vector` is a device name sealed under the account vector's `vault_data_key` for its `device_id` (§4, Devices), which every client must open to `name`.
+
+[protocol/api-examples/](../protocol/api-examples/) holds what the server really answers on each route a client decodes, and each event
+the account socket sends (`live-*`, status `101`), one file each (`request`, `status`, `body`), written by the server's `ApiExamplesTest`.
+Each server test run checks every answer still has its example's shape (its fields and their JSON types, array items one by one);
+`WHSP_UPDATE_EXAMPLES=1` rewrites only the examples whose shape changed, since their ids and keys are new on every run. The web's
+`examples.test.ts` decodes each one and fails on a field it reads that the server doesn't send.

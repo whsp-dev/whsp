@@ -1,0 +1,30 @@
+{
+    "request": "GET /v1/account/messages",
+    "status": 200,
+    "body": {
+        "messages": [
+            {
+                "id": "32P20H87YCk89_tW",
+                "topic_id": "Kx-mqPZJ1T14C9hg-OeO1A",
+                "version": 1,
+                "ciphertext": "AQBBBE92XLZfZ_w3MxLL8F6dxVMhLKBiwRLGeqw-Xv2LjEvXJifggGzKowug7k3Gcnyw6jnutolkXRQ8miBFpA6xZuL5_KB9amzdS01uD5FGRzjVvybx9MRGcOQuFJd_3KonQMdUzSCJmMLSIR-yEe0nzEfrWNiTnX55Gc8pUO2JDjO0n272Yuy6aCL5dkJP75YdZ7f_nQsGfAVjJEdd27JOs3noSxJX3z-FIAAvc2vMsNl8a2bAETkzxtSDvVFCMJ9_ZMDCf98_q9jcjwi-4mJAcUdzTZ-fYs8VuBVaJxIqjg",
+                "created_at_ms": 1800000002000,
+                "priority": 4,
+                "seq": 2,
+                "expires_at_ms": 1800259202000
+            },
+            {
+                "id": "5sZmt_jba1fqNsBz",
+                "topic_id": "uYURPmWrHt9xkog67Oqd9Q",
+                "version": 1,
+                "ciphertext": "AQBBBPh_LjVZOWvFj9WAYMAlEjrOaH2Tg8TP5PIBscGnPpHye_NNN3wfxGevBK2s_XTKlz-p-Vy-wOatNv39T1loqNqP58fDztqgjIaysjNnB0ZfkUuXUMvsdhE0C6BZqVijEEhXFPUOsJm5q79l_54jP61EiS5gCvj7m2Sqwnuzi01vxKvq_MYDHT_KlyOfEDr4PN5JJlcAHmpHIk11BaZUx_OuRzbQfvTzZzUqoG9XNzn3zmSG0pRGt4yjxvEHQsMDEmmWfUvzBw",
+                "created_at_ms": 1800000002000,
+                "priority": 3,
+                "seq": 1,
+                "expires_at_ms": 1800259202000
+            }
+        ],
+        "cursor": 2,
+        "more": false
+    }
+}

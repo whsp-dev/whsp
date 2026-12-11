@@ -1,0 +1,10 @@
+{
+    "request": "WS /v1/account/ws",
+    "status": 101,
+    "body": {
+        "type": "removed",
+        "id": "z61DBRrWlrA00Nl2",
+        "topic_id": "8JmL0nwfTFgkhwMteWRXsw",
+        "seq": 2
+    }
+}

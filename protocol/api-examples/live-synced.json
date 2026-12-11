@@ -1,0 +1,8 @@
+{
+    "request": "WS /v1/account/ws",
+    "status": 101,
+    "body": {
+        "type": "synced",
+        "seq": 1
+    }
+}

@@ -14,8 +14,6 @@ with the real CLI), the live inbox (typed live events with removals pushed by th
 
 ### API: settle what clients read, before they're written
 
-- [ ] **E3** API examples in `protocol/api-examples/`, written from what the server really sends (`WHSP_UPDATE_EXAMPLES=1`) and read
-  by the web app's type tests.
 - [x] **E5** Delete an account: `DELETE /v1/account` (re-checking `auth_key`) and the web app's Account page. The site's
   `/delete-account` (the store listings' delete account URL) gives its steps; the phone app's own button is A7 in
   `docs/MOBILE.md`.

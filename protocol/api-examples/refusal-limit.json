@@ -1,0 +1,9 @@
+{
+    "request": "PUT /v1/account/topics/{topicId}",
+    "status": 403,
+    "body": {
+        "error": "topic_limit",
+        "message": "An account holds at most 2 topics: remove one first",
+        "limit": 2
+    }
+}

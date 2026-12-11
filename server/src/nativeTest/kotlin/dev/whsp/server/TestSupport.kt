@@ -237,6 +237,13 @@ suspend fun HttpClient.logIn(account: TestAccount): String {
 
 /** Recovers [account] with its recovery key, which revokes every session it has; gives the new session's token. */
 suspend fun HttpClient.recover(account: TestAccount): String {
+    val complete = recoverResponse(account)
+    assertEquals(HttpStatusCode.OK, complete.status)
+    return complete.body<AuthSessionResponse>().token
+}
+
+/** [recover]'s last answer, `POST /v1/auth/recover/complete`'s, unchecked. */
+suspend fun HttpClient.recoverResponse(account: TestAccount): HttpResponse {
     val email = account.request.email
     val rec = WhspAccountCrypto.deriveRecoveryKeys(account.recoveryKey)
     val vault = post("/v1/auth/recover/challenge") {
@@ -246,7 +253,7 @@ suspend fun HttpClient.recover(account: TestAccount): String {
     val vaultDataKey = WhspAccountCrypto.unwrapVaultDataKey(rec.recoveryUnlockKey, vault.recoveryWrappedKey, "recovery")
     val newKeys = WhspAccountCrypto.deriveMasterKeys(email, "a new password", TEST_ITERATIONS)
     val newRec = WhspAccountCrypto.deriveRecoveryKeys(WhspAccountCrypto.generateRecoveryKey())
-    val complete = post("/v1/auth/recover/complete") {
+    return post("/v1/auth/recover/complete") {
         json()
         setBody(
             RecoveryCompleteRequest(
@@ -260,8 +267,6 @@ suspend fun HttpClient.recover(account: TestAccount): String {
             ),
         )
     }
-    assertEquals(HttpStatusCode.OK, complete.status)
-    return complete.body<AuthSessionResponse>().token
 }
 
 /** The keys of a browser's push subscription, as a browser makes them: a fresh P-256 public key and a 16-byte secret. */

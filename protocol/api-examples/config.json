@@ -1,0 +1,22 @@
+{
+    "request": "GET /v1/config",
+    "status": 200,
+    "body": {
+        "version": 1,
+        "allow_signup": true,
+        "turnstile_site_key": "0x4AAAAAAAexample",
+        "web_push_key": "BE4M2ndetAyeEQItgNQqAMiP-lOJtk6NnOWoih55f3CKPaYgLJ54I8DxsAB-54qv_4aWl1ofJsdmvEgkPi0eYOQ",
+        "max_topic_count": 2,
+        "max_device_count": 20,
+        "max_daily_message_count": 250,
+        "max_ttl_seconds": 604800,
+        "min_versions": {
+            "android": "1.4.0",
+            "ios": "1.4.0",
+            "cli": null,
+            "bridge": "1.4.0"
+        },
+        "upgrade_monthly_url": "https://buy.stripe.com/test_monthly",
+        "upgrade_yearly_url": "https://buy.stripe.com/test_yearly"
+    }
+}

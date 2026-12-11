@@ -1,0 +1,8 @@
+{
+    "request": "POST /v1/hook/{token}",
+    "status": 200,
+    "body": {
+        "id": "32P20H87YCk89_tW",
+        "expires_at_ms": 1800259202000
+    }
+}

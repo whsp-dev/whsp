@@ -112,6 +112,9 @@ packages' checksums (`pkgrel` + 1) the same way, and rebuilds and deploys `pkg.w
   rejects `.` `:` `/` `[` `]` `<` `>` in names.
 - Tests leave nothing behind: unique in-memory database names, temp folders deleted in `finally`.
 - `protocol/test-vectors.json` is checked on every run and rewritten only by `WHSP_UPDATE_VECTORS=1 ./gradlew :core:jvmTest`.
+- `protocol/api-examples/` (each route's answer and each live event) is checked on every server run; `WHSP_UPDATE_EXAMPLES=1
+  ./gradlew :server:macosArm64Test --tests 'dev.whsp.server.ApiExamplesTest'` rewrites the ones whose shape changed, in the same
+  commit as the change.
 
 ## One product, two clients
 

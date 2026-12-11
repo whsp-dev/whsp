@@ -1,0 +1,9 @@
+{
+    "request": "POST /v1/auth/device/mint-token",
+    "status": 200,
+    "body": {
+        "cli_session_token": "whsp_tok_qiHFpGIxiJvFaPdk6jES_oJxnyEA59ksoDm-RZs-rzM",
+        "cli_public_key": "whsp_pair_pub_BL2B4VhnzS5Kx58UrcdP-8nXHI4oFf9wN-H9iU8ZypfbJxsphmEH7VH32eoYu6xcXrNIdfMW6tjlulshhpqm3VE",
+        "pairing_id": "4-QiOztt2998NKSEiAQP5Q"
+    }
+}

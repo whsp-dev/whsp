@@ -1,0 +1,20 @@
+{
+    "request": "GET /v1/account",
+    "status": 200,
+    "body": {
+        "account_id": "PzmCHluoKmhahd2p4z6hgw",
+        "email": "payer@example.com",
+        "created_at_ms": 1800000000000,
+        "plan": "pro",
+        "plan_ends_at_ms": 1802592000000,
+        "renews": true,
+        "plan_granted": false,
+        "max_topic_count": 100,
+        "max_device_count": 20,
+        "max_daily_message_count": 5000,
+        "max_ttl_seconds": 604800,
+        "topic_count": 0,
+        "today_message_count": 0,
+        "admin": false
+    }
+}

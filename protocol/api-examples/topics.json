@@ -1,0 +1,17 @@
+{
+    "request": "GET /v1/account/topics",
+    "status": 200,
+    "body": {
+        "topics": [
+            {
+                "topic_id": "uYURPmWrHt9xkog67Oqd9Q",
+                "kind": "sealed"
+            },
+            {
+                "topic_id": "Kx-mqPZJ1T14C9hg-OeO1A",
+                "kind": "webhook",
+                "webhook_token_hash": "MXv-ClvFxYuBHJKe-d_cvC9NdD6h72lMUx7ZpobmQLQ"
+            }
+        ]
+    }
+}

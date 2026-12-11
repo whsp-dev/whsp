@@ -1,0 +1,11 @@
+{
+    "request": "GET /v1/auth/device/lookup",
+    "status": 200,
+    "body": {
+        "pairing_id": "4-QiOztt2998NKSEiAQP5Q",
+        "user_code": "E7Z7-N9K2",
+        "cli_public_key": "whsp_pair_pub_BL2B4VhnzS5Kx58UrcdP-8nXHI4oFf9wN-H9iU8ZypfbJxsphmEH7VH32eoYu6xcXrNIdfMW6tjlulshhpqm3VE",
+        "expires_at_ms": 1800000602000,
+        "status": "pending"
+    }
+}
