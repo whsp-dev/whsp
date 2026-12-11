@@ -51,6 +51,7 @@
 		"live-status-quiet-connect": { "kind": "better", "clients": ["web", "android", "ios"], "notable": false }
 	},
 	"releases": [
+		{ "client": "web", "id": "2026-12-11", "date": "2026-12-11", "items": ["inbox-search-pauses", "inbox-search-fixes", "web-two-tabs-deleted", "web-topics-registered-again", "web-new-topic-at-once", "message-expiry", "live-status-quiet-connect"] },
 		{ "client": "app", "id": "1.4.0", "date": "2026-12-10", "items": ["paused-topics", "app-send-test-lifetime", "webhook-templates", "app-mac-fields", "app-mac-larger"] },
 		{ "client": "web", "id": "2026-12-10", "date": "2026-12-10", "items": ["pro-plan-web", "paused-topics", "webhook-templates", "site-docs"] },
 		{ "client": "app", "id": "1.3.1", "date": "2026-12-09", "items": ["webhook-topics", "webhook-ntfy-settings", "app-notification-beside-inbox", "update-when-too-old", "app-field-above-keyboard", "app-devices-row-fits", "topic-added-confirm", "app-message-at-once", "app-topic-pane-title", "app-priority-picker-clearer", "delete-asks-first", "busy-in-button"] },
