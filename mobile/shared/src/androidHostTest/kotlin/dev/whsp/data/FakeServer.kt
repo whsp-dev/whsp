@@ -120,6 +120,12 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
     /** Whether `GET /v1/config` fails, as a server between restarts might. */
     var configFails = false
 
+    /** Vault reads answered so far. */
+    var vaultReads = 0
+
+    /** Runs once a vault read has been read but before it's answered: a save landing while the answer is on its way, say. */
+    var whileVaultRead: suspend (email: String) -> Unit = {}
+
     /** Runs as a vault save arrives, before it's checked: another device saving first, say. */
     var beforeVaultPut: (email: String) -> Unit = {}
 
@@ -194,6 +200,8 @@ class FakeServer(var allowSignup: Boolean = true, var siteKey: String? = null) {
             path.startsWith(DEVICES) && request.method == HttpMethod.Delete -> withToken(request) { token -> removeDevice(token, path.removePrefix(DEVICES)) }
             path == "/v1/account/vault" && request.method == HttpMethod.Get -> withToken(request) { token ->
                 val vault = vaults.getValue(tokens.getValue(token))
+                whileVaultRead(tokens.getValue(token))
+                vaultReads++
                 ok(json.encodeToString(EncryptedVaultRecord.serializer(), vaultGiven?.let { vault.copy(encryptedVault = it) } ?: vault))
             }
             path == "/v1/account/vault" && request.method == HttpMethod.Put -> putVault(request)

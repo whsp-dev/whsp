@@ -5,12 +5,15 @@ import io.ktor.util.date.GMTDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -151,6 +154,48 @@ class InboxSyncTest {
         // The replayed message is of a topic the empty vault lacks, so the vault is fetched (on the fake engine's own thread) first.
         sync.status.first { it == LiveStatus.Live }
         assertEquals(listOf<Long?>(1), sync.seqs())
+    }
+
+    /** Waits for the vault reads to reach [count], then a moment more, so one too many shows: they run on the fake engine's thread. */
+    private suspend fun vaultReads(count: Int): Int = withContext(Dispatchers.Default) {
+        withTimeout(5.seconds) { while (server.vaultReads < count) delay(5) }
+        delay(100)
+        server.vaultReads
+    }
+
+    @Test
+    fun `a message of a topic the vault lacks fetches the vault once until the socket drops`() = runTest {
+        val (sync) = sync()
+        sync.foreground = true
+        sync.status.first { it == LiveStatus.Live }
+        val reads = server.vaultReads
+        feed.store("made-elsewhere")
+        feed.store("made-elsewhere")
+        runCurrent()
+        assertEquals(reads + 1, vaultReads(reads + 1))
+        // The fetch didn't bring it (it failed, say): after a drop, its next message asks again.
+        feed.drop()
+        runCurrent()
+        advanceTimeBy(1.5.seconds)
+        sync.status.first { it == LiveStatus.Live }
+        feed.store("made-elsewhere")
+        runCurrent()
+        assertEquals(reads + 2, vaultReads(reads + 2))
+    }
+
+    @Test
+    fun `a history page with a topic the vault lacks fetches the vault`() = runTest {
+        feed.store("older-elsewhere")
+        repeat(60) { feed.store("made-elsewhere") }
+        val (sync) = sync()
+        val reads = server.vaultReads
+        // The newest page fills the cache: one topic it lacks.
+        sync.refresh()
+        assertEquals(reads + 1, vaultReads(reads + 1))
+        // The page below it comes from the server, with another.
+        val newest = sync.seqs()
+        assertEquals(listOf<Long?>(1), sync.seqs(before = newest.last()).takeLast(1))
+        assertEquals(reads + 2, vaultReads(reads + 2))
     }
 
     @Test

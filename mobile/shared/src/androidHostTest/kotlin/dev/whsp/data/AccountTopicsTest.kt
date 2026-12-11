@@ -71,6 +71,18 @@ class AccountTopicsTest {
     }
 
     @Test
+    fun `a vault fetched again during a save never puts back the vault from before it`() = runTest {
+        val (session, topics) = backgroundScope.signedUp()
+        // The read is answered with the vault as it stood when asked, after this phone's save landed.
+        server.whileVaultRead = {
+            server.whileVaultRead = {}
+            topics.add("backups")
+        }
+        session.refreshVault()
+        assertEquals(listOf("backups"), session.topics().map { it.name })
+    }
+
+    @Test
     fun `a vault that keeps changing elsewhere leaves the topic unregistered`() = runTest {
         val (session, topics) = backgroundScope.signedUp()
         server.beforeVaultPut = { server.saveElsewhere(it) }

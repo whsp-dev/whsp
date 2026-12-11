@@ -186,11 +186,14 @@ class AccountSession(
         return lock.withLock { VaultSnapshot(account.revision, account.vaultJson) }
     }
 
-    /** Takes [record], fetched for [account], as the vault held here, unless the account closed meanwhile. */
+    /**
+     * Takes [record], fetched for [account], as the vault held here, unless the account closed meanwhile or a save landed after it was
+     * read: a fetch answered during a save would otherwise put the vault from before that save back.
+     */
     private suspend fun adopt(account: OpenAccount, record: EncryptedVaultRecord) {
         val json = WhspAccountCrypto.decryptVaultJson(account.vaultDataKey, record.encryptedVault)
         lock.withLock {
-            if (open !== account) return
+            if (open !== account || record.revision < account.revision) return
             account.revision = record.revision
             account.vaultJson = json
             account.vaultRecord = record

@@ -79,6 +79,11 @@ class InboxSync(
     private var cursor: Long? = null
     private val removedIds = mutableSetOf<String>()
     private val removedTopics = mutableMapOf<String, Long>()
+
+    /**
+     * Topics not in the vault that a fetch of it was asked for since the socket last dropped: after a drop it's asked again for those
+     * still unknown, so a vault fetch that failed is tried again, yet never once per message.
+     */
     private val vaultAskedFor = mutableSetOf<String>()
     private var expiryTimer: Job? = null
     private var expiryAt: Long? = null
@@ -173,6 +178,7 @@ class InboxSync(
         writes.withLock {
             if (accountId != account.accountId) return@withLock
             cache.write(CacheWrite(page = kept, floor = if (joins) CacheFloor(filter, floorOf(page)) else null, clockOffsetMs = offsetToSave()))
+            askForVault(kept)
             arm(kept)
         }
         val read = cache.get(kept.map { it.id }).associate { it.message.id to it.read }
@@ -212,6 +218,7 @@ class InboxSync(
                 clockOffsetMs = offsetToSave(),
             ),
         )
+        askForVault(page.messages.filter { !isDue(it) })
         return page.cursor
     }
 
@@ -241,7 +248,8 @@ class InboxSync(
 
     /**
      * A message of a topic this phone's vault doesn't have means the vault changed (a topic made elsewhere arrives before the vault
-     * that names it): fetch it again, once per topic, apart from the socket so it never holds it up.
+     * that names it): fetch it again, once per topic until the socket drops, apart from the socket so it never holds it up. Runs
+     * under [writes], for the live changes and for history pages alike.
      */
     private fun askForVault(added: List<RelayMessage>) {
         val known = (session.state.value as? SessionState.Unlocked)?.vault?.topics?.map { it.topicId }?.toSet() ?: return
@@ -360,6 +368,7 @@ class InboxSync(
                 // An expired cursor starts over at once; any other refusal waits like a drop.
                 if (e.code == ErrorCode.CURSOR_EXPIRED) {
                     log.i { "the cursor expired: the cache starts over" }
+                    forgetVaultAsks()
                     continue
                 }
                 log.w(e) { "following the account was refused" }
@@ -367,12 +376,15 @@ class InboxSync(
                 // Dropped or never connected: wait, then try again from the cursor.
                 log.i(e) { "following the account: dropped or never connected" }
             }
+            forgetVaultAsks()
             mutableStatus.value = LiveStatus.Offline
             val wait = retry(attempt++)
             log.d { "reconnecting in $wait (attempt $attempt)" }
             delay(wait)
         }
     }
+
+    private suspend fun forgetVaultAsks() = writes.withLock { vaultAskedFor.clear() }
 
     /** Handles the refusals that change what's held: a token gone (lock), a cursor gone (start over). True if it was one. */
     private suspend fun refused(e: ServerRefusal): Boolean = when (e.code) {
