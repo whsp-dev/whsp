@@ -73,7 +73,7 @@ data class InboxUiState(
     val unmuteError: UiMessage? = null,
     /** The server refused to wake this device because every place is taken (`device_limit`): the card that says so. */
     val devicesFull: DevicesFull? = null,
-    val live: LiveState = LiveState.Connecting,
+    val live: LiveState = LiveState.Waiting,
     val search: SearchProgress? = null,
     val empty: InboxEmpty? = null,
 ) {

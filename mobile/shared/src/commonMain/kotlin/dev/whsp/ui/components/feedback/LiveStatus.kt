@@ -43,13 +43,15 @@ private val PulseEasing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
 
 /**
  * The inbox's connection, read out when it changes (`LiveStatus.svelte`). Live: a steady phosphor dot whose halo pings once as
- * it connects, like a signal. Connecting or reconnecting: the dot itself pulses in warning. With less motion, both hold still.
+ * it connects, like a signal. Waiting: a still, dim dot and no words, while a quick (re)connect may still land. Connecting or
+ * reconnecting: the dot itself pulses in warning. With less motion, all of them hold still.
  */
 @Composable
 fun LiveStatus(state: LiveState, modifier: Modifier = Modifier) {
     val colors = WhspTheme.colors
     val still = rememberReducedMotion()
     val live = state == LiveState.Live
+    val quiet = state == LiveState.Waiting
     // The halo's one ping, 0 to 1; it rests at 1, where it can't be seen, so nothing redraws once it's done.
     val ping = remember { Animatable(1f) }
     LaunchedEffect(live, still) {
@@ -62,7 +64,7 @@ fun LiveStatus(state: LiveState, modifier: Modifier = Modifier) {
     }
     // Only the waiting dot pulses for as long as it shows, and not at all for a reader who asked for less.
     val pulse =
-        if (still || live) {
+        if (still || live || quiet) {
             null
         } else {
             rememberInfiniteTransition(label = "live")
@@ -88,19 +90,20 @@ fun LiveStatus(state: LiveState, modifier: Modifier = Modifier) {
                 }
                 Box(Modifier.matchParentSize().background(colors.accent))
             } else {
-                Box(Modifier.matchParentSize().graphicsLayer { alpha = pulse?.value ?: 1f }.background(colors.warning))
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = pulse?.value ?: 1f }
+                        .background(if (quiet) colors.borderStrong else colors.warning),
+                )
             }
         }
-        Text(
-            stringResource(
-                when (state) {
-                    LiveState.Live -> Res.string.live_live
-                    LiveState.Connecting -> Res.string.live_connecting
-                    LiveState.Reconnecting -> Res.string.live_reconnecting
-                },
-            ),
-            style = WhspTheme.type.caption,
-            color = colors.fgMuted,
-        )
+        val words = when (state) {
+            LiveState.Live -> Res.string.live_live
+            LiveState.Waiting -> null
+            LiveState.Connecting -> Res.string.live_connecting
+            LiveState.Reconnecting -> Res.string.live_reconnecting
+        }
+        if (words != null) Text(stringResource(words), style = WhspTheme.type.caption, color = colors.fgMuted)
     }
 }

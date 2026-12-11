@@ -63,7 +63,7 @@ class InboxSync(
     private val clock: ServerClock = ServerClock(),
     private val updateRequired: () -> Unit = {},
 ) : InboxSource {
-    private val mutableStatus = MutableStateFlow(LiveStatus.Offline)
+    private val mutableStatus = MutableStateFlow(LiveStatus.Paused)
     override val status: StateFlow<LiveStatus> = mutableStatus.asStateFlow()
 
     private val mutableEvents = MutableSharedFlow<InboxEvent>(extraBufferCapacity = EVENT_BUFFER)
@@ -312,7 +312,7 @@ class InboxSync(
             id.takeIf { shown }
         }.distinctUntilChanged().collectLatest { id ->
             if (id == null) {
-                mutableStatus.value = LiveStatus.Offline
+                mutableStatus.value = LiveStatus.Paused
                 if (session.state.value !is SessionState.Unlocked) forgetAccount()
             } else {
                 follow()

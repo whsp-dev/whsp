@@ -133,7 +133,7 @@ class InboxSyncTest {
         assertEquals(listOf(InboxEvent.Added(listOf(message(2))), InboxEvent.Removed(setOf("m1"), emptyMap())), events)
         sync.foreground = false
         runCurrent()
-        assertEquals(LiveStatus.Offline, sync.status.value)
+        assertEquals(LiveStatus.Paused, sync.status.value)
     }
 
     @Test
@@ -171,7 +171,7 @@ class InboxSyncTest {
         sync.foreground = true
         runCurrent()
         assertEquals(SessionState.Locked("alice@example.com", expired = true), session.state.value)
-        assertEquals(LiveStatus.Offline, sync.status.value)
+        assertEquals(LiveStatus.Paused, sync.status.value)
     }
 
     @Test

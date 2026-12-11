@@ -44,6 +44,7 @@ internal fun InboxParts() {
     Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.four)) {
         Column(verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.two)) {
             LiveStatus(LiveState.Live)
+            LiveStatus(LiveState.Waiting)
             LiveStatus(LiveState.Connecting)
             LiveStatus(LiveState.Reconnecting)
         }

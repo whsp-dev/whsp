@@ -83,8 +83,11 @@ class InboxViewModel(
     private var deleteError: UiMessage? = null
     private var unmuting = false
     private var unmuteError: UiMessage? = null
-    private var live = LiveState.Connecting
+    private var live = LiveState.Waiting
     private var connectedOnce = false
+
+    /** Counts down [LIVE_GRACE] while the connection is down, before the dot says so. */
+    private var grace: Job? = null
     private var window = 0..PAGE_SIZE
     private var loads: Job? = null
     private var openJob: Job? = null
@@ -408,12 +411,25 @@ class InboxViewModel(
         afterChange()
     }
 
+    // Down only counts once it has lasted [LIVE_GRACE]: a quick (re)connect goes from a still dot to live without a warning. A pause
+    // (the app in the background) isn't a drop, so coming back connects afresh rather than reconnecting.
     private fun onStatus(status: LiveStatus) {
-        if (status == LiveStatus.Live) connectedOnce = true
-        live = when {
-            status == LiveStatus.Live -> LiveState.Live
-            connectedOnce -> LiveState.Reconnecting
-            else -> LiveState.Connecting
+        when (status) {
+            LiveStatus.Live, LiveStatus.Paused -> {
+                connectedOnce = status == LiveStatus.Live
+                grace?.cancel()
+                grace = null
+                live = if (status == LiveStatus.Live) LiveState.Live else LiveState.Waiting
+            }
+            LiveStatus.Offline, LiveStatus.Connecting -> if (live == LiveState.Live || (live == LiveState.Waiting && grace == null)) {
+                live = LiveState.Waiting
+                grace = viewModelScope.launch {
+                    delay(LIVE_GRACE)
+                    grace = null
+                    live = if (connectedOnce) LiveState.Reconnecting else LiveState.Connecting
+                    publish()
+                }
+            }
         }
         publish()
     }
@@ -554,6 +570,9 @@ class InboxViewModel(
 
         /** How long making the list ready can take before it says so: quicker than this, the change looks instant. */
         val OPENING_DELAY = 250.milliseconds
+
+        /** How long the connection may be down before the live dot says so; the web's `LIVE_GRACE_MS`. */
+        val LIVE_GRACE = 1000.milliseconds
 
         /** Rows either side of the screen to have open: a page. */
         const val NEAR = PAGE_SIZE

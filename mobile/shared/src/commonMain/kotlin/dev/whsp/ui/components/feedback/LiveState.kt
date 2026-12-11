@@ -5,6 +5,9 @@ enum class LiveState {
     /** Following the account: new messages arrive as they're sent. */
     Live,
 
+    /** Not live for less than the grace: most connections open sooner, so it holds still and says nothing yet. */
+    Waiting,
+
     /** Opening the connection for the first time. */
     Connecting,
 

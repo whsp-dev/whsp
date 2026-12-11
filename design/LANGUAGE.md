@@ -276,8 +276,11 @@ app's `rememberReducedMotion()`: Android's "Remove animations", iOS's "Reduce Mo
   keeps its place without it. In the app it hides while its screen slides in or out, and blinks again once it
   settles.
 - **The live dot** (the inbox's connection status): an 8 px square. Live: a steady phosphor dot with a halo that grows and fades
-  every 2 s (`animate-ping`). Connecting or reconnecting: the dot itself pulses in warning (`animate-pulse`). Failed: a still
-  danger dot. With less motion, all three hold still. The app's (`LiveStatus.kt`) has live and waiting: a refused token locks it.
+  every 2 s (`animate-ping`). Connecting or reconnecting: the dot itself pulses in warning (`animate-pulse`), but only once the
+  connection has been down for a second (`LIVE_GRACE_MS`, the app's `LIVE_GRACE`); before that, a still `border-strong` dot
+  and no words, so a quick (re)connect goes straight to Live, and the web's reconnecting banner waits for the same second. The app
+  closes the connection in the background on purpose, so coming back connects rather than reconnects. Failed: a still danger
+  dot. With less motion, all of them hold still. The app's (`LiveStatus.kt`) has live and waiting: a refused token locks it.
   Its halo pings once as it goes live, then the dot holds still: an endless animation in the app redraws the whole window every
   frame, where the browser's runs on its own.
 - **The spinner** (Lucide `loader-circle`) turns once a second, linearly.

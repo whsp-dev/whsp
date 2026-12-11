@@ -40,5 +40,6 @@
 	"app-new-topic-opens": "在平板上，你添加的主题会立即在列表旁打开。",
 	"app-message-text-selectable": "在消息中长按选中的文字现在会保持选中，方便你复制，消息的标题也可以选中了。",
 	"app-mac-device-name": "在 Mac 上，应用现在会在你账户的设备列表中显示为 Mac，而不是 iPad。",
-	"app-settings-instant": "现在打开设置时，你的套餐和设备会立即显示，而不是稍后才出现。"
+	"app-settings-instant": "现在打开设置时，你的套餐和设备会立即显示，而不是稍后才出现。",
+	"live-status-quiet-connect": "打开收件箱或回到应用时，不再闪现“正在连接…”或“正在重新连接…”：只有连接超过一秒时，状态才会这样显示。"
 }

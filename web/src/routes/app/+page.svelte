@@ -32,6 +32,7 @@
 	import { priorityLabel as priorityName, shellWord } from '$lib/app/compose';
 	import { Feed, type FeedEntry, type InboxMessage } from '$lib/app/feed.svelte';
 	import { inbox, session, webPush } from '$lib/app/instance';
+	import { LIVE_GRACE_MS } from '$lib/app/live';
 	import { signInHref } from '$lib/app/returnTo';
 	import { PushUnavailableError } from '$lib/app/webPush.svelte';
 	import { errorMessage } from '$lib/app/messages';
@@ -168,6 +169,19 @@
 			.flatMap((p) => p.entries)
 			.reduce((byTopic, e) => byTopic.set(e.topicId, (byTopic.get(e.topicId) ?? 0) + 1), new Map<string, number>())
 	);
+	// The connection is said to be down only once it has been for LIVE_GRACE_MS: a quick (re)connect shows nothing.
+	const down = $derived(inbox.status === 'connecting' || inbox.status === 'reconnecting');
+	let waited = $state(false);
+	$effect(() => {
+		if (!down) {
+			waited = false;
+			return;
+		}
+		const timer = setTimeout(() => (waited = true), LIVE_GRACE_MS);
+		return () => {
+			clearTimeout(timer);
+		};
+	});
 	const refused = $derived([...inbox.refusedTopics].map((id) => names.get(id)).filter((name) => name !== undefined));
 	const priorityLabel = $derived(priorityName(minPriority));
 	const filterOptions = $derived([
@@ -359,7 +373,7 @@
 			</Notice>
 		{/if}
 
-		{#if inbox.status === 'reconnecting'}
+		{#if inbox.status === 'reconnecting' && waited}
 			<Notice tone="warning" dashed>
 				{m.inbox_reconnecting()}
 				{#snippet action()}
@@ -450,7 +464,7 @@
 								{count}{feed.more && !searching ? '+' : ''}
 							</span>
 						</h2>
-						<LiveStatus status={inbox.status} />
+						<LiveStatus status={inbox.status} {waited} />
 						{#if pushKnown && webPush.status !== 'unsupported'}
 							<a
 								class="flex items-center gap-1.5 text-xs link-quiet text-fg-muted"

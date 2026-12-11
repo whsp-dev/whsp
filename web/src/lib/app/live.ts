@@ -57,6 +57,12 @@ export function liveUrl(page: URL): string {
 	return url.href;
 }
 
+/**
+ * How long the connection may be down before the inbox says so. Opening it usually takes less, so until then the live dot holds
+ * still and says nothing, and a quick (re)connect never flashes a warning.
+ */
+export const LIVE_GRACE_MS = 1000;
+
 const MAX_BACKOFF_MS = 30_000;
 
 /**

@@ -292,11 +292,56 @@ class InboxViewModelTest {
     fun `the live dot says reconnecting only after the first connection`() = test {
         inbox.status.value = LiveStatus.Connecting
         val model = model()
+        advanceTimeBy(1001)
         assertEquals(LiveState.Connecting, model.uiState.value.live)
         inbox.status.value = LiveStatus.Live
+        runCurrent()
         inbox.status.value = LiveStatus.Offline
         runCurrent()
+        advanceTimeBy(1001)
         assertEquals(LiveState.Reconnecting, model.uiState.value.live)
+    }
+
+    @Test
+    fun `a quick connection goes live without a warning`() = test {
+        inbox.status.value = LiveStatus.Connecting
+        val model = model()
+        assertEquals(LiveState.Waiting, model.uiState.value.live)
+        advanceTimeBy(900)
+        assertEquals(LiveState.Waiting, model.uiState.value.live)
+        inbox.status.value = LiveStatus.Live
+        runCurrent()
+        advanceTimeBy(1000)
+        assertEquals(LiveState.Live, model.uiState.value.live)
+    }
+
+    @Test
+    fun `coming back to the app connects afresh rather than reconnecting`() = test {
+        val model = model()
+        inbox.status.value = LiveStatus.Paused
+        runCurrent()
+        assertEquals(LiveState.Waiting, model.uiState.value.live)
+        inbox.status.value = LiveStatus.Connecting
+        runCurrent()
+        assertEquals(LiveState.Waiting, model.uiState.value.live)
+        advanceTimeBy(1001)
+        assertEquals(LiveState.Connecting, model.uiState.value.live)
+    }
+
+    @Test
+    fun `a drop that lasts says reconnecting after the grace and stays until live`() = test {
+        val model = model()
+        inbox.status.value = LiveStatus.Offline
+        runCurrent()
+        assertEquals(LiveState.Waiting, model.uiState.value.live)
+        advanceTimeBy(1001)
+        assertEquals(LiveState.Reconnecting, model.uiState.value.live)
+        inbox.status.value = LiveStatus.Connecting
+        runCurrent()
+        assertEquals(LiveState.Reconnecting, model.uiState.value.live)
+        inbox.status.value = LiveStatus.Live
+        runCurrent()
+        assertEquals(LiveState.Live, model.uiState.value.live)
     }
 
     @Test

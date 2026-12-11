@@ -40,5 +40,6 @@
 	"app-new-topic-opens": "Na tablecie dodany temat od razu otwiera się obok listy.",
 	"app-message-text-selectable": "Tekst zaznaczony w wiadomości przytrzymaniem palca pozostaje teraz zaznaczony, więc możesz go skopiować, a nagłówek wiadomości też da się zaznaczyć.",
 	"app-mac-device-name": "Na Macu aplikacja jest teraz widoczna na liście urządzeń konta jako Mac, a nie iPad.",
-	"app-settings-instant": "Ustawienia otwierają się teraz od razu z Twoim planem i urządzeniami, zamiast uzupełniać je chwilę później."
+	"app-settings-instant": "Ustawienia otwierają się teraz od razu z Twoim planem i urządzeniami, zamiast uzupełniać je chwilę później.",
+	"live-status-quiet-connect": "Przy otwieraniu skrzynki odbiorczej lub powrocie do aplikacji nie miga już „Łączenie…” ani „Ponowne łączenie…”: status pokazuje to tylko wtedy, gdy połączenie trwa dłużej niż sekundę."
 }

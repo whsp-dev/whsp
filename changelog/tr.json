@@ -40,5 +40,6 @@
 	"app-new-topic-opens": "Tablette eklediğiniz konu hemen listenin yanında açılır.",
 	"app-message-text-selectable": "Bir mesajda basılı tutarak seçtiğiniz metin artık seçili kalıyor, böylece kopyalayabilirsiniz; mesajın başlığı da seçilebiliyor.",
 	"app-mac-device-name": "Mac’te uygulama artık hesabının cihazlarında iPad olarak değil, Mac olarak görünüyor.",
-	"app-settings-instant": "Ayarlar artık planın ve cihazların bir an sonra dolmak yerine hazır şekilde açılıyor."
+	"app-settings-instant": "Ayarlar artık planın ve cihazların bir an sonra dolmak yerine hazır şekilde açılıyor.",
+	"live-status-quiet-connect": "Gelen kutusunu açarken ya da uygulamaya dönerken artık kısa süreliğine “Bağlanıyor…” veya “Yeniden bağlanıyor…” görünmüyor: durum bunu yalnızca bağlantı bir saniyeden uzun sürdüğünde gösteriyor."
 }

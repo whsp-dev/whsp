@@ -2,9 +2,11 @@
 	import type { InboxStatus } from '$lib/app/inbox.svelte';
 	import { m } from '$lib/paraglide/messages';
 
-	// The inbox's connection, read out when it changes. Live: a steady dot with a slow halo, like a signal. Waiting: the dot itself
-	// pulses. Failed: a still danger dot. With less motion, all three hold still.
-	let { status }: { status: InboxStatus } = $props();
+	// The inbox's connection, read out when it changes. Live: a steady dot with a slow halo, like a signal. Waiting, once it has
+	// [waited] (LIVE_GRACE_MS): the dot itself pulses; before that, a still, dim dot and no words, so a quick (re)connect never flashes
+	// a warning. Failed: a still danger dot. With less motion, all of them hold still.
+	let { status, waited = true }: { status: InboxStatus; waited?: boolean } = $props();
+	const quiet = $derived(status !== 'live' && status !== 'failed' && !waited);
 </script>
 
 <p role="status" class="flex items-center gap-2 text-xs text-fg-muted" data-testid="live-status" data-status={status}>
@@ -18,15 +20,19 @@
 				? 'bg-phosphor'
 				: status === 'failed'
 					? 'bg-danger'
-					: 'bg-warning motion-safe:animate-pulse'}"
+					: quiet
+						? 'bg-hairline-strong'
+						: 'bg-warning motion-safe:animate-pulse'}"
 		></span>
 	</span>
 	{#if status === 'live'}
 		{m.inbox_live()}
-	{:else if status === 'reconnecting'}
-		{m.inbox_live_reconnecting()}
 	{:else if status === 'failed'}
 		{m.inbox_live_failed()}
+	{:else if quiet}
+		<!-- Nothing to say yet: most connections open before LIVE_GRACE_MS. -->
+	{:else if status === 'reconnecting'}
+		{m.inbox_live_reconnecting()}
 	{:else}
 		{m.inbox_live_connecting()}
 	{/if}

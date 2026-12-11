@@ -336,6 +336,8 @@ test('a connection that goes quiet without closing is found by the heartbeat and
 			{ intervals: [0], timeout: 30_000 }
 		)
 		.toBe('reconnecting');
+	// It says so once it has been down for a second (LIVE_GRACE_MS); still silent, so the redial it makes meanwhile stays down.
+	await page.clock.runFor(1_000);
 	await expect(status).toHaveText('Reconnecting…');
 
 	silent = false;

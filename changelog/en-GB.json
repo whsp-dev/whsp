@@ -40,5 +40,6 @@
 	"app-new-topic-opens": "On a tablet, a topic you add opens beside the list at once.",
 	"app-message-text-selectable": "Text you select in a message, by pressing and holding it, now stays selected so you can copy it, and the message’s heading can be selected too.",
 	"app-mac-device-name": "On a Mac, the app now shows up as a Mac in your account’s devices, not as an iPad.",
-	"app-settings-instant": "Settings now opens with your plan and your devices already there, instead of filling them in a moment later."
+	"app-settings-instant": "Settings now opens with your plan and your devices already there, instead of filling them in a moment later.",
+	"live-status-quiet-connect": "Opening the inbox, or coming back to the app, no longer flashes “Connecting…” or “Reconnecting…”: the status only says so when the connection takes more than a second."
 }

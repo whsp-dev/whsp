@@ -40,5 +40,6 @@
 	"app-new-topic-opens": "No tablet, o tópico que você adiciona abre na hora ao lado da lista.",
 	"app-message-text-selectable": "O texto que você seleciona em uma mensagem tocando e segurando agora continua selecionado para você copiá-lo, e o título da mensagem também pode ser selecionado.",
 	"app-mac-device-name": "No Mac, o app agora aparece como Mac nos dispositivos da sua conta, e não como iPad.",
-	"app-settings-instant": "Os ajustes agora abrem com seu plano e seus dispositivos já à vista, em vez de preenchê-los um instante depois."
+	"app-settings-instant": "Os ajustes agora abrem com seu plano e seus dispositivos já à vista, em vez de preenchê-los um instante depois.",
+	"live-status-quiet-connect": "Ao abrir a caixa de entrada, ou ao voltar para o app, “Conectando…” ou “Reconectando…” não pisca mais na tela: o status só mostra isso quando a conexão leva mais de um segundo."
 }

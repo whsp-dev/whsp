@@ -40,5 +40,6 @@
 	"app-new-topic-opens": "Op een tablet opent een topic dat je toevoegt meteen naast de lijst.",
 	"app-message-text-selectable": "Tekst die je in een bericht selecteert door erop te drukken en vast te houden, blijft nu geselecteerd zodat je hem kunt kopiëren, en ook de kop van het bericht is te selecteren.",
 	"app-mac-device-name": "Op een Mac staat de app nu als Mac bij de apparaten van je account, niet als iPad.",
-	"app-settings-instant": "Instellingen opent nu met je abonnement en je apparaten er al in, in plaats van ze even later aan te vullen."
+	"app-settings-instant": "Instellingen opent nu met je abonnement en je apparaten er al in, in plaats van ze even later aan te vullen.",
+	"live-status-quiet-connect": "Bij het openen van het postvak, of bij terugkeer naar de app, flitst er geen “Verbinden…” of “Opnieuw verbinden…” meer: de status toont dat alleen als de verbinding langer dan een seconde duurt."
 }
