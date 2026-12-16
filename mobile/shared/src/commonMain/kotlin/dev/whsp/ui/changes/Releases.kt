@@ -21,7 +21,9 @@ import dev.whsp.ui.resources.changelog_app_send_test
 import dev.whsp.ui.resources.changelog_app_send_test_lifetime
 import dev.whsp.ui.resources.changelog_app_settings_instant
 import dev.whsp.ui.resources.changelog_app_share_topic_key
+import dev.whsp.ui.resources.changelog_app_status_bar_scrim
 import dev.whsp.ui.resources.changelog_app_topic_pane_title
+import dev.whsp.ui.resources.changelog_app_topic_tags_ellipsis
 import dev.whsp.ui.resources.changelog_app_topics
 import dev.whsp.ui.resources.changelog_app_topics_registered_again
 import dev.whsp.ui.resources.changelog_busy_in_button
@@ -44,6 +46,26 @@ import dev.whsp.ui.resources.changelog_wording_several_languages
 
 /** The app's releases, newest first, each change with the platforms it reaches. */
 internal val RELEASES: List<Release> = listOf(
+    Release(
+        version = "1.4.2",
+        date = "2026-12-16",
+        changes = listOf(
+            Change(
+                id = "app-topic-tags-ellipsis",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_topic_tags_ellipsis,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+            Change(
+                id = "app-status-bar-scrim",
+                kind = ChangeKind.Fixed,
+                text = Res.string.changelog_app_status_bar_scrim,
+                notable = false,
+                platforms = setOf(ChangePlatform.Android, ChangePlatform.Ios),
+            ),
+        ),
+    ),
     Release(
         version = "1.4.1",
         date = "2026-12-11",

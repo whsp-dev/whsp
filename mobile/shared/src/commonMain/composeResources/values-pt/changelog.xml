@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Nomes longos de tópicos em etiquetas e chips de filtro agora terminam com reticências em vez de quebrar ou cortar.</string>
+    <string name="changelog_app_status_bar_scrim">O conteúdo rolado não se sobrepõe mais à barra de status na parte superior da tela.</string>
     <string name="changelog_inbox_search_pauses">Uma busca com muitos resultados pausa depois de cerca de 200 mensagens e continua quando você pede, para não abrir todo o seu histórico de uma vez.</string>
     <string name="changelog_inbox_search_fixes">A busca de mensagens para quando você a interrompe, ignora os tópicos silenciados e conta corretamente quantas mensagens já verificou.</string>
     <string name="changelog_app_topics_registered_again">Um tópico que o servidor perdeu agora é registrado de novo sozinho, então as mensagens voltam a chegar; se o servidor não o aceitar de volta, o aplicativo avisa e leva você aos tópicos para removê-lo.</string>

@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Lange topicnamen op tags en filterchips eindigen nu op een beletselteken in plaats van af te breken of weg te vallen.",
+	"app-status-bar-scrim": "Gescrollde inhoud overlapt bovenaan het scherm niet meer met de statusbalk.",
 	"inbox-search-pauses": "Een zoekopdracht met veel resultaten pauzeert na ongeveer 200 berichten en gaat verder als je dat vraagt, zodat niet je hele geschiedenis in één keer wordt geopend.",
 	"inbox-search-fixes": "Zoeken in berichten stopt wanneer jij het stopt, slaat gedempte topics over en telt goed hoeveel berichten zijn doorzocht.",
 	"web-two-tabs-deleted": "Met whsp open in twee tabbladen komt een verwijderd bericht na het herladen niet meer terug.",

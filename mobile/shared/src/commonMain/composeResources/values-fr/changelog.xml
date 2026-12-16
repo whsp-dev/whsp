@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Les noms longs de sujets sur les étiquettes et les puces de filtre se terminent désormais par des points de suspension au lieu d’être coupés.</string>
+    <string name="changelog_app_status_bar_scrim">Le contenu défilé ne recouvre plus la barre d’état en haut de l’écran.</string>
     <string name="changelog_inbox_search_pauses">Une recherche qui trouve beaucoup de messages se met en pause après environ 200 et reprend à votre demande, pour ne pas ouvrir tout votre historique d’un coup.</string>
     <string name="changelog_inbox_search_fixes">La recherche de messages s’arrête quand vous l’arrêtez, ignore les sujets en sourdine et compte correctement les messages parcourus.</string>
     <string name="changelog_app_topics_registered_again">Un sujet perdu par le serveur est désormais réenregistré automatiquement, ses messages arrivent donc de nouveau ; si le serveur le refuse, l’application vous le dit et vous mène aux sujets pour le supprimer.</string>

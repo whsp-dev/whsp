@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Длинные названия тем на тегах и чипах фильтра теперь заканчиваются многоточием, а не переносятся и не обрезаются.</string>
+    <string name="changelog_app_status_bar_scrim">Прокручиваемое содержимое больше не перекрывает строку состояния в верхней части экрана.</string>
     <string name="changelog_inbox_search_pauses">Поиск с большим числом результатов приостанавливается примерно после 200 сообщений и продолжается по вашей просьбе, чтобы не открывать всю историю сразу.</string>
     <string name="changelog_inbox_search_fixes">Поиск по сообщениям останавливается, когда вы его останавливаете, пропускает заглушённые темы и правильно считает просмотренные сообщения.</string>
     <string name="changelog_app_topics_registered_again">Тема, которую потерял сервер, теперь регистрируется заново сама, и её сообщения снова доходят; если сервер её не принимает, приложение сообщает об этом и открывает темы, чтобы её удалить.</string>

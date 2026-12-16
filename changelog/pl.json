@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Długie nazwy tematów na tagach i chipach filtrów kończą się teraz wielokropkiem, zamiast się łamać lub ucinać.",
+	"app-status-bar-scrim": "Przewijana zawartość nie zachodzi już na pasek stanu u góry ekranu.",
 	"inbox-search-pauses": "Wyszukiwanie z wieloma wynikami wstrzymuje się po około 200 wiadomościach i rusza dalej na twoje życzenie, aby nie otwierać całej historii naraz.",
 	"inbox-search-fixes": "Wyszukiwanie wiadomości zatrzymuje się, gdy je zatrzymasz, pomija wyciszone tematy i poprawnie liczy przeszukane wiadomości.",
 	"web-two-tabs-deleted": "Gdy whsp jest otwarte w dwóch kartach, usunięta wiadomość nie wraca już po odświeżeniu strony.",

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">I nomi lunghi dei topic su etichette e chip di filtro ora terminano con i puntini di sospensione invece di spezzarsi o tagliarsi.</string>
+    <string name="changelog_app_status_bar_scrim">Il contenuto scorso non si sovrappone più alla barra di stato in cima allo schermo.</string>
     <string name="changelog_inbox_search_pauses">Una ricerca con molti risultati si mette in pausa dopo circa 200 messaggi e riprende quando lo chiedi, per non aprire tutta la cronologia in una volta.</string>
     <string name="changelog_inbox_search_fixes">La ricerca nei messaggi si ferma quando la fermi, salta i topic silenziati e conta correttamente i messaggi esaminati.</string>
     <string name="changelog_app_topics_registered_again">Un topic che il server ha perso ora viene registrato di nuovo da solo, quindi i suoi messaggi tornano ad arrivare; se il server non lo riprende, l’app te lo dice e ti porta ai topic per rimuoverlo.</string>

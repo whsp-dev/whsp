@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Long topic names on tags and filter chips now end with an ellipsis instead of breaking or clipping.",
+	"app-status-bar-scrim": "Scrolled content no longer overlaps the status bar at the top of the screen.",
 	"inbox-search-pauses": "A search that finds a lot pauses after about 200 messages, and goes on when you ask, so your whole history isn’t opened at once.",
 	"inbox-search-fixes": "Searching messages stops when you stop it, skips muted topics and counts correctly how many messages it has looked at.",
 	"web-two-tabs-deleted": "A deleted message no longer comes back after a reload when whsp is open in two tabs.",

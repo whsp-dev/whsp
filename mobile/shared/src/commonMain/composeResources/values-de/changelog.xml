@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Lange Topic-Namen auf Tags und Filter-Chips enden jetzt mit Auslassungspunkten, statt umzubrechen oder abgeschnitten zu werden.</string>
+    <string name="changelog_app_status_bar_scrim">Gescrollte Inhalte überlagern am oberen Bildschirmrand nicht mehr die Statusleiste.</string>
     <string name="changelog_inbox_search_pauses">Eine Suche mit vielen Treffern hält nach etwa 200 Nachrichten an und läuft auf Wunsch weiter, damit nicht dein ganzer Verlauf auf einmal geöffnet wird.</string>
     <string name="changelog_inbox_search_fixes">Die Suche in Nachrichten hält an, wenn du sie anhältst, überspringt stummgeschaltete Topics und zählt richtig, wie viele Nachrichten sie durchsucht hat.</string>
     <string name="changelog_app_topics_registered_again">Ein Topic, das der Server verloren hat, wird jetzt von selbst wieder registriert, sodass seine Nachrichten wieder ankommen; nimmt der Server es nicht zurück, sagt die App es dir und bringt dich zu Topics, um es zu entfernen.</string>

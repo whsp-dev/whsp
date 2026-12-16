@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Los nombres largos de temas en etiquetas y chips de filtro ahora terminan con puntos suspensivos en lugar de partirse o cortarse.",
+	"app-status-bar-scrim": "El contenido desplazado ya no se superpone a la barra de estado en la parte superior de la pantalla.",
 	"inbox-search-pauses": "Una búsqueda con muchos resultados se pausa tras unos 200 mensajes y sigue cuando lo pides, para no abrir todo tu historial de una vez.",
 	"inbox-search-fixes": "La búsqueda de mensajes se detiene cuando la detienes, omite los temas silenciados y cuenta bien cuántos mensajes ha revisado.",
 	"web-two-tabs-deleted": "Con whsp abierto en dos pestañas, un mensaje eliminado ya no vuelve a aparecer al recargar.",

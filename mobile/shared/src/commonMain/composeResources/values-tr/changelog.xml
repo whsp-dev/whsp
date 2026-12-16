@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Etiketlerdeki ve filtre çiplerindeki uzun konu adları artık bölünmek veya kesilmek yerine üç nokta ile bitiyor.</string>
+    <string name="changelog_app_status_bar_scrim">Kaydırılan içerik artık ekranın üstündeki durum çubuğunun üzerine binmiyor.</string>
     <string name="changelog_inbox_search_pauses">Çok sonuç bulan bir arama yaklaşık 200 iletiden sonra duraklar ve sen isteyince devam eder; böylece tüm geçmişin bir anda açılmaz.</string>
     <string name="changelog_inbox_search_fixes">İleti araması durdurduğunda duruyor, sessizdeki konuları atlıyor ve kaç iletiye baktığını doğru sayıyor.</string>
     <string name="changelog_app_topics_registered_again">Sunucunun kaybettiği bir konu artık kendiliğinden yeniden kaydediliyor, böylece mesajları yine ulaşıyor; sunucu onu geri almazsa uygulama bunu söylüyor ve kaldırman için seni Konular’a götürüyor.</string>

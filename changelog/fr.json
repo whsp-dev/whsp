@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Les noms longs de sujets sur les étiquettes et les puces de filtre se terminent désormais par des points de suspension au lieu d’être coupés.",
+	"app-status-bar-scrim": "Le contenu défilé ne recouvre plus la barre d’état en haut de l’écran.",
 	"inbox-search-pauses": "Une recherche qui trouve beaucoup de messages se met en pause après environ 200 et reprend à votre demande, pour ne pas ouvrir tout votre historique d’un coup.",
 	"inbox-search-fixes": "La recherche de messages s’arrête quand vous l’arrêtez, ignore les sujets en sourdine et compte correctement les messages parcourus.",
 	"web-two-tabs-deleted": "Quand whsp est ouvert dans deux onglets, un message supprimé ne réapparaît plus après un rechargement.",

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Long topic names on tags and filter chips now end with an ellipsis instead of breaking or clipping.</string>
+    <string name="changelog_app_status_bar_scrim">Scrolled content no longer overlaps the status bar at the top of the screen.</string>
     <string name="changelog_inbox_search_pauses">A search that finds a lot pauses after about 200 messages, and goes on when you ask, so your whole history isn’t opened at once.</string>
     <string name="changelog_inbox_search_fixes">Searching messages stops when you stop it, skips muted topics and counts correctly how many messages it has looked at.</string>
     <string name="changelog_app_topics_registered_again">A topic the server lost is now registered again by itself, so its messages arrive again; if the server won’t take it back, the app says so and takes you to Topics to remove it.</string>

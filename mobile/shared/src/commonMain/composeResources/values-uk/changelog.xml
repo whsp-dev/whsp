@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Generated from changelog/ by scripts/sync-changelog.mjs. Do not edit by hand: change the JSON and run the script. -->
 <resources>
+    <string name="changelog_app_topic_tags_ellipsis">Довгі назви тем на тегах і чипах фільтра тепер закінчуються трикрапкою, а не переносяться й не обрізаються.</string>
+    <string name="changelog_app_status_bar_scrim">Прокручений вміст більше не перекриває рядок стану у верхній частині екрана.</string>
     <string name="changelog_inbox_search_pauses">Пошук із великою кількістю результатів призупиняється приблизно після 200 повідомлень і триває на ваше прохання, щоб не відкривати всю історію одразу.</string>
     <string name="changelog_inbox_search_fixes">Пошук у повідомленнях зупиняється, коли ви його зупиняєте, пропускає заглушені теми й правильно рахує переглянуті повідомлення.</string>
     <string name="changelog_app_topics_registered_again">Тема, яку втратив сервер, тепер реєструється знову сама, і її повідомлення знову надходять; якщо сервер її не приймає, застосунок повідомляє про це й відкриває теми, щоб її видалити.</string>

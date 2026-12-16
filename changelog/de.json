@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Lange Topic-Namen auf Tags und Filter-Chips enden jetzt mit Auslassungspunkten, statt umzubrechen oder abgeschnitten zu werden.",
+	"app-status-bar-scrim": "Gescrollte Inhalte überlagern am oberen Bildschirmrand nicht mehr die Statusleiste.",
 	"inbox-search-pauses": "Eine Suche mit vielen Treffern hält nach etwa 200 Nachrichten an und läuft auf Wunsch weiter, damit nicht dein ganzer Verlauf auf einmal geöffnet wird.",
 	"inbox-search-fixes": "Die Suche in Nachrichten hält an, wenn du sie anhältst, überspringt stummgeschaltete Topics und zählt richtig, wie viele Nachrichten sie durchsucht hat.",
 	"web-two-tabs-deleted": "Ist whsp in zwei Tabs geöffnet, taucht eine gelöschte Nachricht nach dem Neuladen nicht mehr wieder auf.",

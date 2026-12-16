@@ -1,4 +1,6 @@
 {
+	"app-topic-tags-ellipsis": "Nomes longos de tópicos em etiquetas e chips de filtro agora terminam com reticências em vez de quebrar ou cortar.",
+	"app-status-bar-scrim": "O conteúdo rolado não se sobrepõe mais à barra de status na parte superior da tela.",
 	"inbox-search-pauses": "Uma busca com muitos resultados pausa depois de cerca de 200 mensagens e continua quando você pede, para não abrir todo o seu histórico de uma vez.",
 	"inbox-search-fixes": "A busca de mensagens para quando você a interrompe, ignora os tópicos silenciados e conta corretamente quantas mensagens já verificou.",
 	"web-two-tabs-deleted": "Com o whsp aberto em duas abas, uma mensagem excluída não volta mais a aparecer ao recarregar.",
