@@ -154,7 +154,7 @@ Line height is CSS's: half the leading above the line and half below, never trim
 
 ## Lines, frames and the accent
 
-- **0 px corners everywhere** (`radius`). No shadows, no gradients except the logo's fade, no `backdrop-filter` on anything that
+- **0 px corners everywhere** (`radius`). No shadows, no gradients except the logo's fade and the app's status-bar scrim (solid `bgCanvas` over the top inset, fading out over 16 dp below it so scrolled content never collides with the status bar), no `backdrop-filter` on anything that
   scrolls, no ripple on Android.
 - **Hairlines are 1 px** (`borderWidth`), drawn inside the box (`border-box`). A dash is 3 px on, 2 px off, as Chromium draws
   `border-dashed` (WebKit leaves 3 px gaps). Solid for a frame's outside; **dashed** for a

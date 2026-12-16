@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.whsp.ui.catalogue.section.CatalogueSectionFrame
+import dev.whsp.ui.common.statusBarScrim
 import dev.whsp.ui.components.brand.Logo
 import dev.whsp.ui.components.navigation.TabItem
 import dev.whsp.ui.components.navigation.Tabs
@@ -49,7 +50,7 @@ fun CatalogueRoute(modifier: Modifier = Modifier, viewModel: CatalogueViewModel 
 fun CatalogueScreen(uiState: CatalogueUiState, onThemesChange: (CatalogueThemes) -> Unit, modifier: Modifier = Modifier) {
     WhspTheme(if (uiState.themes == CatalogueThemes.Light) ThemeChoice.Light else ThemeChoice.Dark) {
         LazyColumn(
-            modifier = modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas),
+            modifier = modifier.fillMaxSize().background(WhspTheme.colors.bgCanvas).statusBarScrim(),
             contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
         ) {
             item {

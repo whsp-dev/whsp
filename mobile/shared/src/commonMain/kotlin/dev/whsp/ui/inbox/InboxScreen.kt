@@ -46,6 +46,7 @@ import dev.whsp.ui.common.formatDay
 import dev.whsp.ui.common.formatTime
 import dev.whsp.ui.common.localDay
 import dev.whsp.ui.common.nameList
+import dev.whsp.ui.common.statusBarScrim
 import dev.whsp.ui.common.text
 import dev.whsp.ui.components.brand.Logo
 import dev.whsp.ui.components.button.Button
@@ -143,7 +144,7 @@ fun InboxScreen(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val gutter = columnGutter(maxWidth, WhspTheme.spacing.four)
         LazyColumn(
-            Modifier.fillMaxSize().imePadding(),
+            Modifier.fillMaxSize().statusBarScrim().imePadding(),
             state = listState,
             contentPadding = PaddingValues(
                 start = gutter,

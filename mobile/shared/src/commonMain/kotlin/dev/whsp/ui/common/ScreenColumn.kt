@@ -24,19 +24,21 @@ import dev.whsp.ui.theme.WhspTheme
 
 /**
  * A screen that scrolls as one column inside the safe area and above the keyboard: the 16 dp gutter, and 24 dp between its parts
- * (the web app's `grid gap-6`). Its end scrolls under the home indicator or navigation bar, the inset added after its last part,
- * so nothing is cut at an invisible line above the bottom edge. On a wide window the column keeps to [maxWidth], centred, as the
- * web's pages do; the whole width still scrolls it. [Dp.Unspecified] lets it fill the width, as a message does beside the inbox.
+ * (the web app's `grid gap-6`). Both top and bottom insets sit inside the scroll so content scrolls past the top and under the
+ * home indicator or navigation bar without cutting at an invisible line, with [statusBarScrim] shielding the status bar at the top.
+ * On a wide window the column keeps to [maxWidth], centred, as the web's pages do; the whole width still scrolls it.
+ * [Dp.Unspecified] lets it fill the width, as a message does beside the inbox.
  */
 @Composable
 fun ScreenColumn(modifier: Modifier = Modifier, maxWidth: Dp = ColumnMax, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
             .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .statusBarScrim()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Bottom))
             .padding(WhspTheme.spacing.four),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
