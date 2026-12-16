@@ -33,6 +33,7 @@ import dev.whsp.ui.components.navigation.SettingRow
 import dev.whsp.ui.components.overlay.ConfirmDialog
 import dev.whsp.ui.components.selection.Toggle
 import dev.whsp.ui.components.surface.Card
+import dev.whsp.ui.components.text.Footnote
 import dev.whsp.ui.components.text.OrDivider
 import dev.whsp.ui.components.text.PageHeading
 import dev.whsp.ui.icons.Lucide
@@ -127,6 +128,7 @@ fun TopicScreen(
             SealedCards(uiState, onSend = send.onOpen)
         }
         ManageCard(uiState, onMute, onRename, onDelete)
+        Footnote(stringResource(Res.string.topic_mute_help), Lucide.BellOff)
     }
     RenameSheet(uiState, name, onSubmitRename, onDismissRename)
     DeleteConfirm(uiState, onConfirmDelete, onKeep)
@@ -241,22 +243,19 @@ class SendActions(
 /** New URL pressed, then made or kept in its confirm. */
 class NewUrlActions(val onOpen: () -> Unit = {}, val onConfirm: () -> Unit = {}, val onKeep: () -> Unit = {})
 
-/** Mute, Rename and Delete, with what muting does just under them, as a field's hint sits under its field. */
+/** Mute, Rename and Delete. */
 @Composable
 private fun ManageCard(uiState: TopicUiState, onMute: (Boolean) -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(WhspTheme.spacing.oneHalf)) {
-        Card(stringResource(Res.string.topic_actions_label), padded = false, active = false) {
-            // The switch is a row of its own (the whole row toggles, at least a touch target tall), set in as a setting row is.
-            Toggle(
-                uiState.muted,
-                onCheckedChange = onMute,
-                label = stringResource(Res.string.topic_mute),
-                modifier = Modifier.padding(horizontal = WhspTheme.spacing.four),
-            )
-            SettingRow(stringResource(Res.string.topic_rename), divider = true, onClick = onRename.takeIf { uiState.working == null })
-            SettingRow(stringResource(Res.string.topic_delete), danger = true, divider = true, onClick = onDelete.takeIf { uiState.working == null })
-        }
-        FieldHint(stringResource(Res.string.topic_mute_help))
+    Card(stringResource(Res.string.topic_actions_label), padded = false, active = false) {
+        // The switch is a row of its own (the whole row toggles, at least a touch target tall), set in as a setting row is.
+        Toggle(
+            uiState.muted,
+            onCheckedChange = onMute,
+            label = stringResource(Res.string.topic_mute),
+            modifier = Modifier.padding(horizontal = WhspTheme.spacing.four),
+        )
+        SettingRow(stringResource(Res.string.topic_rename), divider = true, onClick = onRename.takeIf { uiState.working == null })
+        SettingRow(stringResource(Res.string.topic_delete), danger = true, divider = true, onClick = onDelete.takeIf { uiState.working == null })
     }
 }
 

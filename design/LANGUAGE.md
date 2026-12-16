@@ -117,8 +117,8 @@ line never borrows another job's look because it sits in the same place.
 | Lead | The sentence under a page's heading or a sheet's title: what this place is | `prose` (`font-sans text-sm leading-relaxed`), `fg-muted`, at most 65ch | "Each topic has its own keys…", a sheet's intro |
 | Label | Names a control, a group of controls or a section | A field's or a row of chips': `label`. A card's or sheet's title strip: `caption`, lower case in English. A list's: `overline` capitals. All `fg-muted` | "Search messages", "Show", "publish key", `MESSAGES 3` |
 | Status | A fact the product reports, which can change while you look | `caption` (mono `text-xs`), `fg-muted`; words and figures, never a sentence of help | "20:14", "added 7 Dec 2026", "Expires 14 Dec, 09:41", "Live", "Opening your messages…", "3 matches in 120 messages" |
-| Hint | Help for one control | `note` (`font-sans text-xs`), `fg-quiet`, 6 px under the control, its width, from its edge | "Words, or #tag. Searched here…", a topic's mute, a name's limit, "Saving your vault…" in the hint's place |
-| Footnote | Closes a page or a list | A dashed hairline, 16 px above; a 14 px glyph in `fg-subtle`; `note` in `fg-quiet`, from the start edge | "Names and keys are sealed on this device…" (lock), "No older messages…" (history) |
+| Hint | Help for one control | `note` (`font-sans text-xs`), `fg-quiet`, 6 px under the control, its width, from its edge | "Words, or #tag. Searched here…", a name's limit, "Saving your vault…" in the hint's place |
+| Footnote | Closes a page or a list | A dashed hairline, 16 px above; a 14 px glyph in `fg-subtle`; `note` in `fg-quiet`, from the start edge | "Names and keys are sealed on this device…" (lock), "No older messages…" (history), what muting does (bell-off) |
 
 - **Nothing quiet is centred.** Every line starts at the edge of what it belongs to, the end of a list too.
 - **A card's title strip** is a label at its start and, optionally, its gloss at its end: a status (an email) or a few words on
@@ -130,7 +130,7 @@ line never borrows another job's look because it sits in the same place.
 - **A lead is always `prose`**, relaxed line height included, wherever it's placed; a page passes it to `PageHeading` rather than
   repeating its look. Empty states, dialogs and alerts are not leads: their sentences are `sentence`, as they stand inside a frame.
 - **Footnotes, by glyph:** lock for what stays sealed, history for the end of a list, terminal for a note on using the command
-  line. A page's chrome (the web app's footer line) is not a footnote.
+  line, bell-off for muting. A page's chrome (the web app's footer line) is not a footnote.
 - **Danger** takes a hint's place for why a field's value won't do (`danger`, read out at once); everything else that went wrong
   is an alert. `fg-subtle` never carries text.
 
