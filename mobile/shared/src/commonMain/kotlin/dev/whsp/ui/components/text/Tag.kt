@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import dev.whsp.ui.components.modifier.dashedFrame
@@ -38,5 +39,6 @@ fun Tag(text: String, modifier: Modifier = Modifier, tone: TagTone = TagTone.Pla
         style = WhspTheme.type.caption,
         color = color,
         singleLine = true,
+        overflow = TextOverflow.Ellipsis,
     )
 }

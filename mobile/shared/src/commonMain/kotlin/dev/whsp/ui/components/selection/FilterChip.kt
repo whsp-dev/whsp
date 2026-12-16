@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Icon
 import com.composeunstyled.Text
@@ -75,6 +76,7 @@ fun FilterChip(
             style = WhspTheme.type.caption,
             color = content,
             singleLine = true,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
